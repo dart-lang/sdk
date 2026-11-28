@@ -13695,6 +13695,34 @@ const DiagnosticWithoutArguments obsoleteColonForDefaultValue =
       expectedTypes: [],
     );
 
+/// No parameters.
+const DiagnosticWithoutArguments oldFunctionTypedef =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'old_function_typedef',
+      problemMessage:
+          "The old syntax for function typedefs is no longer supported.",
+      correctionMessage:
+          "Try using '=' and a function type, such as 'typedef Callback = void "
+          "Function();'.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'old_function_typedef',
+      expectedTypes: [],
+    );
+
+/// No parameters.
+const DiagnosticWithoutArguments
+oldFunctionTypedParameter = DiagnosticWithoutArgumentsImpl(
+  name: 'old_function_typed_parameter',
+  problemMessage:
+      "The old syntax for function-typed parameters is no longer supported.",
+  correctionMessage:
+      "Try using a function type before the parameter name, such as 'void "
+      "Function() callback'.",
+  type: DiagnosticType.SYNTACTIC_ERROR,
+  uniqueName: 'old_function_typed_parameter',
+  expectedTypes: [],
+);
+
 /// Parameters:
 /// String interfaceName: the name of the interface that is implemented more
 ///                       than once

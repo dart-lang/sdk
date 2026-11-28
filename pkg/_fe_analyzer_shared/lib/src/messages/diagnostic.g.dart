@@ -2427,6 +2427,23 @@ const MessageCode nullAwareCascadeOutOfOrder = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode oldFunctionTypedParameter = const MessageCode(
+  "OldFunctionTypedParameter",
+  sharedCode: SharedCode.oldFunctionTypedParameter,
+  problemMessage: """The old syntax for function-typed parameters is no longer supported.""",
+  correctionMessage: """Try using a function type before the parameter name, such as 'void Function() callback'.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode oldFunctionTypedef = const MessageCode(
+  "OldFunctionTypedef",
+  sharedCode: SharedCode.oldFunctionTypedef,
+  problemMessage:
+      """The old syntax for function typedefs is no longer supported.""",
+  correctionMessage: """Try using '=' and a function type, such as 'typedef Callback = void Function();'.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode onlyTry = const MessageCode(
   "OnlyTry",
   sharedCode: SharedCode.missingCatchOrFinally,
@@ -3261,6 +3278,8 @@ enum SharedCode {
   newConstructorQualifiedName,
   nonRedirectingGenerativeConstructorWithPrimary,
   nullAwareCascadeOutOfOrder,
+  oldFunctionTypedParameter,
+  oldFunctionTypedef,
   outOfOrderClauses,
   patternAssignmentDeclaresVariable,
   patternVariableDeclarationOutsideFunctionOrMethod,

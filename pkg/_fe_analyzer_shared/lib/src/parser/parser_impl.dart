@@ -350,6 +350,9 @@ class Parser {
   /// `true` if the 'augmentations' feature is enabled.
   final bool isAugmentationsFeatureEnabled;
 
+  /// `true` if the 'remove-old-function-syntax' feature is enabled.
+  final bool _isRemoveOldFunctionSyntaxFeatureEnabled;
+
   /// `true` if the 'single-combinators' feature is enabled.
   final bool _isSingleCombinatorsFeatureEnabled;
 
@@ -369,6 +372,8 @@ class Parser {
        isAugmentationsFeatureEnabled = experimentalFeatures.isExperimentEnabled(
          ExperimentalFlag.augmentations,
        ),
+       _isRemoveOldFunctionSyntaxFeatureEnabled = experimentalFeatures
+           .isExperimentEnabled(ExperimentalFlag.removeOldFunctionSyntax),
        _isSingleCombinatorsFeatureEnabled = experimentalFeatures
            .isExperimentEnabled(ExperimentalFlag.singleCombinators);
 
@@ -1623,11 +1628,19 @@ class Parser {
         IdentifierContext.typedefDeclaration,
         isIdentifierRecovered,
       );
+      Token nameToken = token;
       token = typeParam.parseVariables(token, this);
+      Token beforeParameters = token;
       token = parseFormalParametersRequiredOpt(
         token,
         MemberKind.FunctionTypeAlias,
       );
+      // A missing name or parameter list has already been reported.
+      if (_isRemoveOldFunctionSyntaxFeatureEnabled &&
+          !nameToken.isSynthetic &&
+          !beforeParameters.next!.isSynthetic) {
+        reportRecoverableError(nameToken, diag.oldFunctionTypedef);
+      }
     }
     token = ensureSemicolon(token);
     listener.endTypedef(augmentToken, typedefKeyword, equals, token);
@@ -2239,47 +2252,35 @@ class Parser {
       if (typeParam != noTypeParamOrArg) {
         Token closer = typeParam.skip(token);
         if (closer.next!.isA(TokenType.OPEN_PAREN)) {
-          if (varFinalOrConst != null) {
-            if (memberKind != MemberKind.PrimaryConstructor) {
-              reportRecoverableError(
-                varFinalOrConst,
-                diag.functionTypedParameterVar,
-              );
-            } else {
-              if (!isPrimaryConstructorsFeatureEnabled) {
-                reportExperimentNotEnabled(
-                  ExperimentalFlag.primaryConstructors,
-                  varFinalOrConst,
-                  varFinalOrConst,
-                );
-              }
-            }
-          }
           beforeInlineFunctionType = token;
           token = closer.next!.endGroup!;
           next = token.next!;
         }
       }
     } else if (next.isA(TokenType.OPEN_PAREN)) {
-      if (varFinalOrConst != null) {
-        if (memberKind != MemberKind.PrimaryConstructor) {
+      beforeInlineFunctionType = token;
+      token = next.endGroup!;
+      next = token.next!;
+    }
+    if (beforeInlineFunctionType != null && varFinalOrConst != null) {
+      if (memberKind != MemberKind.PrimaryConstructor) {
+        // With the old syntax removed, it is an error even with a return type,
+        // so don't suggest replacing the modifier with one.
+        if (!_isRemoveOldFunctionSyntaxFeatureEnabled) {
           reportRecoverableError(
             varFinalOrConst,
             diag.functionTypedParameterVar,
           );
-        } else {
-          if (!isPrimaryConstructorsFeatureEnabled) {
-            reportExperimentNotEnabled(
-              ExperimentalFlag.primaryConstructors,
-              varFinalOrConst,
-              varFinalOrConst,
-            );
-          }
+        }
+      } else {
+        if (!isPrimaryConstructorsFeatureEnabled) {
+          reportExperimentNotEnabled(
+            ExperimentalFlag.primaryConstructors,
+            varFinalOrConst,
+            varFinalOrConst,
+          );
         }
       }
-      beforeInlineFunctionType = token;
-      token = next.endGroup!;
-      next = token.next!;
     }
     Token? varOrFinal;
     if (varFinalOrConst != null) {
@@ -2381,6 +2382,13 @@ class Parser {
     }
     if (endInlineFunctionType != null) {
       token = endInlineFunctionType;
+      // Inside a function type [diag.invalidInlineFunctionType] is reported,
+      // and a synthetic name means that the missing name is reported.
+      if (_isRemoveOldFunctionSyntaxFeatureEnabled &&
+          !inFunctionType &&
+          !nameToken.isSynthetic) {
+        reportRecoverableError(nameToken, diag.oldFunctionTypedParameter);
+      }
     }
     next = token.next!;
 
