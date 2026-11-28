@@ -282,6 +282,14 @@ enum ExperimentalFlag {
     experimentReleasedVersion: const Version(3, 0),
   ),
 
+  removeOldFunctionSyntax(
+    name: 'remove-old-function-syntax',
+    isEnabledByDefault: false,
+    isExpired: false,
+    experimentEnabledVersion: defaultLanguageVersion,
+    experimentReleasedVersion: defaultLanguageVersion,
+  ),
+
   sealedClass(
     name: 'sealed-class',
     isEnabledByDefault: true,

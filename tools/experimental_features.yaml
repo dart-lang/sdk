@@ -171,6 +171,9 @@ features:
   receiver-type-inference:
     help: "Type inference of generic receivers in non-empty contexts."
 
+  remove-old-function-syntax:
+    help: "Remove the old syntax for function-typed parameters and function typedefs."
+
 # Experiment flag only used for testing.
   test-experiment:
     help: >-

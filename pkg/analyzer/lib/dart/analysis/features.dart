@@ -99,6 +99,10 @@ abstract class Feature {
   /// Feature information for records.
   static final records = ExperimentalFeatures.records;
 
+  /// Feature information for the removal of the old function syntax.
+  static final remove_old_function_syntax =
+      ExperimentalFeatures.remove_old_function_syntax;
+
   /// Feature information for spread collections.
   static final spread_collections = ExperimentalFeatures.spread_collections;
 

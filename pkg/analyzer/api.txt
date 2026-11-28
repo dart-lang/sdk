@@ -648,6 +648,7 @@ package:analyzer/dart/analysis/features.dart:
     promotion_chain_intersection_join (static getter: ExperimentalFeature)
     receiver_type_inference (static getter: ExperimentalFeature)
     records (static getter: ExperimentalFeature)
+    remove_old_function_syntax (static getter: ExperimentalFeature)
     sealed_class (static getter: ExperimentalFeature)
     set_literals (static getter: ExperimentalFeature)
     single_combinators (static getter: ExperimentalFeature)
