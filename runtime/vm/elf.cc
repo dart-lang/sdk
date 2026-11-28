@@ -84,6 +84,7 @@ class ElfStringTable;
 
 // Align note sections and segments to 4 byte boundaries.
 static constexpr intptr_t kNoteAlignment = 4;
+static constexpr intptr_t kEhFrameHdrAlignment = 4;
 
 class ElfSection : public ZoneObject {
  public:
@@ -272,6 +273,8 @@ class Segment : public ZoneObject {
       case elf::ProgramHeaderType::PT_NOTE:
       case elf::ProgramHeaderType::PT_GNU_PROPERTY:
         return kNoteAlignment;
+      case elf::ProgramHeaderType::PT_GNU_EH_FRAME:
+        return kEhFrameHdrAlignment;
       case elf::ProgramHeaderType::PT_GNU_STACK:
         return 1;
       default:
@@ -901,6 +904,70 @@ class NoteSection : public BitsContainer {
                       kNoteAlignment) {}
 };
 
+#if !defined(TARGET_ARCH_IA32)
+class EhFrameHdrSection : public ElfSection {
+ public:
+  EhFrameHdrSection(Zone* zone,
+                    ElfWriter::Type t,
+                    const ElfSection* eh_frame,
+                    const GrowableArray<Dwarf::FrameDescriptionEntry>& fdes)
+      : ElfSection(t == ElfWriter::Type::Snapshot
+                       ? elf::SectionHeaderType::SHT_PROGBITS
+                       : elf::SectionHeaderType::SHT_NOBITS,
+                   /*allocate=*/true,
+                   /*executable=*/false,
+                   /*writable=*/false,
+                   kEhFrameHdrAlignment),
+        eh_frame_(ASSERT_NOTNULL(eh_frame)),
+        fdes_(zone, fdes.length()) {
+    fdes_.AddArray(fdes);
+  }
+
+  intptr_t FileSize() const override {
+    return type == elf::SectionHeaderType::SHT_NOBITS ? 0 : MemorySize();
+  }
+  intptr_t MemorySize() const override {
+    // 4-byte header + 4-byte eh_frame_ptr + 4-byte fde_count +
+    // 8 bytes per (initial_location, fde_address) search table entry.
+    return 12 + fdes_.length() * 8;
+  }
+  bool IsExcludedFromDebugInfo() const override { return true; }
+
+  void Write(ElfWriteStream* stream) const override {
+    if (type == elf::SectionHeaderType::SHT_NOBITS) return;
+
+    const intptr_t hdr_addr = memory_offset();
+    const intptr_t eh_frame_addr = eh_frame_->memory_offset();
+
+    stream->WriteByte(1);  // version
+    stream->WriteByte(Dwarf::DW_EH_PE_pcrel | Dwarf::DW_EH_PE_sdata4);
+    stream->WriteByte(Dwarf::DW_EH_PE_udata4);
+    stream->WriteByte(Dwarf::DW_EH_PE_datarel | Dwarf::DW_EH_PE_sdata4);
+
+    stream->WriteWord(static_cast<int32_t>(eh_frame_addr - (hdr_addr + 4)));
+    stream->WriteWord(static_cast<uint32_t>(fdes_.length()));
+
+#if defined(DEBUG)
+    intptr_t prev_initial_location = -1;
+#endif
+    for (const auto& fde : fdes_) {
+      const intptr_t initial_location = stream->FindValueForLabel(fde.label);
+      const intptr_t fde_address = eh_frame_addr + fde.record_offset;
+#if defined(DEBUG)
+      ASSERT(initial_location >= prev_initial_location);
+      prev_initial_location = initial_location;
+#endif
+      stream->WriteWord(static_cast<int32_t>(initial_location - hdr_addr));
+      stream->WriteWord(static_cast<int32_t>(fde_address - hdr_addr));
+    }
+  }
+
+ private:
+  const ElfSection* const eh_frame_;
+  GrowableArray<Dwarf::FrameDescriptionEntry> fdes_;
+};
+#endif  // !defined(TARGET_ARCH_IA32)
+
 // Abstract bits container that allows merging by just appending the portion
 // information (with properly adjusted offsets) of the other to this one.
 class ConcatenableBitsContainer : public BitsContainer {
@@ -1274,11 +1341,16 @@ void ElfWriter::FinalizeEhFrame() {
   DebugInfoStream dwarf_stream(zone_, &stream);
   Dwarf::WriteCallFrameInformationRecords(&dwarf_stream, fdes);
 
-  auto* const eh_frame = new (zone_)
-      BitsContainer(type_, /*executable=*/false, /*writable=*/false);
+  auto* const eh_frame =
+      new (zone_) BitsContainer(type_, /*executable=*/false, /*writable=*/false,
+                                /*alignment=*/compiler::target::kWordSize);
   eh_frame->AddPortion(dwarf_stream.buffer(), dwarf_stream.bytes_written(),
                        dwarf_stream.relocations());
-  section_table_->Add(eh_frame, ".eh_frame");
+
+  auto* const eh_frame_hdr =
+      new (zone_) EhFrameHdrSection(zone_, type_, eh_frame, fdes);
+  section_table_->Add(eh_frame_hdr, kEhFrameHdrName);
+  section_table_->Add(eh_frame, kEhFrameName);
 
 #if defined(DART_TARGET_OS_WINDOWS) && defined(TARGET_ARCH_IS_64_BIT)
   // Append Windows unwinding instructions to the end of .text section.
@@ -1398,8 +1470,8 @@ ProgramTable* SectionTable::CreateProgramTable(ElfSymbolTable* symtab) {
   //     RX mapping.
   //
   // These invariants imply the following order of segments: RO (program
-  // header,  .note.gnu.build-id, .dynstr, .dynsym, .hash, .rodata
-  // and .eh_frame), RX (.text), RW (.dynamic and .bss).
+  // header,  .note.gnu.build-id, .dynstr, .dynsym, .hash, .rodata,
+  // .eh_frame_hdr and .eh_frame), RX (.text), RW (.dynamic and .bss).
   //
   auto* const elf_header = new (zone_) ElfHeader(*program_table, *this);
 
@@ -1548,6 +1620,12 @@ ProgramTable* SectionTable::CreateProgramTable(ElfSymbolTable* symtab) {
   if (gnu_property != nullptr) {
     program_table->Add(new (zone_) Segment(
         zone_, gnu_property, elf::ProgramHeaderType::PT_GNU_PROPERTY));
+  }
+
+  auto* const eh_frame_hdr = Find(ElfWriter::kEhFrameHdrName);
+  if (eh_frame_hdr != nullptr) {
+    program_table->Add(new (zone_) Segment(
+        zone_, eh_frame_hdr, elf::ProgramHeaderType::PT_GNU_EH_FRAME));
   }
 
   return program_table;

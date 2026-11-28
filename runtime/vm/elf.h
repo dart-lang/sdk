@@ -91,6 +91,8 @@ class ElfWriter : public SharedObjectWriter {
   static constexpr const char kDataName[] = ".rodata";
   static constexpr const char kBssName[] = ".bss";
   static constexpr const char kDynamicTableName[] = ".dynamic";
+  static constexpr const char kEhFrameName[] = ".eh_frame";
+  static constexpr const char kEhFrameHdrName[] = ".eh_frame_hdr";
 
   void CreateBSS();
   void GenerateBuildId();

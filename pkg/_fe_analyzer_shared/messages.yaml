@@ -612,6 +612,29 @@ functionTypedParameterVar:
     - "void f(var x()) {}"
   exampleAllowOtherCodes: true
 
+oldFunctionTypedParameter:
+  type: syntacticError
+  parameters: none
+  problemMessage: "The old syntax for function-typed parameters is no longer supported."
+  correctionMessage: "Try using a function type before the parameter name, such as 'void Function() callback'."
+  analyzerCode: oldFunctionTypedParameter
+  hasPublishedDocs: false
+  experiments: remove-old-function-syntax
+  script:
+    - "void f(int g(String s)) {}"
+    - "class C { Function g; C(this.g()); }"
+
+oldFunctionTypedef:
+  type: syntacticError
+  parameters: none
+  problemMessage: "The old syntax for function typedefs is no longer supported."
+  correctionMessage: "Try using '=' and a function type, such as 'typedef Callback = void Function();'."
+  analyzerCode: oldFunctionTypedef
+  hasPublishedDocs: false
+  experiments: remove-old-function-syntax
+  script:
+    - "typedef int F(String s);"
+
 abstractClassMember:
   type: syntacticError
   parameters: none

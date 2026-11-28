@@ -697,6 +697,8 @@ import 'number_literals_with_separators_test.dart'
     as number_literals_with_separators;
 import 'obsolete_colon_for_default_value_test.dart'
     as obsolete_colon_for_default_value;
+import 'old_function_typed_parameter_test.dart' as old_function_typed_parameter;
+import 'old_function_typedef_test.dart' as old_function_typedef;
 import 'on_repeated_test.dart' as on_repeated;
 import 'optional_parameter_in_operator_test.dart'
     as optional_parameter_in_operator;
@@ -1407,6 +1409,8 @@ main() {
     nullable_type_in_with_clause.main();
     number_literals_with_separators.main();
     obsolete_colon_for_default_value.main();
+    old_function_typed_parameter.main();
+    old_function_typedef.main();
     on_repeated.main();
     optional_parameter_in_operator.main();
     override_on_non_overriding_field.main();

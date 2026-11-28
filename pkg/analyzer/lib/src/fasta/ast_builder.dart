@@ -1929,6 +1929,8 @@ class AstBuilder extends StackListener {
     }
 
     if (functionTypedSuffix != null &&
+        // When the old syntax is removed, the parser reports it instead.
+        !_featureSet.isEnabled(Feature.remove_old_function_syntax) &&
         (thisKeyword != null || superKeyword != null) &&
         keyword is KeywordToken) {
       var keywordKind = keyword.keyword;
