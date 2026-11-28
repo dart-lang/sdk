@@ -43,6 +43,7 @@ enum class ProgramHeaderType : uint32_t {
   PT_DYNAMIC = 2,
   PT_NOTE = 4,
   PT_PHDR = 6,
+  PT_GNU_EH_FRAME = 0x6474e550,
   PT_GNU_STACK = 0x6474e551,
   PT_GNU_PROPERTY = 0x6474e553,
 };

@@ -160,6 +160,11 @@ class Dwarf : public ZoneObject {
   void WriteLineNumberProgram(DwarfWriteStream* stream);
 
 #if !defined(TARGET_ARCH_IA32)
+  static constexpr uint8_t DW_EH_PE_udata4 = 0x03;
+  static constexpr uint8_t DW_EH_PE_sdata4 = 0x0b;
+  static constexpr uint8_t DW_EH_PE_pcrel = 0x10;
+  static constexpr uint8_t DW_EH_PE_datarel = 0x30;
+
   // A frame description entry (used in the call frame information records)
   // needs two pieces of information from the SharedObjectWriter:
   struct FrameDescriptionEntry {
@@ -168,13 +173,16 @@ class Dwarf : public ZoneObject {
     intptr_t label;
     // * The size of the memory space to cover from the starting address.
     intptr_t size;
+    // * Populated by WriteCallFrameInformationRecords with the stream offset
+    //   of the emitted FDE record.
+    intptr_t record_offset = -1;
   };
 
   // Only used for non-assembly outputs; the AssemblyImageWriter inserts
-  // approrpiate CFI directives directly into the generated assembly.
+  // appropriate CFI directives directly into the generated assembly.
   static void WriteCallFrameInformationRecords(
       DebugInfoStream* stream,
-      const GrowableArray<FrameDescriptionEntry>& fdes);
+      GrowableArray<FrameDescriptionEntry>& fdes);
 #endif
 
  private:
@@ -227,9 +235,6 @@ class Dwarf : public ZoneObject {
   static constexpr intptr_t DW_CFA_offset = 0x80;
   static constexpr intptr_t DW_CFA_val_offset = 0x14;
   static constexpr intptr_t DW_CFA_def_cfa = 0x0c;
-
-  static constexpr uint8_t DW_EH_PE_pcrel = 0x10;
-  static constexpr uint8_t DW_EH_PE_sdata4 = 0x0b;
 
   enum {
     kCompilationUnit = 1,
