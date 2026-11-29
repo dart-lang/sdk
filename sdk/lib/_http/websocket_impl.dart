@@ -274,6 +274,7 @@ class _WebSocketProtocolTransformer
   final bool _serverSide;
   final Uint8List _maskingBytes = Uint8List(4);
   final BytesBuilder _payload = BytesBuilder(copy: false);
+  final BytesBuilder _controlPayload = BytesBuilder(copy: false);
 
   final int _maxPayloadLength;
 
@@ -410,22 +411,21 @@ class _WebSocketProtocolTransformer
           if (_masked) {
             _unmask(index, payloadLength, buffer);
           }
-          // Control frame and data frame share _payloads.
-          _payload.add(
-            Uint8List.view(
-              buffer.buffer,
-              buffer.offsetInBytes + index,
-              payloadLength,
-            ),
+          var payloadChunk = Uint8List.view(
+            buffer.buffer,
+            buffer.offsetInBytes + index,
+            payloadLength,
           );
           index += payloadLength;
           if (_isControlFrame()) {
+            _controlPayload.add(payloadChunk);
             if (_remainingPayloadBytes == 0) _controlFrameEnd();
           } else {
             if (_currentMessageType != _WebSocketMessageType.TEXT &&
                 _currentMessageType != _WebSocketMessageType.BINARY) {
               throw WebSocketException("Protocol error");
             }
+            _payload.add(payloadChunk);
             if (_remainingPayloadBytes == 0) _messageFrameEnd();
           }
 
@@ -512,6 +512,7 @@ class _WebSocketProtocolTransformer
         switch (_opcode) {
           case _WebSocketOpcode.CLOSE:
             _state = CLOSED;
+            _payload.clear();
             closeCode = WebSocketStatus.noStatusReceived;
             _eventSink!.close();
             break;
@@ -565,7 +566,7 @@ class _WebSocketProtocolTransformer
     switch (_opcode) {
       case _WebSocketOpcode.CLOSE:
         closeCode = WebSocketStatus.noStatusReceived;
-        var payload = _payload.takeBytes();
+        var payload = _controlPayload.takeBytes();
         if (payload.isNotEmpty) {
           if (payload.length == 1) {
             throw WebSocketException("Protocol error");
@@ -591,6 +592,7 @@ class _WebSocketProtocolTransformer
           }
         }
         _state = CLOSED;
+        _payload.clear();
         _timelineLogger?.logClose(
           direction: _WebSocketTrafficDirection.inbound,
           closeCode: closeCode,
@@ -605,7 +607,7 @@ class _WebSocketProtocolTransformer
         break;
 
       case _WebSocketOpcode.PING:
-        var payload = _payload.takeBytes();
+        var payload = _controlPayload.takeBytes();
         _timelineLogger?.logPing(
           payload.length,
           _WebSocketTrafficDirection.inbound,
@@ -617,7 +619,7 @@ class _WebSocketProtocolTransformer
         _eventSink!.add(_WebSocketPing(payload));
 
       case _WebSocketOpcode.PONG:
-        var payload = _payload.takeBytes();
+        var payload = _controlPayload.takeBytes();
         _timelineLogger?.logPong(
           payload.length,
           _WebSocketTrafficDirection.inbound,
@@ -1111,6 +1113,10 @@ class _WebSocketOutgoingTransformer
   ) {
     bool mask = !serverSide; // Masking not implemented for server.
     int dataLength = data == null ? 0 : data.length;
+    assert(
+      (opcode != _WebSocketOpcode.PING && opcode != _WebSocketOpcode.PONG) ||
+          dataLength <= 125,
+    );
     // Determine the header size.
     int headerSize = (mask) ? 6 : 2;
     if (dataLength > 65535) {
