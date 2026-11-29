@@ -4,8 +4,10 @@
 
 // SharedOptions=--enable-experiment=enhanced-parts
 
-part 'wrong_part_of_part.dart';
+// The formatter puts a blank line above the static error marker.
+// dart format off
 
+part 'wrong_part_of_part.dart';
 //   ^^^^^^^^^^^^^^^^^^^^^^^^^
 // [analyzer] COMPILE_TIME_ERROR.PART_OF_DIFFERENT_LIBRARY
 // [cfe] Using 'tests/language/part/enhanced_parts/wrong_part_of_part.dart' as part of 'tests/language/part/enhanced_parts/wrong_part_of_error_test.dart' but its 'part of' declaration says 'tests/language/part/enhanced_parts/wrong_part_of_other_lib.dart'.

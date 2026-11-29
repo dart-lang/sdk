@@ -2,6 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// The formatter puts a blank line above the static error marker.
+// dart format off
+
 // Should be valid for both `part` directives of ../non_tree_error_test.dart`,
 // since they refer to this file using `./non_tree_files//non_tree_part1.dart`
 // and `.//non_tree_files/non_tree_part1.dart`.
