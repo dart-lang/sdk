@@ -2569,6 +2569,15 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
     PartDirective? firstPartDirective;
     var unit = resolvedUnit.unit;
     for (var directive in unit.directives) {
+      var isDeleted = fileEdit.edits.any(
+        (edit) =>
+            edit.replacement.isEmpty &&
+            edit.offset <= directive.offset &&
+            edit.end >= directive.end,
+      );
+      if (isDeleted) {
+        continue;
+      }
       if (directive is LibraryDirective) {
         libraryDirective = directive;
       } else if (directive is ImportDirective) {
@@ -2935,7 +2944,9 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
 
       // Also ensure there's a blank line between the directives and the other
       // code.
-      insertEmptyLineAfter = fileEdit.edits.isNotEmpty;
+      insertEmptyLineAfter = fileEdit.edits.any(
+        (edit) => edit.replacement.isNotEmpty,
+      );
     } else {
       offset = unit.end;
     }
