@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -1258,9 +1259,17 @@ void main(List<String> args) async {
         dartAppUri.resolve('bin/$packageName.dart'),
       );
       await mainFile.create(recursive: true);
-      mainFile.writeAsString('''
+      await mainFile.writeAsString('''
+import 'dart:convert';
+import 'dart:io';
+
 void main(List<String> args) async {
-  await Future.delayed(Duration(days: 1000000));
+  stdout.writeln('ready');
+  await stdout.flush();
+  await stdin
+      .transform(utf8.decoder)
+      .transform(const LineSplitter())
+      .firstWhere((line) => line == 'done', orElse: () => '');
 }
 ''');
       Future<RunProcessResult> doInstall(int expectedExitCode) async {
@@ -1282,37 +1291,74 @@ void main(List<String> args) async {
         environment: environment,
         runInShell: true,
       );
+      final ready = Completer<void>();
+      final stdoutSub = runningProcess.stdout
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(
+            (line) {
+              if (line == 'ready' && !ready.isCompleted) {
+                ready.complete();
+              }
+            },
+            onDone: () {
+              if (!ready.isCompleted) {
+                ready.completeError(
+                  StateError('$packageName exited before becoming ready.'),
+                );
+              }
+            },
+          );
+      final stderrSub = runningProcess.stderr
+          .transform(utf8.decoder)
+          .listen(logger.severe);
 
-      final installWhileRunningResult = await doInstall(
-        Platform.isWindows ? errorExitCode : 0,
-      );
-      if (Platform.isWindows) {
-        expect(
-          installWhileRunningResult.stderr,
-          contains('The application might be in use.'),
+      try {
+        await ready.future;
+
+        final installWhileRunningResult = await doInstall(
+          Platform.isWindows ? errorExitCode : 0,
         );
-      } else {
-        expect(installWhileRunningResult.stderr, isEmpty);
-      }
+        if (Platform.isWindows) {
+          expect(
+            installWhileRunningResult.stderr,
+            contains('The application might be in use.'),
+          );
+        } else {
+          expect(installWhileRunningResult.stderr, isEmpty);
+        }
 
-      final uninstallWhileRunningResult = await _runDartdev(
-        fromDartdevSource,
-        'uninstall',
-        [packageName],
-        null,
-        environment,
-        expectedExitCode: Platform.isWindows ? errorExitCode : 0,
-      );
-      if (Platform.isWindows) {
-        expect(
-          uninstallWhileRunningResult.stderr,
-          contains('The application might be in use.'),
+        final uninstallWhileRunningResult = await _runDartdev(
+          fromDartdevSource,
+          'uninstall',
+          [packageName],
+          null,
+          environment,
+          expectedExitCode: Platform.isWindows ? errorExitCode : 0,
         );
-      } else {
-        expect(uninstallWhileRunningResult.stderr, isEmpty);
+        if (Platform.isWindows) {
+          expect(
+            uninstallWhileRunningResult.stderr,
+            contains('The application might be in use.'),
+          );
+        } else {
+          expect(uninstallWhileRunningResult.stderr, isEmpty);
+        }
+      } finally {
+        // Signal the helper app to exit via stdin rather than calling
+        // `runningProcess.kill()`. On Windows, `runInShell: true` spawns
+        // `cmd.exe` to execute the `.bat` shim, and killing `cmd.exe` does not
+        // terminate the child Dart process.
+        try {
+          runningProcess.stdin.writeln('done');
+          await runningProcess.stdin.close();
+        } on IOException {
+          // Ignore if the process has already exited.
+        }
+        await runningProcess.exitCode;
+        await stdoutSub.cancel();
+        await stderrSub.cancel();
       }
-
-      runningProcess.kill();
     });
   });
 }
