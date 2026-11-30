@@ -503,7 +503,7 @@ class _DynamicDispatcherCodeGenerator extends CodeGenerator {
     final typeArgsLocal = b.addLocal(translator.typeArrayTypeRef);
     if (callerShape.typeCount == 0) {
       final emptyArray = translator.constants.makeArrayOf(
-        translator.coreTypes.typeNonNullableRawType,
+        translator.typeType,
         ConstantList.empty,
       );
       translator.constants.instantiateConstant(
