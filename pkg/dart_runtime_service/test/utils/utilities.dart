@@ -19,6 +19,7 @@ import 'mocks.dart';
 Future<DartRuntimeService> createDartRuntimeServiceForTest({
   required DartRuntimeServiceOptions config,
   DartRuntimeServiceBackendBuilder? backendBuilder,
+  Set<String> historyStreams = const <String>{},
 }) async {
   DartRuntimeService? service;
   addTearDown(() async => await service?.shutdown());
@@ -27,7 +28,10 @@ Future<DartRuntimeService> createDartRuntimeServiceForTest({
     config: config,
     backendBuilder:
         backendBuilder ??
-        (frontend) => FakeDartRuntimeServiceBackend(frontend: frontend),
+        (frontend) => FakeDartRuntimeServiceBackend(
+          frontend: frontend,
+          historyStreams: historyStreams,
+        ),
   );
   return service;
 }

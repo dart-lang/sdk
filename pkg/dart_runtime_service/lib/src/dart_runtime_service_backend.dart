@@ -30,6 +30,10 @@ abstract class DartRuntimeServiceBackend<IM extends IsolateManager> {
   /// Adds support for expression evaluation if non-null.
   ExpressionEvaluator? get expressionEvaluator => null;
 
+  /// Stream IDs for which [EventStreamManager] automatically records and
+  /// replays event history.
+  Set<String> get historyStreams => const <String>{};
+
   /// Used by [DartRuntimeService] to create a [ClientManager].
   ///
   /// Backend implementations should override this method and return their own

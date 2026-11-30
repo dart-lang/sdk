@@ -13,7 +13,10 @@ import 'package:dart_runtime_service/dart_runtime_service_io.dart';
 /// a full backend implementation.
 base class FakeDartRuntimeServiceBackend extends DartRuntimeServiceBackend
     with DartRuntimeServiceIoBackend {
-  FakeDartRuntimeServiceBackend({required super.frontend});
+  FakeDartRuntimeServiceBackend({
+    required super.frontend,
+    this.historyStreams = const <String>{},
+  });
 
   @override
   Future<void> initialize() async {}
@@ -46,6 +49,9 @@ base class FakeDartRuntimeServiceBackend extends DartRuntimeServiceBackend
 
   @override
   ExpressionEvaluator? get expressionEvaluator => null;
+
+  @override
+  final Set<String> historyStreams;
 
   @override
   ClientManager<DartRuntimeServiceBackend> clientManagerBuilder() {

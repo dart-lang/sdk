@@ -7,7 +7,8 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:dart_runtime_service/dart_runtime_service.dart';
+import 'package:dart_runtime_service/dart_runtime_service.dart'
+    hide LoggingRepository;
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:vm_service/vm_service.dart';
 

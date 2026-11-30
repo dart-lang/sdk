@@ -10,7 +10,6 @@ import 'package:logging/logging.dart';
 import 'package:vm_service/vm_service.dart' as vm;
 
 import 'dds_backend.dart';
-import 'logging_repository.dart';
 
 final _logger = Logger('DdsStreamManager');
 
@@ -52,7 +51,7 @@ final class DdsStreamManager {
     vm.EventStreams.kIsolate,
   };
 
-  static const _loggingRepositoryStreams = <String>{
+  static const loggingRepositoryStreams = <String>{
     _kLoggingStream,
     _kStdoutStream,
     _kStderrStream,
@@ -62,7 +61,7 @@ final class DdsStreamManager {
 
   static final _ddsCoreStreams = <String>{
     ..._isolateManagerStreams,
-    ..._loggingRepositoryStreams,
+    ...loggingRepositoryStreams,
   };
 
   /// Core VM service streams that cannot be targeted by [postEvent].
@@ -77,14 +76,10 @@ final class DdsStreamManager {
     vm.EventStreams.kVM,
   };
 
-  final loggingRepositories = <String, LoggingRepository>{};
   final _streamSubscriptions = <String, StreamSubscription<vm.Event>>{};
 
   /// Initializes core stream subscriptions with the target VM service.
   Future<void> initialize() async {
-    for (final stream in _loggingRepositoryStreams) {
-      loggingRepositories[stream] = LoggingRepository();
-    }
     for (final stream in _ddsCoreStreams) {
       _streamSubscriptions[stream] = backend.vmServiceClient
           .onEvent(stream)
@@ -120,14 +115,6 @@ final class DdsStreamManager {
       backend.isolateManager.handleIsolateEvent(event);
     }
 
-    if (loggingRepositories[streamId] case final loggingRepo?) {
-      if (event.json case final Map<String, Object?> eventJson) {
-        loggingRepo.add(<String, Object?>{
-          StreamEvent.kEvent: eventJson,
-          StreamEvent.kStreamId: streamId,
-        });
-      }
-    }
     backend.frontend.eventStreams.streamNotify(
       data: VmServiceStreamEvent(event: event, streamId: streamId),
       streamId: streamId,
@@ -135,38 +122,16 @@ final class DdsStreamManager {
   }
 
   /// Retrieves the recorded event history for [stream].
-  List<Map<String, Object?>>? getStreamHistory(String stream) {
-    final repo = loggingRepositories[stream];
-    if (repo == null) {
-      return null;
-    }
-    return <Map<String, Object?>>[
-      for (final event in repo())
-        (event[StreamEvent.kEvent] as Map<String, Object?>?) ?? event,
-    ];
-  }
+  List<Map<String, Object?>>? getStreamHistory(String stream) =>
+      backend.frontend.eventStreams.getStreamHistory(stream);
 
   /// Returns the buffer size of the logging stream history repository.
-  int getLogHistorySize() {
-    final repo = loggingRepositories[_kLoggingStream];
-    return repo?.bufferSize ?? 0;
-  }
+  int getLogHistorySize() =>
+      backend.frontend.eventStreams.getStreamHistorySize(_kLoggingStream);
 
   /// Sets the buffer size of the logging stream history repository.
-  void setLogHistorySize(int size) {
-    if (size < 0) {
-      throw json_rpc.RpcException.invalidParams(
-        "'size' must be greater or equal to zero",
-      );
-    }
-    final repo = loggingRepositories[_kLoggingStream];
-    if (repo == null) {
-      throw json_rpc.RpcException.invalidParams(
-        'Logging stream history is not enabled.',
-      );
-    }
-    repo.resize(size);
-  }
+  void setLogHistorySize(int size) =>
+      backend.frontend.eventStreams.setStreamHistorySize(_kLoggingStream, size);
 
   /// Posts an event to [stream] with [eventKind] and [eventData].
   ///
@@ -213,16 +178,12 @@ final class DdsStreamManager {
 
   /// Handles when a new client subscribes to [streamId].
   ///
-  /// Sends any historical logs for [streamId] to [client] and forwards
-  /// `_includePrivateMembers` updates to the VM service.
+  /// Forwards `_includePrivateMembers` updates to the VM service.
   Future<void> onClientSubscribe(
     Client client,
     String streamId, {
     required Map<String, Object?> params,
   }) async {
-    // Send historical logs before awaiting so events delivered while the
-    // VM service request is in flight are not duplicated in the replay.
-    loggingRepositories[streamId]?.sendHistoricalLogs(client);
     if (params[_kIncludePrivateMembersKey] case final bool includePrivates) {
       try {
         await backend.vmServiceClient.callMethod(
@@ -303,7 +264,7 @@ final class DdsStreamManager {
   Future<void> shutdown() async {
     final subscriptions = _streamSubscriptions.values.toList();
     _streamSubscriptions.clear();
-    loggingRepositories.clear();
+    backend.frontend.eventStreams.clearStreamHistory();
     for (final sub in subscriptions) {
       await sub.cancel();
     }

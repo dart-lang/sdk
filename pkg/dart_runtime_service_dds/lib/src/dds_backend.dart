@@ -109,6 +109,9 @@ class DartRuntimeServiceDdsBackend
   ExpressionEvaluator? get expressionEvaluator => _expressionEvaluator;
   late final DdsExpressionEvaluator _expressionEvaluator;
 
+  @override
+  Set<String> get historyStreams => DdsStreamManager.loggingRepositoryStreams;
+
   vm.VmService get vmServiceClient => _vmServiceClient!;
 
   @override

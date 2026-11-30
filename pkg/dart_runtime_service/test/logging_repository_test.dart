@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:dart_runtime_service_dds/src/logging_repository.dart';
+import 'package:dart_runtime_service/dart_runtime_service.dart';
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:test/test.dart';
 
@@ -22,8 +22,9 @@ void main() {
       );
     });
 
-    test('resize rejects sizes above maximum', () {
+    test('resize rejects negative sizes and sizes above maximum', () {
       final repo = LoggingRepository();
+      expect(() => repo.resize(-1), throwsA(isA<json_rpc.RpcException>()));
       expect(() => repo.resize(100_001), throwsA(isA<json_rpc.RpcException>()));
     });
   });
