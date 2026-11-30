@@ -5,16 +5,11 @@
 // The formatter puts a blank line above the static error marker.
 // dart format off
 
-part of "self_part_part1.dart";
-//      ^^^^^^^^^^^^^^^^^^^^^^
-// [analyzer] COMPILE_TIME_ERROR.PART_OF_NON_PART
-// [cfe] A file can't be a part of itself.
+part of 'self_part_error_test.dart';
 
-part "self_part_part1.dart";
+part 'self_part_part1.dart';
 //   ^^^^^^^^^^^^^^^^^^^^^^
-// [analyzer] COMPILE_TIME_ERROR.PART_OF_NON_PART
+// [analyzer] COMPILE_TIME_ERROR.DUPLICATE_PART
 // [cfe] A file can't be a part of itself.
 
-main() {
-  print('part should not be able to recursively include self as library part');
-}
+int x = 42;
