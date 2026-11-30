@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:code_assets/code_assets.dart';
+import 'package:dart2native/dart2native.dart' show hasCliBundleNote;
 import 'package:dartdev/src/commands/compile.dart'
     show
         CompileNativeCommand,
@@ -214,9 +215,21 @@ void defineCrossCompileTests() {
       true,
       reason: 'Executable not found: ${exeFile.path}',
     );
-    // Also when cross-compiling on a Linux host, whose `dartcliruntime` only
-    // runs programs compiled for the host.
+    // Verify the produced executable targets the requested architecture.
     expect(_ElfValidator.architecture(exeFile), target.architecture);
+    if (target.os == OS.linux) {
+      final snapshotFile = File(
+        path.join(outDir, 'bundle', 'lib', 'libdartaotmain.so'),
+      );
+      if (target == Target.current || hasCliBundleNote(exeFile.path)) {
+        expect(
+          snapshotFile.existsSync(),
+          true,
+          reason: 'Snapshot not found: ${snapshotFile.path}',
+        );
+        expect(_ElfValidator.architecture(snapshotFile), target.architecture);
+      }
+    }
 
     if (target != Target.current) return;
 
