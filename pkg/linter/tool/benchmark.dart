@@ -68,13 +68,21 @@ Future<void> lintFiles(
 }) async {
   // Setup an error watcher to track whether an error was logged to stderr so
   // we can set the exit code accordingly.
-  var errorWatcher = _ErrorWatchingSink(errorSink);
+  var previousErrorSink = errorSink;
+  var errorWatcher = _ErrorWatchingSink(previousErrorSink);
   errorSink = errorWatcher;
-  var diagnostics = await TestLinter(rules, dartSdkPath).lintFiles(filesToLint);
-  if (errorWatcher.encounteredError) {
-    exitCode = loggedAnalyzerErrorExitCode;
-  } else if (diagnostics.isNotEmpty) {
-    exitCode = _maxSeverity(diagnostics);
+  try {
+    var diagnostics = await TestLinter(
+      rules,
+      dartSdkPath,
+    ).lintFiles(filesToLint);
+    if (errorWatcher.encounteredError) {
+      exitCode = loggedAnalyzerErrorExitCode;
+    } else if (diagnostics.isNotEmpty) {
+      exitCode = _maxSeverity(diagnostics);
+    }
+  } finally {
+    errorSink = previousErrorSink;
   }
 }
 
@@ -181,26 +189,31 @@ Future<void> writeBenchmarks(
   List<File> filesToLint, {
   required List<AbstractAnalysisRule> rules,
   required String? dartSdkPath,
+  List<String>? coreRuleset,
+  List<String>? recommendedRuleset,
+  List<String>? flutterRuleset,
 }) async {
+  analysisRuleTimers.timers.clear();
   var timings = <String, int>{};
   for (var i = 0; i < benchmarkRuns; ++i) {
     await lintFiles(filesToLint, rules: rules, dartSdkPath: dartSdkPath);
     analysisRuleTimers.timers.forEach((n, t) {
-      var timing = t.elapsedMilliseconds;
+      var timing = t.elapsedMicroseconds;
+      t.reset();
       var previous = timings[n];
       timings[n] = previous == null ? timing : math.min(previous, timing);
     });
   }
 
-  var coreRuleset = await dartCoreLints;
-  var recommendedRuleset = await dartRecommendedLints;
-  var flutterRuleset = await flutterUserLints;
+  coreRuleset ??= await dartCoreLints;
+  recommendedRuleset ??= await dartRecommendedLints;
+  flutterRuleset ??= await flutterUserLints;
 
   var stats = timings.keys.map((t) {
     var rulesets = [
-      if (coreRuleset.contains(t)) 'core',
-      if (recommendedRuleset.contains(t)) 'recommended',
-      if (flutterRuleset.contains(t)) 'flutter',
+      if (coreRuleset!.contains(t)) 'core',
+      if (recommendedRuleset!.contains(t)) 'recommended',
+      if (flutterRuleset!.contains(t)) 'flutter',
     ];
 
     var details = rulesets.isEmpty ? '' : " [${rulesets.join(', ')}]";
@@ -209,6 +222,9 @@ Future<void> writeBenchmarks(
   out.writeTimings(stats, 0);
 }
 
+String _formatMilliseconds(int microseconds) =>
+    (microseconds / 1000).toStringAsFixed(3);
+
 int _maxSeverity(List<Diagnostic> diagnostics) => diagnostics.fold(
   0,
   (value, e) => math.max(value, e.diagnosticCode.severity.ordinal),
@@ -216,12 +232,13 @@ int _maxSeverity(List<Diagnostic> diagnostics) => diagnostics.fold(
 
 class Stat implements Comparable<Stat> {
   final String name;
-  final int elapsed;
+  final int elapsedMicroseconds;
 
-  new(this.name, this.elapsed);
+  new(this.name, this.elapsedMicroseconds);
 
   @override
-  int compareTo(Stat other) => other.elapsed - elapsed;
+  int compareTo(Stat other) =>
+      other.elapsedMicroseconds.compareTo(elapsedMicroseconds);
 }
 
 class _ErrorWatchingSink implements StringSink {
@@ -270,7 +287,12 @@ extension on StringSink {
       0,
       (prev, element) => math.max(prev, element.length),
     );
-    var longestTime = 8;
+    var totalMicroseconds = timings.fold<int>(
+      0,
+      (prev, element) => prev + element.elapsedMicroseconds,
+    );
+    var totalFormatted = _formatMilliseconds(totalMicroseconds);
+    var longestTime = math.max(8, totalFormatted.length + 1);
     var tableWidth = math.max(summaryLength, longestName + longestTime);
     var pad = tableWidth - longestName;
     var line = ''.padLeft(tableWidth, '-');
@@ -279,20 +301,15 @@ extension on StringSink {
     writeln(line);
     writeln('${'Timings'.padRight(longestName)}${'ms'.padLeft(pad)}');
     writeln(line);
-    var totalTime = 0;
 
     timings.sort();
     for (var stat in timings) {
-      totalTime += stat.elapsed;
-      writeln(
-        '${stat.name.padRight(longestName)}${stat.elapsed.toString().padLeft(pad)}',
-      );
+      var formatted = _formatMilliseconds(stat.elapsedMicroseconds);
+      writeln('${stat.name.padRight(longestName)}${formatted.padLeft(pad)}');
     }
 
     writeln(line);
-    writeln(
-      '${'Total'.padRight(longestName)}${totalTime.toString().padLeft(pad)}',
-    );
+    writeln('${'Total'.padRight(longestName)}${totalFormatted.padLeft(pad)}');
     writeln(line);
   }
 }
