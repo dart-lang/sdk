@@ -20,30 +20,32 @@ import 'dart:math';
 part 'stream.dart';
 
 abstract interface class Future<T> {
-  factory Future(FutureOr<T> computation()) => throw 0;
+  factory Future(FutureOr<T> Function() computation) => throw 0;
 
-  factory Future.delayed(Duration duration, [FutureOr<T> computation()?]) =>
-      throw 0;
+  factory Future.delayed(
+    Duration duration, [
+    FutureOr<T> Function()? computation,
+  ]) => throw 0;
 
   factory Future.error(Object error, [StackTrace? stackTrace]) => throw 0;
 
-  factory Future.microtask(FutureOr<T> computation()) => throw 0;
+  factory Future.microtask(FutureOr<T> Function() computation) => throw 0;
 
   factory Future.value([FutureOr<T>? value]) => throw 0;
 
   @Since("3.10")
   factory Future.syncValue([FutureOr<T>? value]) => throw 0;
 
-  Future<T> catchError(Function onError, {bool test(Object error)?});
+  Future<T> catchError(Function onError, {bool Function(Object error)? test});
 
-  Future<R> then<R>(FutureOr<R> onValue(T value), {Function? onError});
+  Future<R> then<R>(FutureOr<R> Function(T value) onValue, {Function? onError});
 
-  Future<T> whenComplete(FutureOr<void> action());
+  Future<T> whenComplete(FutureOr<void> Function() action);
 
   static Future<List<T>> wait<T>(
     Iterable<Future<T>> futures, {
     bool eagerError = false,
-    void cleanUp(T successValue)?,
+    void Function(T successValue)? cleanUp,
   }) => throw 0;
 }
 
@@ -90,13 +92,16 @@ abstract mixin class Stream<T> {
   Stream<R> cast<R>();
 
   StreamSubscription<T> listen(
-    void onData(T event)?, {
+    void Function(T event)? onData, {
     Function? onError,
-    void onDone()?,
+    void Function()? onDone,
     bool? cancelOnError,
   });
 
-  Stream<T> handleError(Function onError, {bool test(error)?});
+  Stream<T> handleError(
+    Function onError, {
+    bool Function(dynamic error)? test,
+  });
 }
 
 abstract interface class StreamIterator<T> {}
@@ -108,11 +113,11 @@ abstract interface class StreamSubscription<T> {
 
   Future<void> cancel();
 
-  void onData(void handleData(T data)?);
+  void onData(void Function(T data)? handleData);
 
   void onError(Function? handleError);
 
-  void onDone(void handleDone()?);
+  void onDone(void Function()? handleDone);
 
   void pause([Future<void>? resumeSignal]);
 
@@ -255,12 +260,14 @@ const JsonCodec json = JsonCodec();
 
 final class JsonCodec {
   const JsonCodec({
-    Object? reviver(Object? key, Object? value)?,
-    Object? toEncodable(dynamic object)?,
+    Object? Function(Object? key, Object? value)? reviver,
+    Object? Function(dynamic object)? toEncodable,
   });
 
-  String encode(Object? value, {Object? toEncodable(dynamic object)?}) =>
-      throw 0;
+  String encode(
+    Object? value, {
+    Object? Function(dynamic object)? toEncodable,
+  }) => throw 0;
 }
 
 abstract mixin class StringConversionSink {}
@@ -269,7 +276,7 @@ typedef StringConversionSinkMixin = StringConversionSink;
 
 String jsonEncode(
   Object? object, {
-  Object? toEncodable(Object? nonEncodable)?,
+  Object? Function(Object? nonEncodable)? toEncodable,
 }) => throw 0;
 '''),
 ]);
@@ -562,25 +569,25 @@ abstract mixin class Iterable<E> {
 
   bool contains(Object? element);
 
-  Iterable<T> expand<T>(Iterable<T> toElements(E element));
+  Iterable<T> expand<T>(Iterable<T> Function(E element) toElements);
 
-  E firstWhere(bool test(E element), {E orElse()?});
+  E firstWhere(bool Function(E element) test, {E Function()? orElse});
 
-  T fold<T>(T initialValue, T combine(T previousValue, E element));
+  T fold<T>(T initialValue, T Function(T previousValue, E element) combine);
 
-  void forEach(void action(E element));
+  void forEach(void Function(E element) action);
 
-  E lastWhere(bool test(E element), {E orElse()?});
+  E lastWhere(bool Function(E element) test, {E Function()? orElse});
 
-  Iterable<T> map<T>(T toElement(E e));
+  Iterable<T> map<T>(T Function(E e) toElement);
 
-  E singleWhere(bool test(E element), {E orElse()?});
+  E singleWhere(bool Function(E element) test, {E Function()? orElse});
 
   List<E> toList({bool growable = true});
 
   Set<E> toSet();
 
-  Iterable<E> where(bool test(E element));
+  Iterable<E> where(bool Function(E element) test);
 
   Iterable<T> whereType<T>();
 }
@@ -602,7 +609,7 @@ abstract interface class List<E> implements Iterable<E> {
 
   external factory List.generate(
     int length,
-    E generator(int index), {
+    E Function(int index) generator, {
     bool growable = true,
   });
 
@@ -649,8 +656,8 @@ abstract interface class Map<K, V> {
 
   factory Map.fromIterable(
     Iterable iterable, {
-    K key(dynamic element)?,
-    V value(dynamic element)?,
+    K Function(dynamic element)? key,
+    V Function(dynamic element)? value,
   }) = LinkedHashMap<K, V>.fromIterable;
 
   factory Map.fromIterables(Iterable<K> keys, Iterable<V> values) =
@@ -684,9 +691,9 @@ abstract interface class Map<K, V> {
 
   bool containsValue(Object? value);
 
-  void forEach(void action(K key, V value));
+  void forEach(void Function(K key, V value) action);
 
-  V putIfAbsent(K key, V ifAbsent());
+  V putIfAbsent(K key, V Function() ifAbsent);
 
   V? remove(Object? key);
 }
