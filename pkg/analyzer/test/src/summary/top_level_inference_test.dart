@@ -12973,6 +12973,7 @@ library
 
   test_instanceField_functionTypeAlias_doesNotUseItsTypeParameter() async {
     var library = await _encodeDecodeLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F<T>();
 
 class A<T> {
@@ -12992,46 +12993,46 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:23) (firstTokenOffset:17) (offset:23)
+        #F1 class A (nameOffset:39) (firstTokenOffset:33) (offset:39)
           element: <testLibrary>::@class::A
           typeParameters
-            #F2 T (nameOffset:25) (firstTokenOffset:25) (offset:25)
+            #F2 T (nameOffset:41) (firstTokenOffset:41) (offset:41)
               element: #E0 T
           fields
-            #F3 isOriginGetterSetter x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+            #F3 isOriginGetterSetter x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
               element: <testLibrary>::@class::A::@field::x
-            #F4 isOriginGetterSetter y (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+            #F4 isOriginGetterSetter y (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
               element: <testLibrary>::@class::A::@field::y
           constructors
-            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
           getters
-            #F6 isComplete isOriginDeclaration x (nameOffset:41) (firstTokenOffset:32) (offset:41)
+            #F6 isComplete isOriginDeclaration x (nameOffset:57) (firstTokenOffset:48) (offset:57)
               element: <testLibrary>::@class::A::@getter::x
-            #F7 isComplete isOriginDeclaration y (nameOffset:69) (firstTokenOffset:54) (offset:69)
+            #F7 isComplete isOriginDeclaration y (nameOffset:85) (firstTokenOffset:70) (offset:85)
               element: <testLibrary>::@class::A::@getter::y
-        #F8 hasExtendsClause class B (nameOffset:89) (firstTokenOffset:83) (offset:89)
+        #F8 hasExtendsClause class B (nameOffset:105) (firstTokenOffset:99) (offset:105)
           element: <testLibrary>::@class::B
           fields
-            #F9 isOriginGetterSetter x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:89)
+            #F9 isOriginGetterSetter x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:105)
               element: <testLibrary>::@class::B::@field::x
-            #F10 isOriginGetterSetter y (nameOffset:<null>) (firstTokenOffset:<null>) (offset:89)
+            #F10 isOriginGetterSetter y (nameOffset:<null>) (firstTokenOffset:<null>) (offset:105)
               element: <testLibrary>::@class::B::@field::y
           constructors
-            #F11 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:89)
+            #F11 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:105)
               element: <testLibrary>::@class::B::@constructor::new
               typeName: B
           getters
-            #F12 hasImplicitReturnType isComplete isOriginDeclaration x (nameOffset:114) (firstTokenOffset:110) (offset:114)
+            #F12 hasImplicitReturnType isComplete isOriginDeclaration x (nameOffset:130) (firstTokenOffset:126) (offset:130)
               element: <testLibrary>::@class::B::@getter::x
-            #F13 hasImplicitReturnType isComplete isOriginDeclaration y (nameOffset:131) (firstTokenOffset:127) (offset:131)
+            #F13 hasImplicitReturnType isComplete isOriginDeclaration y (nameOffset:147) (firstTokenOffset:143) (offset:147)
               element: <testLibrary>::@class::B::@getter::y
       typeAliases
-        #F14 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F14 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F15 T (nameOffset:10) (firstTokenOffset:10) (offset:10)
+            #F15 T (nameOffset:26) (firstTokenOffset:26) (offset:26)
               element: #E1 T
   classes
     isSimplyBounded class A
@@ -16332,7 +16333,7 @@ library
   }
 
   Future<LibraryElementImpl> _encodeDecodeLibrary(String text) async {
-    newFile(testFile.path, text);
+    newFileWithLanguageFeatureDirective(testFile.path, text);
 
     var analysisSession = contextFor(testFile).currentSession;
     var result = await analysisSession.getUnitElement(testFile.path);

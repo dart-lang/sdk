@@ -2708,6 +2708,7 @@ library
 
   test_function_parameter_fieldFormal_functionTyped() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(int this.a(int b)) {}
 ''');
     checkElementText(library, r'''
@@ -2717,10 +2718,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isFinal isOriginDeclaration this.a (nameOffset:16) (firstTokenOffset:7) (offset:16)
+            #F2 requiredPositional isFinal isOriginDeclaration this.a (nameOffset:32) (firstTokenOffset:23) (offset:32)
               element: <testLibrary>::@function::f::@formalParameter::a
   functions
     isOriginDeclaration isStatic f
@@ -2849,6 +2850,7 @@ library
 
   test_function_parameter_parameters() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 f(g(x, y)) {}
 ''');
     checkElementText(library, r'''
@@ -2858,10 +2860,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:0) (firstTokenOffset:0) (offset:0)
+        #F1 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:16) (firstTokenOffset:16) (offset:16)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isOriginDeclaration g (nameOffset:2) (firstTokenOffset:2) (offset:2)
+            #F2 requiredPositional isOriginDeclaration g (nameOffset:18) (firstTokenOffset:18) (offset:18)
               element: <testLibrary>::@function::f::@formalParameter::g
   functions
     hasImplicitReturnType isOriginDeclaration isStatic f
@@ -2877,6 +2879,7 @@ library
 
   test_function_parameter_return_type() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 f(int g()) {}
 ''');
     checkElementText(library, r'''
@@ -2886,10 +2889,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:0) (firstTokenOffset:0) (offset:0)
+        #F1 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:16) (firstTokenOffset:16) (offset:16)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isOriginDeclaration g (nameOffset:6) (firstTokenOffset:2) (offset:6)
+            #F2 requiredPositional isOriginDeclaration g (nameOffset:22) (firstTokenOffset:18) (offset:22)
               element: <testLibrary>::@function::f::@formalParameter::g
   functions
     hasImplicitReturnType isOriginDeclaration isStatic f
@@ -2905,6 +2908,7 @@ library
 
   test_function_parameter_return_type_void() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 f(void g()) {}
 ''');
     checkElementText(library, r'''
@@ -2914,10 +2918,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:0) (firstTokenOffset:0) (offset:0)
+        #F1 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:16) (firstTokenOffset:16) (offset:16)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isOriginDeclaration g (nameOffset:7) (firstTokenOffset:2) (offset:7)
+            #F2 requiredPositional isOriginDeclaration g (nameOffset:23) (firstTokenOffset:18) (offset:23)
               element: <testLibrary>::@function::f::@formalParameter::g
   functions
     hasImplicitReturnType isOriginDeclaration isStatic f
@@ -3167,6 +3171,7 @@ library
 
   test_function_type_parameter_with_function_typed_parameter() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f<T, U>(T x(U u)) {}
 ''');
     checkElementText(library, r'''
@@ -3176,15 +3181,15 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           typeParameters
-            #F2 T (nameOffset:7) (firstTokenOffset:7) (offset:7)
+            #F2 T (nameOffset:23) (firstTokenOffset:23) (offset:23)
               element: #E0 T
-            #F3 U (nameOffset:10) (firstTokenOffset:10) (offset:10)
+            #F3 U (nameOffset:26) (firstTokenOffset:26) (offset:26)
               element: #E1 U
           formalParameters
-            #F4 requiredPositional isOriginDeclaration x (nameOffset:15) (firstTokenOffset:13) (offset:15)
+            #F4 requiredPositional isOriginDeclaration x (nameOffset:31) (firstTokenOffset:29) (offset:31)
               element: <testLibrary>::@function::f::@formalParameter::x
   functions
     isOriginDeclaration isStatic f
@@ -3205,6 +3210,7 @@ library
 
   test_function_typed_parameter_implicit() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 f(g()) => null;
 ''');
     expect(
@@ -3503,6 +3509,7 @@ library
 
   test_main_typedef() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef main();
 ''');
     checkElementText(library, r'''
@@ -3512,7 +3519,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 main (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 main (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::main
   typeAliases
     isSimplyBounded main
@@ -3523,7 +3530,8 @@ library
   }
 
   test_main_typedef_via_export() async {
-    newFile('$testPackageLibPath/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$testPackageLibPath/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 typedef main();
 ''');
     var library = await buildLibrary(r'''

@@ -47,6 +47,7 @@ library
 
   test_executable_parameter_type_typedef() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F(int p);
 main(F f) {}
 ''');
@@ -57,13 +58,13 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
       functions
-        #F2 hasImplicitReturnType isComplete isOriginDeclaration isStatic main (nameOffset:18) (firstTokenOffset:18) (offset:18)
+        #F2 hasImplicitReturnType isComplete isOriginDeclaration isStatic main (nameOffset:34) (firstTokenOffset:34) (offset:34)
           element: <testLibrary>::@function::main
           formalParameters
-            #F3 requiredPositional isOriginDeclaration f (nameOffset:25) (firstTokenOffset:23) (offset:25)
+            #F3 requiredPositional isOriginDeclaration f (nameOffset:41) (firstTokenOffset:39) (offset:41)
               element: <testLibrary>::@function::main::@formalParameter::f
   typeAliases
     isSimplyBounded F
@@ -1310,7 +1311,8 @@ library
   }
 
   test_instantiateToBounds_functionTypeAlias_reexported() async {
-    newFile('$testPackageLibPath/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$testPackageLibPath/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 class O {}
 typedef T F<T extends O>(T p);
 ''');
@@ -1363,6 +1365,7 @@ library
 
   test_instantiateToBounds_functionTypeAlias_simple() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F<T extends num>(T p);
 F f;
 ''');
@@ -1373,26 +1376,26 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:10) (firstTokenOffset:10) (offset:10)
+            #F2 T (nameOffset:26) (firstTokenOffset:26) (offset:26)
               element: #E0 T
       topLevelVariables
-        #F3 isOriginDeclaration isStatic f (nameOffset:33) (firstTokenOffset:33) (offset:33)
+        #F3 isOriginDeclaration isStatic f (nameOffset:49) (firstTokenOffset:49) (offset:49)
           element: <testLibrary>::@topLevelVariable::f
           inducedGetter: #F4
           inducedSetter: #F5
       getters
-        #F4 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:33)
+        #F4 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)
           element: <testLibrary>::@getter::f
           inducingVariable: #F3
       setters
-        #F5 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:33)
+        #F5 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)
           element: <testLibrary>::@setter::f
           inducingVariable: #F3
           formalParameters
-            #F6 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:33)
+            #F6 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)
               element: <testLibrary>::@setter::f::@formalParameter::value
   typeAliases
     isSimplyBounded F
@@ -2251,6 +2254,7 @@ library
 
   test_nested_generic_functions_in_generic_class_with_function_typed_params() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<T, U> {
   void g<V, W>() {
     void h<X, Y>(void p(T t, U u, V v, W w, X x, Y y)) {}
@@ -2264,24 +2268,24 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+            #F2 T (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: #E0 T
-            #F3 U (nameOffset:11) (firstTokenOffset:11) (offset:11)
+            #F3 U (nameOffset:27) (firstTokenOffset:27) (offset:27)
               element: #E1 U
           constructors
-            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F5 isComplete isOriginDeclaration g (nameOffset:23) (firstTokenOffset:18) (offset:23)
+            #F5 isComplete isOriginDeclaration g (nameOffset:39) (firstTokenOffset:34) (offset:39)
               element: <testLibrary>::@class::C::@method::g
               typeParameters
-                #F6 V (nameOffset:25) (firstTokenOffset:25) (offset:25)
+                #F6 V (nameOffset:41) (firstTokenOffset:41) (offset:41)
                   element: #E2 V
-                #F7 W (nameOffset:28) (firstTokenOffset:28) (offset:28)
+                #F7 W (nameOffset:44) (firstTokenOffset:44) (offset:44)
                   element: #E3 W
   classes
     isSimplyBounded class C
@@ -2378,6 +2382,7 @@ library
 
   test_nested_generic_functions_with_function_typed_param() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f<T, U>() {
   void g<V, W>() {
     void h<X, Y>(void p(T t, U u, V v, W w, X x, Y y)) {}
@@ -2391,12 +2396,12 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           typeParameters
-            #F2 T (nameOffset:7) (firstTokenOffset:7) (offset:7)
+            #F2 T (nameOffset:23) (firstTokenOffset:23) (offset:23)
               element: #E0 T
-            #F3 U (nameOffset:10) (firstTokenOffset:10) (offset:10)
+            #F3 U (nameOffset:26) (firstTokenOffset:26) (offset:26)
               element: #E1 U
   functions
     isOriginDeclaration isStatic f

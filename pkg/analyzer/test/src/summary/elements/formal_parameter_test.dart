@@ -353,6 +353,7 @@ library
 
   test_parameter_parameters() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   f(g(x, y)) {}
 }
@@ -364,17 +365,17 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           constructors
-            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F3 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F3 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: <testLibrary>::@class::C::@method::f
               formalParameters
-                #F4 requiredPositional isOriginDeclaration g (nameOffset:14) (firstTokenOffset:14) (offset:14)
+                #F4 requiredPositional isOriginDeclaration g (nameOffset:30) (firstTokenOffset:30) (offset:30)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::g
   classes
     isSimplyBounded class C
@@ -398,6 +399,7 @@ library
 
   test_parameter_parameters_in_generic_class() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<A, B> {
   f(A g(B x)) {}
 }
@@ -409,22 +411,22 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 A (nameOffset:8) (firstTokenOffset:8) (offset:8)
+            #F2 A (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: #E0 A
-            #F3 B (nameOffset:11) (firstTokenOffset:11) (offset:11)
+            #F3 B (nameOffset:27) (firstTokenOffset:27) (offset:27)
               element: #E1 B
           constructors
-            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F5 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:18) (firstTokenOffset:18) (offset:18)
+            #F5 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:34) (firstTokenOffset:34) (offset:34)
               element: <testLibrary>::@class::C::@method::f
               formalParameters
-                #F6 requiredPositional isOriginDeclaration g (nameOffset:22) (firstTokenOffset:20) (offset:22)
+                #F6 requiredPositional isOriginDeclaration g (nameOffset:38) (firstTokenOffset:36) (offset:38)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::g
   classes
     isSimplyBounded class C
@@ -453,6 +455,7 @@ library
 
   test_parameter_return_type() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   f(int g()) {}
 }
@@ -464,17 +467,17 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           constructors
-            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F3 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F3 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: <testLibrary>::@class::C::@method::f
               formalParameters
-                #F4 requiredPositional isOriginDeclaration g (nameOffset:18) (firstTokenOffset:14) (offset:18)
+                #F4 requiredPositional isOriginDeclaration g (nameOffset:34) (firstTokenOffset:30) (offset:34)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::g
   classes
     isSimplyBounded class C
@@ -498,6 +501,7 @@ library
 
   test_parameter_return_type_void() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   f(void g()) {}
 }
@@ -509,17 +513,17 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           constructors
-            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F3 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F3 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: <testLibrary>::@class::C::@method::f
               formalParameters
-                #F4 requiredPositional isOriginDeclaration g (nameOffset:19) (firstTokenOffset:14) (offset:19)
+                #F4 requiredPositional isOriginDeclaration g (nameOffset:35) (firstTokenOffset:30) (offset:35)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::g
   classes
     isSimplyBounded class C
@@ -543,6 +547,7 @@ library
 
   test_parameter_typeParameters() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(T a<T, U>(U u)) {}
 ''');
     checkElementText(library, r'''
@@ -552,10 +557,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isOriginDeclaration a (nameOffset:9) (firstTokenOffset:7) (offset:9)
+            #F2 requiredPositional isOriginDeclaration a (nameOffset:25) (firstTokenOffset:23) (offset:25)
               element: <testLibrary>::@function::f::@formalParameter::a
   functions
     isOriginDeclaration isStatic f

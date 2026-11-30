@@ -3697,6 +3697,7 @@ library
 
   test_nameOffset_function_functionTypedFormal_parameter() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void f<U>(int a)) {}
 ''');
     checkElementText(library, r'''
@@ -3706,10 +3707,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isOriginDeclaration f (nameOffset:12) (firstTokenOffset:7) (offset:12)
+            #F2 requiredPositional isOriginDeclaration f (nameOffset:28) (firstTokenOffset:23) (offset:28)
               element: <testLibrary>::@function::f::@formalParameter::f
   functions
     isOriginDeclaration isStatic f
@@ -3725,6 +3726,7 @@ library
 
   test_nameOffset_function_functionTypedFormal_parameter2() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f({required void f<U>(int a)}) {}
 ''');
     checkElementText(library, r'''
@@ -3734,10 +3736,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredNamed isOriginDeclaration f (nameOffset:22) (firstTokenOffset:8) (offset:22)
+            #F2 requiredNamed isOriginDeclaration f (nameOffset:38) (firstTokenOffset:24) (offset:38)
               element: <testLibrary>::@function::f::@formalParameter::f
   functions
     isOriginDeclaration isStatic f
@@ -3780,6 +3782,7 @@ library
 
   test_nameOffset_functionTypeAlias_typeParameter() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T>();
 ''');
     checkElementText(library, r'''
@@ -3789,10 +3792,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     isSimplyBounded F

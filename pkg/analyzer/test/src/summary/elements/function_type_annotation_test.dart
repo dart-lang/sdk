@@ -143,6 +143,7 @@ library
 
   test_genericFunction_asFunctionTypedParameterReturnType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(int Function(int a, String b) p(num c)) => null;
 ''');
     checkElementText(library, r'''
@@ -152,10 +153,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isOriginDeclaration p (nameOffset:37) (firstTokenOffset:7) (offset:37)
+            #F2 requiredPositional isOriginDeclaration p (nameOffset:53) (firstTokenOffset:23) (offset:53)
               element: <testLibrary>::@function::f::@formalParameter::p
   functions
     isOriginDeclaration isStatic f
