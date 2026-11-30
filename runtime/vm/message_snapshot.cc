@@ -101,7 +101,6 @@ class MessageDeserializationCluster : public ZoneObject {
   virtual ObjectPtr PostLoad(MessageDeserializer* d) { return nullptr; }
   virtual void ReadNodesApi(ApiMessageDeserializer* d) {}
   virtual void ReadEdgesApi(ApiMessageDeserializer* d) {}
-  virtual void PostLoadApi(ApiMessageDeserializer* d) {}
 
   void ReadNodesWrapped(MessageDeserializer* d);
   void ReadNodesWrappedApi(ApiMessageDeserializer* d);
@@ -1496,9 +1495,7 @@ class TypedDataViewMessageSerializationCluster
     TypedDataView* view = static_cast<TypedDataView*>(object);
     objects_.Add(view);
 
-    s->Push(view->untag()->length());
     s->Push(view->untag()->typed_data());
-    s->Push(view->untag()->offset_in_bytes());
   }
 
   void WriteNodes(MessageSerializer* s) {
@@ -1508,6 +1505,8 @@ class TypedDataViewMessageSerializationCluster
     for (intptr_t i = 0; i < count; i++) {
       TypedDataView* view = objects_[i];
       s->AssignRef(view);
+      s->WriteUnsigned(Smi::Value(view->untag()->length()));
+      s->WriteUnsigned(Smi::Value(view->untag()->offset_in_bytes()));
     }
   }
 
@@ -1515,9 +1514,7 @@ class TypedDataViewMessageSerializationCluster
     const intptr_t count = objects_.length();
     for (intptr_t i = 0; i < count; i++) {
       TypedDataView* view = objects_[i];
-      s->WriteRef(view->untag()->length());
       s->WriteRef(view->untag()->typed_data());
-      s->WriteRef(view->untag()->offset_in_bytes());
     }
   }
 
@@ -1584,8 +1581,11 @@ class TypedDataViewMessageDeserializationCluster
         d->AssignRef(data.ptr());
       }
     } else {
+      views_ = d->zone()->Alloc<ViewInfo>(count);
       for (intptr_t i = 0; i < count; i++) {
         d->AssignRef(TypedDataView::New(cid_));
+        views_[i].length = d->ReadUnsigned();
+        views_[i].offset_in_bytes = d->ReadUnsigned();
       }
     }
   }
@@ -1594,27 +1594,14 @@ class TypedDataViewMessageDeserializationCluster
     if (format_ == kTypedDataViewFromC) return;
     for (intptr_t id = start_index_; id < stop_index_; id++) {
       TypedDataViewPtr view = static_cast<TypedDataViewPtr>(d->Ref(id));
-      view->untag()->set_length(static_cast<SmiPtr>(d->ReadRef()));
+      const ViewInfo& info = views_[id - start_index_];
+      view->untag()->set_length(Smi::New(info.length));
       view->untag()->set_typed_data(
           static_cast<TypedDataBasePtr>(d->ReadRef()));
-      view->untag()->set_offset_in_bytes(static_cast<SmiPtr>(d->ReadRef()));
-    }
-  }
-
-  ObjectPtr PostLoad(MessageDeserializer* d) {
-    if (format_ == kTypedDataViewFromC) return nullptr;
-    for (intptr_t id = start_index_; id < stop_index_; id++) {
-      TypedDataViewPtr view = static_cast<TypedDataViewPtr>(d->Ref(id));
+      view->untag()->set_offset_in_bytes(Smi::New(info.offset_in_bytes));
       view->untag()->RecomputeDataField();
     }
-    return nullptr;
   }
-
-  struct Dart_CTypedDataView : public Dart_CObject {
-    Dart_CObject* length;
-    Dart_CObject* typed_data;
-    Dart_CObject* offset_in_bytes;
-  };
 
   void ReadNodesApi(ApiMessageDeserializer* d) {
     intptr_t count = d->ReadUnsigned();
@@ -1678,24 +1665,16 @@ class TypedDataViewMessageDeserializationCluster
           reinterpret_cast<uint8_t*>(finalizable_data.data);
       d->AssignRef(data);
     } else {
+      views_ = d->zone()->Alloc<ViewInfo>(count);
       for (intptr_t i = 0; i < count; i++) {
-        Dart_CTypedDataView* view = d->zone()->Alloc<Dart_CTypedDataView>(1);
-        d->AssignRef(view);
+        d->AssignRef(d->Allocate(Dart_CObject_kTypedData));
+        views_[i].length = d->ReadUnsigned();
+        views_[i].offset_in_bytes = d->ReadUnsigned();
       }
     }
   }
 
   void ReadEdgesApi(ApiMessageDeserializer* d) {
-    if (format_ == kTypedDataViewFromC) return;
-    for (intptr_t id = start_index_; id < stop_index_; id++) {
-      Dart_CTypedDataView* view = static_cast<Dart_CTypedDataView*>(d->Ref(id));
-      view->length = d->ReadRef();
-      view->typed_data = d->ReadRef();
-      view->offset_in_bytes = d->ReadRef();
-    }
-  }
-
-  void PostLoadApi(ApiMessageDeserializer* d) {
     if (format_ == kTypedDataViewFromC) return;
     Dart_TypedData_Type type;
     switch (cid_) {
@@ -1760,14 +1739,14 @@ class TypedDataViewMessageDeserializationCluster
     }
 
     for (intptr_t id = start_index_; id < stop_index_; id++) {
-      Dart_CTypedDataView* view = static_cast<Dart_CTypedDataView*>(d->Ref(id));
-      if (view->typed_data->type == Dart_CObject_kTypedData) {
-        view->type = Dart_CObject_kTypedData;
+      Dart_CObject* view = d->Ref(id);
+      Dart_CObject* typed_data = d->ReadRef();
+      const ViewInfo& info = views_[id - start_index_];
+      if (typed_data->type == Dart_CObject_kTypedData) {
         view->value.as_typed_data.type = type;
-        view->value.as_typed_data.length = view->length->value.as_int32;
+        view->value.as_typed_data.length = info.length;
         view->value.as_typed_data.values =
-            view->typed_data->value.as_typed_data.values +
-            view->offset_in_bytes->value.as_int32;
+            typed_data->value.as_typed_data.values + info.offset_in_bytes;
       } else {
         UNREACHABLE();
       }
@@ -1775,8 +1754,14 @@ class TypedDataViewMessageDeserializationCluster
   }
 
  private:
+  struct ViewInfo {
+    intptr_t length;
+    intptr_t offset_in_bytes;
+  };
+
   const intptr_t cid_;
   TypedDataViewFormat format_;
+  ViewInfo* views_ = nullptr;
 };
 
 class TransferableTypedDataMessageSerializationCluster
@@ -3380,9 +3365,6 @@ Dart_CObject* ApiMessageDeserializer::Deserialize() {
     }
     for (intptr_t i = 0; i < num_clusters; i++) {
       clusters[i]->ReadEdgesApi(this);
-    }
-    for (intptr_t i = 0; i < num_clusters; i++) {
-      clusters[i]->PostLoadApi(this);
     }
   }
 
