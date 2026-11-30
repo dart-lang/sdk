@@ -3007,7 +3007,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
   /// Verify that [exportedLibrary], as exported by [libraryExport] through
   /// [directive], does not export any name already exported by another export
-  /// directive.
+  /// directive, unless the name is declared in the current library, because
+  /// declarations shadow exported names.
   ///
   /// If [exportedLibrary] is `null`, return without checking anything.
   ///
@@ -3029,6 +3030,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       var element = definedNames[name]!;
       var prevElement = libraryContext._exportedElements[name];
       if (prevElement != null && prevElement != element) {
+        var exported = _currentLibrary.exportNamespace.get2(name);
+        if (exported?.library == _currentLibrary) {
+          continue;
+        }
         diagnosticReporter.report(
           diag.ambiguousExport
               .withArguments(
