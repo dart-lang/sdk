@@ -10564,6 +10564,88 @@ library
 ''');
   }
 
+  test_constructor_primary_declaringFormalParameter_optionalNamed_functionTypedSuffix_noReturnType_defaultValue() async {
+    var library = await buildLibrary(r'''
+class A({final foo() = bar}) {}
+int bar() => 0;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          fields
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+              element: <testLibrary>::@class::A::@field::foo
+              inducedGetter: #F3
+          constructors
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 6
+              primaryHeaderCodeRange: 7 + 21
+              formalParameters
+                #F5 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:15) (firstTokenOffset:9) (offset:15)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+                  constantInitializer2: expression_0
+                    UnqualifiedNameExpression
+                      name: bar @23
+                      resolution: ExecutableTearOffResolution
+                        element: <testLibrary>::@function::bar
+                        type: int Function()
+                      staticType: int Function()
+                  constantInitializer: expression_1
+                    SimpleIdentifier
+                      token: bar @23
+                      element: <testLibrary>::@function::bar
+                      staticType: int Function()
+          getters
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+              element: <testLibrary>::@class::A::@getter::foo
+              inducingVariable: #F2
+      functions
+        #F6 isComplete isOriginDeclaration isStatic bar (nameOffset:36) (firstTokenOffset:32) (offset:36)
+          element: <testLibrary>::@function::bar
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      fields
+        isFinal isOriginDeclaringFormalParameter foo
+          reference: <testLibrary>::@class::A::@field::foo
+          firstFragment: #F2
+          type: dynamic Function()
+          getter: <testLibrary>::@class::A::@getter::foo
+          declaringFormalParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+      constructors
+        isOriginDeclaration isPrimary new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F4
+          formalParameters
+            #E0 optionalNamed hasDefaultValue isDeclaring isFinal this.foo
+              firstFragment: #F5
+              type: dynamic Function()
+              constantInitializer2: expression_0
+              constantInitializer: expression_1
+              field: <testLibrary>::@class::A::@field::foo
+      getters
+        isOriginVariable foo
+          reference: <testLibrary>::@class::A::@getter::foo
+          firstFragment: #F3
+          returnType: dynamic Function()
+          variable: <testLibrary>::@class::A::@field::foo
+  functions
+    isOriginDeclaration isStatic bar
+      reference: <testLibrary>::@function::bar
+      firstFragment: #F6
+      returnType: int
+''');
+  }
+
   test_constructor_primary_declaringFormalParameter_optionalNamed_private() async {
     var library = await buildLibrary(r'''
 class A({final int? _foo}) {}
@@ -11514,6 +11596,65 @@ library
           reference: <testLibrary>::@class::A::@getter::foo
           firstFragment: #F3
           returnType: int Function()
+          variable: <testLibrary>::@class::A::@field::foo
+''');
+  }
+
+  test_constructor_primary_declaringFormalParameter_requiredPositional_functionTypedSuffix_noReturnType() async {
+    var library = await buildLibrary(r'''
+class A(final foo(x)) {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          fields
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+              element: <testLibrary>::@class::A::@field::foo
+              inducedGetter: #F3
+          constructors
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 6
+              primaryHeaderCodeRange: 7 + 14
+              formalParameters
+                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:14) (firstTokenOffset:8) (offset:14)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+          getters
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+              element: <testLibrary>::@class::A::@getter::foo
+              inducingVariable: #F2
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      fields
+        isFinal isOriginDeclaringFormalParameter foo
+          reference: <testLibrary>::@class::A::@field::foo
+          firstFragment: #F2
+          type: dynamic Function(dynamic)
+          getter: <testLibrary>::@class::A::@getter::foo
+          declaringFormalParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+      constructors
+        isOriginDeclaration isPrimary new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F4
+          formalParameters
+            #E0 requiredPositional isDeclaring isFinal this.foo
+              firstFragment: #F5
+              type: dynamic Function(dynamic)
+              field: <testLibrary>::@class::A::@field::foo
+      getters
+        isOriginVariable foo
+          reference: <testLibrary>::@class::A::@getter::foo
+          firstFragment: #F3
+          returnType: dynamic Function(dynamic)
           variable: <testLibrary>::@class::A::@field::foo
 ''');
   }

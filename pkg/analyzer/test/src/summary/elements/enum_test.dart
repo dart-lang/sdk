@@ -5815,6 +5815,168 @@ library
 ''');
   }
 
+  test_constructor_primary_declaringFormalParameter_optionalNamed_functionTypedSuffix_noReturnType_defaultValue() async {
+    var library = await buildLibrary(r'''
+enum A({final foo() = bar}) {
+  v;
+}
+int bar() => 0;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      enums
+        #F1 enum A (nameOffset:5) (firstTokenOffset:0) (offset:5)
+          element: <testLibrary>::@enum::A
+          fields
+            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:32) (firstTokenOffset:32) (offset:32)
+              element: <testLibrary>::@enum::A::@field::v
+              constantInitializer2: expression_0
+                ConstructorInvocation
+                  constructorReference: ConstructorReference2
+                    typeReference: ConstructorTypeReference
+                      name: A @-1
+                      element: <testLibrary>::@enum::A
+                      type: A
+                    element: <testLibrary>::@enum::A::@constructor::new
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @0
+                    rightParenthesis: ) @0
+                  staticType: A
+              constantInitializer: expression_1
+                InstanceCreationExpression
+                  constructorName: ConstructorName
+                    type: NamedType
+                      name: A @-1
+                      element: <testLibrary>::@enum::A
+                      type: A
+                    element: <testLibrary>::@enum::A::@constructor::new
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @0
+                    rightParenthesis: ) @0
+                  staticType: A
+              inducedGetter: #F3
+            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@field::values
+              constantInitializer2: expression_2
+                ListLiteral
+                  leftBracket: [ @0
+                  elements2
+                    UnqualifiedNameExpression
+                      name: v @-1
+                      resolution: GetterInvocationResolution
+                        element: <testLibrary>::@enum::A::@getter::v
+                        type: A
+                      staticType: A
+                  elements(v1)
+                    SimpleIdentifier
+                      token: v @-1
+                      element: <testLibrary>::@enum::A::@getter::v
+                      staticType: A
+                  rightBracket: ] @0
+                  staticType: List<A>
+              inducedGetter: #F5
+            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@field::foo
+              inducedGetter: #F7
+          constructors
+            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:5) (offset:5)
+              element: <testLibrary>::@enum::A::@constructor::new
+              typeName: A
+              typeNameOffset: 5
+              primaryHeaderCodeRange: 6 + 21
+              formalParameters
+                #F9 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:14) (firstTokenOffset:8) (offset:14)
+                  element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+                  constantInitializer2: expression_3
+                    UnqualifiedNameExpression
+                      name: bar @22
+                      resolution: ExecutableTearOffResolution
+                        element: <testLibrary>::@function::bar
+                        type: int Function()
+                      staticType: int Function()
+                  constantInitializer: expression_4
+                    SimpleIdentifier
+                      token: bar @22
+                      element: <testLibrary>::@function::bar
+                      staticType: int Function()
+          getters
+            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
+              element: <testLibrary>::@enum::A::@getter::v
+              inducingVariable: #F2
+            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@getter::values
+              inducingVariable: #F4
+            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@getter::foo
+              inducingVariable: #F6
+      functions
+        #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:41) (firstTokenOffset:37) (offset:41)
+          element: <testLibrary>::@function::bar
+  enums
+    isSimplyBounded enum A
+      reference: <testLibrary>::@enum::A
+      firstFragment: #F1
+      supertype: Enum
+      fields
+        hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic isTypeInferredFromInitializer v
+          reference: <testLibrary>::@enum::A::@field::v
+          firstFragment: #F2
+          type: A
+          constantInitializer2: expression_0
+          constantInitializer: expression_1
+          getter: <testLibrary>::@enum::A::@getter::v
+        isConst isOriginEnumValues isStatic values
+          reference: <testLibrary>::@enum::A::@field::values
+          firstFragment: #F4
+          type: List<A>
+          constantInitializer2: expression_2
+          getter: <testLibrary>::@enum::A::@getter::values
+        isFinal isOriginDeclaringFormalParameter foo
+          reference: <testLibrary>::@enum::A::@field::foo
+          firstFragment: #F6
+          type: dynamic Function()
+          getter: <testLibrary>::@enum::A::@getter::foo
+          declaringFormalParameter: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+      constructors
+        isConst isOriginDeclaration isPrimary new
+          reference: <testLibrary>::@enum::A::@constructor::new
+          firstFragment: #F8
+          formalParameters
+            #E0 optionalNamed hasDefaultValue isDeclaring isFinal this.foo
+              firstFragment: #F9
+              type: dynamic Function()
+              constantInitializer2: expression_3
+              constantInitializer: expression_4
+              field: <testLibrary>::@enum::A::@field::foo
+          superConstructor: dart:core::@class::Enum::@constructor::new
+      getters
+        isOriginVariable isStatic v
+          reference: <testLibrary>::@enum::A::@getter::v
+          firstFragment: #F3
+          returnType: A
+          variable: <testLibrary>::@enum::A::@field::v
+        isOriginVariable isStatic values
+          reference: <testLibrary>::@enum::A::@getter::values
+          firstFragment: #F5
+          returnType: List<A>
+          variable: <testLibrary>::@enum::A::@field::values
+        isOriginVariable foo
+          reference: <testLibrary>::@enum::A::@getter::foo
+          firstFragment: #F7
+          returnType: dynamic Function()
+          variable: <testLibrary>::@enum::A::@field::foo
+  functions
+    isOriginDeclaration isStatic bar
+      reference: <testLibrary>::@function::bar
+      firstFragment: #F10
+      returnType: int
+''');
+  }
+
   test_constructor_primary_declaringFormalParameter_optionalNamed_simple_final() async {
     var library = await buildLibrary(r'''
 enum A({final int? foo}) {
@@ -6441,6 +6603,173 @@ library
           firstFragment: #F7
           returnType: void Function()
           variable: <testLibrary>::@enum::A::@field::foo
+''');
+  }
+
+  test_constructor_primary_declaringFormalParameter_requiredPositional_functionTypedSuffix_noReturnType() async {
+    var library = await buildLibrary(r'''
+enum A(final foo(x)) {
+  v(bar);
+}
+void bar(Object? x) {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      enums
+        #F1 enum A (nameOffset:5) (firstTokenOffset:0) (offset:5)
+          element: <testLibrary>::@enum::A
+          fields
+            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:25) (firstTokenOffset:25) (offset:25)
+              element: <testLibrary>::@enum::A::@field::v
+              constantInitializer2: expression_0
+                ConstructorInvocation
+                  constructorReference: ConstructorReference2
+                    typeReference: ConstructorTypeReference
+                      name: A @-1
+                      element: <testLibrary>::@enum::A
+                      type: A
+                    element: <testLibrary>::@enum::A::@constructor::new
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @26
+                    arguments2
+                      UnqualifiedNameExpression
+                        name: bar @27
+                        resolution: ExecutableTearOffResolution
+                          element: <testLibrary>::@function::bar
+                          type: void Function(Object?)
+                        staticType: void Function(Object?)
+                    rightParenthesis: ) @30
+                  staticType: A
+              constantInitializer: expression_1
+                InstanceCreationExpression
+                  constructorName: ConstructorName
+                    type: NamedType
+                      name: A @-1
+                      element: <testLibrary>::@enum::A
+                      type: A
+                    element: <testLibrary>::@enum::A::@constructor::new
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @26
+                    arguments
+                      SimpleIdentifier
+                        token: bar @27
+                        element: <testLibrary>::@function::bar
+                        staticType: void Function(Object?)
+                    rightParenthesis: ) @30
+                  staticType: A
+              inducedGetter: #F3
+            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@field::values
+              constantInitializer2: expression_2
+                ListLiteral
+                  leftBracket: [ @0
+                  elements2
+                    UnqualifiedNameExpression
+                      name: v @-1
+                      resolution: GetterInvocationResolution
+                        element: <testLibrary>::@enum::A::@getter::v
+                        type: A
+                      staticType: A
+                  elements(v1)
+                    SimpleIdentifier
+                      token: v @-1
+                      element: <testLibrary>::@enum::A::@getter::v
+                      staticType: A
+                  rightBracket: ] @0
+                  staticType: List<A>
+              inducedGetter: #F5
+            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@field::foo
+              inducedGetter: #F7
+          constructors
+            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:5) (offset:5)
+              element: <testLibrary>::@enum::A::@constructor::new
+              typeName: A
+              typeNameOffset: 5
+              primaryHeaderCodeRange: 6 + 14
+              formalParameters
+                #F9 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:13) (firstTokenOffset:7) (offset:13)
+                  element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+          getters
+            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:25)
+              element: <testLibrary>::@enum::A::@getter::v
+              inducingVariable: #F2
+            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@getter::values
+              inducingVariable: #F4
+            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+              element: <testLibrary>::@enum::A::@getter::foo
+              inducingVariable: #F6
+      functions
+        #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:40) (firstTokenOffset:35) (offset:40)
+          element: <testLibrary>::@function::bar
+          formalParameters
+            #F11 requiredPositional isOriginDeclaration x (nameOffset:52) (firstTokenOffset:44) (offset:52)
+              element: <testLibrary>::@function::bar::@formalParameter::x
+  enums
+    isSimplyBounded enum A
+      reference: <testLibrary>::@enum::A
+      firstFragment: #F1
+      supertype: Enum
+      fields
+        hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic isTypeInferredFromInitializer v
+          reference: <testLibrary>::@enum::A::@field::v
+          firstFragment: #F2
+          type: A
+          constantInitializer2: expression_0
+          constantInitializer: expression_1
+          getter: <testLibrary>::@enum::A::@getter::v
+        isConst isOriginEnumValues isStatic values
+          reference: <testLibrary>::@enum::A::@field::values
+          firstFragment: #F4
+          type: List<A>
+          constantInitializer2: expression_2
+          getter: <testLibrary>::@enum::A::@getter::values
+        isFinal isOriginDeclaringFormalParameter foo
+          reference: <testLibrary>::@enum::A::@field::foo
+          firstFragment: #F6
+          type: dynamic Function(dynamic)
+          getter: <testLibrary>::@enum::A::@getter::foo
+          declaringFormalParameter: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+      constructors
+        isConst isOriginDeclaration isPrimary new
+          reference: <testLibrary>::@enum::A::@constructor::new
+          firstFragment: #F8
+          formalParameters
+            #E0 requiredPositional isDeclaring isFinal this.foo
+              firstFragment: #F9
+              type: dynamic Function(dynamic)
+              field: <testLibrary>::@enum::A::@field::foo
+          superConstructor: dart:core::@class::Enum::@constructor::new
+      getters
+        isOriginVariable isStatic v
+          reference: <testLibrary>::@enum::A::@getter::v
+          firstFragment: #F3
+          returnType: A
+          variable: <testLibrary>::@enum::A::@field::v
+        isOriginVariable isStatic values
+          reference: <testLibrary>::@enum::A::@getter::values
+          firstFragment: #F5
+          returnType: List<A>
+          variable: <testLibrary>::@enum::A::@field::values
+        isOriginVariable foo
+          reference: <testLibrary>::@enum::A::@getter::foo
+          firstFragment: #F7
+          returnType: dynamic Function(dynamic)
+          variable: <testLibrary>::@enum::A::@field::foo
+  functions
+    isOriginDeclaration isStatic bar
+      reference: <testLibrary>::@function::bar
+      firstFragment: #F10
+      formalParameters
+        #E1 requiredPositional x
+          firstFragment: #F11
+          type: Object?
+      returnType: void
 ''');
   }
 
