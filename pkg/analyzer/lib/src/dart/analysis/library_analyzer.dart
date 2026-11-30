@@ -1100,7 +1100,7 @@ class LibraryAnalyzer {
           reportOnDirectiveUri(
             diag.partOfDifferentLibrary.withArguments(
               expectedName: enclosingFile.file.uriStr,
-              actualName: includedFile.uriStr,
+              actualName: includedKind.parentUriStr,
             ),
           );
       }

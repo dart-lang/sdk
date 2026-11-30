@@ -169,7 +169,7 @@ PartDirective
 library foo;
 part 'b.dart';
 //   ^^^^^^^^
-// [diag.partOfDifferentLibrary] Expected this library to be part of 'foo', not 'bar'.
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'bar', not 'foo'.
 ''',
       b: r'''
 // %before-language-feature: enhanced-parts
@@ -221,7 +221,7 @@ part of 'x.dart';
     var result = await resolveTestCodeWithDiagnostics(r'''
 part 'a.dart';
 //   ^^^^^^^^
-// [diag.partOfDifferentLibrary] Expected this library to be part of 'package:test/test.dart', not 'package:test/a.dart'.
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'package:test/x.dart', not 'package:test/test.dart'.
 ''');
 
     var node = result.findNode.singlePartDirective;
@@ -234,6 +234,136 @@ PartDirective
   partInclude: PartInclude
     uri: DirectiveUriWithSource
       source: package:test/a.dart
+''');
+  }
+
+  test_inLibrary_withPart_partOfUri_different_invalidUri() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to ':net', not 'package:test/test.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of ':net';
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithSource
+      source: package:test/part.dart
+''');
+  }
+
+  test_inLibrary_withPart_partOfUri_different_itself() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'package:test/part.dart', not 'package:test/test.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'part.dart';
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithSource
+      source: package:test/part.dart
+''');
+  }
+
+  test_inLibrary_withPart_partOfUri_different_noRelativeUriStr() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to ''${'foo'}.dart'', not 'package:test/test.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of '${'foo'}.dart';
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithSource
+      source: package:test/part.dart
+''');
+  }
+
+  test_inLibrary_withPart_partOfUri_different_unknownPackage() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'package:foo/foo.dart', not 'package:test/test.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'package:foo/foo.dart';
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithSource
+      source: package:test/part.dart
+''');
+  }
+
+  test_inLibrary_withPart_partOfUri_different_unknownScheme() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'foo:bar.dart', not 'package:test/test.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'foo:bar.dart';
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithSource
+      source: package:test/part.dart
 ''');
   }
 
@@ -517,7 +647,7 @@ part 'b.dart';
 part of 'a.dart';
 part 'c.dart';
 //   ^^^^^^^^
-// [diag.partOfDifferentLibrary] Expected this library to be part of 'package:test/b.dart', not 'package:test/c.dart'.
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'package:test/a.dart', not 'package:test/b.dart'.
 ''',
       c: r'''
 part of 'a.dart';

@@ -3387,7 +3387,7 @@ part of other.lib;
 library my.lib;
 part 'a.dart';
 //   ^^^^^^^^
-// [diag.partOfDifferentLibrary] Expected this library to be part of 'my.lib', not 'other.lib'.
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'other.lib', not 'my.lib'.
 ''');
   }
 
@@ -3406,7 +3406,7 @@ part of 'not_test.dart';
 library my.lib;
 part 'a.dart';
 //   ^^^^^^^^
-// [diag.partOfDifferentLibrary] Expected this library to be part of 'package:test/test.dart', not 'package:test/a.dart'.
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'package:test/not_test.dart', not 'package:test/test.dart'.
 ''');
   }
 

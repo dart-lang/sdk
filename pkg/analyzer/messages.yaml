@@ -14790,10 +14790,10 @@ CompileTimeErrorCode:
   partOfDifferentLibrary:
     type: compileTimeError
     parameters:
-      String expectedName: the name of expected library name
-      String actualName: the non-matching actual library name from the "part of" declaration
-    problemMessage: "Expected this library to be part of '#expectedName', not '#actualName'."
-    correctionMessage: "Try including a different part, or changing the name of the library in the part's part-of directive."
+      String expectedName: the URI of the including file, or the name of the library
+      String actualName: the URI or the name from the part-of directive of the included file
+    problemMessage: "The part-of directive of the included file refers to '#actualName', not '#expectedName'."
+    correctionMessage: "Try including a different part, or changing the part-of directive of the included file."
     hasPublishedDocs: true
     documentation: |-
       #### Description
