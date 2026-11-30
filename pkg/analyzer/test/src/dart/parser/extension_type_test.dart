@@ -2455,6 +2455,7 @@ V1: ExtensionTypeDeclaration
 
   test_primaryConstructor_formalParameters_documentationComment_requiredNamed_final_functionTyped() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 extension type A(
   /// aaa
   final int a(String x)
@@ -2684,6 +2685,7 @@ V1: ExtensionTypeDeclaration
 
   test_primaryConstructor_formalParameters_functionTypedFormalParameter() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 extension type A(int it()) {}
 ''');
 

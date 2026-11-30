@@ -3443,6 +3443,7 @@ CompilationUnit
 
   void test_parseCompilationUnitMember_typedef() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 ''');
     var node = parseResult.findNode.unit;
@@ -3469,6 +3470,7 @@ CompilationUnit
 
   void test_parseCompilationUnitMember_typedef_withDocComment() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 /// Doc
 typedef F();
 ''');
@@ -7305,6 +7307,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_noParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef bool F();
 ''');
     var node = parseResult.findNode.unit;
@@ -7335,6 +7338,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_noReturnType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 ''');
     var node = parseResult.findNode.unit;
@@ -7361,6 +7365,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_parameterizedReturnType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A<B> F();
 ''');
     var node = parseResult.findNode.unit;
@@ -7403,6 +7408,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_parameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef bool F(Object value);
 ''');
     var node = parseResult.findNode.unit;
@@ -7442,6 +7448,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef bool F<E>();
 ''');
     var node = parseResult.findNode.unit;
@@ -7484,6 +7491,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_voidReturnType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F();
 ''');
     var node = parseResult.findNode.unit;

@@ -1432,6 +1432,7 @@ V1: ConstructorDeclaration
 
   test_constructor_typeName_formalParameter_functionTyped_const() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(const int a(String x));
 //  ^^^^^
@@ -1490,6 +1491,7 @@ V1: ConstructorDeclaration
 
   test_constructor_typeName_formalParameter_functionTyped_documentationComment() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(
     /// aaa
@@ -1552,6 +1554,7 @@ V1: ConstructorDeclaration
 
   test_constructor_typeName_formalParameter_functionTyped_final() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(final int a(String x));
 //  ^^^^^
@@ -4188,6 +4191,7 @@ V1: ClassDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_const() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(const int a(String x)) {}
 //      ^^^^^
 // [diag.extraneousModifier] Can't have modifier 'const' here.
@@ -4248,6 +4252,7 @@ V1: ClassDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_final() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(final int a(String x)) {}
 ''');
 
@@ -4306,6 +4311,7 @@ V1: ClassDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_final_documentationComment() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(
   /// aaa
   final int a(String x)
@@ -4373,6 +4379,7 @@ V1: ClassDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_var() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(var int a(String x)) {}
 ''');
 

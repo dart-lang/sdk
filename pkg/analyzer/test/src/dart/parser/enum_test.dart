@@ -2411,6 +2411,7 @@ V1: EnumDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_final_documentationComment() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 enum const E(
   /// aaa
   final int a(String x)

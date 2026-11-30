@@ -60,6 +60,24 @@ typedef F = List<int>;
 ''');
   }
 
+  test_incomplete_beforeFunction() {
+    parseTestCodeWithDiagnostics(r'''
+class A {}
+class B extends A {}
+
+typedef T
+
+main() {
+// [diag.oldFunctionTypedef][column 1][length 4] The old syntax for function typedefs is no longer supported.
+//   ^
+// [diag.expectedToken] Expected to find ';'.
+//     ^
+// [diag.expectedExecutable] Expected a method, getter, setter or operator declaration.
+  Function<
+}
+''');
+  }
+
   test_missingParameterList() {
     parseTestCodeWithDiagnostics(r'''
 typedef int F;

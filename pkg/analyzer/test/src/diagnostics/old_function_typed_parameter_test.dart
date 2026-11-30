@@ -315,6 +315,17 @@ void foo(int Function(String s) f) {}
 ''');
   }
 
+  test_genericFunctionType_incomplete() {
+    parseTestCodeWithDiagnostics(r'''
+void f(int Function(
+//         ^^^^^^^^
+// [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+//                  ^
+// [diag.missingFunctionBody][column 21][length 0] A function body must be provided.
+// [diag.expectedToken][column 21][length 1] Expected to find ')'.
+''');
+  }
+
   test_localFunction() {
     parseTestCodeWithDiagnostics(r'''
 void foo() {
