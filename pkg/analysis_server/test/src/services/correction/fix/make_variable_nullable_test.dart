@@ -36,12 +36,14 @@ class C {
 
   Future<void> test_fieldFormalParameter_functionTyped() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   String Function()? s;
   C({String this.s()});
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   String Function()? s;
   C({String this.s()?});
@@ -61,9 +63,11 @@ class C {
 
   Future<void> test_functionTypedFormalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f({String s()}) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f({String s()?}) {}
 ''');
   }
@@ -269,6 +273,7 @@ class D extends C {
 
   Future<void> test_superParameter_functionTyped() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   C({void s()?});
 }
@@ -277,6 +282,7 @@ class D extends C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   C({void s()?});
 }

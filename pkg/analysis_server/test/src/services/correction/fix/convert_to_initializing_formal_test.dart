@@ -486,6 +486,7 @@ class C {
 
   Future<void> test_oldFunctionTypeSyntax_noReturnType() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   Function(int) a;
 
@@ -493,6 +494,7 @@ class C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   Function(int) a;
 
@@ -503,6 +505,7 @@ class C {
 
   Future<void> test_oldFunctionTypeSyntax_withReturnType() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   void Function(int) a;
 
@@ -510,6 +513,7 @@ class C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   void Function(int) a;
 
@@ -520,6 +524,7 @@ class C {
 
   Future<void> test_oldFunctionTypeSyntax_withTypeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   void Function<T>(T) a;
 
@@ -527,6 +532,7 @@ class C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   void Function<T>(T) a;
 

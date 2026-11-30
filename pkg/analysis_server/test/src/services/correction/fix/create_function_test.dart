@@ -34,6 +34,7 @@ bool g() {}
 
   Future<void> test_functionType_cascadeSecond() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   B ma() => throw 0;
 }
@@ -47,6 +48,7 @@ void f() {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class A {
   B ma() => throw 0;
 }
@@ -82,12 +84,14 @@ test() {}
 
   Future<void> test_functionType_dynamicArgument() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f() {
   useFunction(test);
 }
 useFunction(int g(a, b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f() {
   useFunction(test);
 }
@@ -99,12 +103,14 @@ int test(a, b) {}
 
   Future<void> test_functionType_function() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f() {
   useFunction(test);
 }
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f() {
   useFunction(test);
 }
@@ -116,12 +122,14 @@ int test(double a, String b) {}
 
   Future<void> test_functionType_function_namedArgument() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f() {
   useFunction(g: test);
 }
 useFunction({int g(double a, String b)?}) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f() {
   useFunction(g: test);
 }
@@ -618,6 +626,7 @@ void f2(int p) {}
 
   Future<void> test_functionType_notFunctionType() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(A a) {
   useFunction(a.test);
 }

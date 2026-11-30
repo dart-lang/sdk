@@ -392,6 +392,7 @@ class C {
 
   Future<void> test_withFunctionTypedField_functionTypedParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   void Function() f;
 

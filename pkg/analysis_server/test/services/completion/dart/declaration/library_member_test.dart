@@ -344,6 +344,7 @@ suggestions
 
   Future<void> test_beforeRightBrace_typesOnly_withParameterName() async {
     newFile('$testPackageLibPath/b.dart', '''
+// @dart = 3.14
 library B;
 var V0;
 class X0 {}

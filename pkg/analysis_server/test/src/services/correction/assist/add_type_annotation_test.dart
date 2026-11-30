@@ -785,12 +785,14 @@ Map<String, Map<String, String>> foo = <String, Map<String, String>>{};
 
   Future<void> test_parameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f(int p)) {}
 void f() {
   foo((^test) {});
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 foo(f(int p)) {}
 void f() {
   foo((int test) {});
@@ -808,12 +810,14 @@ typedef F = void Function(^final int);
 
   Future<void> test_parameter_functionType_requiredNamedParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f(void Function({required int value}) p)) {}
 void f() {
   foo((^test) {});
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 foo(f(void Function({required int value}) p)) {}
 void f() {
   foo((void Function({required int value}) test) {});
@@ -824,12 +828,14 @@ void f() {
   Future<void>
   test_parameter_functionType_requiredPositionalParameter_withName() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f(void Function(int value) p)) {}
 void f() {
   foo((^test) {});
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 foo(f(void Function(int value) p)) {}
 void f() {
   foo((void Function(int value) test) {});
@@ -840,12 +846,14 @@ void f() {
   Future<void>
   test_parameter_functionType_requiredPositionalParameter_withoutName() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f(void Function(int) p)) {}
 void f() {
   foo((^test) {});
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 foo(f(void Function(int) p)) {}
 void f() {
   foo((void Function(int) test) {});
@@ -855,6 +863,7 @@ void f() {
 
   Future<void> test_parameter_hasExplicitType() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f(int p)) {}
 void f() {
   foo((num ^test) {});
@@ -865,6 +874,7 @@ void f() {
 
   Future<void> test_parameter_noPropagatedType() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f(p)) {}
 void f() {
   foo((^test) {});
@@ -875,12 +885,14 @@ void f() {
 
   Future<void> test_parameter_recordType() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f((int, int) p)) {}
 void f() {
   foo((^test) {});
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 foo(f((int, int) p)) {}
 void f() {
   foo(((int, int) test) {});

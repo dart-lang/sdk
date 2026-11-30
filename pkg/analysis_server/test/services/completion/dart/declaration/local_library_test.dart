@@ -232,6 +232,7 @@ void f() {
 }
 ''');
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 import "b.dart";
 part "test.dart";
 class A0 {
@@ -247,6 +248,7 @@ int a0() {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 part of 'a.dart';
 class B {
   B.bar(int x);
@@ -304,6 +306,7 @@ void f() {
 }
 ''');
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 part of 'test.dart';
 class B0 {
   var b1;

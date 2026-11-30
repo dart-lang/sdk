@@ -343,6 +343,7 @@ class B extends A {
 
   Future<void> test_functionTypedFormalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   A(int f(int x));
 }
@@ -351,6 +352,7 @@ class B extends A {
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class A {
   A(int f(int x));
 }
@@ -753,6 +755,7 @@ class B extends A {
 
   Future<void> test_positional_functionTypedFormalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   A(int x(int));
 }
@@ -761,6 +764,7 @@ class B extends A {
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class A {
   A(int x(int));
 }

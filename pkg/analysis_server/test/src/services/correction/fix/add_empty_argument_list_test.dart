@@ -105,9 +105,11 @@ main() {}
 
   Future<void> test_missingTypedefParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef F<E>;
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F<E>();
 ''');
   }

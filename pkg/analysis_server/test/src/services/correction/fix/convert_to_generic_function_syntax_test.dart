@@ -843,54 +843,66 @@ class PreferGenericFunctionTypeAliasesTest
 
   Future<void> test_functionTypeAlias_nested() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef void F(int f(String s));
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F = void Function(int Function(String s) f);
 ''');
   }
 
   Future<void> test_functionTypeAlias_noParameterTypes() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef String F(x);
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F = String Function(dynamic x);
 ''');
   }
 
   Future<void> test_functionTypeAlias_noReturnType_noTypeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef String F(int x);
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F = String Function(int x);
 ''');
   }
 
   Future<void> test_functionTypeAlias_noReturnType_typeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef F<P, R>(P x);
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F<P, R> = Function(P x);
 ''');
   }
 
   Future<void> test_functionTypeAlias_returnType_noTypeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef String F(int x);
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F = String Function(int x);
 ''');
   }
 
   Future<void> test_functionTypeAlias_returnType_typeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef R F<P, R>(P x);
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F<P, R> = R Function(P x);
 ''');
   }
@@ -940,19 +952,23 @@ class UseFunctionTypeSyntaxForParametersTest
 
   Future<void> test_functionTypedParameter_declaring_annotation() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E(@deprecated final int ^f(String s)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E(@deprecated final int Function(String s) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_declaring_defaultValue() async {
     await resolveTestCode('''
+// @dart = 3.14
 int id(String s) => 0;
 class E({final int ^f(String s) = id}) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 int id(String s) => 0;
 class E({final int Function(String s) f = id}) {}
 ''');
@@ -960,12 +976,14 @@ class E({final int Function(String s) f = id}) {}
 
   Future<void> test_functionTypedParameter_declaring_docComment() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E(
   /// The callback.
   final int ^f(String s),
 ) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E(
   /// The callback.
   final int Function(String s) f,
@@ -975,12 +993,14 @@ class E(
 
   Future<void> test_functionTypedParameter_declaring_enum() async {
     await resolveTestCode('''
+// @dart = 3.14
 int id(String s) => 0;
 enum E(final int ^f(String s)) {
   a(id);
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 int id(String s) => 0;
 enum E(final int Function(String s) f) {
   a(id);
@@ -991,9 +1011,11 @@ enum E(final int Function(String s) f) {
   Future<void>
   test_functionTypedParameter_declaring_extensionType_final() async {
     await resolveTestCode('''
+// @dart = 3.14
 extension type E(final int ^f(String s)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 extension type E(final int Function(String s) f) {}
 ''');
   }
@@ -1010,66 +1032,80 @@ extension type E(int Function(String s) f) {}
 
   Future<void> test_functionTypedParameter_declaring_final() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E(final int ^f(String s)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E(final int Function(String s) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_declaring_nullable() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E(final int ^f(String s)?) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E(final int Function(String s)? f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_declaring_requiredNamed() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E({required final int ^f(String s)}) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E({required final int Function(String s) f}) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_declaring_typeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E(final void ^f<T>(T t)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E(final void Function<T>(T t) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_declaring_var() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E(var ^f(String s)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E(var Function(String s) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_declaring_varWithReturnType() async {
     await resolveTestCode('''
+// @dart = 3.14
 class E(var int ^f(String s)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class E(var int Function(String s) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_fieldFormal() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   String Function(int) f;
   C(String this.f(int x));
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   String Function(int) f;
   C(String Function(int x) this.f);
@@ -1108,18 +1144,22 @@ g(String Function(int Function() h) f) {}
 
   Future<void> test_functionTypedParameter_noParameterTypes() async {
     await resolveTestCode('''
+// @dart = 3.14
 g(String f(x)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 g(String Function(dynamic x) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_nullable() async {
     await resolveTestCode('''
+// @dart = 3.14
 g(List<String> f()?) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 g(List<String> Function()? f) {}
 ''');
   }
@@ -1139,33 +1179,40 @@ class C {
 
   Future<void> test_functionTypedParameter_primaryConstructor() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C(String ^f(int x)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C(String Function(int x) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_requiredNamed() async {
     await resolveTestCode('''
+// @dart = 3.14
 g({required List<Object?> f()}) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 g({required List<Object?> Function() f}) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_returnType() async {
     await resolveTestCode('''
+// @dart = 3.14
 g(String f(int x)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 g(String Function(int x) f) {}
 ''');
   }
 
   Future<void> test_functionTypedParameter_superParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   C(String Function(int x) f);
 }
@@ -1174,6 +1221,7 @@ class D extends C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   C(String Function(int x) f);
 }
@@ -1204,9 +1252,11 @@ class D extends C {
 
   Future<void> test_typeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(void a<E>()) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(void Function<E>() a) {}
 ''');
   }

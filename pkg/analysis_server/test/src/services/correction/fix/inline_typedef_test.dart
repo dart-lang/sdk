@@ -125,50 +125,60 @@ void g(Function<T>(T) f) {}
 
   Future<void> test_nonGeneric_parameter_requiredNamed() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef _F({required int i});
 void g(_F f) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void g(Function({required int i}) f) {}
 ''');
   }
 
   Future<void> test_nonGeneric_parameter_requiredPositional_typed() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef _F(int i);
 void g(_F f) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void g(Function(int) f) {}
 ''');
   }
 
   Future<void> test_nonGeneric_parameter_requiredPositional_untyped() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef _F(i);
 void g(_F f) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void g(Function(dynamic) f) {}
 ''');
   }
 
   Future<void> test_nonGeneric_returnType() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef void _F();
 void g(_F f) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void g(void Function() f) {}
 ''');
   }
 
   Future<void> test_nonGeneric_typeParameters() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef _F<T>(T t);
 void g(_F f) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void g(Function<T>(T) f) {}
 ''');
   }

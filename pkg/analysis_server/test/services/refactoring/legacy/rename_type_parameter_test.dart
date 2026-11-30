@@ -140,6 +140,7 @@ extension E<U> on int {
 
   Future<void> test_createChange_functionTypeAlias() async {
     await indexTestUnit('''
+// @dart = 3.14
 typedef void F<T>(T a);
 ''');
 
@@ -148,12 +149,14 @@ typedef void F<T>(T a);
     refactoring.newName = 'U';
 
     await assertSuccessfulRefactoring('''
+// @dart = 3.14
 typedef void F<U>(U a);
 ''');
   }
 
   Future<void> test_createChange_functionTypeFormalParameter() async {
     await indexTestUnit('''
+// @dart = 3.14
 void f(a<T>(T b)) {}
 ''');
 
@@ -162,6 +165,7 @@ void f(a<T>(T b)) {}
     refactoring.newName = 'U';
 
     await assertSuccessfulRefactoring('''
+// @dart = 3.14
 void f(a<U>(U b)) {}
 ''');
   }

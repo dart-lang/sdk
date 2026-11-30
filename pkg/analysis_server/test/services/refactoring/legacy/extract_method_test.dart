@@ -748,6 +748,7 @@ void f() {
 
   Future<void> test_canExtractGetter_false_closure() async {
     await _createRefactoring('''
+// @dart = 3.14
 void f() {
   useFunction([!(_) => true!]);
 }
@@ -890,6 +891,7 @@ void f() {
 
   Future<void> test_closure_asFunction_singleExpression() async {
     await _createRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 void f() {
   process([!(x) => x * 2!]);
@@ -897,6 +899,7 @@ void f() {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 void f() {
   process(res);
@@ -908,6 +911,7 @@ res(x) => x * 2;
 
   Future<void> test_closure_asFunction_statements() async {
     await _createRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 void f() {
   process([!(x) {
@@ -918,6 +922,7 @@ void f() {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 void f() {
   process(res);
@@ -932,6 +937,7 @@ res(x) {
 
   Future<void> test_closure_asMethod_statements() async {
     await _createRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 class A {
   int k = 2;
@@ -945,6 +951,7 @@ class A {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 class A {
   int k = 2;
@@ -962,6 +969,7 @@ class A {
 
   Future<void> test_closure_atArgumentName() async {
     await _createRefactoring('''
+// @dart = 3.14
 void process({int fff(int x)?}) {}
 class C {
   void f() {
@@ -971,6 +979,7 @@ class C {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
+// @dart = 3.14
 void process({int fff(int x)?}) {}
 class C {
   void f() {
@@ -984,6 +993,7 @@ class C {
 
   Future<void> test_closure_atParameters() async {
     await _createRefactoring('''
+// @dart = 3.14
 void process(num f(int x)) {}
 class C {
   void f() {
@@ -993,6 +1003,7 @@ class C {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
+// @dart = 3.14
 void process(num f(int x)) {}
 class C {
   void f() {
@@ -1006,6 +1017,7 @@ class C {
 
   Future<void> test_closure_bad_referencesLocalVariable() async {
     await _createRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 void f() {
   int k = 2;
@@ -1026,6 +1038,7 @@ void f() {
 
   Future<void> test_closure_bad_referencesParameter() async {
     await _createRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 void f(int k) {
   process([!(x) => x * k!]);
@@ -1313,6 +1326,7 @@ A res(A a) => a;
 
   Future<void> test_returnType_closure() async {
     await _createRefactoring('''
+// @dart = 3.14
 process(f(x)) {}
 void f() {
   process([!(x) => x * 2!]);
@@ -1696,6 +1710,7 @@ class A {
 
   Future<void> test_singleExpression_parameter_functionTypeAlias() async {
     await _createRefactoring('''
+// @dart = 3.14
 typedef R Foo<S, R>(S s);
 void f(Foo<String, int> foo, String s) {
   int a = [!foo(s)!];
@@ -1703,6 +1718,7 @@ void f(Foo<String, int> foo, String s) {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
+// @dart = 3.14
 typedef R Foo<S, R>(S s);
 void f(Foo<String, int> foo, String s) {
   int a = res(foo, s);
@@ -3164,12 +3180,14 @@ int res() {
 
   Future<void> test_statements_topFunction_parameters_function() async {
     await _createRefactoring('''
+// @dart = 3.14
 Future<void> f(void f(String x), String a) async {
   [!f(a);!]
 }
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
+// @dart = 3.14
 Future<void> f(void f(String x), String a) async {
   res(f, a);
 }

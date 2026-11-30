@@ -732,6 +732,9 @@ void f() {}
 
   Future<void> test_functionTypeAlias_metadata() async {
     await assertMetadata(
+      prefix: '''
+// @dart = 3.14
+''',
       postfix: '''
 typedef void F();
 ''',
@@ -741,6 +744,7 @@ typedef void F();
   Future<void> test_functionTypedFormalParameter_metadata() async {
     await assertMetadata(
       prefix: '''
+// @dart = 3.14
 void f(
 ''',
       postfix: '''
