@@ -22,7 +22,7 @@ class ArgumentTypeNotAssignableTest extends PubPackageResolutionTest {
     // See dartbug.com/19624
     newFile('$testPackageLibPath/lib2.dart', '''
 class _A {}
-g(h(_A a)) {}''');
+g(dynamic Function(_A a) h) {}''');
     var result = await resolveTestCodeWithDiagnostics(r'''
 import 'lib2.dart';
 class _A {}

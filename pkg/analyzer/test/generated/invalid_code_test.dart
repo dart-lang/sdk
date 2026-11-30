@@ -199,6 +199,7 @@ class C {
   test_fuzz_07() async {
     // typedef v(<T extends T>(e
     await _assertCanBeResolved(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F(a<TT extends TT>(e));
 ''');
   }
@@ -217,6 +218,7 @@ class C {
 
   test_fuzz_09() async {
     var result = await _assertCanBeResolved(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(int a, this.b);
 ''');
     var alias = result.findElement.typeAlias('F');
@@ -342,12 +344,14 @@ typedef F = void Function();
 
   test_inDefaultValue_noFlow_ifExpression() async {
     await _assertCanBeResolved('''
+// %before-language-feature: remove-old-function-syntax
 typedef void F({a = [if (true) 0]});
 ''');
   }
 
   test_inDefaultValue_noFlow_ifStatement() async {
     await _assertCanBeResolved('''
+// %before-language-feature: remove-old-function-syntax
 typedef void F([a = () { if (true) 0; }]);
 ''');
   }

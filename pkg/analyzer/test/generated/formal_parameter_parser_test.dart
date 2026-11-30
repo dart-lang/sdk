@@ -2998,6 +2998,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_withDocComment() {
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(
   /// Doc
   g(),

@@ -92,7 +92,7 @@ main() {
   test_importWithPrefix_notVariableOrConstructorInvocation() async {
     newFile('$testPackageLibPath/lib.dart', r'''
 library lib;
-typedef V();
+typedef V = Function();
 ''');
     await resolveTestCodeWithDiagnostics(r'''
 import 'lib.dart' as p;

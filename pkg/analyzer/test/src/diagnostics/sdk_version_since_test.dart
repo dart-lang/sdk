@@ -1405,7 +1405,7 @@ void f() {
 import 'dart:_internal';
 
 @Since('2.15')
-typedef void X(int _);
+typedef X = void Function(int _);
 ''');
 
     writeTestPackagePubspecYamlFile(pubspecYamlContent(sdkVersion: '>=2.14.0'));

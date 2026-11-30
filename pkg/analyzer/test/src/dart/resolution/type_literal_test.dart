@@ -6556,7 +6556,8 @@ TypeLiteral
   }
 
   test_functionTypeAlias_expressionStatement_expression_withPrefix() async {
-    newFile('$testPackageLibPath/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$testPackageLibPath/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F();
 ''');
 

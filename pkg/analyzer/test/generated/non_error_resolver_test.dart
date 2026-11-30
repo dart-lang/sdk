@@ -2054,7 +2054,8 @@ class A {
   }
 
   Future test_issue32114() async {
-    newFile('$testPackageLibPath/a.dart', '''
+    newFileWithLanguageFeatureDirective('$testPackageLibPath/a.dart', '''
+// %before-language-feature: remove-old-function-syntax
 class O {}
 
 typedef T Func<T extends O>(T e);
@@ -3238,7 +3239,8 @@ main() {
   }
 
   test_typeType_functionTypeAlias_prefixed() async {
-    newFile("$testPackageLibPath/lib.dart", r'''
+    newFileWithLanguageFeatureDirective("$testPackageLibPath/lib.dart", r'''
+// %before-language-feature: remove-old-function-syntax
 library lib;
 typedef F();''');
     await resolveTestCodeWithDiagnostics(r'''

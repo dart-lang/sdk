@@ -423,7 +423,8 @@ export 'src/foo.dart' hide Two;
   }
 
   void test_indirectlyViaFunction_messageText() async {
-    newFile(testPackageImplementationFilePath, r'''
+    newFileWithLanguageFeatureDirective(testPackageImplementationFilePath, r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 @internal typedef int IntFunc(int x);
 IntFunc func() => (int x) => x;
@@ -436,7 +437,8 @@ export 'src/foo.dart' show func;
   }
 
   void test_indirectlyViaFunction_parameter() async {
-    newFile(testPackageImplementationFilePath, r'''
+    newFileWithLanguageFeatureDirective(testPackageImplementationFilePath, r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 @internal typedef int IntFunc(int x);
 int func(IntFunc f, int x) => f(x);
@@ -475,7 +477,8 @@ export 'src/foo.dart' show func;
   }
 
   void test_indirectlyViaFunction_returnType() async {
-    newFile(testPackageImplementationFilePath, r'''
+    newFileWithLanguageFeatureDirective(testPackageImplementationFilePath, r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 @internal typedef int IntFunc(int x);
 IntFunc func() => (int x) => x;
@@ -488,7 +491,8 @@ export 'src/foo.dart' show func;
   }
 
   void test_indirectlyViaFunction_typeArgument_bounded() async {
-    newFile(testPackageImplementationFilePath, r'''
+    newFileWithLanguageFeatureDirective(testPackageImplementationFilePath, r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 @internal typedef int IntFunc(int x);
 void func<T extends IntFunc>() {}
@@ -501,7 +505,8 @@ export 'src/foo.dart' show func;
   }
 
   void test_indirectlyViaFunction_typeArgument_unbounded() async {
-    newFile(testPackageImplementationFilePath, r'''
+    newFileWithLanguageFeatureDirective(testPackageImplementationFilePath, r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 @internal typedef int IntFunc(int x);
 void func<T>() {}

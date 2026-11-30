@@ -2706,7 +2706,8 @@ class A {
   }
 
   test_redirectedParameter_redirectingFactoryConstructor_deprecatedFunctionTypedParameter() async {
-    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$aaaPackageRootPath/lib/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:test/test.dart';
 class B extends A {
   B([@deprecated void p()?]);
@@ -2741,7 +2742,8 @@ class A {
   }
 
   test_redirectedParameter_redirectingFactoryConstructor_functionTypedParameter() async {
-    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$aaaPackageRootPath/lib/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:test/test.dart';
 class B extends A {
   B([@deprecated void p()?]);

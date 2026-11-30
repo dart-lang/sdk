@@ -31,6 +31,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../util/diff.dart';
 import '../../../util/element_printer.dart';
+import '../../../util/language_feature_directive_lowering.dart';
 import '../resolution/context_collection_resolution.dart';
 import '../resolution/node_text_expectations.dart';
 import 'result_printer.dart';
@@ -103071,6 +103072,7 @@ void foo(void Function(@deprecated int a) f) {}
   test_manifest_type_functionType_formalParameter_functionTyped_metadata_add() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
+// %before-language-feature: remove-old-function-syntax
 void foo(void f(int a)) {}
 ''',
       expectedInitialEvents: r'''
@@ -103085,6 +103087,7 @@ void foo(void f(int a)) {}
       foo: #M0
 ''',
       updatedCode: r'''
+// %before-language-feature: remove-old-function-syntax
 void foo(void f(@deprecated int a)) {}
 ''',
       expectedUpdatedEvents: r'''
@@ -105177,6 +105180,7 @@ typedef F = void Function(@deprecated int a);
   test_manifest_typeAlias_legacy_metadata_add() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(int a);
 ''',
       expectedInitialEvents: r'''
@@ -105191,6 +105195,7 @@ typedef void F(int a);
       F: #M0
 ''',
       updatedCode: r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(@deprecated int a);
 ''',
       expectedUpdatedEvents: r'''
@@ -109162,7 +109167,7 @@ void f(A _) {}
       NodeTextExpectationsCollector.intraInvocationId = id;
     }
 
-    newFile(testFile.path, initialCode);
+    newFileWithLanguageFeatureDirective(testFile.path, initialCode);
 
     configuration
       ..withGetLibraryByUri = false
@@ -109193,7 +109198,10 @@ void f(A _) {}
     }
 
     updatedCodeFile ??= testFile;
-    modifyFile2(updatedCodeFile, updatedCode);
+    modifyFile2(
+      updatedCodeFile,
+      LanguageFeatureDirectiveLowering(updatedCode).loweredCode,
+    );
     driver.changeFile2(updatedCodeFile);
 
     collector.getLibraryByUri('T2', '$libraryUri');

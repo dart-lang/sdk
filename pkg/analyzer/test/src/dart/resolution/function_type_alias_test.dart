@@ -50,6 +50,7 @@ int 0
 
   test_type_element() async {
     var result = await resolveTestCode(r'''
+// %before-language-feature: remove-old-function-syntax
 G<int> g;
 
 typedef T G<T>();

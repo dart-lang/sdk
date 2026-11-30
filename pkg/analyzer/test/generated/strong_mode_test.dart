@@ -6151,6 +6151,7 @@ void test<S>(T Function<T>(T) pf) {
   @FailingTest() // TODO(scheglov): fix it
   test_genericMethod_tearoff_instantiated() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<E> {
   T f<T>(E e) => null;
   static T g<T>(T e) => null;
