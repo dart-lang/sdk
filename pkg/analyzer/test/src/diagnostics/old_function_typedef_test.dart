@@ -64,7 +64,7 @@ typedef F = List<int>;
     parseTestCodeWithDiagnostics(r'''
 typedef int F;
 //           ^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
 
@@ -72,7 +72,7 @@ typedef int F;
     parseTestCodeWithDiagnostics(r'''
 typedef F;
 //       ^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
 
@@ -80,7 +80,7 @@ typedef F;
     parseTestCodeWithDiagnostics(r'''
 typedef int F<T>;
 //              ^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
 

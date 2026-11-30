@@ -11158,8 +11158,8 @@ const DiagnosticWithoutArguments missingStatement =
 const DiagnosticWithoutArguments missingTypedefParameters =
     DiagnosticWithoutArgumentsImpl(
       name: 'missing_typedef_parameters',
-      problemMessage: "Typedefs must have an explicit list of parameters.",
-      correctionMessage: "Try adding a parameter list.",
+      problemMessage: "Typedefs must specify the type that they alias.",
+      correctionMessage: "Try using the form 'typedef Name = Type;'.",
       type: DiagnosticType.SYNTACTIC_ERROR,
       uniqueName: 'missing_typedef_parameters',
       expectedTypes: [],

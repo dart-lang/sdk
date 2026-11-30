@@ -24,7 +24,7 @@ parser/error_recovery/issue_26073:8:13: Expected 'Function' before this.
 typedef h = <F, G, H, I, J>(int x); // error.
             ^
 
-parser/error_recovery/issue_26073:9:27: A typedef needs an explicit list of parameters.
+parser/error_recovery/issue_26073:9:27: A typedef needs to specify the type that it aliases.
 typedef i = <F, G, H, I, J>; // error.
                           ^
 
