@@ -3,7 +3,6 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analysis_server/src/services/correction/fix.dart';
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
@@ -33,12 +32,6 @@ bool _isOldFunctionTypedParameter(Diagnostic diagnostic) {
 
 @reflectiveTest
 class OldFunctionSyntaxBulkTest extends BulkFixProcessorTest {
-  @override
-  List<Feature> get experimentalFeatures => [
-    ...super.experimentalFeatures,
-    Feature.remove_old_function_syntax,
-  ];
-
   Future<void> test_singleFile() async {
     await resolveTestCode('''
 typedef int F(String s);
@@ -57,12 +50,6 @@ void g(int Function(String Function(bool b) h) f) {}
 
 @reflectiveTest
 class OldFunctionTypedefTest extends FixProcessorForBuiltInDiagnosticTest {
-  @override
-  List<Feature> get experimentalFeatures => [
-    ...super.experimentalFeatures,
-    Feature.remove_old_function_syntax,
-  ];
-
   @override
   FixKind get kind => DartFixKind.convertToGenericFunctionSyntax;
 
@@ -165,12 +152,6 @@ typedef F = void Function(dynamic x);
 @reflectiveTest
 class OldFunctionTypedParameterTest
     extends FixProcessorForBuiltInDiagnosticTest {
-  @override
-  List<Feature> get experimentalFeatures => [
-    ...super.experimentalFeatures,
-    Feature.remove_old_function_syntax,
-  ];
-
   @override
   FixKind get kind => DartFixKind.convertToGenericFunctionSyntax;
 

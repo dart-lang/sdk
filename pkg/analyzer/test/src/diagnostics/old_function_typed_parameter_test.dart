@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:analyzer/dart/analysis/features.dart';
-import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/node_text_expectations.dart';
@@ -18,12 +16,6 @@ main() {
 
 @reflectiveTest
 class OldFunctionTypedParameterTest extends ParserDiagnosticsTest {
-  @override
-  FeatureSet get testFeatureSet => FeatureSet.fromEnableFlags2(
-    sdkLanguageVersion: ExperimentStatus.currentVersion,
-    flags: [Feature.remove_old_function_syntax.enableString],
-  );
-
   test_anonymousFunction() {
     parseTestCodeWithDiagnostics(r'''
 var f = (int g(String s)) {};
