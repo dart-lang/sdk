@@ -2825,9 +2825,10 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
             updateShowCombinators(replace);
           } else {
             var nextDirective = next!;
-            // Annotations on the first import (but not other directives) are
-            // treated as file-level and should stay above newly inserted
-            // imports, whereas annotations on.
+            // Annotations on the first import are treated as file-level and
+            // should stay above newly inserted imports, whereas annotations on
+            // other imports/directives are attached to those
+            // imports/directives.
             var offset =
                 nextDirective is ImportDirective &&
                     nextDirective == unit.directives.first
