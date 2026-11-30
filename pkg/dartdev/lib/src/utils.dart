@@ -434,3 +434,10 @@ class _MarkdownCell {
 ///
 /// From https://dart.dev/get-dart#system-requirements
 const minimumSupportedMacOSVersion = 12;
+
+/// The Android NDK API level used for code assets when the target OS is
+/// Android.
+///
+/// This matches the default `minSdkVersion` of Flutter apps (API 24, Android
+/// 7.0).
+const minimumSupportedAndroidNdkApi = 24;
