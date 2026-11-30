@@ -14,6 +14,7 @@ import 'package:dart_runtime_service/dart_runtime_service_io.dart';
 import 'package:dds/dds.dart';
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:stream_channel/stream_channel.dart';
 import 'package:vm_service/vm_service.dart';
@@ -33,17 +34,25 @@ class DartRuntimeServiceVMBackend
   /// [signalWatch] is the internal implementation of [ProcessSignal.watch],
   /// which bypasses checks that prevent [ProcessSignal.sigquit] from being
   /// watched.
+  ///
+  /// [nativeBindings] overrides only this backend's own [NativeBindings]
+  /// calls; helper components still use the default [NativeBindings] singleton.
   DartRuntimeServiceVMBackend({
     required super.frontend,
     required this.signalWatch,
     required Stream<VmRunningIsolate> runningIsolatesStream,
     required this._ddsManager,
+    @visibleForTesting bool? isFuchsia,
+    @visibleForTesting NativeBindings? nativeBindings,
     this.notifyServerState,
     this.serviceInfoFilename,
-  }) : isolateManager = VmIsolateManager(
+  }) : _isFuchsia = isFuchsia ?? Platform.isFuchsia,
+       _nativeBindings = nativeBindings ?? NativeBindings(),
+       isolateManager = VmIsolateManager(
          runningIsolatesStream: runningIsolatesStream,
        );
 
+  static const _kFuchsiaServicesDir = 'dart.services';
   static const int _kServiceExitMessageId = 0;
   static const int _kIsolateStartupMessageId = 1;
   static const int _kIsolateShutdownMessageId = 2;
@@ -78,7 +87,9 @@ class DartRuntimeServiceVMBackend
     _nativeRpcClientStreamChannelController.local.stream,
   );
 
-  final _nativeBindings = NativeBindings();
+  final bool _isFuchsia;
+  File? _fuchsiaPortFile;
+  final NativeBindings _nativeBindings;
   final _logger = Logger('$DartRuntimeServiceVMBackend');
   final _devFs = VMDevelopmentFileSystemCollection.createDevFS();
 
@@ -201,7 +212,7 @@ class DartRuntimeServiceVMBackend
   @override
   Future<void> onServiceReady(DartRuntimeService service) async {
     // SIGQUIT isn't supported on Fuchsia or Windows.
-    if (Platform.isFuchsia || Platform.isWindows) {
+    if (_isFuchsia || Platform.isWindows) {
       return;
     }
     _sigquitSubscription = signalWatch(ProcessSignal.sigquit).listen((_) {
@@ -233,6 +244,9 @@ class DartRuntimeServiceVMBackend
       );
     }
     frontend.printServiceOutput('The Dart VM service is listening on $httpUri');
+    if (_isFuchsia) {
+      _writeFuchsiaState(frontend.httpUri.port);
+    }
     final devToolsUri = _ddsManager.devToolsUri;
     if (devToolsUri != null) {
       frontend.printServiceOutput(
@@ -259,9 +273,35 @@ class DartRuntimeServiceVMBackend
     await file.writeAsString(json.encode(serviceInfo));
   }
 
+  void _writeFuchsiaState(int port) {
+    final portFile = File.fromUri(
+      Directory.systemTemp.uri.resolve('$_kFuchsiaServicesDir/$port'),
+    );
+    frontend.printServiceOutput('Creating ${portFile.path}');
+    portFile.createSync(recursive: true);
+    _fuchsiaPortFile = portFile;
+  }
+
+  void _cleanupFuchsiaState() {
+    final portFile = _fuchsiaPortFile;
+    if (portFile == null) {
+      return;
+    }
+    _fuchsiaPortFile = null;
+    frontend.printServiceOutput('Deleting ${portFile.path}');
+    try {
+      portFile.deleteSync();
+    } on PathNotFoundException {
+      // The port file may have already been removed.
+    } on FileSystemException catch (e) {
+      stderr.writeln('Could not delete ${portFile.path}: $e');
+    }
+  }
+
   @override
   Future<void> onServerShutdown() async {
     _serverStarted = false;
+    _cleanupFuchsiaState();
     // Cleanup DDS state so it can be reinitialized if the server is started
     // again.
     await _ddsManager.shutdown();
