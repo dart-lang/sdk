@@ -4,8 +4,10 @@
 
 // SharedOptions=--enable-experiment=enhanced-parts
 
-part 'no_part_of_part.dart';
+// The formatter puts a blank line above the static error marker.
+// dart format off
 
+part 'no_part_of_part.dart';
 //   ^
 // [analyzer] unspecified
 // [cfe] Can't use 'tests/language/part/enhanced_parts/no_part_of_part.dart' as a part, because it has no 'part of' declaration.

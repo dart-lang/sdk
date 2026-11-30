@@ -4,9 +4,11 @@
 
 // SharedOptions=--enable-experiment=enhanced-parts
 
+// The formatter puts a blank line above the static error marker.
+// dart format off
+
 // Does not `part of` back to this file.
 part "self_part_part1.dart";
-
 //   ^^^^^^^^^^^^^^^^^^^^^
 // [analyzer] unspecified
 // [cfe] Using 'tests/language/part/enhanced_parts/self_part_part1.dart' as part of 'tests/language/part/enhanced_parts/self_part_error_test.dart' but its 'part of' declaration says 'tests/language/part/enhanced_parts/self_part_part1.dart'.

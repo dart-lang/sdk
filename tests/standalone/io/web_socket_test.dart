@@ -812,6 +812,140 @@ class SecurityConfiguration {
     asyncEnd();
   }
 
+  Future<void> testInterleavedControlFrameDuringFragmentation() async {
+    asyncStart();
+
+    Uint8List maskedFrame(int firstByte, List<int> payload) {
+      final out = BytesBuilder();
+      out.addByte(firstByte);
+      if (payload.length < 126) {
+        out.addByte(0x80 | payload.length);
+      } else {
+        out.addByte(0x80 | 126);
+        out.addByte((payload.length >> 8) & 0xFF);
+        out.addByte(payload.length & 0xFF);
+      }
+      out.add(const <int>[0, 0, 0, 0]);
+      out.add(payload);
+      return out.takeBytes();
+    }
+
+    final server = await createServer();
+    final receivedMessage = Completer<List<int>>();
+    final serverClosed = Completer<(int?, String?)>();
+
+    server.listen((HttpRequest request) async {
+      final ws = await WebSocketTransformer.upgrade(request);
+      ws.listen(
+        (data) {
+          if (!receivedMessage.isCompleted) {
+            receivedMessage.complete(data as List<int>);
+          }
+        },
+        onError: (Object e, StackTrace st) {
+          if (!receivedMessage.isCompleted) {
+            receivedMessage.completeError(e, st);
+          }
+          if (!serverClosed.isCompleted) {
+            serverClosed.completeError(e, st);
+          }
+        },
+        onDone: () {
+          if (!serverClosed.isCompleted) {
+            serverClosed.complete((ws.closeCode, ws.closeReason));
+          }
+        },
+      );
+    });
+
+    final rawSocket = secure
+        ? await SecureSocket.connect(
+            HOST_NAME,
+            server.port,
+            context: clientContext,
+          )
+        : await Socket.connect(HOST_NAME, server.port);
+
+    final handshakeDone = Completer<void>();
+    final pongFrame = Completer<List<int>>();
+    final rx = <int>[];
+    var sawUpgrade = false;
+
+    rawSocket.listen((chunk) {
+      rx.addAll(chunk);
+      if (!sawUpgrade) {
+        final s = latin1.decode(rx);
+        final idx = s.indexOf('\r\n\r\n');
+        if (idx != -1) {
+          sawUpgrade = true;
+          final remaining = rx.sublist(idx + 4);
+          rx
+            ..clear()
+            ..addAll(remaining);
+          handshakeDone.complete();
+        }
+      }
+      if (sawUpgrade && !pongFrame.isCompleted && rx.length >= 2) {
+        final b1 = rx[1];
+        final lenField = b1 & 0x7F;
+        if (lenField < 126 && rx.length >= 2 + lenField) {
+          pongFrame.complete(rx.sublist(0, 2 + lenField));
+        } else if (lenField == 126 && rx.length >= 4) {
+          final extLen = (rx[2] << 8) | rx[3];
+          if (rx.length >= 4 + extLen) {
+            pongFrame.complete(rx.sublist(0, 4 + extLen));
+          }
+        }
+      }
+    });
+
+    rawSocket.write(
+      'GET / HTTP/1.1\r\n'
+      'Host: $HOST_NAME:${server.port}\r\n'
+      'Upgrade: websocket\r\n'
+      'Connection: Upgrade\r\n'
+      'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n'
+      'Sec-WebSocket-Version: 13\r\n'
+      '\r\n',
+    );
+    await rawSocket.flush();
+    await handshakeDone.future;
+
+    try {
+      final p1 = List<int>.filled(200, 0x41);
+      final pingPayload = utf8.encode('ping');
+      final p2 = List<int>.filled(3, 0x42);
+
+      rawSocket.add(maskedFrame(0x02, p1));
+      rawSocket.add(maskedFrame(0x89, pingPayload));
+      rawSocket.add(maskedFrame(0x80, p2));
+      await rawSocket.flush();
+
+      final message = await receivedMessage.future;
+      Expect.listEquals(<int>[...p1, ...p2], message);
+
+      final pong = await pongFrame.future;
+      Expect.equals(0x8A, pong[0]);
+      Expect.equals(pingPayload.length, pong[1]);
+      Expect.listEquals(pingPayload, pong.sublist(2));
+
+      // Interleave a Close frame inside a second fragmented message.
+      rawSocket.add(maskedFrame(0x02, p1));
+      rawSocket.add(
+        maskedFrame(0x88, <int>[0x03, 0xE8, ...utf8.encode('bye')]),
+      );
+      await rawSocket.flush();
+
+      final (closeCode, closeReason) = await serverClosed.future;
+      Expect.equals(WebSocketStatus.normalClosure, closeCode);
+      Expect.equals('bye', closeReason);
+    } finally {
+      await rawSocket.close();
+      await server.close();
+    }
+    asyncEnd();
+  }
+
   void runTests() {
     testRequestResponseClientCloses(2, null, null, 1);
     testRequestResponseClientCloses(2, 3001, null, 2);
@@ -844,6 +978,7 @@ class SecurityConfiguration {
     testStaticClientUserAgentStaysTheSame();
     testUpgradeResponseHeaders(useTransformerStream: false);
     testUpgradeResponseHeaders(useTransformerStream: true);
+    testInterleavedControlFrameDuringFragmentation();
   }
 }
 

@@ -1318,7 +1318,25 @@ class _HttpResponse extends _HttpOutboundMessage<HttpResponse>
   String get reasonPhrase => _findReasonPhrase(statusCode);
   void set reasonPhrase(String reasonPhrase) {
     if (_outgoing.headersWritten) throw StateError("Header already sent");
+    _validateReasonPhrase(reasonPhrase);
     _reasonPhrase = reasonPhrase;
+  }
+
+  static void _validateReasonPhrase(String reasonPhrase) {
+    // RFC 9112 section 4: reason-phrase = 1*( HTAB / SP / VCHAR / obs-text )
+    for (int i = 0; i < reasonPhrase.length; i++) {
+      int codeUnit = reasonPhrase.codeUnitAt(i);
+      if (codeUnit != _CharCode.HT &&
+          (codeUnit < _CharCode.SP ||
+              codeUnit == _CharCode.DEL ||
+              codeUnit > 0xFF)) {
+        throw FormatException(
+          "Invalid HTTP reason phrase: ${json.encode(reasonPhrase)}",
+          reasonPhrase,
+          i,
+        );
+      }
+    }
   }
 
   Future redirect(Uri location, {int status = HttpStatus.movedTemporarily}) {
