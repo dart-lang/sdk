@@ -1257,49 +1257,6 @@ augment void f({n1}) {}
 ''');
   }
 
-  test_topLevelFunction_rN1__rN1ft() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f({required int Function(int) n1});
-augment void f({required int n1(int a)}) {}
-''');
-  }
-
-  test_topLevelFunction_rN1__rN1ft_differentType() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f({required int n1});
-//                   ^^
-// [context 1] The formal parameter is here.
-augment void f({required int n1(int a)}) {}
-//                       ^^^
-// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int Function(int)' must be the same as the declaration's formal parameter type 'int'.
-''');
-  }
-
-  test_topLevelFunction_rN1ft__rN1() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f({required int n1(int a)});
-augment void f({required int Function(int) n1}) {}
-''');
-  }
-
-  test_topLevelFunction_rN1ft__rN1_differentType() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f({required int n1(int a)});
-//                   ^^
-// [context 1] The formal parameter is here.
-augment void f({required int n1}) {}
-//                       ^^^
-// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int' must be the same as the declaration's formal parameter type 'int Function(int)'.
-''');
-  }
-
-  test_topLevelFunction_rN1ft__rN1ft() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f({required int n1(int a)});
-augment void f({required int n1(int a)}) {}
-''');
-  }
-
   test_topLevelFunction_rP1__rP1() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f(int Function(int) p1);
@@ -1329,6 +1286,46 @@ augment void f(Object? p1) {}
 ''');
   }
 
+  test_topLevelFunction_rP1__rP1_functionType_differentParameterType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(int Function(int) p1);
+//                       ^^
+// [context 1] The formal parameter is here.
+augment void f(int Function(String) p1) {}
+//             ^^^^^^^^^^^^^^^^^^^^
+// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int Function(String)' must be the same as the declaration's formal parameter type 'int Function(int)'.
+''');
+  }
+
+  test_topLevelFunction_rP1__rP1_functionType_differentReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(int Function(int) p1);
+//                       ^^
+// [context 1] The formal parameter is here.
+augment void f(String Function(int) p1) {}
+//             ^^^^^^^^^^^^^^^^^^^^
+// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'String Function(int)' must be the same as the declaration's formal parameter type 'int Function(int)'.
+''');
+  }
+
+  test_topLevelFunction_rP1__rP1_functionType_generic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(int Function<T>(T) p1);
+augment void f(int Function<T>(T) p1) {}
+''');
+  }
+
+  test_topLevelFunction_rP1__rP1_functionType_generic_differentParameterType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(int Function<T>(T) p1);
+//                        ^^
+// [context 1] The formal parameter is here.
+augment void f(int Function<T>(String) p1) {}
+//             ^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int Function<T>(String)' must be the same as the declaration's formal parameter type 'int Function<T>(T)'.
+''');
+  }
+
   test_topLevelFunction_rP1__rP1_objectQuestion_dynamic() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f(Object? p1);
@@ -1344,89 +1341,6 @@ augment void f(dynamic p1) {}
     await resolveTestCodeWithDiagnostics(r'''
 void f(int p1);
 augment void f(p1) {}
-''');
-  }
-
-  test_topLevelFunction_rP1__rP1ft() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int Function(int) p1);
-augment void f(int p1(int a)) {}
-''');
-  }
-
-  test_topLevelFunction_rP1__rP1ft_differentType() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1);
-//         ^^
-// [context 1] The formal parameter is here.
-augment void f(int p1(int a)) {}
-//             ^^^
-// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int Function(int)' must be the same as the declaration's formal parameter type 'int'.
-''');
-  }
-
-  test_topLevelFunction_rP1ft__rP1() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1(int a));
-augment void f(int Function(int) p1) {}
-''');
-  }
-
-  test_topLevelFunction_rP1ft__rP1_differentType() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1(int a));
-//         ^^
-// [context 1] The formal parameter is here.
-augment void f(int p1) {}
-//             ^^^
-// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int' must be the same as the declaration's formal parameter type 'int Function(int)'.
-''');
-  }
-
-  test_topLevelFunction_rP1ft__rP1ft() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1(int a));
-augment void f(int p1(int a)) {}
-''');
-  }
-
-  test_topLevelFunction_rP1ft__rP1ft_differentParameterType() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1(int a));
-//         ^^
-// [context 1] The formal parameter is here.
-augment void f(int p1(String a)) {}
-//             ^^^
-// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int Function(String)' must be the same as the declaration's formal parameter type 'int Function(int)'.
-''');
-  }
-
-  test_topLevelFunction_rP1ft__rP1ft_differentReturnType() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1(int a));
-//         ^^
-// [context 1] The formal parameter is here.
-augment void f(String p1(int a)) {}
-//             ^^^^^^
-// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'String Function(int)' must be the same as the declaration's formal parameter type 'int Function(int)'.
-''');
-  }
-
-  test_topLevelFunction_rP1ftt__rP1ftt() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1<T>(T a));
-augment void f(int p1<T>(T a)) {}
-''');
-  }
-
-  test_topLevelFunction_rP1ftt__rP1ftt_differentParameterType() async {
-    await resolveTestCodeWithDiagnostics(r'''
-void f(int p1<T>(T a));
-//         ^^
-// [context 1] The formal parameter is here.
-augment void f(int p1<T>(String a)) {}
-//             ^^^
-// [diag.augmentationFormalParameterTypeMismatch][context 1] The augmentation's formal parameter type 'int Function<T>(String)' must be the same as the declaration's formal parameter type 'int Function<T>(T)'.
 ''');
   }
 }
