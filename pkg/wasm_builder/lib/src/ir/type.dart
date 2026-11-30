@@ -704,6 +704,14 @@ class NoFuncHeapType extends HeapType {
   String get shorthandName => "nullfunc";
 }
 
+/// A WasmGC recursion group of [DefType]s.
+class RecGroup {
+  /// The types belonging to this recursion group, in emission order.
+  final List<DefType> types;
+
+  RecGroup(this.types);
+}
+
 /// A custom heap type.
 abstract class DefType extends HeapType {
   int? _index;

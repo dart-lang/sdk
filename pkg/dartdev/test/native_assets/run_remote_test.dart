@@ -232,6 +232,56 @@ See https://dart.dev/to/package-descriptors for more details.'''),
     });
   });
 
+  skippableTest(
+    'dart run remote without executables section',
+    timeout: longTimeout,
+    () async {
+      await inTempDir((tempUri) async {
+        const appName = 'test_app';
+        final appUri = tempUri.resolve('$appName/');
+        final pubspec = File.fromUri(appUri.resolve('pubspec.yaml'));
+        await pubspec.create(recursive: true);
+        await pubspec.writeAsString('''
+name: $appName
+environment:
+  sdk: '^${Platform.version.split(' ').first}'
+''');
+        final mainFile = File.fromUri(appUri.resolve('bin/$appName.dart'));
+        await mainFile.create(recursive: true);
+        await mainFile.writeAsString('''
+void main(List<String> args) {
+  print('Should not be executed.');
+}
+''');
+
+        final dartDataHome = tempUri.resolve('dart_home/');
+        await Directory.fromUri(dartDataHome).create();
+        final binDir = Directory.fromUri(dartDataHome.resolve('install/bin'));
+        final environment = {
+          _dartDirectoryEnvKey: dartDataHome.toFilePath(),
+          'PATH':
+              '${binDir.path}$_pathEnvVarSeparator${Platform.environment['PATH']!}',
+        };
+
+        final jsonDescriptor = jsonEncode({'path': appUri.toFilePath()});
+        final runResult = await _runDartdev(
+          fromDartdevSource,
+          'run',
+          ['$appName@$jsonDescriptor'],
+          null,
+          environment,
+          expectedExitCode: errorExitCode,
+        );
+
+        expect(
+          runResult.stderr,
+          contains('The pubspec.yaml contained no executables section.'),
+        );
+        expect(runResult.stdout, isNot(contains('Should not be executed.')));
+      });
+    },
+  );
+
   final errorArgumentss = [
     (
       ['this_package_does_not_exist_12345@'],

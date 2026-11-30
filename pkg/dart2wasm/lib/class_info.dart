@@ -448,7 +448,7 @@ class ClassInfoCollector {
           ? translator.typesBuilder.defineStruct(
               cls.name,
               superType: superInfo.struct,
-              brand: translator.options.uniqueTypes,
+              brand: brand ?? translator.options.uniqueTypes,
             )
           : superInfo.struct;
       info = ClassInfo(

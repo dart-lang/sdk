@@ -90,9 +90,7 @@ void main([List<String> args = const []]) async {
 Install or upgrade a Dart CLI tool for global use.
 
 Install all executables specified in a package's pubspec.yaml executables
-section (https://dart.dev/tools/pub/pubspec#executables) on the PATH. If the
-executables section doesn't exist, installs all `bin/*.dart` entry points as
-executables.
+section (https://dart.dev/tools/pub/pubspec#executables) on the PATH.
 
 If the same package has been previously installed, it will be overwritten.
 
@@ -456,6 +454,244 @@ Run "dart help" to see global options.
   });
 
   skippableTest(
+    'dart install executable shadowed by pub global binstub',
+    timeout: longTimeout,
+    () async {
+      await inTempDir((tempUri) async {
+        const packageName = 'shadow_pkg';
+        const firstTool = 'first_tool';
+        const toolName = 'shadow_tool';
+        final sdkConstraint = '^${Platform.version.split(' ').first}';
+        final packageDir = Directory.fromUri(tempUri.resolve('$packageName/'))
+          ..createSync(recursive: true);
+        File.fromUri(packageDir.uri.resolve('pubspec.yaml')).writeAsStringSync(
+          '''
+name: $packageName
+environment:
+  sdk: '$sdkConstraint'
+executables:
+  $firstTool:
+  $toolName:
+''',
+        );
+        final binSourceDir = Directory.fromUri(packageDir.uri.resolve('bin/'))
+          ..createSync();
+        for (final exe in [firstTool, toolName]) {
+          File.fromUri(
+            binSourceDir.uri.resolve('$exe.dart'),
+          ).writeAsStringSync('void main() {}\n');
+        }
+
+        final fakePubCacheBin = Directory.fromUri(
+          tempUri.resolve('pub_cache/bin/'),
+        )..createSync(recursive: true);
+
+        void writePubBinstub(String exe) {
+          final fileName = Platform.isWindows ? '$exe.bat' : exe;
+          final binstubFile = File.fromUri(
+            fakePubCacheBin.uri.resolve(fileName),
+          );
+          if (Platform.isWindows) {
+            binstubFile.writeAsStringSync('''
+@echo off
+rem This file was created by pub v3.10.0.
+rem Package: $packageName
+rem Version: 1.0.0
+rem Executable: $exe
+rem Script: $exe
+call dart pub global run $packageName:$exe %*
+''');
+          } else {
+            binstubFile.writeAsStringSync('''
+#!/usr/bin/env sh
+# This file was created by pub v3.10.0.
+# Package: $packageName
+# Version: 1.0.0
+# Executable: $exe
+# Script: $exe
+dart pub global run $packageName:$exe "\$@"
+''');
+            final chmod = Process.runSync('chmod', ['+x', binstubFile.path]);
+            expect(chmod.exitCode, equals(0));
+          }
+        }
+
+        // Only shadow the second executable initially to verify every declared
+        // executable (not just `executables.first`) is checked.
+        writePubBinstub(toolName);
+
+        final binDir = Directory.fromUri(tempUri.resolve('install/bin'));
+        final basePath = Platform.environment['PATH'] ?? '';
+
+        // Case 1: install/bin is NOT on PATH, pub_cache/bin shadows 2nd tool.
+        final envNotOnPath = {
+          _dartDirectoryEnvKey: tempUri.toFilePath(),
+          'PATH': '${fakePubCacheBin.path}$_pathEnvVarSeparator$basePath',
+        };
+        final resultNotOnPath = await _runDartdev(
+          fromDartdevSource,
+          'install',
+          [packageDir.path],
+          null,
+          envNotOnPath,
+        );
+        expect(
+          resultNotOnPath.stdout,
+          stringContainsInOrder([
+            'Warning: The installed executable `$toolName` is shadowed '
+                'by a `dart pub global` binstub at ',
+            'dart pub global deactivate $packageName\n\n'
+                'Warning: Dart installs executables into ',
+            'which is not on your path.',
+            if (Platform.isWindows)
+              'Make sure it appears before the shadowing directory.'
+            else
+              ':"\$PATH"',
+          ]),
+        );
+        expect(
+          resultNotOnPath.stdout,
+          isNot(contains('executable `$firstTool` is shadowed')),
+        );
+        expect(resultNotOnPath.stdout, isNot(contains('Or place ')));
+
+        // Case 2: ALL executables shadowed by pub_cache/bin, and install/bin IS
+        // later on PATH (via a symlinked directory on POSIX to exercise
+        // symlinked PATH entry dereferencing and the POSIX PATH fallback).
+        writePubBinstub(firstTool);
+        final String installBinOnPath;
+        if (Platform.isWindows) {
+          installBinOnPath = binDir.path;
+        } else {
+          final linkedBin = Link.fromUri(tempUri.resolve('linked_install_bin'))
+            ..createSync(binDir.path);
+          installBinOnPath = linkedBin.path;
+        }
+        final envLaterOnPath = {
+          _dartDirectoryEnvKey: tempUri.toFilePath(),
+          'PATH':
+              '${fakePubCacheBin.path}$_pathEnvVarSeparator'
+              '$installBinOnPath$_pathEnvVarSeparator$basePath',
+        };
+        final resultLaterOnPath = await _runDartdev(
+          fromDartdevSource,
+          'install',
+          [packageDir.path],
+          null,
+          envLaterOnPath,
+        );
+        expect(
+          resultLaterOnPath.stdout,
+          stringContainsInOrder([
+            'Warning: The installed executable `$firstTool` is shadowed '
+                'by a `dart pub global` binstub at ',
+            'Or place ',
+            ' on your PATH.\n\n'
+                'Warning: The installed executable `$toolName` is shadowed '
+                'by a `dart pub global` binstub at ',
+            'dart pub global deactivate $packageName',
+            'Or place ',
+            ' on your PATH.',
+          ]),
+        );
+        expect(
+          resultLaterOnPath.stdout,
+          isNot(contains('which is not on your path.')),
+        );
+
+        // Case 3: install/bin is BEFORE pub_cache/bin -> no warning.
+        final envBeforeOnPath = {
+          _dartDirectoryEnvKey: tempUri.toFilePath(),
+          'PATH':
+              '${binDir.path}$_pathEnvVarSeparator'
+              '${fakePubCacheBin.path}$_pathEnvVarSeparator$basePath',
+        };
+        final resultBeforeOnPath = await _runDartdev(
+          fromDartdevSource,
+          'install',
+          [packageDir.path],
+          null,
+          envBeforeOnPath,
+        );
+        expect(resultBeforeOnPath.stdout, isNot(contains('Warning:')));
+
+        // Case 4: 1st tool unshadowed, 2nd tool shadowed by a non-pub
+        // executable earlier on PATH, with install/bin later on PATH.
+        final otherBin = Directory.fromUri(tempUri.resolve('other_bin/'))
+          ..createSync(recursive: true);
+        final binstubName = Platform.isWindows ? '$toolName.bat' : toolName;
+        final otherExe = File.fromUri(otherBin.uri.resolve(binstubName));
+        if (Platform.isWindows) {
+          otherExe.writeAsStringSync('@echo off\r\necho other\r\n');
+        } else {
+          otherExe.writeAsStringSync('#!/usr/bin/env sh\necho other\n');
+          final chmod = Process.runSync('chmod', ['+x', otherExe.path]);
+          expect(chmod.exitCode, equals(0));
+        }
+        final envOtherShadow = {
+          _dartDirectoryEnvKey: tempUri.toFilePath(),
+          'PATH':
+              '${otherBin.path}$_pathEnvVarSeparator'
+              '${binDir.path}$_pathEnvVarSeparator$basePath',
+        };
+        final resultOtherShadow = await _runDartdev(
+          fromDartdevSource,
+          'install',
+          [packageDir.path],
+          null,
+          envOtherShadow,
+        );
+        expect(
+          resultOtherShadow.stdout,
+          stringContainsInOrder([
+            'Warning: The installed executable `$toolName` is shadowed by ',
+            'To use the `dart install` version, place ',
+            ' on your PATH.',
+          ]),
+        );
+        expect(
+          resultOtherShadow.stdout,
+          isNot(contains('executable `$firstTool` is shadowed')),
+        );
+        expect(
+          resultOtherShadow.stdout,
+          isNot(contains('dart pub global deactivate')),
+        );
+        expect(
+          resultOtherShadow.stdout,
+          isNot(contains('which is not on your path.')),
+        );
+
+        // Case 5: non-pub shadowing when install/bin is NOT on PATH -> omits
+        // duplicate `place ... before ...` sentence before not-on-PATH warning.
+        final envOtherNotOnPath = {
+          _dartDirectoryEnvKey: tempUri.toFilePath(),
+          'PATH': '${otherBin.path}$_pathEnvVarSeparator$basePath',
+        };
+        final resultOtherNotOnPath = await _runDartdev(
+          fromDartdevSource,
+          'install',
+          [packageDir.path],
+          null,
+          envOtherNotOnPath,
+        );
+        expect(
+          resultOtherNotOnPath.stdout,
+          stringContainsInOrder([
+            'Warning: The installed executable `$toolName` is shadowed by ',
+            '\n\nWarning: Dart installs executables into ',
+            'which is not on your path.',
+          ]),
+        );
+        expect(
+          resultOtherNotOnPath.stdout,
+          isNot(contains('To use the `dart install` version, place ')),
+        );
+      });
+    },
+  );
+
+  skippableTest(
     'dart install dart_app (with build hooks and code assets)',
     timeout: longTimeout,
     () async {
@@ -673,6 +909,58 @@ void main(List<String> args) {
       expect(toolResult.exitCode, testExitCode);
     });
   });
+
+  skippableTest(
+    'dart install without executables section',
+    timeout: longTimeout,
+    () async {
+      await inTempDir((tempUri) async {
+        final binDir = Directory.fromUri(tempUri.resolve('install/bin'));
+
+        final environment = {
+          _dartDirectoryEnvKey: tempUri.toFilePath(),
+          'PATH':
+              '${binDir.path}$_pathEnvVarSeparator${Platform.environment['PATH']!}',
+        };
+
+        const appName = 'test_app';
+        final dartAppUri = tempUri.resolve('$appName/');
+        final pubspec = File.fromUri(dartAppUri.resolve('pubspec.yaml'));
+        await pubspec.create(recursive: true);
+        for (final script in [appName, 'other_app']) {
+          final file = File.fromUri(dartAppUri.resolve('bin/$script.dart'));
+          await file.create(recursive: true);
+          await file.writeAsString('void main() {}\n');
+        }
+
+        for (final (executablesSection, expectedError) in [
+          ('', 'The pubspec.yaml contained no executables section.'),
+          (
+            'executables: {}\n',
+            'The pubspec.yaml executables section contained no executables.',
+          ),
+        ]) {
+          await pubspec.writeAsString('''
+name: $appName
+environment:
+  sdk: '^${Platform.version.split(' ').first}'
+$executablesSection''');
+
+          final installResult = await _runDartdev(
+            fromDartdevSource,
+            'install',
+            [dartAppUri.toFilePath()],
+            null,
+            environment,
+            expectedExitCode: errorExitCode,
+          );
+
+          expect(installResult.stderr, contains(expectedError));
+          expect(binDir.existsSync(), isFalse);
+        }
+      });
+    },
+  );
 
   skippableTest(
     'dart install hooks user-defines and failures',

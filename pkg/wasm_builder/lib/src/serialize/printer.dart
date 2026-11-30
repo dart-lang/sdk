@@ -268,13 +268,13 @@ class ModulePrinter {
     final mp = IndentPrinter();
     mp.writeln('(module \$${_module.moduleName}');
     mp.withIndent(() {
-      final groups = _module.types.recursionGroups
-          .where((group) => group.any(_types.containsKey))
+      final groups = _module.types.groups
+          .where((group) => group.types.any(_types.containsKey))
           .toList();
       if (settings.printInSortedOrder) {
         groups.sort((a, b) {
           final firstA = typeNamer.name(
-            a.firstWhere(
+            a.types.firstWhere(
               (t) => !typeNamer
                   .name(t, activateOnReferenceCallback: false)
                   .startsWith('\$brand'),
@@ -282,7 +282,7 @@ class ModulePrinter {
             activateOnReferenceCallback: false,
           );
           final firstB = typeNamer.name(
-            b.firstWhere(
+            b.types.firstWhere(
               (t) => !typeNamer
                   .name(t, activateOnReferenceCallback: false)
                   .startsWith('\$brand'),
@@ -294,7 +294,7 @@ class ModulePrinter {
       }
 
       for (final group in groups) {
-        final filtered = group.where(_types.containsKey).toList();
+        final filtered = group.types.where(_types.containsKey).toList();
         if (filtered.isNotEmpty) {
           if (filtered.length == 1) {
             mp.write(_types[filtered.single]!);

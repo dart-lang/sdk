@@ -43,35 +43,38 @@ class TypeSection extends Section {
 
   TypeSection(this.types);
 
-  List<List<ir.DefType>> get recursionGroups => types.recursionGroups;
+  List<ir.RecGroup> get groups => types.groups;
 
   @override
   int get id => sectionId;
 
   @override
   void serializeContents(Serializer s) {
-    if (types.recursionGroups.isEmpty) return;
+    if (groups.isEmpty) return;
 
-    s.writeUnsigned(types.recursionGroups.length);
+    s.writeUnsigned(groups.length);
     int typeIndex = 0;
 
     // Set all the indices first since types can be referenced before they are
     // serialized.
-    for (final group in recursionGroups) {
-      assert(group.isNotEmpty, 'Empty groups are not allowed.');
+    for (final group in groups) {
+      final groupTypes = group.types;
+      assert(groupTypes.isNotEmpty, 'Empty groups are not allowed.');
 
-      for (final type in group) {
+      for (final type in groupTypes) {
         type.index = typeIndex++;
       }
     }
-    for (final group in recursionGroups) {
-      if (group.length > 1) {
+    for (final group in groups) {
+      final groupTypes = group.types;
+      if (groupTypes.length > 1) {
         s.writeByte(0x4E); // -0x32
-        s.writeUnsigned(group.length);
+        s.writeUnsigned(groupTypes.length);
       }
-      for (final type in group) {
+      for (final type in groupTypes) {
         assert(
-          type.superType == null || type.superType!.index <= group.last.index,
+          type.superType == null ||
+              type.superType!.index <= groupTypes.last.index,
           "Type '$type' has a supertype in a later recursion group",
         );
         assert(
@@ -79,7 +82,7 @@ class TypeSection extends Section {
               .whereType<ir.RefType>()
               .map((t) => t.heapType)
               .whereType<ir.DefType>()
-              .every((d) => d.index <= group.last.index),
+              .every((d) => d.index <= groupTypes.last.index),
           "Type '$type' depends on a type in a later recursion group",
         );
         type.serializeDefinition(s);
@@ -130,7 +133,7 @@ class TypeSection extends Section {
       }
       recursionGroups.add(typesInGroup);
     }
-    return ir.Types(recursionGroups);
+    return ir.Types([for (final group in recursionGroups) ir.RecGroup(group)]);
   }
 }
 
@@ -883,7 +886,7 @@ class NameSection extends CustomSection {
 
   final String moduleName;
   final ir.Functions functions;
-  final List<List<ir.DefType>> types;
+  final List<ir.RecGroup> types;
   final ir.Globals globals;
 
   NameSection(this.moduleName, this.functions, this.types, this.globals);
@@ -910,7 +913,7 @@ class NameSection extends CustomSection {
     int typesWithNamedFieldsCount = 0;
     final fieldNames = Serializer();
     for (final recursionGroup in types) {
-      for (final defType in recursionGroup) {
+      for (final defType in recursionGroup.types) {
         if (defType is ir.DataType) {
           final name = defType.name;
           if (name != null) {
