@@ -177,6 +177,7 @@ nnbd/nullable_setter: semiFuzzFailureOnForceRebuildBodies # unnamed extension
 none/mixin_super: semiFuzzFailureOnForceRebuildBodies # has private name mixin
 dart2js/tear_off_patch/main: semiFuzzFailureOnForceRebuildBodies # needs custom libraries.json (and platform?) not setup here
 
+closure_context_lowering/pattern_for_in: Crash # Issue #65013
 constructor_tearoffs/call_instantiation: TypeCheckError
 coverage/anonymous_methods/expression_explicitly_wrongly_typed: TypeCheckError
 enhanced_enums/declared_hashcode: TypeCheckError

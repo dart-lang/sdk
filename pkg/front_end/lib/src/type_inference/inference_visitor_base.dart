@@ -4872,22 +4872,39 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     return null;
   }
 
-  /// Infers [iterable] as the iterable of a for-in loop with the given
-  /// [elementType].
-  ExpressionInferenceResult inferForInIterable(
-    InternalExpression iterable,
-    DartType elementType, {
+  /// Infers the [declaredVariable] occurring as the element in for-in header
+  /// with the given [iterable].
+  ///
+  /// [computeLoopVariable] computes the variable used in the encoding given its
+  /// inferred type.
+  ///
+  /// [computeEncoding] computes the encoding of the for-in element given the
+  /// loop-variable computed by [computeLoopVariable].
+  ///
+  /// [inferBody] is called to infer the loop body, inside the loop.
+  ForInData inferForInHeader({
+    required InternalNode node,
+    required InternalVariable? declaredVariable,
+    required DartType elementTypeContext,
+    required InternalExpression iterable,
+    required DeclaredVariable Function(DartType) computeLoopVariable,
+    required ForInEncoding Function(DeclaredVariable) computeEncoding,
+    required void Function() inferBody,
     required bool isAsync,
   });
 
   /// Infers the [pattern] occurring as the element in for-in header with the
   /// given [iterable].
+  ///
+  /// [inferBody] is called to infer the loop body, inside the loop and after
+  /// the pattern is matched.
   PatternForInData inferPatternForInHeader({
     required InternalNode node,
     required InternalPattern pattern,
     required InternalExpression iterable,
     required bool isAsync,
     required int inOffset,
+    required void Function() inferBody,
   });
 
   ExpressionInferenceResult _applyImplicitInstantiation(
@@ -6619,6 +6636,19 @@ class ExtensionSetData {
     required this.valueNode,
     required this.extensionTypeArguments,
     required this.setter,
+  });
+}
+
+/// Data resulting from the inference of a regular for-in element.
+class ForInData {
+  final DeclaredVariable loopVariable;
+  final Expression iterable;
+  final ForInEncoding encoding;
+
+  new({
+    required this.loopVariable,
+    required this.iterable,
+    required this.encoding,
   });
 }
 

@@ -1,0 +1,23 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method main() → dynamic {
+  self::method(<(core::int, core::String)>[(1, "2"), (3, "4")]);
+}
+static method method(core::List<(core::int, core::String)> list) → void/* scope=[
+  #ctx1: not-captured [list],
+] */ {
+  for /* scope=[
+    #ctx2: not-captured [a,b,#t1],
+  ] */ (final(core::int, core::String) #t1 in list) {
+    hoisted core::int a;
+    hoisted core::String b;
+    {
+      final synthesized(core::int, core::String) #0#0 = #t1;
+      a = #0#0.$1{core::int};
+      b = #0#0.$2{core::String};
+    }
+    core::print("${a}: ${b}");
+  }
+}
