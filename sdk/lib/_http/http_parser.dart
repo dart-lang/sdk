@@ -704,6 +704,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
             _index = _index - 1; // Make the new state see the LF again.
           } else {
             // Start of new header field.
+            if (!_isTokenChar(byte)) {
+              throw HttpException("Invalid header field name, with $byte");
+            }
             _addWithValidation(_headerField, _toLowerCaseByte(byte));
             _state = _State.HEADER_FIELD;
           }
@@ -826,6 +829,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
               _index = _index - 1; // Make the new state see the LF again.
             } else {
               // Start of new header field.
+              if (!_isTokenChar(byte)) {
+                throw HttpException("Invalid header field name, with $byte");
+              }
               _state = _State.HEADER_FIELD;
               _addWithValidation(_headerField, _toLowerCaseByte(byte));
             }
@@ -1094,7 +1100,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
   }
 
   static bool _isTokenChar(int byte) {
-    return byte > 31 && byte < 128 && !_Const.SEPARATOR_MAP[byte];
+    return byte > 31 && byte < 127 && !_Const.SEPARATOR_MAP[byte];
   }
 
   static bool _isValueChar(int byte) {

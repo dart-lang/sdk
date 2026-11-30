@@ -1129,6 +1129,58 @@ Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r
 
     request = "GET / HTTP/1.1\r\nKeep-Alive: False\r\nbadheader\r\n\r\n";
     _testParseInvalidRequest(request);
+
+    // Invalid first byte of first header field name (_State.HEADER_START).
+    for (final bad in [
+      '\x00',
+      '\x08',
+      '\x09',
+      '\x0b',
+      '\x0c',
+      '\x1f',
+      ' ',
+      ':',
+      ';',
+      '\x7f',
+      '\x80',
+      '\xff',
+    ]) {
+      _testParseInvalidRequest("GET / HTTP/1.1\r\n${bad}Header: value\r\n\r\n");
+    }
+    _testParseInvalidRequest("GET / HTTP/1.1\r\n::value\r\n\r\n");
+
+    // Invalid first byte of subsequent header field name
+    // (_State.HEADER_VALUE_FOLD_OR_END).
+    for (final bad in [
+      '\x00',
+      '\x08',
+      '\x0b',
+      '\x0c',
+      '\x1f',
+      ':',
+      ';',
+      '\x7f',
+      '\x80',
+      '\xff',
+    ]) {
+      _testParseInvalidRequest(
+        "GET / HTTP/1.1\r\nHost: a\r\n${bad}Header: value\r\n\r\n",
+      );
+    }
+    _testParseInvalidRequest("GET / HTTP/1.1\r\nHost: a\r\n::value\r\n\r\n");
+
+    // CL.TE smuggling attempt with leading VT on Transfer-Encoding.
+    _testParseInvalidRequest(
+      "POST / HTTP/1.1\r\n"
+      "Host: a\r\n"
+      "Content-Length: 6\r\n"
+      "\x0bTransfer-Encoding: chunked\r\n"
+      "\r\n"
+      "0\r\n\r\nX",
+    );
+
+    // DEL (0x7F) is not a valid token character anywhere in a header name.
+    _testParseInvalidRequest("GET / HTTP/1.1\r\nX-\x7fTest: value\r\n\r\n");
   }
 
   void testParseInvalidResponse() {
@@ -1172,6 +1224,19 @@ Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r
 
     response = "HTTP/1.1 200 OK\r\nbadheader\r\n\r\n";
     _testParseInvalidResponse(response);
+
+    // Invalid first or middle byte of response header field name.
+    for (final bad in ['\x00', '\x09', '\x0b', ' ', ':', '\x7f', '\x80']) {
+      _testParseInvalidResponse(
+        "HTTP/1.1 200 OK\r\n${bad}Header: value\r\n\r\n",
+      );
+    }
+    for (final bad in ['\x00', '\x0b', ':', '\x7f', '\x80']) {
+      _testParseInvalidResponse(
+        "HTTP/1.1 200 OK\r\nX-Ok: 1\r\n${bad}Header: value\r\n\r\n",
+      );
+    }
+    _testParseInvalidResponse("HTTP/1.1 200 OK\r\nX-\x7fTest: value\r\n\r\n");
 
     response = "HTTP/1.1 200 OK\r\nbadvalue: \x00\r\n\r\n";
     _testParseInvalidResponse(response);
