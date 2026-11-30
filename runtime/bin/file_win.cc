@@ -979,7 +979,7 @@ const char* File::LinkTarget(Namespace* namespc,
       sizeof(REPARSE_DATA_BUFFER) + (MAX_PATH + 1) * sizeof(WCHAR);
   REPARSE_DATA_BUFFER* buffer =
       reinterpret_cast<REPARSE_DATA_BUFFER*>(Dart_ScopeAllocate(buffer_size));
-  DWORD received_bytes;  // Value is not used.
+  DWORD received_bytes = 0;
   int result = DeviceIoControl(dir_handle, FSCTL_GET_REPARSE_POINT, nullptr, 0,
                                buffer, buffer_size, &received_bytes, nullptr);
   if (result == 0) {
@@ -1009,6 +1009,33 @@ const char* File::LinkTarget(Namespace* namespc,
     return nullptr;
   }
 
+  constexpr size_t kReparseHeaderSize =
+      offsetof(REPARSE_DATA_BUFFER, GenericReparseBuffer);
+  if (received_bytes < kReparseHeaderSize ||
+      received_bytes > static_cast<DWORD>(buffer_size)) {
+    SetLastError(ERROR_INVALID_REPARSE_DATA);
+    return nullptr;
+  }
+
+  size_t path_buffer_offset;
+  if (buffer->ReparseTag == IO_REPARSE_TAG_MOUNT_POINT) {
+    path_buffer_offset =
+        offsetof(REPARSE_DATA_BUFFER, MountPointReparseBuffer.PathBuffer);
+  } else if (buffer->ReparseTag == IO_REPARSE_TAG_SYMLINK) {
+    path_buffer_offset =
+        offsetof(REPARSE_DATA_BUFFER, SymbolicLinkReparseBuffer.PathBuffer);
+  } else {  // Not a junction or a symbolic link.
+    SetLastError(ERROR_NOT_A_REPARSE_POINT);
+    return nullptr;
+  }
+
+  const size_t data_end =
+      kReparseHeaderSize + static_cast<size_t>(buffer->ReparseDataLength);
+  if (data_end > received_bytes || data_end < path_buffer_offset) {
+    SetLastError(ERROR_INVALID_REPARSE_DATA);
+    return nullptr;
+  }
+
   wchar_t* target;
   size_t target_offset;
   size_t target_length;
@@ -1016,12 +1043,18 @@ const char* File::LinkTarget(Namespace* namespc,
     target = buffer->MountPointReparseBuffer.PathBuffer;
     target_offset = buffer->MountPointReparseBuffer.SubstituteNameOffset;
     target_length = buffer->MountPointReparseBuffer.SubstituteNameLength;
-  } else if (buffer->ReparseTag == IO_REPARSE_TAG_SYMLINK) {
+  } else {
     target = buffer->SymbolicLinkReparseBuffer.PathBuffer;
     target_offset = buffer->SymbolicLinkReparseBuffer.SubstituteNameOffset;
     target_length = buffer->SymbolicLinkReparseBuffer.SubstituteNameLength;
-  } else {  // Not a junction or a symbolic link.
-    SetLastError(ERROR_NOT_A_REPARSE_POINT);
+  }
+
+  const size_t path_buffer_bytes = data_end - path_buffer_offset;
+  if (target_length == 0 || (target_offset % sizeof(wchar_t)) != 0 ||
+      (target_length % sizeof(wchar_t)) != 0 ||
+      target_offset > path_buffer_bytes ||
+      target_length > path_buffer_bytes - target_offset) {
+    SetLastError(ERROR_INVALID_REPARSE_DATA);
     return nullptr;
   }
 
@@ -1035,6 +1068,9 @@ const char* File::LinkTarget(Namespace* namespc,
   }
   int utf8_length = WideCharToMultiByte(CP_UTF8, 0, target, target_length,
                                         nullptr, 0, nullptr, nullptr);
+  if (utf8_length == 0) {
+    return nullptr;
+  }
   if (dest_size > 0 && dest_size <= utf8_length) {
     return nullptr;
   }
