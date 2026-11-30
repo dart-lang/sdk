@@ -373,10 +373,10 @@ class N {}''');
       r'''
 import 'lib1.dart';
 import 'lib2.dart';
-typedef N FT(N p);
-//      ^
-// [diag.ambiguousImport] The name 'N' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'.
+typedef FT = N Function(N p);
 //           ^
+// [diag.ambiguousImport] The name 'N' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'.
+//                      ^
 // [diag.ambiguousImport] The name 'N' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'.
 N f(N p) {
 // [diag.ambiguousImport][column 1][length 1] The name 'N' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'.

@@ -2081,7 +2081,7 @@ V1: PrimaryConstructorBody
 
   test_primaryConstructorBody_primaryInitializerScope_declaringFormalParameter_shadowedClassName() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-class A(final int A()) {
+class A(final int Function() A) {
   this : assert(A() > 0);
 }
 ''');

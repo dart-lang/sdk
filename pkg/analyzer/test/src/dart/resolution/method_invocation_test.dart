@@ -6377,7 +6377,7 @@ V1: FunctionExpressionInvocation
 
   test_hasReceiver_instance_Function_call_localVariable() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-void f(Function getFunction()) {
+void f(Function Function() getFunction) {
   Function foo = getFunction();
 
   foo.call(0);
@@ -6390,7 +6390,7 @@ ReceiverMethodInvocation
   receiver: UnqualifiedNameExpression
     name: foo
     resolution: VariableReadResolution
-      element: foo@44
+      element: foo@53
       type: Function
     staticType: Function
   operator: .
@@ -6409,7 +6409,7 @@ ReceiverMethodInvocation
 V1: MethodInvocation
   target: SimpleIdentifier
     token: foo
-    element: foo@44
+    element: foo@53
     staticType: Function
   operator: .
   methodName: SimpleIdentifier

@@ -116,8 +116,8 @@ class A {
 
   test_topLevelFunction() async {
     await resolveTestCodeWithDiagnostics(r'''
-f(this.x(y)) {}
-//^^^^
+f(Function(dynamic y) this.x) {}
+//                    ^^^^
 // [diag.fieldInitializerOutsideConstructor] Field formal parameters can only be used in a constructor.
 ''');
   }

@@ -234,8 +234,8 @@ import 'package:meta/meta.dart' show mustBeConst;
 //                                   ^^^^^^^^^^^
 // [diag.experimentalMemberUse] 'mustBeConst' is experimental and could be removed or changed at any time.
 
-void f(void g(@mustBeConst int i)) {
-//             ^^^^^^^^^^^
+void f(void Function(@mustBeConst int i) g) {
+//                    ^^^^^^^^^^^
 // [diag.experimentalMemberUse] 'mustBeConst' is experimental and could be removed or changed at any time.
   g(3);
 }
@@ -248,8 +248,8 @@ import 'package:meta/meta.dart' show mustBeConst;
 //                                   ^^^^^^^^^^^
 // [diag.experimentalMemberUse] 'mustBeConst' is experimental and could be removed or changed at any time.
 
-void f(void g(@mustBeConst int i), int x) {
-//             ^^^^^^^^^^^
+void f(void Function(@mustBeConst int i) g, int x) {
+//                    ^^^^^^^^^^^
 // [diag.experimentalMemberUse] 'mustBeConst' is experimental and could be removed or changed at any time.
   g(x);
 //  ^

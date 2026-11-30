@@ -52,7 +52,7 @@ main() {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
 
-typedef T F<T>();
+typedef F<T> = T Function();
 
 class C<T extends A> {
   C(F<T> f);
@@ -179,7 +179,7 @@ main() {
   test_functionType_allSameSubtype() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(int cb(int a, int b)) {}
+void g(int Function(int a, int b) cb) {}
 void main() {
   g(f);
 }
@@ -218,7 +218,7 @@ void f() {
   test_functionType_parameterIsBound_returnIsBound() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(num cb(num a, num b)) {}
+void g(num Function(num a, num b) cb) {}
 void main() {
   g(f);
 }
@@ -228,7 +228,7 @@ void main() {
   test_functionType_parameterIsObject_returnIsBound() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(num cb(Object a, Object b)) {}
+void g(num Function(Object a, Object b) cb) {}
 void main() {
   g(f);
 //  ^
@@ -243,7 +243,7 @@ external T f<T extends num>(T a, T b);
 ''');
     await resolveTestCodeWithDiagnostics(r'''
 import 'a.dart' as a;
-void g(num cb(Object a, Object b)) {}
+void g(num Function(Object a, Object b) cb) {}
 void main() {
   g(a.f);
 //  ^^^
@@ -255,7 +255,7 @@ void main() {
   test_functionType_parameterIsObject_returnIsSubtype() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(int cb(Object a, Object b)) {}
+void g(int Function(Object a, Object b) cb) {}
 void main() {
   g(f);
 //  ^
@@ -271,7 +271,7 @@ class C {
     throw 'error';
   }
 }
-void g(int cb(Object a, Object b)) {}
+void g(int Function(Object a, Object b) cb) {}
 void main() {
   g(C().m);
 //  ^^^^^
@@ -283,7 +283,7 @@ void main() {
   test_functionType_parameterIsSubtype_returnIsBound() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(num cb(int a, int b)) {}
+void g(num Function(int a, int b) cb) {}
 void main() {
   g(f);
 }
@@ -293,7 +293,7 @@ void main() {
   test_functionType_parameterIsSubtype_returnIsObject() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(Object cb(int a, int b)) {}
+void g(Object Function(int a, int b) cb) {}
 void main() {
   g(f);
 }
@@ -303,7 +303,7 @@ void main() {
   test_functionType_parametersAreSubtypes_returnIsBound() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(num cb(int a, double b)) {}
+void g(num Function(int a, double b) cb) {}
 void main() {
   g(f);
 }
@@ -313,7 +313,7 @@ void main() {
   test_functionType_parametersAreSubtypes_returnIsOne() async {
     await resolveTestCodeWithDiagnostics(r'''
 external T f<T extends num>(T a, T b);
-void g(int cb(int a, double b)) {}
+void g(int Function(int a, double b) cb) {}
 void main() {
   g(f);
 //  ^
