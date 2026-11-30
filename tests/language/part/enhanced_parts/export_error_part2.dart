@@ -4,24 +4,14 @@
 
 part of 'export_error_part1.dart';
 
-// All exported names conflict with lib decl or part1/part3 export.
+// All exported names except `cx` conflict with part1/part3 exports.
+// The name `cx` is shadowed by the declaration in part3, so is not a conflict.
 
 // Uses `_copy` to export different declaration with the same name.
 export "src/lib_decl_copy.dart"
+//     ^^^^^^^^^^^^^^^^^^^^^^^^
+// [analyzer] COMPILE_TIME_ERROR.AMBIGUOUS_EXPORT
 // [error column 1]
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
-// [analyzer] unspecified
 // [cfe] 'Cx' is exported from both 'tests/language/part/enhanced_parts/src/lib_decl.dart' and 'tests/language/part/enhanced_parts/src/lib_decl_copy.dart'.
 // [cfe] 'Ex' is exported from both 'tests/language/part/enhanced_parts/src/lib_decl.dart' and 'tests/language/part/enhanced_parts/src/lib_decl_copy.dart'.
 // [cfe] 'Mx' is exported from both 'tests/language/part/enhanced_parts/src/lib_decl.dart' and 'tests/language/part/enhanced_parts/src/lib_decl_copy.dart'.

@@ -10,11 +10,11 @@ void inPart2() {
   String v;
   v = p1.x3; // Imported
   v = p1.x1; // Not inherited, link p1 prefix lost in parent file.
-  //     ^
-  // [analyzer] error.undefined_identifier
+  //     ^^
+  // [analyzer] COMPILE_TIME_ERROR.UNDEFINED_PREFIXED_NAME_READ
   // [cfe] Undefined name 'x1'.
   v = p1.x2; // Not inherited from deferred import.
-  //     ^
-  // [analyzer] error.undefined_identifier
+  //     ^^
+  // [analyzer] COMPILE_TIME_ERROR.UNDEFINED_PREFIXED_NAME_READ
   // [cfe] Undefined name 'x2'.
 }

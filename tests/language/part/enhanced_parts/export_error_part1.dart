@@ -4,21 +4,7 @@
 
 part of 'export_error_test.dart';
 
-// All conflict with part2 exports.
-export "src/lib_decl.dart" show vx, gx, mx, Nx, Ex, Tx
-// [error column 1]
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-;
+// All conflict with part2 exports, the errors are reported there.
+export "src/lib_decl.dart" show vx, gx, mx, Nx, Ex, Tx;
 
 part 'export_error_part2.dart';

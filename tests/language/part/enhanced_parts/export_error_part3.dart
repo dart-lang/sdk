@@ -6,23 +6,9 @@ part of 'export_error_test.dart';
 
 // All conflict with part2 exports.
 export "src/lib_decl.dart" show fx, lx, sx, Cx, Mx, Xx
-// [error column 1]
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
-// [analyzer] unspecified
-// [cfe] unspecified
+//     ^^^^^^^^^^^^^^^^^^^
+// [analyzer] COMPILE_TIME_ERROR.AMBIGUOUS_EXPORT
 ;
 
-// Conflicts with exported name from part 2.
+// Shadows the name exported from part2, so is not a conflict.
 var cx = 0;
-//  ^
-// [analyzer] unspecified
-// [cfe] unspecified
