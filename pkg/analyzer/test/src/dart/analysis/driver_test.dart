@@ -31,7 +31,6 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../util/diff.dart';
 import '../../../util/element_printer.dart';
-import '../../../util/language_feature_directive_lowering.dart';
 import '../resolution/context_collection_resolution.dart';
 import '../resolution/node_text_expectations.dart';
 import 'result_printer.dart';
@@ -109198,10 +109197,7 @@ void f(A _) {}
     }
 
     updatedCodeFile ??= testFile;
-    modifyFile2(
-      updatedCodeFile,
-      LanguageFeatureDirectiveLowering(updatedCode).loweredCode,
-    );
+    modifyFileWithLanguageFeatureDirective(updatedCodeFile, updatedCode);
     driver.changeFile2(updatedCodeFile);
 
     collector.getLibraryByUri('T2', '$libraryUri');
