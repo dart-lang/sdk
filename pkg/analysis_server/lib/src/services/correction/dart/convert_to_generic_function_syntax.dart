@@ -43,25 +43,12 @@ class ConvertToGenericFunctionSyntax extends ParsedCorrectionProducer {
     }
   }
 
-  /// Return `true` if all of the parameters in the given list of [parameters]
-  /// have an explicit type annotation.
-  bool _allParametersHaveTypes(FormalParameterList parameters) {
-    for (var parameter in parameters.parameters) {
-      if (parameter.functionTypedSuffix != null) {
-        continue;
-      }
-      if (parameter.type == null) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   Future<void> _convertFunctionTypeAlias(
     ChangeBuilder builder,
     FunctionTypeAlias node,
   ) async {
-    if (!_allParametersHaveTypes(node.parameters)) {
+    var parameters = _formalParametersText(node.parameters);
+    if (parameters == null) {
       return;
     }
 
@@ -74,7 +61,6 @@ class ConvertToGenericFunctionSyntax extends ParsedCorrectionProducer {
     var functionName = utils.getRangeText(
       range.startEnd(node.name, node.typeParameters ?? node.name),
     );
-    var parameters = utils.getNodeText(node.parameters);
     String replacement;
     if (returnType == null) {
       replacement = '$functionName = Function$parameters';
@@ -95,36 +81,16 @@ class ConvertToGenericFunctionSyntax extends ParsedCorrectionProducer {
     FormalParameter node,
   ) async {
     var functionTypedSuffix = node.functionTypedSuffix;
-    if (functionTypedSuffix == null ||
-        !_allParametersHaveTypes(functionTypedSuffix.formalParameters)) {
+    if (functionTypedSuffix == null) {
       return;
     }
-    var required = node.requiredKeyword != null ? 'required ' : '';
-    var covariant = node.covariantKeyword != null ? 'covariant ' : '';
-    var declaringKeyword = _declaringKeyword(node);
-    var returnTypeNode = node.type;
-    var returnType = returnTypeNode != null
-        ? '${utils.getNodeText(returnTypeNode)} '
-        : '';
-    var functionName = node.name?.lexeme;
-    if (functionName == null) {
+    var replacement = _functionTypedFormalParameterText(
+      node,
+      functionTypedSuffix,
+    );
+    if (replacement == null) {
       return;
     }
-    var namePrefix = switch (node) {
-      FieldFormalParameter() => 'this.',
-      SuperFormalParameter() => 'super.',
-      _ => '',
-    };
-    var typeParametersNode = functionTypedSuffix.typeParameters;
-    var typeParameters = typeParametersNode != null
-        ? utils.getNodeText(typeParametersNode)
-        : '';
-
-    var parameters = utils.getNodeText(functionTypedSuffix.formalParameters);
-    var question = functionTypedSuffix.question != null ? '?' : '';
-    var replacement =
-        '$required$covariant$declaringKeyword${returnType}Function'
-        '$typeParameters$parameters$question $namePrefix$functionName';
 
     // Leave the doc comment, annotations, and default value outside the edit.
     // `range.node` covers those, and this rebuild does not.
@@ -162,6 +128,120 @@ class ConvertToGenericFunctionSyntax extends ParsedCorrectionProducer {
       return '';
     }
     return '${keyword.lexeme} ';
+  }
+
+  /// The text of [parameters], with each parameter in the function type
+  /// syntax, or `null` if a parameter can't be converted.
+  ///
+  /// Nested function-typed parameters are converted too, so that the result
+  /// does not use the old syntax inside a function type. Parameters without a
+  /// type get `dynamic`, because in a function type a single identifier is
+  /// the type of the parameter, not its name.
+  ///
+  /// `const`, `final`, and `var` are dropped. On these parameters they are
+  /// errors in both syntaxes, mean nothing, and removing them is the only
+  /// fix, so nothing is lost. Copied, they would cause more errors, such as
+  /// `var` next to the added `dynamic`.
+  ///
+  /// Returns `null` if converting a parameter would require a guess. A field
+  /// or super formal parameter has no counterpart in a function type. A
+  /// parameter with a synthetic name, which the parser creates for a missing
+  /// one, as in `(a,,)`, would become a new `dynamic` parameter, and make the
+  /// invalid code valid.
+  String? _formalParametersText(FormalParameterList parameters) {
+    var buffer = StringBuffer();
+    var offset = parameters.offset;
+    for (var parameter in parameters.parameters) {
+      if (parameter is FieldFormalParameter ||
+          parameter is SuperFormalParameter) {
+        return null;
+      }
+
+      var functionTypedSuffix = parameter.functionTypedSuffix;
+      if (functionTypedSuffix != null) {
+        // The text does not include `const`, `final`, or `var`.
+        var text = _functionTypedFormalParameterText(
+          parameter,
+          functionTypedSuffix,
+        );
+        if (text == null) {
+          return null;
+        }
+        var start = parameter.firstTokenAfterCommentAndMetadata.offset;
+        buffer.write(
+          utils.getRangeText(range.startOffsetEndOffset(offset, start)),
+        );
+        buffer.write(text);
+        offset = functionTypedSuffix.end;
+        continue;
+      }
+
+      var name = parameter.name;
+      if (name == null || name.isSynthetic) {
+        return null;
+      }
+
+      var keyword = parameter.constFinalOrVarKeyword;
+      if (keyword != null) {
+        buffer.write(
+          utils.getRangeText(
+            range.startOffsetEndOffset(offset, keyword.offset),
+          ),
+        );
+        var next = keyword.next!;
+        offset = (next.precedingComments ?? next).offset;
+      }
+
+      if (parameter.type == null) {
+        buffer.write(
+          utils.getRangeText(range.startOffsetEndOffset(offset, name.offset)),
+        );
+        buffer.write('dynamic ');
+        offset = name.offset;
+      }
+    }
+    buffer.write(
+      utils.getRangeText(range.startOffsetEndOffset(offset, parameters.end)),
+    );
+    return buffer.toString();
+  }
+
+  /// The text of [node] in the function type syntax, from its first token
+  /// after the comment and metadata to the end of [functionTypedSuffix], or
+  /// `null` if it can't be converted.
+  String? _functionTypedFormalParameterText(
+    FormalParameter node,
+    FunctionTypedFormalParameterSuffix functionTypedSuffix,
+  ) {
+    var functionName = node.name?.lexeme;
+    if (functionName == null) {
+      return null;
+    }
+    var parameters = _formalParametersText(
+      functionTypedSuffix.formalParameters,
+    );
+    if (parameters == null) {
+      return null;
+    }
+    var required = node.requiredKeyword != null ? 'required ' : '';
+    var covariant = node.covariantKeyword != null ? 'covariant ' : '';
+    var declaringKeyword = _declaringKeyword(node);
+    var returnTypeNode = node.type;
+    var returnType = returnTypeNode != null
+        ? '${utils.getNodeText(returnTypeNode)} '
+        : '';
+    var namePrefix = switch (node) {
+      FieldFormalParameter() => 'this.',
+      SuperFormalParameter() => 'super.',
+      _ => '',
+    };
+    var typeParametersNode = functionTypedSuffix.typeParameters;
+    var typeParameters = typeParametersNode != null
+        ? utils.getNodeText(typeParametersNode)
+        : '';
+    var question = functionTypedSuffix.question != null ? '?' : '';
+    return '$required$covariant$declaringKeyword${returnType}Function'
+        '$typeParameters$parameters$question $namePrefix$functionName';
   }
 
   /// The primary constructor containing [node], or `null` when [node] is nested
