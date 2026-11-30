@@ -13,11 +13,14 @@ class DirectiveContext {
 
   DirectiveState state = DirectiveState.Unknown;
 
+  /// The script tag of the file, until it is reported.
+  Token? _scriptTag;
+
   new({required this.isEnhancedPartsFeatureEnabled});
 
   void checkScriptTag(Parser parser, Token token) {
-    if (state == DirectiveState.Unknown) {
-      state = DirectiveState.Script;
+    if (state == DirectiveState.Unknown && _scriptTag == null) {
+      _scriptTag = token;
       return;
     }
     // The scanner only produces the SCRIPT_TAG
@@ -34,7 +37,6 @@ class DirectiveContext {
   void checkExport(Parser parser, Token token) {
     switch (state) {
       case DirectiveState.Unknown:
-      case DirectiveState.Script:
       case DirectiveState.Library:
       case DirectiveState.ImportAndExport:
         state = DirectiveState.ImportAndExport;
@@ -54,7 +56,6 @@ class DirectiveContext {
   void checkImport(Parser parser, Token token) {
     switch (state) {
       case DirectiveState.Unknown:
-      case DirectiveState.Script:
       case DirectiveState.Library:
       case DirectiveState.ImportAndExport:
         state = DirectiveState.ImportAndExport;
@@ -89,7 +90,6 @@ class DirectiveContext {
   void checkPart(Parser parser, Token token) {
     switch (state) {
       case DirectiveState.Unknown:
-      case DirectiveState.Script:
       case DirectiveState.Library:
       case DirectiveState.ImportAndExport:
       case DirectiveState.Part:
@@ -106,6 +106,11 @@ class DirectiveContext {
   }
 
   void checkPartOf(Parser parser, Token token) {
+    if (_scriptTag case Token scriptTag?) {
+      _scriptTag = null;
+      parser.reportRecoverableError(scriptTag, diag.scriptTagInPartFile);
+    }
+
     if (state == DirectiveState.Unknown) {
       state = DirectiveState.PartOf;
       return;
@@ -124,7 +129,6 @@ class DirectiveContext {
 
 enum DirectiveState {
   Unknown,
-  Script,
   Library,
   ImportAndExport,
   Part,

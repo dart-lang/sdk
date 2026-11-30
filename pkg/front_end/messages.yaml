@@ -7470,17 +7470,6 @@ jointPatternVariableWithLabelDefault:
   script: |
     test(x) { switch(x) { case var a: default: return a; } }
 
-scriptTagInPartFile:
-  parameters: none
-  problemMessage: "A part file cannot have script tag."
-  correctionMessage: "Try removing the script tag or the 'part of' directive."
-  script:
-    main.dart: |
-      part 'part.dart';
-    part.dart: |
-      #!dart
-      part of 'main.dart';
-
 nonCovariantTypeParameterInRepresentationType:
   parameters: none
   problemMessage: "An extension type parameter can't be used non-covariantly in its representation type."

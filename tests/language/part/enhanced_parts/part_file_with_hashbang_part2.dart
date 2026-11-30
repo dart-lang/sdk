@@ -1,7 +1,7 @@
 #! dart
 // [error column 1]
-// [analyzer] unspecified
-// [cfe] A part file cannot have script tag.
+// [analyzer] SYNTACTIC_ERROR.SCRIPT_TAG_IN_PART_FILE
+// [cfe] A part file can't have script tag.
 
 // Copyright (c) 2025, the Dart project authors.  Please see the AUTHORS file
 // for details. All rights reserved. Use of this source code is governed by a

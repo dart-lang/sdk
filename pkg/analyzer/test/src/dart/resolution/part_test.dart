@@ -265,6 +265,32 @@ PartDirective
 ''');
   }
 
+  test_inLibrary_withPart_partOfUri_scriptTag() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+#! /bin/dart
+// [diag.scriptTagInPartFile][column 1][length 12] A part file can't have script tag.
+part of 'test.dart';
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithUnit
+      uri: package:test/part.dart
+''');
+  }
+
   test_inLibrary_withSource_notPart_library() async {
     newFile('$testPackageLibPath/a.dart', '');
 
@@ -509,6 +535,37 @@ PartDirective
   partInclude: PartInclude
     uri: DirectiveUriWithSource
       source: package:test/c.dart
+''');
+  }
+
+  test_inPart_withPart_partOfUri_scriptTag() async {
+    var part1 = getFile('$testPackageLibPath/part1.dart');
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part1.dart';
+''',
+      part1: r'''
+part of 'test.dart';
+part 'part2.dart';
+''',
+      getFile('$testPackageLibPath/part2.dart'): r'''
+#! /bin/dart
+// [diag.scriptTagInPartFile][column 1][length 12] A part file can't have script tag.
+part of 'part1.dart';
+''',
+    });
+    var result = results[part1]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part2.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithUnit
+      uri: package:test/part2.dart
 ''');
   }
 

@@ -15419,6 +15419,17 @@ const DiagnosticWithoutArguments returnWithoutValue =
       expectedTypes: [],
     );
 
+/// No parameters.
+const DiagnosticWithoutArguments scriptTagInPartFile =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'script_tag_in_part_file',
+      problemMessage: "A part file can't have script tag.",
+      correctionMessage: "Try removing the script tag.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'script_tag_in_part_file',
+      expectedTypes: [],
+    );
+
 /// There is also a [diag.experimentNotEnabled] code which
 /// catches some cases of constructor tearoff features (like
 /// `List<int>.filled;`). Other constructor tearoff cases are not realized

@@ -11250,14 +11250,6 @@ const MessageCode returnWithoutExpressionSync = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode scriptTagInPartFile = const MessageCode(
-  "ScriptTagInPartFile",
-  problemMessage: """A part file cannot have script tag.""",
-  correctionMessage:
-      """Try removing the script tag or the 'part of' directive.""",
-);
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Template<Message Function({required Uri uri})> sdkRootNotFound =
     const Template(
       "SdkRootNotFound",
