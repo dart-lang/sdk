@@ -5,9 +5,6 @@
 // A part has a language version marker, parent part does not.
 
 // @dart=3.10
-// ^
-// [analyzer] unspecified
-// [cfe] unspecified
 
 part of 'different_language_version_part1.dart';
 

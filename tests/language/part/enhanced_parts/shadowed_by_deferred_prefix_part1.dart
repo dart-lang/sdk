@@ -12,7 +12,7 @@ void inPart1() async {
   String v;
   v = p1.x2;
   v = p1.x1;
-  //     ^
-  // [analyzer] unspecified
+  //     ^^
+  // [analyzer] COMPILE_TIME_ERROR.UNDEFINED_PREFIXED_NAME_READ
   // [cfe] Undefined name 'x1'.
 }

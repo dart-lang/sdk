@@ -13,7 +13,7 @@ void inPart2() {
   v = p2.x2; // Imported
   v = p1.x2; // Imported
   v = p1.x1; // Not inherited, link p1 prefix lost in parent file.
-  //     ^
-  // [analyzer] error.undefined_identifier
+  //     ^^
+  // [analyzer] COMPILE_TIME_ERROR.UNDEFINED_PREFIXED_NAME_READ
   // [cfe] Undefined name 'x1'.
 }
