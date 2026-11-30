@@ -134,6 +134,64 @@ void main() {
       expect(mainStackFrameEvent.line, exceptionLine);
       expect(mainStackFrameEvent.column, 5);
     });
+
+    test('parses line/column information from package: stack traces', () async {
+      final client = dap.client;
+      final helperFile = dap.createTestFile('''
+void throwError() {
+  throw Exception('error text');
+}
+''', filename: 'lib/helper.dart');
+      final mainFile = dap.createTestFile('''
+import 'package:my_test_project/helper.dart';
+
+void main() {
+  throwError();
+}
+''', filename: 'lib/main.dart');
+      final helperExceptionLine = lineWith(helperFile, 'throw Exception');
+      final mainCallLine = lineWith(mainFile, 'throwError();');
+      final outputEvents = await client.collectOutput(file: mainFile);
+
+      // Verify the printed stack trace actually uses package: URIs (which
+      // require resolution from the adapter/cache after exit).
+      final helperStackFrameEvent = outputEvents.firstWhere(
+        (event) => event.output.startsWith('#0      throwError'),
+      );
+      final mainStackFrameEvent = outputEvents.firstWhere(
+        (event) => event.output.startsWith('#1      main'),
+      );
+
+      expect(
+        helperStackFrameEvent.output,
+        contains('package:my_test_project/helper.dart'),
+      );
+      expect(
+        helperStackFrameEvent.source?.name,
+        'package:my_test_project/helper.dart',
+      );
+      expect(
+        helperStackFrameEvent.source?.path,
+        uppercaseDriveLetter(helperFile.path),
+      );
+      expect(helperStackFrameEvent.line, helperExceptionLine);
+      expect(helperStackFrameEvent.column, 3);
+
+      expect(
+        mainStackFrameEvent.output,
+        contains('package:my_test_project/main.dart'),
+      );
+      expect(
+        mainStackFrameEvent.source?.name,
+        'package:my_test_project/main.dart',
+      );
+      expect(
+        mainStackFrameEvent.source?.path,
+        uppercaseDriveLetter(mainFile.path),
+      );
+      expect(mainStackFrameEvent.line, mainCallLine);
+      expect(mainStackFrameEvent.column, 3);
+    });
     // These tests can be slow due to starting up the external server process.
   }, timeout: Timeout.none);
 }

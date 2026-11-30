@@ -2135,6 +2135,7 @@ class A {
   void test_fieldFormalParameter_functionTyped() {
     var code = 'A this.a(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }
@@ -2146,6 +2147,7 @@ class A {
   void test_fieldFormalParameter_functionTyped_typeParameters() {
     var code = 'A this.a<E, F>(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }
@@ -2742,6 +2744,7 @@ final f = $code;
   void test_functionTypeAlias_generic() {
     var code = 'typedef A F<B>();';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 $code
 ''');
     var node = parseResult.findNode.singleFunctionTypeAlias;
@@ -2751,6 +2754,7 @@ $code
   void test_functionTypeAlias_nonGeneric() {
     var code = 'typedef A F();';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 $code
 ''');
     var node = parseResult.findNode.singleFunctionTypeAlias;
@@ -2759,7 +2763,10 @@ $code
 
   void test_functionTypeAlias_withMetadata() {
     var code = '@deprecated typedef void F();';
-    var parseResult = parseTestCodeWithDiagnostics(code);
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
+$code
+''');
     var node = parseResult.findNode.singleFunctionTypeAlias;
     _assertSource(code, node);
   }
@@ -4298,6 +4305,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_annotation() {
     var code = '@deprecated g()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4307,6 +4315,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_noType() {
     var code = 'int f()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4316,6 +4325,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_nullable() {
     var code = 'T f()?';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4325,6 +4335,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_type() {
     var code = 'T f()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4334,6 +4345,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_type_covariant() {
     var code = 'covariant T f()?';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   void foo($code) {}
 }
@@ -4345,6 +4357,7 @@ class A {
   void test_regularFormalParameter_functionTyped_typeParameters() {
     var code = 'T f<E>()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4743,6 +4756,7 @@ class A {
   void test_superFormalParameter_functionTyped() {
     var code = 'int super.a(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }
@@ -4754,6 +4768,7 @@ class A {
   void test_superFormalParameter_functionTyped_typeParameters() {
     var code = 'int super.a<E, F>(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }

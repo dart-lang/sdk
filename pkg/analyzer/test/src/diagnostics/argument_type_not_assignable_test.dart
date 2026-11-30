@@ -133,7 +133,7 @@ void f(A a, A? aq) {
 
   test_call() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef bool Predicate<T>(T object);
+typedef Predicate<T> = bool Function(T object);
 
 Predicate<String> f() => (String s) => false;
 
@@ -379,7 +379,7 @@ m() {
 // [diag.argumentTypeNotAssignable] The argument type 'void Function()' can't be assigned to the parameter type 'void Function(int)'.
 }
 class A {
-  n(void f(int i)) {}
+  n(void Function(int i) f) {}
 }
 ''');
   }
@@ -661,7 +661,7 @@ main() {
 
   test_invocation_functionParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
-a(b(int p)) {
+a(Function(int p) b) {
   b('0');
 //  ^^^
 // [diag.argumentTypeNotAssignable] The argument type 'String' can't be assigned to the parameter type 'int'.
@@ -671,7 +671,7 @@ a(b(int p)) {
   test_invocation_functionParameter_generic() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<K, V> {
-  m(f(K k), V v) {
+  m(Function(K k) f, V v) {
     f(v);
 //    ^
 // [diag.argumentTypeNotAssignable] The argument type 'V' can't be assigned to the parameter type 'K'.
@@ -681,7 +681,7 @@ class A<K, V> {
 
   test_invocation_functionTypes_optional() async {
     await resolveTestCodeWithDiagnostics(r'''
-void acceptFunOptBool(void funNumOptBool([bool b])) {}
+void acceptFunOptBool(void Function([bool b]) funNumOptBool) {}
 void funBool(bool b) {}
 main() {
   acceptFunOptBool(funBool);
@@ -692,7 +692,7 @@ main() {
 
   test_invocation_functionTypes_optional_method() async {
     await resolveTestCodeWithDiagnostics(r'''
-void acceptFunOptBool(void funOptBool([bool b])) {}
+void acceptFunOptBool(void Function([bool b]) funOptBool) {}
 class C {
   static void funBool(bool b) {}
 }
@@ -747,7 +747,7 @@ main() {
 
   test_invocation_typedef_generic() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A<T>(T p);
+typedef A<T> = Function(T p);
 f(A<int> a) {
   a('1');
 //  ^^^
@@ -757,7 +757,7 @@ f(A<int> a) {
 
   test_invocation_typedef_local() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A(int p);
+typedef A = Function(int p);
 A getA() => throw '';
 main() {
   A a = getA();
@@ -769,7 +769,7 @@ main() {
 
   test_invocation_typedef_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A(int p);
+typedef A = Function(int p);
 f(A a) {
   a('1');
 //  ^^^

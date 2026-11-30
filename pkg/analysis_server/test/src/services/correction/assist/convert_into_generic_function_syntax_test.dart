@@ -26,11 +26,22 @@ typedef String F(int ^x, int y);
     await assertNoAssist();
   }
 
+  Future<void> test_functionTypeAlias_nested() async {
+    await resolveTestCode('''
+type^def void F(int f(String s));
+''');
+    await assertHasAssist('''
+typedef F = void Function(int Function(String s) f);
+''');
+  }
+
   Future<void> test_functionTypeAlias_noParameterTypes() async {
     await resolveTestCode('''
 type^def String F(x);
 ''');
-    await assertNoAssist();
+    await assertHasAssist('''
+typedef F = String Function(dynamic x);
+''');
   }
 
   Future<void> test_functionTypeAlias_noReturnType_noTypeParameters() async {
@@ -107,11 +118,40 @@ g(String f(int ^x, int y)) {}
     await assertNoAssist();
   }
 
+  Future<void> test_functionTypedParameter_nested() async {
+    await resolveTestCode('''
+g(String ^f(int h(bool b))) {}
+''');
+    await assertHasAssist('''
+g(String Function(int Function(bool b) h) f) {}
+''');
+  }
+
+  Future<void> test_functionTypedParameter_nested_inner() async {
+    await resolveTestCode('''
+g(String f(int ^h(bool b))) {}
+''');
+    await assertHasAssist('''
+g(String f(int Function(bool b) h)) {}
+''');
+  }
+
   Future<void> test_functionTypedParameter_noParameterTypes() async {
     await resolveTestCode('''
 g(String ^f(x)) {}
 ''');
-    await assertNoAssist();
+    await assertHasAssist('''
+g(String Function(dynamic x) f) {}
+''');
+  }
+
+  Future<void> test_functionTypedParameter_noParameterTypes_optional() async {
+    await resolveTestCode('''
+g(String ^f(x, [y]), h({required a, b})) {}
+''');
+    await assertHasAssist('''
+g(String Function(dynamic x, [dynamic y]) f, h({required a, b})) {}
+''');
   }
 
   Future<void>

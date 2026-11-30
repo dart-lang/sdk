@@ -28,6 +28,7 @@ class as = A with B;
 
   test_typedef_classic() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void as();
 //           ^^
 // [diag.expectedIdentifierButGotKeyword] 'as' can't be used as an identifier because it's a keyword.
@@ -37,6 +38,7 @@ typedef void as();
 
   test_typedef_classic_as() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void as();
 //           ^^
 // [diag.expectedIdentifierButGotKeyword] 'as' can't be used as an identifier because it's a keyword.

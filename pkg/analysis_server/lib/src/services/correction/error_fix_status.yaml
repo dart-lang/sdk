@@ -3527,13 +3527,9 @@ null_aware_cascade_out_of_order:
   notes: |-
     Move the `?..` to the first operator in the chain.
 old_function_typed_parameter:
-  status: needsFix
-  notes: |-
-    Convert the parameter to use the generic function type syntax.
+  status: hasFix
 old_function_typedef:
-  status: needsFix
-  notes: |-
-    Convert the typedef to use the generic function type syntax.
+  status: hasFix
 out_of_order_clauses:
   status: noFix
   notes: |-

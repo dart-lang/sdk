@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:dart_runtime_service_dds/src/ring_buffer.dart';
+import 'package:dart_runtime_service/dart_runtime_service.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -49,6 +49,20 @@ void main() {
       buffer.resize(2);
       expect(buffer.bufferSize, 2);
       expect(buffer().toList(), equals(<int>[5, 6]));
+    });
+
+    test('clears buffer without changing bufferSize', () {
+      final buffer = RingBuffer<int>(3)
+        ..add(1)
+        ..add(2)
+        ..add(3)
+        ..add(4);
+      expect(buffer.isTruncated, isTrue);
+
+      buffer.clear();
+      expect(buffer.bufferSize, 3);
+      expect(buffer.isTruncated, isFalse);
+      expect(buffer().toList(), isEmpty);
     });
   });
 }

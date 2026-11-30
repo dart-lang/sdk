@@ -5527,7 +5527,7 @@ typedef n
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //       ^
-// [diag.missingTypedefParameters][column 10][length 0] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters][column 10][length 0] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''

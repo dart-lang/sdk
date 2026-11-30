@@ -6,7 +6,8 @@ import "dart:_error_utils";
 import "dart:_internal" show patch, unsafeCast;
 import "dart:_js_string_convert";
 import "dart:_js_types";
-import "dart:_js_helper" show JS, jsStringFromDartString, JSExternWrapperExt;
+import "dart:_js_helper"
+    show JS, jsStringFromDartString, JSExternWrapperExt, copyToWasmI8Array;
 import "dart:_object_helper";
 import "dart:_string";
 import "dart:_typed_data";
@@ -54,4 +55,25 @@ String _stringFromCharCodeArray(WasmArray<WasmI16> array, int start, int end) {
 @patch
 String _stringFromAsciiBytes(WasmArray<WasmI8> source, int start, int end) {
   return JSStringImpl.fromAsciiBytes(source, start, end);
+}
+
+@patch
+@pragma('wasm:prefer-inline')
+WasmArray<WasmI8>? _tryMakeI8ArrayFromExternal(
+  List<int> codeUnits,
+  int start,
+  int end,
+) {
+  final WasmExternRef jsArray;
+  if (codeUnits is JSUint8ArrayImpl) {
+    jsArray = codeUnits.toJSArrayExternRef();
+  } else if (codeUnits is JSUint8ClampedArrayImpl) {
+    jsArray = codeUnits.toJSArrayExternRef();
+  } else {
+    return null;
+  }
+  final int length = end - start;
+  final WasmArray<WasmI8> bytes = WasmArray(length);
+  copyToWasmI8Array(jsArray, start, bytes, 0, length);
+  return bytes;
 }

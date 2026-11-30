@@ -3225,8 +3225,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     );
   }
 
-  @override
-  ExpressionInferenceResult inferForInIterable(
+  ExpressionInferenceResult _inferForInIterable(
     InternalExpression iterable,
     DartType elementType, {
     required bool isAsync,
@@ -3268,12 +3267,68 @@ class InferenceVisitorImpl extends InferenceVisitorBase
   }
 
   @override
+  ForInData inferForInHeader({
+    required InternalNode node,
+    required InternalVariable? declaredVariable,
+    required DartType elementTypeContext,
+    required InternalExpression iterable,
+    required DeclaredVariable Function(DartType) computeLoopVariable,
+    required ForInEncoding Function(DeclaredVariable) computeEncoding,
+    required void Function() inferBody,
+    required bool isAsync,
+  }) {
+    ExpressionInferenceResult iterableResult = _inferForInIterable(
+      iterable,
+      elementTypeContext,
+      isAsync: isAsync,
+    );
+    DartType inferredType = iterableResult.inferredType;
+    DeclaredVariable variable = computeLoopVariable(inferredType);
+
+    flowAnalysis.forEach_bodyBegin(node);
+
+    if (declaredVariable != null) {
+      flowAnalysis.declare(
+        declaredVariable,
+        new SharedTypeView(declaredVariable.type),
+        initialized: true,
+      );
+
+      _contextAllocationStrategy.handleDeclarationOfVariable(
+        declaredVariable.astVariable,
+        captureKind: captureKindForVariable(declaredVariable),
+      );
+    }
+
+    if (declaredVariable?.astVariable != variable) {
+      // [variable] is synthesized.
+      _contextAllocationStrategy.handleDeclarationOfVariable(
+        variable,
+        captureKind: CaptureKind.notCaptured,
+      );
+    }
+
+    ForInEncoding encoding = computeEncoding(variable);
+
+    inferBody();
+
+    // This is matched by the call to [forEach_bodyBegin] above.
+    flowAnalysis.forEach_end();
+    return new ForInData(
+      loopVariable: variable,
+      iterable: iterableResult.expression,
+      encoding: encoding,
+    );
+  }
+
+  @override
   PatternForInData inferPatternForInHeader({
     required InternalNode node,
     required InternalPattern pattern,
     required InternalExpression iterable,
     required bool isAsync,
     required int inOffset,
+    required void Function() inferBody,
   }) {
     int? stackBase;
     assert(checkStackBase(node, stackBase = stackHeight));
@@ -3283,7 +3338,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       hasAwait: isAsync,
       pattern: pattern,
       expression: iterable,
-      dispatchBody: () {},
+      dispatchBody: inferBody,
     );
     DartType matchedValueType = result.elementType.unwrapTypeView();
     if (result.patternForInExpressionIsNotIterableError != null) {
@@ -3326,6 +3381,11 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       isFinal: true,
     );
 
+    _contextAllocationStrategy.handleDeclarationOfVariable(
+      loopVariable,
+      captureKind: CaptureKind.notCaptured,
+    );
+
     return new PatternForInData(
       loopVariable: loopVariable,
       iterable: inferredIterable,
@@ -3347,48 +3407,21 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     ScopeProviderInfo scopeProviderInfo = _contextAllocationStrategy
         .enterScopeProvider(scopeProviderInfoKind: ScopeProviderInfoKind.Loop);
 
+    late StatementInferenceResult bodyResult;
     ForInHeaderResult headerResult = node.element.inferForInHeader(
       this,
       node: node,
       iterable: node.iterable,
       isAsync: node.isAsync,
       forOffset: node.fileOffset,
+      inferBody: () {
+        bodyResult = inferStatement(node.body);
+      },
     );
     DeclaredVariable variable = headerResult.loopVariable;
     Expression iterable = headerResult.iterable;
 
-    flowAnalysis.forEach_bodyBegin(node);
-
-    InternalVariable? declaredVariable = headerResult.declaredVariable;
-    if (declaredVariable != null) {
-      flowAnalysis.declare(
-        declaredVariable,
-        new SharedTypeView(declaredVariable.type),
-        initialized: true,
-      );
-
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        declaredVariable.astVariable,
-        captureKind: captureKindForVariable(declaredVariable),
-      );
-    }
-
-    if (declaredVariable?.astVariable != variable) {
-      // [variable] is synthesized.
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        variable,
-        captureKind: CaptureKind.notCaptured,
-      );
-    }
-
-    ForInEncoding encoding = headerResult.computeEncoding();
-
-    StatementInferenceResult bodyResult = inferStatement(node.body);
-
-    // This is matched by the call to [forEach_bodyBegin] in
-    // [handleForInWithoutVariable] or [handleForInDeclaringVariable].
-    flowAnalysis.forEach_end();
-
+    ForInEncoding encoding = headerResult.encoding;
     Statement body = bodyResult.statement;
 
     body = _handleContinues(node, body);
@@ -5120,48 +5153,23 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     // [ScopeProviderInfoKind.Loop].
     ScopeProviderInfo scopeProviderInfo = _contextAllocationStrategy
         .enterScopeProvider(scopeProviderInfoKind: ScopeProviderInfoKind.Loop);
+
+    late ElementInferenceResult bodyResult;
     ForInHeaderResult result = node.element.inferForInHeader(
       this,
       node: node,
       iterable: node.iterable,
       isAsync: node.isAsync,
       forOffset: node.forOffset,
+      inferBody: () {
+        bodyResult = inferElement(node.body, context);
+      },
     );
 
     DeclaredVariable variable = result.loopVariable;
     Expression iterable = result.iterable;
-
-    flowAnalysis.forEach_bodyBegin(node);
-
-    InternalVariable? declaredVariable = result.declaredVariable;
-    if (declaredVariable != null) {
-      flowAnalysis.declare(
-        declaredVariable,
-        new SharedTypeView(declaredVariable.type),
-        initialized: true,
-      );
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        declaredVariable.astVariable,
-        captureKind: captureKindForVariable(declaredVariable),
-      );
-    }
-
-    if (declaredVariable?.astVariable != variable) {
-      // [variable] is synthesized.
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        variable,
-        captureKind: CaptureKind.notCaptured,
-      );
-    }
-
-    ForInEncoding encoding = result.computeEncoding();
-
-    ElementInferenceResult bodyResult = inferElement(node.body, context);
+    ForInEncoding encoding = result.encoding;
     InferredElement body = bodyResult.element;
-
-    // This is matched by the call to [forEach_bodyBegin] in
-    // [handleForInWithoutVariable] or [handleForInDeclaringVariable].
-    flowAnalysis.forEach_end();
     _contextAllocationStrategy.exitScopeProvider(scopeProviderInfo);
     return new ElementInferenceResult(
       inferredType: bodyResult.inferredType,

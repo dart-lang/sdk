@@ -762,6 +762,8 @@ final _builtInNonLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
   diag.nullableTypeInOnClause: [RemoveQuestionMark.new],
   diag.nullableTypeInWithClause: [RemoveQuestionMark.new],
   diag.obsoleteColonForDefaultValue: [ReplaceColonWithEquals.new],
+  diag.oldFunctionTypedParameter: [ConvertToGenericFunctionSyntax.new],
+  diag.oldFunctionTypedef: [ConvertToGenericFunctionSyntax.new],
   diag.primaryConstructorBodyWithExpressionBody: [
     ConvertIntoBlockBody.missingBody,
   ],

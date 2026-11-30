@@ -16,12 +16,12 @@ import '../frontend_server_compiler.dart';
 import '../sandbox_client.dart';
 
 extension RunningIsolateRefExt on RunningIsolate {
-  String get isolateId => 'isolates/$id';
+  String get isolateId => id;
 
   IsolateRef get isolateRef => IsolateRef(
     id: isolateId,
     name: name,
-    number: '$id',
+    number: id.substring(IsolateManager.kIsolateIdPrefix.length),
     isSystemIsolate: false,
   );
 }
@@ -49,18 +49,20 @@ IsolateManager createSandboxIsolateManager({
 /// Represents the single synthetic DDC isolate running inside a DartPad
 /// sandbox `<iframe>`, analogous to DWDS's `AppInspector` / `createIsolate`.
 final class _SandboxRunningIsolate extends RunningIsolate {
+  final int number;
   final String entrypointUri;
   final int startTimeMillis;
   final Set<String> libraryUris;
   final Set<String> extensionRPCs = {};
 
   _SandboxRunningIsolate({
-    required super.id,
+    required int id,
     required this.entrypointUri,
     required this.startTimeMillis,
     required Iterable<String> libraryUris,
-  }) : libraryUris = {entrypointUri, ...libraryUris},
-       super(name: 'main');
+  }) : number = id,
+       libraryUris = {entrypointUri, ...libraryUris},
+       super(id: IsolateManager.isolateIdFromNumber(id), name: 'main');
 
   Event get pauseEvent => Event(
     kind: EventKind.kResume,
@@ -82,7 +84,7 @@ final class _SandboxRunningIsolate extends RunningIsolate {
     return Isolate(
       id: isolateId,
       name: name,
-      number: '$id',
+      number: '$number',
       isSystemIsolate: false,
       startTime: startTimeMillis,
       runnable: true,
@@ -138,7 +140,8 @@ const _sdkLibraries = [
 
 /// Manages the single synthetic DDC isolate lifecycle using [IsolateManager]
 /// from `package:dart_runtime_service`.
-final class _SandboxIsolateManager extends IsolateManager {
+final class _SandboxIsolateManager
+    extends IsolateManager<_SandboxRunningIsolate> {
   final SandboxClient _client;
   final ResourceProvider _rp;
   final DartPadConfig _config;
@@ -175,8 +178,7 @@ final class _SandboxIsolateManager extends IsolateManager {
             "$method: invalid 'isolateId' parameter: ${params['isolateId']}",
       );
     }
-    return lookupIsolateFromParams(method: method, params: params)
-        as _SandboxRunningIsolate?;
+    return lookupIsolateFromParams(method: method, params: params);
   }
 
   @override

@@ -782,6 +782,7 @@ class A {
 
   void test_fieldFormalParameter_functionTyped() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(
     @myA1
@@ -964,6 +965,7 @@ var g = <U>(double b) {
 
   void test_functionTypeAlias() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 @myA1
 @myA2
 typedef int F<T>(int a);
@@ -988,6 +990,7 @@ typedef double G<U>(double b);
 
   void test_functionTypedFormalParameterSuffix() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(
   int a<T>(int a1),
   double b<U>(double b2),
@@ -1672,6 +1675,7 @@ void f([int a = 0, double b = 1]) {}
 
   void test_regularFormalParameter_functionTyped() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(
   @myA1
   @myA2
@@ -1824,6 +1828,7 @@ class B extends A {
 
   void test_superFormalParameter_functionTyped() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(int foo<T>(int a));
 }

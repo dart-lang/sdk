@@ -608,7 +608,7 @@ typedef class A {}
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -652,7 +652,7 @@ typedef const a = 0;
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -701,7 +701,7 @@ typedef enum E { v }
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -751,7 +751,7 @@ typedef
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //     ^
 // [diag.missingIdentifier][column 8][length 0] Expected an identifier.
-// [diag.missingTypedefParameters][column 8][length 0] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters][column 8][length 0] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -781,7 +781,7 @@ typedef final a = 0;
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -826,6 +826,7 @@ CompilationUnit
 
   void test_typedef_keyword_functionNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef int f() {}
 //            ^
 // [diag.expectedToken] Expected to find ';'.
@@ -860,6 +861,7 @@ CompilationUnit
 
   void test_typedef_keyword_functionVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void f() {}
 //             ^
 // [diag.expectedToken] Expected to find ';'.
@@ -899,7 +901,7 @@ typedef int get a => 0;
 // [diag.expectedToken] Expected to find ';'.
 //          ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -950,7 +952,7 @@ typedef mixin M {}
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -992,7 +994,7 @@ typedef set a(b) {}
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1048,7 +1050,7 @@ typedef typedef A = B Function(C, D);
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1124,7 +1126,7 @@ typedef var a;
 // [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1769,7 +1771,7 @@ typedef T class A {}
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1813,7 +1815,7 @@ typedef T const a = 0;
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1862,7 +1864,7 @@ typedef T enum E { v }
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1912,7 +1914,7 @@ typedef T
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //       ^
-// [diag.missingTypedefParameters][column 10][length 0] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters][column 10][length 0] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1942,7 +1944,7 @@ typedef T final a = 0;
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -1991,7 +1993,7 @@ typedef T int f() {}
 //        ^^^
 // [diag.expectedToken] Expected to find ';'.
 //            ^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -2044,7 +2046,7 @@ typedef T void f() {}
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -2097,7 +2099,7 @@ typedef T int get a => 0;
 //        ^^^
 // [diag.expectedToken] Expected to find ';'.
 //            ^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -2149,7 +2151,7 @@ typedef T mixin M {}
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -2196,7 +2198,7 @@ typedef T set a(b) {}
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -2256,7 +2258,7 @@ typedef T typedef A = B Function(C, D);
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^^^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
@@ -2332,7 +2334,7 @@ typedef T var a;
 //      ^
 // [diag.expectedToken] Expected to find ';'.
 //        ^^^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''

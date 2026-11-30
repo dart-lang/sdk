@@ -112,7 +112,7 @@ typedef FunctionAlias<in T> = void Function(T);
 //                          ^
 // [analyzer] SYNTACTIC_ERROR.EXPECTED_EXECUTABLE
 // [analyzer] SYNTACTIC_ERROR.MISSING_TYPEDEF_PARAMETERS
-// [cfe] A typedef needs an explicit list of parameters.
+// [cfe] A typedef needs to specify the type that it aliases.
 // [cfe] Expected a declaration, but got '='.
 //                                            ^
 // [analyzer] SYNTACTIC_ERROR.MISSING_FUNCTION_BODY

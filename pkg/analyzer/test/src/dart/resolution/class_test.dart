@@ -510,6 +510,7 @@ V1: ClassDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_final() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(final int a(String x));
 ''');
 
@@ -539,11 +540,11 @@ ClassDeclaration2
                     element: dart:core::@class::String
                     type: String
                   name: x
-                  declaredFragment: <testLibraryFragment> x@27
+                  declaredFragment: <testLibraryFragment> x@43
                     element: isPublic
                       type: String
               rightParenthesis: )
-          declaredFragment: <testLibraryFragment> a@18
+          declaredFragment: <testLibraryFragment> a@34
             element: isFinal isPublic
               type: int Function(String)
               field: <testLibrary>::@class::A::@field::a
@@ -553,7 +554,7 @@ ClassDeclaration2
         type: A Function(int Function(String))
   body: SemicolonInstanceDeclarationBody
     semicolon: ;
-  declaredFragment: <testLibraryFragment> A@6
+  declaredFragment: <testLibraryFragment> A@22
 V1: ClassDeclaration
   classKeyword: class
   namePart: PrimaryConstructorDeclaration
@@ -576,11 +577,11 @@ V1: ClassDeclaration
                 element: dart:core::@class::String
                 type: String
               name: x
-              declaredFragment: <testLibraryFragment> x@27
+              declaredFragment: <testLibraryFragment> x@43
                 element: isPublic
                   type: String
             rightParenthesis: )
-        declaredFragment: <testLibraryFragment> a@18
+        declaredFragment: <testLibraryFragment> a@34
           element: isFinal isPublic
             type: int Function(String)
             field: <testLibrary>::@class::A::@field::a
@@ -590,7 +591,7 @@ V1: ClassDeclaration
         type: A Function(int Function(String))
   body: EmptyClassBody
     semicolon: ;
-  declaredFragment: <testLibraryFragment> A@6
+  declaredFragment: <testLibraryFragment> A@22
 ''');
   }
 
@@ -2081,7 +2082,7 @@ V1: PrimaryConstructorBody
 
   test_primaryConstructorBody_primaryInitializerScope_declaringFormalParameter_shadowedClassName() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-class A(final int A()) {
+class A(final int Function() A) {
   this : assert(A() > 0);
 }
 ''');

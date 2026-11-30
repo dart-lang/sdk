@@ -3197,6 +3197,440 @@ enum E {
 ''');
   }
 
+  Future<void> test_exportLibrary_afterDeletedExport_withOtherExports() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+export 'package:foo/a.dart';
+export 'package:foo/m.dart' show Z;
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.addDeletion(
+        SourceRange(
+          content.indexOf("export 'package:foo/m.dart'"),
+          "export 'package:foo/m.dart' show Z;\n".length,
+        ),
+      );
+      builder.exportLibrary(
+        Uri.parse('package:foo/z.dart'),
+        showName: 'Z',
+        useShow: true,
+      );
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+export 'package:foo/a.dart';
+export 'package:foo/z.dart' show Z;
+''');
+  }
+
+  Future<void> test_exportLibrary_afterDeletedOnlyExport() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = "export 'package:foo/a.dart' show B;\n";
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.addDeletion(SourceRange(0, content.length));
+      builder.exportLibrary(
+        Uri.parse('package:foo/z.dart'),
+        showName: 'B',
+        useShow: true,
+      );
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, "export 'package:foo/z.dart' show B;\n");
+  }
+
+  Future<void> test_exportLibrary_afterImports() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+import 'package:foo/a.dart';
+
+class C {}
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('package:foo/b.dart'));
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+import 'package:foo/a.dart';
+
+export 'package:foo/b.dart';
+
+class C {}
+''');
+  }
+
+  Future<void> test_exportLibrary_afterLibrary() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+library;
+
+class C {}
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('package:foo/a.dart'));
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+library;
+
+export 'package:foo/a.dart';
+
+class C {}
+''');
+  }
+
+  Future<void> test_exportLibrary_alreadyExported() async {
+    var aPath = convertPath('/home/test/lib/test_a.dart');
+    addSource(aPath, 'class A {} class B {}');
+
+    var bPath = convertPath('/home/test/lib/test_b.dart');
+    addSource(bPath, "export 'package:test/test_a.dart';");
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(bPath, (builder) {
+      builder.exportLibrary(Uri.parse('package:test/test_a.dart'));
+    });
+    expect(getEdits(builder), isEmpty);
+  }
+
+  Future<void> test_exportLibrary_alreadyExported_hide() async {
+    var aPath = convertPath('/home/test/lib/test_a.dart');
+    addSource(aPath, 'class A {} class B {}');
+
+    var bPath = convertPath('/home/test/lib/test_b.dart');
+    var bContent = "export 'package:test/test_a.dart' hide A, B;";
+    addSource(bPath, bContent);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(bPath, (builder) {
+      builder.exportLibrary(
+        Uri.parse('package:test/test_a.dart'),
+        showName: 'A',
+      );
+    });
+    var result = SourceEdit.applySequence(bContent, getEdits(builder));
+    expect(result, "export 'package:test/test_a.dart' hide B;");
+  }
+
+  Future<void> test_exportLibrary_alreadyExported_hide_last() async {
+    var aPath = convertPath('/home/test/lib/test_a.dart');
+    addSource(aPath, 'class A {} class B {}');
+
+    var bPath = convertPath('/home/test/lib/test_b.dart');
+    var bContent = "export 'package:test/test_a.dart' hide A;";
+    addSource(bPath, bContent);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(bPath, (builder) {
+      builder.exportLibrary(
+        Uri.parse('package:test/test_a.dart'),
+        showName: 'A',
+      );
+    });
+    var result = SourceEdit.applySequence(bContent, getEdits(builder));
+    expect(result, "export 'package:test/test_a.dart';");
+  }
+
+  Future<void> test_exportLibrary_alreadyExported_hide_notHidden() async {
+    var aPath = convertPath('/home/test/lib/test_a.dart');
+    addSource(aPath, 'class A {} class B {}');
+
+    var bPath = convertPath('/home/test/lib/test_b.dart');
+    addSource(bPath, "export 'package:test/test_a.dart' hide A;");
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(bPath, (builder) {
+      builder.exportLibrary(
+        Uri.parse('package:test/test_a.dart'),
+        showName: 'B',
+      );
+    });
+    expect(getEdits(builder), isEmpty);
+  }
+
+  Future<void> test_exportLibrary_alreadyExported_show() async {
+    var aPath = convertPath('/home/test/lib/test_a.dart');
+    addSource(aPath, 'class A {} class B {}');
+
+    var bPath = convertPath('/home/test/lib/test_b.dart');
+    var bContent = "export 'package:test/test_a.dart' show A;";
+    addSource(bPath, bContent);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(bPath, (builder) {
+      builder.exportLibrary(
+        Uri.parse('package:test/test_a.dart'),
+        showName: 'B',
+      );
+    });
+    var result = SourceEdit.applySequence(bContent, getEdits(builder));
+    expect(result, "export 'package:test/test_a.dart' show A, B;");
+  }
+
+  Future<void> test_exportLibrary_alreadyExported_show_alreadyShown() async {
+    var aPath = convertPath('/home/test/lib/test_a.dart');
+    addSource(aPath, 'class A {} class B {}');
+
+    var bPath = convertPath('/home/test/lib/test_b.dart');
+    addSource(bPath, "export 'package:test/test_a.dart' show A;");
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(bPath, (builder) {
+      builder.exportLibrary(
+        Uri.parse('package:test/test_a.dart'),
+        showName: 'A',
+      );
+    });
+    expect(getEdits(builder), isEmpty);
+  }
+
+  Future<void> test_exportLibrary_alreadyExported_useShow() async {
+    var aPath = convertPath('/home/test/lib/test_a.dart');
+    addSource(aPath, 'class A {} class B {}');
+
+    var bPath = convertPath('/home/test/lib/test_b.dart');
+    addSource(bPath, "export 'package:test/test_a.dart';");
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(bPath, (builder) {
+      builder.exportLibrary(
+        Uri.parse('package:test/test_a.dart'),
+        showName: 'A',
+        useShow: true,
+      );
+    });
+    expect(getEdits(builder), isEmpty);
+  }
+
+  /// Annotations on the first export are NOT treated as file-level.
+  Future<void> test_exportLibrary_annotationOnFirstExport() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+@deprecated
+export 'package:foo/b.dart';
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('package:foo/a.dart'));
+    });
+
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+export 'package:foo/a.dart';
+@deprecated
+export 'package:foo/b.dart';
+''');
+  }
+
+  Future<void> test_exportLibrary_beforePart() async {
+    var partPath = convertPath('/home/test/lib/part.dart');
+    addSource(partPath, "part of 'test.dart';");
+
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = "part 'part.dart';\n";
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('package:foo/a.dart'));
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+export 'package:foo/a.dart';
+
+part 'part.dart';
+''');
+  }
+
+  Future<void> test_exportLibrary_betweenExistingExports() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+export 'dart:async';
+
+export 'package:foo/a.dart';
+export 'package:foo/z.dart';
+
+export 'a.dart';
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('dart:math'));
+      builder.exportLibrary(Uri.parse('package:foo/m.dart'));
+      builder.exportLibrary(Uri.parse('z.dart'));
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+export 'dart:async';
+export 'dart:math';
+
+export 'package:foo/a.dart';
+export 'package:foo/m.dart';
+export 'package:foo/z.dart';
+
+export 'a.dart';
+export 'z.dart';
+''');
+  }
+
+  Future<void> test_exportLibrary_createEditsForImportsFalse() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, createEditsForImports: false, (
+      builder,
+    ) {
+      builder.importLibrary(Uri.parse('package:foo/a.dart'));
+      builder.exportLibrary(Uri.parse('package:foo/b.dart'));
+    });
+
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, "export 'package:foo/b.dart';\n");
+  }
+
+  Future<void> test_exportLibrary_multipleCalls_show() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(
+        Uri.parse('package:foo/a.dart'),
+        showName: 'A',
+        useShow: true,
+      );
+      builder.exportLibrary(
+        Uri.parse('package:foo/a.dart'),
+        showName: 'B',
+        useShow: true,
+      );
+      builder.exportLibrary(
+        Uri.parse('package:foo/a.dart'),
+        showName: 'A',
+        useShow: true,
+      );
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, "export 'package:foo/a.dart' show A, B;\n");
+  }
+
+  Future<void> test_exportLibrary_sorted() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '';
+    addSource(path, content);
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('z.dart'));
+      builder.exportLibrary(Uri.parse('a.dart'));
+      builder.exportLibrary(Uri.parse('../z.dart'));
+      builder.exportLibrary(Uri.parse('../a.dart'));
+      builder.exportLibrary(Uri.parse('package:foo/x.dart'));
+      builder.exportLibrary(Uri.parse('package:foo/a.dart'));
+      builder.exportLibrary(Uri.parse('dart:x'));
+      builder.exportLibrary(Uri.parse('dart:a'));
+    });
+
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+export 'dart:a';
+export 'dart:x';
+export 'package:foo/a.dart';
+export 'package:foo/x.dart';
+export '../a.dart';
+export '../z.dart';
+export 'a.dart';
+export 'z.dart';
+''');
+  }
+
+  Future<void> test_exportLibrary_withImport() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.importLibrary(Uri.parse('package:foo/a.dart'));
+      builder.exportLibrary(Uri.parse('package:foo/b.dart'));
+    });
+
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+import 'package:foo/a.dart';
+
+export 'package:foo/b.dart';
+''');
+  }
+
+  Future<void> test_exportLibrary_withImport_existingExport() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+export 'package:foo/b.dart';
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.importLibrary(Uri.parse('package:foo/a.dart'));
+      builder.exportLibrary(Uri.parse('package:foo/a.dart'));
+    });
+
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+import 'package:foo/a.dart';
+
+export 'package:foo/a.dart';
+export 'package:foo/b.dart';
+''');
+  }
+
+  Future<void> test_exportLibrary_withImport_existingImports() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+library;
+
+import 'package:foo/a.dart';
+
+class C {}
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.importLibrary(Uri.parse('package:foo/b.dart'));
+      builder.exportLibrary(Uri.parse('package:foo/c.dart'));
+    });
+
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+library;
+
+import 'package:foo/a.dart';
+import 'package:foo/b.dart';
+
+export 'package:foo/c.dart';
+
+class C {}
+''');
+  }
+
   Future<void> test_fileHeader_emptyFile() async {
     var initialCode = '''
 ''';
@@ -3578,6 +4012,53 @@ import 'package:test/all.dart';
       equalsIgnoringWhitespace("import 'package:test/fake.dart';"),
     );
     expect(cache[futureOrElement], resolvedFakeUnit.libraryElement);
+  }
+
+  Future<void> test_importLibrary_afterDeletedExport_withFileHeader() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = '''
+// Copyright
+
+export 'package:foo/a.dart' show B;
+
+class C {}
+''';
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      var start = content.indexOf("export 'package:foo/a.dart'");
+      builder.addDeletion(
+        SourceRange(start, content.indexOf('class C') - start),
+      );
+      builder.importLibrary(Uri.parse('package:foo/m.dart'));
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, '''
+// Copyright
+
+import 'package:foo/m.dart';
+
+class C {}
+''');
+  }
+
+  Future<void> test_importLibrary_afterDeletedOnlyImport() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = "import 'package:foo/a.dart' show B;\n";
+    addSource(path, content);
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.addDeletion(SourceRange(0, content.length));
+      builder.importLibrary(
+        Uri.parse('package:foo/z.dart'),
+        showName: 'B',
+        useShow: true,
+      );
+    });
+    var result = SourceEdit.applySequence(content, getEdits(builder));
+    expect(result, "import 'package:foo/z.dart' show B;\n");
   }
 
   Future<void> test_importLibrary_afterImport_trailingComment() async {
@@ -4093,6 +4574,54 @@ class C {
     expect(resultCode, '110022');
   }
 
+  Future<void> test_removeNamesFromCombinators_export_hide_all() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' hide B;\n",
+      ['B'],
+      "export 'package:foo/a.dart';\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_hide_partial() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' hide A, B;\n",
+      ['B'],
+      "export 'package:foo/a.dart' hide A;\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_noMatch() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' show A;\n",
+      ['B'],
+      "export 'package:foo/a.dart' show A;\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_show_all() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' show B;\n",
+      ['B'],
+      '',
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_show_partial() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' show A, B;\n",
+      ['B'],
+      "export 'package:foo/a.dart' show A;\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_import_show_partial() async {
+    await _assertRemoveNamesFromCombinators(
+      "import 'package:foo/a.dart' show A, B;\n",
+      ['B'],
+      "import 'package:foo/a.dart' show A;\n",
+    );
+  }
+
   Future<void> test_replaceTypeWithFuture() async {
     var path = convertPath('/home/test/lib/test.dart');
     addSource(path, 'String f() {}');
@@ -4112,6 +4641,59 @@ class C {
     var edits = getEdits(builder);
     expect(edits, hasLength(1));
     expect(edits[0].replacement, equalsIgnoringWhitespace('Future<String>'));
+  }
+
+  Future<void> test_revert_librariesToExport() async {
+    var path = convertPath('/home/test/lib/test.dart');
+    addSource(path, '');
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('dart:math'));
+    });
+    builder.commit();
+
+    await builder.addDartFileEdit(path, (builder) {
+      builder.exportLibrary(Uri.parse('dart:io'));
+    });
+    builder.revert();
+
+    var edits = getEdits(builder);
+    expect(edits, hasLength(1));
+    expect(edits[0].replacement, "export 'dart:math';\n");
+  }
+
+  Future<void> test_revert_librariesToExport_partFile() async {
+    var libPath = convertPath('/home/test/lib/test.dart');
+    var libContent = "part 'src/part.dart';\n";
+    addSource(libPath, libContent);
+
+    var partPath = convertPath('/home/test/lib/src/part.dart');
+    addSource(partPath, "part of '../test.dart';\n");
+
+    var builder = await newBuilder();
+    // Add and commit an export to ensure it's not reverted.
+    await builder.addDartFileEdit(partPath, (builder) {
+      builder.exportLibrary(Uri.parse('dart:math'));
+    });
+    builder.commit();
+
+    // Add an export and revert it.
+    await builder.addDartFileEdit(partPath, (builder) {
+      builder.exportLibrary(Uri.parse('dart:io'));
+    });
+    builder.revert();
+
+    // Expect only the first export was kept.
+    var fileEdits = builder.sourceChange.edits;
+    expect(fileEdits, hasLength(1));
+    expect(fileEdits.single.file, libPath);
+    var result = SourceEdit.applySequence(libContent, fileEdits.single.edits);
+    expect(result, '''
+export 'dart:math';
+
+part 'src/part.dart';
+''');
   }
 
   Future<void> test_revert_librariesToImport() async {
@@ -4165,6 +4747,30 @@ import 'dart:math';
 
 part 'src/part.dart';
 ''');
+  }
+
+  Future<void> _assertRemoveNamesFromCombinators(
+    String content,
+    Iterable<String> names,
+    String expected,
+  ) async {
+    var path = convertPath('/home/test/lib/test.dart');
+    addSource(path, content);
+    var resolvedUnit = await resolveFile(path);
+    var directive = resolvedUnit.unit.directives.single as NamespaceDirective;
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      (builder as DartFileEditBuilderImpl).removeNamesFromCombinators(
+        directive,
+        names,
+      );
+    });
+    var edits = getEdits(builder);
+    if (expected == content) {
+      expect(edits, isEmpty);
+    }
+    expect(SourceEdit.applySequence(content, edits), expected);
   }
 }
 

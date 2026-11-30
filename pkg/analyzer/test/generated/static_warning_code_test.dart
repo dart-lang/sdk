@@ -37,8 +37,8 @@ class E extends C implements D {}
 
   test_typePromotion_functionType_arg_InterToDyn() async {
     await resolveTestCodeWithDiagnostics('''
-typedef FuncDyn(x);
-typedef FuncA(A a);
+typedef FuncDyn = Function(dynamic x);
+typedef FuncA = Function(A a);
 class A {}
 class B {}
 f(FuncA f) {

@@ -649,7 +649,7 @@ void f(void x) {
 
   test_prefixExpression_minus_invocation_error() async {
     await resolveTestCodeWithDiagnostics('''
-void test(void f()) {
+void test(void Function() f) {
   -f();
 //^
 // [diag.uncheckedMethodInvocationOfNullableValue] The method 'unary-' can't be unconditionally invoked because the receiver can be 'null'.

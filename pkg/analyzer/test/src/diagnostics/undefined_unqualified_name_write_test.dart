@@ -1909,7 +1909,7 @@ V1: AssignmentExpression
 
   test_wrongKind_directAssignment_typeAliasOfFunctionType() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef void F();
+typedef F = void Function();
 main() {
   F = null;
 //^

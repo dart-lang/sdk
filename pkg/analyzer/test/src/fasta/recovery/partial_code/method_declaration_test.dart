@@ -1967,6 +1967,7 @@ CompilationUnit
 
   void test_method_declaration_noType_leftParen_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { m( int a(b) => 0; }
 //                    ^
 // [diag.expectedToken] Expected to find ')'.
@@ -2044,6 +2045,7 @@ CompilationUnit
 
   void test_method_declaration_noType_leftParen_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { m( void a(b) {} }
 //                     ^
 // [diag.expectedToken] Expected to find ')'.
@@ -3207,6 +3209,7 @@ CompilationUnit
 
   void test_method_declaration_noType_paramAndComma_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { m(B b, int a(b) => 0; }
 //                        ^
 // [diag.expectedToken] Expected to find ')'.
@@ -3292,6 +3295,7 @@ CompilationUnit
 
   void test_method_declaration_noType_paramAndComma_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { m(B b, void a(b) {} }
 //                         ^
 // [diag.expectedToken] Expected to find ')'.
@@ -7523,6 +7527,7 @@ CompilationUnit
 
   void test_method_declaration_static_noType_leftParen_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static m( int a(b) => 0; }
 //                           ^
 // [diag.expectedToken] Expected to find ')'.
@@ -7602,6 +7607,7 @@ CompilationUnit
 
   void test_method_declaration_static_noType_leftParen_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static m( void a(b) {} }
 //                            ^
 // [diag.expectedToken] Expected to find ')'.
@@ -8799,6 +8805,7 @@ CompilationUnit
 
   void test_method_declaration_static_noType_paramAndComma_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static m(B b, int a(b) => 0; }
 //                               ^
 // [diag.expectedToken] Expected to find ')'.
@@ -8886,6 +8893,7 @@ CompilationUnit
 
   void test_method_declaration_static_noType_paramAndComma_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static m(B b, void a(b) {} }
 //                                ^
 // [diag.expectedToken] Expected to find ')'.
@@ -13271,6 +13279,7 @@ CompilationUnit
 
   void test_method_declaration_static_type_leftParen_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static A m( int a(b) => 0; }
 //                             ^
 // [diag.expectedToken] Expected to find ')'.
@@ -13354,6 +13363,7 @@ CompilationUnit
 
   void test_method_declaration_static_type_leftParen_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static A m( void a(b) {} }
 //                              ^
 // [diag.expectedToken] Expected to find ')'.
@@ -14619,6 +14629,7 @@ CompilationUnit
 
   void test_method_declaration_static_type_paramAndComma_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static A m(B b, int a(b) => 0; }
 //                                 ^
 // [diag.expectedToken] Expected to find ')'.
@@ -14710,6 +14721,7 @@ CompilationUnit
 
   void test_method_declaration_static_type_paramAndComma_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { static A m(B b, void a(b) {} }
 //                                  ^
 // [diag.expectedToken] Expected to find ')'.
@@ -19163,6 +19175,7 @@ CompilationUnit
 
   void test_method_declaration_type_leftParen_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { A m( int a(b) => 0; }
 //                      ^
 // [diag.expectedToken] Expected to find ')'.
@@ -19244,6 +19257,7 @@ CompilationUnit
 
   void test_method_declaration_type_leftParen_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { A m( void a(b) {} }
 //                       ^
 // [diag.expectedToken] Expected to find ')'.
@@ -20475,6 +20489,7 @@ CompilationUnit
 
   void test_method_declaration_type_paramAndComma_methodNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { A m(B b, int a(b) => 0; }
 //                          ^
 // [diag.expectedToken] Expected to find ')'.
@@ -20564,6 +20579,7 @@ CompilationUnit
 
   void test_method_declaration_type_paramAndComma_methodVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C { A m(B b, void a(b) {} }
 //                           ^
 // [diag.expectedToken] Expected to find ')'.

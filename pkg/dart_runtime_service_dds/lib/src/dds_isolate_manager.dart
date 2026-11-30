@@ -41,73 +41,42 @@ final class ClientResumePermissions {
 ///
 /// Coordinates multi-client resume policies and tracks approvals granted by
 /// named clients before the isolate is permitted to resume execution on the VM.
-final class DdsRunningIsolate {
+final class DdsRunningIsolate extends RunningIsolate {
   DdsRunningIsolate({
-    required this.id,
+    required super.id,
     required this.isolateManager,
-    required this.name,
-  }) : _state = IsolateState.unknown;
-
-  /// The unique identifier for this isolate.
-  final String id;
+    required super.name,
+  });
 
   /// The parent [DdsIsolateManager] tracking this isolate.
   final DdsIsolateManager isolateManager;
 
-  /// The debug name of this isolate.
-  final String name;
-
-  late final _logger = Logger('Isolate ($name)');
   final _resumeApprovalsByName = <String>{};
 
-  /// The current lifecycle and execution state of this isolate.
-  IsolateState get state => _state;
-  IsolateState _state;
-
-  /// Shuts down isolate tracking when the isolate exits.
-  void shutdown() {
-    _logger.info('Shutting down.');
-  }
-
-  /// Transitions isolate state to [IsolateState.pauseExit].
+  @override
   void pausedOnExit() {
-    if (_state != IsolateState.unknown) {
+    if (state != IsolateState.unknown) {
       clearResumeApprovals();
     }
-    _stateChange(IsolateState.pauseExit);
+    super.pausedOnExit();
   }
 
-  /// Transitions isolate state to [IsolateState.pauseStart].
-  void pausedOnStart() => _stateChange(IsolateState.pauseStart);
-
-  /// Transitions isolate state to [IsolateState.pausePostRequest].
+  @override
   void pausedPostRequest() {
-    if (_state != IsolateState.unknown) {
+    if (state != IsolateState.unknown) {
       clearResumeApprovals();
     }
-    _stateChange(IsolateState.pausePostRequest);
+    super.pausedPostRequest();
   }
 
-  /// Transitions isolate state to [IsolateState.running] and clears pending
-  /// resume approvals.
+  @override
   void resumed() {
     clearResumeApprovals();
-    running();
+    super.resumed();
   }
-
-  /// Transitions isolate state to [IsolateState.running].
-  void running() => _stateChange(IsolateState.running);
-
-  /// Transitions isolate state to [IsolateState.start].
-  void started() => _stateChange(IsolateState.start);
 
   /// Clears all pending resume approvals granted by clients for this isolate.
   void clearResumeApprovals() => _resumeApprovalsByName.clear();
-
-  void _stateChange(IsolateState updated) {
-    _logger.info('${_state.name} => ${updated.name}');
-    _state = updated;
-  }
 
   /// Evaluates whether this isolate meets all requirements to resume execution.
   ///
@@ -121,11 +90,11 @@ final class DdsRunningIsolate {
   ///    in [IsolateState.running]).
   /// 4. At least one client has approved resuming.
   bool shouldResume({Client? resumingClient}) {
-    if (resumingClient != null && _state != IsolateState.running) {
+    if (resumingClient != null && state != IsolateState.running) {
       _resumeApprovalsByName.add(resumingClient.name);
     }
 
-    final pauseTypeMask = switch (_state) {
+    final pauseTypeMask = switch (state) {
       IsolateState.pauseStart => PauseTypeMasks.pauseOnStartMask,
       IsolateState.pauseExit => PauseTypeMasks.pauseOnExitMask,
       IsolateState.pausePostRequest => PauseTypeMasks.pauseOnReloadMask,
@@ -169,7 +138,7 @@ final _logger = Logger('DdsIsolateManager');
 /// An [IsolateManager] implementation for DDS that coordinates isolate
 /// lifecycle events and enforces multi-client resume permissions across
 /// connected tooling.
-final class DdsIsolateManager extends IsolateManager {
+final class DdsIsolateManager extends IsolateManager<DdsRunningIsolate> {
   DdsIsolateManager({required this.vmServiceClient});
 
   static const _kDefaultTimeRange = -1;
@@ -178,9 +147,6 @@ final class DdsIsolateManager extends IsolateManager {
 
   /// Client connection to the target VM Service.
   final vm.VmService vmServiceClient;
-
-  /// Map of isolate IDs to active [DdsRunningIsolate] instances.
-  final ddsIsolates = <String, DdsRunningIsolate>{};
 
   /// Registered resume permissions grouped by client name.
   final clientResumePermissions = <String, ClientResumePermissions>{};
@@ -193,7 +159,7 @@ final class DdsIsolateManager extends IsolateManager {
   int requireUserPermissionToResumeMask = 0;
 
   DdsRunningIsolate _isolateFor(String id, String? name) =>
-      ddsIsolates.putIfAbsent(
+      isolates.putIfAbsent(
         id,
         () => DdsRunningIsolate(id: id, isolateManager: this, name: name ?? id),
       );
@@ -337,24 +303,24 @@ final class DdsIsolateManager extends IsolateManager {
             case vm.EventKind.kIsolateStart:
               _isolateFor(id, name).started();
             case vm.EventKind.kIsolateExit:
-              ddsIsolates.remove(id)?.shutdown();
+              isolateExited(id: id);
             case vm.EventKind.kPauseExit:
-              if (ddsIsolates[id] case final isolate?) {
+              if (isolates[id] case final isolate?) {
                 isolate.pausedOnExit();
                 await _maybeResumeIsolate(isolate);
               }
             case vm.EventKind.kPausePostRequest:
-              if (ddsIsolates[id] case final isolate?) {
+              if (isolates[id] case final isolate?) {
                 isolate.pausedPostRequest();
                 await _maybeResumeIsolate(isolate);
               }
             case vm.EventKind.kPauseStart:
-              if (ddsIsolates[id] case final isolate?) {
+              if (isolates[id] case final isolate?) {
                 isolate.pausedOnStart();
                 await _maybeResumeIsolate(isolate);
               }
             case vm.EventKind.kResume:
-              ddsIsolates[id]?.resumed();
+              isolates[id]?.resumed();
           }
         }),
       );
@@ -477,7 +443,7 @@ final class DdsIsolateManager extends IsolateManager {
     final combinedBytes = BytesBuilder(copy: false)
       ..add(base64Decode(timeline.trace ?? ''));
 
-    for (final isolateId in ddsIsolates.keys.toList()) {
+    for (final isolateId in isolates.keys.toList()) {
       try {
         final samplesResult = await vmServiceClient.getPerfettoCpuSamples(
           isolateId,
@@ -525,7 +491,8 @@ final class DdsIsolateManager extends IsolateManager {
     json_rpc.Parameters parameters,
     Client client,
   ) => _mutex.runGuarded(() async {
-    final isolate = ddsIsolates[parameters['isolateId'].asString];
+    final isolateId = parameters[IsolateManager.kIsolateId].asString;
+    final isolate = isolates[isolateId];
     if (isolate == null) {
       return _collectedSentinel;
     }
@@ -544,7 +511,8 @@ final class DdsIsolateManager extends IsolateManager {
   /// Returns a collected [vm.Sentinel] if `isolateId` no longer exists.
   Future<RpcResponse> resume(json_rpc.Parameters parameters, Client client) =>
       _mutex.runGuarded(() async {
-        final isolate = ddsIsolates[parameters['isolateId'].asString];
+        final isolateId = parameters[IsolateManager.kIsolateId].asString;
+        final isolate = isolates[isolateId];
         if (isolate == null) {
           return _collectedSentinel;
         }
@@ -619,13 +587,13 @@ final class DdsIsolateManager extends IsolateManager {
       perm.clients.remove(client);
       if (perm.clients.isEmpty) {
         clientResumePermissions.remove(name);
-        for (final isolate in ddsIsolates.values) {
+        for (final isolate in isolates.values) {
           isolate._resumeApprovalsByName.remove(name);
         }
         unawaited(maybeResumeIsolates());
       }
     } else {
-      for (final isolate in ddsIsolates.values) {
+      for (final isolate in isolates.values) {
         isolate._resumeApprovalsByName.remove(name);
       }
       unawaited(maybeResumeIsolates());
@@ -635,7 +603,7 @@ final class DdsIsolateManager extends IsolateManager {
   /// Checks all tracked isolates and forwards a `resume` request to the VM
   /// for any paused isolate that is now eligible to resume.
   Future<void> maybeResumeIsolates() => _mutex.runGuarded(() async {
-    for (final isolate in ddsIsolates.values.toList()) {
+    for (final isolate in isolates.values.toList()) {
       await _maybeResumeIsolate(isolate);
     }
   });

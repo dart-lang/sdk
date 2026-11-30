@@ -109,6 +109,9 @@ class DartRuntimeServiceDdsBackend
   ExpressionEvaluator? get expressionEvaluator => _expressionEvaluator;
   late final DdsExpressionEvaluator _expressionEvaluator;
 
+  @override
+  Set<String> get historyStreams => DdsStreamManager.loggingRepositoryStreams;
+
   vm.VmService get vmServiceClient => _vmServiceClient!;
 
   @override
@@ -317,9 +320,6 @@ class DartRuntimeServiceDdsBackend
   }
 
   @override
-  Future<void> onServiceReady(DartRuntimeService service) async {}
-
-  @override
   Future<void> shutdown() async {
     _shuttingDown = true;
     await _hostedDartToolingDaemon?.shutdown();
@@ -331,9 +331,6 @@ class DartRuntimeServiceDdsBackend
     await _webSocketChannel?.sink.close();
     _webSocketChannel = null;
   }
-
-  @override
-  Future<void> clearState() async {}
 
   @override
   Future<void> onServerStarted() async {
@@ -378,9 +375,6 @@ class DartRuntimeServiceDdsBackend
       }
     }
   }
-
-  @override
-  Future<void> onServerShutdown() async {}
 
   @override
   Future<void> onClientSubscribe(

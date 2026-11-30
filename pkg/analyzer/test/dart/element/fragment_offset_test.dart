@@ -954,6 +954,7 @@ const int x = 0;
 
   test_typeAliasFragment_functionTypeAlias() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F();
 ''');
     var functionTypeAlias = result.findNode.functionTypeAlias('F');

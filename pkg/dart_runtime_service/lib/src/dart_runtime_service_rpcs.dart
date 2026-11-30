@@ -151,7 +151,7 @@ final class DartRuntimeServiceRpcs {
     T? Function(Map<String, Object?>) parse,
     json_rpc.Parameters parameters,
   ) {
-    final result = parse(parameters.asMap.cast<String, Object?>());
+    final result = parse(parameters.asMapOrEmpty);
     if (result == null) {
       throw json_rpc.RpcException.invalidParams(
         'Unable to create $T from ${parameters.value}',
@@ -211,7 +211,7 @@ final class DartRuntimeServiceRpcs {
           // Forward the request to the service client or...
           serviceClient.sendRequest(
             method: service,
-            parameters: parameters.asMap.cast<String, Object?>(),
+            parameters: parameters.asMapOrEmpty,
           ),
           // if the service client closes, return an error response.
           serviceClient.done.then<RpcResponse>(
@@ -264,7 +264,7 @@ final class DartRuntimeServiceRpcs {
     await eventStreamMethods.streamListen(
       client: client,
       streamId: stream,
-      params: parameters.asMap.cast<String, Object?>(),
+      params: parameters.asMapOrEmpty,
     );
     return Success().toJson();
   }

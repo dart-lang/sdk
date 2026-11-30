@@ -84,14 +84,14 @@ String _foo = ''; //UNUSED_ELEMENT
   test_ignoreForFileWithTypeMatchesLint() async {
     await resolveTestCodeWithDiagnostics('''
 // ignore_for_file: type=lint
-void f(arg1(int)) {} // AVOID_TYPES_AS_PARAMETER_NAMES
+void f(int) {} // AVOID_TYPES_AS_PARAMETER_NAMES
 ''');
   }
 
   test_ignoreForFileWithTypeMatchesUpperCase() async {
     await resolveTestCodeWithDiagnostics('''
 // ignore_for_file: TYPE=LINT
-void f(arg1(int)) {} // AVOID_TYPES_AS_PARAMETER_NAMES
+void f(int) {} // AVOID_TYPES_AS_PARAMETER_NAMES
 ''');
   }
 
@@ -144,7 +144,7 @@ String _foo = ''; // ignore: $ignoredCode
   test_ignoreTypeMatches() async {
     await resolveTestCodeWithDiagnostics('''
 // ignore: type=lint
-void f(arg1(int)) {} // AVOID_TYPES_AS_PARAMETER_NAMES
+void f(int) {} // AVOID_TYPES_AS_PARAMETER_NAMES
 ''');
   }
 
@@ -160,8 +160,8 @@ int _x = 1;
   test_ignoreTypeWithBadType() async {
     await resolveTestCodeWithDiagnostics('''
 // ignore: type=wrong
-void f(arg1(int)) {} // AVOID_TYPES_AS_PARAMETER_NAMES
-//          ^^^
+void f(int) {} // AVOID_TYPES_AS_PARAMETER_NAMES
+//     ^^^
 // [diag.avoidTypesAsParameterNamesFormalParameter] The parameter name 'int' matches a visible type name.
 ''');
   }

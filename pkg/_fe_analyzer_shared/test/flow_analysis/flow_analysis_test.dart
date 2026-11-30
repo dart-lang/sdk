@@ -8485,6 +8485,89 @@ main() {
           checkNotPromoted(x),
         ]);
       });
+
+      test(
+        'reachable after the loop even if matching makes flow unreachable',
+        () {
+          // If the iterable is empty, the pattern is never matched, so the code
+          // after the loop is reachable (see
+          // https://github.com/dart-lang/sdk/issues/64689).
+          h.run([
+            patternForIn(wildcard().nullAssert, expr('List<Null>'), [
+              checkReachable(false),
+            ]),
+            checkReachable(true),
+          ]);
+        },
+      );
+
+      test('pattern variable written in a later closure: not promoted', () {
+        // The loop's conservative join applies to the pattern's variables, so
+        // a pattern variable that a closure anywhere in the loop writes is
+        // write captured on entry to the body. This isn't necessary for
+        // soundness, since each iteration gets fresh copies of the pattern's
+        // variables; it replicates the demotions of previously shipped
+        // versions of Dart, to reduce users' migration cost.
+        var x = Var('x');
+        h.run([
+          patternForIn(x.pattern(), expr('List<Object?>'), [
+            x.as_('int'),
+            checkNotPromoted(x),
+            localFunction([x.write(expr('Object?'))]),
+          ]),
+        ]);
+      });
+
+      test('pattern variable written in the body: promotion from matching '
+          'discarded on entry', () {
+        // Matching `int? x` against `int` promotes `x` to `int`. The loop's
+        // conservative join applies to the pattern's variables, so since `x`
+        // is written in the loop, the promotion is discarded on entry to the
+        // body. As with write capture (see above), this isn't necessary for
+        // soundness; it replicates the demotions of previously shipped
+        // versions of Dart, to reduce users' migration cost.
+        var x = Var('x');
+        h.run([
+          patternForIn(x.pattern(type: 'int?'), expr('List<int>'), [
+            checkNotPromoted(x),
+            x.write(nullLiteral),
+          ]),
+        ]);
+      });
+
+      test('outer variable written in the body: demoted on entry and after '
+          'the loop', () {
+        var x = Var('x');
+        h.run([
+          declare(x, initializer: expr('Object')),
+          x.as_('int'),
+          checkPromoted(x, 'int'),
+          patternForIn(wildcard(), expr('List<int>'), [
+            checkNotPromoted(x),
+            x.write(expr('Object')),
+          ]),
+          checkNotPromoted(x),
+        ]);
+      });
+
+      test('outer variable demoted and re-promoted in the body: not promoted '
+          'after the loop', () {
+        // The state for zero iterations (the iterable is empty) is the result
+        // of the loop's conservative join, so it doesn't retain the promotion
+        // from before the loop, even though the body restores it.
+        var x = Var('x');
+        h.run([
+          declare(x, initializer: expr('Object')),
+          x.as_('int'),
+          checkPromoted(x, 'int'),
+          patternForIn(wildcard(), expr('List<int>'), [
+            x.write(expr('Object')),
+            x.as_('int'),
+            checkPromoted(x, 'int'),
+          ]),
+          checkNotPromoted(x),
+        ]);
+      });
     });
 
     group('For-in collection element:', () {
@@ -8498,6 +8581,23 @@ main() {
           checkNotPromoted(x),
         ]);
       });
+
+      test(
+        'reachable after the loop even if matching makes flow unreachable',
+        () {
+          // See https://github.com/dart-lang/sdk/issues/64689.
+          h.run([
+            listLiteral(elementType: 'dynamic', [
+              patternForInElement(
+                wildcard().nullAssert,
+                expr('List<Null>'),
+                checkReachable(false),
+              ),
+            ]),
+            checkReachable(true),
+          ]);
+        },
+      );
     });
 
     group('If-case element:', () {

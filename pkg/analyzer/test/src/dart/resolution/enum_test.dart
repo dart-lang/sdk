@@ -1618,6 +1618,7 @@ V1: EnumDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_final() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 enum A(final int a(String x)) { v(foo) }
 int foo(String _) => 0;
 ''');
@@ -1648,11 +1649,11 @@ EnumDeclaration2
                     element: dart:core::@class::String
                     type: String
                   name: x
-                  declaredFragment: <testLibraryFragment> x@26
+                  declaredFragment: <testLibraryFragment> x@42
                     element: isPublic
                       type: String
               rightParenthesis: )
-          declaredFragment: <testLibraryFragment> a@17
+          declaredFragment: <testLibraryFragment> a@33
             element: isFinal isPublic
               type: int Function(String)
               field: <testLibrary>::@enum::A::@field::a
@@ -1678,9 +1679,9 @@ EnumDeclaration2
                 staticType: int Function(String)
             rightParenthesis: )
         constructorElement: <testLibrary>::@enum::A::@constructor::new
-        declaredFragment: <testLibraryFragment> v@32
+        declaredFragment: <testLibraryFragment> v@48
     rightBracket: }
-  declaredFragment: <testLibraryFragment> A@5
+  declaredFragment: <testLibraryFragment> A@21
 V1: EnumDeclaration
   enumKeyword: enum
   namePart: PrimaryConstructorDeclaration
@@ -1703,11 +1704,11 @@ V1: EnumDeclaration
                 element: dart:core::@class::String
                 type: String
               name: x
-              declaredFragment: <testLibraryFragment> x@26
+              declaredFragment: <testLibraryFragment> x@42
                 element: isPublic
                   type: String
             rightParenthesis: )
-        declaredFragment: <testLibraryFragment> a@17
+        declaredFragment: <testLibraryFragment> a@33
           element: isFinal isPublic
             type: int Function(String)
             field: <testLibrary>::@enum::A::@field::a
@@ -1731,9 +1732,9 @@ V1: EnumDeclaration
                 staticType: int Function(String)
             rightParenthesis: )
         constructorElement: <testLibrary>::@enum::A::@constructor::new
-        declaredFragment: <testLibraryFragment> v@32
+        declaredFragment: <testLibraryFragment> v@48
     rightBracket: }
-  declaredFragment: <testLibraryFragment> A@5
+  declaredFragment: <testLibraryFragment> A@21
 ''');
   }
 

@@ -9,6 +9,8 @@ import 'dart:typed_data';
 import 'package:dart_runtime_service/src/dart_runtime_service_options.dart';
 import 'package:dart_runtime_service/src/dart_runtime_service_rpcs.dart';
 import 'package:dart_runtime_service/src/event_streams.dart';
+import 'package:json_rpc_2/error_code.dart' as error_code;
+import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
@@ -449,6 +451,71 @@ void main() {
       await disposeFuture;
       await openClient.dispose();
     });
+
+    test(
+      'EventStreamManager history recording, replay, and resizing',
+      () async {
+        final service = await createDartRuntimeServiceForTest(
+          config: const DartRuntimeServiceOptions(),
+          historyStreams: const <String>{HelloWorldEvent.kStreamId},
+        );
+        final manager = service.eventStreamManager;
+
+        // Unconfigured streams return null history and 0 buffer size.
+        expect(manager.getStreamHistory('UntrackedStream'), isNull);
+        expect(manager.getStreamHistorySize('UntrackedStream'), equals(0));
+
+        // Events on configured streams are recorded even without listeners.
+        HelloWorldEvent().send(eventStreamMethods: manager);
+
+        final history = manager.getStreamHistory(HelloWorldEvent.kStreamId);
+        expect(history, isNotNull);
+        expect(history, hasLength(1));
+        expect(history!.first['kind'], equals(HelloWorldEvent.kKind));
+
+        // Resize stream history buffers.
+        manager.setStreamHistorySize(HelloWorldEvent.kStreamId, 3);
+        expect(
+          manager.getStreamHistorySize(HelloWorldEvent.kStreamId),
+          equals(3),
+        );
+
+        // Replay historical events only on a client's first subscription.
+        final client = await vmServiceConnectUri(service.uri.toString());
+        var receivedEvents = 0;
+        final firstReplayCompleter = Completer<void>();
+        client.onEvent(HelloWorldEvent.kStreamId).listen((event) {
+          receivedEvents++;
+          if (!firstReplayCompleter.isCompleted) {
+            firstReplayCompleter.complete();
+          }
+        });
+
+        await client.streamListen(HelloWorldEvent.kStreamId);
+        await firstReplayCompleter.future;
+        expect(receivedEvents, equals(1));
+
+        await client.streamCancel(HelloWorldEvent.kStreamId);
+        await client.streamListen(HelloWorldEvent.kStreamId);
+        await pumpEventQueue();
+        expect(receivedEvents, equals(1));
+
+        // Clearing stream history and resizing an untracked stream.
+        manager.clearStreamHistory();
+        expect(manager.getStreamHistory(HelloWorldEvent.kStreamId), isEmpty);
+
+        expect(
+          () => manager.setStreamHistorySize('UntrackedStream', 10),
+          throwsA(
+            isA<json_rpc.RpcException>().having(
+              (e) => e.code,
+              'code',
+              error_code.INVALID_PARAMS,
+            ),
+          ),
+        );
+      },
+    );
   });
 }
 

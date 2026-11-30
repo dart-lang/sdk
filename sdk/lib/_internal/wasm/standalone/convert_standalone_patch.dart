@@ -52,3 +52,11 @@ String _stringFromCharCodeArray(WasmArray<WasmI16> array, int start, int end) {
 String _stringFromAsciiBytes(WasmArray<WasmI8> source, int start, int end) {
   return EmbedderStringImpl.fromAsciiBytes(source, start, end);
 }
+
+@patch
+@pragma('wasm:prefer-inline')
+WasmArray<WasmI8>? _tryMakeI8ArrayFromExternal(
+  List<int> codeUnits,
+  int start,
+  int end,
+) => null;

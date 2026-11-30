@@ -244,6 +244,7 @@ library lib1;
 class A {}''');
     await resolveTestCodeWithDiagnostics(
       r'''
+// %before-language-feature: remove-old-function-syntax
 library root;
 import 'lib1.dart' deferred as a;
 f(a.A g()) {}

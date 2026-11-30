@@ -3469,7 +3469,7 @@ Block
   void test_parseNonLabeledStatement_functionDeclaration_arguments() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 void f() {
-  f(void g()) {}
+  f(void Function() g) {}
 }
 ''');
     var node = parseResult.findNode.firstBlock;
@@ -3483,13 +3483,14 @@ Block
         leftParenthesis: (
         requiredPositionalFormalParameters
           RegularFormalParameter
-            type: NamedType
-              name: void
-            name: g
-            functionTypedSuffix: FunctionTypedFormalParameterSuffix
-              formalParameters: FormalParameterList
+            type: GenericFunctionType
+              returnType: NamedType
+                name: void
+              functionKeyword: Function
+              parameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
+            name: g
         rightParenthesis: )
       body: BlockFunctionBody
         block: Block
@@ -3503,13 +3504,14 @@ Block
           parameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
-              type: NamedType
-                name: void
-              name: g
-              functionTypedSuffix: FunctionTypedFormalParameterSuffix
-                formalParameters: FormalParameterList
+              type: GenericFunctionType
+                returnType: NamedType
+                  name: void
+                functionKeyword: Function
+                parameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
+              name: g
             rightParenthesis: )
           body: BlockFunctionBody
             block: Block

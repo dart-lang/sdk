@@ -1964,7 +1964,11 @@ mixin TypeAnalyzer<
         elementType = operations.errorType;
       }
     }
-    flow.patternForIn_beforePattern(elementType, offset: beforePatternOffset);
+    flow.patternForIn_beforePattern(
+      node,
+      elementType,
+      offset: beforePatternOffset,
+    );
 
     Map<String, List<Variable>> componentVariables = {};
     Map<String, PromotionKey> patternVariablePromotionKeys = {};

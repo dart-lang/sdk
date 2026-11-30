@@ -16,6 +16,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/utilities/extensions/element.dart';
+import 'package:analyzer_plugin/src/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
@@ -98,13 +99,12 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
     var destinationUri = Uri.parse(commandArguments[0] as String);
     var destinationFilePath = pathContext.fromUri(destinationUri);
 
-    var destinationImportUri = await _destinationImportUri(destinationFilePath);
+    var (destinationLibrary, destinationImportUri) =
+        await _destinationImportInfo(destinationFilePath);
     if (destinationImportUri == null) {
       return ComputeStatusFailure();
     }
-    var destinationFile = unitResult.session.resourceProvider.getFile(
-      destinationFilePath,
-    );
+    var destinationFile = session.resourceProvider.getFile(destinationFilePath);
     var destinationExists = destinationFile.exists;
     var isSameLibraryMove = destinationImportUri == libraryResult.element.uri;
     var insertOffset = 0;
@@ -132,6 +132,39 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
         .toList();
     var analyzer = ImportAnalyzer(libraryResult, sourcePath, ranges);
 
+    // Split the source library's exported names into those that are moving and
+    // those that stay so files that export the source library can be updated.
+    // Names are only removed if nothing else keeps exporting them
+    // (for ex. an staying declaration with the same name).
+    var movingExportNames = <String>{};
+    var removedExportNames = <String>{};
+    var exportingUnits = <ResolvedUnitResult>[];
+    if (!isSameLibraryMove) {
+      var stayingExportNames = <String>{};
+      for (var element
+          in libraryResult.element.exportNamespace.definedNames2.values) {
+        if (element.name case var name? when name.isNotEmpty) {
+          var isMoving = analyzer.movingDeclarations.contains(
+            element.nonSynthetic,
+          );
+          if (isMoving) {
+            movingExportNames.add(name);
+          } else {
+            stayingExportNames.add(name);
+          }
+        }
+      }
+      removedExportNames = movingExportNames.difference(stayingExportNames);
+
+      if (movingExportNames.isNotEmpty) {
+        var resolved = await _findExportingUnits();
+        if (resolved == null) {
+          return ComputeStatusFailure();
+        }
+        exportingUnits = resolved;
+      }
+    }
+
     // Group referenced declarations by library for import analysis.
     var elementsByReferencingLibrary = <LibraryElement, Set<Element>>{};
     for (var element in analyzer.movingDeclarations) {
@@ -156,8 +189,9 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
     var prefixesByReferencingLibrary = <LibraryElement, Set<String>>{};
     for (var entry in elementsByReferencingLibrary.entries) {
       var referencingLibrary = entry.key;
-      var resolvedLibrary = await referencingLibrary.session
-          .getResolvedLibraryByElement(referencingLibrary);
+      var resolvedLibrary = await session.getResolvedLibraryByElement(
+        referencingLibrary,
+      );
       if (resolvedLibrary is! ResolvedLibraryResult) {
         return ComputeStatusFailure();
       }
@@ -165,10 +199,17 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
       var prefixes = <String>{};
       for (var element in entry.value) {
         for (var import in referenceAnalyzer.importsUsedToReference(element)) {
+          // Libraries that access a moved declaration through a re-exporting
+          // barrel don't need an import added.
+          if (import.importedLibrary?.uri != libraryResult.element.uri) {
+            continue;
+          }
           prefixes.add(import.prefix?.element.name ?? '');
         }
       }
-      prefixesByReferencingLibrary[referencingLibrary] = prefixes;
+      if (prefixes.isNotEmpty) {
+        prefixesByReferencingLibrary[referencingLibrary] = prefixes;
+      }
     }
 
     await builder.addDartFileEdit(destinationFilePath, (builder) {
@@ -209,6 +250,20 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
         builder.addDeletion(sourceRange);
       }
     });
+
+    // Update exports in each unit that exported the source.
+    var destinationHasExportedNames =
+        destinationLibrary?.exportNamespace.definedNames2.isNotEmpty ?? false;
+    for (var unit in exportingUnits) {
+      await _updateExportsInUnit(
+        builder,
+        unit,
+        destinationUri: destinationImportUri,
+        destinationHasExportedNames: destinationHasExportedNames,
+        movingNames: movingExportNames,
+        removedNames: removedExportNames,
+      );
+    }
     for (var entry in prefixesByReferencingLibrary.entries) {
       await builder.addDartFileEdit(entry.key.firstFragment.source.fullName, (
         builder,
@@ -260,16 +315,53 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
     }
   }
 
-  /// Return the URI to import for declarations in the file at [filePath], or
-  /// `null` if it can't be determined.
+  /// Return the library and URI to import for declarations in the file at
+  /// [filePath], or `null` if it can't be determined.
   ///
   /// If [filePath] is a part, this will be the URI of its library.
-  Future<Uri?> _destinationImportUri(String filePath) async {
-    var session = unitResult.session;
+  Future<(LibraryElement?, Uri?)> _destinationImportInfo(
+    String filePath,
+  ) async {
     var unit = await session.getUnitElement(filePath);
-    return unit is UnitElementResult
+    var library = unit is UnitElementResult ? unit.fragment.element : null;
+    var uri = unit is UnitElementResult
         ? unit.fragment.element.uri
         : session.uriConverter.pathToUri(filePath);
+    return (library, uri);
+  }
+
+  /// Finds and resolves compilation units in other libraries that export the
+  /// source library.
+  ///
+  /// Returns `null` if any unit fails to resolve.
+  Future<List<ResolvedUnitResult>?> _findExportingUnits() async {
+    var sourceLibrary = libraryResult.element;
+    var matches = await searchEngine.searchLibraryFragmentReferences(
+      sourceLibrary.firstFragment,
+    );
+    var units = <ResolvedUnitResult>[];
+    var seenPaths = <String>{};
+    for (var match in matches) {
+      var fragment = match.libraryFragment;
+      var path = fragment.source.fullName;
+      if (!seenPaths.add(path) ||
+          !refactoringContext.workspace.containsFile(path)) {
+        continue;
+      }
+      // A file can have multiple references, but only needs resolving once.
+      var exportsSourceLibrary = fragment.libraryExports.any(
+        (export) => export.exportedLibrary?.uri == sourceLibrary.uri,
+      );
+      if (!exportsSourceLibrary) {
+        continue;
+      }
+      var unit = await fragment.element.session.getResolvedUnit(path);
+      if (unit is! ResolvedUnitResult) {
+        return null;
+      }
+      units.add(unit);
+    }
+    return units;
   }
 
   /// Initialize the [title] and [defaultFilePath] based on the [members] being
@@ -277,7 +369,7 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
   void _initializeFromMembers(_MembersToMove members) {
     title = members.title;
     var sourcePath = members.containingFile;
-    var context = unitResult.session.resourceProvider.pathContext;
+    var context = session.resourceProvider.pathContext;
     defaultFilePath = context.join(
       context.dirname(sourcePath),
       members.defaultFileName,
@@ -434,6 +526,91 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
       return [node.parent as CompilationUnitMember];
     }
     return null;
+  }
+
+  /// Update `export` directives referencing the source library in [unit].
+  Future<void> _updateExportsInUnit(
+    ChangeBuilder builder,
+    ResolvedUnitResult unit, {
+    required Uri destinationUri,
+    required bool destinationHasExportedNames,
+    required Set<String> movingNames,
+    required Set<String> removedNames,
+  }) async {
+    var sourceUri = libraryResult.element.uri;
+    var allExports = unit.unit.directives.whereType<ExportDirective>().toList();
+    var sourceExports = [
+      for (var directive in allExports)
+        if (directive.configurations.isEmpty &&
+            directive.referencedLibrary?.uri == sourceUri)
+          directive,
+    ];
+    if (sourceExports.isEmpty) {
+      return;
+    }
+
+    // Collect moved names exported through this file and check whether every
+    // export exposing them uses an explicit `show` combinator.
+    var exportedMovedNames = <String>{};
+    var allHaveShow = true;
+    for (var directive in sourceExports) {
+      var export = directive.libraryExport!;
+      var visible = export.visibleNamesFrom(movingNames);
+      if (visible.isNotEmpty) {
+        exportedMovedNames.addAll(visible);
+        if (!export.hasShowCombinator) {
+          allHaveShow = false;
+        }
+      }
+    }
+
+    // Export moved names from the destination unless this file is the
+    // destination itself or already exports it unconditionally without
+    // combinators.
+    var alreadyExportsDestination = allExports.any(
+      (directive) =>
+          directive.configurations.isEmpty &&
+          directive.combinators.isEmpty &&
+          directive.referencedLibrary?.uri == destinationUri,
+    );
+    var needsDestinationExport =
+        exportedMovedNames.isNotEmpty &&
+        unit.libraryElement.uri != destinationUri &&
+        !alreadyExportsDestination;
+    var needsCombinatorUpdate =
+        removedNames.isNotEmpty &&
+        sourceExports.any(
+          (directive) =>
+              directive.libraryExport!.combinatorIncludesAnyName(removedNames),
+        );
+    if (!needsDestinationExport && !needsCombinatorUpdate) {
+      return;
+    }
+
+    // Restrict the destination export with `show` to avoid leaking unrelated
+    // symbols in an existing destination, exposing previously hidden moved
+    // names, or widening a `show`-only barrel.
+    var useShow =
+        destinationHasExportedNames ||
+        exportedMovedNames.length < movingNames.length ||
+        allHaveShow;
+    await builder.addDartFileEdit(unit.path, (builder) {
+      if (needsCombinatorUpdate) {
+        var dartBuilder = builder as DartFileEditBuilderImpl;
+        for (var directive in sourceExports) {
+          dartBuilder.removeNamesFromCombinators(directive, removedNames);
+        }
+      }
+      if (needsDestinationExport) {
+        for (var name in exportedMovedNames) {
+          builder.exportLibrary(
+            destinationUri,
+            showName: name,
+            useShow: useShow,
+          );
+        }
+      }
+    });
   }
 }
 
@@ -643,5 +820,42 @@ extension on CompilationUnitMember {
     }
 
     return const [];
+  }
+}
+
+extension on LibraryExport {
+  /// Whether this export has a `show` combinator.
+  bool get hasShowCombinator {
+    return combinators.any((combinator) => combinator is ShowElementCombinator);
+  }
+
+  /// Whether any `show` or `hide` combinator on this export lists one of
+  /// [names].
+  bool combinatorIncludesAnyName(Set<String> names) {
+    return combinators.any(
+      (combinator) => switch (combinator) {
+        ShowElementCombinator(:var shownNames) => shownNames.any(
+          names.contains,
+        ),
+        HideElementCombinator(:var hiddenNames) => hiddenNames.any(
+          names.contains,
+        ),
+      },
+    );
+  }
+
+  /// Returns the subset of [names] that this export makes visible after
+  /// applying its combinators in order.
+  Set<String> visibleNamesFrom(Set<String> names) {
+    var visible = names.toSet();
+    for (var combinator in combinators) {
+      switch (combinator) {
+        case ShowElementCombinator(:var shownNames):
+          visible.retainAll(shownNames);
+        case HideElementCombinator(:var hiddenNames):
+          visible.removeAll(hiddenNames);
+      }
+    }
+    return visible;
   }
 }

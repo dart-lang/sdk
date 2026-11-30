@@ -96,9 +96,20 @@ deprecated and is now a compile-time error in libraries with a language version
 of 3.15 or greater. For more details, see
 [issue #2824][single-combinators-issue].
 
+#### Other language changes
+
+- **Breaking Change** [#64756][]: Code after a pattern `for-in` loop is now
+  considered reachable even if matching the pattern can't complete normally
+  (for example, `for (var (_!) in xs)` where `xs` has type `List<Null>`),
+  because the pattern is never matched if the iterable is empty. Previously,
+  such code was unsoundly treated as unreachable. This change applies to all
+  language versions, and is not expected to affect real-world code in
+  practice.
+
 [single-combinators-issue]: https://github.com/dart-lang/language/issues/2824
 [this-promotion-issue]: https://github.com/dart-lang/language/issues/1397
 [#4757]: https://github.com/dart-lang/language/issues/4757
+[#64756]: https://github.com/dart-lang/sdk/issues/64756
 [language version]: https://dart.dev/to/language-version
 [unnecessary_this_alias]: https://dart.dev/lints/unnecessary_this_alias
 

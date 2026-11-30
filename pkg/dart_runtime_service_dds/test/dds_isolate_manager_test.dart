@@ -115,6 +115,9 @@ final class FakeBackend extends Fake
   ExpressionEvaluator? get expressionEvaluator => null;
 
   @override
+  Set<String> get historyStreams => const <String>{};
+
+  @override
   UnmodifiableListView<ServiceRpcHandler> get rpcs =>
       UnmodifiableListView(const <ServiceRpcHandler>[]);
 
@@ -636,7 +639,7 @@ void main() {
         // State transition events must remain queued behind the in-flight
         // readyToResume operation.
         expect(
-          manager.ddsIsolates['isolates/race']?.state,
+          manager.isolates['isolates/race']?.state,
           IsolateState.pauseStart,
         );
 
@@ -646,7 +649,7 @@ void main() {
         await pumpEventQueue();
 
         expect(
-          manager.ddsIsolates['isolates/race']?.state,
+          manager.isolates['isolates/race']?.state,
           IsolateState.pauseExit,
         );
       },
@@ -1006,7 +1009,7 @@ void main() {
       );
       await manager.initializeIsolates();
       await pumpEventQueue();
-      expect(manager.ddsIsolates, contains(isolateId));
+      expect(manager.isolates, contains(isolateId));
 
       fakeVmService.resumeError = vm.SentinelException.parse(
         'resume',
@@ -1133,17 +1136,14 @@ void main() {
       await manager.initializeIsolates();
       await pumpEventQueue();
 
-      expect(manager.ddsIsolates[kNoneIsolateId]?.state, IsolateState.start);
+      expect(manager.isolates[kNoneIsolateId]?.state, IsolateState.start);
+      expect(manager.isolates[runningIsolateId]?.state, IsolateState.running);
       expect(
-        manager.ddsIsolates[runningIsolateId]?.state,
+        manager.isolates[breakpointIsolateId]?.state,
         IsolateState.running,
       );
       expect(
-        manager.ddsIsolates[breakpointIsolateId]?.state,
-        IsolateState.running,
-      );
-      expect(
-        manager.ddsIsolates[blockedFfiIsolateId]?.state,
+        manager.isolates[blockedFfiIsolateId]?.state,
         IsolateState.unknown,
       );
 
@@ -1162,7 +1162,7 @@ void main() {
       );
       await pumpEventQueue();
       expect(
-        manager.ddsIsolates[concurrentIsolateId]?.state,
+        manager.isolates[concurrentIsolateId]?.state,
         IsolateState.pauseExit,
       );
 
@@ -1182,7 +1182,7 @@ void main() {
       await pumpEventQueue();
 
       expect(
-        manager.ddsIsolates[concurrentIsolateId]?.state,
+        manager.isolates[concurrentIsolateId]?.state,
         IsolateState.pauseExit,
       );
     });
@@ -1213,7 +1213,7 @@ void main() {
       await manager.initializeIsolates();
       await pumpEventQueue();
 
-      final isolate = manager.ddsIsolates[testIsolateId]!;
+      final isolate = manager.isolates[testIsolateId]!;
       expect(isolate.state, IsolateState.running);
 
       final response = await manager.readyToResume(
@@ -1232,10 +1232,7 @@ void main() {
       expect(fakeVmService.resumedIsolates, equals(<String>[testIsolateId]));
 
       fakeVmService.resumedIsolates.clear();
-      expect(
-        manager.ddsIsolates[nullPauseIsolateId]?.state,
-        IsolateState.start,
-      );
+      expect(manager.isolates[nullPauseIsolateId]?.state, IsolateState.start);
       await approveResume(devToolsClient, nullPauseIsolateId);
       expect(fakeVmService.resumedIsolates, isEmpty);
 

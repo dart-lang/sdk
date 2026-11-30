@@ -2,28 +2,34 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:dart_runtime_service/dart_runtime_service.dart';
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 
+import 'clients.dart';
+import 'event_streams.dart';
 import 'ring_buffer.dart';
 
-/// [LoggingRepository] is used to store historical log messages from the
-/// target VM service. Clients which connect to DDS and subscribe to the
-/// `Logging` stream will be sent all messages contained within this repository
-/// upon initial subscription.
+/// [LoggingRepository] is used to store historical log messages for a stream.
+///
+/// Clients which connect to a service and subscribe to a stream with an
+/// associated [LoggingRepository] will be sent all messages contained within
+/// this repository upon initial subscription.
 class LoggingRepository extends RingBuffer<Map<String, Object?>> {
   LoggingRepository([super.logHistoryLength = _kDefaultLogHistoryLength]);
 
   static const _kDefaultLogHistoryLength = 10_000;
   static const _kMaxLogBufferSize = 100_000;
 
+  // Tracks clients that have received historical logs for this repository
+  // without retaining strong references to disconnected clients.
+  final _sentHistoricLogsClients = Expando<bool>();
+
   void sendHistoricalLogs(Client client) {
     // Only send historical log messages when the client first subscribes to
-    // the logging stream.
-    if (_sentHistoricLogsClientSet.contains(client)) {
+    // the stream.
+    if (_sentHistoricLogsClients[client] ?? false) {
       return;
     }
-    _sentHistoricLogsClientSet.add(client);
+    _sentHistoricLogsClients[client] = true;
     for (final log in this()) {
       client.sendNotification(
         method: EventStreamManager.kStreamNotify,
@@ -34,6 +40,11 @@ class LoggingRepository extends RingBuffer<Map<String, Object?>> {
 
   @override
   void resize(int size) {
+    if (size < 0) {
+      throw json_rpc.RpcException.invalidParams(
+        "'size' must be greater or equal to zero",
+      );
+    }
     if (size > _kMaxLogBufferSize) {
       throw json_rpc.RpcException.invalidParams(
         "'size' must be less than $_kMaxLogBufferSize",
@@ -41,8 +52,4 @@ class LoggingRepository extends RingBuffer<Map<String, Object?>> {
     }
     super.resize(size);
   }
-
-  // The set of clients which have subscribed to the Logging stream at some
-  // point in time.
-  final _sentHistoricLogsClientSet = <Client>{};
 }

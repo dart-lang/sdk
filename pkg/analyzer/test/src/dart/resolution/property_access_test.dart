@@ -1135,6 +1135,7 @@ V1: PropertyAccess
 
   test_invalid_inDefaultValue_nullAware2() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef void F({a = b?.foo});
 //                ^
 // [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
@@ -1212,6 +1213,42 @@ RegularFormalParameter
   declaredFragment: <testLibraryFragment> a@8
     element: hasImplicitType isPublic
       type: dynamic
+''');
+  }
+
+  test_invalid_inDefaultValue_nullAware_genericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef F = void Function({Object? a = b?.foo});
+//                                   ^
+// [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
+//                                     ^
+// [diag.undefinedUnqualifiedNameReadNotFound] Undefined name 'b'.
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: UnqualifiedNameExpression
+    name: b
+    resolution: InvalidNamedReadResolution
+      recoveryElement: <null>
+    staticType: InvalidType
+  operator: ?.
+  name: foo
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PropertyAccess
+  target: SimpleIdentifier
+    token: b
+    element: <null>
+    staticType: InvalidType
+  operator: ?.
+  propertyName: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  staticType: InvalidType
 ''');
   }
 

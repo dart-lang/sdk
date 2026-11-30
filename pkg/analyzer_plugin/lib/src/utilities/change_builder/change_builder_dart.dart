@@ -1866,16 +1866,23 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
 
   /// A mapping from libraries that need to be imported in order to make visible
   /// the names used in generated code, to information about these imports.
-  final Map<Uri, _LibraryImport> _librariesToImport = {};
+  final Map<Uri, _NamespaceDirective> _librariesToImport = {};
+
+  /// A mapping from libraries that need to be exported to information about
+  /// these exports.
+  final Map<Uri, _NamespaceDirective> _librariesToExport = {};
 
   /// A mapping of elements to pending imports that will be added to make them
   /// visible in the generated code.
-  final Map<Element, _LibraryImport> _elementLibrariesToImport = {};
+  final Map<Element, _NamespaceDirective> _elementLibrariesToImport = {};
 
   /// The data used to revert any changes made since the last time [commit] was
   /// called.
   final _DartFileEditBuilderRevertData _revertData =
       _DartFileEditBuilderRevertData();
+
+  late final bool _sortCombinators =
+      resolvedUnit.analysisOptions.codeStyleOptions.sortCombinators;
 
   /// Initializes a newly created builder to build a source file edit within the
   /// change being built by the given [changeBuilder].
@@ -1893,7 +1900,10 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
 
   @override
   bool get hasEdits =>
-      super.hasEdits || _librariesToImport.isNotEmpty || fileHeader != null;
+      super.hasEdits ||
+      _librariesToImport.isNotEmpty ||
+      _librariesToExport.isNotEmpty ||
+      fileHeader != null;
 
   @override
   List<Uri> get requiredImports => _librariesToImport.keys.toList();
@@ -1942,6 +1952,7 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
     super.commit();
 
     _revertData._addedLibrariesToImport.clear();
+    _revertData._addedLibrariesToExport.clear();
   }
 
   @override
@@ -2079,9 +2090,23 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
   }
 
   @override
+  String exportLibrary(Uri uri, {String? showName, bool useShow = false}) {
+    return _importOrExportLibrary(
+      uri,
+      sortKind: DirectiveSortKind.export,
+      showName: showName,
+      useShow: useShow,
+    ).uriText;
+  }
+
+  @override
   void finalize() {
-    if (_createEditsForImports && _librariesToImport.isNotEmpty) {
-      _addLibraryImports(_librariesToImport.values);
+    var imports = _createEditsForImports
+        ? _librariesToImport.values
+        : const <_NamespaceDirective>[];
+    var exports = _librariesToExport.values;
+    if (imports.isNotEmpty || exports.isNotEmpty) {
+      _addNamespaceDirectives(imports: imports, exports: exports);
     }
     var header = fileHeader;
     if (header != null) {
@@ -2466,6 +2491,57 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
         member is MethodDeclaration,
   );
 
+  /// Removes [names] from the `show` and `hide` combinators of [directive],
+  /// deleting [directive] if any `show` combinator becomes empty.
+  void removeNamesFromCombinators(
+    NamespaceDirective directive,
+    Iterable<String> names,
+  ) {
+    var toRemove = names.toSet();
+    if (toRemove.isEmpty || directive.combinators.isEmpty) return;
+
+    if (directive.combinators.whereType<ShowCombinator>().any(
+      (show) =>
+          show.shownNames.isNotEmpty &&
+          show.shownNames.every((id) => toRemove.contains(id.name)),
+    )) {
+      var lineInfo = resolvedUnit.lineInfo;
+      var nextToken = directive.endToken.next!;
+      var endLine = lineInfo.getLocation(directive.end).lineNumber;
+      var isAloneOnLine =
+          lineInfo.getLocation(directive.offset).columnNumber == 1 &&
+          (nextToken.isEof ||
+              !lineInfo.onSameLine(directive.end, nextToken.offset));
+      var end = isAloneOnLine && endLine < lineInfo.lineCount
+          ? lineInfo.getOffsetOfLineAfter(directive.end)
+          : directive.end;
+      addDeletion(range.startOffsetEndOffset(directive.offset, end));
+      return;
+    }
+
+    for (var combinator in directive.combinators) {
+      var identifiers = switch (combinator) {
+        ShowCombinator(:var shownNames) => shownNames,
+        HideCombinator(:var hiddenNames) => hiddenNames,
+      };
+      var remaining = [
+        for (var id in identifiers)
+          if (!toRemove.contains(id.name)) id.name,
+      ];
+      if (remaining.length == identifiers.length) continue;
+
+      if (remaining.isEmpty) {
+        addDeletion(range.endEnd(combinator.beginToken.previous!, combinator));
+      } else {
+        if (_sortCombinators) remaining.sort();
+        addSimpleReplacement(
+          range.node(combinator),
+          '${combinator.keyword.lexeme} ${remaining.join(', ')}',
+        );
+      }
+    }
+  }
+
   @override
   void replaceTypeWithFuture({
     required TypeAnnotation? typeAnnotation,
@@ -2526,36 +2602,48 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
     for (var uri in _revertData._addedLibrariesToImport) {
       _librariesToImport.remove(uri);
     }
+    for (var uri in _revertData._addedLibrariesToExport) {
+      _librariesToExport.remove(uri);
+    }
 
     _revertData._addedLibrariesToImport.clear();
+    _revertData._addedLibrariesToExport.clear();
   }
 
-  /// Adds edits ensure that all the [imports] are imported into the library.
-  void _addLibraryImports(Iterable<_LibraryImport> imports) {
-    // Prepare information about existing imports.
+  /// Adds edits to ensure that all the [imports] and [exports] are imported or
+  /// exported in the library.
+  void _addNamespaceDirectives({
+    required Iterable<_NamespaceDirective> imports,
+    required Iterable<_NamespaceDirective> exports,
+  }) {
+    // Prepare information about existing directives.
     LibraryDirective? libraryDirective;
     var importDirectives = <ImportDirective>[];
-    ExportDirective? firstExportDirective;
+    var exportDirectives = <ExportDirective>[];
     PartDirective? firstPartDirective;
     var unit = resolvedUnit.unit;
     for (var directive in unit.directives) {
+      var isDeleted = fileEdit.edits.any(
+        (edit) =>
+            edit.replacement.isEmpty &&
+            edit.offset <= directive.offset &&
+            edit.end >= directive.end,
+      );
+      if (isDeleted) {
+        continue;
+      }
       if (directive is LibraryDirective) {
         libraryDirective = directive;
       } else if (directive is ImportDirective) {
         importDirectives.add(directive);
       } else if (directive is ExportDirective) {
-        firstExportDirective ??= directive;
+        exportDirectives.add(directive);
       } else if (directive is PartDirective) {
         firstPartDirective ??= directive;
       }
     }
 
-    // Sort the new imports so dart, package, and relative imports appear in the
-    // correct order.
-    var importList = imports.toList()..sort();
-    var sortCombinators = resolvedUnit.session.analysisContext
-        .getAnalysisOptionsForFile(resolvedUnit.file)
-        .isLintEnabled('combinators_ordering');
+    var sortCombinators = _sortCombinators;
     var quote = _codeStyleOptions.preferredQuoteForUris(
       unit.directives.whereType<NamespaceDirective>(),
     );
@@ -2572,52 +2660,71 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
       return offset;
     }
 
-    void writeImport(EditBuilder builder, _LibraryImport import) {
-      assert(import.prefixes.isNotEmpty);
+    void writeDirective(EditBuilder builder, _NamespaceDirective directive) {
+      assert(directive.prefixes.isNotEmpty);
       var isFirst = true;
-      for (var prefix in import.prefixes.sorted()) {
+      for (var prefix in directive.prefixes.sorted()) {
         if (!isFirst) {
           builder.writeln();
         }
         isFirst = false;
-        builder.write('import $quote');
-        builder.write(import.uriText);
+        builder.write('${directive.keyword} $quote');
+        builder.write(directive.uriText);
         builder.write(quote);
         if (prefix.isNotEmpty) {
           builder.write(' as ');
           builder.write(prefix);
         }
-        if (import.shownNames.isNotEmpty) {
+        if (directive.shownNames.isNotEmpty) {
           builder.write(' show ');
           if (sortCombinators) {
-            builder.write(import.allShownNames.sorted().join(', '));
+            builder.write(directive.allShownNames.sorted().join(', '));
           } else {
-            builder.write(import.allShownNames.join(', '));
+            builder.write(directive.allShownNames.join(', '));
           }
         }
-        if (import.hiddenNames.isNotEmpty) {
+        if (directive.hiddenNames.isNotEmpty) {
           builder.write(' hide ');
           if (sortCombinators) {
-            builder.write(import.allHiddenNames.sorted().join(', '));
+            builder.write(directive.allHiddenNames.sorted().join(', '));
           } else {
-            builder.write(import.allHiddenNames.join(', '));
+            builder.write(directive.allHiddenNames.join(', '));
           }
         }
         builder.write(';');
       }
     }
 
-    // Insert imports: between existing imports.
-    if (importDirectives.isNotEmpty) {
-      for (var import in importList) {
-        var isDart = import.uriText.startsWith('dart:');
-        var isPackage = import.uriText.startsWith('package:');
+    void writeDirectives(
+      EditBuilder builder,
+      List<_NamespaceDirective> directives,
+    ) {
+      for (var i = 0; i < directives.length; i++) {
+        if (i > 0) {
+          builder.writeln();
+          if (directives[i].sortKind != directives[i - 1].sortKind) {
+            builder.writeln();
+          }
+        }
+        writeDirective(builder, directives[i]);
+      }
+    }
+
+    // Inserts [directivesToInsert] among [existingDirectives] in sorted order.
+    void insertBetween(
+      List<NamespaceDirective> existingDirectives,
+      List<_NamespaceDirective> directivesToInsert,
+    ) {
+      assert(existingDirectives.isNotEmpty);
+      for (var directive in directivesToInsert) {
+        var isDart = directive.uriText.startsWith('dart:');
+        var isPackage = directive.uriText.startsWith('package:');
         var inserted = false;
 
-        void updateShowCombinators(ImportDirective replace) {
+        void updateShowCombinators(NamespaceDirective replace) {
           // We don't need to replace anything if there isn't a show combinator
           // already.
-          if (import.shownNames.isEmpty) {
+          if (directive.shownNames.isEmpty) {
             return;
           }
 
@@ -2636,7 +2743,9 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
               for (var nameElement in combinator.shownNames) nameElement.name,
           };
 
-          var addedNames = import.allShownNames.difference(existingShownNames);
+          var addedNames = directive.allShownNames.difference(
+            existingShownNames,
+          );
           if (addedNames.isNotEmpty) {
             if (sortCombinators || existingShownNames.isSorted()) {
               // If the existing names are already sorted, or the analyzer flag
@@ -2659,10 +2768,10 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
           }
         }
 
-        void updateHideCombinators(ImportDirective replace) {
+        void updateHideCombinators(NamespaceDirective replace) {
           // Go through all of the hide combinators and remove any names that
           // are no longer hidden. We don't ever add any names to pre-existing
-          // import.hiddenNames, so we don't need to worry about updating the
+          // directive.hiddenNames, so we don't need to worry about updating the
           // sort order.
           for (var hide in replace.combinators.whereType<HideCombinator>()) {
             var offset = hide.offset;
@@ -2673,8 +2782,8 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
             // in the shown names, or because they're no longer in the hidden
             // names.
             var newNames = hiddenNames
-                .intersection(import.allHiddenNames)
-                .difference(import.allShownNames);
+                .intersection(directive.allHiddenNames)
+                .difference(directive.allShownNames);
             if (newNames.isEmpty) {
               var previousEnd = hide.beginToken.previous?.end ?? 0;
               addDeletion(SourceRange(previousEnd, hide.end - previousEnd));
@@ -2695,9 +2804,9 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
         }
 
         void insert({
-          ImportDirective? prev,
-          ImportDirective? replace,
-          ImportDirective? next,
+          NamespaceDirective? prev,
+          NamespaceDirective? replace,
+          NamespaceDirective? next,
           bool trailingNewLine = false,
         }) {
           assert(
@@ -2709,18 +2818,23 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
           if (prev != null) {
             addInsertion(endOfLineFor(prev), (EditBuilder builder) {
               builder.writeln();
-              writeImport(builder, import);
+              writeDirective(builder, directive);
             });
           } else if (replace != null) {
             updateHideCombinators(replace);
             updateShowCombinators(replace);
           } else {
-            var directive = next!;
-            var offset = directive == unit.directives.first
-                ? directive.firstTokenAfterCommentAndMetadata.offset
-                : directive.offset;
+            var nextDirective = next!;
+            // Annotations on the first import (but not other directives) are
+            // treated as file-level and should stay above newly inserted
+            // imports, whereas annotations on.
+            var offset =
+                nextDirective is ImportDirective &&
+                    nextDirective == unit.directives.first
+                ? nextDirective.firstTokenAfterCommentAndMetadata.offset
+                : nextDirective.offset;
             addInsertion(offset, (EditBuilder builder) {
-              writeImport(builder, import);
+              writeDirective(builder, directive);
               builder.writeln();
               if (trailingNewLine) {
                 builder.writeln();
@@ -2730,35 +2844,36 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
           inserted = true;
         }
 
-        var existingMatch = _findExistingImport(
-          importDirectives,
-          uri: import.uri,
-          uriText: import.uriText,
-          prefix: import.prefix,
+        var existingMatch = _findExistingDirective(
+          existingDirectives,
+          uri: directive.uri,
+          uriText: directive.uriText,
+          prefix: directive.prefix,
         );
         if (existingMatch != null) {
           insert(replace: existingMatch);
           continue;
         }
 
-        ImportDirective? lastExisting;
-        ImportDirective? lastExistingDart;
-        ImportDirective? lastExistingPackage;
+        NamespaceDirective? lastExisting;
+        NamespaceDirective? lastExistingDart;
+        NamespaceDirective? lastExistingPackage;
         var isLastExistingDart = false;
         var isLastExistingPackage = false;
-        for (var existingImport in importDirectives) {
-          var existingUri = existingImport.uri.stringValue ?? '';
+        for (var existingDirective in existingDirectives) {
+          var existingUri = existingDirective.uri.stringValue ?? '';
 
           var isExistingDart = existingUri.startsWith('dart:');
           var isExistingPackage = existingUri.startsWith('package:');
           var isExistingRelative = !existingUri.contains(':');
-          var isNewBeforeExisting = import.uriText.compareTo(existingUri) < 0;
+          var isNewBeforeExisting =
+              directive.uriText.compareTo(existingUri) < 0;
 
           if (isDart) {
             if (!isExistingDart || isNewBeforeExisting) {
               insert(
                 prev: lastExistingDart,
-                next: existingImport,
+                next: existingDirective,
                 trailingNewLine: !isExistingDart,
               );
               break;
@@ -2767,23 +2882,23 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
             if (isExistingRelative || isNewBeforeExisting) {
               insert(
                 prev: lastExistingPackage,
-                next: existingImport,
+                next: existingDirective,
                 trailingNewLine: isExistingRelative,
               );
               break;
             }
           } else {
             if (!isExistingDart && !isExistingPackage && isNewBeforeExisting) {
-              insert(next: existingImport);
+              insert(next: existingDirective);
               break;
             }
           }
 
-          lastExisting = existingImport;
+          lastExisting = existingDirective;
           if (isExistingDart) {
-            lastExistingDart = existingImport;
+            lastExistingDart = existingDirective;
           } else if (isExistingPackage) {
-            lastExistingPackage = existingImport;
+            lastExistingPackage = existingDirective;
           }
           isLastExistingDart = isExistingDart;
           isLastExistingPackage = isExistingPackage;
@@ -2800,50 +2915,64 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
               }
             }
             builder.writeln();
-            writeImport(builder, import);
+            writeDirective(builder, directive);
           });
         }
       }
+    }
+
+    // Sort the new directives so dart, package, and relative directives appear
+    // in the correct order, and insert any that already have existing
+    // directives of the same kind.
+    var remainingImports = imports.toList()..sort();
+    var remainingExports = exports.toList()..sort();
+    if (remainingImports.isNotEmpty && importDirectives.isNotEmpty) {
+      insertBetween(importDirectives, remainingImports);
+      remainingImports = const [];
+    }
+    if (remainingExports.isNotEmpty && exportDirectives.isNotEmpty) {
+      insertBetween(exportDirectives, remainingExports);
+      remainingExports = const [];
+    }
+
+    // Any remaining directives have no existing directives of their own kind to
+    // insert between.
+    var directiveList = [...remainingImports, ...remainingExports];
+    if (directiveList.isEmpty) {
       return;
     }
 
-    // Insert imports: after the library directive.
-    if (libraryDirective != null) {
-      addInsertion(endOfLineFor(libraryDirective), (EditBuilder builder) {
+    // Insert directives: after the library directive (or imports, if exporting).
+    var afterDirective = remainingImports.isEmpty
+        ? (importDirectives.lastOrNull ?? libraryDirective)
+        : libraryDirective;
+    if (afterDirective != null) {
+      addInsertion(endOfLineFor(afterDirective), (EditBuilder builder) {
         builder.writeln();
         builder.writeln();
-        for (var i = 0; i < importList.length; i++) {
-          var import = importList[i];
-          writeImport(builder, import);
-          if (i != importList.length - 1) {
-            builder.writeln();
-          }
-        }
+        writeDirectives(builder, directiveList);
       });
       return;
     }
 
     // Insert imports: before any export directives.
-    if (firstExportDirective != null) {
+    var firstExportDirective = exportDirectives.firstOrNull;
+    if (remainingImports.isNotEmpty && firstExportDirective != null) {
+      // Use insertBeforeExisting so new imports stay before any new exports
+      // also inserted at [firstExportDirective] by [insertBetween].
       addInsertion(firstExportDirective.offset, (EditBuilder builder) {
-        for (var i = 0; i < importList.length; i++) {
-          var import = importList[i];
-          writeImport(builder, import);
-          builder.writeln();
-        }
+        writeDirectives(builder, remainingImports);
         builder.writeln();
-      });
+        builder.writeln();
+      }, insertBeforeExisting: true);
       return;
     }
 
-    // Insert imports: before any part directives.
+    // Insert directives: before any part directives.
     if (firstPartDirective != null) {
       addInsertion(firstPartDirective.offset, (EditBuilder builder) {
-        for (var i = 0; i < importList.length; i++) {
-          var import = importList[i];
-          writeImport(builder, import);
-          builder.writeln();
-        }
+        writeDirectives(builder, directiveList);
+        builder.writeln();
         builder.writeln();
       });
       return;
@@ -2856,41 +2985,40 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
       offset = unit.declarations.first.offset;
       insertEmptyLineAfter = true;
     } else if (fileEdit.edits.isNotEmpty) {
-      // If this file has edits (besides the imports) the imports should go
-      // at the same offset as those edits and _not_ at `unit.end`. This is
+      // If this file has edits (besides the directives) the directives should
+      // go at the same offset as those edits and _not_ at `unit.end`. This is
       // because if the document is non-zero length, `unit.end` could be after
-      // where the new edits will be inserted, but imports should go before
-      // generated non-import code.
+      // where the new edits will be inserted, but directives should go before
+      // generated non-directive code.
 
       // Edits are always sorted such that the first one has the lowest offset.
       offset = fileEdit.edits.first.offset;
 
-      // Also ensure there's a blank line between the imports and the other
+      // Also ensure there's a blank line between the directives and the other
       // code.
-      insertEmptyLineAfter = fileEdit.edits.isNotEmpty;
+      insertEmptyLineAfter = fileEdit.edits.any(
+        (edit) => edit.replacement.isNotEmpty,
+      );
     } else {
       offset = unit.end;
     }
     addInsertion(offset, (EditBuilder builder) {
-      for (var i = 0; i < importList.length; i++) {
-        var import = importList[i];
-        writeImport(builder, import);
+      writeDirectives(builder, directiveList);
+      builder.writeln();
+      if (insertEmptyLineAfter) {
         builder.writeln();
-        if (i == importList.length - 1 && insertEmptyLineAfter) {
-          builder.writeln();
-        }
       }
     }, insertBeforeExisting: true);
   }
 
   /// Collect all existing `show` and `hide` combinator names from
-  /// [import].
+  /// [directive].
   (List<List<String>>, List<List<String>>) _collectExistingCombinators(
-    ImportDirective import,
+    NamespaceDirective directive,
   ) {
     var shownNames = <List<String>>[];
     var hiddenNames = <List<String>>[];
-    for (var combinator in import.combinators) {
+    for (var combinator in directive.combinators) {
       switch (combinator) {
         case ShowCombinator():
           shownNames.add([for (var name in combinator.shownNames) name.name]);
@@ -2998,17 +3126,17 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
     return null;
   }
 
-  /// Returns the first import in [imports] that matches [uri]
+  /// Returns the first directive in [directives] that matches [uri]
   /// (or [uriText]) and [prefix], or `null` if none matches.
-  ImportDirective? _findExistingImport(
-    Iterable<ImportDirective> imports, {
+  NamespaceDirective? _findExistingDirective(
+    Iterable<NamespaceDirective> directives, {
     required Uri uri,
     required String uriText,
     required String prefix,
   }) {
-    return imports.firstWhereOrNull(
-      (existingImport) => _matchesExistingImport(
-        existingImport,
+    return directives.firstWhereOrNull(
+      (existingDirective) => _matchesExistingDirective(
+        existingDirective,
         uri: uri,
         uriText: uriText,
         prefix: prefix,
@@ -3021,7 +3149,7 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
   /// as when the element is declared in the same library.
   ///
   /// The result may be an existing import, or one that is pending.
-  _LibraryImport? _getImportElement(Element element) {
+  _NamespaceDirective? _getImportElement(Element element) {
     for (var import
         in resolvedUnit.libraryElement.firstFragment.libraryImports) {
       var lookupName = element.lookupName;
@@ -3031,10 +3159,11 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
           importedElement.library?.uri == element.library?.uri) {
         var importedLibrary = import.importedLibrary;
         if (importedLibrary != null) {
-          return _LibraryImport(
+          return _NamespaceDirective(
             uri: importedLibrary.uri,
             uriText: importedLibrary.uri.toString(),
             isExplicitlyImported: true,
+            sortKind: DirectiveSortKind.import,
             shownNames: [
               for (var combinator in import.combinators)
                 if (combinator is ShowElementCombinator)
@@ -3062,7 +3191,7 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
     ];
   }
 
-  /// Computes the best URI to import [uri] into the target library.
+  /// Computes the best URI to import or export [uri] in the target library.
   ///
   /// [uri] may be converted from an absolute URI to a relative URI depending on
   /// the enabled lint rules unless either [forceAbsolute] or [forceRelative]
@@ -3082,7 +3211,7 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
 
     var pathContext = resolvedUnit.session.resourceProvider.pathContext;
 
-    /// Returns the relative path to import [whatPath] into [resolvedUnit].
+    /// Returns the relative path to reference [whatPath] from [resolvedUnit].
     String getRelativePath(String whatPath) {
       var libraryPath =
           resolvedUnit.libraryElement.firstFragment.source.fullName;
@@ -3156,8 +3285,29 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
   /// If [showName] is supplied then any new import will show only this
   /// element, or if an import already exists it will be added to 'show' or
   /// removed from 'hide' if appropriate.
-  _LibraryImport _importLibrary(
+  _NamespaceDirective _importLibrary(
     Uri uri, {
+    String? prefix,
+    String? showName,
+    bool isExplicitImport = true,
+    bool useShow = false,
+    bool forceAbsolute = false,
+    bool forceRelative = false,
+  }) => _importOrExportLibrary(
+    uri,
+    sortKind: DirectiveSortKind.import,
+    prefix: prefix,
+    showName: showName,
+    isExplicitImport: isExplicitImport,
+    useShow: useShow,
+    forceAbsolute: forceAbsolute,
+    forceRelative: forceRelative,
+  );
+
+  /// Shared implementation for adding or updating a namespace directive.
+  _NamespaceDirective _importOrExportLibrary(
+    Uri uri, {
+    required DirectiveSortKind sortKind,
     String? prefix,
     String? showName,
     bool isExplicitImport = true,
@@ -3166,19 +3316,23 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
     bool forceRelative = false,
   }) {
     var target = libraryChangeBuilder ?? this;
-    var import = target._librariesToImport[uri];
+    var isExport = sortKind == DirectiveSortKind.export;
+    var directives = isExport
+        ? target._librariesToExport
+        : target._librariesToImport;
+    var directive = directives[uri];
 
-    if (import != null) {
+    if (directive != null) {
       if (prefix != null) {
-        import.prefixes.add(prefix);
+        directive.prefixes.add(prefix);
       }
       if (showName != null) {
-        import._ensureShown(showName, useShow: useShow);
+        directive._ensureShown(showName, useShow: useShow);
       }
-      // If this was an explicit import request, ensure the existing import
+      // If this was an explicit import request, ensure the existing directive
       // is marked as such so it cannot be removed by other optimizations.
       if (isExplicitImport) {
-        import.isExplicitlyImported = true;
+        directive.isExplicitlyImported = true;
       }
     } else {
       var uriText = _getLibraryUriText(
@@ -3186,30 +3340,38 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
         forceAbsolute: forceAbsolute,
         forceRelative: forceRelative,
       );
-      var existingImport = _findExistingImport(
-        target.resolvedUnit.unit.directives.whereType<ImportDirective>(),
+      var existingDirectives = isExport
+          ? target.resolvedUnit.unit.directives.whereType<ExportDirective>()
+          : target.resolvedUnit.unit.directives.whereType<ImportDirective>();
+      var existingDirective = _findExistingDirective(
+        existingDirectives,
         uri: uri,
         uriText: uriText,
         prefix: prefix ?? '',
       );
-      var (existingShownNames, existingHiddenNames) = existingImport != null
-          ? _collectExistingCombinators(existingImport)
+      var (existingShownNames, existingHiddenNames) = existingDirective != null
+          ? _collectExistingCombinators(existingDirective)
           : (<List<String>>[], <List<String>>[]);
-      import = _LibraryImport(
+      directive = _NamespaceDirective(
         uri: uri,
         uriText: uriText,
         prefix: prefix ?? '',
         isExplicitlyImported: isExplicitImport,
+        sortKind: sortKind,
         shownNames: existingShownNames,
         hiddenNames: existingHiddenNames,
       );
       if (showName != null) {
-        import._ensureShown(showName, useShow: useShow);
+        directive._ensureShown(showName, useShow: useShow);
       }
-      target._librariesToImport[uri] = import;
-      target._revertData._addedLibrariesToImport.add(uri);
+      directives[uri] = directive;
+      var addedLibraries = isExport
+          ? target._revertData._addedLibrariesToExport
+          : target._revertData._addedLibrariesToImport;
+      addedLibraries.add(uri);
     }
-    return import;
+
+    return directive;
   }
 
   /// Inserts [docImportContent] (importing [uriText]) into [docComment], a
@@ -3502,23 +3664,28 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
     return element.library == resolvedUnit.libraryElement;
   }
 
-  /// Returns whether [import] matches an import for [uri]
+  /// Returns whether [directive] matches an import or export for [uri]
   /// (or [uriText]) and [prefix].
-  bool _matchesExistingImport(
-    ImportDirective import, {
+  bool _matchesExistingDirective(
+    NamespaceDirective directive, {
     required Uri uri,
     required String uriText,
     required String prefix,
   }) {
-    var existingUri = import.uri.stringValue ?? '';
-    var existingPrefix = import.prefix?.name ?? '';
+    var existingUri = directive.uri.stringValue ?? '';
+    var (existingPrefix, existingLibraryUri) = switch (directive) {
+      ImportDirective() => (
+        directive.prefix?.name ?? '',
+        directive.libraryImport?.importedLibrary?.uri,
+      ),
+      ExportDirective() => ('', directive.libraryExport?.exportedLibrary?.uri),
+    };
     if (prefix != existingPrefix) {
       return false;
     }
     if (uriText == existingUri) {
       return true;
     }
-    var existingLibraryUri = import.libraryImport?.importedLibrary?.uri;
     if (existingLibraryUri == null) {
       return false;
     }
@@ -3573,7 +3740,7 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
   /// because the newly-added [newImport] for [newLibrary] also provides those
   /// [Element]s.
   void _removeUnnecessaryPendingElementImports(
-    _LibraryImport newImport,
+    _NamespaceDirective newImport,
     LibraryElement? newLibrary,
   ) {
     var elementLibrariesToImport =
@@ -3581,7 +3748,7 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
 
     // Replace the imports for any elements that we can satisfy, and collect the
     // set of any that might no longer be needed.
-    var candidatesToRemove = <_LibraryImport>{};
+    var candidatesToRemove = <_NamespaceDirective>{};
     // Use toList() because we'll mutate the maps values while enumerating.
     var existingOtherImports = elementLibrariesToImport.entries.toList();
     for (var MapEntry(key: otherElement, value: otherImport)
@@ -3723,6 +3890,7 @@ class ImportLibraryElementResultImpl implements ImportLibraryElementResult {
 
 class _DartFileEditBuilderRevertData {
   final List<Uri> _addedLibrariesToImport = [];
+  final List<Uri> _addedLibrariesToExport = [];
 }
 
 class _EnclosingElementFinder {
@@ -3939,33 +4107,39 @@ class _InsertionPreparer {
   }
 }
 
-/// Information about a library import.
-class _LibraryImport implements Comparable<_LibraryImport> {
+/// Information about a library import or export directive.
+class _NamespaceDirective implements Comparable<_NamespaceDirective> {
   final Uri uri;
 
   final String uriText;
+
+  final DirectiveSortKind sortKind;
 
   late final DirectiveSortPriority sortPriority;
 
   /// Prefixes that this library is/will be imported using.
   ///
-  /// An empty string means the import is unprefixed. This can be included along
-  /// with other prefixes for a library that is both prefixed and unprefixed.
+  /// An empty string means the directive is unprefixed. This can be included
+  /// along with other prefixes for a library that is both prefixed and
+  /// unprefixed (exports always use `''`).
   final Set<String> prefixes = {};
 
-  /// Names this import has in its `show` combinator.
+  /// Names this directive has in its `show` combinator.
   final List<List<String>> shownNames;
 
-  /// Names this import has in its `hide` combinator.
+  /// Names this directive has in its `hide` combinator.
   final List<List<String>> hiddenNames;
 
-  /// Whether this import was added explicitly, either because it already exists
-  /// or a caller requested it was added without the context of an [Element].
+  /// Whether this directive was added explicitly, either because it already
+  /// exists or a caller requested it was added without the context of an
+  /// [Element].
   ///
   /// If `false`, this is a pending import that only currently exists to satisfy
   /// [Element] imports and could be removed if subsequent imports also provide
   /// that element. If an explicit call is made to import this library, this
   /// flag may change from `false` to `true`.
+  ///
+  /// Always `true` for exports.
   bool isExplicitlyImported;
 
   new({
@@ -3973,22 +4147,33 @@ class _LibraryImport implements Comparable<_LibraryImport> {
     required this.uriText,
     required String prefix,
     required this.isExplicitlyImported,
+    required this.sortKind,
     List<List<String>>? shownNames,
     List<List<String>>? hiddenNames,
-  }) : shownNames = shownNames ?? [],
+  }) : assert(
+         sortKind == DirectiveSortKind.import ||
+             sortKind == DirectiveSortKind.export,
+       ),
+       shownNames = shownNames ?? [],
        hiddenNames = hiddenNames ?? [] {
-    sortPriority = DirectiveSortPriority(uriText, DirectiveSortKind.import);
+    sortPriority = DirectiveSortPriority(uriText, sortKind);
     prefixes.add(prefix);
   }
 
-  /// The set of all names that are hidden for this import.
+  /// The set of all names that are hidden for this directive.
   Set<String> get allHiddenNames => hiddenNames.expand((e) => e).toSet();
 
-  /// The set of all names that are visible for this import.
+  /// The set of all names that are visible for this directive.
   Set<String> get allShownNames => shownNames.expand((e) => e).toSet();
 
   @override
-  int get hashCode => uriText.hashCode;
+  int get hashCode => Object.hash(sortKind, uriText);
+
+  String get keyword => switch (sortKind) {
+    DirectiveSortKind.import => 'import',
+    DirectiveSortKind.export => 'export',
+    _ => throw StateError('Unexpected part directive in _NamespaceDirective.'),
+  };
 
   /// A prefix that is valid for referencing this library.
   ///
@@ -3997,13 +4182,14 @@ class _LibraryImport implements Comparable<_LibraryImport> {
 
   @override
   bool operator ==(other) {
-    return other is _LibraryImport &&
+    return other is _NamespaceDirective &&
+        other.sortKind == sortKind &&
         other.uriText == uriText &&
         const SetEquality().equals(other.prefixes, prefixes);
   }
 
   @override
-  int compareTo(_LibraryImport other) {
+  int compareTo(_NamespaceDirective other) {
     if (sortPriority == other.sortPriority) {
       return compareDirectiveUri(uriText, other.uriText);
     }
@@ -4012,15 +4198,15 @@ class _LibraryImport implements Comparable<_LibraryImport> {
 
   @override
   String toString() {
-    return "import '$uriText'${prefix.isNotEmpty ? 'as $prefix' : ''}"
+    return "$keyword '$uriText'${prefix.isNotEmpty ? 'as $prefix' : ''}"
         '${allShownNames.isNotEmpty ? 'show ${allShownNames.join(', ')}' : ''}'
         '${allHiddenNames.isNotEmpty ? 'hide ${allHiddenNames.join(', ')}' : ''};';
   }
 
-  /// Ensures that [name] is visible for this import.
+  /// Ensures that [name] is visible for this directive.
   ///
-  /// If the import already has a show combinator, this name will be added.
-  /// If the import hides this name, it will be unhidden.
+  /// If the directive already has a show combinator, this name will be added.
+  /// If the directive hides this name, it will be unhidden.
   void _ensureShown(String name, {bool useShow = false}) {
     if (shownNames.isEmpty && useShow) {
       shownNames.add([name]);

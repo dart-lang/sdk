@@ -362,6 +362,15 @@ abstract base class Instruction {
   /// Whether this instruction can have any visible side-effects.
   bool get hasSideEffects;
 
+  /// Whether this instruction can be removed if its result is not used.
+  ///
+  /// Note that instructions which do not yield a value (non-[Definition]s)
+  /// never have uses, so they can be removed unconditionally if this
+  /// getter returns true. Such instructions usually exist only for their
+  /// effects and should override [canBeEliminated] to return false
+  /// unless they are covered by [canThrow] or [hasSideEffects].
+  bool get canBeEliminated => !(canThrow || hasSideEffects);
+
   /// Returns true if this instruction is idempotent (i.e. repeating this
   /// instruction with the same inputs does not have any effects after
   /// executing it once), and it is a subject to value numbering.
@@ -584,6 +593,9 @@ abstract base class Block extends Instruction
   /// Iterate over instructions in the block from the last to the first.
   /// Iteration is robust wrt removal of the current instruction.
   Iterable<Instruction> get reversed => _ReverseInstructionsIterable(this);
+
+  @override
+  bool get canBeEliminated => false;
 }
 
 /// The entry block in the [FlowGraph].
@@ -677,13 +689,15 @@ final class CatchBlock extends Block {
   R accept<R>(InstructionVisitor<R> v) => v.visitCatchBlock(this);
 }
 
-/// Marker interface for instructions which can end basic block.
-abstract class ControlFlowInstruction {}
+/// Trait of instructions which can end basic block.
+base mixin ControlFlowInstruction on Instruction {
+  @override
+  bool get canBeEliminated => false;
+}
 
 /// Unconditional jump to the sole successor of this basic block.
 final class Goto extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   Goto(super.graph, super.sourcePosition) : super(inputCount: 0);
 
   Block get target => block!.successors.single;
@@ -694,8 +708,7 @@ final class Goto extends Instruction
 
 /// Conditional branch to either true of false successors of this basic block.
 final class Branch extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   Branch(super.graph, super.sourcePosition, Definition condition)
     : super(inputCount: 1) {
     setInputAt(0, condition);
@@ -712,8 +725,7 @@ final class Branch extends Instruction
 /// Unconditional jump to the try block body (the first succesor of this
 /// basic block). The second successor of this basic block is a catch block.
 final class TryEntry extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   TryEntry(super.graph, super.sourcePosition) : super(inputCount: 0);
 
   TargetBlock get tryBody => block!.successors[0] as TargetBlock;
@@ -747,8 +759,7 @@ final class Phi extends Definition with NoThrow, Pure {
 
 /// Return value from the current function.
 final class Return extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   Return(super.graph, super.sourcePosition, Definition value)
     : super(inputCount: 1) {
     setInputAt(0, value);
@@ -762,8 +773,7 @@ final class Return extends Instruction
 
 /// A point in the control flow which should not be reachable at runtime.
 final class Unreachable extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   /// Message which could be displayed if this instruction is reached.
   final String message;
   Unreachable(super.graph, super.sourcePosition, this.message)
@@ -1422,8 +1432,7 @@ enum ThrowKind {
 /// one of the standard errors. Also takes optional stack trace
 /// input to rethrow exception object without collecting a new stack trace.
 final class Throw extends Instruction
-    with CanThrow, HasSideEffects
-    implements ControlFlowInstruction {
+    with CanThrow, HasSideEffects, ControlFlowInstruction {
   final ThrowKind kind;
 
   Throw(
@@ -1691,6 +1700,9 @@ final class AllocateObject extends Definition with CanThrow, Pure {
   Definition? get typeArguments => hasTypeArguments ? inputDefAt(0) : null;
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateObject(this);
 }
 
@@ -1711,6 +1723,9 @@ final class AllocateClosure extends Definition with CanThrow, Pure {
   ) : super(inputCount: 0);
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateClosure(this);
 }
 
@@ -1722,6 +1737,9 @@ final class AllocateContext extends Definition with CanThrow, Pure {
     : super(inputCount: 0);
 
   CType get type => const ContextType();
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateContext(this);
@@ -1742,6 +1760,9 @@ final class AllocateListLiteral extends Definition with CanThrow, Pure {
   Definition get typeArguments => inputDefAt(0);
   Definition elementAt(int index) => inputDefAt(index + 1);
   int get length => inputCount - 1;
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateListLiteral(this);
@@ -1783,6 +1804,9 @@ final class AllocateRecordLiteral extends Definition with CanThrow, Pure {
   Definition elementAt(int index) => inputDefAt(index);
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateRecordLiteral(this);
 }
 
@@ -1820,6 +1844,9 @@ final class InstantiateClosure extends Definition with CanThrow, Pure {
 
   Definition get typeArguments => inputDefAt(0);
   Definition get closure => inputDefAt(1);
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitInstantiateClosure(this);
@@ -2108,8 +2135,7 @@ base mixin BackendInstruction on Instruction {}
 ///
 /// Certain back-ends may create [CompareAndBranch] during lowering.
 final class CompareAndBranch extends Instruction
-    with NoThrow, Pure, BackendInstruction
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction, BackendInstruction {
   ComparisonOpcode op;
 
   CompareAndBranch(
@@ -2305,6 +2331,9 @@ final class AllocateRecord extends Definition
     : super(inputCount: 0);
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateRecord(this);
 }
 
@@ -2315,6 +2344,9 @@ abstract base class Box extends Definition
     : super(inputCount: 1) {
     setInputAt(0, operand);
   }
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   bool attributesEqual(Instruction other) => true;
@@ -2478,6 +2510,9 @@ final class ReachabilityFence extends Instruction
   }
 
   Definition get value => inputDefAt(0);
+
+  @override
+  bool get canBeEliminated => false;
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitReachabilityFence(this);

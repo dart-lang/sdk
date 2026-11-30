@@ -53,6 +53,7 @@ class C<V> extends B<V> {
 
   test_functionTyped() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(Object a);
 }
@@ -78,7 +79,7 @@ SuperFormalParameter
       typeParameters
         TypeParameter
           name: T
-          declaredFragment: <testLibraryFragment> T@62
+          declaredFragment: <testLibraryFragment> T@78
             defaultType: null
       rightBracket: >
     formalParameters: FormalParameterList
@@ -90,7 +91,7 @@ SuperFormalParameter
             element: dart:core::@class::int
             type: int
           name: b
-          declaredFragment: <testLibraryFragment> b@69
+          declaredFragment: <testLibraryFragment> b@85
             element: isPublic
               type: int
       rightParenthesis: )
@@ -102,11 +103,11 @@ SuperFormalParameter
           element: dart:core::@class::int
           type: int
         name: b
-        declaredFragment: <testLibraryFragment> b@69
+        declaredFragment: <testLibraryFragment> b@85
           element: isPublic
             type: int
       rightParenthesis: )
-  declaredFragment: <testLibraryFragment> a@60
+  declaredFragment: <testLibraryFragment> a@76
     element: isFinal isPublic
       type: T Function<T>(int)
 ''');

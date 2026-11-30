@@ -18,6 +18,7 @@ main() {
 class FunctionTypeAliasResolutionTest extends PubPackageResolutionTest {
   test_defaultValue() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const foo = 0;
 
 typedef void F([int a = foo]);

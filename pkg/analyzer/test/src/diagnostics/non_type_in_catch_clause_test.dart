@@ -29,6 +29,7 @@ f() {
 
   test_isFunctionTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 f() {
   try {

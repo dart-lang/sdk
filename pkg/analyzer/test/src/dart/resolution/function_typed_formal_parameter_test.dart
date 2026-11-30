@@ -19,6 +19,7 @@ class FunctionTypedFormalParameterResolutionTest
     extends PubPackageResolutionTest {
   test_defaultValue_inFunctionExpression() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const foo = 0;
 
 var g = (void h([int a = foo])) {};
@@ -50,6 +51,7 @@ int 0
 
   test_defaultValue_inLocalFunction() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const foo = 0;
 
 void f() {
@@ -85,6 +87,7 @@ int 0
 
   test_defaultValue_inTopLevelFunction() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const foo = 0;
 
 void f(void g([int a = foo])) {}

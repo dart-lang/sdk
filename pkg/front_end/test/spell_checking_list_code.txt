@@ -676,6 +676,7 @@ exhausted
 exhaustively
 exhaustiveness
 exhausts
+existed
 existence
 existentially
 exp
@@ -1771,6 +1772,7 @@ shas
 shelf
 shifts
 ship
+shipped
 shl
 shortening
 shortest

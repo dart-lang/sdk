@@ -65,7 +65,7 @@ void f() {
 // ignore_for_file: type=lint, TYPE=LINT
 //                             ^^^^^^^^^
 // [diag.duplicateIgnore] The diagnostic 'lint' doesn't need to be ignored here because it's already being ignored.
-void f(arg1(int)) {} // AVOID_TYPES_AS_PARAMETER_NAMES
+void f(int) {} // AVOID_TYPES_AS_PARAMETER_NAMES
 ''');
   }
 
@@ -75,7 +75,7 @@ void f() {}
 // ignore: type=lint, TYPE=LINT
 //                    ^^^^^^^^^
 // [diag.duplicateIgnore] The diagnostic 'lint' doesn't need to be ignored here because it's already being ignored.
-void g(arg1(int)) {} // AVOID_TYPES_AS_PARAMETER_NAMES
+void g(int) {} // AVOID_TYPES_AS_PARAMETER_NAMES
 ''');
   }
 
@@ -86,7 +86,7 @@ void f() {}
 // ignore: type=lint
 //         ^^^^^^^^^
 // [diag.duplicateIgnore] The diagnostic 'lint' doesn't need to be ignored here because it's already being ignored.
-void g(arg1(int)) {} // AVOID_TYPES_AS_PARAMETER_NAMES
+void g(int) {} // AVOID_TYPES_AS_PARAMETER_NAMES
 ''');
   }
 }

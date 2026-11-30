@@ -29,6 +29,7 @@ class A {
 
   test_class_fieldFormalParameter_functionTyped() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   int Function()? x;
   factory A(int this.x());

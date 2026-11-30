@@ -52,6 +52,12 @@ class RingBuffer<T> {
     _buffer = resized;
   }
 
+  /// Clears all elements from the buffer without changing [bufferSize].
+  void clear() {
+    _buffer = List<T?>.filled(_bufferSize, null);
+    _count = 0;
+  }
+
   /// Returns true if elements have been evicted from the buffer due to capacity
   /// limits.
   bool get isTruncated => _count > bufferSize;

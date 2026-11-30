@@ -42,7 +42,7 @@ f(x) {
 
   test_unused_onWhile() async {
     await resolveTestCodeWithDiagnostics(r'''
-f(condition()) {
+f(Function() condition) {
   label: while (condition()) {
 //^^^^^^
 // [diag.unusedLabel] The label 'label' isn't used.
@@ -67,7 +67,7 @@ f(x) {
 
   test_used_onWhile() async {
     await resolveTestCodeWithDiagnostics(r'''
-f(condition()) {
+f(Function() condition) {
   label: while (condition()) {
     break label;
   }

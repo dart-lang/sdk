@@ -2137,8 +2137,8 @@ const MessageCode missingPrimaryConstructorParameters = const MessageCode(
 const MessageCode missingTypedefParameters = const MessageCode(
   "MissingTypedefParameters",
   pseudoSharedCode: PseudoSharedCode.missingTypedefParameters,
-  problemMessage: """A typedef needs an explicit list of parameters.""",
-  correctionMessage: """Try adding a parameter list to the typedef.""",
+  problemMessage: """A typedef needs to specify the type that it aliases.""",
+  correctionMessage: """Try using the form 'typedef Name = Type;'.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.

@@ -17,8 +17,6 @@ B4 = TargetBlock() exception-handler:B5 idom:B0
   Goto(B11)
 B5 = CatchBlock() idom:B0
   v22 = Parameter(x)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v22)
   Goto(B11)
 B11 = JoinBlock(B5, B4) idom:B0
@@ -44,20 +42,15 @@ B10 = TargetBlock() exception-handler:B11 idom:B5
   Goto(B17)
 B11 = CatchBlock() exception-handler:B6 idom:B5
   v41 = Parameter(x)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v41)
   ExceptionalInput(x, v25)
   DirectCall foo()
   Goto(B17)
 B17 = JoinBlock(B11, B10) exception-handler:B6 idom:B5
-  Phi(v25, v2)
   DirectCall foo()
   Goto(B30)
 B6 = CatchBlock() idom:B0
   v43 = Parameter(x)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v43)
   Goto(B30)
 B30 = JoinBlock(B6, B17) idom:B0
@@ -86,8 +79,6 @@ B13 = TargetBlock() exception-handler:B5 idom:B7
   Goto(B21)
 B5 = CatchBlock() idom:B0
   v32 = Parameter(i)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v32)
   Goto(B21)
 B21 = JoinBlock(B5, B13) idom:B0
@@ -108,8 +99,6 @@ B2 = TargetBlock() exception-handler:B3 idom:B0
   Goto(B11)
 B3 = CatchBlock() idom:B0
   v22 = Parameter(a)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v22)
   Goto(B11)
 B11 = JoinBlock(B3, B2) idom:B0
@@ -126,8 +115,6 @@ B4 = TargetBlock() exception-handler:B5 idom:B0
   DirectCall foo()
   Goto(B17)
 B5 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v2)
   Goto(B17)
 B17 = JoinBlock(B5, B4) idom:B0
@@ -148,7 +135,6 @@ B4 = TargetBlock() exception-handler:B5 idom:B0
 B5 = CatchBlock() idom:B0
   v24 = Parameter(x)
   v13 = Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v13)
   Goto(B11)
 B11 = JoinBlock(B5, B4) idom:B0
@@ -180,7 +166,6 @@ B5 = CatchBlock() idom:B0
 
 --- noThrowInTry
 B0 = EntryBlock()
-  Constant(0)
   v20 = Constant(null)
   v1 = Parameter(a)
   DirectCall print(v1)
@@ -188,7 +173,6 @@ B0 = EntryBlock()
 
 --- unusedCatchParameter
 B0 = EntryBlock() dominates:(B5, B11, B4)
-  Constant(0)
   v17 = Constant(1)
   v22 = Constant(null)
   v1 = Parameter(a)
@@ -198,8 +182,6 @@ B4 = TargetBlock() exception-handler:B5 idom:B0
   DirectCall foo()
   Goto(B11)
 B5 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   Goto(B11)
 B11 = JoinBlock(B5, B4) idom:B0
   v24 = Phi(v17, v1)
@@ -223,8 +205,6 @@ B6 = TargetBlock() exception-handler:B7 idom:B0
   Goto(B15)
 B7 = CatchBlock() idom:B0
   v26 = Parameter(x)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v26)
   Goto(B15)
 B15 = JoinBlock(B7, B6) idom:B0
@@ -249,12 +229,9 @@ B10 = TargetBlock() exception-handler:B6 idom:B5
 B11 = TargetBlock() exception-handler:B6 idom:B5
   Goto(B13)
 B13 = JoinBlock(B11, B10) exception-handler:B6 idom:B5
-  Phi(v3, v15)
   Goto(B19)
 B6 = CatchBlock() idom:B0 dominates:(B28, B33, B27)
   v45 = Parameter(x)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v45)
   TryEntry(try-body: B27, catch-block: B28)
 B27 = TargetBlock() exception-handler:B28 idom:B6
@@ -264,8 +241,6 @@ B27 = TargetBlock() exception-handler:B28 idom:B6
   Goto(B33)
 B28 = CatchBlock() idom:B6
   v47 = Parameter(x)
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v47)
   Goto(B33)
 B33 = JoinBlock(B28, B27) idom:B6
@@ -284,8 +259,6 @@ B3 = TargetBlock() exception-handler:B4 idom:B0
   DirectCall foo()
   Goto(B9)
 B4 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v1)
   Goto(B9)
 B9 = JoinBlock(B4, B3) idom:B0 dominates:(B21, B26, B20)
@@ -295,8 +268,6 @@ B20 = TargetBlock() exception-handler:B21 idom:B9
   DirectCall foo()
   Goto(B26)
 B21 = CatchBlock() idom:B9
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v18)
   Goto(B26)
 B26 = JoinBlock(B21, B20) idom:B9

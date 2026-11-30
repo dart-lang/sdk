@@ -1,0 +1,20 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method main() → dynamic {
+  self::method(<core::int>[1, 2, 3, 4]);
+}
+static method method(core::List<core::int> list) → void/* scope=[
+  #ctx1: not-captured [list],
+] */ /* scope=[
+  #ctx2: not-captured [a],
+] */ {
+  core::int a = 0;
+  for /* scope=[
+    #ctx3: not-captured [#t1],
+  ] */ (final core::int #t1 in list) {
+    a = #t1;
+    core::print("${a}");
+  }
+}

@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analysis_server/src/services/correction/fix.dart';
+import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -13,6 +14,7 @@ void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(AddEmptyArgumentListTest);
     defineReflectiveTests(AddEmptyArgumentListMultiTest);
+    defineReflectiveTests(AddEmptyArgumentListRemoveOldFunctionSyntaxTest);
   });
 }
 
@@ -39,6 +41,43 @@ class A {
 @A()
 main() {}
 ''');
+  }
+}
+
+@reflectiveTest
+class AddEmptyArgumentListRemoveOldFunctionSyntaxTest
+    extends FixProcessorForBuiltInDiagnosticTest {
+  @override
+  List<Feature> get experimentalFeatures => [
+    ...super.experimentalFeatures,
+    Feature.remove_old_function_syntax,
+  ];
+
+  @override
+  FixKind get kind => DartFixKind.addEmptyArgumentList;
+
+  Future<void> test_annotationConstructorMissingArgs() async {
+    await resolveTestCode('''
+class A {
+  const A();
+}
+@A
+main() {}
+''');
+    await assertHasFix('''
+class A {
+  const A();
+}
+@A()
+main() {}
+''');
+  }
+
+  Future<void> test_missingTypedefParameters() async {
+    await resolveTestCode('''
+typedef F<E>;
+''');
+    await assertNoFix();
   }
 }
 

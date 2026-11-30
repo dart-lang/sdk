@@ -104,6 +104,7 @@ class C<T extends void Function(S Function<S>(S))> {}
 
   test_typedef() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T foo<T extends S Function<S>(S)>(T t);
 ''');
   }

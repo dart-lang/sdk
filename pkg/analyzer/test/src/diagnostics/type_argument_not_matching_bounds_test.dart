@@ -786,6 +786,7 @@ G<B> f() => throw 0;
 
   test_functionTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {}
 class B {}
 class G<E extends A> {}
@@ -799,6 +800,7 @@ typedef G<B> f();
 
   test_functionTypedFormalParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {}
 class B {}
 class G<E extends A> {}
@@ -1143,6 +1145,7 @@ foo(G g) {}
 
   test_ofFunctionTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {}
 class B {}
 typedef F<T extends A>();
@@ -1155,6 +1158,7 @@ F<B> fff = (throw 42);
 
   test_ofFunctionTypeAlias_hasBound2_matching() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class MyClass<T> {}
 typedef MyFunction<T, P extends MyClass<T>>();
 class A<T, P extends MyClass<T>> {
@@ -1165,6 +1169,7 @@ class A<T, P extends MyClass<T>> {
 
   test_ofFunctionTypeAlias_hasBound_matching() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {}
 class B extends A {}
 typedef F<T extends A>();
@@ -1175,6 +1180,7 @@ F<B> fb = (throw 0);
 
   test_ofFunctionTypeAlias_noBound_matching() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F<T>();
 F<int> f1 = (throw 0);
 F<String> f2 = (throw 0);

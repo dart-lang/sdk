@@ -295,7 +295,7 @@ main() async {
   test_blockBodiedLambdas_inferBottom_sync() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 var h = null;
-void foo(int g(Object _)) {}
+void foo(int Function(Object _) g) {}
 
 main() {
   var f = (Object x) { return null; };
@@ -925,7 +925,7 @@ test() {
 
   test_downwardInference_miscellaneous() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef T Function2<S, T>(S x);
+typedef Function2<S, T> = T Function(S x);
 class A<T> {
   Function2<T, T> x;
   A(this.x);
@@ -1027,7 +1027,7 @@ Future main() async {
 
   test_downwardsInferenceInitializingFormalDefaultFormal() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef T Function2<S, T>([S x]);
+typedef Function2<S, T> = T Function([S x]);
 class Foo {
   List<int> x;
   Foo([this.x = const [1]]);
@@ -1173,7 +1173,7 @@ void main() {
 
   test_downwardsInferenceOnFunctionExpressions() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef T Function2<S, T>(S x);
+typedef Function2<S, T> = T Function(S x);
 
 void main () {
   {
@@ -1870,8 +1870,8 @@ void main() {
   test_downwardsInferenceOnListLiterals_inferIfValueTypesMatchContext() async {
     await resolveTestCodeWithDiagnostics(r'''
 class DartType {}
-typedef void Asserter<T>(T type);
-typedef Asserter<T> AsserterBuilder<S, T>(S arg);
+typedef Asserter<T> = void Function(T type);
+typedef AsserterBuilder<S, T> = Asserter<T> Function(S arg);
 
 Asserter<DartType> _isInt;
 //                 ^^^^^^
@@ -3000,7 +3000,7 @@ class C extends A {}
 
   test_genericFunctions_returnTypedef() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef void ToValue<T>(T value);
+typedef ToValue<T> = void Function(T value);
 
 main() {
   ToValue<T> f<T>(T x) => null;
@@ -3198,7 +3198,7 @@ class D<T> {
 //                  ^^^^
 // [diag.returnOfInvalidTypeFromMethod] A value of type 'Null' can't be returned from the method 'f' because it has a return type of 'F<U>'.
 }
-typedef void F<V>(V v);
+typedef F<V> = void Function(V v);
 ''');
     var f = result.libraryElement.getClass('C')!.methods[0];
     _assertTypeStr(f.type, 'void Function(U) Function<U>(U)');
@@ -3212,7 +3212,7 @@ class C<T> extends D<T> {
 abstract class D<T> {
   void f<U>(G<U> g);
 }
-typedef List<V> G<V>();
+typedef G<V> = List<V> Function();
 ''');
     var f = result.libraryElement.getClass('C')!.methods[0];
     _assertTypeStr(f.type, 'void Function<U>(List<U> Function())');
@@ -3230,7 +3230,7 @@ class D<T> {
 //                  ^^^^
 // [diag.returnOfInvalidTypeFromMethod] A value of type 'Null' can't be returned from the method 'f' because it has a return type of 'F<U>'.
 }
-typedef V F<V>();
+typedef F<V> = V Function();
 ''');
     var f = result.libraryElement.getClass('C')!.methods[0];
     _assertTypeStr(f.type, 'U Function() Function<U>(U)');
@@ -3304,11 +3304,11 @@ main() {
 
   test_genericMethods_usesGreatestLowerBound() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef Iterable<num> F(int x);
-typedef List<int> G(double x);
+typedef F = Iterable<num> Function(int x);
+typedef G = List<int> Function(double x);
 
-T generic<T>(a(T _), b(T _)) => null;
-//                              ^^^^
+T generic<T>(Function(T _) a, Function(T _) b) => null;
+//                                                ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'generic' because it has a return type of 'T'.
 
 main() {
@@ -3324,11 +3324,11 @@ main() {
 
   test_genericMethods_usesGreatestLowerBound_topLevel() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef Iterable<num> F(int x);
-typedef List<int> G(double x);
+typedef F = Iterable<num> Function(int x);
+typedef G = List<int> Function(double x);
 
-T generic<T>(a(T _), b(T _)) => null;
-//                              ^^^^
+T generic<T>(Function(T _) a, Function(T _) b) => null;
+//                                                ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'generic' because it has a return type of 'T'.
 
 var v = generic((F f) => null, (G g) => null);
@@ -4317,7 +4317,7 @@ final x = E.values;
 
   test_inferredType_isTypedef() async {
     var result = await resolveTestCodeWithDiagnostics('''
-typedef void F();
+typedef F = void Function();
 final x = <String, F>{};
 ''');
     var x = result.libraryElement.topLevelVariables[0];
@@ -4326,7 +4326,7 @@ final x = <String, F>{};
 
   test_inferredType_isTypedef_parameterized() async {
     var result = await resolveTestCodeWithDiagnostics('''
-typedef T F<T>();
+typedef F<T> = T Function();
 final x = <String, F<int>>{};
 ''');
     var x = result.libraryElement.topLevelVariables[0];
@@ -4349,6 +4349,7 @@ var v = [f, g];
 
   test_inferredType_usesSyntheticFunctionType_functionTypedParam() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 int f(int x(String y)) => null;
 //                        ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'int'.
@@ -4788,12 +4789,12 @@ foo() {
   test_inferTypesOnGenericInstantiations_5() async {
     await resolveTestCodeWithDiagnostics(r'''
 abstract class I<E> {
-  String m(a, String f(v, E e));
+  String m(a, String Function(dynamic v, E e) f);
 }
 
 abstract class A<E> implements I<E> {
   const A();
-  String m(a, String f(v, E e));
+  String m(a, String Function(dynamic v, E e) f);
 }
 
 abstract class M {
@@ -4804,8 +4805,8 @@ class B<E> extends A<E> implements M {
   const B();
   int get y => 0;
 
-  m(a, f(v, E e)) { return null; }
-//                         ^^^^
+  m(a, Function(dynamic v, E e) f) { return null; }
+//                                          ^^^^
 // [diag.returnOfInvalidTypeFromMethod] A value of type 'Null' can't be returned from the method 'm' because it has a return type of 'String'.
 }
 
@@ -4858,7 +4859,7 @@ foo() {
     newFile('$testPackageLibPath/a.dart', '''
 import 'test.dart';
 abstract class I<E> {
-  A<E> m(a, String f(v, int e));
+  A<E> m(a, String Function(dynamic v, int e) f);
 }
 ''');
 
@@ -4881,8 +4882,8 @@ class B<E> extends A<E> implements M {
   const B();
   int get y => 0;
 
-  m(a, f(v, int e)) { return null; }
-//                           ^^^^
+  m(a, Function(dynamic v, int e) f) { return null; }
+//                                            ^^^^
 // [diag.returnOfInvalidTypeFromMethod] A value of type 'Null' can't be returned from the method 'm' because it has a return type of 'A<E>'.
 }
 
@@ -5350,7 +5351,7 @@ main() {
     // Regression test for https://github.com/dart-lang/dev_compiler/issues/47
     await resolveTestCodeWithDiagnostics(r'''
 var h = null;
-void foo(int f(Object _)) {}
+void foo(int Function(Object _) f) {}
 
 main() {
   var f = (Object x) => null;
@@ -5463,7 +5464,7 @@ void main() {
 
   test_referenceToTypedef() async {
     var result = await resolveTestCodeWithDiagnostics('''
-typedef void F();
+typedef F = void Function();
 final x = F;
 ''');
     var x = result.libraryElement.topLevelVariables[0];
@@ -5606,7 +5607,7 @@ main() {
   test_unsafeBlockClosureInference_constructorCall_explicitDynamicParam() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class C<T> {
-  C(T x());
+  C(T Function() x);
 }
 var v = new C<dynamic>(() { return 1; });
 ''');
@@ -5618,7 +5619,7 @@ var v = new C<dynamic>(() { return 1; });
   test_unsafeBlockClosureInference_constructorCall_explicitTypeParam() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class C<T> {
-  C(T x());
+  C(T Function() x);
 }
 var v = new C<int>(() { return 1; });
 ''');
@@ -5630,7 +5631,7 @@ var v = new C<int>(() { return 1; });
   test_unsafeBlockClosureInference_constructorCall_implicitTypeParam() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C<T> {
-  C(T x());
+  C(T Function() x);
 }
 main() {
   var v = new C(
@@ -5650,7 +5651,7 @@ main() {
   test_unsafeBlockClosureInference_constructorCall_noTypeParam() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class C {
-  C(x());
+  C(Function() x);
 }
 var v = new C(() { return 1; });
 ''');
@@ -5661,7 +5662,7 @@ var v = new C(() { return 1; });
 
   test_unsafeBlockClosureInference_functionCall_explicitDynamicParam() async {
     var result = await resolveTestCodeWithDiagnostics('''
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 var v = f<dynamic>(() { return 1; });
 ''');
     var v = result.libraryElement.topLevelVariables[0];
@@ -5673,7 +5674,7 @@ var v = f<dynamic>(() { return 1; });
   test_unsafeBlockClosureInference_functionCall_explicitDynamicParam_viaExpr1() async {
     // Note: (f<dynamic>) is not a valid syntax.
     var result = await resolveTestCodeWithDiagnostics('''
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 var v = (f<dynamic>)(() { return 1; });
 ''');
     var v = result.libraryElement.topLevelVariables[0];
@@ -5683,7 +5684,7 @@ var v = (f<dynamic>)(() { return 1; });
 
   test_unsafeBlockClosureInference_functionCall_explicitDynamicParam_viaExpr2() async {
     var result = await resolveTestCodeWithDiagnostics('''
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 var v = (f)<dynamic>(() { return 1; });
 ''');
     var v = result.libraryElement.topLevelVariables[0];
@@ -5693,7 +5694,7 @@ var v = (f)<dynamic>(() { return 1; });
 
   test_unsafeBlockClosureInference_functionCall_explicitTypeParam() async {
     var result = await resolveTestCodeWithDiagnostics('''
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 var v = f<int>(() { return 1; });
 ''');
     var v = result.libraryElement.topLevelVariables[0];
@@ -5707,7 +5708,7 @@ var v = f<int>(() { return 1; });
   test_unsafeBlockClosureInference_functionCall_explicitTypeParam_viaExpr1() async {
     // Note: (f<int>) is not a valid syntax.
     var result = await resolveTestCodeWithDiagnostics('''
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 var v = (f<int>)(() { return 1; });
 ''');
     var v = result.libraryElement.topLevelVariables[0];
@@ -5717,7 +5718,7 @@ var v = (f<int>)(() { return 1; });
 
   test_unsafeBlockClosureInference_functionCall_explicitTypeParam_viaExpr2() async {
     var result = await resolveTestCodeWithDiagnostics('''
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 var v = (f)<int>(() { return 1; });
 ''');
     var v = result.libraryElement.topLevelVariables[0];
@@ -5735,7 +5736,7 @@ main() {
       return 1;
     });
 }
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 ''');
 
     var v = result.findElement.localVar('v');
@@ -5752,7 +5753,7 @@ main() {
       return 1;
     });
 }
-List<T> f<T>(T g()) => <T>[g()];
+List<T> f<T>(T Function() g) => <T>[g()];
 ''');
 
     var v = result.findElement.localVar('v');
@@ -5802,7 +5803,7 @@ main() {
 
   test_unsafeBlockClosureInference_inList_typed() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef int F();
+typedef F = int Function();
 main() {
   var v = <F>[() { return 1; }];
 //    ^
@@ -5845,7 +5846,7 @@ main() {
 
   test_unsafeBlockClosureInference_inMap_typed() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef int F();
+typedef F = int Function();
 main() {
   var v = <int, F>{1: () { return 1; }};
 //    ^
@@ -5876,7 +5877,7 @@ main() {
   test_unsafeBlockClosureInference_methodCall_explicitDynamicParam() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {
-  List<T> f<T>(T g()) => <T>[g()];
+  List<T> f<T>(T Function() g) => <T>[g()];
 }
 main() {
   var v = new C().f<dynamic>(() { return 1; });
@@ -5892,7 +5893,7 @@ main() {
   test_unsafeBlockClosureInference_methodCall_explicitTypeParam() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {
-  List<T> f<T>(T g()) => <T>[g()];
+  List<T> f<T>(T Function() g) => <T>[g()];
 }
 main() {
   var v = new C().f<int>(() { return 1; });
@@ -5908,7 +5909,7 @@ main() {
   test_unsafeBlockClosureInference_methodCall_implicitTypeParam() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {
-  List<T> f<T>(T g()) => <T>[g()];
+  List<T> f<T>(T Function() g) => <T>[g()];
 }
 main() {
   var v = new C().f(
@@ -5938,7 +5939,7 @@ var v = new C().f(() { return 1; });
 
   test_voidReturnTypeEquivalentToDynamic() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-T run<T>(T f()) {
+T run<T>(T Function() f) {
   print("running");
   var t = f();
   print("done running");

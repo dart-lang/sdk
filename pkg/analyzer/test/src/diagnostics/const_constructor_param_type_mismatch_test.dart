@@ -46,7 +46,7 @@ var v = const C(const B());
   test_assignable_fieldFormal_typedef() async {
     // foo has the type dynamic -> dynamic, so it is not assignable to A.f.
     await resolveTestCodeWithDiagnostics(r'''
-typedef String Int2String(int x);
+typedef Int2String = String Function(int x);
 class A {
   final Int2String f;
   const A(this.f);
@@ -221,7 +221,7 @@ var v = const C(u);
     // foo has type String -> int, so it is not assignable to A.f
     // (A.f requires it to be int -> String).
     await resolveTestCodeWithDiagnostics(r'''
-typedef String Int2String(int x);
+typedef Int2String = String Function(int x);
 class A {
   final Int2String f;
   const A(this.f);

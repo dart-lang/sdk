@@ -146,7 +146,7 @@ vars = {
   "pub_rev": "9df389a76385f82c1165c7cf93b78807b5ea8890", # rolled manually
   "shelf_rev": "2856b69e67726aa646dc786fa3d6d6dbf42877f4",
   "sync_http_rev": "6666fff944221891182e1f80bf56569338164d72",
-  "tar_rev": "201952a191be34a993f4ae182612c891ea4ef0a2",
+  "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",
   "test_rev": "bae690555cc39b0205a699e4e729ca183f50a3fd",
   "tools_rev": "d1b983afa15ae549d902c47a172a3b55b74c59b6",
   "vector_math_rev": "cf3b5db7340d317dd3489e5a35434b408020a852",

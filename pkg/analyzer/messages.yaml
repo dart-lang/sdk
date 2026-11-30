@@ -25081,8 +25081,8 @@ ParserErrorCode:
   missingTypedefParameters:
     type: syntacticError
     parameters: none
-    problemMessage: Typedefs must have an explicit list of parameters.
-    correctionMessage: Try adding a parameter list.
+    problemMessage: Typedefs must specify the type that they alias.
+    correctionMessage: "Try using the form 'typedef Name = Type;'."
     hasPublishedDocs: false
   missingVariableInForEach:
     type: syntacticError

@@ -330,7 +330,7 @@ V1: MethodDeclaration
 
   test_methodCallTypeInference_mixinType() async {
     var result = await resolveTestCodeWithDiagnostics('''
-g(M<T> f<T>()) {
+g(M<T> Function<T>() f) {
   C<int> c = f();
 //       ^
 // [diag.unusedLocalVariable] The value of the local variable 'c' isn't used.

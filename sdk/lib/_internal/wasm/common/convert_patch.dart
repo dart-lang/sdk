@@ -2827,6 +2827,8 @@ class _Utf8Decoder {
 }
 
 WasmArray<WasmI8> _makeI8Array(List<int> codeUnits, int start, int end) {
+  if (start == end) return WasmArray(0);
+
   if (codeUnits is WasmListBase) {
     return _makeI8ArrayFromWasmListBase(
       unsafeCast<WasmListBase<int>>(codeUnits),
@@ -2841,6 +2843,10 @@ WasmArray<WasmI8> _makeI8Array(List<int> codeUnits, int start, int end) {
       start,
       end,
     );
+  }
+
+  if (_tryMakeI8ArrayFromExternal(codeUnits, start, end) case final bytes?) {
+    return bytes;
   }
 
   final int length = end - start;
@@ -2898,6 +2904,12 @@ WasmArray<WasmI8> _makeI8ArrayFromWasmI8ArrayBase(
   }
   return bytes;
 }
+
+external WasmArray<WasmI8>? _tryMakeI8ArrayFromExternal(
+  List<int> codeUnits,
+  int start,
+  int end,
+);
 
 external double _parseValidFloat(String string);
 

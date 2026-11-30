@@ -28,6 +28,22 @@ void forEach() {
   2;
 }
 
+void patternForEach_unreachableBody(List<Null> xs) {
+  // If the iterable is empty, the pattern is never matched, so the code after
+  // the loop is reachable (see https://github.com/dart-lang/sdk/issues/64689).
+  for (var (_!) in xs) /*unreachable*/ {
+    /*stmt: unreachable*/
+    1;
+  }
+  2;
+}
+
+void collection_patternForEach_unreachableBody(List<Null> xs) {
+  // See https://github.com/dart-lang/sdk/issues/64689.
+  [for (var (_!) in xs) /*unreachable*/ 1];
+  2;
+}
+
 /*member: collection_condition_true:doesNotComplete*/
 void collection_condition_true() {
   [for (; true;) 1];

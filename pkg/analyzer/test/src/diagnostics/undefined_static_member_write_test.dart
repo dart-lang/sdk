@@ -2442,6 +2442,7 @@ V1: AssignmentExpression
 
   test_noStaticMembers_directAssignment_typeExtension_legacyFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A();
 
 extension on Type {
@@ -2504,6 +2505,7 @@ V1: AssignmentExpression
 
   test_noStaticMembers_directAssignment_typeExtension_legacyGenericFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A<T>(T t);
 
 extension on Type {

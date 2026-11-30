@@ -117,6 +117,7 @@ main() {
 
   test_genericFunctionTypeCannotBeTypeArgument_literal_typedef() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F<T>(T t);
 
 F<Function<S>()>? x;

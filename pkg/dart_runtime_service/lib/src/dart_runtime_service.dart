@@ -266,6 +266,11 @@ class DartRuntimeService {
     });
   }
 
+  /// Attaches a [Client] over an arbitrary [connection] channel.
+  Client addClient({required StreamChannel<Object?> connection, String? name}) {
+    return clientManager.addClient(connection: connection, name: name);
+  }
+
   /// Creates an artificial client to process JSON-RPC requests from
   /// non-standard sources (e.g., from native code).
   Client addArtificialClient({

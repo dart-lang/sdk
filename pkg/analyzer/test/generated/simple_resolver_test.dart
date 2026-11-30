@@ -555,6 +555,7 @@ f() {
 
   test_functionTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef bool P(e);
 class A {
   late P p;
@@ -1093,6 +1094,7 @@ Annotation
 
   test_metadata_functionTypeAlias() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 const A = null;
 @A typedef F<A>(int A);
 ''');
@@ -1121,6 +1123,7 @@ Annotation
 
   test_metadata_functionTypedParameter() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const A = null;
 f(@A int p(int x)) {}''');
 
@@ -1130,6 +1133,7 @@ f(@A int p(int x)) {}''');
 
   test_metadata_functionTypedParameter_generic() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const A = null;
 f(@A int p<A>(int x)) {}''');
 
@@ -1294,6 +1298,7 @@ f(@A p1, @A int p2) {}''');
 
   test_metadata_typedef() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const A = null;
 @A typedef F<A>();''');
 

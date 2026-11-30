@@ -419,7 +419,7 @@ class B {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
-typedef void VoidCallback();
+typedef VoidCallback = void Function();
 
 class State<E> {
   @protected

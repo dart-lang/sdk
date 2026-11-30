@@ -146,6 +146,7 @@ class A {
 
   void test_endToken_parameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   final Object foo;
   A(this.foo(a, b));
@@ -160,6 +161,7 @@ class A {
 class FormalParameterIsExplicitlyTypedTest extends ParserDiagnosticsTest {
   test_field_functionTyped_explicitReturn() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C(int this.x());
   final Object x;
@@ -169,6 +171,7 @@ class C {
 
   test_field_functionTyped_explicitReturn_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C([int this.x() = y]);
   final Object x;
@@ -178,6 +181,7 @@ class C {
 
   test_field_functionTyped_explicitReturn_named() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({required int this.x()});
   final Object x;
@@ -187,6 +191,7 @@ class C {
 
   test_field_functionTyped_explicitReturn_named_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({int this.x() = y});
   final Object x;
@@ -196,6 +201,7 @@ class C {
 
   test_field_functionTyped_implicitReturn() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C(this.x());
   final Object x;
@@ -205,6 +211,7 @@ class C {
 
   test_field_functionTyped_implicitReturn_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C([this.x() = y]);
   final Object x;
@@ -214,6 +221,7 @@ class C {
 
   test_field_functionTyped_implicitReturn_named() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({required this.x()});
   final Object x;
@@ -223,6 +231,7 @@ class C {
 
   test_field_functionTyped_implicitReturn_named_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({this.x() = y});
   final Object x;
@@ -304,6 +313,7 @@ class C {
 
   test_functionTyped_explicitReturn() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C(int x());
 }
@@ -312,6 +322,7 @@ class C {
 
   test_functionTyped_explicitReturn_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C([int x() = y]);
 }
@@ -320,6 +331,7 @@ class C {
 
   test_functionTyped_explicitReturn_named() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({required int x()});
 }
@@ -328,6 +340,7 @@ class C {
 
   test_functionTyped_explicitReturn_named_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({int x() = y});
 }
@@ -336,6 +349,7 @@ class C {
 
   test_functionTyped_implicitReturn() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C(x());
 }
@@ -344,6 +358,7 @@ class C {
 
   test_functionTyped_implicitReturn_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C([x() = y]);
 }
@@ -352,6 +367,7 @@ class C {
 
   test_functionTyped_implicitReturn_named() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({required x()});
 }
@@ -360,6 +376,7 @@ class C {
 
   test_functionTyped_implicitReturn_named_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   C({x() = y});
 }
@@ -432,6 +449,7 @@ class C {
 
   test_super_functionTyped_explicitReturn() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C(int super.x());
 }
@@ -440,6 +458,7 @@ class C extends B {
 
   test_super_functionTyped_explicitReturn_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C([int super.x() = y]);
 }
@@ -448,6 +467,7 @@ class C extends B {
 
   test_super_functionTyped_explicitReturn_named() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C({required int super.x()});
 }
@@ -456,6 +476,7 @@ class C extends B {
 
   test_super_functionTyped_explicitReturn_named_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C({int super.x() = y});
 }
@@ -464,6 +485,7 @@ class C extends B {
 
   test_super_functionTyped_implicitReturn() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C(super.x());
 }
@@ -472,6 +494,7 @@ class C extends B {
 
   test_super_functionTyped_implicitReturn_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C([super.x() = y]);
 }
@@ -480,6 +503,7 @@ class C extends B {
 
   test_super_functionTyped_implicitReturn_named() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C({required super.x()});
 }
@@ -488,6 +512,7 @@ class C extends B {
 
   test_super_functionTyped_implicitReturn_named_default() {
     _checkExplicitlyTyped('''
+// %before-language-feature: remove-old-function-syntax
 class C extends B {
   C({super.x() = y});
 }
@@ -1979,6 +2004,7 @@ class A {
 
   void test_endToken_parameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(super.foo(a, b));
 }
