@@ -516,7 +516,7 @@ abstract class DartEditBuilder implements EditBuilder {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class DartFileEditBuilder implements FileEditBuilder {
-  /// Sets the file header to be added before any generated imports.
+  /// Sets the file header to be added before any generated imports or exports.
   ///
   /// A blank line will automatically be added after the file header.
   set fileHeader(String fileHeader);
@@ -591,6 +591,21 @@ abstract class DartFileEditBuilder implements FileEditBuilder {
   /// Throws a [StateError] if the parent of the [member] is neither a
   /// [ClassBody] nor an [EnumBody].
   void deleteClassMember(ClassMember member);
+
+  /// Arranges to have an export added for the library with the given [uri].
+  ///
+  /// If [showName] is provided, exports will be modified to make sure this
+  /// symbol is shown.
+  ///
+  /// If [useShow] is `true`, new exports will show only the given [showName],
+  /// instead of exporting the library without a show clause.
+  ///
+  /// Returns the text of the URI that will be used in the export directive. It
+  /// can be different than the given [uri].
+  ///
+  /// The [uri] may be converted from an absolute URI to a relative URI
+  /// depending on the set of enabled lints.
+  String exportLibrary(Uri uri, {String? showName, bool useShow = false});
 
   /// Formats the code covered by the [range].
   ///
