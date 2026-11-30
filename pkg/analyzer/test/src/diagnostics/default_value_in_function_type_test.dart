@@ -44,6 +44,7 @@ typedef F = int Function([Map<String, String> m = const {}]);
 
   test_old_named() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F([x = 0]);
 //           ^
 // [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
@@ -52,6 +53,7 @@ typedef F([x = 0]);
 
   test_old_positional() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F([x = 0]);
 //           ^
 // [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.

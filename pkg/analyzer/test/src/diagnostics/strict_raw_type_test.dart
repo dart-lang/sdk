@@ -300,6 +300,7 @@ class C {
 
   test_parameter_functionTyped_parameter_missingTypeArg() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void a(List p)) {}
 //            ^^^^
 // [diag.strictRawType] The generic type 'List<dynamic>' should have explicit type arguments but doesn't.
@@ -308,6 +309,7 @@ void f(void a(List p)) {}
 
   test_parameter_functionTyped_returnType_missingTypeArg() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(List a()) {}
 //     ^^^^
 // [diag.strictRawType] The generic type 'List<dynamic>' should have explicit type arguments but doesn't.
@@ -411,6 +413,7 @@ void set s(List a) {}
 
   test_typeAlias_classic_missingTypeArg() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F1<T>(T _);
 F1 func = (a) => a;
 // [diag.strictRawType][column 1][length 2] The generic type 'F1<dynamic>' should have explicit type arguments but doesn't.
@@ -428,6 +431,7 @@ F1 func = (a) => a;
   test_typeAlias_modern_optionalTypeArgs() async {
     writeTestPackageConfigWithMeta();
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 @optionalTypeArgs
 typedef T F1<T>(T _);
@@ -440,6 +444,7 @@ F2 f2 = (a) => a;
 
   test_typeAlias_modern_withTypeArg() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F1<T>(T _);
 typedef F2<T> = T Function(T);
 typedef F3 = T Function<T>(T);

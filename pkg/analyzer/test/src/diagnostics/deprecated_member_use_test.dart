@@ -512,6 +512,7 @@ class A {}
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 @deprecated
@@ -1342,6 +1343,7 @@ class C {}
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 f({@deprecated C? callback()?}) {}
@@ -2712,6 +2714,7 @@ class B extends A {
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 class A {
@@ -2746,6 +2749,7 @@ class B extends A {
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 class A {

@@ -723,6 +723,7 @@ V1: InstanceCreationExpression
 
   test_noConstructors_invocation_objectMember_legacyGenericFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A<T>(T t);
 
 void f() {

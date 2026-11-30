@@ -139,6 +139,7 @@ extension E on List {
 
   test_functionTypedParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(callback()) {
 //     ^^^^^^^^^^
 // [diag.inferenceFailureOnFunctionReturnType] The return type of 'callback' can't be inferred.
@@ -149,6 +150,7 @@ void f(callback()) {
 
   test_functionTypedParameter_nested() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void callback(callback2())) {
 //                   ^^^^^^^^^^^
 // [diag.inferenceFailureOnFunctionReturnType] The return type of 'callback2' can't be inferred.
@@ -159,6 +161,7 @@ void f(void callback(callback2())) {
 
   test_functionTypedParameter_withReturnType() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(int callback()) {
   callback();
 }
@@ -243,6 +246,7 @@ dynamic f() => 7;
 
   test_typedef_classic() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef Callback(int i);
 // [diag.inferenceFailureOnFunctionReturnType][column 1][length 24] The return type of 'Callback' can't be inferred.
 ''');
@@ -250,6 +254,7 @@ typedef Callback(int i);
 
   test_typedef_classic_withReturnType() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void Callback(int i);
 ''');
   }

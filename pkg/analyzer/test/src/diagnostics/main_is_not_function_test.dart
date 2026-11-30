@@ -85,6 +85,7 @@ typedef main = void Function();
 
   test_typedef_legacy() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef void main();
 //           ^^^^
 // [diag.mainIsNotFunction] The declaration named 'main' must be a function.

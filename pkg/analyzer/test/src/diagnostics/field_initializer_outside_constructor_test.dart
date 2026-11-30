@@ -38,6 +38,7 @@ class A {
   test_functionTypedFieldFormalParameter() async {
     // TODO(srawlins): Fix the duplicate error messages.
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   int Function()? x;
   m(int this.x()) {}
@@ -49,6 +50,7 @@ class A {
 
   test_inFunctionTypedParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   int? x;
   A(int p(this.x));

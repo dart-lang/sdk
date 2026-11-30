@@ -32,6 +32,7 @@ void main(dynamic args) {}
 
   test_positionalRequired_functionTypedFormal() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void main(void args()) {}
 //        ^^^^
 // [diag.mainFirstPositionalParameterType] The type of the first positional parameter of the 'main' function must be a supertype of 'List<String>'.

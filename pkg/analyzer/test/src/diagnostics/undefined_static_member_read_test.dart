@@ -5177,6 +5177,7 @@ V1: MethodInvocation
 
   test_noStaticMembers_invocation_objectMember_legacyFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A();
 
 void f() {
@@ -5221,6 +5222,7 @@ V1: MethodInvocation
 
   test_noStaticMembers_invocation_objectMember_legacyGenericFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A<T>(T t);
 
 void f() {
@@ -7163,6 +7165,7 @@ V1: PrefixedIdentifier
 
   test_noStaticMembers_propertyExtraction_objectMember_legacyFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A();
 
 void f() {
@@ -7200,6 +7203,7 @@ V1: PrefixedIdentifier
 
   test_noStaticMembers_propertyExtraction_objectMember_legacyGenericFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A<T>(T t);
 
 void f() {
@@ -7984,6 +7988,7 @@ V1: PrefixedIdentifier
 
   test_noStaticMembers_propertyExtraction_tearOff_objectMember_legacyFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A();
 
 void f() {
@@ -8021,6 +8026,7 @@ V1: PrefixedIdentifier
 
   test_noStaticMembers_propertyExtraction_tearOff_objectMember_legacyGenericFunctionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void A<T>(T t);
 
 void f() {

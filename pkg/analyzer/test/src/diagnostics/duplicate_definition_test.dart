@@ -3434,6 +3434,7 @@ class C extends A {
 
   test_parameters_functionTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(int a, double a);
 //                 ^
 // [context 1] The first definition of this name.
@@ -3444,6 +3445,7 @@ typedef void F(int a, double a);
 
   test_parameters_functionTypeAlias_wildcard() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(int _, double _);
 ''');
   }
@@ -3930,6 +3932,7 @@ class A<_, _> {}
 
   test_typeParameters_functionTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T, T>();
 //             ^
 // [context 1] The first definition of this name.
@@ -3940,6 +3943,7 @@ typedef void F<T, T>();
 
   test_typeParameters_functionTypeAlias_wildcard() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<_, _>();
 ''');
   }
