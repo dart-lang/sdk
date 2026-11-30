@@ -2,7 +2,6 @@
 B0 = EntryBlock()
   v6 = Constant(null)
   v1 = Parameter(this)
-  TypeParameters(v1)
   DirectCall Object.(v1)
   Return(v6)
 
@@ -10,7 +9,6 @@ B0 = EntryBlock()
 B0 = EntryBlock()
   v6 = Constant(null)
   v1 = Parameter(this)
-  TypeParameters(v1)
   DirectCall A.(v1)
   Return(v6)
 

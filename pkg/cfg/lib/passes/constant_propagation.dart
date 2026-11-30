@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:cfg/ir/constant_value.dart';
+import 'package:cfg/ir/exceptional_dependencies.dart';
 import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/visitor.dart';
 import 'package:cfg/passes/pass.dart';
@@ -35,8 +36,9 @@ final class ConstantPropagation extends Pass
   final _blockWorkList = <Block>[];
   final _definitionsWorkList = <Definition>[];
 
-  // Whether any reachable [ExceptionalInput] instruction was found.
-  bool _hasExceptionalInputs = false;
+  /// Dependencies between [ExceptionalInput] instructions and
+  /// catch block parameters.
+  final _exceptionalDependencies = ExceptionalDependencies();
 
   ConstantPropagation() : super('ConstantPropagation');
 
@@ -319,6 +321,7 @@ final class ConstantPropagation extends Pass
 
   @override
   void visitParameter(Parameter instr) {
+    _exceptionalDependencies.addParameter(instr);
     // Values of catch block parameters which take values from
     // [ExceptionalInput] instructions are calculated in
     // [visitExceptionalInput].
@@ -329,7 +332,7 @@ final class ConstantPropagation extends Pass
 
   @override
   void visitExceptionalInput(ExceptionalInput instr) {
-    _hasExceptionalInputs = true;
+    _exceptionalDependencies.addExceptionalInput(instr);
     final value = instr.value;
     final isNonConstant = _isNonConstant(value);
     final constantValue = isNonConstant ? null : _getConstantValue(value);
@@ -741,6 +744,13 @@ final class ConstantPropagation extends Pass
   void visitParallelMove(ParallelMove instr) {}
 
   void transform() {
+    for (final instr in _exceptionalDependencies.exceptionalInputs) {
+      if (_exceptionalDependencies
+          .parametersOf(instr)
+          .every(_constantValues.containsKey)) {
+        instr.removeFromGraph();
+      }
+    }
     for (final entry in _constantValues.entries) {
       final instr = entry.key;
       final constantValue = entry.value;
@@ -777,55 +787,8 @@ final class ConstantPropagation extends Pass
       }
       graph.discoverBlocks();
     }
-    if (_hasExceptionalInputs) {
-      _removeUnusedExceptionalInputs();
-    }
     if (!recomputeControlFlow) {
       graph.invalidateInstructionNumbering();
-    }
-  }
-
-  /// Remove unused catch block parameters.
-  /// Remove [ExceptionalInput] instructions without catch block parameters.
-  ///
-  /// TODO: this should be a part of DCE.
-  void _removeUnusedExceptionalInputs() {
-    // Variables which have used catch block parameters in any enclosing catch blocks.
-    final usedVariables = <CatchBlock, BitVector>{};
-    BitVector usedInHandler(CatchBlock handler) {
-      var used = usedVariables[handler];
-      if (used != null) {
-        return used;
-      }
-      used = BitVector(graph.localVariables.length);
-      final outer = handler.exceptionHandler;
-      if (outer != null) {
-        used.addAll(usedInHandler(outer));
-      }
-      for (final instr in handler) {
-        if (instr is! Parameter) break;
-        if (instr.hasExceptionalInputs && instr.hasUses) {
-          used.add(instr.variable.index);
-        }
-      }
-      usedVariables[handler] = used;
-      return used;
-    }
-
-    for (final block in graph.preorder) {
-      final handler = block.exceptionHandler;
-      // Cannot skip blocks without an exception handler here as
-      // handler could have been cleared just now when recomputing control flow.
-      final used = (handler != null) ? usedInHandler(handler) : null;
-      for (final instr in block) {
-        switch (instr) {
-          case Parameter() when instr.hasExceptionalInputs && !instr.hasUses:
-            instr.removeFromGraph();
-          case ExceptionalInput()
-              when used == null || !used[instr.variable.index]:
-            instr.removeFromGraph();
-        }
-      }
     }
   }
 

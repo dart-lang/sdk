@@ -161,7 +161,6 @@ B25 = JoinBlock(B11, B20) idom:B5
 --- doWhileLoop
 B0 = EntryBlock() dominates:(B6)
   v2 = Constant(0)
-  Constant(1)
   v26 = Constant(-1)
   v1 = Parameter(n)
   Goto(B6)
@@ -332,7 +331,6 @@ B3 = TargetBlock() exception-handler:B4 idom:B0
 B4 = CatchBlock() idom:B0
   v38 = Parameter(x)
   v26 = Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v26)
   DirectCall print(v38)
   Goto(B24)
@@ -343,13 +341,8 @@ B24 = JoinBlock(B4, B3) idom:B0
 B0 = EntryBlock() dominates:(B2, B1)
   v4 = Constant(10)
   v6 = Constant(0)
-  Constant(5)
-  Constant(3)
-  Constant(1)
-  Constant(2)
   v59 = Constant(20)
   v84 = Constant(42)
-  Constant(true)
   TryEntry(try-body: B1, catch-block: B2)
 B1 = TargetBlock() exception-handler:B2 idom:B0 dominates:(B17, B16)
   DirectCall print(v4)
@@ -366,8 +359,6 @@ B17 = CatchBlock() exception-handler:B2 idom:B1
   DirectCall print(v59)
   Throw(v57, v58)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   Return(v84)
 
 --- tryWithThrowRethrow
@@ -418,12 +409,8 @@ B14 = TargetBlock() exception-handler:B15 idom:B6
   DirectCall print(v17)
   Return(v12)
 B15 = CatchBlock() idom:B6
-  Parameter(#exception)
-  Parameter(#stackTrace)
   Return(v12)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   Return(v12)
 
 --- throwAfterTry
@@ -438,8 +425,6 @@ B1 = TargetBlock() exception-handler:B2 idom:B0 dominates:(B6)
 B6 = JoinBlock(B1) idom:B1
   Throw(v14)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   Return(v12)
 
 --- tryOnTypedCatchVariable

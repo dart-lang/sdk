@@ -7,7 +7,6 @@ B0 = EntryBlock()
 
 --- A.foo
 B0 = EntryBlock()
-  Parameter(this)
   v2 = Parameter(a)
   v3 = Parameter(b)
   v4 = Parameter(c)
@@ -29,15 +28,11 @@ B0 = EntryBlock()
 --- B.unreachableFieldInit
 B0 = EntryBlock()
   v3 = Constant("Bye")
-  Constant(null)
-  Parameter(this)
   Throw(v3)
 
 --- B.unreachableRedirectingInit
 B0 = EntryBlock()
   v3 = Constant("Bye")
-  Constant(null)
-  Parameter(this)
   Throw(v3)
 
 --- getter B.x
@@ -55,33 +50,22 @@ B0 = EntryBlock()
 --- C.unreachableSuperInit
 B0 = EntryBlock()
   v3 = Constant("Bye")
-  Constant(null)
-  Parameter(this)
   Throw(v3)
 
 --- bar
 B0 = EntryBlock()
   v4 = Constant(null)
-  Parameter(a)
-  Parameter(b)
-  Parameter(c)
   Return(v4)
 
 --- unreachable1
 B0 = EntryBlock()
-  Constant(10)
   v4 = Constant("Bye")
-  Constant(null)
-  Parameter(obj)
   Throw(v4)
 
 --- unreachable2
 B0 = EntryBlock()
   v2 = Constant("12")
-  Constant(10)
   v6 = Constant("Bye")
-  Constant(null)
-  Parameter(obj)
   DirectCall int.parse(v2)
   Throw(v6)
 
@@ -112,10 +96,7 @@ B10 = TargetBlock() idom:B4
 --- unreachableBreak2
 B0 = EntryBlock() dominates:(B10, B9)
   v2 = Constant(0)
-  Constant(2)
-  Constant("Bye")
   v22 = Constant(null)
-  Constant(false)
   v1 = Parameter(n)
   v8 = Comparison int >(v1, v2)
   Branch(v8, true: B9, false: B10)
@@ -128,7 +109,6 @@ B10 = TargetBlock() idom:B0
 B0 = EntryBlock() dominates:(B2, B1)
   v11 = Constant(1)
   v13 = Constant("Bye")
-  Constant(null)
   v20 = Constant(3)
   v22 = Constant("Bye-bye")
   TryEntry(try-body: B1, catch-block: B2)
@@ -136,8 +116,6 @@ B1 = TargetBlock() exception-handler:B2 idom:B0
   DirectCall print(v11)
   Throw(v13)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v20)
   Throw(v22)
 
@@ -152,8 +130,6 @@ B1 = TargetBlock() exception-handler:B2 idom:B0
   DirectCall print(v4)
   Throw(v6)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v13)
   Return(v8)
 
@@ -168,8 +144,6 @@ B1 = TargetBlock() exception-handler:B2 idom:B0
   DirectCall print(v4)
   Return(v16)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v12)
   Throw(v14)
 
@@ -177,7 +151,6 @@ B2 = CatchBlock() idom:B0
 B0 = EntryBlock() dominates:(B2, B1)
   v4 = Constant(1)
   v6 = Constant("Bye")
-  Constant(null)
   v13 = Constant(3)
   v15 = Constant("Bye-bye")
   TryEntry(try-body: B1, catch-block: B2)
@@ -185,58 +158,31 @@ B1 = TargetBlock() exception-handler:B2 idom:B0
   DirectCall print(v4)
   Throw(v6)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v13)
   Throw(v15)
 
 --- unreachableStringInterpolation
 B0 = EntryBlock()
-  Constant("x = ")
-  Constant(", boom = ")
   v6 = Constant("Bye")
-  Constant(null)
-  Parameter(x)
-  Parameter(y)
   Throw(v6)
 
 --- unreachableListLiteral
 B0 = EntryBlock()
-  Constant(<int>)
-  Constant(1)
-  Constant(2)
-  Constant(3)
-  Constant(4)
-  Constant(5)
-  Constant(6)
-  Constant(7)
-  Constant(8)
-  Constant(9)
   v11 = Constant("Bye")
-  Constant(null)
   Throw(v11)
 
 --- unreachableMapLiteral
 B0 = EntryBlock()
-  Constant(<int, String>)
-  Constant(10)
-  Constant("aa")
-  Constant(20)
-  Constant("bb")
-  Constant(30)
   v7 = Constant("Bye")
-  Constant(null)
   Throw(v7)
 
 --- unreachableLogicExpr
 B0 = EntryBlock() dominates:(B6, B10, B5)
   v8 = Constant(true)
   v16 = Constant("Bye")
-  Constant(null)
   v19 = Constant(false)
   v1 = Parameter(c1)
   v2 = Parameter(c2)
-  Parameter(c3)
   Branch(v1, true: B5, false: B6)
 B5 = TargetBlock() idom:B0 dominates:(B14, B13)
   Branch(v2, true: B13, false: B14)
@@ -253,7 +199,6 @@ B10 = JoinBlock(B6, B13) idom:B0
 --- unreachableSwitchExpr
 B0 = EntryBlock()
   v1 = Constant("Bye")
-  Constant(null)
   Throw(v1)
 
 --- unreachableCatchClause
@@ -266,8 +211,6 @@ B1 = TargetBlock() exception-handler:B2 idom:B0
   DirectCall print(v4)
   Goto(B6)
 B2 = CatchBlock() idom:B0
-  Parameter(#exception)
-  Parameter(#stackTrace)
   DirectCall print(v12)
   Goto(B6)
 B6 = JoinBlock(B2, B1) idom:B0
@@ -275,9 +218,7 @@ B6 = JoinBlock(B2, B1) idom:B0
 
 --- unreachableConditional1
 B0 = EntryBlock()
-  Constant(1)
   v2 = Constant("Bye")
-  Constant(null)
   Throw(v2)
 
 --- unreachableConditional2
@@ -297,9 +238,7 @@ B5 = TargetBlock() idom:B0
 
 --- unreachableConditional3
 B0 = EntryBlock() dominates:(B5, B4)
-  Constant(1)
   v7 = Constant("Bye1")
-  Constant(null)
   v10 = Constant("Bye2")
   v1 = Parameter(c)
   Branch(v1, true: B4, false: B5)
@@ -311,26 +250,21 @@ B5 = TargetBlock() idom:B0
 --- unreachableRecordIndexGet
 B0 = EntryBlock()
   v1 = Constant("Bye")
-  Constant(null)
   Throw(v1)
 
 --- unreachableRecordNameGet
 B0 = EntryBlock()
   v1 = Constant("Bye")
-  Constant(null)
   Throw(v1)
 
 --- unreachableRecordLiteral
 B0 = EntryBlock()
-  Constant(1)
   v2 = Constant("Bye")
-  Constant(null)
   Throw(v2)
 
 --- unreachableForInit
 B0 = EntryBlock()
   v1 = Constant("Bye")
-  Constant(null)
   Throw(v1)
 
 --- main
@@ -340,10 +274,6 @@ B0 = EntryBlock()
 
 --- field-init unreachableFieldInitializer
 B0 = EntryBlock()
-  Constant(<num>)
-  Constant(10)
-  Constant(1)
   v4 = Constant("Bye")
-  Constant(null)
   Throw(v4)
 

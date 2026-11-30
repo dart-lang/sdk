@@ -51,7 +51,6 @@ B37 = TargetBlock() idom:B32
 
 --- chainedHeaders
 B0 = EntryBlock() dominates:(B2)
-  Constant(17)
   v11 = Constant(0)
   v18 = Constant(2)
   v25 = Constant(null)
@@ -79,14 +78,8 @@ B22 = TargetBlock() idom:B14
 
 --- selfLoop
 B0 = EntryBlock() dominates:(B2)
-  Constant(true)
-  v9 = Constant(1)
-  Constant(null)
-  v1 = Parameter(i)
   Goto(B2)
 B2 = JoinBlock(B0, B2) idom:B0 loop-header (depth:1 body:(B2) back-edges:(B2))
-  v15 = Phi(v1, v10)
-  v10 = BinaryIntOp +(v15, v9)
   Goto(B2)
 
 --- irreducible

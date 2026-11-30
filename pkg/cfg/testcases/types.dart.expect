@@ -2,7 +2,6 @@
 B0 = EntryBlock()
   v6 = Constant(null)
   v1 = Parameter(this)
-  TypeParameters(v1)
   DirectCall Object.(v1)
   Return(v6)
 
@@ -22,11 +21,9 @@ B0 = EntryBlock()
 --- A.foo
 B0 = EntryBlock() dominates:(B12, B14, B11)
   v9 = Constant(null)
-  v1 = Parameter(#functionTypeParameters)
   v2 = Parameter(this)
   v3 = Parameter(o)
   v5 = TypeParameters(v2)
-  TypeParameters(v1)
   v10 = TypeTest(v3, v5, v9, List<A.T%>)
   Branch(v10, true: B11, false: B12)
 B11 = TargetBlock() idom:B0

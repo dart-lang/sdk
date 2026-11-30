@@ -14,8 +14,6 @@ B0 = EntryBlock()
 
 --- test2
 B0 = EntryBlock() dominates:(B5)
-  Constant(0)
-  Constant(1)
   v27 = Constant(UnboxedIntConstant(0))
   v29 = Constant(UnboxedIntConstant(1))
   v1 = Parameter(n)   # RA: param[0] <- ()
@@ -40,9 +38,7 @@ B11 = TargetBlock() idom:B5
 
 --- test3
 B0 = EntryBlock() dominates:(B7, B13, B6)
-  Constant(1)
   v19 = Constant(5)
-  Constant(2)
   v35 = Constant(UnboxedIntConstant(1))
   v1 = Parameter(a1)   # RA: param[0] <- ()
   v2 = Parameter(a2)   # RA: param[1] <- ()
@@ -76,14 +72,6 @@ B13 = JoinBlock(B21, B6) idom:B0
 
 --- test4
 B0 = EntryBlock() dominates:(B6, B14, B5)
-  Constant(1.0)
-  Constant(2.0)
-  Constant(3.0)
-  Constant(4.0)
-  Constant(5.0)
-  Constant(6.0)
-  Constant(7.0)
-  Constant(8.0)
   v42 = Constant(UnboxedDoubleConstant(1.0))
   v43 = Constant(UnboxedDoubleConstant(2.0))
   v44 = Constant(UnboxedDoubleConstant(3.0))

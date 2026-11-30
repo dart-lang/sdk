@@ -32,10 +32,9 @@ Basic blocks in the control flow graph extend `Block` and are named `*Block`.
 There are also dedicated abstract base classes for certain common classes of instructions such as `CallInstruction`, `LoadField`, `StoreField`, `Box`, `Unbox`.
 Always pick the most specific base class when selecting a base class for the new instruction.
 
-### Mixins, interfaces, and corresponding instruction properties
+### Mixins and corresponding instruction properties
 
-An instruction class should mix in certain mixins and implement certain interfaces
-depending on its properties.
+An instruction class should mix in certain mixins depending on its properties.
 
 | Throwing Dart exceptions                | Instruction class                      |
 | --------------------------------------- | -------------------------------------- |
@@ -56,10 +55,16 @@ depending on its properties.
 
 Idempotent instructions with extra fields should also define `bool attributesEqual(covariant <InstructionClass> other)` to check if their fields match to be considered idempotent.
 
+If an instruction ends a basic block, then it should mix in `ControlFlowInstruction`.
+
 If an instruction is intended to be used only by certain back-end(s), then it should mix in `BackendInstruction`.
 Such instructions are usually generated during a lowering pass specific to certain back-end(s).
 
-If an instruction ends a basic block, then it should implement the marker interface `ControlFlowInstruction`.
+For example:
+```dart
+final class CompareAndBranch extends Instruction
+    with NoThrow, Pure, ControlFlowInstruction, BackendInstruction {
+```
 
 ### Constructor
 
@@ -86,6 +91,24 @@ Instructions can also override getters describing the result of the instruction,
 All instruction properties should be provable at compile time and monotonic with respect to optimization passes.
 For example, if `canBeNull` of the instruction returns `false` at some point, it should remain `false` throughout the rest of the pipeline.
 If `canBeNull` returns `true`, then after optimization passes it can return either `true` or `false`.
+
+### Dead code elimination
+
+The `bool get canBeEliminated` getter determines whether an instruction can be removed
+by dead code elimination when its result is not used.
+By default, it returns `true` if the instruction can neither throw nor have side-effects
+(`!(canThrow || hasSideEffects)`). Blocks and `ControlFlowInstruction`s are never eliminated.
+
+Override `canBeEliminated` in the following cases:
+- The instruction can throw or has side-effects, but it is still safe to remove it if its result is not used.
+  For example, allocation instructions such as `AllocateObject`
+  can throw `OutOfMemoryError`, but they can be eliminated if the allocated object is not used,
+  so they override `canBeEliminated` to return `true`.
+- The instruction neither throws nor has side-effects, but it should not be removed.
+  Note that instructions which do not yield a value (non-`Definition`s) never have uses, so they are removed
+  unconditionally if `canBeEliminated` returns `true`. Such instructions usually exist only for their effects and
+  should override `canBeEliminated` to return `false` unless they are covered by `canThrow` or `hasSideEffects`.
+  For example, `ReachabilityFence` overrides `canBeEliminated` to return `false`.
 
 ### Dispatcher for visitors
 
