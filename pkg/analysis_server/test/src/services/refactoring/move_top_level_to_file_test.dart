@@ -312,6 +312,384 @@ class A {}
     await verifyCommandEdits(action.command!, expected);
   }
 
+  Future<void> test_exports_barrelConsumer() async {
+    mainFilePath = join(projectFolderPath, 'lib', 'src', 'main.dart');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/src/main.dart';
+''');
+    newFile(join(projectFolderPath, 'lib', 'consumer.dart'), '''
+import 'package:test/barrel.dart';
+
+B? b;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/src/b.dart';
+export 'package:test/src/main.dart';
+>>>>>>>>>> lib/src/b.dart created
+class B {}
+>>>>>>>>>> lib/src/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  /// We don't update conditionals because it's not clear what the user would
+  /// expect. This might mean we leave an analysis error for them to resolve.
+  Future<void> test_exports_conditional() async {
+    newFile(join(projectFolderPath, 'lib', 'main_io.dart'), '''
+class A {}
+
+class B {}
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' if (dart.library.io) 'main_io.dart';
+''');
+    newFile(join(projectFolderPath, 'lib', 'consumer.dart'), '''
+import 'package:test/barrel.dart';
+
+B? b;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_existingDestination_alreadyExported() async {
+    newFile(join(projectFolderPath, 'lib', 'b.dart'), '''
+class Existing {}
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/b.dart' show Existing;
+export 'main.dart' show B;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+class Existing {}
+
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B, Existing;
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_existingDestination_isExportingFile() async {
+    newFile(join(projectFolderPath, 'lib', 'b.dart'), '''
+export 'main.dart' show B;
+
+class Existing {}
+''');
+    var originalSource = '''
+class A {}
+
+class B^ extends A {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+
+import 'package:test/main.dart';
+
+class Existing {}
+
+class B extends A {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  /// When we add a new export, if the destination existed and had other
+  /// declarations in it, we use `show` to avoid bringing all those other new
+  /// declarations in.
+  Future<void> test_exports_existingDestination_notYetExported() async {
+    newFile(join(projectFolderPath, 'lib', 'b.dart'), '''
+class Existing {}
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart';
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+class Existing {}
+
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B;
+export 'package:test/main.dart';
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_getterMoving_setterStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' show b;
+''');
+    var originalSource = '''
+set b(int value) {}
+
+int get ^b => 1;
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+int get b => 1;
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show b;
+export 'package:test/main.dart' show b;
+>>>>>>>>>> lib/main.dart
+set b(int value) {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'b',
+    );
+  }
+
+  Future<void> test_exports_hide_movingAndStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' hide A, B;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+
+class C {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'main.dart' hide A;
+>>>>>>>>>> lib/main.dart
+class A {}
+
+class C {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_hide_movingHiddenAndVisible() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' hide B;
+''');
+    var originalSource = '''
+class A {}
+
+class [!B {}
+
+class C!] {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+
+class C {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show C;
+export 'package:test/main.dart';
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _multipleDeclarations(
+      originalSource: originalSource,
+      expected: expected,
+      count: 2,
+    );
+  }
+
+  Future<void> test_exports_privateDeclaration() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart';
+''');
+    var originalSource = '''
+class A {}
+
+class _B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/__b.dart created
+class _B {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: '_B',
+    );
+  }
+
+  Future<void> test_exports_sameLibrary_part() async {
+    var partFilePath = join(projectFolderPath, 'lib', 'b.dart');
+    newFile(partFilePath, '''
+part of 'main.dart';
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' show B;
+''');
+    var originalSource = '''
+part 'b.dart';
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+part of 'main.dart';
+
+class B {}
+>>>>>>>>>> lib/main.dart
+part 'b.dart';
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+      destinationFilePath: partFilePath,
+    );
+  }
+
+  Future<void> test_exports_show_movingAndStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' show A, B, c;
+''');
+    var originalSource = '''
+class A {}
+
+[!class B {}
+
+int c = 1;!]
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+
+int c = 1;
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B, c;
+export 'package:test/main.dart' show A;
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _multipleDeclarations(
+      originalSource: originalSource,
+      expected: expected,
+      count: 2,
+    );
+  }
+
+  Future<void> test_exports_show_onlyMoving() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' show B;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B;
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_show_onlyStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' show A;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
   Future<void> test_imports_declarationInSrc() async {
     var libFilePath = join(projectFolderPath, 'lib', 'a.dart');
     var srcFilePath = join(projectFolderPath, 'lib', 'src', 'a.dart');

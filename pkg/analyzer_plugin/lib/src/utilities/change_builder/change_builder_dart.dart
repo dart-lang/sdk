@@ -1881,6 +1881,9 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
   final _DartFileEditBuilderRevertData _revertData =
       _DartFileEditBuilderRevertData();
 
+  late final bool _sortCombinators =
+      resolvedUnit.analysisOptions.codeStyleOptions.sortCombinators;
+
   /// Initializes a newly created builder to build a source file edit within the
   /// change being built by the given [changeBuilder].
   ///
@@ -2488,6 +2491,57 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
         member is MethodDeclaration,
   );
 
+  /// Removes [names] from the `show` and `hide` combinators of [directive],
+  /// deleting [directive] if any `show` combinator becomes empty.
+  void removeNamesFromCombinators(
+    NamespaceDirective directive,
+    Iterable<String> names,
+  ) {
+    var toRemove = names.toSet();
+    if (toRemove.isEmpty || directive.combinators.isEmpty) return;
+
+    if (directive.combinators.whereType<ShowCombinator>().any(
+      (show) =>
+          show.shownNames.isNotEmpty &&
+          show.shownNames.every((id) => toRemove.contains(id.name)),
+    )) {
+      var lineInfo = resolvedUnit.lineInfo;
+      var nextToken = directive.endToken.next!;
+      var endLine = lineInfo.getLocation(directive.end).lineNumber;
+      var isAloneOnLine =
+          lineInfo.getLocation(directive.offset).columnNumber == 1 &&
+          (nextToken.isEof ||
+              !lineInfo.onSameLine(directive.end, nextToken.offset));
+      var end = isAloneOnLine && endLine < lineInfo.lineCount
+          ? lineInfo.getOffsetOfLineAfter(directive.end)
+          : directive.end;
+      addDeletion(range.startOffsetEndOffset(directive.offset, end));
+      return;
+    }
+
+    for (var combinator in directive.combinators) {
+      var identifiers = switch (combinator) {
+        ShowCombinator(:var shownNames) => shownNames,
+        HideCombinator(:var hiddenNames) => hiddenNames,
+      };
+      var remaining = [
+        for (var id in identifiers)
+          if (!toRemove.contains(id.name)) id.name,
+      ];
+      if (remaining.length == identifiers.length) continue;
+
+      if (remaining.isEmpty) {
+        addDeletion(range.endEnd(combinator.beginToken.previous!, combinator));
+      } else {
+        if (_sortCombinators) remaining.sort();
+        addSimpleReplacement(
+          range.node(combinator),
+          '${combinator.keyword.lexeme} ${remaining.join(', ')}',
+        );
+      }
+    }
+  }
+
   @override
   void replaceTypeWithFuture({
     required TypeAnnotation? typeAnnotation,
@@ -2589,9 +2643,7 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
       }
     }
 
-    var sortCombinators = resolvedUnit.session.analysisContext
-        .getAnalysisOptionsForFile(resolvedUnit.file)
-        .isLintEnabled('combinators_ordering');
+    var sortCombinators = _sortCombinators;
     var quote = _codeStyleOptions.preferredQuoteForUris(
       unit.directives.whereType<NamespaceDirective>(),
     );

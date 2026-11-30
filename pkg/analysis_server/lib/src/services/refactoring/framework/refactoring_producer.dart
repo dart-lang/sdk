@@ -14,6 +14,7 @@ import 'package:analysis_server/src/utilities/extensions/list.dart';
 import 'package:analysis_server_plugin/edit/correction_utils.dart';
 import 'package:analysis_server_plugin/src/utilities/selection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/analysis/session.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/src/dart/analysis/session_helper.dart';
@@ -170,6 +171,9 @@ abstract class RefactoringProducer {
 
   /// Return the offset of the beginning of the selection range.
   int get selectionOffset => refactoringContext.selectionOffset;
+
+  /// Return the analysis session for [unitResult].
+  AnalysisSession get session => unitResult.session;
 
   /// Return the helper used to efficiently access resolved units.
   AnalysisSessionHelper get sessionHelper => refactoringContext.sessionHelper;

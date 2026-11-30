@@ -4574,6 +4574,54 @@ class C {
     expect(resultCode, '110022');
   }
 
+  Future<void> test_removeNamesFromCombinators_export_hide_all() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' hide B;\n",
+      ['B'],
+      "export 'package:foo/a.dart';\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_hide_partial() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' hide A, B;\n",
+      ['B'],
+      "export 'package:foo/a.dart' hide A;\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_noMatch() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' show A;\n",
+      ['B'],
+      "export 'package:foo/a.dart' show A;\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_show_all() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' show B;\n",
+      ['B'],
+      '',
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_export_show_partial() async {
+    await _assertRemoveNamesFromCombinators(
+      "export 'package:foo/a.dart' show A, B;\n",
+      ['B'],
+      "export 'package:foo/a.dart' show A;\n",
+    );
+  }
+
+  Future<void> test_removeNamesFromCombinators_import_show_partial() async {
+    await _assertRemoveNamesFromCombinators(
+      "import 'package:foo/a.dart' show A, B;\n",
+      ['B'],
+      "import 'package:foo/a.dart' show A;\n",
+    );
+  }
+
   Future<void> test_replaceTypeWithFuture() async {
     var path = convertPath('/home/test/lib/test.dart');
     addSource(path, 'String f() {}');
@@ -4699,6 +4747,30 @@ import 'dart:math';
 
 part 'src/part.dart';
 ''');
+  }
+
+  Future<void> _assertRemoveNamesFromCombinators(
+    String content,
+    Iterable<String> names,
+    String expected,
+  ) async {
+    var path = convertPath('/home/test/lib/test.dart');
+    addSource(path, content);
+    var resolvedUnit = await resolveFile(path);
+    var directive = resolvedUnit.unit.directives.single as NamespaceDirective;
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      (builder as DartFileEditBuilderImpl).removeNamesFromCombinators(
+        directive,
+        names,
+      );
+    });
+    var edits = getEdits(builder);
+    if (expected == content) {
+      expect(edits, isEmpty);
+    }
+    expect(SourceEdit.applySequence(content, edits), expected);
   }
 }
 
