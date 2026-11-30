@@ -1,0 +1,36 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/null_aware_elements/constant_null_aware_map_entry_value_key_order.dart:8:21: Error: Constant evaluation error:
+// const Map<int, int> m1 = <int, int>{1 ~/ 0: ?nullVal};
+//                     ^
+// pkg/front_end/testcases/null_aware_elements/constant_null_aware_map_entry_value_key_order.dart:8:39: Context: Binary operator '~/' on '1' requires non-zero divisor, but divisor was '0'.
+// const Map<int, int> m1 = <int, int>{1 ~/ 0: ?nullVal};
+//                                       ^
+// pkg/front_end/testcases/null_aware_elements/constant_null_aware_map_entry_value_key_order.dart:8:21: Context: While analyzing:
+// const Map<int, int> m1 = <int, int>{1 ~/ 0: ?nullVal};
+//                     ^
+//
+// pkg/front_end/testcases/null_aware_elements/constant_null_aware_map_entry_value_key_order.dart:9:21: Error: Constant evaluation error:
+// const Map<int, int> m2 = <int, int>{badKey: ?nullVal};
+//                     ^
+// pkg/front_end/testcases/null_aware_elements/constant_null_aware_map_entry_value_key_order.dart:9:37: Context: Expected constant '"not an int"' to be of type 'int', but was of type 'String'.
+// const Map<int, int> m2 = <int, int>{badKey: ?nullVal};
+//                                     ^
+// pkg/front_end/testcases/null_aware_elements/constant_null_aware_map_entry_value_key_order.dart:9:21: Context: While analyzing:
+// const Map<int, int> m2 = <int, int>{badKey: ?nullVal};
+//                     ^
+//
+import self as self;
+import "dart:core" as core;
+
+static const field core::int? nullVal = #C1;
+static const field dynamic badKey = #C2;
+static const field core::Map<core::int, core::int> m1 = invalid-expression "Binary operator '~/' on '1' requires non-zero divisor, but divisor was '0'.";
+static const field core::Map<core::int, core::int> m2 = invalid-expression "Expected constant '\"not an int\"' to be of type 'int', but was of type 'String'.";
+
+constants  {
+  #C1 = null
+  #C2 = "not an int"
+}

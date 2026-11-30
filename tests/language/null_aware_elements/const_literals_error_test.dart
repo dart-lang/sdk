@@ -146,4 +146,10 @@ const map10 = {intConst: null, 0: ?intConst, null: 1, stringConst: 1};
 //                                ^
 // [analyzer] STATIC_WARNING.INVALID_NULL_AWARE_OPERATOR
 
+const map11 = <int, int>{1 ~/ 0: ?nullConst};
+//    ^
+// [cfe] Constant evaluation error:
+//                       ^^^^^^
+// [analyzer] COMPILE_TIME_ERROR.CONST_EVAL_THROWS_IDBZE
+
 main() {}
