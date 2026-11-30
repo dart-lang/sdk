@@ -439,5 +439,54 @@ void main() {
         );
       },
     );
+
+    test('addClient attaches non-artificial client and forwards parameterless '
+        'service extension calls', () async {
+      final service = await createDartRuntimeServiceForTest(
+        config: const DartRuntimeServiceOptions(autoStart: false),
+      );
+
+      final providerController = StreamChannelController<String>();
+      final providerPeer = json_rpc.Peer(providerController.local)
+        ..registerMethod(
+          'ping',
+          (json_rpc.Parameters params) => <String, Object?>{
+            'type': 'Pong',
+            'emptyParams': params.asMapOrEmpty.isEmpty,
+          },
+        );
+      unawaited(providerPeer.listen());
+      addTearDown(providerPeer.close);
+
+      final providerClient = service.addClient(
+        connection: providerController.foreign,
+        name: 'provider',
+      );
+      expect(providerClient.artificial, isFalse);
+
+      await providerPeer.sendRequest('registerService', <String, Object?>{
+        'service': 'ping',
+        'alias': 'ping',
+      });
+
+      final callerController = StreamChannelController<String>();
+      final callerPeer = json_rpc.Peer(callerController.local);
+      unawaited(callerPeer.listen());
+      addTearDown(callerPeer.close);
+
+      final callerClient = service.addClient(
+        connection: callerController.foreign,
+        name: 'caller',
+      );
+      expect(callerClient.artificial, isFalse);
+
+      final result = await callerPeer.sendRequest(
+        '${providerClient.namespace}.ping',
+      );
+      expect(
+        result,
+        equals(<String, Object?>{'type': 'Pong', 'emptyParams': true}),
+      );
+    });
   });
 }

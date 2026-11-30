@@ -22,19 +22,7 @@ base class FakeDartRuntimeServiceBackend extends DartRuntimeServiceBackend
   Future<void> initialize() async {}
 
   @override
-  Future<void> onServiceReady(DartRuntimeService service) async {}
-
-  @override
   Future<void> shutdown() async {}
-
-  @override
-  Future<void> clearState() async {}
-
-  @override
-  Future<void> onServerStarted() async {}
-
-  @override
-  Future<void> onServerShutdown() async {}
 
   @override
   UnmodifiableListView<ServiceRpcHandler> get rpcs =>

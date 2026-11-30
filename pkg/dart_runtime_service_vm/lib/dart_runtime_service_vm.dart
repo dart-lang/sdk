@@ -182,11 +182,6 @@ class DartRuntimeServiceVMBackend
   }
 
   @override
-  Future<void> clearState() async {
-    // Do nothing for now.
-  }
-
-  @override
   Future<void> shutdown() async {
     _logger.info('Shutting down...');
     await _ddsManager.shutdown();
