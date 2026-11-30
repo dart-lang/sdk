@@ -25,9 +25,7 @@ class InstallCommand extends DartdevCommand {
       '''Install or upgrade a Dart CLI tool for global use.
 
 Install all executables specified in a package's pubspec.yaml executables
-section (https://dart.dev/tools/pub/pubspec#executables) on the PATH. If the
-executables section doesn't exist, installs all `bin/*.dart` entry points as
-executables.
+section (https://dart.dev/tools/pub/pubspec#executables) on the PATH.
 
 If the same package has been previously installed, it will be overwritten.
 

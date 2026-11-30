@@ -90,9 +90,7 @@ void main([List<String> args = const []]) async {
 Install or upgrade a Dart CLI tool for global use.
 
 Install all executables specified in a package's pubspec.yaml executables
-section (https://dart.dev/tools/pub/pubspec#executables) on the PATH. If the
-executables section doesn't exist, installs all `bin/*.dart` entry points as
-executables.
+section (https://dart.dev/tools/pub/pubspec#executables) on the PATH.
 
 If the same package has been previously installed, it will be overwritten.
 
@@ -911,6 +909,58 @@ void main(List<String> args) {
       expect(toolResult.exitCode, testExitCode);
     });
   });
+
+  skippableTest(
+    'dart install without executables section',
+    timeout: longTimeout,
+    () async {
+      await inTempDir((tempUri) async {
+        final binDir = Directory.fromUri(tempUri.resolve('install/bin'));
+
+        final environment = {
+          _dartDirectoryEnvKey: tempUri.toFilePath(),
+          'PATH':
+              '${binDir.path}$_pathEnvVarSeparator${Platform.environment['PATH']!}',
+        };
+
+        const appName = 'test_app';
+        final dartAppUri = tempUri.resolve('$appName/');
+        final pubspec = File.fromUri(dartAppUri.resolve('pubspec.yaml'));
+        await pubspec.create(recursive: true);
+        for (final script in [appName, 'other_app']) {
+          final file = File.fromUri(dartAppUri.resolve('bin/$script.dart'));
+          await file.create(recursive: true);
+          await file.writeAsString('void main() {}\n');
+        }
+
+        for (final (executablesSection, expectedError) in [
+          ('', 'The pubspec.yaml contained no executables section.'),
+          (
+            'executables: {}\n',
+            'The pubspec.yaml executables section contained no executables.',
+          ),
+        ]) {
+          await pubspec.writeAsString('''
+name: $appName
+environment:
+  sdk: '^${Platform.version.split(' ').first}'
+$executablesSection''');
+
+          final installResult = await _runDartdev(
+            fromDartdevSource,
+            'install',
+            [dartAppUri.toFilePath()],
+            null,
+            environment,
+            expectedExitCode: errorExitCode,
+          );
+
+          expect(installResult.stderr, contains(expectedError));
+          expect(binDir.existsSync(), isFalse);
+        }
+      });
+    },
+  );
 
   skippableTest(
     'dart install hooks user-defines and failures',
