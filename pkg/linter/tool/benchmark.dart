@@ -7,7 +7,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
-import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/src/lint/analysis_rule_timers.dart';
 import 'package:analyzer/src/lint/config.dart';
 import 'package:analyzer/src/lint/registry.dart';
@@ -72,14 +71,11 @@ Future<void> lintFiles(
   var errorWatcher = _ErrorWatchingSink(previousErrorSink);
   errorSink = errorWatcher;
   try {
-    var diagnostics = await TestLinter(
-      rules,
-      dartSdkPath,
-    ).lintFiles(filesToLint);
+    // Lint diagnostics in the benchmarked files are expected, and do not
+    // affect the exit code.
+    await TestLinter(rules, dartSdkPath).lintFiles(filesToLint);
     if (errorWatcher.encounteredError) {
       exitCode = loggedAnalyzerErrorExitCode;
-    } else if (diagnostics.isNotEmpty) {
-      exitCode = _maxSeverity(diagnostics);
     }
   } finally {
     errorSink = previousErrorSink;
@@ -224,11 +220,6 @@ Future<void> writeBenchmarks(
 
 String _formatMilliseconds(int microseconds) =>
     (microseconds / 1000).toStringAsFixed(3);
-
-int _maxSeverity(List<Diagnostic> diagnostics) => diagnostics.fold(
-  0,
-  (value, e) => math.max(value, e.diagnosticCode.severity.ordinal),
-);
 
 class Stat implements Comparable<Stat> {
   final String name;

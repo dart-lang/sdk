@@ -7,6 +7,8 @@ import 'dart:io';
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/src/lint/analysis_rule_timers.dart';
 import 'package:linter/src/rules/prefer_single_quotes.dart';
@@ -31,6 +33,31 @@ void main() {
     tearDown(() {
       exitCode = originalExitCode;
       errorSink = originalErrorSink;
+    });
+
+    test('does not set exitCode when files produce lint diagnostics', () async {
+      await d.dir('pkg', [
+        d.file('sample.dart', 'var s = "hello";\n'),
+      ]).create();
+      var file = File('${d.sandbox}/pkg/sample.dart');
+
+      await lintFiles([file], rules: [PreferSingleQuotes()], dartSdkPath: null);
+
+      expect(exitCode, 0);
+    });
+
+    test('sets exitCode when a rule throws', () async {
+      await d.dir('pkg', [
+        d.file('sample.dart', 'var s = "hello";\n'),
+      ]).create();
+      var file = File('${d.sandbox}/pkg/sample.dart');
+      var errors = StringBuffer();
+      errorSink = errors;
+
+      await lintFiles([file], rules: [_ThrowingRule()], dartSdkPath: null);
+
+      expect(exitCode, loggedAnalyzerErrorExitCode);
+      expect(errors.toString(), contains('Exception while using a'));
     });
 
     test('resets timers between runs and preserves sub-ms precision', () async {
@@ -106,5 +133,28 @@ class _SlowFirstRunRule extends AnalysisRule {
       while (watch.elapsedMilliseconds < 25) {}
     }
     runCount++;
+  }
+}
+
+class _ThrowingRule extends AnalysisRule {
+  new() : super(name: 'throwing_rule', description: 'Test rule.');
+
+  @override
+  DiagnosticCode get diagnosticCode =>
+      TestDiagnosticCode('throwing_rule', 'Test diagnostic');
+
+  @override
+  void registerNodeProcessors(
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
+    registry.addCompilationUnit(this, _ThrowingVisitor());
+  }
+}
+
+class _ThrowingVisitor extends SimpleAstVisitor<void> {
+  @override
+  void visitCompilationUnit(CompilationUnit node) {
+    throw StateError('Thrown by test rule.');
   }
 }
