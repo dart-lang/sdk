@@ -318,21 +318,40 @@ void foo(int Function(String s) f) {}
   test_genericFunctionType_incomplete() {
     parseTestCodeWithDiagnostics(r'''
 void f(int Function(
-//         ^^^^^^^^
-// [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
 //                  ^
+// [diag.missingIdentifier][column 21][length 0] Expected an identifier.
 // [diag.missingFunctionBody][column 21][length 0] A function body must be provided.
 // [diag.expectedToken][column 21][length 1] Expected to find ')'.
 ''');
   }
 
   test_genericFunctionType_noIdentifier() {
-    parseTestCodeWithDiagnostics(r'''
+    var parseResult = parseTestCodeWithDiagnostics(r'''
 f(Function(void)) {}
-//^^^^^^^^
-// [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
-//             ^
+//              ^
 // [diag.missingIdentifier] Expected an identifier.
+''');
+
+    var f = parseResult.findNode.topLevelFunctionDeclaration('f');
+    var node = f.formalParameters.allFormalParameters.single;
+    assertParsedNodeText(node, r'''
+RegularFormalParameter
+  type: GenericFunctionType
+    functionKeyword: Function
+    parameters: FormalParameterList
+      leftParenthesis: (
+      requiredPositionalFormalParameters
+        RegularFormalParameter
+          type: NamedType
+            name: void
+      rightParenthesis: )
+    parameters(v1): FormalParameterList
+      leftParenthesis: (
+      parameter: RegularFormalParameter
+        type: NamedType
+          name: void
+      rightParenthesis: )
+  name: <empty> <synthetic>
 ''');
   }
 
