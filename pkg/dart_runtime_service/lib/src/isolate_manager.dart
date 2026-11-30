@@ -22,12 +22,16 @@ enum IsolateState {
 
 /// Base class for representing the state of a running isolate.
 base class RunningIsolate {
-  RunningIsolate({required this.id, required this.name})
-    : _state = IsolateState.unknown;
+  RunningIsolate({
+    required this.id,
+    required this.name,
+    this.isSystemIsolate = false,
+  }) : _state = IsolateState.unknown;
 
   late final _logger = Logger('Isolate ($name)');
+  final String id;
   final String name;
-  final int id;
+  final bool isSystemIsolate;
   IsolateState get state => _state;
   IsolateState _state;
 
@@ -78,20 +82,27 @@ base class RunningIsolate {
 /// The [IsolateManager] also handles the `resume` RPC, which checks the
 /// resume approvals in the target [RunningIsolate] to determine if the
 /// isolate should be resumed or wait for additional approvals to be granted.
-abstract base class IsolateManager {
+abstract base class IsolateManager<I extends RunningIsolate> {
+  static const kIsolateId = 'isolateId';
+  static const kIsolateIdPrefix = 'isolates/';
+  static const kRootIsolateId = '${kIsolateIdPrefix}root';
+
+  /// Formats a numeric isolate [id] into the standard `isolates/<id>` string.
+  static String isolateIdFromNumber(int id) => '$kIsolateIdPrefix$id';
+
   final _logger = Logger('$IsolateManager');
-  final isolates = <int, RunningIsolate>{};
+  final isolates = <String, I>{};
 
   /// The ID of the root isolate.
   ///
   /// Used to support the `isolates/root` isolate ID.
-  int? _rootIsolateId;
+  String? _rootIsolateId;
 
   @protected
-  int? get rootIsolateId => _rootIsolateId;
+  String? get rootIsolateId => _rootIsolateId;
 
   @protected
-  set rootIsolateId(int? value) => _rootIsolateId = value;
+  set rootIsolateId(String? value) => _rootIsolateId = value;
 
   @mustCallSuper
   Future<void> shutdown() async {
@@ -100,6 +111,7 @@ abstract base class IsolateManager {
       isolate.shutdown();
     }
     isolates.clear();
+    _rootIsolateId = null;
   }
 
   /// Forwards the RPC request for [method] to be handled in the context of an
@@ -113,14 +125,11 @@ abstract base class IsolateManager {
   });
 
   /// Initializes state for a newly started isolate.
-  void isolateStarted({
-    required RunningIsolate isolate,
-    bool isSystemIsolate = false,
-  }) {
+  void isolateStarted({required I isolate}) {
     if (_logger.isLoggable(Level.FINE)) {
       _logger.fine('Starting isolate: $isolate');
     }
-    if (_rootIsolateId == null && !isSystemIsolate) {
+    if (_rootIsolateId == null && !isolate.isSystemIsolate) {
       if (_logger.isLoggable(Level.FINE)) {
         _logger.fine('$isolate is the root isolate.');
       }
@@ -131,7 +140,7 @@ abstract base class IsolateManager {
   }
 
   /// Cleans up state for an isolate that has exited.
-  void isolateExited({required int id}) {
+  void isolateExited({required String id}) {
     final isolate = isolates.remove(id);
     if (isolate == null) {
       _logger.warning(
@@ -139,6 +148,9 @@ abstract base class IsolateManager {
         'Ignoring.',
       );
       return;
+    }
+    if (_rootIsolateId == id) {
+      _rootIsolateId = null;
     }
     if (_logger.isLoggable(Level.FINE)) {
       _logger.fine('Isolate exited: $isolate');
@@ -153,43 +165,37 @@ abstract base class IsolateManager {
   ///
   /// If the isolate ID is not associated with a running isolate, null is
   /// returned.
-  RunningIsolate? lookupIsolateFromParams({
+  I? lookupIsolateFromParams({
     required String method,
     required Map<String, Object?> params,
   }) {
-    const kIsolateId = 'isolateId';
-    const kIsolateIdPrefix = 'isolates/';
-    assert(params.containsKey(kIsolateId));
-    final isolateIdParam = params[kIsolateId] as String;
+    final isolateIdParam = params[kIsolateId];
 
     Never throwInvalidIsolateId() => throw json_rpc.RpcException(
       json_rpc_error.INVALID_PARAMS,
       'Invalid params',
-      data: {
+      data: <String, Object?>{
         'details':
             "$method: invalid '$kIsolateId' parameter: "
             '$isolateIdParam',
       },
     );
 
-    if (!isolateIdParam.startsWith(kIsolateIdPrefix)) {
+    if (isolateIdParam is! String ||
+        !isolateIdParam.startsWith(kIsolateIdPrefix) ||
+        isolateIdParam.length == kIsolateIdPrefix.length) {
       _logger.warning('Malformed $kIsolateId: $isolateIdParam');
       throwInvalidIsolateId();
     }
 
-    final isolateId = isolateIdParam.substring(kIsolateIdPrefix.length);
-    int id;
-    if (isolateId == 'root') {
+    final String id;
+    if (isolateIdParam == kRootIsolateId) {
       if (_rootIsolateId == null) {
         throwInvalidIsolateId();
       }
       id = _rootIsolateId!;
     } else {
-      try {
-        id = int.parse(isolateId);
-      } on FormatException {
-        throwInvalidIsolateId();
-      }
+      id = isolateIdParam;
     }
     return isolates[id];
   }
