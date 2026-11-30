@@ -18,6 +18,7 @@ main() {
 class ParameterTest extends ParserDiagnosticsTest {
   void test_required_functionType_noIdentifier_eof() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 f(Function(void)) {}
 //             ^
 // [diag.missingIdentifier] Expected an identifier.

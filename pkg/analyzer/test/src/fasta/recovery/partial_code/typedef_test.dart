@@ -826,6 +826,7 @@ CompilationUnit
 
   void test_typedef_keyword_functionNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef int f() {}
 //            ^
 // [diag.expectedToken] Expected to find ';'.
@@ -860,6 +861,7 @@ CompilationUnit
 
   void test_typedef_keyword_functionVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void f() {}
 //             ^
 // [diag.expectedToken] Expected to find ';'.

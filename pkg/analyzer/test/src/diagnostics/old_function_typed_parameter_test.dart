@@ -326,6 +326,26 @@ void f(int Function(
 ''');
   }
 
+  test_genericFunctionType_noIdentifier() {
+    parseTestCodeWithDiagnostics(r'''
+f(Function(void)) {}
+//^^^^^^^^
+// [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+//             ^
+// [diag.missingIdentifier] Expected an identifier.
+''');
+  }
+
+  test_incomplete_beforeMethod() {
+    parseTestCodeWithDiagnostics(r'''
+class C { m( int a(b) => 0; }
+//               ^
+// [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+//                    ^
+// [diag.expectedToken] Expected to find ')'.
+''');
+  }
+
   test_localFunction() {
     parseTestCodeWithDiagnostics(r'''
 void foo() {
