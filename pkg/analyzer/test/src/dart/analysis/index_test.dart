@@ -7882,6 +7882,7 @@ void f() {
 
   test_TypeAliasElement_legacy_reference() async {
     var result = await _indexTestCode('''
+// %before-language-feature: remove-old-function-syntax
 typedef void A();
 /// [A]
 void f(A p) {}
@@ -7890,6 +7891,7 @@ void f(A p) {}
     var element = result.findElement.typeAlias('A');
 
     assertElementIndexText(result, element, r'''
+// @dart = 3.14
 typedef void A();
 /// [A]
      ^ IS_REFERENCED_BY

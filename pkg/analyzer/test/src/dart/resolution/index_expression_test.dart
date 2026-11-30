@@ -245,10 +245,55 @@ V1: IndexExpression
 
   test_invalid_inDefaultValue_nullAware2() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F({a = b?[0]});
 //                ^
 // [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
 //                  ^
+// [diag.undefinedUnqualifiedNameReadNotFoundConstant] Undefined name 'b'.
+''');
+
+    var node = result.findNode.receiverIndexExpression('[0]');
+    assertResolvedNodeText(node, r'''
+ReceiverIndexExpression
+  receiver: UnqualifiedNameExpression
+    name: b
+    resolution: InvalidNamedReadResolution
+      recoveryElement: <null>
+    staticType: InvalidType
+  question: ?
+  leftBracket: [
+  index: IntegerLiteral
+    literal: 0
+    correspondingParameter: <null>
+    staticType: int
+  rightBracket: ]
+  resolution: InvalidIndexReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: IndexExpression
+  target: SimpleIdentifier
+    token: b
+    element: <null>
+    staticType: InvalidType
+  question: ?
+  leftBracket: [
+  index: IntegerLiteral
+    literal: 0
+    correspondingParameter: <null>
+    staticType: int
+  rightBracket: ]
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_invalid_inDefaultValue_nullAware_genericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef F = void Function({Object? a = b?[0]});
+//                                   ^
+// [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
+//                                     ^
 // [diag.undefinedUnqualifiedNameReadNotFoundConstant] Undefined name 'b'.
 ''');
 

@@ -184,7 +184,7 @@ mixin M;
     var names = _computeDefinedNames('''
 class A {}
 class B = Object with A;
-typedef C();
+typedef C = Function();
 D() {}
 get E => null;
 set F(_) {}

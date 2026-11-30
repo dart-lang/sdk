@@ -10843,10 +10843,55 @@ V1: MethodInvocation
 
   test_invalid_inDefaultValue_nullAware2() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef void F({a = b?.foo()});
 //                ^
 // [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
 //                  ^
+// [diag.undefinedUnqualifiedNameReadNotFoundConstant] Undefined name 'b'.
+''');
+
+    var node = result.findNode.receiverMethodInvocation('?.foo()');
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: b
+    resolution: InvalidNamedReadResolution
+      recoveryElement: <null>
+    staticType: InvalidType
+  operator: ?.
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: b
+    element: <null>
+    staticType: InvalidType
+  operator: ?.
+  methodName: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_invalid_inDefaultValue_nullAware_genericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef F = void Function({Object? a = b?.foo()});
+//                                   ^
+// [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
+//                                     ^
 // [diag.undefinedUnqualifiedNameReadNotFoundConstant] Undefined name 'b'.
 ''');
 

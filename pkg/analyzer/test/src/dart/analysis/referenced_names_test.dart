@@ -681,7 +681,7 @@ f(u, v) {
 
   test_unit_function_parameters_dontHideQualified() {
     var names = _computeReferencedNames('''
-f(x, C g()) {
+f(x, C Function() g) {
   g().x;
 }
 ''');
@@ -699,6 +699,7 @@ A f<T>(B b, T t) {
 
   test_unit_functionTypeAlias() {
     var names = _computeReferencedNames('''
+// %before-language-feature: remove-old-function-syntax
 typedef A F(B B, C c(D d));
 ''');
     expect(names, unorderedEquals(['A', 'B', 'C', 'D']));
@@ -706,6 +707,7 @@ typedef A F(B B, C c(D d));
 
   test_unit_functionTypeAlias_typeParameters() {
     var names = _computeReferencedNames('''
+// %before-language-feature: remove-old-function-syntax
 typedef A F<T>(B b, T t);
 ''');
     expect(names, unorderedEquals(['A', 'B']));
@@ -752,7 +754,7 @@ set aaa(A a) {
 class L1 {}
 class L2 = A with B implements C;
 A L3() => null;
-typedef A L4(B b);
+typedef L4 = A Function(B b);
 A get L5 => null;
 set L6(_) {}
 A L7, L8;

@@ -1045,18 +1045,23 @@ f() {
 
   test_defaultValueInFunctionTypeAlias() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef F([x]);
 ''');
   }
 
   test_defaultValueInFunctionTypedParameter_named() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 f(g({p})) {}
 ''');
   }
 
   test_defaultValueInFunctionTypedParameter_optional() async {
-    await resolveTestCodeWithDiagnostics("f(g([p])) {}");
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+f(g([p])) {}
+''');
   }
 
   test_deprecatedMemberUse_hide() async {
@@ -1136,6 +1141,7 @@ f(A a) {
 
   test_fieldFormalParameter_functionTyped_named() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   final Function field;
 
@@ -1202,12 +1208,14 @@ f(@app int app) {}
 
   test_functionTypeAlias_scope_returnType() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef int f(int);
 ''');
   }
 
   test_functionTypeAlias_scope_signature() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 const app = 0;
 typedef int f(@app int app);
 ''');
@@ -3220,6 +3228,7 @@ main() {
 
   test_typeType_functionTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 f(Type t) {}
 main() {

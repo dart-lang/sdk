@@ -262,6 +262,7 @@ CommentReference
 
   test_beforeFunctionTypeAlias_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 /// [p]
 typedef Foo(int p);
 ''');
@@ -272,12 +273,12 @@ CommentReference
   components
     CommentReferenceComponent
       name: p
-      element: p@24
+      element: p@40
   expression: SimpleIdentifier
     token: p
-    element: p@24
+    element: p@40
     staticType: null
-  element: p@24
+  element: p@40
 ''');
   }
 
@@ -8001,6 +8002,7 @@ CommentReference
   test_onFunctionTypedFormalParameter_self_unqualified() async {
     // TODO(scheglov): add tests for references to nested formal parameters
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 /// [bar]
 void f(int bar()) {}
 ''');
@@ -8022,6 +8024,7 @@ CommentReference
 
   test_onFunctionTypedFormalParameter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(
   /// [int]
   void g(int a),

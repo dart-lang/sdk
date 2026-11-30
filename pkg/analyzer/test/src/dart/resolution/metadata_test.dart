@@ -2269,6 +2269,7 @@ B<int>
 
   test_value_genericMixinApplication_inference_unnamedConstructor_functionTypeAlias() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
  class A<T> {
   final T f;
   const A(this.f);
@@ -2345,6 +2346,7 @@ B<int>
 
   test_value_genericMixinApplication_inference_unnamedConstructor_functionTypedFormalParameter() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
  class A<T> {
   final T f;
   const A(this.f);

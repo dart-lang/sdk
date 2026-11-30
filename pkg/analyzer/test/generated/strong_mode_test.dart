@@ -4985,6 +4985,7 @@ void test<S>(T Function<T>(T) pf) {
 
   test_genericMethod_functionExpressionInvocation_functionTypedParameter_explicit() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void test<S>(T pf<T>(T e)) {
   var paramCall = (pf)<int>(3);
 //    ^^^^^^^^^
@@ -4996,6 +4997,7 @@ void test<S>(T pf<T>(T e)) {
 
   test_genericMethod_functionExpressionInvocation_functionTypedParameter_inferred() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void test<S>(T pf<T>(T e)) {
   var paramCall = (pf)(3);
 //    ^^^^^^^^^
@@ -5122,6 +5124,7 @@ void test<S>(T Function<T>(T) pf) {
 
   test_genericMethod_functionInvocation_functionTypedParameter_explicit() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void test<S>(T pf<T>(T e)) {
   var paramCall = pf<int>(3);
 //    ^^^^^^^^^
@@ -5133,6 +5136,7 @@ void test<S>(T pf<T>(T e)) {
 
   test_genericMethod_functionInvocation_functionTypedParameter_inferred() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void test<S>(T pf<T>(T e)) {
   var paramCall = pf(3);
 //    ^^^^^^^^^
@@ -5199,6 +5203,7 @@ void test<S>(T Function<T>(T) pf) {
 
   test_genericMethod_functionTypedParameter() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<E> {
   List<T> f<T>(T f(E e)) => null;
 //                          ^^^^
@@ -5228,6 +5233,7 @@ main() {
 
   test_genericMethod_functionTypedParameter_tearoff() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void test<S>(T pf<T>(T e)) {
   var paramTearOff = pf;
 //    ^^^^^^^^^^^^

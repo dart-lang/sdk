@@ -18,6 +18,7 @@ main() {
 class FieldFormalParameterResolutionTest extends PubPackageResolutionTest {
   test_class_functionTyped() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   Function f;
   A(void this.f(int a));
@@ -44,7 +45,7 @@ FieldFormalParameter
             element: dart:core::@class::int
             type: int
           name: a
-          declaredFragment: <testLibraryFragment> a@44
+          declaredFragment: <testLibraryFragment> a@60
             element: isPublic
               type: int
       rightParenthesis: )
@@ -56,11 +57,11 @@ FieldFormalParameter
           element: dart:core::@class::int
           type: int
         name: a
-        declaredFragment: <testLibraryFragment> a@44
+        declaredFragment: <testLibraryFragment> a@60
           element: isPublic
             type: int
       rightParenthesis: )
-  declaredFragment: <testLibraryFragment> f@38
+  declaredFragment: <testLibraryFragment> f@54
     element: isFinal isPublic
       type: void Function(int)
       field: <testLibrary>::@class::A::@field::f
@@ -71,6 +72,7 @@ FieldFormalParameter
   /// https://github.com/dart-lang/sdk/issues/46968
   test_class_functionTyped_hasTypeParameters() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   T Function<T>(T) f;
   A(U this.f<U>(U a));
@@ -93,7 +95,7 @@ FieldFormalParameter
       typeParameters
         TypeParameter
           name: U
-          declaredFragment: <testLibraryFragment> U@45
+          declaredFragment: <testLibraryFragment> U@61
             defaultType: null
       rightBracket: >
     formalParameters: FormalParameterList
@@ -105,7 +107,7 @@ FieldFormalParameter
             element: #E0 U
             type: U
           name: a
-          declaredFragment: <testLibraryFragment> a@50
+          declaredFragment: <testLibraryFragment> a@66
             element: isPublic
               type: U
       rightParenthesis: )
@@ -117,11 +119,11 @@ FieldFormalParameter
           element: #E0 U
           type: U
         name: a
-        declaredFragment: <testLibraryFragment> a@50
+        declaredFragment: <testLibraryFragment> a@66
           element: isPublic
             type: U
       rightParenthesis: )
-  declaredFragment: <testLibraryFragment> f@43
+  declaredFragment: <testLibraryFragment> f@59
     element: isFinal isPublic
       type: U Function<U>(U)
       field: <testLibrary>::@class::A::@field::f
@@ -130,6 +132,7 @@ FieldFormalParameter
 
   test_class_functionTyped_hasTypeParameters2() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A<V> {
   T Function<T, U>(U, V) f;
   A(T this.f<T, U>(U a, V b));
@@ -152,11 +155,11 @@ FieldFormalParameter
       typeParameters
         TypeParameter
           name: T
-          declaredFragment: <testLibraryFragment> T@54
+          declaredFragment: <testLibraryFragment> T@70
             defaultType: null
         TypeParameter
           name: U
-          declaredFragment: <testLibraryFragment> U@57
+          declaredFragment: <testLibraryFragment> U@73
             defaultType: null
       rightBracket: >
     formalParameters: FormalParameterList
@@ -168,7 +171,7 @@ FieldFormalParameter
             element: #E1 U
             type: U
           name: a
-          declaredFragment: <testLibraryFragment> a@62
+          declaredFragment: <testLibraryFragment> a@78
             element: isPublic
               type: U
         RegularFormalParameter
@@ -177,7 +180,7 @@ FieldFormalParameter
             element: #E2 V
             type: V
           name: b
-          declaredFragment: <testLibraryFragment> b@67
+          declaredFragment: <testLibraryFragment> b@83
             element: isPublic
               type: V
       rightParenthesis: )
@@ -189,7 +192,7 @@ FieldFormalParameter
           element: #E1 U
           type: U
         name: a
-        declaredFragment: <testLibraryFragment> a@62
+        declaredFragment: <testLibraryFragment> a@78
           element: isPublic
             type: U
       parameter: RegularFormalParameter
@@ -198,11 +201,11 @@ FieldFormalParameter
           element: #E2 V
           type: V
         name: b
-        declaredFragment: <testLibraryFragment> b@67
+        declaredFragment: <testLibraryFragment> b@83
           element: isPublic
             type: V
       rightParenthesis: )
-  declaredFragment: <testLibraryFragment> f@52
+  declaredFragment: <testLibraryFragment> f@68
     element: isFinal isPublic
       type: T Function<T, U>(U, V)
       field: <testLibrary>::@class::A::@field::f

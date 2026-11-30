@@ -4349,6 +4349,7 @@ var v = [f, g];
 
   test_inferredType_usesSyntheticFunctionType_functionTypedParam() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 int f(int x(String y)) => null;
 //                        ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'int'.

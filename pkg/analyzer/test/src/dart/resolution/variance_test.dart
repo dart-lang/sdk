@@ -192,6 +192,7 @@ mixin inout<out> {}
 
   test_outAndInoutAsNames_classicTypedef() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void out();
 
 typedef void inout();

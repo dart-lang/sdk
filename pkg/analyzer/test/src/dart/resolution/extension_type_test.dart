@@ -1504,6 +1504,7 @@ V1: ExtensionTypeDeclaration
 
   test_primaryConstructor_formalParameters_functionTypedFormalParameter() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 extension type A(int it()) {}
 ''');
 
@@ -1527,7 +1528,7 @@ ExtensionTypeDeclaration2
             formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
-          declaredFragment: <testLibraryFragment> it@21
+          declaredFragment: <testLibraryFragment> it@37
             element: isFinal isPublic
               type: int Function()
               field: <testLibrary>::@extensionType::A::@field::it
@@ -1538,7 +1539,7 @@ ExtensionTypeDeclaration2
   body: BlockInstanceDeclarationBody
     leftBracket: {
     rightBracket: }
-  declaredFragment: <testLibraryFragment> A@15
+  declaredFragment: <testLibraryFragment> A@31
 V1: ExtensionTypeDeclaration
   extensionKeyword: extension
   typeKeyword: type
@@ -1556,7 +1557,7 @@ V1: ExtensionTypeDeclaration
           formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
-        declaredFragment: <testLibraryFragment> it@21
+        declaredFragment: <testLibraryFragment> it@37
           element: isFinal isPublic
             type: int Function()
             field: <testLibrary>::@extensionType::A::@field::it
@@ -1567,7 +1568,7 @@ V1: ExtensionTypeDeclaration
   body: BlockClassBody
     leftBracket: {
     rightBracket: }
-  declaredFragment: <testLibraryFragment> A@15
+  declaredFragment: <testLibraryFragment> A@31
 ''');
   }
 
