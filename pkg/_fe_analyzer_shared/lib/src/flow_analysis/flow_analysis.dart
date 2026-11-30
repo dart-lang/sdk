@@ -807,8 +807,8 @@ abstract class FlowAnalysis<
   /// - Visit the iterable expression.
   /// - If the loop is a pattern for-in, call [patternForIn_beforePattern],
   ///   visit the pattern (declaring the pattern variables), and then call
-  ///   [patternForIn_bodyBegin]. Otherwise, call [forEach_bodyBegin], and
-  ///   then:
+  ///   [patternForIn_bodyBegin] (which take care of calling [forEach_bodyBegin]
+  ///   at the right time). Otherwise, call [forEach_bodyBegin], and then:
   ///   - If the loop declares a loop variable (`for (var x in ...)`), call
   ///     [declare] for it.
   ///   - If the loop assigns to an existing variable (`for (x in ...)`), call
@@ -1329,6 +1329,9 @@ abstract class FlowAnalysis<
   /// implements `Iterable`, but can also be `dynamic`), and before visiting
   /// the pattern or body.
   ///
+  /// [node] should be the same node that was passed to
+  /// [AssignedVariables.endNode] for the for statement.
+  ///
   /// [elementType] is the element type of the `Iterable`, or `dynamic`.
   ///
   /// [offset] is the last source offset that should be considered to be prior
@@ -1338,12 +1341,17 @@ abstract class FlowAnalysis<
   /// choice. An offset in the metadata preceding the keyword doesn't work,
   /// because the metadata may contain expressions, which are visited in source
   /// order, before the iterable.
-  void patternForIn_beforePattern(SharedTypeView elementType, {int offset = 0});
+  void patternForIn_beforePattern(
+    Node node,
+    SharedTypeView elementType, {
+    int offset = 0,
+  });
 
   /// Call this method just after visiting the pattern of a "pattern-for-in"
-  /// statement or collection element, and before visiting the body. This plays
-  /// the same role that [forEach_bodyBegin] plays for "for-in" statements and
-  /// collection elements that don't use patterns.
+  /// statement or collection element, and before visiting the body. Together
+  /// with [patternForIn_beforePattern], this plays the same role that
+  /// [forEach_bodyBegin] plays for "for-in" statements and collection elements
+  /// that don't use patterns.
   ///
   /// See [forEach_bodyBegin] for details.
   ///
@@ -3106,12 +3114,17 @@ class FlowAnalysisDebug<
 
   @override
   void patternForIn_beforePattern(
+    Node node,
     SharedTypeView elementType, {
     int offset = 0,
   }) {
     _wrap(
-      'patternForIn_beforePattern($elementType, offset: $offset)',
-      () => _wrapped.patternForIn_beforePattern(elementType, offset: offset),
+      'patternForIn_beforePattern($node, $elementType, offset: $offset)',
+      () => _wrapped.patternForIn_beforePattern(
+        node,
+        elementType,
+        offset: offset,
+      ),
     );
   }
 
@@ -7664,6 +7677,7 @@ class _FlowAnalysisImpl<
 
   @override
   void patternForIn_beforePattern(
+    Node node,
     SharedTypeView elementType, {
     int offset = 0,
   }) {
@@ -7672,6 +7686,11 @@ class _FlowAnalysisImpl<
     // visited by flow analysis after. So the pattern is recorded as an out of
     // order region, which is closed by [patternForIn_bodyBegin].
     _outOfOrderVisit_begin(offset: offset);
+    // The loop's "before" state is recorded before the pattern is matched,
+    // since if the iterable is empty, the pattern is never matched. So if
+    // matching the pattern makes flow unreachable, the code after the loop is
+    // still reachable.
+    forEach_bodyBegin(node, offset: offset);
     _pushPattern(
       _pushScrutinee(
         null,
@@ -7689,13 +7708,29 @@ class _FlowAnalysisImpl<
     // so the region covering it needs to be closed before anything else is
     // recorded.
     _outOfOrderVisit_end(offset: _outOfOrderPatternEndOffsets.removeLast());
-    forEach_bodyBegin(node, offset: offset);
+    // The pattern's context is inside the loop's (see
+    // [patternForIn_beforePattern]), so it has to be popped first.
+    _popPattern(null, offset: offset);
+    _popScrutinee();
+    // Apply the loop's conservative join again, now that the pattern's
+    // variables have been declared, so that a pattern variable that's written
+    // in the loop body has its promotions discarded (and is write captured, if
+    // it's written in a closure) on entry to the body. (This is not necessary
+    // for soundness; it is here to replicate demotions that existed in
+    // previously shipped versions of Dart, so that user migration cost is
+    // lower.)
+    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+    _setCurrent(
+      _current.conservativeJoin(this, info.written, info.captured),
+      offset: offset,
+    );
   }
 
   @override
   void patternForIn_end({int offset = 0}) {
-    _popPattern(null, offset: offset);
-    _popScrutinee();
+    // Nothing to do: the pattern's context was popped by
+    // [patternForIn_bodyBegin], and the loop's context was popped by
+    // [forEach_end].
   }
 
   @override
