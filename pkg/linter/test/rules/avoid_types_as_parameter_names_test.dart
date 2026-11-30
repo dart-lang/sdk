@@ -106,24 +106,28 @@ class C {
 
   test_functionTypedParameter_missingName() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(void g([!int!])) {}
 ''');
   }
 
   test_functionTypedParameter_missingType_named() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(void g({[!int!]})) {}
 ''');
   }
 
   test_functionTypedParameter_missingType_optionalPositional() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(void g([[!int!]])) {}
 ''');
   }
 
   test_functionTypedParameter_noShadowing() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 void f(void g(int a)) {}
 ''');
   }
@@ -182,30 +186,35 @@ class B extends A {
 
   test_typedefParameter_legacy_missingType() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef void T([!int!]);
 ''');
   }
 
   test_typedefParameter_legacy_missingType_named() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef void T({[!int!]});
 ''');
   }
 
   test_typedefParameter_legacy_missingType_optionalPositional() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef void f([[!int!]]);
 ''');
   }
 
   test_typedefParameter_legacy_noShadowing() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef void T(int a);
 ''');
   }
 
   test_typedefParameter_legacy_undefinedName() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef void f(Undefined);
 ''');
   }

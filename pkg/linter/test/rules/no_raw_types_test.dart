@@ -249,12 +249,14 @@ class C {
 
   test_parameter_functionTyped_parameter_missingTypeArg() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(void a([!List!] p)) {}
 ''');
   }
 
   test_parameter_functionTyped_returnType_missingTypeArg() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f([!List!] a()) {}
 ''');
   }
@@ -342,6 +344,7 @@ void set s([!List!] a) {}
 
   test_typeAlias_classic_missingTypeArg() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef T F1<T>(T _);
 [!F1!] func = (a) => a;
 ''');
@@ -356,6 +359,7 @@ typedef F1<T> = T Function(T);
 
   test_typeAlias_modern_optionalTypeArgs() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 import 'package:meta/meta.dart';
 @optionalTypeArgs
 typedef T F1<T>(T _);
@@ -368,6 +372,7 @@ F2 f2 = (a) => a;
 
   test_typeAlias_modern_withTypeArg() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef T F1<T>(T _);
 typedef F2<T> = T Function(T);
 typedef F3 = T Function<T>(T);

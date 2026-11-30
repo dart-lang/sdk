@@ -591,6 +591,7 @@ String v = '';
 
   test_typedef_legacy_privateParameterType() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef void F([!_P!] p);
 class _P {}
 ''');
@@ -598,6 +599,7 @@ class _P {}
 
   test_typedef_legacy_privateReturnType() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef [!_P!] F();
 class _P {}
 ''');
@@ -625,6 +627,7 @@ typedef F = void Function(int);
 
   test_typedef_publicReturnType() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef String F();
 ''');
   }

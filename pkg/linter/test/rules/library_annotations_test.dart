@@ -168,6 +168,7 @@ var i = 1;
 
   test_typedefDeclaration() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 [!@pragma('dart2js:late:trust')!]
 typedef void Fn();
 ''');

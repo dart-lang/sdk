@@ -170,6 +170,7 @@ typedef T = bool Function();
 
   test_typedef_legacy() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 [!/** F */!]
 typedef bool F();
 ''');

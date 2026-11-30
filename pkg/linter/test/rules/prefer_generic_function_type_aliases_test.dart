@@ -42,6 +42,7 @@ augment typedef void F();
 
   test_classicTypedef() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef void [!F!]();
 ''');
   }

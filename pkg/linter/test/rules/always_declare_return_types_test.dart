@@ -251,12 +251,14 @@ set f(int p) {}
 
   test_typedef_oldStyle() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef [!t!](int x);
 ''');
   }
 
   test_typedef_oldStyle_withReturnType() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef bool t(int x);
 ''');
   }
