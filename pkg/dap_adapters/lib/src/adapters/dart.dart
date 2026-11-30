@@ -3039,71 +3039,52 @@ abstract class DartDebugAdapter<
     final frameLocations = lines.map(parseDartStackFrame).toList();
     final uris = frameLocations.nonNulls.map((f) => f.uri).toList();
 
-    // We need an Isolate to resolve package URIs. Since we don't know what
-    // isolate printed an error to stderr, we just have to use the first one and
-    // hope the packages are available. If one is not available (which should
-    // never be the case), we will just skip resolution.
+    // We need an Isolate to resolve package URIs via the VM Service. Since we
+    // don't know what isolate printed an error to stderr, we use the first
+    // active one and fall back to the session-level URI cache below if no
+    // isolate is active (for example after IsolateExit) or resolution fails.
     final thread = isolateManager.threads.firstOrNull;
 
-    // Send a batch request. This will cache the results so we can easily use
-    // them in the loop below by calling the method again.
+    // Resolve all URIs in a single batch so we can look them up synchronously
+    // when building output events below.
+    final resolvedUris = <Uri, Uri>{};
     if (uris.isNotEmpty && thread != null) {
       try {
-        await Future.wait<void>([
-          // Used to resolve paths to make them clickable.
-          thread.resolveUrisToPathsBatch(uris),
-          // We'll also want to use isExternalPackageLibrary to fade out
-          // non-user stack frames, so cache the result for the lib paths in
-          // bulk too.
-          thread.resolveUrisToPackageLibPathsBatch(uris),
-        ]);
+        final results = await thread.resolveUrisToPathsBatch(uris);
+        for (var i = 0; i < uris.length; i++) {
+          if (results[i] case final result?) {
+            resolvedUris[uris[i]] = result;
+          }
+        }
       } catch (e, s) {
         // Ignore errors that may occur if the VM is shutting down before we got
-        // this request out. In most cases we will have pre-cached the results
-        // when the libraries were loaded (in order to check if they're user
-        // code) so it's likely this won't cause any issues (dart:isolate-patch
-        // is an exception seen that appears in the stack traces but was not
-        // previously seen/cached).
+        // this request out. In most cases we will have pre-cached the package
+        // lib paths on IsolateRunnable so fallback cache resolution below will
+        // still succeed (dart:isolate-patch is an exception seen in stack
+        // traces that was not previously cached).
         logger?.call('Failed to resolve URIs: $e\n$s');
       }
     }
-
-    // Convert any URIs to paths and if we successfully get a path, check
-    // whether it's inside the users workspace so we can fade out unrelated
-    // frames.
-    final framePaths = await Future.wait(
-      frameLocations.map((frame) async {
-        final uri = frame?.uri;
-        if (uri == null) return null;
-        if (uri.isScheme('file')) {
-          return (uri: uri, isUserCode: isInUserProject(uri));
-        }
-        if (thread == null || !isResolvableUri(uri)) return null;
-        try {
-          final fileUri = await thread.resolveUriToPath(uri);
-          return fileUri != null
-              ? (uri: fileUri, isUserCode: isInUserProject(fileUri))
-              : null;
-        } catch (e, s) {
-          // Swallow errors for the same reason noted above.
-          logger?.call('Failed to resolve URIs: $e\n$s');
-        }
-        return null;
-      }),
-    );
 
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
       final frameLocation = frameLocations[i];
       final uri = frameLocation?.uri;
-      final framePathInfo = framePaths[i];
 
-      // A file URI.
-      final fileUri = framePathInfo?.uri;
+      // Use file: URIs directly; otherwise prefer the live batch result and
+      // fall back to the session cache if we couldn't resolve via an active
+      // isolate (for example because it has already exited).
+      final fileUri = switch (uri) {
+        null => null,
+        Uri(scheme: 'file') => uri,
+        final u when isResolvableUri(u) =>
+          resolvedUris[u] ?? isolateManager.resolveUriFromCache(u),
+        _ => null,
+      };
 
       // Default to true so that if we don't know whether this is user-project
       // then we leave the formatting as-is and don't fade anything out.
-      final isUserProject = framePathInfo?.isUserCode ?? true;
+      final isUserProject = fileUri == null || isInUserProject(fileUri);
 
       // For the name, we usually use the package URI, but if we only had a file
       // URI to begin with, try to make it relative to cwd so it's not so long.

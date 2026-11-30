@@ -22,6 +22,13 @@ import 'variables.dart';
 /// know about a breakpoint specifically, we must use this.
 typedef _UniqueVmBreakpointId = ({String isolateId, String breakpointId});
 
+/// Returns the package name if [uri] is a valid `package:` URI with a library
+/// path (at least two path segments), or `null` otherwise.
+String? _packageNameForUri(Uri uri) =>
+    uri.isScheme('package') && uri.pathSegments.length >= 2
+    ? uri.pathSegments.first
+    : null;
+
 /// Manages state of Isolates (called Threads by the DAP protocol).
 ///
 /// Handles incoming Isolate and Debug events to track the lifetime of isolates
@@ -34,6 +41,15 @@ class IsolateManager {
   final Map<String, Completer<void>> _isolateRegistrations = {};
   final Map<String, ThreadInfo> _threadsByIsolateId = {};
   final Map<int, ThreadInfo> _threadsByThreadId = {};
+
+  /// Session-level fallback cache mapping package names to their resolved
+  /// `lib/` folder `file:` URIs.
+  ///
+  /// Used by [resolveUriFromCache] when no active isolate can resolve a
+  /// `package:` URI (for example when an unhandled exception stack trace on
+  /// `stderr` is processed after `IsolateExit`).
+  final Map<String, Uri> _cachedPackageLibPaths = {};
+
   int _nextThreadNumber = 1;
 
   /// Whether debugging is enabled for this session.
@@ -146,6 +162,24 @@ class IsolateManager {
   /// have
   /// not exited between accessing this list and trying to use the results.
   List<ThreadInfo> get threads => _threadsByIsolateId.values.toList();
+
+  /// Resolves [uri] to a local `file:` [Uri] using previously cached package
+  /// `lib/` folder mappings from isolates in this session, without contacting
+  /// the VM Service.
+  Uri? resolveUriFromCache(Uri uri) {
+    if (uri.isScheme('file')) {
+      return uri;
+    }
+    if (_packageNameForUri(uri) case final packageName?) {
+      final libUri = _cachedPackageLibPaths[packageName];
+      if (libUri != null) {
+        return libUri.replace(
+          pathSegments: [...libUri.pathSegments, ...uri.pathSegments.skip(1)],
+        );
+      }
+    }
+    return null;
+  }
 
   /// Re-applies debug options to all isolates/libraries.
   ///
@@ -1195,16 +1229,15 @@ class IsolateManager {
       return;
     }
 
-    // Pre-resolve all URIs in batch so the call below does not trigger
-    // many requests to the server.
-    if (!debugExternalPackageLibraries) {
-      final allUris = libraries
-          .map((library) => library.uri)
-          .nonNulls
-          .map(Uri.parse)
-          .toList();
-      await thread.resolveUrisToPackageLibPathsBatch(allUris);
-    }
+    // Pre-resolve one URI per package in batch so both the debuggability checks
+    // below and stack trace resolution after isolate exit (such as an unhandled
+    // exception on stderr) have package lib/ folders cached.
+    final allUris = libraries
+        .map((library) => library.uri)
+        .nonNulls
+        .map(Uri.parse)
+        .toList();
+    await thread.resolveUrisToPackageLibPathsBatch(allUris);
 
     await Future.wait(
       libraries.map((library) async {
@@ -1391,6 +1424,13 @@ class ThreadInfo with FileUtils {
   /// Values are file URIs.
   final _resolvedPaths = <String, Future<Uri?>>{};
 
+  /// A cache of requests (Futures) to resolve package names to their `lib/`
+  /// folder `file:` URIs for this isolate.
+  ///
+  /// Keys are package names (the first segment of a `package:` URI).
+  /// Values are `file:` URIs for the `lib` folder of that package.
+  final _resolvedPackageLibPaths = <String, Future<Uri?>>{};
+
   /// Whether this isolate has an in-flight user-initiated resume request that
   /// has not yet been responded to.
   bool hasPendingUserResume = false;
@@ -1500,22 +1540,45 @@ class ThreadInfo with FileUtils {
     }
   }
 
-  /// Batch resolves source URIs from the VM to a file URI for the package
-  /// lib folder.
+  /// Batch resolves `package:` source URIs from the VM to a file URI for each
+  /// package's `lib` folder.
   ///
-  /// This method is more performant than repeatedly calling
-  /// `resolveUrisToPackageLibPath` because it resolves multiple URIs in a
-  /// single request to the VM.
-  ///
-  /// Results are cached and shared with `resolveUrisToPackageLibPath` (and
-  /// [resolveUriToPath]) so it's reasonable to call this method up-front and
-  /// then use `resolveUrisToPackageLibPath` (and [resolveUriToPath]) to read
-  /// the results later.
-  Future<List<Uri?>> resolveUrisToPackageLibPathsBatch(List<Uri> uris) async {
-    final results = await resolveUrisToPathsBatch(uris);
-    return results
-        .mapIndexed((i, filePath) => _trimPathToLibFolder(filePath, uris[i]))
-        .toList();
+  /// Only one URI per uncached package is sent to the VM Service, and the
+  /// resulting `lib` folder URI is cached per package for subsequent
+  /// [resolveUriToPackageLibPath] calls and for session-level fallback in
+  /// [IsolateManager.resolveUriFromCache].
+  Future<List<Uri?>> resolveUrisToPackageLibPathsBatch(List<Uri> uris) {
+    // Only resolve one URI per package not already cached (or in-flight) on
+    // this thread.
+    final packageUris = <String, Uri>{};
+    for (final uri in uris) {
+      final packageName = _packageNameForUri(uri);
+      if (packageName != null &&
+          !_resolvedPackageLibPaths.containsKey(packageName)) {
+        packageUris.putIfAbsent(packageName, () => uri);
+      }
+    }
+
+    if (packageUris.isNotEmpty) {
+      final batchFuture = resolveUrisToPathsBatch(packageUris.values.toList());
+      packageUris.entries.forEachIndexed((i, entry) {
+        _resolvedPackageLibPaths[entry.key] = batchFuture.then(
+          (results) => _trimPathToLibFolder(results[i], entry.value),
+        );
+      });
+    }
+
+    // Return via Future.wait directly on the stored futures so any error on
+    // batchFuture is observed through every derived future.
+    return Future.wait(
+      uris.map((uri) {
+        final packageName = _packageNameForUri(uri);
+        if (packageName == null) {
+          return Future<Uri?>.value();
+        }
+        return _resolvedPackageLibPaths[packageName] ?? Future<Uri?>.value();
+      }),
+    );
   }
 
   /// Batch resolves source URIs from the VM to a file URI.
@@ -1569,8 +1632,11 @@ class ThreadInfo with FileUtils {
         } else {
           // Otherwise, complete each one by index with the corresponding value.
           results.map(_convertUriToFilePath).forEachIndexed((i, result) {
-            final uri = requiredUris[i].toString();
-            completers[uri]!.complete(result);
+            final uri = requiredUris[i];
+            if (result != null) {
+              _cachePackageLibPath(uri, result);
+            }
+            completers[uri.toString()]!.complete(result);
           });
         }
       } catch (e) {
@@ -1718,33 +1784,52 @@ class ThreadInfo with FileUtils {
     }
   }
 
-  /// Helper to remove a libraries path from the a file path so it points at the
-  /// lib folder.
+  /// Helper to remove a library's relative path from [fileUri] so it points at
+  /// the package's `lib` folder.
   ///
-  /// [uri] should be the equivalent package: URI and is used to know how many
-  /// segments to remove from the file path to get to the lib folder.
+  /// [uri] should be the equivalent `package:` URI and is used to verify and
+  /// strip the matching trailing segments from [fileUri]. Returns `null` if
+  /// [fileUri] is shorter than the relative path or its trailing segments do
+  /// not match.
   Uri? _trimPathToLibFolder(Uri? fileUri, Uri uri) {
-    if (fileUri == null) {
+    if (fileUri == null ||
+        !fileUri.isScheme('file') ||
+        _packageNameForUri(uri) == null) {
       return null;
     }
 
-    // Track how many segments from the path are from the lib folder to the
-    // library that will need to be removed later.
-    final libraryPathSegments = uri.pathSegments.length - 1;
+    // Segments from the package's lib/ folder down to the library file.
+    final librarySegments = uri.pathSegments.sublist(1);
+    final fileSegments = fileUri.pathSegments;
+    final keepSegments = fileSegments.length - librarySegments.length;
 
-    // It should never be the case that the returned value doesn't have at
-    // least as many segments as the path of the URI.
-    assert(uri.pathSegments.length > libraryPathSegments);
-    if (uri.pathSegments.length <= libraryPathSegments) {
-      return fileUri;
+    // Require a non-empty root prefix and verify the trailing segments match
+    // the package-relative path (case-insensitively for Windows/macOS).
+    if (keepSegments <= 0) {
+      return null;
+    }
+    for (var i = 0; i < librarySegments.length; i++) {
+      if (fileSegments[keepSegments + i].toLowerCase() !=
+          librarySegments[i].toLowerCase()) {
+        return null;
+      }
     }
 
-    // Strip off the correct number of segments to the resulting path points
-    // to the root of the package:/ URI.
-    final keepSegments = fileUri.pathSegments.length - libraryPathSegments;
-    return fileUri.replace(
-      pathSegments: fileUri.pathSegments.sublist(0, keepSegments),
-    );
+    return fileUri.replace(pathSegments: fileSegments.sublist(0, keepSegments));
+  }
+
+  /// For `package:` URIs, caches the package's `lib/` folder [fileUri] on this
+  /// thread and in the session-level fallback cache.
+  void _cachePackageLibPath(Uri uri, Uri fileUri) {
+    final libUri = _trimPathToLibFolder(fileUri, uri);
+    if (libUri != null) {
+      final packageName = uri.pathSegments.first;
+      _resolvedPackageLibPaths.putIfAbsent(
+        packageName,
+        () => Future.value(libUri),
+      );
+      _manager._cachedPackageLibPaths.putIfAbsent(packageName, () => libUri);
+    }
   }
 
   /// Clears all temporary stored for this thread. This includes:
