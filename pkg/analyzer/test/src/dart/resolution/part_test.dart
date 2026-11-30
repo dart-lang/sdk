@@ -298,6 +298,8 @@ part 'part.dart';
 ''',
       getFile('$testPackageLibPath/part.dart'): r'''
 part of '${'foo'}.dart';
+//      ^^^^^^^^^^^^^^^
+// [diag.uriWithInterpolation] URIs can't use string interpolation.
 ''',
     });
     var result = results[testFile]!;

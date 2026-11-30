@@ -794,6 +794,11 @@ class LibraryAnalyzer {
           partElement: fileFragment.parts[index],
           diagnosticReporter: containerDiagnosticReporter,
         );
+      } else if (directive is PartOfDirectiveImpl) {
+        var uri = directive.uri;
+        if (uri != null && uri.stringValue == null) {
+          containerDiagnosticReporter.report(diag.uriWithInterpolation.at(uri));
+        }
       }
     }
   }
