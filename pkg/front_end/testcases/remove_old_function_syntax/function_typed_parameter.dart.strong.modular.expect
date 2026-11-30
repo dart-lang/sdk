@@ -1,0 +1,80 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:5:29: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+// void requiredPositional(int g(String s)) {}
+//                             ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:7:30: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+// void optionalPositional([int g(String s)?]) {}
+//                              ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:9:25: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+// void optionalNamed({int g(String s)?}) {}
+//                         ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:11:34: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+// void requiredNamed({required int g(String s)}) {}
+//                                  ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:13:16: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+// void generic(T g<T>(T t)) {}
+//                ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:15:19: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+// void noReturnType(g(x)) {}
+//                   ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:20:14: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+//   A(int this.f(String s));
+//              ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:24:15: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+//   B(int super.f(String s));
+//               ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/function_typed_parameter.dart:27:19: Error: The old syntax for function-typed parameters is no longer supported.
+// Try using a function type before the parameter name, such as 'void Function() callback'.
+// class C(final int g(String s));
+//                   ^
+//
+import self as self;
+import "dart:core" as core;
+
+class A extends core::Object {
+  field (core::String) →? core::int f;
+  constructor •(initializing-formal (core::String) → core::int f) → self::A
+    : self::A::f = f, super core::Object::•()
+    ;
+}
+class B extends self::A {
+  constructor •(super-initializing-formal (core::String) → core::int f) → self::B
+    : super self::A::•(f)
+    ;
+}
+class C extends core::Object {
+  final field (core::String) → core::int g;
+  constructor •(final initializing-formal (core::String) → core::int g) → self::C
+    : self::C::g = g, super core::Object::•()
+    ;
+}
+static method requiredPositional((core::String) → core::int g) → void {}
+static method optionalPositional([(core::String) →? core::int g = #C1]) → void {}
+static method optionalNamed({(core::String) →? core::int g = #C1}) → void {}
+static method requiredNamed({required (core::String) → core::int g}) → void {}
+static method generic(<T extends core::Object? = dynamic>(T%) → T% g) → void {}
+static method noReturnType((dynamic) → dynamic g) → void {}
+static method main() → dynamic {}
+
+constants  {
+  #C1 = null
+}
