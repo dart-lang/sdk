@@ -196,7 +196,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
   test_cascadeExpression() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
       class A<T> {
-        List<T> map(T a, List<T> mapper(T x)) => mapper(a);
+        List<T> map(T a, List<T> Function(T x) mapper) => mapper(a);
       }
 
       void main () {
@@ -302,7 +302,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
     // variable if they are ordered left to right, when the variable
     // appears co and contra variantly
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
+    typedef Func1<From, To> = To Function(From x);
     T f<S, T extends Func1<S, S>>(S x) => null;
 //                                        ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'T'.
@@ -328,7 +328,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
     // appears co- and contra-variantly, and that an error is issued
     // for the non-matching bound.
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
+    typedef Func1<From, To> = To Function(From x);
     T f<T extends Func1<S, S>, S>(S x) => null;
 //                                        ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'T'.
@@ -421,7 +421,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
 
   test_functionDeclaration_body_propagation() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-      typedef T Function2<S, T>(S x);
+      typedef Function2<S, T> = T Function(S x);
 
       List<int> test1() => [];
 
@@ -466,7 +466,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
 
   test_functionLiteral_assignment_typedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-        typedef T Function2<S, T>(S x);
+        typedef Function2<S, T> = T Function(S x);
 
       void main () {
         Function2<int, String> l0 = (int x) => null;
@@ -515,7 +515,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
 
   test_functionLiteral_assignment_unTypedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-      typedef T Function2<S, T>(S x);
+      typedef Function2<S, T> = T Function(S x);
 
       void main () {
         Function2<int, String> l0 = (x) => null;
@@ -562,7 +562,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
 
   test_functionLiteral_body_propagation() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-      typedef T Function2<S, T>(S x);
+      typedef Function2<S, T> = T Function(S x);
 
       void main () {
         Function2<int, List<String>> l0 = (int x) => ["hello"];
@@ -613,8 +613,8 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
   test_functionLiteral_functionExpressionInvocation_typedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
       class Mapper<F, T> {
-        T map(T mapper(F x)) => mapper(null);
-//                                     ^^^^
+        T map(T Function(F x) mapper) => mapper(null);
+//                                              ^^^^
 // [diag.argumentTypeNotAssignable] The argument type 'Null' can't be assigned to the parameter type 'F'.
       }
 
@@ -656,8 +656,8 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
   test_functionLiteral_functionExpressionInvocation_unTypedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
       class Mapper<F, T> {
-        T map(T mapper(F x)) => mapper(null);
-//                                     ^^^^
+        T map(T Function(F x) mapper) => mapper(null);
+//                                              ^^^^
 // [diag.argumentTypeNotAssignable] The argument type 'Null' can't be assigned to the parameter type 'F'.
       }
 
@@ -696,8 +696,8 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
 
   test_functionLiteral_functionInvocation_typedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-      String map(String mapper(int x)) => mapper(null);
-//                                               ^^^^
+      String map(String Function(int x) mapper) => mapper(null);
+//                                                        ^^^^
 // [diag.argumentTypeNotAssignable] The argument type 'Null' can't be assigned to the parameter type 'int'.
 
       void main () {
@@ -737,8 +737,8 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
 
   test_functionLiteral_functionInvocation_unTypedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-      String map(String mapper(int x)) => mapper(null);
-//                                               ^^^^
+      String map(String Function(int x) mapper) => mapper(null);
+//                                                        ^^^^
 // [diag.argumentTypeNotAssignable] The argument type 'Null' can't be assigned to the parameter type 'int'.
 
       void main () {
@@ -777,8 +777,8 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
   test_functionLiteral_methodInvocation_typedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
       class Mapper<F, T> {
-        T map(T mapper(F x)) => mapper(null);
-//                                     ^^^^
+        T map(T Function(F x) mapper) => mapper(null);
+//                                              ^^^^
 // [diag.argumentTypeNotAssignable] The argument type 'Null' can't be assigned to the parameter type 'F'.
       }
 
@@ -820,8 +820,8 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
   test_functionLiteral_methodInvocation_unTypedArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
       class Mapper<F, T> {
-        T map(T mapper(F x)) => mapper(null);
-//                                     ^^^^
+        T map(T Function(F x) mapper) => mapper(null);
+//                                              ^^^^
 // [diag.argumentTypeNotAssignable] The argument type 'Null' can't be assigned to the parameter type 'F'.
       }
 
@@ -860,7 +860,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
 
   test_functionLiteral_unTypedArgument_propagation() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-      typedef T Function2<S, T>(S x);
+      typedef Function2<S, T> = T Function(S x);
 
       void main () {
         Function2<int, int> l0 = (x) => x;
@@ -1296,7 +1296,7 @@ void test() {
   test_inferConstructor_unknownTypeLowerBound() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
         class C<T> {
-          C(void callback(List<T> a));
+          C(void Function(List<T> a) callback);
         }
         test() {
           // downwards inference pushes List<?> and in parameter position this
@@ -1318,7 +1318,7 @@ void test() {
 
   test_inference_error_arguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef R F<T, R>(T t);
+typedef F<T, R> = R Function(T t);
 
 F<T, T> g<T>(F<T, T> f) => (x) => f(f(x));
 
@@ -1346,7 +1346,7 @@ Consider passing explicit type argument(s) to the generic.
 
   test_inference_error_arguments2() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef R F<T, R>(T t);
+typedef F<T, R> = R Function(T t);
 
 F<T, T> g<T>(F<T, T> a, F<T, T> b) => (x) => a(b(x));
 
@@ -1449,7 +1449,7 @@ V1: MethodInvocation
 
   test_inference_error_extendsFromReturn2() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef R F<T, R>(T t);
+typedef F<T, R> = R Function(T t);
 F<T, T> g<T extends num>() => (y) => y;
 
 test() {
@@ -1467,7 +1467,7 @@ test() {
 T max<T extends num>(T x, T y) => x < y ? y : x;
 abstract class Iterable<T> {
   T get first;
-  S fold<S>(S s, S f(S s, T t));
+  S fold<S>(S s, S Function(S s, T t) f);
 }
 test(Iterable values) {
   num n = values.fold(values.first as num, max);
@@ -1481,7 +1481,7 @@ test(Iterable values) {
 
   test_inference_error_returnContext() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef R F<T, R>(T t);
+typedef F<T, R> = R Function(T t);
 
 F<T, T> g<T>(T t) => (x) => t;
 
@@ -1525,7 +1525,7 @@ Consider passing explicit type argument(s) to the generic.
     // Check that inference works properly when inferring the type argument
     // for a self-recursive call with a function type
     var result = await resolveTestCodeWithDiagnostics(r'''
-void _mergeSort<T>(T Function(T) list, int compare(T a, T b), T Function(T) target) {
+void _mergeSort<T>(T Function(T) list, int Function(T a, T b) compare, T Function(T) target) {
 //   ^^^^^^^^^^
 // [diag.unusedElement] The declaration '_mergeSort' isn't referenced.
   _mergeSort(list, compare, target);
@@ -1941,7 +1941,7 @@ Block
     // Check that inference works properly when inferring the type argument
     // for a self-recursive call with an interface type
     var result = await resolveTestCodeWithDiagnostics(r'''
-void _mergeSort<T>(List<T> list, int compare(T a, T b), List<T> target) {
+void _mergeSort<T>(List<T> list, int Function(T a, T b) compare, List<T> target) {
 //   ^^^^^^^^^^
 // [diag.unusedElement] The declaration '_mergeSort' isn't referenced.
   _mergeSort(list, compare, target);
@@ -2357,7 +2357,7 @@ Block
     // Check that inference works properly when inferring the type argument
     // for a self-recursive call with a simple type parameter
     var result = await resolveTestCodeWithDiagnostics(r'''
-void _mergeSort<T>(T list, int compare(T a, T b), T target) {
+void _mergeSort<T>(T list, int Function(T a, T b) compare, T target) {
 //   ^^^^^^^^^^
 // [diag.unusedElement] The declaration '_mergeSort' isn't referenced.
   _mergeSort(list, compare, target);
@@ -2771,8 +2771,8 @@ Block
   test_inferGenericInstantiation() async {
     // Verify that we don't infer '?` when we instantiate a generic function.
     var result = await resolveTestCodeWithDiagnostics(r'''
-T f<T>(T x(T t)) => x(null);
-//                    ^^^^
+T f<T>(T Function(T t) x) => x(null);
+//                             ^^^^
 // [diag.argumentTypeNotAssignable] The argument type 'Null' can't be assigned to the parameter type 'T'.
 S g<S>(S s) => s;
 test() {
@@ -2844,7 +2844,7 @@ V1: MethodInvocation
 T max<T extends num>(T x, T y) => x < y ? y : x;
 abstract class Iterable<T> {
   T get first;
-  S fold<S>(S s, S f(S s, T t));
+  S fold<S>(S s, S Function(S s, T t) f);
 }
 num test(Iterable values) => values.fold(values.first as num, max);
 //                                                            ^^^
@@ -3839,7 +3839,7 @@ V1: MethodInvocation
     // correctly uses the partial information to fill in subterm
     // types
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
+    typedef Func1<From, To> = To Function(From x);
     S f<S, T>(Func1<S, T> g) => null;
 //                              ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'S'.
@@ -4004,7 +4004,7 @@ V1: MethodInvocation
 // [diag.notInitializedNonNullableInstanceField] Non-nullable instance field 't' must be initialized.
     }
     class B<S> extends A<S, S> {}
-    typedef void Contra1<T>(T x);
+    typedef Contra1<T> = void Function(T x);
     Contra1<A<S, S>> mkA<S>() => (A<S, S> x) {};
     Contra1<A<int, String>> test() => mkA();
    ''');
@@ -4038,7 +4038,7 @@ V1: MethodInvocation
 // [diag.notInitializedNonNullableInstanceField] Non-nullable instance field 't' must be initialized.
     }
     class B<S> extends A<S, S> {}
-    typedef void Contra1<T>(T x);
+    typedef Contra1<T> = void Function(T x);
     Contra1<A<S, S>> mkA<S>() => (A<S, S> x) {};
     Contra1<A<num, num>> test() => mkA();
    ''');
@@ -4073,7 +4073,7 @@ V1: MethodInvocation
 // [diag.notInitializedNonNullableInstanceField] Non-nullable instance field 't' must be initialized.
     }
     class B<S> extends A<S, S> {}
-    typedef void Contra1<T>(T x);
+    typedef Contra1<T> = void Function(T x);
     Contra1<A<S, S>> mkA<S>() => (A<S, S> x) {};
     Contra1<A<int, double>> test() => mkA();
    ''');
@@ -4108,7 +4108,7 @@ V1: MethodInvocation
 // [diag.notInitializedNonNullableInstanceField] Non-nullable instance field 't' must be initialized.
     }
     class B<S> extends A<S, S> {}
-    typedef void Contra1<T>(T x);
+    typedef Contra1<T> = void Function(T x);
     Contra1<A<S, S>> mkA<S>() => (A<S, S> x) {};
     Contra1<A<int, num>> test() => mkA();
    ''');
@@ -4211,7 +4211,7 @@ class B<T2, U2> {
     // Check that downwards inference correctly pins a type parameter
     // when the parameter is constrained in a contravariant position
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
+    typedef Func1<From, To> = To Function(From x);
     Func1<T, String> f<T>(T x) => null;
 //                                ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'Func1<T, String>'.
@@ -4233,7 +4233,7 @@ class B<T2, U2> {
     // Check that downwards inference correctly pins a type parameter
     // when the parameter is constrained in a covariant position
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
+    typedef Func1<From, To> = To Function(From x);
     Func1<String, T> f<T>(T x) => null;
 //                                ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'Func1<String, T>'.
@@ -4256,9 +4256,9 @@ class B<T2, U2> {
     // when the return type uses the variable in a contravariant position
     // and there is no downwards constraint.
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
-    Func1<T, String> f<T>(T x, g(T x)) => null;
-//                                        ^^^^
+    typedef Func1<From, To> = To Function(From x);
+    Func1<T, String> f<T>(T x, Function(T x) g) => null;
+//                                                 ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'Func1<T, String>'.
     dynamic test() => f(42, (num x) => x);
    ''');
@@ -4278,9 +4278,9 @@ class B<T2, U2> {
     // when the return type uses the variable in a covariant position
     // and there is no downwards constraint
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
-    Func1<String, T> f<T>(T x, g(T x)) => null;
-//                                        ^^^^
+    typedef Func1<From, To> = To Function(From x);
+    Func1<String, T> f<T>(T x, Function(T x) g) => null;
+//                                                 ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'Func1<String, T>'.
     dynamic test() => f(42, (num x) => x);
    ''');
@@ -4299,7 +4299,7 @@ class B<T2, U2> {
     // Check that pinning works correctly with a partial type
     // when the return type uses the variable in a contravariant position
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
+    typedef Func1<From, To> = To Function(From x);
     Func1<T, String> f<T>(T x) => null;
 //                                ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'Func1<T, String>'.
@@ -4325,7 +4325,7 @@ class B<T2, U2> {
     // Check that pinning works correctly with a partial type
     // when the return type uses the variable in a covariant position
     var result = await resolveTestCodeWithDiagnostics(r'''
-    typedef To Func1<From, To>(From x);
+    typedef Func1<From, To> = To Function(From x);
     Func1<String, T> f<T>(T x) => null;
 //                                ^^^^
 // [diag.returnOfInvalidTypeFromFunction] A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'Func1<String, T>'.
@@ -4695,7 +4695,7 @@ V1: FunctionDeclaration
 
   test_genericFunction_parameter() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-void g(T f<T>(T x)) {}
+void g(T Function<T>(T x) f) {}
 ''');
 
     var fType = result.findElement.parameter('f').type;
@@ -4792,7 +4792,7 @@ V1: MethodDeclaration
 
   test_genericFunction_typedef() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef T F<T>(T x);
+typedef F<T> = T Function(T x);
 F f0;
 //^^
 // [diag.notInitializedNonNullableVariable] The non-nullable variable 'f0' must be initialized.
@@ -5243,8 +5243,8 @@ void test<S>(T pf<T>(T e)) {
     // These should not cause any hints or warnings.
     var result = await resolveTestCodeWithDiagnostics(r'''
 class List<E> {
-  T map<T>(T f(E e)) => null;
-//                      ^^^^
+  T map<T>(T Function(E e) f) => null;
+//                               ^^^^
 // [diag.returnOfInvalidTypeFromMethod] A value of type 'Null' can't be returned from the method 'map' because it has a return type of 'T'.
 }
 void foo() {
@@ -5261,7 +5261,7 @@ ReceiverMethodInvocation
   receiver: UnqualifiedNameExpression
     name: list
     resolution: VariableReadResolution
-      element: list@68
+      element: list@77
       type: List<dynamic>
     staticType: List<dynamic>
   operator: .
@@ -5275,7 +5275,7 @@ ReceiverMethodInvocation
           requiredPositionalFormalParameters
             RegularFormalParameter
               name: e
-              declaredFragment: <testLibraryFragment> e@93
+              declaredFragment: <testLibraryFragment> e@102
                 element: hasImplicitType isPublic
                   type: dynamic
           rightParenthesis: )
@@ -5284,7 +5284,7 @@ ReceiverMethodInvocation
           expression2: UnqualifiedNameExpression
             name: e
             resolution: VariableReadResolution
-              element: e@93
+              element: e@102
               type: dynamic
             staticType: dynamic
         declaredFragment: <testLibraryFragment> null@null
@@ -5307,7 +5307,7 @@ ReceiverMethodInvocation
 V1: MethodInvocation
   target: SimpleIdentifier
     token: list
-    element: list@68
+    element: list@77
     staticType: List<dynamic>
   operator: .
   methodName: SimpleIdentifier
@@ -5324,7 +5324,7 @@ V1: MethodInvocation
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: e
-            declaredFragment: <testLibraryFragment> e@93
+            declaredFragment: <testLibraryFragment> e@102
               element: hasImplicitType isPublic
                 type: dynamic
           rightParenthesis: )
@@ -5332,7 +5332,7 @@ V1: MethodInvocation
           functionDefinition: =>
           expression: SimpleIdentifier
             token: e
-            element: e@93
+            element: e@102
             staticType: dynamic
         declaredFragment: <testLibraryFragment> null@null
           element: null@null
@@ -5354,7 +5354,7 @@ ReceiverMethodInvocation
   receiver: UnqualifiedNameExpression
     name: list
     resolution: VariableReadResolution
-      element: list@68
+      element: list@77
       type: List<dynamic>
     staticType: List<dynamic>
   operator: .
@@ -5368,7 +5368,7 @@ ReceiverMethodInvocation
           requiredPositionalFormalParameters
             RegularFormalParameter
               name: e
-              declaredFragment: <testLibraryFragment> e@115
+              declaredFragment: <testLibraryFragment> e@124
                 element: hasImplicitType isPublic
                   type: dynamic
           rightParenthesis: )
@@ -5397,7 +5397,7 @@ ReceiverMethodInvocation
 V1: MethodInvocation
   target: SimpleIdentifier
     token: list
-    element: list@68
+    element: list@77
     staticType: List<dynamic>
   operator: .
   methodName: SimpleIdentifier
@@ -5414,7 +5414,7 @@ V1: MethodInvocation
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: e
-            declaredFragment: <testLibraryFragment> e@115
+            declaredFragment: <testLibraryFragment> e@124
               element: hasImplicitType isPublic
                 type: dynamic
           rightParenthesis: )
@@ -6070,7 +6070,7 @@ class D extends C {
     // strong mode.
     var result = await resolveTestCodeWithDiagnostics(r'''
 abstract class Iter {
-  List<S> map<S>(S f(x));
+  List<S> map<S>(S Function(dynamic x) f);
 }
 class C {}
 C toSpan(dynamic element) {
@@ -6353,7 +6353,7 @@ C c;
 
   test_instantiateToBounds_class_error_typedef() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-typedef T F<T>(T x);
+typedef F<T> = T Function(T x);
 class C<T extends F<T>> {}
 C c;
 // [context 1][column 1][length 1] The raw type was instantiated as 'C<dynamic Function(dynamic)>', and is not regular-bounded.
@@ -6851,7 +6851,7 @@ void main() {
 
   test_objectMethodOnFunctions_Typedef() async {
     await _objectMethodOnFunctions_helper2(r'''
-typedef bool Predicate<T>(T object);
+typedef Predicate<T> = bool Function(T object);
 
 void main() {
   Predicate<int> f;
@@ -7042,7 +7042,7 @@ main() {
 class StrongModeTypePropagationTest extends PubPackageResolutionTest {
   test_inconsistentMethodInheritance_inferFunctionTypeFromTypedef() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef bool F<E>(E argument);
+typedef F<E> = bool Function(E argument);
 
 abstract class Base {
   f<E extends int>(F<int> x);

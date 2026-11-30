@@ -196,7 +196,7 @@ class TimestampedObject<E> {
   test_argumentTypeNotAssignable_invocation_functionParameter_generic() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<K> {
-  m(f(K k), K v) {
+  m(Function(K k) f, K v) {
     f(v);
   }
 }
@@ -205,7 +205,7 @@ class A<K> {
 
   test_argumentTypeNotAssignable_invocation_typedef_generic() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A<T>(T p);
+typedef A<T> = Function(T p);
 f(A<int> a) {
   a(1);
 }
@@ -242,7 +242,7 @@ void main() {
 
   test_argumentTypeNotAssignable_typedef_local() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A(int p1, String p2);
+typedef A = Function(int p1, String p2);
 A getA() => (int p1, String p2) {};
 f() {
   A a = getA();
@@ -253,7 +253,7 @@ f() {
 
   test_argumentTypeNotAssignable_typedef_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A(int p1, String p2);
+typedef A = Function(int p1, String p2);
 f(A a) {
   a(1, '2');
 }
@@ -317,7 +317,7 @@ f() {
     // F.
     await resolveTestCodeWithDiagnostics('''
 class C {}
-typedef C F();
+typedef F = C Function();
 F f = () => C();
 main() {
   F f2 = (() => f());
@@ -331,8 +331,8 @@ main() {
     // a typedef, and that typedef is inferred from the return type of the
     // typedef F.
     await resolveTestCodeWithDiagnostics('''
-typedef G F();
-typedef G();
+typedef F = G Function();
+typedef G = Function();
 F f = () => () => {};
 main() {
   F f2 = (() => f());
@@ -428,7 +428,7 @@ dynamic f() async {}
 
   test_async_expression_function_type() async {
     await resolveTestCodeWithDiagnostics('''
-typedef Future<int> F(int i);
+typedef F = Future<int> Function(int i);
 main() {
   F f = (int i) async => i;
 //  ^
@@ -439,7 +439,7 @@ main() {
 
   test_async_flattened() async {
     await resolveTestCodeWithDiagnostics('''
-typedef Future<int> CreatesFutureInt();
+typedef CreatesFutureInt = Future<int> Function();
 main() {
   CreatesFutureInt createFutureInt = () async => f();
   Future<int> futureInt = createFutureInt();
@@ -644,7 +644,7 @@ class C<T> {
   List<Foo> get x => [];
 }
 
-typedef Foo(param);
+typedef Foo = Function(dynamic param);
 ''');
   }
 
@@ -654,7 +654,7 @@ class C<T> {
   void set x(List<Foo> value) {}
 }
 
-typedef Foo(param);
+typedef Foo = Function(dynamic param);
 ''');
   }
 
@@ -852,7 +852,7 @@ main() {
 
   test_constEval_functionTypeLiteral() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef F();
+typedef F = Function();
 const C = F;
 ''');
   }
@@ -1116,7 +1116,7 @@ main() {
 
   test_extraPositionalArguments_typedef_local() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A(p1, p2);
+typedef A = Function(dynamic p1, dynamic p2);
 A getA() => (p1, p2) {};
 f() {
   A a = getA();
@@ -1127,7 +1127,7 @@ f() {
 
   test_extraPositionalArguments_typedef_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef A(p1, p2);
+typedef A = Function(dynamic p1, dynamic p2);
 f(A a) {
   a(1, 2);
 }
@@ -1478,7 +1478,7 @@ void test1() {
     // make sure that on the second resolution pass, the resolver can handle the
     // ImplicitCallReference node
     await resolveTestCodeWithDiagnostics(r'''
-typedef Object Func(Object x);
+typedef Func = Object Function(Object x);
 
 class Bar {
   int x = 42;
@@ -2996,7 +2996,7 @@ main(Object p) {
 
   test_typePromotion_booleanAnd_useInRight_accessedInClosureRight_noAssignment() async {
     await resolveTestCodeWithDiagnostics(r'''
-callMe(f()) { f(); }
+callMe(Function() f) { f(); }
 main(Object p) {
   (p is String) && callMe(() { p.length; });
 }
@@ -3012,7 +3012,7 @@ main(Object p) {
 
   test_typePromotion_conditional_useInThen_accessedInClosure_noAssignment() async {
     await resolveTestCodeWithDiagnostics(r'''
-callMe(f()) { f(); }
+callMe(Function() f) { f(); }
 main(Object p) {
   p is String ? callMe(() { p.length; }) : 0;
 }
@@ -3021,8 +3021,8 @@ main(Object p) {
 
   test_typePromotion_functionType_arg_ignoreIfNotMoreSpecific() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef FuncB(B b);
-typedef FuncA(A a);
+typedef FuncB = Function(B b);
+typedef FuncA = Function(A a);
 class A {}
 class B {}
 void f(FuncA f) {
@@ -3036,8 +3036,8 @@ void f(FuncA f) {
   test_typePromotion_functionType_return_ignoreIfNotMoreSpecific() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
-typedef FuncAtoDyn(A a);
-typedef FuncDynToDyn(x);
+typedef FuncAtoDyn = Function(A a);
+typedef FuncDynToDyn = Function(dynamic x);
 void f(FuncAtoDyn f, A a) {
   if (f is FuncDynToDyn) {
     a = f(new A());
@@ -3048,8 +3048,8 @@ void f(FuncAtoDyn f, A a) {
 
   test_typePromotion_functionType_return_voidToDynamic() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef FuncDynToDyn(x);
-typedef void FuncDynToVoid(x);
+typedef FuncDynToDyn = Function(dynamic x);
+typedef FuncDynToVoid = void Function(dynamic x);
 class A {}
 void f(FuncDynToVoid? f, A a) {
   if (f is FuncDynToDyn) {
@@ -3061,7 +3061,7 @@ void f(FuncDynToVoid? f, A a) {
 
   test_typePromotion_if_accessedInClosure_noAssignment() async {
     await resolveTestCodeWithDiagnostics(r'''
-callMe(f()) { f(); }
+callMe(Function() f) { f(); }
 main(Object p) {
   if (p is String) {
     callMe(() {

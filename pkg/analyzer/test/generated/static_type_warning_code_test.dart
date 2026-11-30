@@ -137,9 +137,9 @@ f(Stream<int> stream) async {
 class A {}
 class B extends A {}
 
-typedef T Function2<S, T>(S z);
-typedef B AToB(A x);
-typedef A BToA(B x);
+typedef Function2<S, T> = T Function(S z);
+typedef AToB = B Function(A x);
+typedef BToA = A Function(B x);
 
 void f(
   Function2<Function2<A, B>, Function2<B, A>> t1,
@@ -297,7 +297,7 @@ f() {
 
   test_typePromotion_booleanAnd_useInRight_accessedInClosureRight_mutated() async {
     await resolveTestCodeWithDiagnostics(r'''
-callMe(f()) { f(); }
+callMe(Function() f) { f(); }
 f(Object p) {
   (p is String) && callMe(() { p.length; });
 //                               ^^^^^^
@@ -329,7 +329,7 @@ f(Object p) {
 
   test_typePromotion_conditional_useInThen_accessedInClosure_hasAssignment_after() async {
     await resolveTestCodeWithDiagnostics(r'''
-callMe(f()) { f(); }
+callMe(Function() f) { f(); }
 g(Object p) {
   p is String ? callMe(() { p.length; }) : 0;
 //                            ^^^^^^
@@ -341,7 +341,7 @@ g(Object p) {
 
   test_typePromotion_conditional_useInThen_accessedInClosure_hasAssignment_before() async {
     await resolveTestCodeWithDiagnostics(r'''
-callMe(f()) { f(); }
+callMe(Function() f) { f(); }
 g(Object p) {
   p = 42;
   p is String ? callMe(() { p.length; }) : 0;
@@ -353,7 +353,7 @@ g(Object p) {
 
   test_typePromotion_if_accessedInClosure_hasAssignment() async {
     await resolveTestCodeWithDiagnostics(r'''
-callMe(f()) { f(); }
+callMe(Function() f) { f(); }
 f(Object p) {
   if (p is String) {
     callMe(() {
