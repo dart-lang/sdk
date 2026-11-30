@@ -291,7 +291,11 @@ class _RecGroupBuilder {
       return deps.isEmpty ? const [] : deps.toList(growable: false);
     }, growable: false);
 
-    return _RecGroupGraph(groups, typeToGroupIndex, groupEdges);
+    return _RecGroupGraph(
+      [for (final group in groups) ir.RecGroup(group)],
+      typeToGroupIndex,
+      groupEdges,
+    );
   }
 
   void addDefinedType(ir.DefType type) {
@@ -307,9 +311,7 @@ class _RecGroupBuilder {
   ///
   /// The returned list includes all rec groups that contain a directly or
   /// indirectly used type.
-  List<List<ir.DefType>> createGroupsForModule(
-    Set<ir.DefType> directlyUsedTypes,
-  ) {
+  List<ir.RecGroup> createGroupsForModule(Set<ir.DefType> directlyUsedTypes) {
     final graph = _recGroupGraph;
     final groups = graph.groups;
     final typeToGroupIndex = graph.typeToGroupIndex;
@@ -349,7 +351,7 @@ class _RecGroupBuilder {
 }
 
 class _RecGroupGraph {
-  final List<List<ir.DefType>> groups;
+  final List<ir.RecGroup> groups;
   final Map<ir.DefType, int> typeToGroupIndex;
   final List<List<int>> groupEdges;
 
@@ -444,8 +446,8 @@ class TypesBuilder {
     globals.collectUsedTypes(usedTypes);
     tags.collectUsedTypes(usedTypes);
     elements.collectUsedTypes(usedTypes);
-    final types = _recGroupBuilder.createGroupsForModule(usedTypes);
-    return ir.Types(types);
+    final groups = _recGroupBuilder.createGroupsForModule(usedTypes);
+    return ir.Types(groups);
   }
 }
 

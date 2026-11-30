@@ -122,12 +122,7 @@ class Module implements Serializable {
     DataCountSection(dataSegments.defined).serialize(s);
     CodeSection(functions.defined).serialize(s, debugInfoSerializer);
     DataSection(dataSegments.defined).serialize(s);
-    NameSection(
-      moduleName,
-      functions,
-      types.recursionGroups,
-      globals,
-    ).serialize(s);
+    NameSection(moduleName, functions, types.groups, globals).serialize(s);
     BinaryenRemovableIfUnusedSection(functions).serialize(s);
     BinaryenInlineHintSection(functions).serialize(s);
     BinaryenJSCalledSection(functions).serialize(s);

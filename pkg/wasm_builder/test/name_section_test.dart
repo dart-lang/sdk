@@ -50,8 +50,7 @@ void testNameMapsAreSorted() {
     'local',
   ], deserializedFn.localNames.values.toList());
 
-  final deserializedStruct = deserialized.types.recursionGroups
-      .expand((group) => group)
+  final deserializedStruct = deserialized.types.defined
       .whereType<StructType>()
       .single;
   Expect.listEquals([0, 1, 2], deserializedStruct.fieldNames.keys.toList());
