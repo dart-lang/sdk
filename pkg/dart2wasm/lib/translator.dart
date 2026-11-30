@@ -90,7 +90,16 @@ class TranslatorOptions {
       omitImplicitTypeChecksOverride ?? optimizationLevel >= 3;
   bool get omitBoundsChecks =>
       omitBoundsChecksOverride ?? optimizationLevel >= 4;
-  bool get uniqueTypes => enableUniqueTypes ?? optimizationLevel >= 2;
+  // At -O0, keep unique (branded) types for readability (1 Dart class <-> 1
+  // Wasm struct). For single-module builds at -O1+, also keep unique types so
+  // Binaryen's --closed-world passes get per-class precision before
+  // --type-merging and --minimize-rec-groups collapse them. For multi-module
+  // builds at -O1+, Binaryen cannot run --closed-world or --type-merging across
+  // modules, so disable branding to shrink the modules.
+  bool get uniqueTypes =>
+      enableUniqueTypes ??
+      (optimizationLevel == 0 ||
+          !(enableDeferredLoading || enableMultiModuleStressTestMode));
 }
 
 /// The main entry point for the translation from kernel to Wasm and the hub for
