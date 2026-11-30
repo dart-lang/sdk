@@ -1,6 +1,6 @@
 # Analysis Server Benchmark Scenarios
 
-This document explains the synthetic scenarios in `pkg/analysis_server/tool/benchmark_tools/`: what real IDE or CLI behavior each one models, who is affected, and how its numbers relate to real repositories. Synthetic benchmarks are easy to dismiss as contrived, or to over-optimize, unless their inputs are tied to real workflows.
+This document explains the benchmark scenarios in `pkg/analysis_server/tool/benchmark_tools/`: what real IDE or CLI behavior each one models, who is affected, and how its numbers relate to real repositories. Synthetic benchmarks are easy to dismiss as contrived, or to over-optimize, unless their inputs are tied to real workflows. Benchmarks that analyze real code do not have this problem, but their inputs change over time, so it has to be clear which numbers can be compared.
 
 ## Warm startup of a multi-package workspace with IDE excludes
 
@@ -310,3 +310,100 @@ About half of the conversions are in `analysis.flushResults` at shutdown, after 
 - It uses one included root, because many separately watched roots on macOS occasionally add 1,000 ms retries (`TimerUtils::Sleep(1000)` in `runtime/bin/file_system_watcher_macos.cc`). Real IntelliJ workspaces often send many included roots, and in `_isIncluded` each included root costs about as much as an excluded one, so this underestimates them.
 - The excluded folders do not exist on disk; the server still records and checks them, but skips no files while listing.
 - In a profile of the warm runs, `Packages.packageForPath` gets no samples, while `_PhysicalFolder.contains`, mostly reached from it, is about 5% in the Dart SDK calibration, so this benchmark does not show that cost.
+
+## `dart analyze` of packages of this repository
+
+`single_benchmarks/dart_analyze_packages.dart`
+
+```bash
+out/ReleaseX64/dart-sdk/bin/dart \
+  pkg/analysis_server/tool/benchmark_tools/single_benchmarks/dart_analyze_packages.dart
+```
+
+It accepts only `--dart=<path>`, `--baseline-dart=<path>`, and `--json`; the scenarios are fixed in code, so every run produces the same comparable report. It takes about 1 minute, or about 4 minutes with `--baseline-dart`.
+
+### What it simulates
+
+Running `dart analyze` in this repository, with the sources as they are in `pkg/`, both cold (with an empty analysis cache) and warm (with a filled one):
+
+- `analyzer`: `pkg/analyzer`, one large package.
+- `several_packages`: 7 related packages, `analyzer`, `analysis_server`, and the smaller packages around them.
+
+Each scenario runs one cold `dart analyze` process with a new cache (`--cache`) in a temp directory under `.dart_tool` of the repository, then 5 warm ones with the filled cache. The measured time is the whole process, including launch, because this is what the user waits for. The benchmark does not use the cache in the home directory. It does not use the temp directory of the system either, because that can be in memory: on one Linux machine, with the caches in `/tmp` (tmpfs), cold `analyzer` took about 1 s (7%) less, and a server with `EvictingFileByteStore` looked 4% to 6% slower cold than one with `SingleFileByteStore`, while on ext4 there was no difference. It fails if the cold run did not write the cache, because the server then uses a cache in memory, and every warm run would be cold.
+
+### Who is affected
+
+- Cold: CI jobs without a kept cache, a new checkout, the first run after an update of the SDK that invalidates the cache. Almost all of the time is linking, resolution, and diagnostics.
+- Warm: people and scripts (Git hooks, presubmit checks) that run `dart analyze` repeatedly with a kept cache. IDE startup reads the same cache, so it shares most of this work.
+
+### Metrics
+
+For each scenario, separately for cold and warm:
+
+- Primary: time, mean of the runs.
+- Instructions (user space, all processes, mean of the runs), counted with `perf stat`, only on Linux.
+- Peak memory: the peak resident memory of the largest process, which is the analysis server, mean of the runs, from `/usr/bin/time`, only on Linux. It is what a machine or container must have, not what stays live after a garbage collection.
+
+The report also prints the commit of the sources, and for each scenario the number of Dart files and lines, the number of reported issues, and the number of nested `package_config.json` files. Each nested config creates an analysis context, and they are not all in the repository: `pkg/analyzer/tool/{ast,element,generators}` have their own only after `dart pub get`, and use a published analyzer. With out-of-date configs that gave `analyzer_utilities` different language versions, the warm time of `pkg/analyzer` was 42 ms (2.6%) higher than after `dart pub upgrade`, because the contexts replaced the linked bundles of each other in the cache.
+
+### How to compare
+
+The sources change with almost every commit, and they are also what is analyzed: in the 30 days before 2026-11-23 the 7 packages grew by 2.2% in lines, and analyzing the older sources with the same SDK took 1.0% less warm time and 1.8% fewer instructions. So:
+
+- Run the benchmark with `--dart` of the SDK with the change, and `--baseline-dart` of the SDK without it, both built in the same way. Each is the `dart` executable in a whole SDK directory, because `dart analyze` runs the analysis server of its SDK. Both analyze the same sources, and the `lib` of the SDK of `--dart` (`--sdk-path`), so differences in `lib` and in the lengths of SDK paths are not measured; do not edit the sources while it runs.
+- For each scenario it runs cold in the order baseline, change, change, baseline, each with a new cache, and then warm 5 times in the same order, each SDK with its last cache. This gives 2 cold and 10 warm runs of each SDK. Four separately built caches gave the same mean warm time, so one cache for each SDK is enough.
+- For warm it prints the means, and the change with its approximate 95% range (Student's t, with the same variance of both SDKs). A range that includes 0 means that no change was shown. It assumes independent runs, but neighboring runs are slightly similar (correlation 0.24 of the times), and other differences between invocations are not included. One of 20 ranges does not include the true change even without a problem, so in a table of 6 warm cells one wrong cell is not unusual. Comparing an SDK to itself in 3 invocations gave warm time ranges that include 0 in all 6 cells. Instructions differ more between invocations than between runs, so their ranges are too narrow: for warm `several_packages` one invocation gave +0.5% ± 0.4. Changes of that size are not shown, whatever their ranges.
+- For cold it prints both runs of each SDK, without a range, because 2 runs say too little about their spread. To see a small change of cold, run the benchmark several times.
+- For peak memory it prints the means (cold: the runs), without a change. Its differences between invocations are larger than its range: comparing an SDK to itself gave warm `several_packages` from −1.2% to +1.2%, with ranges that did not include 0, and cold from −4.3% to +3.4%.
+- Cold peak memory varies much more than warm. In 32 cold runs of `several_packages` with the same SDK, peak memory was from 2352 to 2530 MiB, in many runs near 2360 or near 2500, and both can follow each other. The cause is not known.
+- Do not compare the results of different commits or machines.
+
+### Baseline
+
+Linux x64, AMD Ryzen 9 PRO 8945HS, 2026-11-30, product AOT server compiled from `c26e1d38c52` (VM and `lib` from `3662148bfa6`), sources from `c26e1d38c52` with this benchmark, caches on ext4, the baseline of one invocation (cold: mean of 2 runs, warm: mean of 10 runs).
+
+| Scenario | Files | Lines | Nested configs | Issues |
+|---|---:|---:|---:|---:|
+| analyzer | 1624 | 1,567,951 | 3 | 0 |
+| several_packages | 4403 | 2,473,286 | 4 | 0 |
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | **16761 ms** | 163.21G | 1441 MiB |
+| analyzer | warm | **1676 ms** | 16.78G | 498 MiB |
+| several_packages | cold | **27671 ms** | 261.80G | 2548 MiB |
+| several_packages | warm | **2532 ms** | 25.59G | 668 MiB |
+
+### Optimizations
+
+Each entry is measured against its parent commit, with the same sources, on the machine of the baseline above (product AOT, `--baseline-dart`). Profiles are of all processes, from launch to exit, all threads, in 3 warm runs of `analyzer` (product AOT, `perf record -e instructions:u -c 1000000 -g`, mean of the 3 runs). A row "with callees" counts every sample that has that code anywhere on its stack.
+
+#### [CL 581142](https://dart-review.googlesource.com/c/sdk/+/581142): Always read `xxh64` words through a typed data view
+
+`SingleFileByteStore` verifies the `xxh64` checksum of every value that it reads. The words were read through two list types, so AOT did not inline the reads. Now they are always read through a typed data view.
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 16809, 16713 → 16392, 16660 ms (−1.4%) | 163.11, 163.31 → 160.49, 161.46 G (−1.4%) | 1435, 1447 → 1523, 1431 MiB |
+| analyzer | warm | 1676 → 1567 ms (−6.5% ± 0.9) | 16.78 → 16.03 G (−4.4% ± 0.4) | 498 → 496 MiB |
+| several_packages | cold | 27807, 27535 → 27273, 27482 ms (−1.1%) | 261.94, 261.65 → 260.98, 260.91 G (−0.3%) | 2559, 2536 → 2495, 2499 MiB |
+| several_packages | warm | 2532 → 2363 ms (−6.7% ± 0.9) | 25.59 → 24.36 G (−4.8% ± 0.6) | 668 → 654 MiB |
+
+Warm profile:
+
+| | Before | After | Change |
+|---|---:|---:|---:|
+| All instructions | 16.72G | 15.98G | −4.4% |
+| `xxh64`, with callees | 1.29G (7.7%) | 0.44G (2.7%) | −66% |
+| `SingleFileByteStore.get`, with callees | 2.40G (14.3%) | 1.57G (9.8%) | −35% |
+
+The time improves more than the instructions, probably because the removed ones were slow: the reads were calls, and allocated objects for values that do not fit into a Smi.
+
+### Limitations
+
+- It measures peak memory, not how much memory the analysis server retains, which is what matters in an IDE. `dart analyze` uses the product AOT runtime, which has no VM service, so it cannot run a full garbage collection and report the live heap.
+- Cold has only 2 runs of each SDK with a baseline, and one without, so it shows only large changes of time, and even larger ones of peak memory.
+- Instructions and peak memory are measured only on Linux.
+- Peak memory is of one process, so it does not include the `dart` process that starts the server.
+- It analyzes this repository, which has much generated and test code, and no errors. Code with many diagnostics spends more on them.
+- The number of nested configs, so also the time, depends on the checkout.

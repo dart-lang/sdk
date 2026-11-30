@@ -13,22 +13,19 @@ const int _prime5 = 0x27D4EB2F165667C5;
 /// Computes XXH64 with seed zero, returning its bits as a signed 64-bit integer.
 ///
 /// Follows https://github.com/Cyan4973/xxHash/blob/v0.8.3/doc/xxhash_spec.md.
-/// Arithmetic relies on the Dart VM's wrapping 64-bit integers. Words are read
-/// in little-endian order, independently of the host byte order and alignment.
+/// Relies on the Dart VM's wrapping 64-bit integers and little-endian hosts.
+/// The [bytes] can have any alignment.
 int xxh64(Uint8List bytes) {
-  var wordCount = bytes.length >> 3;
-  Uint64List words;
-  if (Endian.host == Endian.little && bytes.offsetInBytes % 8 == 0) {
-    words = Uint64List.view(bytes.buffer, bytes.offsetInBytes, wordCount);
-  } else {
-    // Normalize unaligned views or big-endian words. Ordinary page buffers and
-    // values use the direct view above without copying their contents.
-    words = Uint64List(wordCount);
-    var data = ByteData.sublistView(bytes);
-    for (var i = 0; i < wordCount; i++) {
-      words[i] = data.getUint64(i * 8, Endian.little);
-    }
+  assert(Endian.host == Endian.little);
+
+  // Copy unaligned bytes, so that `words` is always a view. With a second list
+  // type, AOT does not inline the reads.
+  if (bytes.offsetInBytes % 8 != 0) {
+    bytes = Uint8List.fromList(bytes);
   }
+
+  var wordCount = bytes.length >> 3;
+  var words = Uint64List.view(bytes.buffer, bytes.offsetInBytes, wordCount);
 
   var i = 0;
   int hash;
