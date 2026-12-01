@@ -20,6 +20,12 @@ const isDart2JS = const bool.fromEnvironment('dart.library._dart2js_only');
 @JS()
 external void eval(String code);
 
+@JS('Reflect.ownKeys')
+external List<Object?> ownKeys(Object o);
+
+@JS('Object.freeze')
+external JSClass freeze(JSClass o);
+
 @JS()
 class JSClass {
   external JSClass();
@@ -70,14 +76,27 @@ void main() {
   var js = JSClass();
   expect(js == js, true);
   expect(js == JSClass(), false);
+  // Like `dart:html` types, interop objects should get a random hash for each
+  // new instance.
   hashCode = js.hashCode;
-  if (isDart2JS) {
-    // DDC adds a random hash code to the object (should use a weak map), but
-    // dart2js returns 0 for all `LegacyJavaScriptObject`s.
-    // TODO(srujzs): Modify this once interop has random hash codes.
-    expect(hashCode, 0);
-  }
   expect(hashCode, js.hashCode);
+  attempts = 0;
+  while (js.hashCode == hashCode && attempts < maxAttempts) {
+    js = JSClass();
+    attempts++;
+  }
+  expect(attempts > 0 && attempts != maxAttempts, isTrue);
+  expect(js.hashCode, js.hashCode);
+  if (isDart2JS) {
+    // dart2js stores interop hash codes in a `WeakMap` rather than as a
+    // property on the object, so the object isn't modified and hash codes
+    // work for frozen objects. DDC adds a property instead.
+    // TODO(srujzs): Move DDC to do the same thing as dart2js and avoid
+    // modifying JS objects.
+    expect(ownKeys(js).length, 0);
+    final frozen = freeze(JSClass());
+    expect(frozen.hashCode, frozen.hashCode);
+  }
   expect(js.toString, isNotNull);
   // Should forward to underlying `toString` call.
   expect(js.toString(), '[object Object]');
