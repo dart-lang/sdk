@@ -83,15 +83,9 @@ Class initializeClass(
     reference: isAugmentation ? null : indexedClass?.reference,
     fileUri: fileUri,
   );
-  if (cls.startFileOffset == TreeNode.noOffset) {
-    cls.startFileOffset = startOffset;
-  }
-  if (cls.fileOffset == TreeNode.noOffset) {
-    cls.fileOffset = nameOffset;
-  }
-  if (cls.fileEndOffset == TreeNode.noOffset) {
-    cls.fileEndOffset = endOffset;
-  }
+  cls.startFileOffset = startOffset;
+  cls.fileOffset = nameOffset;
+  cls.fileEndOffset = endOffset;
 
   return cls;
 }
