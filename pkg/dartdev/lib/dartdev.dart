@@ -91,6 +91,16 @@ const _commandsWithPubspecTelemetry = {
   'test',
 };
 
+/// Options accepted only by `dart run` (such as `-e`/`--eval` and
+/// `-P`/`--package-constraint`) that callers often pass at the top level
+/// because `dart <file.dart>` implicitly invokes `dart run`.
+const _runOnlyOptions = <String>{
+  '-e',
+  '--$evalOption',
+  '-P',
+  '--$packageConstraintOption',
+};
+
 class DartdevRunner extends CommandRunner<int> {
   static const String dartdevDescription =
       'A command-line utility for Dart development';
@@ -99,6 +109,8 @@ class DartdevRunner extends CommandRunner<int> {
   final ArgParser argParser;
 
   final bool verbose;
+
+  final List<String> _vmArgs;
 
   final List<String> vmEnabledExperiments;
 
@@ -118,14 +130,14 @@ class DartdevRunner extends CommandRunner<int> {
     List<String> args, {
     Analytics? analyticsOverride,
     this._isAnalyticsTest = false,
-    List<String> vmArgs = const [],
+    this._vmArgs = const <String>[],
     @visibleForTesting this._stdoutHasTerminal,
     @visibleForTesting this._environment,
   }) : verbose = args.contains('-v') || args.contains('--verbose'),
        argParser = globalDartdevOptionsParser(
          verbose: args.contains('-v') || args.contains('--verbose'),
        ),
-       vmEnabledExperiments = parseVmEnabledExperiments(vmArgs),
+       vmEnabledExperiments = parseVmEnabledExperiments(_vmArgs),
        _unifiedAnalytics = analyticsOverride,
        super('dart', '$dartdevDescription.') {
     // The list of commands should be kept in sync with
@@ -180,7 +192,7 @@ class DartdevRunner extends CommandRunner<int> {
         verbose: verbose,
         nativeAssetsExperimentEnabled: nativeAssetsExperimentEnabled,
         dataAssetsExperimentEnabled: dataAssetsExperimentEnabled,
-        vmArgs: vmArgs,
+        vmArgs: _vmArgs,
       ),
     );
     addCommand(ServeCommand(verbose: verbose));
@@ -211,6 +223,43 @@ class DartdevRunner extends CommandRunner<int> {
 
   /// The exit code returned for command-line usage errors (`EX_USAGE`).
   static const int usageExitCode = 64;
+
+  /// Parses top-level CLI arguments, adding a `dart run <option>` hint when a
+  /// [_runOnlyOptions] flag is passed at the top level.
+  ///
+  /// Both [_vmArgs] and `argParser.parse(args)` are checked because
+  /// `Options::ParseDartDevArguments` consumes leading `--`-prefixed flags
+  /// (before any subcommand) into [_vmArgs] before dartdev sees them, while
+  /// `-e` and `-P` reach [args] and trigger an [ArgParserException].
+  ///
+  /// Checking `error.commands.isEmpty` ensures subcommand options (e.g.
+  /// `dart analyze -e`) are not rewritten to suggest `dart run`, matching
+  /// [_vmArgs], which only contains leading flags before any subcommand.
+  @override
+  ArgResults parse(Iterable<String> args) {
+    String runHint(String option) =>
+        'Did you mean "$executableName ${RunCommand.cmdName} $option"?';
+
+    for (final arg in _vmArgs) {
+      final eqIndex = arg.indexOf('=');
+      final optionName = eqIndex == -1 ? arg : arg.substring(0, eqIndex);
+      if (_runOnlyOptions.contains(optionName)) {
+        usageException(
+          'Could not find an option named "$optionName".\n'
+          '${runHint(optionName)}',
+        );
+      }
+    }
+    try {
+      return argParser.parse(args);
+    } on ArgParserException catch (error) {
+      if (error.commands.isEmpty &&
+          _runOnlyOptions.contains(error.argumentName)) {
+        usageException('${error.message}\n${runHint(error.argumentName!)}');
+      }
+      return super.parse(args);
+    }
+  }
 
   @override
   Future<int> runCommand(ArgResults topLevelResults) async {
