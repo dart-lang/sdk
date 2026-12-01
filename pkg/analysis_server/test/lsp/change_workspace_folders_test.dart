@@ -447,4 +447,24 @@ class ChangeWorkspaceFoldersTest extends AbstractLspAnalysisServerTest {
     var updatedDiagnostics = await secondDiagnosticsUpdate;
     expect(updatedDiagnostics, hasLength(0));
   }
+
+  Future<void>
+  test_changeWorkspaceFolders_withShowTodosChange_singleContextBuild() async {
+    await provideConfig(() => initialize(rootUri: workspaceFolder1Uri), {
+      'showTodos': false,
+    });
+
+    // Changing showTodos should trigger a single rebuild.
+    resetContextBuildCounter();
+    await provideConfig(
+      () => changeWorkspaceFolders(add: [workspaceFolder2Uri]),
+      {'showTodos': true},
+    );
+
+    expectContextBuilds(count: 1);
+    expect(
+      server.contextManager.includedPaths,
+      unorderedEquals([workspaceFolder1Path, workspaceFolder2Path]),
+    );
+  }
 }

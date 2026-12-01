@@ -118,11 +118,15 @@ abstract class ContextManager {
 
   /// Change the set of paths which should be used as starting points to
   /// determine the context directories.
+  ///
+  /// If [forceRebuild] is `true`, the contexts will be rebuilt even if the
+  /// roots have not changed.
   Future<void> setRoots(
     List<String> includedPaths,
     List<String> excludedPaths,
-    String reason,
-  );
+    String reason, {
+    bool forceRebuild = false,
+  });
 }
 
 /// Callback interface used by [ContextManager] to (a) request that contexts be
@@ -379,14 +383,16 @@ class ContextManagerImpl implements ContextManager {
 
   /// Updates the analysis roots and waits for the contexts to rebuild.
   ///
-  /// If the roots have not changed, exits early without performing any work.
+  /// Unless [forceRebuild] is `true`, exits early without performing any work
+  /// if the roots have not changed.
   @override
   Future<void> setRoots(
     List<String> includedPaths,
     List<String> excludedPaths,
-    String reason,
-  ) async {
-    if (_rootsAreUnchanged(includedPaths, excludedPaths)) {
+    String reason, {
+    bool forceRebuild = false,
+  }) async {
+    if (!forceRebuild && _rootsAreUnchanged(includedPaths, excludedPaths)) {
       return;
     }
 

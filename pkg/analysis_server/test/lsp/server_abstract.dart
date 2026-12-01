@@ -163,11 +163,13 @@ abstract class AbstractLspAnalysisServerTest
     return pluginIsolate;
   }
 
-  void expectContextBuilds() => expect(
-    server.contextBuilds - _previousContextBuilds,
-    greaterThan(0),
-    reason: 'Contexts should have been rebuilt',
-  );
+  void expectContextBuilds({int? count}) {
+    expect(
+      server.contextBuilds - _previousContextBuilds,
+      count != null ? equals(count) : greaterThan(0),
+      reason: 'Contexts should have been rebuilt',
+    );
+  }
 
   void expectNoContextBuilds() => expect(
     server.contextBuilds - _previousContextBuilds,
