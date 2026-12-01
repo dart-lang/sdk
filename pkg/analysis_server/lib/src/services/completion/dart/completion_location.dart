@@ -87,8 +87,6 @@ abstract final class CompletionLocation {
   static const String extendsClauseSuperclass = 'ExtendsClause_superclass';
   static const String extensionDeclarationMember =
       'ExtensionDeclaration_member';
-  static const String extensionDeclarationOnClause =
-      'ExtensionDeclaration_onClause';
   static const String extensionOnClauseExtendedType =
       'ExtensionOnClause_extendedType';
   static const String extensionTypeDeclarationMember =

@@ -1379,8 +1379,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
 
     if (node.body case BlockClassBody body) {
       if (offset <= body.leftBracket.offset) {
-        collector.completionLocation =
-            CompletionLocation.extensionDeclarationOnClause;
         if (node.onClause case var onClause?) {
           if (onClause.onKeyword.isSynthetic) {
             keywordHelper.addExtensionDeclarationKeywords(node);

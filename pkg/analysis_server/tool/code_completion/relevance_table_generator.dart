@@ -1235,11 +1235,14 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     if (node.name case var name?) {
       _recordDeclaration(name);
     }
-    _recordKeyword(
-      CompletionLocation.extensionDeclarationOnClause,
-      node.onClause,
-      allowedKeywords: [Keyword.ON],
-    );
+    if (node.onClause case var onClause?) {
+      // Recording `on` here would produce a 1-entry `{ 'on': 1.000 }` table
+      // (`type` for `extension type` is not a scanner Keyword and isn't
+      // recorded), boosting `on` above filename-based extension name
+      // suggestions and `type` at `extension ^`. Extended types after `on` are
+      // recorded separately under `ExtensionOnClause_extendedType`.
+      _unrecorded(onClause.onKeyword);
+    }
     if (node.body case BlockClassBody body) {
       for (var member in body.members) {
         _recordDataForNode(
