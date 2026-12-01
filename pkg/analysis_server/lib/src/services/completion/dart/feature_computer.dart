@@ -357,6 +357,21 @@ class FeatureComputer {
     String? completionLocation, {
     double? distance,
   }) {
+    return elementKindFeatureForKind(
+      computeElementKind2(element),
+      completionLocation,
+      distance: distance,
+    );
+  }
+
+  /// Return the value of the _element kind_ feature for the element [kind] when
+  /// completing at the given [completionLocation]. If a [distance] is given it
+  /// will be used to provide finer-grained relevance scores.
+  double elementKindFeatureForKind(
+    protocol.ElementKind kind,
+    String? completionLocation, {
+    double? distance,
+  }) {
     if (!useRelevanceTables) {
       // TODO(dantup): Review this behaviour when testing this flag and see if
       //  we can decouple distance from this?
@@ -378,7 +393,7 @@ class FeatureComputer {
     if (locationTable == null) {
       return 0.0;
     }
-    var range = locationTable[computeElementKind2(element)];
+    var range = locationTable[kind];
     if (range == null) {
       return 0.0;
     }
