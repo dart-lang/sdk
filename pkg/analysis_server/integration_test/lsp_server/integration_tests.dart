@@ -295,11 +295,18 @@ class LspServerClient {
       throw Exception('Process already started');
     }
 
-    var dartBinary = path.join(dartSdkPath, 'bin', 'dart');
-    var serverPath = await getAnalysisServerPath(dartSdkPath);
+    var sdkPath = SdkPath(dartSdkPath);
+    var useKernel = vmArgs != null && vmArgs.isNotEmpty;
+    var (path: serverPath, :isAot) = await sdkPath.compileAnalysisServer(
+      useKernel: useKernel,
+    );
+
+    var dartBinary = isAot
+        ? sdkPath.executableAotRuntimePath
+        : sdkPath.executableFilePath;
 
     var arguments = [
-      ...?vmArgs,
+      if (!isAot) ...?vmArgs,
       serverPath,
       '--lsp',
       '--suppress-analytics',

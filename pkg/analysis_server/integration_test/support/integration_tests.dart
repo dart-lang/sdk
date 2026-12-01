@@ -741,49 +741,39 @@ class Server {
   }) async {
     _time.start();
 
-    var dartBinary = path.join(dartSdkPath, 'bin', 'dart');
-    var serverPath = await getAnalysisServerPath(dartSdkPath);
+    var sdkPath = SdkPath(dartSdkPath);
+    var useKernel = profileServer || servicePort != null;
+    var (path: serverPath, :isAot) = await sdkPath.compileAnalysisServer(
+      useKernel: useKernel,
+    );
 
-    var arguments = <String>['--disable-dart-dev', '--no-dds'];
-    //
-    // Add VM arguments.
-    //
-    if (profileServer) {
-      if (servicePort == null) {
-        arguments.add('--observe');
-      } else {
-        arguments.add('--observe=$servicePort');
-      }
-      arguments.add('--pause-isolates-on-exit');
-    } else if (servicePort != null) {
-      arguments.add('--enable-vm-service=$servicePort');
-    }
-    if (Platform.packageConfig != null) {
-      arguments.add('--packages=${Platform.packageConfig}');
-    }
-    arguments.add('--disable-service-auth-codes');
-    //
-    // Add the server executable.
-    //
-    arguments.add(serverPath);
-    //
-    // Add server arguments.
-    //
-    arguments.add('--suppress-analytics');
-    arguments.add('--sdk=$dartSdkPath');
-    if (diagnosticPort != null) {
-      arguments.add('--port');
-      arguments.add(diagnosticPort.toString());
-    }
-    if (instrumentationLogFile != null) {
-      arguments.add('--instrumentation-log-file=$instrumentationLogFile');
-    }
-    if (packagesFile != null) {
-      arguments.add('--packages=$packagesFile');
-    }
-    if (useAnalysisHighlight2) {
-      arguments.add('--useAnalysisHighlight2');
-    }
+    var dartBinary = isAot
+        ? sdkPath.executableAotRuntimePath
+        : sdkPath.executableFilePath;
+
+    var arguments = [
+      if (!isAot) ...[
+        '--disable-dart-dev',
+        '--no-dds',
+        if (profileServer) ...[
+          if (servicePort == null) '--observe' else '--observe=$servicePort',
+          '--pause-isolates-on-exit',
+        ] else if (servicePort != null)
+          '--enable-vm-service=$servicePort',
+        if (Platform.packageConfig != null)
+          '--packages=${Platform.packageConfig}',
+        '--disable-service-auth-codes',
+      ],
+      serverPath,
+      // Server arguments:
+      '--suppress-analytics',
+      '--sdk=$dartSdkPath',
+      if (diagnosticPort != null) '--port=$diagnosticPort',
+      if (instrumentationLogFile != null)
+        '--instrumentation-log-file=$instrumentationLogFile',
+      if (packagesFile != null) '--packages=$packagesFile',
+      if (useAnalysisHighlight2) '--useAnalysisHighlight2',
+    ];
     _process = await Process.start(
       dartBinary,
       arguments,

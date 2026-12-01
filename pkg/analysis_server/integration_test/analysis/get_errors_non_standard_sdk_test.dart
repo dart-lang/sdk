@@ -8,6 +8,7 @@ import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import '../../test/support/sdk_paths.dart';
 import '../support/integration_tests.dart';
 
 void main() {
@@ -22,55 +23,27 @@ void main() {
 class AnalysisDomainGetErrorsTest
     extends AbstractAnalysisServerIntegrationTest {
   String createNonStandardSdk() {
-    String executableFilePathIn(String sdkPath) {
-      var name = Platform.isWindows ? 'dart.exe' : 'dart';
-      return path.join(sdkPath, 'bin', name);
-    }
+    var sdkPath = SdkPath(path.join(sourceDirectory.path, 'sdk'));
 
-    String executableVmFilePathIn(String sdkPath) {
-      var name = Platform.isWindows ? 'dartvm.exe' : 'dartvm';
-      return path.join(sdkPath, 'bin', name);
-    }
-
-    String serverSnapshotPathIn(String sdkPath) {
-      return path.join(
-        sdkPath,
-        'bin',
-        'snapshots',
-        'analysis_server.dart.snapshot',
-      );
-    }
-
-    String vmServiceSnapshotPathIn(String sdkPath) {
-      return path.join(
-        sdkPath,
-        'bin',
-        'snapshots',
-        'dart_runtime_service_vm.dart.snapshot',
-      );
-    }
-
-    var sdkPath = path.join(sourceDirectory.path, 'sdk');
-
-    var standardSdkPath = path.dirname(
-      path.dirname(Platform.resolvedExecutable),
+    var standardSdkPath = SdkPath(
+      path.dirname(path.dirname(Platform.resolvedExecutable)),
     );
 
     Directory(path.join(sdkPath, 'bin', 'snapshots'))
         .createSync(recursive: true);
 
-    File(executableFilePathIn(standardSdkPath))
-        .copySync(executableFilePathIn(sdkPath));
+    File(standardSdkPath.executableAotRuntimePath)
+        .copySync(sdkPath.executableAotRuntimePath);
+    File(standardSdkPath.executableFilePath)
+        .copySync(sdkPath.executableFilePath);
+    File(standardSdkPath.executableVmFilePath)
+        .copySync(sdkPath.executableVmFilePath);
+    File(standardSdkPath.serverSnapshotPath)
+        .copySync(sdkPath.serverSnapshotPath);
 
-    File(executableVmFilePathIn(standardSdkPath))
-        .copySync(executableVmFilePathIn(sdkPath));
-
-    File(serverSnapshotPathIn(standardSdkPath))
-        .copySync(serverSnapshotPathIn(sdkPath));
-
-    var vmServiceSnapshot = File(vmServiceSnapshotPathIn(standardSdkPath));
+    var vmServiceSnapshot = File(standardSdkPath.vmServiceSnapshotPath);
     if (vmServiceSnapshot.existsSync()) {
-      vmServiceSnapshot.copySync(vmServiceSnapshotPathIn(sdkPath));
+      vmServiceSnapshot.copySync(sdkPath.vmServiceSnapshotPath);
     }
 
     Directory(path.join(sdkPath, 'lib', 'core')).createSync(recursive: true);
