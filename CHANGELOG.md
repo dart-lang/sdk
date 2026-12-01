@@ -88,6 +88,28 @@ void test(Object o, bool condition) {
 Now, the promotions that are common to both branches are preserved, so after
 the `if` statement above, `o` has type `D`.
 
+As part of this change, when a pattern promotes its scrutinee more than once
+(for example, in a logical-and pattern, or in successive `switch` cases), each
+promotion is now made relative to the scrutinee's current type, just as it
+would be for a sequence of `is` checks ([#64812][]). This usually makes the
+scrutinee's type more precise, but code that relied on the old behavior may
+need to be updated:
+
+```dart
+abstract interface class I {
+  void iMethod();
+}
+class B {}
+
+void test(Object? v) {
+  if (v case B() && I()) {
+    // Previously, `v` had type `I` here. Now it has type `B`, since `I` isn't a
+    // subtype of `B` (just as it would after `v is B && v is I`).
+    v.iMethod(); // Now an error.
+  }
+}
+```
+
 #### Restriction on `show` and `hide` clauses per import/export
 
 Import and export directives now only allow at most one `show` or `hide`
@@ -122,6 +144,7 @@ of 3.15 or greater. For more details, see
 [#4757]: https://github.com/dart-lang/language/issues/4757
 [#64720]: https://github.com/dart-lang/sdk/issues/64720
 [#64756]: https://github.com/dart-lang/sdk/issues/64756
+[#64812]: https://github.com/dart-lang/sdk/issues/64812
 [language version]: https://dart.dev/to/language-version
 [unnecessary_this_alias]: https://dart.dev/lints/unnecessary_this_alias
 

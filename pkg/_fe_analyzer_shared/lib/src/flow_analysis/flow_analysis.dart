@@ -4073,7 +4073,11 @@ class FlowModel {
       return new ExpressionInfo.trivial(model: this, type: helper.boolType);
     }
 
-    SharedTypeView previousType = reference._type;
+    SharedTypeView previousType = _currentTypeForPromotion(
+      helper,
+      reference,
+      info,
+    );
     SharedTypeView newType = helper.typeOperations.promoteToNonNull(
       previousType,
     );
@@ -4115,7 +4119,11 @@ class FlowModel {
       return this;
     }
 
-    SharedTypeView previousType = reference._type;
+    SharedTypeView previousType = _currentTypeForPromotion(
+      helper,
+      reference,
+      info,
+    );
     SharedTypeView? newType = helper.typeOperations.tryPromoteToType(
       type,
       previousType,
@@ -4154,7 +4162,11 @@ class FlowModel {
       return new ExpressionInfo.trivial(model: this, type: helper.boolType);
     }
 
-    SharedTypeView previousType = reference._type;
+    SharedTypeView previousType = _currentTypeForPromotion(
+      helper,
+      reference,
+      info,
+    );
     FlowModel ifTrue = this;
     SharedTypeView? typeIfSuccess = helper.typeOperations.tryPromoteToType(
       type,
@@ -4289,7 +4301,8 @@ class FlowModel {
   /// - [promotedType] should be a subtype of the reference's current type
   ///   (i.e. no side-promotions), and if
   ///   [TypeAnalyzerOptions.soundFlowAnalysisEnabled] is `true`, a strict
-  ///   subtype (i.e. no redundant promotions). For a variable, the current
+  ///   subtype (i.e. no redundant promotions), where the current type is
+  ///   computed by [_currentTypeForPromotion]. For a variable, the current
   ///   type is the last type in its promotion chain (if any). For a property,
   ///   it is the type of the property get, which is the last type in the
   ///   property's promotion chain if that type is a subtype of the property
@@ -4326,6 +4339,22 @@ class FlowModel {
           promotedType,
         );
       }
+      // Only checked if `promotionChainIntersectionJoinEnabled`; before that
+      // language feature, there were known failure modes, and we preserve them
+      // in old language versions to avoid breaking user code (see
+      // https://github.com/dart-lang/sdk/issues/64812).
+      assert(
+        !helper.typeAnalyzerOptions.promotionChainIntersectionJoinEnabled ||
+            basePromotedTypes.isEmpty ||
+            (helper.typeAnalyzerOptions.soundFlowAnalysisEnabled
+                ? helper._isStrictSubtype(promotedType, basePromotedTypes.last)
+                : helper.typeOperations.isSubtypeOf(
+                    promotedType,
+                    basePromotedTypes.last,
+                  )),
+        'Appending $promotedType to $basePromotedTypes would produce an '
+        'invalid promotion chain',
+      );
       newPromotedTypes = PromotionModel._addToPromotedTypes(
         basePromotedTypes,
         promotedType,
@@ -4347,6 +4376,71 @@ class FlowModel {
               nonPromotionHistory: info.nonPromotionHistory,
             ),
           );
+  }
+
+  /// Determines the type that a promotion of [reference] should be computed
+  /// relative to (i.e., the current type of the thing [reference] refers to).
+  ///
+  /// [info] should be the result of calling [infoFor] on the reference.
+  ///
+  /// If [TypeAnalyzerOptions.promotionChainIntersectionJoinEnabled] is
+  /// `false`, this is the type of [reference] at the time it was created. This
+  /// is strictly speaking wrong, but it preserves a bug in old language
+  /// versions to avoid breaking user code (see
+  /// https://github.com/dart-lang/sdk/issues/64812).
+  ///
+  /// Otherwise, the type is computed from the current flow model (`this`):
+  /// - If the promotion chain of [reference] is empty, it's
+  ///   [_Reference.unpromotedType].
+  /// - Otherwise, if [reference] is a property reference, and the last type in
+  ///   the promotion chain isn't a subtype of the property get's unpromoted
+  ///   type, it's the unpromoted type. (This mirrors the subtype test in
+  ///   [_FlowAnalysisImpl._handleProperty]; see
+  ///   [_filterPropertyPromotionChain].)
+  /// - Otherwise, it's the last type in the promotion chain.
+  ///
+  /// Unlike [_FlowAnalysisImpl._handleProperty], this method uses the promotion
+  /// chain of a property reference even if the property isn't promotable. This
+  /// is sound, because a non-promotable property gets a fresh promotion key
+  /// each time it's accessed, so its promotion chain only reflects tests of the
+  /// single value that [reference] denotes (for example, by the patterns of a
+  /// `switch` whose scrutinee is the property get).
+  SharedTypeView _currentTypeForPromotion(
+    FlowModelHelper helper,
+    _Reference reference,
+    PromotionModel info,
+  ) {
+    if (!helper.typeAnalyzerOptions.promotionChainIntersectionJoinEnabled) {
+      return reference._type;
+    }
+    SharedTypeView? lastPromotedType = info.promotedTypes.lastOrNull;
+    if (lastPromotedType == null) return reference.unpromotedType;
+    // Note: `reference.unpromotedType` reflects the static type of the
+    // property get's target at the time `reference` was created. In rare
+    // cases (e.g., when a `switch` case's guard promotes the target of the
+    // scrutinee's property get), it can be out of date: a fresh property get
+    // would have a more precise unpromoted type. When that happens, the
+    // subtype test below might succeed when it would have failed against
+    // the fresh unpromoted type, so this method returns `lastPromotedType`
+    // rather than the unpromoted type. `lastPromotedType` is stale, but
+    // still sound (it was established for the same value). However, a
+    // promotion to a type that's a subtype of the fresh unpromoted type, but
+    // not of `lastPromotedType`, might be unnecessarily rejected. When a
+    // potential promotion is rejected, the promotion chain is unchanged, so
+    // it remains valid. And when a promotion is accepted, the promotion chain
+    // also remains valid, because `_finishTypeTest` performs the same subtype
+    // test against the same unpromoted type: if the test succeeds, the new
+    // type was checked against `lastPromotedType`, so it can be appended
+    // directly; if it fails, `_finishTypeTest` filters the chain so that the
+    // new type can be validly appended.
+    if (reference is _PropertyReference &&
+        !helper.typeOperations.isSubtypeOf(
+          lastPromotedType,
+          reference.unpromotedType,
+        )) {
+      return reference.unpromotedType;
+    }
+    return lastPromotedType;
   }
 
   /// Prepares the promotion chain [promotedTypes] of a property for the
@@ -4380,12 +4474,10 @@ class FlowModel {
   /// subtype of the unpromoted type of the property get that [newType] was
   /// computed from (i.e., if the property get ignored the promotion chain).
   /// Otherwise, [newType] is simply appended to the chain, as it was before
-  /// this filtering was introduced. Note that in that case, [newType] isn't
-  /// necessarily a strict subtype of the last type in the chain, because the
-  /// references used to promote the scrutinee of a pattern don't account for
-  /// promotions performed by earlier subpatterns or `switch` cases; that's a
-  /// separate problem, which this method doesn't attempt to address (see
-  /// https://github.com/dart-lang/sdk/issues/64812).
+  /// this filtering was introduced. In that case, [newType] is a strict subtype
+  /// of the last type in the chain, because it was computed relative to the
+  /// property's current type (see [_currentTypeForPromotion]), which is the
+  /// last type in the chain.
   ///
   /// Since the chain is valid, the types that are kept form a prefix of the
   /// chain, so it suffices to walk backward from the end of the chain until a
@@ -6101,6 +6193,7 @@ class TrivialVariableReference extends _Reference {
     required super.promotionKey,
     required super.isThisOrSuper,
     required super.version,
+    required super.unpromotedType,
   }) : super.trivial();
 
   /// Produces an updated version of `this` reflecting flow analysis state from
@@ -6182,6 +6275,7 @@ class TrivialVariableReference extends _Reference {
         ifTrue: conditionVariableInfo.ifTrue.rebaseForward(helper, current),
         ifFalse: conditionVariableInfo.ifFalse.rebaseForward(helper, current),
         version: version,
+        unpromotedType: unpromotedType,
       );
     } else {
       // `conditionVariableInfo` didn't contain any non-trivial flow analysis
@@ -6194,7 +6288,7 @@ class TrivialVariableReference extends _Reference {
   String toString() =>
       'TrivialVariableReference(type: $_type, '
       'promotionKey: $promotionKey, isThisOrSuper: $isThisOrSuper, '
-      'version: $version)';
+      'version: $version, unpromotedType: $unpromotedType)';
 }
 
 class WhyNotPromotedInfo {}
@@ -8761,7 +8855,11 @@ class _FlowAnalysisImpl<
   /// Note that [matchedValueType] is not necessarily the same as the value
   /// returned by [_getMatchedValueType]; some callers deliberately pass the
   /// matched value type as it was *before* an earlier promotion of the matched
-  /// value (see [promoteForPattern]).
+  /// value (see [promoteForPattern]). If
+  /// [TypeAnalyzerOptions.promotionChainIntersectionJoinEnabled] is `true`,
+  /// this doesn't affect promotion, because promotions are computed relative to
+  /// the current type of the matched value (see
+  /// [FlowModel._currentTypeForPromotion]).
   _Reference _createMatchedValueReference(SharedTypeView matchedValueType) =>
       (_stack.last as _PatternContext).createReference(
         matchedValueType,
@@ -9313,6 +9411,7 @@ class _FlowAnalysisImpl<
       type: type,
       isThisOrSuper: false,
       version: version,
+      unpromotedType: type,
     );
   }
 
@@ -9489,8 +9588,34 @@ class _FlowAnalysisImpl<
           correspondingScrutineeReference,
           matchedValueReference,
         )) {
-      ifTrue = promote(ifTrue, correspondingScrutineeReference).ifTrue;
-      ifFalse = promote(ifFalse, correspondingScrutineeReference).ifFalse;
+      FlowModel scrutineeIfTrue = promote(
+        ifTrue,
+        correspondingScrutineeReference,
+      ).ifTrue;
+      FlowModel scrutineeIfFalse = promote(
+        ifFalse,
+        correspondingScrutineeReference,
+      ).ifFalse;
+      if (typeAnalyzerOptions.promotionChainIntersectionJoinEnabled) {
+        // The scrutinee's promotions are computed relative to its current
+        // type, which may be more precise than the matched value's type (for
+        // example, if a `switch` case's guard promoted the scrutinee). So
+        // promoting the scrutinee might mark a control flow path unreachable
+        // when promoting the matched value didn't. Exhaustiveness analysis
+        // ignores guards, so it might require the code on that path anyway,
+        // and reporting that code as dead would be unhelpful. So reachability
+        // is determined by the matched value alone.
+        scrutineeIfTrue = new FlowModel.withInfo(
+          ifTrue.reachable,
+          scrutineeIfTrue.promotionInfo,
+        );
+        scrutineeIfFalse = new FlowModel.withInfo(
+          ifFalse.reachable,
+          scrutineeIfFalse.promotionInfo,
+        );
+      }
+      ifTrue = scrutineeIfTrue;
+      ifFalse = scrutineeIfFalse;
     }
     return (ifTrue: ifTrue, ifFalse: ifFalse);
   }
@@ -9585,11 +9710,11 @@ class _FlowAnalysisImpl<
   }
 
   _Reference? _thisOrSuperReference({required bool isSuper}) {
-    SharedTypeView staticType =
-        (isSuper
-            ? _unpromotedThisTypes.lastOrNull
-            : promotedTypeOfThis ?? _unpromotedThisTypes.lastOrNull) ??
-        operations.errorType;
+    SharedTypeView unpromotedType =
+        _unpromotedThisTypes.lastOrNull ?? operations.errorType;
+    SharedTypeView staticType = isSuper
+        ? unpromotedType
+        : promotedTypeOfThis ?? unpromotedType;
     ValueVersion version = isSuper ? _superVersion : _thisVersion;
     PromotionKey? promotionKey = _thisPromotionKeys.lastOrNull;
     if (promotionKey == null) return null;
@@ -9599,6 +9724,7 @@ class _FlowAnalysisImpl<
       type: staticType,
       isThisOrSuper: true,
       version: version,
+      unpromotedType: unpromotedType,
     ).restoreConditionVariableState(
       version.conditionVariableState,
       this,
@@ -9636,6 +9762,7 @@ class _FlowAnalysisImpl<
       type: info.promotedTypes.lastOrNull ?? unpromotedType,
       isThisOrSuper: false,
       version: info.version ?? new ValueVersion(),
+      unpromotedType: unpromotedType,
     );
   }
 
@@ -9868,6 +9995,7 @@ class _PatternContext extends _FlowContext {
     type: matchedType,
     isThisOrSuper: false,
     version: new ValueVersion(),
+    unpromotedType: _matchedValueInfo.unpromotedType,
   );
 }
 
@@ -9890,21 +10018,13 @@ class _PropertyReference extends _Reference {
   /// value that was passed to [FlowAnalysis.propertyGet].
   final Object? propertyMember;
 
-  /// The unpromoted type of the property get (that is, the static type it
-  /// would have if the property were not promoted).
-  ///
-  /// This is used by [FlowModel._finishTypeTest] to determine whether the
-  /// property get ignored the last type in the property's promotion chain (see
-  /// [FlowModel._filterPropertyPromotionChain]).
-  final SharedTypeView unpromotedType;
-
   new({
     required super.type,
     required super.model,
     required this.propertyName,
     required this.propertyMember,
     required super.promotionKey,
-    required this.unpromotedType,
+    required super.unpromotedType,
     required super.version,
   }) : super.trivial(isThisOrSuper: false);
 
@@ -9965,6 +10085,24 @@ class _Reference extends ExpressionInfo {
   /// The value version representing the value of this expression.
   final ValueVersion version;
 
+  /// The unpromoted type of the thing referred to by this expression.
+  ///
+  /// For a variable, this is its declared (or inferred) type. For `this` or
+  /// `super`, it's the type of `this` in the enclosing class. For a property
+  /// get, it's the static type the property get would have if the property
+  /// weren't promoted (which depends on the static type of the target of the
+  /// property get, and therefore can differ between two property gets that
+  /// refer to the same promotion key). For a temporary variable used by
+  /// pattern matching, it's the type the temporary variable had when it was
+  /// created.
+  ///
+  /// This is used by [FlowModel._currentTypeForPromotion] to determine the
+  /// current type of the thing referred to by this expression, and by
+  /// [FlowModel._finishTypeTest] to determine whether a property get ignored
+  /// the last type in the property's promotion chain (see
+  /// [FlowModel._filterPropertyPromotionChain]).
+  final SharedTypeView unpromotedType;
+
   new({
     required super.type,
     required super.ifTrue,
@@ -9972,6 +10110,7 @@ class _Reference extends ExpressionInfo {
     required this.promotionKey,
     required this.isThisOrSuper,
     required this.version,
+    required this.unpromotedType,
   });
 
   new trivial({
@@ -9980,13 +10119,15 @@ class _Reference extends ExpressionInfo {
     required this.promotionKey,
     required this.isThisOrSuper,
     required this.version,
+    required this.unpromotedType,
   }) : super.trivial();
 
   @override
   String toString() =>
       '_Reference(type: $_type, '
       'ifTrue: $ifTrue, ifFalse: $ifFalse, promotionKey: $promotionKey, '
-      'isThisOrSuper: $isThisOrSuper, version: $version)';
+      'isThisOrSuper: $isThisOrSuper, version: $version, '
+      'unpromotedType: $unpromotedType)';
 }
 
 /// [_FlowContext] representing a construct that can contain one or more

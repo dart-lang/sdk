@@ -253,6 +253,7 @@ carrier
 carrying
 cascade's
 cascades
+case's
 casing
 cast
 casted
@@ -1835,6 +1836,7 @@ sparse
 spawn
 spawned
 spawns
+speaking
 spec
 spec'ed
 specialization

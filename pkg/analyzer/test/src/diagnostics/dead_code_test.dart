@@ -379,6 +379,45 @@ test() => doNotReturn().hashCode;
 // [diag.deadCode] Dead code.
 ''');
   }
+
+  test_switchExpression_guardPromotesScrutinee() async {
+    // When the guard is false, `v` is promoted to `B`, so the last case can't
+    // be reached. But exhaustiveness analysis ignores guards, so it requires
+    // the last case, and it isn't reported as dead code. See
+    // https://github.com/dart-lang/sdk/issues/64812.
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+class B extends A {}
+
+int f(Object? v) => switch (v) {
+  _ when v is! B => 0,
+  A() => 1,
+  _ => 2,
+};
+''');
+  }
+
+  test_switchStatement_guardPromotesScrutinee() async {
+    // When the guard is false, `v` is promoted to `B`, so the last case can't
+    // be reached. But reachability is determined by the matched value's type,
+    // as it is for exhaustiveness analysis (which ignores guards), so it isn't
+    // reported as dead code. See https://github.com/dart-lang/sdk/issues/64812.
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+class B extends A {}
+
+int f(Object? v) {
+  switch (v) {
+    case _ when v is! B:
+      return 0;
+    case A():
+      return 1;
+    case _:
+      return 2;
+  }
+}
+''');
+  }
 }
 
 @reflectiveTest
