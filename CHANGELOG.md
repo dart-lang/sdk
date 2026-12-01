@@ -1,5 +1,7 @@
 ## 3.14.2
 
+**Released on:** 2026-12-01
+
 This is a patch release that:
 
 - Fixes `Process.start` and `Process.run` failing with `ENOENT` on macOS
