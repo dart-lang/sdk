@@ -11,6 +11,7 @@ import "dart:io";
 
 import 'package:expect/expect.dart';
 import 'package:native_stack_traces/src/dwarf_container.dart';
+import 'package:native_stack_traces/src/macho.dart' show MachO, SegmentCommand;
 import 'package:path/path.dart' as path;
 
 import 'use_flag_test_helper.dart';
@@ -126,5 +127,30 @@ class TestCase {
 
 void checkCases(TestCase unstripped, TestCase stripped) {
   Expect.isNotEmpty(unstripped.unwindInfo);
-  Expect.deepEquals(unstripped.unwindInfo, stripped.unwindInfo);
+  final unstrippedInfo = textRelativeUnwindInfo(unstripped);
+  // Make sure the function offsets were found, so the comparison checks them.
+  Expect.isTrue(unstrippedInfo.any((l) => l.contains('text+0x')));
+  Expect.deepEquals(unstrippedInfo, textRelativeUnwindInfo(stripped));
+}
+
+final _functionOffsetRegExp = RegExp(r'function offset=0x([0-9a-fA-F]+)');
+
+// Function offsets in the unwinding information are offsets from the start of
+// the image. They are replaced with offsets from the start of the text
+// section, so that the comparison doesn't depend on the size of the header,
+// which may differ between unstripped and stripped snapshots.
+List<String> textRelativeUnwindInfo(TestCase testCase) {
+  final textAddress = (testCase.container as MachO)
+      .commandsWhereType<SegmentCommand>()
+      .singleWhere((s) => s.segname == '__TEXT')
+      .sectionsInOrder
+      .singleWhere((s) => s.sectname == '__text')
+      .addr;
+  return [
+    for (final line in testCase.unwindInfo)
+      line.replaceAllMapped(_functionOffsetRegExp, (m) {
+        final offset = int.parse(m[1]!, radix: 16) - textAddress;
+        return 'function offset=text+0x${offset.toRadixString(16)}';
+      }),
+  ];
 }

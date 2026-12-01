@@ -841,7 +841,8 @@ class MachOSection : public MachOContents {
   }
 
  private:
-  uint32_t HeaderInfoSize() const { return sizeof(SectionType); }
+  static constexpr intptr_t kHeaderInfoSize = sizeof(SectionType);
+  uint32_t HeaderInfoSize() const { return kHeaderInfoSize; }
 
   // Called during MachOSegment::WriteLoadCommand.
   void WriteHeaderInfo(MachOWriteStream* stream) const {
@@ -907,6 +908,12 @@ class MachOSegment : public MachOCommand {
 #else
   static constexpr uint32_t kCommandCode = mach_o::LC_SEGMENT_64;
 #endif
+
+  // The size of a segment load command with the given number of sections.
+  static constexpr intptr_t CommandSize(intptr_t num_sections) {
+    return sizeof(SegmentCommandType) +
+           num_sections * MachOSection::kHeaderInfoSize;
+  }
 
   MachOSegment(Zone* zone,
                SnapshotType type,
@@ -2057,11 +2064,7 @@ class MachOHeader : public MachOContents {
   // The header is padded with zeros after the load commands when required,
   // so the padding is included in its own size.
   intptr_t SelfFileSize() const override {
-    intptr_t size = SizeWithoutLoadCommands();
-    for (auto* const command : commands_) {
-      size += command->cmdsize();
-    }
-    return AddRequiredPadding(size);
+    return AddRequiredPadding(Utils::Maximum(UnpaddedSize(), min_size_));
   }
 
   // Overridden because the header is not allocated in relocatable objects.
@@ -2230,6 +2233,30 @@ class MachOHeader : public MachOContents {
     return text_segment_;
   }
 
+  // Creates the remaining sections and load commands needed for the output.
+  // Called by Finalize() if not called earlier.
+  void PrepareCommands();
+  bool commands_prepared() const { return commands_prepared_; }
+
+  // The size of the header and its load commands, including space reserved
+  // for omitted load commands, without padding to a minimum size.
+  intptr_t UnpaddedSize() const {
+    intptr_t size = SizeWithoutLoadCommands() + reserved_commands_size_;
+    for (auto* const command : commands_) {
+      size += command->cmdsize();
+    }
+    return size;
+  }
+
+  // Pads the header with zeros after the load commands to at least the given
+  // size. A snapshot and its separate debugging information use the same
+  // padded size, so that the contents following the header have the same
+  // addresses in both even though their load commands differ.
+  void set_min_size(intptr_t min_size) {
+    ASSERT(Utils::IsAligned(min_size, MachOCommand::kLoadCommandAlignment));
+    min_size_ = min_size;
+  }
+
   void Finalize();
 
   void Accept(Visitor* visitor) override { visitor->VisitMachOHeader(this); }
@@ -2319,6 +2346,11 @@ class MachOHeader : public MachOContents {
   // For relocatable objects, the "text" segment is the unnamed segment that
   // holds all sections. Otherwise, it is the text segment as expected.
   MachOSegment* text_segment_ = nullptr;
+  bool commands_prepared_ = false;
+  intptr_t min_size_ = 0;
+  // Space reserved in the header for load commands omitted from this output
+  // but present in related outputs.
+  intptr_t reserved_commands_size_ = 0;
 
   DISALLOW_COPY_AND_ASSIGN(MachOHeader);
 };
@@ -2391,9 +2423,11 @@ MachOWriter::MachOWriter(Zone* zone,
                          const char* id,
                          const char* path,
                          Dwarf* dwarf,
-                         MachOWriter* object_writer)
+                         MachOWriter* object_writer,
+                         MachOWriter* debug_info_writer)
     : SharedObjectWriter(zone, stream, type, dwarf),
       object_writer_(object_writer),
+      debug_info_writer_(debug_info_writer),
       header_(*new (zone) MachOHeader(
           zone,
           type,
@@ -2404,6 +2438,9 @@ MachOWriter::MachOWriter(Zone* zone,
           path,
           dwarf)) {
   ASSERT(type == Type::Snapshot || object_writer == nullptr);
+  ASSERT(type == Type::Snapshot || debug_info_writer == nullptr);
+  ASSERT(debug_info_writer == nullptr ||
+         debug_info_writer->type() == Type::DebugInfo);
 }
 
 void MachOWriter::AddText(const char* name,
@@ -2508,6 +2545,18 @@ class WriteRelocationsVisitor : public MachOContents::Visitor {
 };
 
 void MachOWriter::Finalize() {
+  if (debug_info_writer_ != nullptr) {
+    // Pad the headers of the snapshot and its separate debugging information
+    // to the same size, so that the sections that follow the header in the
+    // text segment have the same addresses in both.
+    auto& debug_header = debug_info_writer_->header_;
+    header_.PrepareCommands();
+    debug_header.PrepareCommands();
+    const intptr_t header_size =
+        Utils::Maximum(header_.UnpaddedSize(), debug_header.UnpaddedSize());
+    header_.set_min_size(header_size);
+    debug_header.set_min_size(header_size);
+  }
   header_.Finalize();
   if (header_.HasCommand(MachOCodeSignature::kCommandCode)) {
     HashingMachOWriteStream wrapped(zone_, unwrapped_stream_, *this);
@@ -2529,17 +2578,6 @@ void MachOWriter::Finalize() {
 }
 
 void MachOWriter::AssertConsistency(const SharedObjectWriter* debug) const {
-  if (FLAG_macho_reduce_padding) {
-    // TODO(sstrickl): This currently fails because the reduced padding
-    // and difference in header sizes means the virtual addresses won't
-    // align (though symbolicizing the symbol+offset (PCOffset) information
-    // in traces still gives appropriately matching information).
-    //
-    // However, the only usecase for this reduced padding creates a .dSYM
-    // for symbolization instead of using the separate debug info, so
-    // ignore this mismatch for now.
-    return;
-  }
   if (auto* const debug_macho = debug->AsMachOWriter()) {
     AssertConsistency(this, debug_macho);
   } else {
@@ -2548,6 +2586,20 @@ void MachOWriter::AssertConsistency(const SharedObjectWriter* debug) const {
 }
 
 void MachOHeader::Finalize() {
+  if (!commands_prepared_) {
+    PrepareCommands();
+  }
+
+  // Calculate file and memory offsets, and finalizes symbol values in any
+  // symbol tables.
+  ComputeOffsets();
+}
+
+void MachOHeader::PrepareCommands() {
+  // Not idempotent.
+  ASSERT(!commands_prepared_);
+  commands_prepared_ = true;
+
   // Generate the UUID now that we have all user-provided sections.
   GenerateUuid();
 
@@ -2575,10 +2627,6 @@ void MachOHeader::Finalize() {
   // Reorders the added commands as well as adding segments and commands
   // that must appear at the end of the file.
   FinalizeCommands();
-
-  // Calculate file and memory offsets, and finalizes symbol values in any
-  // symbol tables.
-  ComputeOffsets();
 }
 
 void MachOWriter::AssertConsistency(const MachOWriter* snapshot,
@@ -3046,8 +3094,20 @@ void MachOHeader::InitializeSymbolTables() {
   }
 }
 
+// The number of sections in the DWARF segment.
+static constexpr intptr_t kNumDwarfSections = 3;
+
 void MachOHeader::FinalizeDwarfSections() {
-  if (dwarf_ == nullptr) return;
+  if (dwarf_ == nullptr) {
+    if (type_ == SnapshotType::Snapshot && !has_separate_object_) {
+      // Reserve space in the header of a stripped snapshot for the DWARF
+      // segment of the unstripped snapshot, so that the contents following
+      // the header have the same addresses in both.
+      ASSERT(is_stripped_);
+      reserved_commands_size_ = MachOSegment::CommandSize(kNumDwarfSections);
+    }
+    return;
+  }
 
   if (has_separate_object_) {
     // If there is an associated relocatable object, do not emit the DWARF
@@ -3111,6 +3171,9 @@ void MachOHeader::FinalizeDwarfSections() {
     dwarf_->WriteLineNumberProgram(&dwarf_stream);
     add_debug(mach_o::SECT_DEBUG_LINE, dwarf_stream);
   }
+
+  ASSERT(type_ == SnapshotType::Object ||
+         dwarf_segment->NumSections() == kNumDwarfSections);
 }
 
 static bool SortCommand(MachOCommand* const& a, MachOCommand* const& b) {

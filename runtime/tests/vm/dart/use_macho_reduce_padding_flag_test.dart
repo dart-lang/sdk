@@ -8,6 +8,7 @@
 
 import "dart:async";
 import "dart:io";
+import "dart:math" show max;
 
 import 'package:native_stack_traces/src/macho.dart' show MachO, SegmentCommand;
 import 'package:path/path.dart' as path;
@@ -103,12 +104,18 @@ class TestCase {
   MachO snapshot;
   MachO debugInfo;
   MachO relocatableObject;
+  // Snapshots generated without a relocatable object or separate debugging
+  // information, one unstripped and one stripped.
+  MachO unstrippedSnapshot;
+  MachO strippedSnapshot;
 
   TestCase(
     this.segmentAlignment,
     this.snapshot,
     this.debugInfo,
     this.relocatableObject,
+    this.unstrippedSnapshot,
+    this.strippedSnapshot,
   );
 }
 
@@ -135,6 +142,22 @@ Future<TestCase> createTestCase(
     scriptDill,
   ]);
 
+  final unstrippedPath = path.join(tempDir, 'unstripped_$prefix.dylib');
+  final strippedPath = path.join(tempDir, 'stripped_$prefix.dylib');
+  for (final (outputPath, stripArgs) in [
+    (unstrippedPath, const <String>[]),
+    (strippedPath, const ['--strip']),
+  ]) {
+    await run(genSnapshot, <String>[
+      '--dwarf-stack-traces-mode',
+      '--snapshot-kind=app-aot-macho-dylib',
+      '--macho=$outputPath',
+      ...stripArgs,
+      ...extraArgs,
+      scriptDill,
+    ]);
+  }
+
   // Make sure dsymutil doesn't have any issue with the snapshot or
   // relocatable object.
   print("Generating dSYM for segment alignment ${1 << alignment}");
@@ -146,6 +169,8 @@ Future<TestCase> createTestCase(
     MachO.fromFile(snapshotPath)!,
     MachO.fromFile(debugInfoPath)!,
     MachO.fromFile(objectPath)!,
+    MachO.fromFile(unstrippedPath)!,
+    MachO.fromFile(strippedPath)!,
   );
 }
 
@@ -156,7 +181,35 @@ int align(int n, int alignLog2) {
   return n + padding;
 }
 
+Map<String, int> textSectionAddresses(MachO macho) => {
+  for (final section
+      in macho
+          .commandsWhereType<SegmentCommand>()
+          .singleWhere((s) => s.segname == '__TEXT')
+          .sectionsInOrder)
+    section.sectname: section.addr,
+};
+
 void Function() checkTestCase(TestCase testCase) => () {
+  // The snapshot and its separate debugging information pad their headers to
+  // the same size, so the sections in their text segments have the same
+  // addresses.
+  int headerSize(MachO macho) => macho.header.size + macho.header.sizeofcmds;
+  final paddedHeaderSize = max(
+    headerSize(testCase.snapshot),
+    headerSize(testCase.debugInfo),
+  );
+  expect(
+    textSectionAddresses(testCase.debugInfo),
+    equals(textSectionAddresses(testCase.snapshot)),
+  );
+  // Stripped snapshots reserve space in the header for the omitted DWARF
+  // segment, so the sections in their text segments have the same addresses
+  // as in unstripped snapshots.
+  expect(
+    textSectionAddresses(testCase.strippedSnapshot),
+    equals(textSectionAddresses(testCase.unstrippedSnapshot)),
+  );
   for (final macho in [
     testCase.snapshot,
     testCase.debugInfo,
@@ -170,7 +223,7 @@ void Function() checkTestCase(TestCase testCase) => () {
       if (segment.segname == '__TEXT') {
         // The header and load commands are contained within the initial (text)
         // segment for non-relocatable objects.
-        contentsSize += macho.header.size + macho.header.sizeofcmds;
+        contentsSize += paddedHeaderSize;
       }
       for (final section in segment.sectionsInOrder) {
         expect(

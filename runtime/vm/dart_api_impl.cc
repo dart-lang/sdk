@@ -6724,9 +6724,12 @@ static void CreateAppAOTSnapshotHelper(
           MachOWriter(Z, object_stream, SharedObjectWriter::Type::Object,
                       identifier, path, dwarf);
     }
-    so = new (Z)
-        MachOWriter(Z, &output_stream, SharedObjectWriter::Type::Snapshot,
-                    identifier, path, dwarf, object_writer);
+    // The separate debugging information for a Mach-O snapshot is always
+    // also Mach-O.
+    ASSERT(debug_so == nullptr || debug_so->AsMachOWriter() != nullptr);
+    so = new (Z) MachOWriter(
+        Z, &output_stream, SharedObjectWriter::Type::Snapshot, identifier, path,
+        dwarf, object_writer, static_cast<MachOWriter*>(debug_so));
   } else if (format == Dart_AotBinaryFormat_PECoff_Obj) {
     so = new (Z) CoffWriter(Z, &output_stream,
                             SharedObjectWriter::Type::Snapshot, dwarf);
