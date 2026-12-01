@@ -954,10 +954,6 @@ void ImageWriter::WriteText() {
   FrameUnwindPrologue();
 #endif
 
-  // We don't expect more than 64 bytes of padding.
-  uint8_t padding_bytes[64];
-  memset(&padding_bytes[0], 0, sizeof(padding_bytes));
-
   ASSERT(offset_space_ != IdSpace::kSnapshot);
   for (intptr_t i = 0; i < instructions_.length(); i++) {
     auto& data = instructions_[i];
@@ -994,7 +990,7 @@ void ImageWriter::WriteText() {
     }
 
     if (is_padding) {
-      text_offset += WriteBytes(padding_bytes, data.trampoline_length);
+      text_offset += WriteFill(data.trampoline_length);
       continue;
     }
 
@@ -1989,6 +1985,14 @@ intptr_t AssemblyImageWriter::WriteBytes(const void* bytes, intptr_t size) {
   return size;
 }
 
+intptr_t AssemblyImageWriter::WriteFill(intptr_t count, uint8_t fill_byte) {
+  ASSERT(count >= 0);
+  if (count != 0) {
+    assembly_stream_->Printf(".fill %" Pd ", 1, 0x%.2x\n", count, fill_byte);
+  }
+  return count;
+}
+
 intptr_t AssemblyImageWriter::Align(intptr_t alignment,
                                     intptr_t offset,
                                     intptr_t position) {
@@ -2051,6 +2055,11 @@ void BlobImageWriter::Finalize() {
 intptr_t BlobImageWriter::WriteBytes(const void* bytes, intptr_t size) {
   current_section_stream_->WriteBytes(bytes, size);
   return size;
+}
+
+intptr_t BlobImageWriter::WriteFill(intptr_t count, uint8_t fill_byte) {
+  current_section_stream_->WriteFill(count, fill_byte);
+  return count;
 }
 
 void BlobImageWriter::WriteBss() {
