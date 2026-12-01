@@ -211,6 +211,39 @@ suggestions
 ''');
   }
 
+  Future<void> test_named_ranksAboveObjectMembers() async {
+    await computeSuggestions('''
+void f(({int value, String z}) r) {
+  r.^
+}
+''');
+
+    assertResponse(r'''
+suggestions
+  value
+    kind: identifier
+    returnType: int
+  z
+    kind: identifier
+    returnType: String
+  hashCode
+    kind: getter
+    returnType: int
+  runtimeType
+    kind: getter
+    returnType: Type
+  toString
+    kind: methodInvocation
+    returnType: String
+  jsify
+    kind: methodInvocation
+    returnType: JSAny?
+  noSuchMethod
+    kind: methodInvocation
+    returnType: dynamic
+''');
+  }
+
   Future<void> test_positional() async {
     await computeSuggestions('''
 void f((int, String) r) {

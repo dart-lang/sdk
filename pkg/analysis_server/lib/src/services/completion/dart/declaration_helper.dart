@@ -1214,6 +1214,11 @@ class DeclarationHelper {
   /// Suggestions for setters will only be added if [includeSetters] is `true`.
   ///
   /// If [onlySuper] is `true`, only valid super members will be suggested.
+  ///
+  /// If [useReferencingInterface] is `false`, `referencingInterface` is left
+  /// `null` so suggested members are not scored with an inheritance distance
+  /// relative to [type] (for example, when suggesting `Object` members on a
+  /// non-interface type).
   void _addInstanceMembers({
     required InterfaceType type,
     required Set<String> excludedGetters,
@@ -1222,6 +1227,7 @@ class DeclarationHelper {
     bool isKeywordNeeded = false,
     bool isTypeNeeded = false,
     bool onlySuper = false,
+    bool useReferencingInterface = true,
   }) {
     var map = onlySuper ? type.inheritedConcreteMembers : type.interfaceMembers;
 
@@ -1234,7 +1240,9 @@ class DeclarationHelper {
             .add(member);
       }
     }
-    var referencingInterface = _referencingInterfaceFor(type.element);
+    var referencingInterface = useReferencingInterface
+        ? _referencingInterfaceFor(type.element)
+        : null;
     for (var entry in membersByName.entries) {
       var members = entry.value;
       var member = _bestMember(members);
@@ -1450,13 +1458,19 @@ class DeclarationHelper {
     return currentNode;
   }
 
-  /// Adds suggestions for the instance members declared on `Object`.
+  /// Adds suggestions for the instance members declared on `Object` when
+  /// completing on a non-interface type (such as a record, function, or
+  /// `dynamic`).
+  ///
+  /// Sets `useReferencingInterface: false` so `Object`'s members are not
+  /// treated as direct (distance-0) members of the receiver.
   void _addMembersOfDartCoreObject() {
     _addInstanceMembers(
       type: request.objectType,
       excludedGetters: const {},
       includeMethods: true,
       includeSetters: true,
+      useReferencingInterface: false,
     );
   }
 
