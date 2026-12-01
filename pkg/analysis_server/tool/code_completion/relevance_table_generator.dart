@@ -1914,11 +1914,38 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitPatternField(PatternField node) {
-    _recordDataForNode(
-      CompletionLocation.patternFieldPattern,
-      node.pattern,
-      allowedKeywords: patternKeywords,
-    );
+    var name = node.name;
+    if (name != null && name.name == null) {
+      // Shorthand field patterns (`: final f`, `: var f`, `: T f`, `: f`)
+      // complete directly to a member/field suggestion on the matched type
+      // rather than starting with a pattern keyword, so mark the leading token
+      // unrecorded and record the resolved member's element kind instead.
+      if (_leftMostToken(node.pattern) case var token?) {
+        _unrecorded(token);
+      }
+      var element = node.element;
+      if (element != null) {
+        data.recordElementKind(
+          CompletionLocation.patternFieldPattern,
+          featureComputer.computeElementKind2(element),
+        );
+      } else if (node.parent is RecordPattern) {
+        // Record fields have no `Element` and are scored as `ElementKind.FIELD`
+        // by `RelevanceComputer`. Check `RecordPattern` explicitly so an
+        // unresolved shorthand on `dynamic` (e.g. `dynamic(: final x)`) is not
+        // misrecorded as a field.
+        data.recordElementKind(
+          CompletionLocation.patternFieldPattern,
+          ElementKind.FIELD,
+        );
+      }
+    } else {
+      _recordDataForNode(
+        CompletionLocation.patternFieldPattern,
+        node.pattern,
+        allowedKeywords: patternKeywords,
+      );
+    }
     super.visitPatternField(node);
   }
 

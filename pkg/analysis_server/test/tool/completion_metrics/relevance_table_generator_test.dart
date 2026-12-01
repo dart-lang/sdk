@@ -3,7 +3,9 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analysis_server/src/protocol_server.dart' show ElementKind;
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
+import 'package:analyzer_testing/src/single_unit.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -12,6 +14,7 @@ import '../../../tool/code_completion/relevance_table_generator.dart';
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(GeneratedRelevanceTablesTest);
+    defineReflectiveTests(RelevanceDataCollectorTest);
   });
 }
 
@@ -96,5 +99,79 @@ class GeneratedRelevanceTablesTest {
       'nonTestOnly': {'throw': keywordRange},
       'testOnly': {'mixin': keywordRange},
     });
+  }
+}
+
+@reflectiveTest
+class RelevanceDataCollectorTest extends SingleUnitTest {
+  /// If the getter is named explicitly, record the keyword.
+  Future<void> test_patternFieldPattern_explicit() async {
+    var tables = await _computeTables('''
+class A {
+  final int f = 0;
+}
+void f(A a) {
+  if (a case A(f: final y)) {}
+}
+''');
+    expect(
+      tables.elementKindRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+    expect(
+      tables.keywordRelevance[CompletionLocation.patternFieldPattern]?.keys,
+      ['final'],
+    );
+  }
+
+  /// If using shorthand, record the elements.
+  Future<void> test_patternFieldPattern_shorthand() async {
+    var tables = await _computeTables('''
+class A {
+  int m() => 0;
+}
+void f(A a, ({int x}) r) {
+  if (a case A(: final m)) {}
+  if (r case (: final x)) {}
+}
+''');
+    expect(
+      tables.elementKindRelevance[CompletionLocation.patternFieldPattern]?.keys,
+      unorderedEquals([ElementKind.METHOD, ElementKind.FIELD]),
+    );
+    expect(
+      tables.keywordRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+  }
+
+  /// Shorthand fields on `dynamic` have no resolved `element` and are not on a
+  /// record pattern, so they should not be recorded as `ElementKind.FIELD`.
+  Future<void> test_patternFieldPattern_shorthand_dynamic() async {
+    var tables = await _computeTables('''
+void f(dynamic d) {
+  if (d case dynamic(: final z)) {}
+}
+''');
+    expect(
+      tables.elementKindRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+    expect(
+      tables.keywordRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+  }
+
+  Future<GeneratedRelevanceTables> _computeTables(String content) async {
+    await resolveTestCode(content);
+    var data = RelevanceData();
+    var collector = RelevanceDataCollector(data)
+      ..initializeFrom(testAnalysisResult);
+    testUnit.accept(collector);
+    return GeneratedRelevanceTables.compute(
+      data: data,
+      testData: RelevanceData(),
+    );
   }
 }
