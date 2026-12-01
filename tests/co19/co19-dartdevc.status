@@ -201,6 +201,7 @@ LibTest/js_interop/interop_A08_t05: Skip # https://github.com/dart-lang/sdk/issu
 LibTest/js_interop/interop_type_A01_t10: SkipByDesign # Browser test
 
 [ $compiler == ddc && $runtime == ff ]
+LibTest/html/Element/getBoundingClientRect_A01_t02: SkipByDesign # Firefox uses overlay scrollbars on headless Linux, so overflow: scroll adds no height
 LibTest/html/Element/onTouchCancel_A01_t01: SkipByDesign # TouchEvent constructor not exposed in FF
 LibTest/html/Element/onTouchEnd_A01_t01: SkipByDesign # TouchEvent constructor not exposed in FF
 LibTest/html/Element/onTouchEnter_A01_t01: SkipByDesign # TouchEvent constructor not exposed in FF
