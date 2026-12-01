@@ -1,0 +1,59 @@
+# Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+# https://github.com/dart-lang/sdk/issues/65019
+# Shows that dill classes in previously built libraries needs have their super
+# cache cleared before compiling. If not it can result in a crash.
+
+type: newworld
+worlds:
+  - entry: main.dart
+    sources:
+      main.dart: |
+        import 'a.dart';
+        import 'c.dart';
+      a.dart: |
+        import 'b.dart';
+        abstract class Class1<T> {
+          String method() { return 'Class1'; }
+        }
+        class Class3 extends Class2 {
+          String method() { return 'Class3'; }
+        }
+      b.dart: |
+        import 'a.dart';
+        class Class2 extends Class1<String> {}
+      c.dart: |
+        import 'a.dart';
+        String use() { return Class3().method(); }
+    expectedLibraryCount: 4
+
+  - entry: main.dart
+    worldType: updated
+    invalidate:
+      - c.dart
+    expectInitializeFromDill: false
+    sources:
+      c.dart: |
+        import 'a.dart';
+        String use() { return Class3().method(); }
+    expectedLibraryCount: 4
+    advancedInvalidation: bodiesOnly
+
+  - entry: main.dart
+    worldType: updated
+    invalidate:
+      - a.dart
+    expectInitializeFromDill: false
+    sources:
+      a.dart: |
+        import 'b.dart';
+        abstract class Class1<T> {
+          String method() { return 'Class1 updated'; }
+        }
+        class Class3 extends Class2 {
+          String method() { return 'Class3'; }
+        }
+    expectedLibraryCount: 4
+    advancedInvalidation: bodiesOnly

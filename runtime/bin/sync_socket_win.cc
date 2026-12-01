@@ -17,7 +17,8 @@ bool SynchronousSocket::Initialize() {
 
 static intptr_t Create(const RawAddr& addr) {
   const intptr_t type = SOCK_STREAM;
-  SOCKET s = WSASocket(addr.ss.ss_family, type, 0, nullptr, 0, 0);
+  SOCKET s = WSASocket(addr.ss.ss_family, type, 0, nullptr, 0,
+                       WSA_FLAG_NO_HANDLE_INHERIT);
   return (s == INVALID_SOCKET) ? -1 : s;
 }
 

@@ -661,6 +661,8 @@ class ImageWriter : public ValueObject {
   // Writes a sequence of bytes of length [size] from address [bytes] to the
   // section contents.
   virtual intptr_t WriteBytes(const void* bytes, intptr_t size) = 0;
+  // Writes [count] copies of [fill_byte] to the section contents.
+  virtual intptr_t WriteFill(intptr_t count, uint8_t fill_byte = 0) = 0;
   // Pads the section contents to a given alignment with zeroes.
   virtual intptr_t Align(intptr_t alignment,
                          intptr_t offset,
@@ -866,6 +868,7 @@ class AssemblyImageWriter : public ImageWriter {
   virtual void ExitSection(ProgramSection name, intptr_t size);
   virtual intptr_t WriteTargetWord(word value);
   virtual intptr_t WriteBytes(const void* bytes, intptr_t size);
+  virtual intptr_t WriteFill(intptr_t count, uint8_t fill_byte = 0);
   virtual intptr_t Align(intptr_t alignment,
                          intptr_t offset,
                          intptr_t position);
@@ -938,6 +941,7 @@ class BlobImageWriter : public ImageWriter {
   virtual void ExitSection(ProgramSection name, intptr_t size);
   virtual intptr_t WriteTargetWord(word value);
   virtual intptr_t WriteBytes(const void* bytes, intptr_t size);
+  virtual intptr_t WriteFill(intptr_t count, uint8_t fill_byte = 0);
   virtual intptr_t Align(intptr_t alignment,
                          intptr_t offset,
                          intptr_t position);

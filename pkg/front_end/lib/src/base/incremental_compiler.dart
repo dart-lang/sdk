@@ -1076,6 +1076,15 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
         // There's only something to patch up if it was build already.
         if (builder.isBuilt) {
           builder.patchUpExportScope(replacementNameSpaceMap);
+
+          // Clear cached calculations that points (potential) to things we are
+          // about to recompile.
+          Iterator<DillClassBuilder> iterator = builder.filteredMembersIterator(
+            includeDuplicates: true,
+          );
+          while (iterator.moveNext()) {
+            iterator.current.clearCachedValues();
+          }
         }
       }
     }
