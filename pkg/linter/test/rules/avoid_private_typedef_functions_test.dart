@@ -161,6 +161,7 @@ typedef [!_Td!] = int Function();
 
   test_private_legacyTypeAlias_usedZeroTimes() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef int [!_Td!]();
 ''');
   }
@@ -173,6 +174,7 @@ typedef Td = int Function();
 
   test_public_legacyTypeAlias_usedZeroTimes() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef int Td();
 ''');
   }

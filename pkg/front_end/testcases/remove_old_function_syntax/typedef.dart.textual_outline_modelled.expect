@@ -1,0 +1,11 @@
+main() {}
+
+typedef F3(x);
+
+typedef T F4<T>(T t);
+
+typedef int F2(String s);
+
+typedef void F1();
+
+void f(F1 f1, F2 f2, F3 f3, F4<int> f4) {}

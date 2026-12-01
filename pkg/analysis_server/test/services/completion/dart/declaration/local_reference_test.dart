@@ -185,6 +185,7 @@ suggestions
   Future<void>
   test_argumentList_instanceCreationExpression_functionalArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f0()) {}
@@ -220,6 +221,7 @@ suggestions
 
   Future<void> test_argumentList_instanceCreationExpression_typedefArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 typedef Funct();
 class A0 {
@@ -313,6 +315,7 @@ suggestions
 
   Future<void> test_argumentList_methodInvocation_functionalArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f0()) {}
@@ -321,6 +324,7 @@ bool h0(int expected) => true;
 void b2() {}
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {}
@@ -351,6 +355,7 @@ suggestions
 
   Future<void> test_argumentList_methodInvocation_functionalArg2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f()) {}
@@ -359,6 +364,7 @@ bool h0(int expected) => true;
 void b2() {}
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {}
@@ -389,6 +395,7 @@ suggestions
 
   Future<void> test_argumentList_methodInvocation_methodArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f0()) {}
@@ -397,6 +404,7 @@ bool h0(int expected) => true;
 void b0() {}
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {
@@ -423,6 +431,7 @@ suggestions
 
   Future<void> test_argumentList_namedFieldParam_tear_off() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -503,6 +512,7 @@ suggestions
 
   Future<void> test_argumentList_namedParam_tear_off() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -529,6 +539,7 @@ suggestions
 
   Future<void> test_argumentList_namedParam_tear_off_1() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -555,6 +566,7 @@ suggestions
 
   Future<void> test_argumentList_namedParam_tear_off_2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -2238,11 +2250,13 @@ suggestions
 
   Future<void> test_combinator_show() async {
     newFile('$testPackageLibPath/ab.dart', '''
+// @dart = 3.14
 part 'partAB.dart';
 class A {}
 class B {}
 ''');
     newFile('$testPackageLibPath/partAB.dart', '''
+// @dart = 3.14
 part of 'ab.dart';
 var T1;
 PB F1() => new PB();
@@ -3741,6 +3755,7 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -3750,6 +3765,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -3773,6 +3789,7 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -3782,6 +3799,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -3805,6 +3823,7 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment3() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -3814,6 +3833,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -4611,6 +4631,7 @@ suggestions
 
   Future<void> test_interpolationExpression_block() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -4620,6 +4641,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5087,6 +5109,7 @@ suggestions
 
   Future<void> test_mapLiteralEntry() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5096,6 +5119,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5130,6 +5154,7 @@ suggestions
 
   Future<void> test_mapLiteralEntry1() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F1() {}
 typedef D1();
@@ -5139,6 +5164,7 @@ class C1 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F2() {}
@@ -5159,6 +5185,7 @@ suggestions
 
   Future<void> test_mapLiteralEntry2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F1() {}
 typedef D1();
@@ -5168,6 +5195,7 @@ class C1 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F2() {}
@@ -5656,6 +5684,7 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5665,6 +5694,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5716,6 +5746,7 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterBlockComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5725,6 +5756,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5776,6 +5808,7 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterDocComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5785,6 +5818,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5810,6 +5844,7 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterEolDocComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5819,6 +5854,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -7395,6 +7431,7 @@ suggestions
 
   Future<void> test_typeArgumentList() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 class C0 {
   int x = 0;
 }
@@ -7402,6 +7439,7 @@ F0() => 0;
 typedef String T0(int blat);
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";'
 class C1 {
   int x;
@@ -7428,6 +7466,7 @@ suggestions
 
   Future<void> test_typeArgumentList2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 class C0 {
   int x = 0;
 }
@@ -7435,6 +7474,7 @@ F1() => 0;
 typedef String T1(int blat);
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";'
 class C1 {
   int x;

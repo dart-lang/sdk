@@ -1235,6 +1235,7 @@ library
 
   test_duplicateDeclaration_functionTypeAlias() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F();
 typedef void F(int a);
 typedef void F([int b, double c]);
@@ -1247,11 +1248,11 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
-        #F2 F (nameOffset:31) (firstTokenOffset:18) (offset:31)
+        #F2 F (nameOffset:47) (firstTokenOffset:34) (offset:47)
           element: <testLibrary>::@typeAlias::F#1
-        #F3 F (nameOffset:54) (firstTokenOffset:41) (offset:54)
+        #F3 F (nameOffset:70) (firstTokenOffset:57) (offset:70)
           element: <testLibrary>::@typeAlias::F#2
   typeAliases
     isSimplyBounded F

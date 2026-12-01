@@ -405,6 +405,7 @@ LinkedHashSet<int> f() {
 
   test_returnStatement_functionExpression() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 import 'dart:collection';
 
 void f() {

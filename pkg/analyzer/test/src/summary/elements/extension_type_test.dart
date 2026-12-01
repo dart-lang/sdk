@@ -2174,6 +2174,7 @@ library
 
   test_constructor_primary_formalParameter_regular_requiredPositional_functionTypedSuffix() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 extension type A(int it()) {}
 ''');
 
@@ -2185,25 +2186,25 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       extensionTypes
-        #F1 extension type A (nameOffset:15) (firstTokenOffset:0) (offset:15)
+        #F1 extension type A (nameOffset:31) (firstTokenOffset:16) (offset:31)
           element: <testLibrary>::@extensionType::A
           fields
-            #F2 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+            #F2 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)
               element: <testLibrary>::@extensionType::A::@field::it
               inducedGetter: #F3
           constructors
-            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:15) (offset:15)
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:31) (offset:31)
               element: <testLibrary>::@extensionType::A::@constructor::new
-              codeOffset: 15
+              codeOffset: 31
               codeLength: 11
               typeName: A
-              typeNameOffset: 15
-              primaryHeaderCodeRange: 16 + 10
+              typeNameOffset: 31
+              primaryHeaderCodeRange: 32 + 10
               formalParameters
-                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this.it (nameOffset:21) (firstTokenOffset:17) (offset:21)
+                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this.it (nameOffset:37) (firstTokenOffset:33) (offset:37)
                   element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::it
           getters
-            #F3 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+            #F3 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)
               element: <testLibrary>::@extensionType::A::@getter::it
               inducingVariable: #F2
   extensionTypes

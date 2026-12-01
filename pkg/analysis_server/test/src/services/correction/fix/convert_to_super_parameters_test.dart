@@ -340,6 +340,7 @@ class B extends A {
 
   Future<void> test_positional_functionTypedFormalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   A(int x(int));
 }
@@ -348,6 +349,7 @@ class B extends A {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class A {
   A(int x(int));
 }

@@ -383,6 +383,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 class C {
@@ -397,6 +398,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 class C {
@@ -778,6 +780,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 enum E {
@@ -793,6 +796,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 enum E {
@@ -1120,6 +1124,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 extension E on int {
@@ -1134,6 +1139,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 extension E on int {
@@ -1332,6 +1338,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 extension type C(int i) {
@@ -1346,6 +1353,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 extension type C(int i) {
@@ -1554,6 +1562,7 @@ void [!F!]<T extends B>(T t) {}
 
   test_badType_functionTypeAlias_ignoredForInternalDeclarations() async {
     newFile(libSrcFile, '''
+// @dart = 3.14
 class B {}
 typedef B F();
 ''');
@@ -1565,6 +1574,7 @@ typedef B F();
 class B {}
 ''');
     newFile(libFile, '''
+// @dart = 3.14
 import 'src/file.dart';
 
 // ignore: unused_element
@@ -1575,6 +1585,7 @@ typedef B _F();
 
   test_badType_functionTypeAlias_notIgnoredIfAnnotatedPublic() async {
     await assertDiagnosticsFromMarkup(filePath: libSrcFile, '''
+// @dart = 3.14
 class AnalyzerPublicApi {
   const AnalyzerPublicApi();
 }
@@ -1591,6 +1602,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 typedef void [!F!](B b);
@@ -1603,6 +1615,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 typedef B [!F!]();
@@ -1615,6 +1628,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 typedef void [!F!]<T extends B>(T t);
@@ -1987,6 +2001,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 mixin M {
@@ -2001,6 +2016,7 @@ class B {}
 ''');
 
     await assertDiagnosticsFromMarkup('''
+// @dart = 3.14
 import 'src/file.dart';
 
 mixin M {
@@ -2475,6 +2491,7 @@ void F(B b) {}
   test_experimentalInconsistency_functionTypeAlias_parameter() async {
     await assertDiagnosticsFromMarkup(
       '''
+// @dart = 3.14
 import 'package:meta/meta.dart';
 
 @experimental
@@ -2499,6 +2516,7 @@ typedef void /*[0*/F/*0]*/(/*[1*/B/*1]*/ b);
 
   test_experimentalInconsistency_functionTypeAlias_parameter_ok() async {
     newFile(libFile, '''
+// @dart = 3.14
 import 'package:meta/meta.dart';
 
 @experimental
@@ -2513,6 +2531,7 @@ typedef void F(B b);
   test_experimentalInconsistency_functionTypeAlias_typeParameterBound() async {
     await assertDiagnosticsFromMarkup(
       '''
+// @dart = 3.14
 import 'package:meta/meta.dart';
 
 @experimental
@@ -2537,6 +2556,7 @@ typedef void /*[0*/F/*0]*/<T extends /*[1*/B/*1]*/>(T t);
 
   test_experimentalInconsistency_functionTypeAlias_typeParameterBound_ok() async {
     newFile(libFile, '''
+// @dart = 3.14
 import 'package:meta/meta.dart';
 
 @experimental

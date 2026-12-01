@@ -4,8 +4,8 @@
 
 // SharedOptions=--enable-experiment=enhanced-parts
 
-// DIFFERENT URIS. Should count as different parts.
-part './/non_tree_files/non_tree_part1.dart';
-part './non_tree_files//non_tree_part1.dart';
+// Both parts include the same file, so the files do not form a tree.
+part 'non_tree_part1.dart';
+part 'non_tree_part2.dart';
 
 void main() {}

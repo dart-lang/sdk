@@ -103071,6 +103071,7 @@ void foo(void Function(@deprecated int a) f) {}
   test_manifest_type_functionType_formalParameter_functionTyped_metadata_add() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
+// %before-language-feature: remove-old-function-syntax
 void foo(void f(int a)) {}
 ''',
       expectedInitialEvents: r'''
@@ -103085,6 +103086,7 @@ void foo(void f(int a)) {}
       foo: #M0
 ''',
       updatedCode: r'''
+// %before-language-feature: remove-old-function-syntax
 void foo(void f(@deprecated int a)) {}
 ''',
       expectedUpdatedEvents: r'''
@@ -105177,6 +105179,7 @@ typedef F = void Function(@deprecated int a);
   test_manifest_typeAlias_legacy_metadata_add() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(int a);
 ''',
       expectedInitialEvents: r'''
@@ -105191,6 +105194,7 @@ typedef void F(int a);
       F: #M0
 ''',
       updatedCode: r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(@deprecated int a);
 ''',
       expectedUpdatedEvents: r'''
@@ -109162,7 +109166,7 @@ void f(A _) {}
       NodeTextExpectationsCollector.intraInvocationId = id;
     }
 
-    newFile(testFile.path, initialCode);
+    newFileWithLanguageFeatureDirective(testFile.path, initialCode);
 
     configuration
       ..withGetLibraryByUri = false
@@ -109193,7 +109197,7 @@ void f(A _) {}
     }
 
     updatedCodeFile ??= testFile;
-    modifyFile2(updatedCodeFile, updatedCode);
+    modifyFileWithLanguageFeatureDirective(updatedCodeFile, updatedCode);
     driver.changeFile2(updatedCodeFile);
 
     collector.getLibraryByUri('T2', '$libraryUri');

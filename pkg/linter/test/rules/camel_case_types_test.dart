@@ -216,12 +216,14 @@ typedef F = Foo;
 
   test_typedef_oldFormat_lowerCamel() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef bool [!predicate!]();
 ''');
   }
 
   test_typedef_oldFormat_upperCamel() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef bool Predicate();
 ''');
   }

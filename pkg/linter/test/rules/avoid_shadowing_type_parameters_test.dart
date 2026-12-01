@@ -53,6 +53,7 @@ typedef Fn1<T> = void Function<[!T!]>(T);
 
   test_functionTypedParameter_shadowingFunction() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void fn2<T>(void Function<[!T!]>()) {}
 ''');
   }

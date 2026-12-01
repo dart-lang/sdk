@@ -5817,6 +5817,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_optionalNamed_functionTypedSuffix_noReturnType_defaultValue() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 enum A({final foo() = bar}) {
   v;
 }
@@ -5829,10 +5830,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       enums
-        #F1 enum A (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 enum A (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@enum::A
           fields
-            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:32) (firstTokenOffset:32) (offset:32)
+            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:48) (firstTokenOffset:48) (offset:48)
               element: <testLibrary>::@enum::A::@field::v
               constantInitializer2: expression_0
                 ConstructorInvocation
@@ -5859,7 +5860,7 @@ library
                     rightParenthesis: ) @0
                   staticType: A
               inducedGetter: #F3
-            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@field::values
               constantInitializer2: expression_2
                 ListLiteral
@@ -5879,42 +5880,42 @@ library
                   rightBracket: ] @0
                   staticType: List<A>
               inducedGetter: #F5
-            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@field::foo
               inducedGetter: #F7
           constructors
-            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:5) (offset:5)
+            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:21) (offset:21)
               element: <testLibrary>::@enum::A::@constructor::new
               typeName: A
-              typeNameOffset: 5
-              primaryHeaderCodeRange: 6 + 21
+              typeNameOffset: 21
+              primaryHeaderCodeRange: 22 + 21
               formalParameters
-                #F9 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:14) (firstTokenOffset:8) (offset:14)
+                #F9 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:30) (firstTokenOffset:24) (offset:30)
                   element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
                   constantInitializer2: expression_3
                     UnqualifiedNameExpression
-                      name: bar @22
+                      name: bar @38
                       resolution: ExecutableTearOffResolution
                         element: <testLibrary>::@function::bar
                         type: int Function()
                       staticType: int Function()
                   constantInitializer: expression_4
                     SimpleIdentifier
-                      token: bar @22
+                      token: bar @38
                       element: <testLibrary>::@function::bar
                       staticType: int Function()
           getters
-            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
+            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)
               element: <testLibrary>::@enum::A::@getter::v
               inducingVariable: #F2
-            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@getter::values
               inducingVariable: #F4
-            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@getter::foo
               inducingVariable: #F6
       functions
-        #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:41) (firstTokenOffset:37) (offset:41)
+        #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:57) (firstTokenOffset:53) (offset:57)
           element: <testLibrary>::@function::bar
   enums
     isSimplyBounded enum A
@@ -6432,6 +6433,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_requiredPositional_functionTypedSuffix_final() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 enum A(
   /// first
   /// second
@@ -6447,10 +6449,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       enums
-        #F1 enum A (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 enum A (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@enum::A
           fields
-            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:71) (firstTokenOffset:71) (offset:71)
+            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:87) (firstTokenOffset:87) (offset:87)
               element: <testLibrary>::@enum::A::@field::v
               constantInitializer2: expression_0
                 ConstructorInvocation
@@ -6461,8 +6463,8 @@ library
                       type: A
                     element: <testLibrary>::@enum::A::@constructor::new
                   argumentList: ArgumentList
-                    leftParenthesis: ( @72
-                    rightParenthesis: ) @73
+                    leftParenthesis: ( @88
+                    rightParenthesis: ) @89
                   staticType: A
               constantInitializer: expression_1
                 InstanceCreationExpression
@@ -6473,11 +6475,11 @@ library
                       type: A
                     element: <testLibrary>::@enum::A::@constructor::new
                   argumentList: ArgumentList
-                    leftParenthesis: ( @72
-                    rightParenthesis: ) @73
+                    leftParenthesis: ( @88
+                    rightParenthesis: ) @89
                   staticType: A
               inducedGetter: #F3
-            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@field::values
               constantInitializer2: expression_2
                 ListLiteral
@@ -6497,41 +6499,41 @@ library
                   rightBracket: ] @0
                   staticType: List<A>
               inducedGetter: #F5
-            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@field::foo
               inducedGetter: #F7
           constructors
-            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:5) (offset:5)
+            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:21) (offset:21)
               element: <testLibrary>::@enum::A::@constructor::new
               typeName: A
-              typeNameOffset: 5
-              primaryHeaderCodeRange: 6 + 60
+              typeNameOffset: 21
+              primaryHeaderCodeRange: 22 + 60
               formalParameters
-                #F9 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:58) (firstTokenOffset:10) (offset:58)
+                #F9 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:74) (firstTokenOffset:26) (offset:74)
                   element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
                   documentationComment: /// first\n/// second
                   metadata
                     annotation_0: Annotation
-                      atSign: @ @35
+                      atSign: @ @51
                       expression: UnqualifiedNameExpression
-                        name: deprecated @36
+                        name: deprecated @52
                         resolution: GetterInvocationResolution
                           element: dart:core::@getter::deprecated
                           type: Deprecated
                         staticType: Deprecated
                       name: SimpleIdentifier
-                        token: deprecated @36
+                        token: deprecated @52
                         element: dart:core::@getter::deprecated
                         staticType: null
                       element: dart:core::@getter::deprecated
           getters
-            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
+            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:87)
               element: <testLibrary>::@enum::A::@getter::v
               inducingVariable: #F2
-            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@getter::values
               inducingVariable: #F4
-            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@getter::foo
               inducingVariable: #F6
   enums
@@ -6559,15 +6561,15 @@ library
           documentationComment: /// first\n/// second
           metadata
             annotation_1: Annotation
-              atSign: @ @35
+              atSign: @ @51
               expression: UnqualifiedNameExpression
-                name: deprecated @36
+                name: deprecated @52
                 resolution: GetterInvocationResolution
                   element: dart:core::@getter::deprecated
                   type: Deprecated
                 staticType: Deprecated
               name: SimpleIdentifier
-                token: deprecated @36
+                token: deprecated @52
                 element: dart:core::@getter::deprecated
                 staticType: null
               element: dart:core::@getter::deprecated
@@ -6608,6 +6610,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_requiredPositional_functionTypedSuffix_noReturnType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 enum A(final foo(x)) {
   v(bar);
 }
@@ -6620,10 +6623,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       enums
-        #F1 enum A (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 enum A (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@enum::A
           fields
-            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:25) (firstTokenOffset:25) (offset:25)
+            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:41) (firstTokenOffset:41) (offset:41)
               element: <testLibrary>::@enum::A::@field::v
               constantInitializer2: expression_0
                 ConstructorInvocation
@@ -6634,15 +6637,15 @@ library
                       type: A
                     element: <testLibrary>::@enum::A::@constructor::new
                   argumentList: ArgumentList
-                    leftParenthesis: ( @26
+                    leftParenthesis: ( @42
                     arguments2
                       UnqualifiedNameExpression
-                        name: bar @27
+                        name: bar @43
                         resolution: ExecutableTearOffResolution
                           element: <testLibrary>::@function::bar
                           type: void Function(Object?)
                         staticType: void Function(Object?)
-                    rightParenthesis: ) @30
+                    rightParenthesis: ) @46
                   staticType: A
               constantInitializer: expression_1
                 InstanceCreationExpression
@@ -6653,16 +6656,16 @@ library
                       type: A
                     element: <testLibrary>::@enum::A::@constructor::new
                   argumentList: ArgumentList
-                    leftParenthesis: ( @26
+                    leftParenthesis: ( @42
                     arguments
                       SimpleIdentifier
-                        token: bar @27
+                        token: bar @43
                         element: <testLibrary>::@function::bar
                         staticType: void Function(Object?)
-                    rightParenthesis: ) @30
+                    rightParenthesis: ) @46
                   staticType: A
               inducedGetter: #F3
-            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@field::values
               constantInitializer2: expression_2
                 ListLiteral
@@ -6682,33 +6685,33 @@ library
                   rightBracket: ] @0
                   staticType: List<A>
               inducedGetter: #F5
-            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F6 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@field::foo
               inducedGetter: #F7
           constructors
-            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:5) (offset:5)
+            #F8 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:21) (offset:21)
               element: <testLibrary>::@enum::A::@constructor::new
               typeName: A
-              typeNameOffset: 5
-              primaryHeaderCodeRange: 6 + 14
+              typeNameOffset: 21
+              primaryHeaderCodeRange: 22 + 14
               formalParameters
-                #F9 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:13) (firstTokenOffset:7) (offset:13)
+                #F9 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:29) (firstTokenOffset:23) (offset:29)
                   element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
           getters
-            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:25)
+            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:41)
               element: <testLibrary>::@enum::A::@getter::v
               inducingVariable: #F2
-            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@getter::values
               inducingVariable: #F4
-            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F7 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@getter::foo
               inducingVariable: #F6
       functions
-        #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:40) (firstTokenOffset:35) (offset:40)
+        #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:56) (firstTokenOffset:51) (offset:56)
           element: <testLibrary>::@function::bar
           formalParameters
-            #F11 requiredPositional isOriginDeclaration x (nameOffset:52) (firstTokenOffset:44) (offset:52)
+            #F11 requiredPositional isOriginDeclaration x (nameOffset:68) (firstTokenOffset:60) (offset:68)
               element: <testLibrary>::@function::bar::@formalParameter::x
   enums
     isSimplyBounded enum A
@@ -7616,6 +7619,7 @@ library
 
   test_constructor_primary_formalParameter_regular_requiredPositional_functionTypedSuffix() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 enum A(int foo()) {
   v(0)
 }
@@ -7627,10 +7631,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       enums
-        #F1 enum A (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 enum A (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@enum::A
           fields
-            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:22) (firstTokenOffset:22) (offset:22)
+            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:38) (firstTokenOffset:38) (offset:38)
               element: <testLibrary>::@enum::A::@field::v
               constantInitializer2: expression_0
                 ConstructorInvocation
@@ -7641,12 +7645,12 @@ library
                       type: A
                     element: <testLibrary>::@enum::A::@constructor::new
                   argumentList: ArgumentList
-                    leftParenthesis: ( @23
+                    leftParenthesis: ( @39
                     arguments2
                       IntegerLiteral
-                        literal: 0 @24
+                        literal: 0 @40
                         staticType: int
-                    rightParenthesis: ) @25
+                    rightParenthesis: ) @41
                   staticType: A
               constantInitializer: expression_1
                 InstanceCreationExpression
@@ -7657,15 +7661,15 @@ library
                       type: A
                     element: <testLibrary>::@enum::A::@constructor::new
                   argumentList: ArgumentList
-                    leftParenthesis: ( @23
+                    leftParenthesis: ( @39
                     arguments
                       IntegerLiteral
-                        literal: 0 @24
+                        literal: 0 @40
                         staticType: int
-                    rightParenthesis: ) @25
+                    rightParenthesis: ) @41
                   staticType: A
               inducedGetter: #F3
-            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@field::values
               constantInitializer2: expression_2
                 ListLiteral
@@ -7686,19 +7690,19 @@ library
                   staticType: List<A>
               inducedGetter: #F5
           constructors
-            #F6 isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:5) (offset:5)
+            #F6 isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:21) (offset:21)
               element: <testLibrary>::@enum::A::@constructor::new
               typeName: A
-              typeNameOffset: 5
-              primaryHeaderCodeRange: 6 + 11
+              typeNameOffset: 21
+              primaryHeaderCodeRange: 22 + 11
               formalParameters
-                #F7 requiredPositional isOriginDeclaration foo (nameOffset:11) (firstTokenOffset:7) (offset:11)
+                #F7 requiredPositional isOriginDeclaration foo (nameOffset:27) (firstTokenOffset:23) (offset:27)
                   element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
           getters
-            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
+            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:38)
               element: <testLibrary>::@enum::A::@getter::v
               inducingVariable: #F2
-            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::A::@getter::values
               inducingVariable: #F4
   enums
@@ -10959,6 +10963,7 @@ library
 
   test_constructor_secondary_formalParameter_field_requiredPositional_functionTypedSuffix_withReturnType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 enum E {
   v;
 
@@ -10973,10 +10978,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       enums
-        #F1 enum E (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 enum E (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@enum::E
           fields
-            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:11) (firstTokenOffset:11) (offset:11)
+            #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:27) (firstTokenOffset:27) (offset:27)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
                 ConstructorInvocation
@@ -11003,7 +11008,7 @@ library
                     rightParenthesis: ) @0
                   staticType: E
               inducedGetter: #F3
-            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F4 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::E::@field::values
               constantInitializer2: expression_2
                 ListLiteral
@@ -11023,25 +11028,25 @@ library
                   rightBracket: ] @0
                   staticType: List<E>
               inducedGetter: #F5
-            #F6 hasImplicitType isFinal isOriginDeclaration x (nameOffset:23) (firstTokenOffset:23) (offset:23)
+            #F6 hasImplicitType isFinal isOriginDeclaration x (nameOffset:39) (firstTokenOffset:39) (offset:39)
               element: <testLibrary>::@enum::E::@field::x
               inducedGetter: #F7
           constructors
-            #F8 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:28) (offset:34)
+            #F8 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:44) (offset:50)
               element: <testLibrary>::@enum::E::@constructor::new
               typeName: E
-              typeNameOffset: 34
+              typeNameOffset: 50
               formalParameters
-                #F9 requiredPositional isFinal isOriginDeclaration this.x (nameOffset:45) (firstTokenOffset:36) (offset:45)
+                #F9 requiredPositional isFinal isOriginDeclaration this.x (nameOffset:61) (firstTokenOffset:52) (offset:61)
                   element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::x
           getters
-            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:11)
+            #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:27)
               element: <testLibrary>::@enum::E::@getter::v
               inducingVariable: #F2
-            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)
+            #F5 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)
               element: <testLibrary>::@enum::E::@getter::values
               inducingVariable: #F4
-            #F7 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+            #F7 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
               element: <testLibrary>::@enum::E::@getter::x
               inducingVariable: #F6
   enums

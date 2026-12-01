@@ -97,6 +97,7 @@ void f<X extends [!FutureOr<void>!]>(List<X> x) {}
 
   test_functionTypedFormalParameter_bound() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 import 'dart:async';
 
 void f(g<X extends [!FutureOr<void>!]>(X x)) {}
@@ -105,6 +106,7 @@ void f(g<X extends [!FutureOr<void>!]>(X x)) {}
 
   test_functionTypedFormalParameter_parameter1() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 import 'dart:async';
 
 void f(g([!FutureOr<void>!] x)) {}
@@ -113,6 +115,7 @@ void f(g([!FutureOr<void>!] x)) {}
 
   test_functionTypedFormalParameter_parameter2() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 import 'dart:async';
 
 void f(g([[!FutureOr<void>!] x])) {}
@@ -121,6 +124,7 @@ void f(g([[!FutureOr<void>!] x])) {}
 
   test_functionTypedFormalParameter_parameter3() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 import 'dart:async';
 
 void f(g({required [!FutureOr<void>!] name})) {}
@@ -129,6 +133,7 @@ void f(g({required [!FutureOr<void>!] name})) {}
 
   test_functionTypedFormalParameter_return() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 import 'dart:async';
 
 void f(FutureOr<void> g()) {}
@@ -164,6 +169,7 @@ f(Object? x) {
 
   test_oldTypeAlias_bound() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 import 'dart:async';
 
 typedef void F<X extends [!FutureOr<void>!]>(X arg);
@@ -172,6 +178,7 @@ typedef void F<X extends [!FutureOr<void>!]>(X arg);
 
   test_oldTypeAlias_parameter() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 import 'dart:async';
 
 typedef void F(FutureOr<void> arg);
@@ -180,6 +187,7 @@ typedef void F(FutureOr<void> arg);
 
   test_oldTypeAlias_return() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 import 'dart:async';
 
 typedef FutureOr<void> F();

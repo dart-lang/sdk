@@ -142,6 +142,7 @@ class D {
 
   test_deprecatedClass_usedInDeprecatedFunctionTypeAlias() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 @deprecated
 class C {}
 
@@ -152,6 +153,7 @@ typedef void Callback(C c);
 
   test_deprecatedClass_usedInDeprecatedFunctionTypedParameter() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 @deprecated
 class C {}
 
@@ -225,6 +227,7 @@ class D {
 
   test_deprecatedClass_usedInFunctionTypeAlias() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 @deprecated
 class C {}
 
@@ -234,6 +237,7 @@ typedef void Callback([!C!] c);
 
   test_deprecatedClass_usedInFunctionTypedParameter() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 @deprecated
 class C {}
 

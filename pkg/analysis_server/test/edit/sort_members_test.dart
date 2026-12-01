@@ -210,6 +210,7 @@ class MyAnnotation {
 
   Future<void> test_OK_genericFunctionType() {
     addTestFile('''
+// @dart = 3.14
 class C {
   void caller() {
     Super s = new Super();
@@ -232,6 +233,7 @@ Func bar(Func f) {
 }
 ''');
     return _assertSorted('''
+// @dart = 3.14
 F allowInterop<F extends Function>(F f) => null;
 
 Func bar(Func f) {

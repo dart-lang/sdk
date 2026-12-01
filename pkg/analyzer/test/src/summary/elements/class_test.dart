@@ -3732,6 +3732,7 @@ library
     // C's type parameter T is not simply bounded because its bound, F, expands
     // to `dynamic F(C)`, which refers to C.
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<T extends F> {}
 
 typedef F(C value);
@@ -3743,17 +3744,17 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+            #F2 T (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: #E0 T
           constructors
-            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
       typeAliases
-        #F4 F (nameOffset:33) (firstTokenOffset:25) (offset:33)
+        #F4 F (nameOffset:49) (firstTokenOffset:41) (offset:49)
           element: <testLibrary>::@typeAlias::F
   classes
     class C
@@ -4235,6 +4236,7 @@ library
     // is illegal in Dart, but we need to make sure it doesn't lead to a crash
     // or infinite loop.
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<T extends F> {}
 
 typedef F(G value);
@@ -4247,19 +4249,19 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+            #F2 T (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: #E0 T
           constructors
-            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
       typeAliases
-        #F4 F (nameOffset:33) (firstTokenOffset:25) (offset:33)
+        #F4 F (nameOffset:49) (firstTokenOffset:41) (offset:49)
           element: <testLibrary>::@typeAlias::F
-        #F5 G (nameOffset:53) (firstTokenOffset:45) (offset:53)
+        #F5 G (nameOffset:69) (firstTokenOffset:61) (offset:69)
           element: <testLibrary>::@typeAlias::G
   classes
     class C
@@ -10507,6 +10509,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_optionalNamed_functionTypedSuffix_final() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A({final int foo()}) {}
 ''');
     checkElementText(library, r'''
@@ -10516,23 +10519,23 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           fields
-            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@field::foo
               inducedGetter: #F3
           constructors
-            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 19
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 19
               formalParameters
-                #F5 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:19) (firstTokenOffset:9) (offset:19)
+                #F5 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:35) (firstTokenOffset:25) (offset:35)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
           getters
-            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@getter::foo
               inducingVariable: #F2
   classes
@@ -10566,6 +10569,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_optionalNamed_functionTypedSuffix_noReturnType_defaultValue() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A({final foo() = bar}) {}
 int bar() => 0;
 ''');
@@ -10576,39 +10580,39 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           fields
-            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@field::foo
               inducedGetter: #F3
           constructors
-            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 21
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 21
               formalParameters
-                #F5 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:15) (firstTokenOffset:9) (offset:15)
+                #F5 optionalNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:31) (firstTokenOffset:25) (offset:31)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
                   constantInitializer2: expression_0
                     UnqualifiedNameExpression
-                      name: bar @23
+                      name: bar @39
                       resolution: ExecutableTearOffResolution
                         element: <testLibrary>::@function::bar
                         type: int Function()
                       staticType: int Function()
                   constantInitializer: expression_1
                     SimpleIdentifier
-                      token: bar @23
+                      token: bar @39
                       element: <testLibrary>::@function::bar
                       staticType: int Function()
           getters
-            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@getter::foo
               inducingVariable: #F2
       functions
-        #F6 isComplete isOriginDeclaration isStatic bar (nameOffset:36) (firstTokenOffset:32) (offset:36)
+        #F6 isComplete isOriginDeclaration isStatic bar (nameOffset:52) (firstTokenOffset:48) (offset:52)
           element: <testLibrary>::@function::bar
   classes
     isSimplyBounded class A
@@ -10826,6 +10830,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_optionalPositional_functionTypedSuffix_final() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A([final int foo()]) {}
 ''');
     checkElementText(library, r'''
@@ -10835,23 +10840,23 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           fields
-            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@field::foo
               inducedGetter: #F3
           constructors
-            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 19
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 19
               formalParameters
-                #F5 optionalPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:19) (firstTokenOffset:9) (offset:19)
+                #F5 optionalPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:35) (firstTokenOffset:25) (offset:35)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
           getters
-            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@getter::foo
               inducingVariable: #F2
   classes
@@ -10944,6 +10949,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_requiredNamed_functionTypedSuffix_final() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A({required final int foo()}) {}
 ''');
     checkElementText(library, r'''
@@ -10953,23 +10959,23 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           fields
-            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@field::foo
               inducedGetter: #F3
           constructors
-            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 28
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 28
               formalParameters
-                #F5 requiredNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:28) (firstTokenOffset:9) (offset:28)
+                #F5 requiredNamed isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:44) (firstTokenOffset:25) (offset:44)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
           getters
-            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@getter::foo
               inducingVariable: #F2
   classes
@@ -11506,6 +11512,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_requiredPositional_functionTypedSuffix_final() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(
   /// first
   /// second
@@ -11519,38 +11526,38 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           fields
-            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@field::foo
               inducedGetter: #F3
           constructors
-            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 59
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 59
               formalParameters
-                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:58) (firstTokenOffset:11) (offset:58)
+                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:74) (firstTokenOffset:27) (offset:74)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
                   documentationComment: /// first\n/// second
                   metadata
                     annotation_0: Annotation
-                      atSign: @ @36
+                      atSign: @ @52
                       expression: UnqualifiedNameExpression
-                        name: deprecated @37
+                        name: deprecated @53
                         resolution: GetterInvocationResolution
                           element: dart:core::@getter::deprecated
                           type: Deprecated
                         staticType: Deprecated
                       name: SimpleIdentifier
-                        token: deprecated @37
+                        token: deprecated @53
                         element: dart:core::@getter::deprecated
                         staticType: null
                       element: dart:core::@getter::deprecated
           getters
-            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@getter::foo
               inducingVariable: #F2
   classes
@@ -11564,15 +11571,15 @@ library
           documentationComment: /// first\n/// second
           metadata
             annotation_1: Annotation
-              atSign: @ @36
+              atSign: @ @52
               expression: UnqualifiedNameExpression
-                name: deprecated @37
+                name: deprecated @53
                 resolution: GetterInvocationResolution
                   element: dart:core::@getter::deprecated
                   type: Deprecated
                 staticType: Deprecated
               name: SimpleIdentifier
-                token: deprecated @37
+                token: deprecated @53
                 element: dart:core::@getter::deprecated
                 staticType: null
               element: dart:core::@getter::deprecated
@@ -11602,6 +11609,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_requiredPositional_functionTypedSuffix_noReturnType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(final foo(x)) {}
 ''');
     checkElementText(library, r'''
@@ -11611,23 +11619,23 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           fields
-            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@field::foo
               inducedGetter: #F3
           constructors
-            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 14
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 14
               formalParameters
-                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:14) (firstTokenOffset:8) (offset:14)
+                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:30) (firstTokenOffset:24) (offset:30)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
           getters
-            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@getter::foo
               inducingVariable: #F2
   classes
@@ -11661,6 +11669,7 @@ library
 
   test_constructor_primary_declaringFormalParameter_requiredPositional_functionTypedSuffix_var() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(var int foo()) {}
 ''');
     checkElementText(library, r'''
@@ -11670,32 +11679,32 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           fields
-            #F2 isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@field::foo
               inducedGetter: #F3
               inducedSetter: #F4
           constructors
-            #F5 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F5 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 15
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 15
               formalParameters
-                #F6 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:16) (firstTokenOffset:8) (offset:16)
+                #F6 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:32) (firstTokenOffset:24) (offset:32)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
           getters
-            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@getter::foo
               inducingVariable: #F2
           setters
-            #F4 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F4 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::A::@setter::foo
               inducingVariable: #F2
               formalParameters
-                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
                   element: <testLibrary>::@class::A::@setter::foo::@formalParameter::value
   classes
     hasNonFinalField isSimplyBounded class A
@@ -12591,6 +12600,7 @@ library
 
   test_constructor_primary_formalParameter_regular_requiredPositional_functionTypedSuffix() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(int foo()) {}
 ''');
     checkElementText(library, r'''
@@ -12600,16 +12610,16 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           constructors
-            #F2 isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)
+            #F2 isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:22) (offset:22)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 6
-              primaryHeaderCodeRange: 7 + 11
+              typeNameOffset: 22
+              primaryHeaderCodeRange: 23 + 11
               formalParameters
-                #F3 requiredPositional isOriginDeclaration foo (nameOffset:12) (firstTokenOffset:8) (offset:12)
+                #F3 requiredPositional isOriginDeclaration foo (nameOffset:28) (firstTokenOffset:24) (offset:28)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
   classes
     isSimplyBounded class A
@@ -22272,6 +22282,7 @@ library
 
   test_constructor_secondary_formalParameter_field_requiredPositional_functionTypedSuffix_noReturnType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   var x;
   C(this.x(double b));
@@ -22284,31 +22295,31 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           fields
-            #F2 hasImplicitType isOriginDeclaration x (nameOffset:16) (firstTokenOffset:16) (offset:16)
+            #F2 hasImplicitType isOriginDeclaration x (nameOffset:32) (firstTokenOffset:32) (offset:32)
               element: <testLibrary>::@class::C::@field::x
               inducedGetter: #F3
               inducedSetter: #F4
           constructors
-            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:21) (offset:21)
+            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:37) (offset:37)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
-              typeNameOffset: 21
+              typeNameOffset: 37
               formalParameters
-                #F6 requiredPositional isFinal isOriginDeclaration this.x (nameOffset:28) (firstTokenOffset:23) (offset:28)
+                #F6 requiredPositional isFinal isOriginDeclaration this.x (nameOffset:44) (firstTokenOffset:39) (offset:44)
                   element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x
           getters
-            #F3 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)
+            #F3 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
               element: <testLibrary>::@class::C::@getter::x
               inducingVariable: #F2
           setters
-            #F4 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)
+            #F4 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
               element: <testLibrary>::@class::C::@setter::x
               inducingVariable: #F2
               formalParameters
-                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)
+                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
                   element: <testLibrary>::@class::C::@setter::x::@formalParameter::value
   classes
     hasNonFinalField isSimplyBounded class C
@@ -22351,6 +22362,7 @@ library
 
   test_constructor_secondary_formalParameter_field_requiredPositional_functionTypedSuffix_withReturnType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   var x;
   C(int this.x(double b));
@@ -22363,31 +22375,31 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           fields
-            #F2 hasImplicitType isOriginDeclaration x (nameOffset:16) (firstTokenOffset:16) (offset:16)
+            #F2 hasImplicitType isOriginDeclaration x (nameOffset:32) (firstTokenOffset:32) (offset:32)
               element: <testLibrary>::@class::C::@field::x
               inducedGetter: #F3
               inducedSetter: #F4
           constructors
-            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:21) (offset:21)
+            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:37) (offset:37)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
-              typeNameOffset: 21
+              typeNameOffset: 37
               formalParameters
-                #F6 requiredPositional isFinal isOriginDeclaration this.x (nameOffset:32) (firstTokenOffset:23) (offset:32)
+                #F6 requiredPositional isFinal isOriginDeclaration this.x (nameOffset:48) (firstTokenOffset:39) (offset:48)
                   element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x
           getters
-            #F3 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)
+            #F3 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
               element: <testLibrary>::@class::C::@getter::x
               inducingVariable: #F2
           setters
-            #F4 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)
+            #F4 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
               element: <testLibrary>::@class::C::@setter::x
               inducingVariable: #F2
               formalParameters
-                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)
+                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
                   element: <testLibrary>::@class::C::@setter::x::@formalParameter::value
   classes
     hasNonFinalField isSimplyBounded class C
@@ -22430,6 +22442,7 @@ library
 
   test_constructor_secondary_formalParameter_field_requiredPositional_functionTypedSuffix_withReturnType_generic() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   Function() f;
   C(List<U> this.f<T, U>(T t));
@@ -22442,31 +22455,31 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           fields
-            #F2 isOriginDeclaration f (nameOffset:23) (firstTokenOffset:23) (offset:23)
+            #F2 isOriginDeclaration f (nameOffset:39) (firstTokenOffset:39) (offset:39)
               element: <testLibrary>::@class::C::@field::f
               inducedGetter: #F3
               inducedSetter: #F4
           constructors
-            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:28) (offset:28)
+            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:44) (offset:44)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
-              typeNameOffset: 28
+              typeNameOffset: 44
               formalParameters
-                #F6 requiredPositional isFinal isOriginDeclaration this.f (nameOffset:43) (firstTokenOffset:30) (offset:43)
+                #F6 requiredPositional isFinal isOriginDeclaration this.f (nameOffset:59) (firstTokenOffset:46) (offset:59)
                   element: <testLibrary>::@class::C::@constructor::new::@formalParameter::f
           getters
-            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
               element: <testLibrary>::@class::C::@getter::f
               inducingVariable: #F2
           setters
-            #F4 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+            #F4 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
               element: <testLibrary>::@class::C::@setter::f
               inducingVariable: #F2
               formalParameters
-                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
                   element: <testLibrary>::@class::C::@setter::f::@formalParameter::value
   classes
     hasNonFinalField isSimplyBounded class C
@@ -23460,6 +23473,7 @@ library
 
   test_constructor_secondary_formalParameter_super_requiredPositional_explicitType_functionTypedSuffix() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A(Object? a);
 }
@@ -23475,25 +23489,25 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::A
           constructors
-            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:28) (offset:28)
               element: <testLibrary>::@class::A::@constructor::new
               typeName: A
-              typeNameOffset: 12
+              typeNameOffset: 28
               formalParameters
-                #F3 requiredPositional isOriginDeclaration a (nameOffset:22) (firstTokenOffset:14) (offset:22)
+                #F3 requiredPositional isOriginDeclaration a (nameOffset:38) (firstTokenOffset:30) (offset:38)
                   element: <testLibrary>::@class::A::@constructor::new::@formalParameter::a
-        #F4 hasExtendsClause class B (nameOffset:35) (firstTokenOffset:29) (offset:35)
+        #F4 hasExtendsClause class B (nameOffset:51) (firstTokenOffset:45) (offset:51)
           element: <testLibrary>::@class::B
           constructors
-            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:51) (offset:51)
+            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:67) (offset:67)
               element: <testLibrary>::@class::B::@constructor::new
               typeName: B
-              typeNameOffset: 51
+              typeNameOffset: 67
               formalParameters
-                #F6 requiredPositional isFinal isOriginDeclaration super.a (nameOffset:63) (firstTokenOffset:53) (offset:63)
+                #F6 requiredPositional isFinal isOriginDeclaration super.a (nameOffset:79) (firstTokenOffset:69) (offset:79)
                   element: <testLibrary>::@class::B::@constructor::new::@formalParameter::a
   classes
     isSimplyBounded class A
@@ -46554,6 +46568,7 @@ library
 
   test_method_typeParameter_with_formalParameter_regular_requiredPositional_functionTypedSuffix() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C {
   void f<T, U>(T x(U u)) {}
 }
@@ -46565,22 +46580,22 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           constructors
-            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F3 isComplete isOriginDeclaration f (nameOffset:17) (firstTokenOffset:12) (offset:17)
+            #F3 isComplete isOriginDeclaration f (nameOffset:33) (firstTokenOffset:28) (offset:33)
               element: <testLibrary>::@class::C::@method::f
               typeParameters
-                #F4 T (nameOffset:19) (firstTokenOffset:19) (offset:19)
+                #F4 T (nameOffset:35) (firstTokenOffset:35) (offset:35)
                   element: #E0 T
-                #F5 U (nameOffset:22) (firstTokenOffset:22) (offset:22)
+                #F5 U (nameOffset:38) (firstTokenOffset:38) (offset:38)
                   element: #E1 U
               formalParameters
-                #F6 requiredPositional isOriginDeclaration x (nameOffset:27) (firstTokenOffset:25) (offset:27)
+                #F6 requiredPositional isOriginDeclaration x (nameOffset:43) (firstTokenOffset:41) (offset:43)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::x
   classes
     isSimplyBounded class C

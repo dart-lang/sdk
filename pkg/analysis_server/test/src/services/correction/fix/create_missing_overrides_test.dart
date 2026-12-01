@@ -182,6 +182,7 @@ class B implements A {
 
   Future<void> test_functionTypeAlias() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef int Binary(int left, int right);
 
 abstract class Emulator {
@@ -192,6 +193,7 @@ class MyEmulator extends Emulator {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef int Binary(int left, int right);
 
 abstract class Emulator {
@@ -209,6 +211,7 @@ class MyEmulator extends Emulator {
 
   Future<void> test_functionTypedParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 abstract class A {
   void forEach(int f(double p1, String p2));
 }
@@ -217,6 +220,7 @@ class B extends A {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 abstract class A {
   void forEach(int f(double p1, String p2));
 }
@@ -232,6 +236,7 @@ class B extends A {
 
   Future<void> test_functionTypedParameter_dynamic() async {
     await resolveTestCode('''
+// @dart = 3.14
 abstract class A {
   void m(bool test(e));
 }
@@ -240,6 +245,7 @@ class B extends A {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 abstract class A {
   void m(bool test(e));
 }
@@ -255,6 +261,7 @@ class B extends A {
 
   Future<void> test_functionTypedParameter_nullable() async {
     await resolveTestCode('''
+// @dart = 3.14
 abstract class A {
   void forEach(int f(double p1, String p2)?);
 }
@@ -263,6 +270,7 @@ class B extends A {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 abstract class A {
   void forEach(int f(double p1, String p2)?);
 }

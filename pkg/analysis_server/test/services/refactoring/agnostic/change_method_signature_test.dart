@@ -2060,6 +2060,7 @@ ChangeStatusFailure
 
   Future<void> test_topFunction_functionTypedFormalParameter() async {
     await _analyzeValidSelection(r'''
+// @dart = 3.14
 void ^test(int a()) {}
 
 void f() {
@@ -2077,6 +2078,7 @@ void f() {
 
     await _assertUpdate(signatureUpdate, r'''
 >>>>>>> /home/test/lib/test.dart
+// @dart = 3.14
 void test({required int a()}) {}
 
 void f() {

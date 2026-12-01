@@ -825,6 +825,7 @@ testFile
 
   test_declarations_parameters_functionTyped() async {
     await resolveTestCode('''
+// %before-language-feature: remove-old-function-syntax
 void f1(bool a(int b, String c)) {}
 void f2(a(b, c)) {}
 void f3(bool Function(int a, String b) c) {}
@@ -845,20 +846,20 @@ void f4(bool Function(int, String) a) {}
       r'''
 testFile
   FUNCTION f1
-    offset: 5 1:6
-    codeOffset: 0 + 35
+    offset: 21 2:6
+    codeOffset: 16 + 35
     parameters: (bool Function(int, String) a)
   FUNCTION f2
-    offset: 41 2:6
-    codeOffset: 36 + 19
+    offset: 57 3:6
+    codeOffset: 52 + 19
     parameters: (dynamic Function(dynamic, dynamic) a)
   FUNCTION f3
-    offset: 61 3:6
-    codeOffset: 56 + 44
+    offset: 77 4:6
+    codeOffset: 72 + 44
     parameters: (bool Function(int, String) c)
   FUNCTION f4
-    offset: 106 4:6
-    codeOffset: 101 + 40
+    offset: 122 5:6
+    codeOffset: 117 + 40
     parameters: (bool Function(int, String) a)
 ''',
     );
@@ -913,6 +914,7 @@ testFile
 
   test_declarations_top() async {
     await resolveTestCode('''
+// %before-language-feature: remove-old-function-syntax
 int get g => 0;
 void set s(_) {}
 void f(int p) {}
@@ -935,25 +937,25 @@ typedef tf2<T> = int Function<S>(T tp, S sp);
       r'''
 testFile
   GETTER g
-    offset: 8 1:9
-    codeOffset: 0 + 15
+    offset: 24 2:9
+    codeOffset: 16 + 15
   SETTER s
-    offset: 25 2:10
-    codeOffset: 16 + 16
+    offset: 41 3:10
+    codeOffset: 32 + 16
     parameters: (dynamic _)
   FUNCTION f
-    offset: 38 3:6
-    codeOffset: 33 + 16
+    offset: 54 4:6
+    codeOffset: 49 + 16
     parameters: (int p)
   VARIABLE v
-    offset: 54 4:5
-    codeOffset: 50 + 5
+    offset: 70 5:5
+    codeOffset: 66 + 5
   TYPE_ALIAS tf1
-    offset: 70 5:14
-    codeOffset: 57 + 19
+    offset: 86 6:14
+    codeOffset: 73 + 19
   TYPE_ALIAS tf2
-    offset: 85 6:9
-    codeOffset: 77 + 45
+    offset: 101 7:9
+    codeOffset: 93 + 45
 ''',
     );
   }
@@ -10695,12 +10697,14 @@ void f() {
 
   test_searchReferences_TypeAliasElement_legacy_reference() async {
     var result = await resolveTestCode('''
+// %before-language-feature: remove-old-function-syntax
 typedef void A();
 /// [A]
 void f(A p) {}
 ''');
     var element = result.findElement.typeAlias('A');
     await assertElementReferencesText(element, r'''
+// @dart = 3.14
 typedef void A();
 /// [A]
      ^ REFERENCE
@@ -11107,7 +11111,7 @@ mixin B implements T {}
 class A {}
 class B = Object with A;
 mixin C {}
-typedef D();
+typedef D = Function();
 f() {}
 var g = null;
 class NoMatchABCDEF {}

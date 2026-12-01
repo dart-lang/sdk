@@ -23,3 +23,8 @@ https://github.com/TomBursch/kitchenowl@14d0cf34b2cf5c3acd8f16a1d03e1de77ebc0cac
 https://github.com/openfoodfacts/smooth-app@3e87ab45edf62bc7575a20b952b06adf93899688
 https://github.com/gokadzev/Musify@52bd36828763b2d2be6e404b1ad3e867b22fcea7
 https://github.com/X-Wei/flutter_catalog@194564165ff45a1f56c922f859466a34d71d26c5
+https://github.com/edde746/plezy@54f135fe46f1aed4edc36a04241152fc9cac7bf5
+https://github.com/pounat/absorb@c887df5c60a4562870069fbd21d841c066f53ecc
+https://github.com/bostrot/wslmanager@4f14964555277d8c5606fc38b92e690d9ada9bd0
+https://github.com/nank1ro/flutter-shadcn-ui@548324d212834fae8955bcef16fb889bc0a66b63
+https://github.com/imaNNeo/fl_chart@74a95c3725633311ca669e189ce70b971c89a8c2

@@ -1,0 +1,32 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+typedef F1 = () → void;
+typedef F2 = (core::String) → core::int;
+typedef F3<invariant T extends core::Object? = dynamic> = (T%) → T%;
+class A extends core::Object {
+  field (core::String) →? core::int f;
+  constructor •(initializing-formal (core::String) → core::int f) → self::A
+    : self::A::f = f, super core::Object::•()
+    ;
+}
+class B extends self::A {
+  constructor •(super-initializing-formal (core::String) → core::int f) → self::B
+    : super self::A::•(f)
+    ;
+}
+class C extends core::Object {
+  final field (core::String) → core::int g;
+  constructor •(final initializing-formal (core::String) → core::int g) → self::C
+    : self::C::g = g, super core::Object::•()
+    ;
+}
+static method requiredPositional((core::String) → core::int g) → void {}
+static method optionalNamed({(core::String) →? core::int g = #C1}) → void {}
+static method f(() → void f1, (core::String) → core::int f2, (core::int) → core::int f3) → void {}
+static method main() → dynamic {}
+
+constants  {
+  #C1 = null
+}

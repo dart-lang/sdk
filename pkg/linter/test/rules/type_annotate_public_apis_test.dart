@@ -631,12 +631,14 @@ set x([!p!]) {}
 
   test_typedefLegacy_parameterMissingType() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef [!F!](x);
 ''');
   }
 
   test_typedefLegacy_private_parameterHasType() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 // ignore: unused_element
 typedef _F(int value);
 ''');
@@ -644,6 +646,7 @@ typedef _F(int value);
 
   test_typedefLegacy_private_parameterMissingType() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 // ignore: unused_element
 typedef void _F(value);
 ''');

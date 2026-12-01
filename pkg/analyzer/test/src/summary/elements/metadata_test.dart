@@ -5337,6 +5337,7 @@ library
 
   test_metadata_functionTypeAlias() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 const a = null;
 @a
 typedef F();
@@ -5348,32 +5349,32 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:27) (firstTokenOffset:16) (offset:27)
+        #F1 F (nameOffset:43) (firstTokenOffset:32) (offset:43)
           element: <testLibrary>::@typeAlias::F
           metadata
             annotation_0: Annotation
-              atSign: @ @16
+              atSign: @ @32
               expression: UnqualifiedNameExpression
-                name: a @17
+                name: a @33
                 resolution: GetterInvocationResolution
                   element: <testLibrary>::@getter::a
                   type: dynamic
                 staticType: dynamic
               name: SimpleIdentifier
-                token: a @17
+                token: a @33
                 element: <testLibrary>::@getter::a
                 staticType: null
               element: <testLibrary>::@getter::a
       topLevelVariables
-        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:6) (firstTokenOffset:6) (offset:6)
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:22) (firstTokenOffset:22) (offset:22)
           element: <testLibrary>::@topLevelVariable::a
           constantInitializer2: expression_0
             NullLiteral
-              literal: null @10
+              literal: null @26
               staticType: Null
           inducedGetter: #F3
       getters
-        #F3 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+        #F3 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
           element: <testLibrary>::@getter::a
           inducingVariable: #F2
   typeAliases
@@ -5401,6 +5402,7 @@ library
 
   test_metadata_functionTypedFormalParameter() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 const a = null;
 f(@a g()) {}
 ''');
@@ -5411,34 +5413,34 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       topLevelVariables
-        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:6) (firstTokenOffset:6) (offset:6)
+        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:22) (firstTokenOffset:22) (offset:22)
           element: <testLibrary>::@topLevelVariable::a
           constantInitializer2: expression_0
             NullLiteral
-              literal: null @10
+              literal: null @26
               staticType: Null
           inducedGetter: #F2
       getters
-        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
           element: <testLibrary>::@getter::a
           inducingVariable: #F1
       functions
-        #F3 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:16) (firstTokenOffset:16) (offset:16)
+        #F3 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:32) (firstTokenOffset:32) (offset:32)
           element: <testLibrary>::@function::f
           formalParameters
-            #F4 requiredPositional isOriginDeclaration g (nameOffset:21) (firstTokenOffset:18) (offset:21)
+            #F4 requiredPositional isOriginDeclaration g (nameOffset:37) (firstTokenOffset:34) (offset:37)
               element: <testLibrary>::@function::f::@formalParameter::g
               metadata
                 annotation_0: Annotation
-                  atSign: @ @18
+                  atSign: @ @34
                   expression: UnqualifiedNameExpression
-                    name: a @19
+                    name: a @35
                     resolution: GetterInvocationResolution
                       element: <testLibrary>::@getter::a
                       type: dynamic
                     staticType: dynamic
                   name: SimpleIdentifier
-                    token: a @19
+                    token: a @35
                     element: <testLibrary>::@getter::a
                     staticType: null
                   element: <testLibrary>::@getter::a
@@ -5471,6 +5473,7 @@ library
 
   test_metadata_functionTypedFormalParameter_withDefault() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 const a = null;
 f([@a g() = null]) {}
 ''');
@@ -5481,40 +5484,40 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       topLevelVariables
-        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:6) (firstTokenOffset:6) (offset:6)
+        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:22) (firstTokenOffset:22) (offset:22)
           element: <testLibrary>::@topLevelVariable::a
           constantInitializer2: expression_0
             NullLiteral
-              literal: null @10
+              literal: null @26
               staticType: Null
           inducedGetter: #F2
       getters
-        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
           element: <testLibrary>::@getter::a
           inducingVariable: #F1
       functions
-        #F3 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:16) (firstTokenOffset:16) (offset:16)
+        #F3 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:32) (firstTokenOffset:32) (offset:32)
           element: <testLibrary>::@function::f
           formalParameters
-            #F4 optionalPositional isOriginDeclaration g (nameOffset:22) (firstTokenOffset:19) (offset:22)
+            #F4 optionalPositional isOriginDeclaration g (nameOffset:38) (firstTokenOffset:35) (offset:38)
               element: <testLibrary>::@function::f::@formalParameter::g
               metadata
                 annotation_0: Annotation
-                  atSign: @ @19
+                  atSign: @ @35
                   expression: UnqualifiedNameExpression
-                    name: a @20
+                    name: a @36
                     resolution: GetterInvocationResolution
                       element: <testLibrary>::@getter::a
                       type: dynamic
                     staticType: dynamic
                   name: SimpleIdentifier
-                    token: a @20
+                    token: a @36
                     element: <testLibrary>::@getter::a
                     staticType: null
                   element: <testLibrary>::@getter::a
               constantInitializer2: expression_1
                 NullLiteral
-                  literal: null @28
+                  literal: null @44
                   staticType: Null
   topLevelVariables
     hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
@@ -8939,6 +8942,7 @@ library
 
   test_metadata_offsets_onTypeAlias_classic() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 const foo = 0;
 
 @foo
@@ -8951,49 +8955,49 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:34) (firstTokenOffset:16) (offset:34)
+        #F1 F (nameOffset:50) (firstTokenOffset:32) (offset:50)
           element: <testLibrary>::@typeAlias::F
           metadata
             annotation_0: Annotation
-              atSign: @ @16
+              atSign: @ @32
               expression: UnqualifiedNameExpression
-                name: foo @17
+                name: foo @33
                 resolution: GetterInvocationResolution
                   element: <testLibrary>::@getter::foo
                   type: int
                 staticType: int
               name: SimpleIdentifier
-                token: foo @17
+                token: foo @33
                 element: <testLibrary>::@getter::foo
                 staticType: null
               element: <testLibrary>::@getter::foo
           typeParameters
-            #F2 T (nameOffset:41) (firstTokenOffset:36) (offset:41)
+            #F2 T (nameOffset:57) (firstTokenOffset:52) (offset:57)
               element: #E0 T
               metadata
                 annotation_1: Annotation
-                  atSign: @ @36
+                  atSign: @ @52
                   expression: UnqualifiedNameExpression
-                    name: foo @37
+                    name: foo @53
                     resolution: GetterInvocationResolution
                       element: <testLibrary>::@getter::foo
                       type: int
                     staticType: int
                   name: SimpleIdentifier
-                    token: foo @37
+                    token: foo @53
                     element: <testLibrary>::@getter::foo
                     staticType: null
                   element: <testLibrary>::@getter::foo
       topLevelVariables
-        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:6) (firstTokenOffset:6) (offset:6)
+        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:22) (firstTokenOffset:22) (offset:22)
           element: <testLibrary>::@topLevelVariable::foo
           constantInitializer2: expression_0
             IntegerLiteral
-              literal: 0 @12
+              literal: 0 @28
               staticType: int
           inducedGetter: #F4
       getters
-        #F4 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+        #F4 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
           element: <testLibrary>::@getter::foo
           inducingVariable: #F3
   typeAliases
@@ -13764,6 +13768,7 @@ library
 
   test_metadata_typeParameter_ofTypedef() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 const a = null;
 typedef F<@a T>();
 ''');
@@ -13774,35 +13779,35 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
+        #F1 F (nameOffset:40) (firstTokenOffset:32) (offset:40)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:29) (firstTokenOffset:26) (offset:29)
+            #F2 T (nameOffset:45) (firstTokenOffset:42) (offset:45)
               element: #E0 T
               metadata
                 annotation_0: Annotation
-                  atSign: @ @26
+                  atSign: @ @42
                   expression: UnqualifiedNameExpression
-                    name: a @27
+                    name: a @43
                     resolution: GetterInvocationResolution
                       element: <testLibrary>::@getter::a
                       type: dynamic
                     staticType: dynamic
                   name: SimpleIdentifier
-                    token: a @27
+                    token: a @43
                     element: <testLibrary>::@getter::a
                     staticType: null
                   element: <testLibrary>::@getter::a
       topLevelVariables
-        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:6) (firstTokenOffset:6) (offset:6)
+        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:22) (firstTokenOffset:22) (offset:22)
           element: <testLibrary>::@topLevelVariable::a
           constantInitializer2: expression_0
             NullLiteral
-              literal: null @10
+              literal: null @26
               staticType: Null
           inducedGetter: #F4
       getters
-        #F4 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+        #F4 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
           element: <testLibrary>::@getter::a
           inducingVariable: #F3
   typeAliases
@@ -14349,6 +14354,7 @@ library
 
   test_metadata_typeParameter_typeParameterInScope_functionTypeAlias() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 const T = 0;
 typedef void F<@T T>();
 ''');
@@ -14359,35 +14365,35 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:26) (firstTokenOffset:13) (offset:26)
+        #F1 F (nameOffset:42) (firstTokenOffset:29) (offset:42)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:31) (firstTokenOffset:28) (offset:31)
+            #F2 T (nameOffset:47) (firstTokenOffset:44) (offset:47)
               element: #E0 T
               metadata
                 annotation_0: Annotation
-                  atSign: @ @28
+                  atSign: @ @44
                   expression: TypeLiteral
                     type: NamedType
-                      name: T @29
+                      name: T @45
                       element: #E0 T
                       type: T
                     staticType: Type
                   name: SimpleIdentifier
-                    token: T @29
+                    token: T @45
                     element: #E0 T
                     staticType: null
                   element: <null>
       topLevelVariables
-        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic T (nameOffset:6) (firstTokenOffset:6) (offset:6)
+        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic T (nameOffset:22) (firstTokenOffset:22) (offset:22)
           element: <testLibrary>::@topLevelVariable::T
           constantInitializer2: expression_0
             IntegerLiteral
-              literal: 0 @10
+              literal: 0 @26
               staticType: int
           inducedGetter: #F4
       getters
-        #F4 isComplete isOriginVariable isStatic T (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+        #F4 isComplete isOriginVariable isStatic T (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
           element: <testLibrary>::@getter::T
           inducingVariable: #F3
   typeAliases

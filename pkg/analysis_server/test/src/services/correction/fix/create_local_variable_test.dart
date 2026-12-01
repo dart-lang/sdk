@@ -44,6 +44,7 @@ void f() {
 
   Future<void> test_functionType_named() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef MY_FUNCTION(int p);
 foo(MY_FUNCTION f) {}
 void f() {
@@ -51,6 +52,7 @@ void f() {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef MY_FUNCTION(int p);
 foo(MY_FUNCTION f) {}
 void f() {
@@ -62,6 +64,7 @@ void f() {
 
   Future<void> test_functionType_named_generic() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef MY_FUNCTION<T>(T p);
 foo(MY_FUNCTION<int> f) {}
 void f() {
@@ -69,6 +72,7 @@ void f() {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef MY_FUNCTION<T>(T p);
 foo(MY_FUNCTION<int> f) {}
 void f() {
@@ -96,12 +100,14 @@ void f() {
 
   Future<void> test_functionType_synthetic() async {
     await resolveTestCode('''
+// @dart = 3.14
 foo(f(int p)) {}
 void f() {
   foo(bar);
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 foo(f(int p)) {}
 void f() {
   Function(int p) bar;

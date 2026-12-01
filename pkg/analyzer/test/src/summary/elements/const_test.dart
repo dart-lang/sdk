@@ -12152,7 +12152,7 @@ class D<T> {}
 
 enum E { a, b, c }
 
-typedef F(int a, String b);
+typedef F = dynamic Function(int a, String b);
 const vDynamic = dynamic;
 const vNull = Null;
 const vObject = Object;
@@ -12329,97 +12329,97 @@ library
         #F16 F (nameOffset:55) (firstTokenOffset:47) (offset:55)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F17 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vDynamic (nameOffset:81) (firstTokenOffset:81) (offset:81)
+        #F17 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vDynamic (nameOffset:100) (firstTokenOffset:100) (offset:100)
           element: <testLibrary>::@topLevelVariable::vDynamic
           constantInitializer2: expression_7
             TypeLiteral
               type: NamedType
-                name: dynamic @92
+                name: dynamic @111
                 element: dynamic
                 type: dynamic
               staticType: Type
           inducedGetter: #F18
-        #F19 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vNull (nameOffset:107) (firstTokenOffset:107) (offset:107)
+        #F19 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vNull (nameOffset:126) (firstTokenOffset:126) (offset:126)
           element: <testLibrary>::@topLevelVariable::vNull
           constantInitializer2: expression_8
             TypeLiteral
               type: NamedType
-                name: Null @115
+                name: Null @134
                 element: dart:core::@class::Null
                 type: Null
               staticType: Type
           inducedGetter: #F20
-        #F21 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vObject (nameOffset:127) (firstTokenOffset:127) (offset:127)
+        #F21 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vObject (nameOffset:146) (firstTokenOffset:146) (offset:146)
           element: <testLibrary>::@topLevelVariable::vObject
           constantInitializer2: expression_9
             TypeLiteral
               type: NamedType
-                name: Object @137
+                name: Object @156
                 element: dart:core::@class::Object
                 type: Object
               staticType: Type
           inducedGetter: #F22
-        #F23 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vClass (nameOffset:151) (firstTokenOffset:151) (offset:151)
+        #F23 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vClass (nameOffset:170) (firstTokenOffset:170) (offset:170)
           element: <testLibrary>::@topLevelVariable::vClass
           constantInitializer2: expression_10
             TypeLiteral
               type: NamedType
-                name: C @160
+                name: C @179
                 element: <testLibrary>::@class::C
                 type: C
               staticType: Type
           inducedGetter: #F24
-        #F25 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vGenericClass (nameOffset:169) (firstTokenOffset:169) (offset:169)
+        #F25 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vGenericClass (nameOffset:188) (firstTokenOffset:188) (offset:188)
           element: <testLibrary>::@topLevelVariable::vGenericClass
           constantInitializer2: expression_11
             TypeLiteral
               type: NamedType
-                name: D @185
+                name: D @204
                 element: <testLibrary>::@class::D
                 type: D<dynamic>
               staticType: Type
           inducedGetter: #F26
-        #F27 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vEnum (nameOffset:194) (firstTokenOffset:194) (offset:194)
+        #F27 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vEnum (nameOffset:213) (firstTokenOffset:213) (offset:213)
           element: <testLibrary>::@topLevelVariable::vEnum
           constantInitializer2: expression_12
             TypeLiteral
               type: NamedType
-                name: E @202
+                name: E @221
                 element: <testLibrary>::@enum::E
                 type: E
               staticType: Type
           inducedGetter: #F28
-        #F29 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vFunctionTypeAlias (nameOffset:211) (firstTokenOffset:211) (offset:211)
+        #F29 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vFunctionTypeAlias (nameOffset:230) (firstTokenOffset:230) (offset:230)
           element: <testLibrary>::@topLevelVariable::vFunctionTypeAlias
           constantInitializer2: expression_13
             TypeLiteral
               type: NamedType
-                name: F @232
+                name: F @251
                 element: <testLibrary>::@typeAlias::F
                 type: dynamic Function(int, String)
                   alias: <testLibrary>::@typeAlias::F
               staticType: Type
           inducedGetter: #F30
       getters
-        #F18 isComplete isOriginVariable isStatic vDynamic (nameOffset:<null>) (firstTokenOffset:<null>) (offset:81)
+        #F18 isComplete isOriginVariable isStatic vDynamic (nameOffset:<null>) (firstTokenOffset:<null>) (offset:100)
           element: <testLibrary>::@getter::vDynamic
           inducingVariable: #F17
-        #F20 isComplete isOriginVariable isStatic vNull (nameOffset:<null>) (firstTokenOffset:<null>) (offset:107)
+        #F20 isComplete isOriginVariable isStatic vNull (nameOffset:<null>) (firstTokenOffset:<null>) (offset:126)
           element: <testLibrary>::@getter::vNull
           inducingVariable: #F19
-        #F22 isComplete isOriginVariable isStatic vObject (nameOffset:<null>) (firstTokenOffset:<null>) (offset:127)
+        #F22 isComplete isOriginVariable isStatic vObject (nameOffset:<null>) (firstTokenOffset:<null>) (offset:146)
           element: <testLibrary>::@getter::vObject
           inducingVariable: #F21
-        #F24 isComplete isOriginVariable isStatic vClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:151)
+        #F24 isComplete isOriginVariable isStatic vClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:170)
           element: <testLibrary>::@getter::vClass
           inducingVariable: #F23
-        #F26 isComplete isOriginVariable isStatic vGenericClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:169)
+        #F26 isComplete isOriginVariable isStatic vGenericClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:188)
           element: <testLibrary>::@getter::vGenericClass
           inducingVariable: #F25
-        #F28 isComplete isOriginVariable isStatic vEnum (nameOffset:<null>) (firstTokenOffset:<null>) (offset:194)
+        #F28 isComplete isOriginVariable isStatic vEnum (nameOffset:<null>) (firstTokenOffset:<null>) (offset:213)
           element: <testLibrary>::@getter::vEnum
           inducingVariable: #F27
-        #F30 isComplete isOriginVariable isStatic vFunctionTypeAlias (nameOffset:<null>) (firstTokenOffset:<null>) (offset:211)
+        #F30 isComplete isOriginVariable isStatic vFunctionTypeAlias (nameOffset:<null>) (firstTokenOffset:<null>) (offset:230)
           element: <testLibrary>::@getter::vFunctionTypeAlias
           inducingVariable: #F29
   classes
@@ -12588,6 +12588,7 @@ library
 
   test_const_reference_type_functionType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 
 class C {
@@ -12601,22 +12602,22 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:20) (firstTokenOffset:14) (offset:20)
+        #F1 class C (nameOffset:36) (firstTokenOffset:30) (offset:36)
           element: <testLibrary>::@class::C
           fields
-            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration f (nameOffset:32) (firstTokenOffset:32) (offset:32)
+            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration f (nameOffset:48) (firstTokenOffset:48) (offset:48)
               element: <testLibrary>::@class::C::@field::f
               inducedGetter: #F3
           constructors
-            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:20)
+            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:36)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           getters
-            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
+            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)
               element: <testLibrary>::@class::C::@getter::f
               inducingVariable: #F2
       typeAliases
-        #F5 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F5 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   classes
     isSimplyBounded class C
@@ -12650,7 +12651,7 @@ library
     newFile('$testPackageLibPath/a.dart', r'''
 class C {}
 enum E {a, b, c}
-typedef F(int a, String b);
+typedef F = dynamic Function(int a, String b);
 ''');
     var library = await buildLibrary(r'''
 import 'a.dart';
@@ -12751,7 +12752,7 @@ library
     newFile('$testPackageLibPath/a.dart', r'''
 class C {}
 enum E {a, b, c}
-typedef F(int a, String b);
+typedef F = dynamic Function(int a, String b);
 ''');
     var library = await buildLibrary(r'''
 import 'a.dart' as p;
@@ -16713,6 +16714,7 @@ library
 
   test_const_topLevel_typedList_typedefArgument() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef int F(String id);
 const v = const <F>[];
 ''');
@@ -16723,29 +16725,29 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:12) (firstTokenOffset:0) (offset:12)
+        #F1 F (nameOffset:28) (firstTokenOffset:16) (offset:28)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:32) (firstTokenOffset:32) (offset:32)
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:48) (firstTokenOffset:48) (offset:48)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
             ListLiteral
-              constKeyword: const @36
+              constKeyword: const @52
               typeArguments: TypeArgumentList
-                leftBracket: < @42
+                leftBracket: < @58
                 arguments
                   NamedType
-                    name: F @43
+                    name: F @59
                     element: <testLibrary>::@typeAlias::F
                     type: int Function(String)
                       alias: <testLibrary>::@typeAlias::F
-                rightBracket: > @44
-              leftBracket: [ @45
-              rightBracket: ] @46
+                rightBracket: > @60
+              leftBracket: [ @61
+              rightBracket: ] @62
               staticType: List<int Function(String)>
           inducedGetter: #F3
       getters
-        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)
           element: <testLibrary>::@getter::v
           inducingVariable: #F2
   typeAliases

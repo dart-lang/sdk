@@ -18,3 +18,7 @@ dependencies:
   shelf: any
   stream_channel: any
   vm_service: any
+
+# Use 'any' constraints here; we get our versions from the DEPS file.
+dev_dependencies:
+  test: any

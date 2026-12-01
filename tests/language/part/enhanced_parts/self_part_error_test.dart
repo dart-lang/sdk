@@ -4,15 +4,7 @@
 
 // SharedOptions=--enable-experiment=enhanced-parts
 
-// The formatter puts a blank line above the static error marker.
-// dart format off
+// A part file that is a valid part of this library, but also includes itself.
+part 'self_part_part1.dart';
 
-// Does not `part of` back to this file.
-part "self_part_part1.dart";
-//   ^^^^^^^^^^^^^^^^^^^^^
-// [analyzer] unspecified
-// [cfe] Using 'tests/language/part/enhanced_parts/self_part_part1.dart' as part of 'tests/language/part/enhanced_parts/self_part_error_test.dart' but its 'part of' declaration says 'tests/language/part/enhanced_parts/self_part_part1.dart'.
-
-main() {
-  print('part should not be able to recursively include self as library part');
-}
+void main() {}

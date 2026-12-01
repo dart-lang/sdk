@@ -481,8 +481,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
   // Status-Line     = HTTP-Version SP Status-Code SP Reason-Phrase CRLF
   // message-header  = field-name ":" [ field-value ]
   //
-  // Per section 19.3 "Tolerant Applications" CRLF treats LF as a terminator
-  // and leading CR is ignored. Use of standalone CR is not allowed.
+  // Requests strictly require CRLF line terminators (RFC 9112) to prevent HTTP
+  // request smuggling. Responses tolerate bare LF for compatibility with
+  // non-compliant servers. Standalone CR is not allowed in either case.
 
   void _doParse() {
     assert(!_parserCalled);
@@ -635,12 +636,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
               throw HttpException("Invalid response, invalid HTTP version");
             }
           } else {
-            if (byte == _CharCode.CR) {
-              _state = _State.REQUEST_LINE_ENDING;
-            } else if (byte == _CharCode.LF) {
-              _state = _State.REQUEST_LINE_ENDING;
-              _index = _index - 1; // Make the new state see the LF again.
-            }
+            _expect(byte, _CharCode.CR);
+            _state = _State.REQUEST_LINE_ENDING;
           }
           break;
 
@@ -699,11 +696,14 @@ class _HttpParser extends Stream<_HttpIncoming> {
           _headers = _HttpHeaders(version!);
           if (byte == _CharCode.CR) {
             _state = _State.HEADER_ENDING;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.HEADER_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           } else {
             // Start of new header field.
+            if (!_isTokenChar(byte)) {
+              throw HttpException("Invalid header field name, with $byte");
+            }
             _addWithValidation(_headerField, _toLowerCaseByte(byte));
             _state = _State.HEADER_FIELD;
           }
@@ -723,7 +723,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
         case _State.HEADER_VALUE_START:
           if (byte == _CharCode.CR) {
             _state = _State.HEADER_VALUE_FOLD_OR_END_CR;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.HEADER_VALUE_FOLD_OR_END;
           } else if (byte != _CharCode.SP && byte != _CharCode.HT) {
             // Start of new header value.
@@ -735,7 +735,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
         case _State.HEADER_VALUE:
           if (byte == _CharCode.CR) {
             _state = _State.HEADER_VALUE_FOLD_OR_END_CR;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.HEADER_VALUE_FOLD_OR_END;
           } else {
             _addToHeaderValueWithValidation(_headerValue, byte);
@@ -821,11 +821,14 @@ class _HttpParser extends Stream<_HttpIncoming> {
 
             if (byte == _CharCode.CR) {
               _state = _State.HEADER_ENDING;
-            } else if (byte == _CharCode.LF) {
+            } else if (!_requestParser && byte == _CharCode.LF) {
               _state = _State.HEADER_ENDING;
               _index = _index - 1; // Make the new state see the LF again.
             } else {
               // Start of new header field.
+              if (!_isTokenChar(byte)) {
+                throw HttpException("Invalid header field name, with $byte");
+              }
               _state = _State.HEADER_FIELD;
               _addWithValidation(_headerField, _toLowerCaseByte(byte));
             }
@@ -840,7 +843,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
           break;
 
         case _State.CHUNK_SIZE_STARTING_CR:
-          if (byte == _CharCode.LF) {
+          if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.CHUNK_SIZE_STARTING;
             _index = _index - 1; // Make the new state see the LF again.
             break;
@@ -857,7 +860,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
         case _State.CHUNK_SIZE:
           if (byte == _CharCode.CR) {
             _state = _State.CHUNK_SIZE_ENDING;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.CHUNK_SIZE_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           } else if (byte == _CharCode.SEMI_COLON) {
@@ -876,6 +879,11 @@ class _HttpParser extends Stream<_HttpIncoming> {
           if (byte == _CharCode.CR) {
             _state = _State.CHUNK_SIZE_ENDING;
           } else if (byte == _CharCode.LF) {
+            if (_requestParser) {
+              throw HttpException(
+                "Invalid chunk extension, unexpected LF without CR",
+              );
+            }
             _state = _State.CHUNK_SIZE_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           }
@@ -891,12 +899,13 @@ class _HttpParser extends Stream<_HttpIncoming> {
           break;
 
         case _State.CHUNKED_BODY_DONE_CR:
-          if (byte == _CharCode.LF) {
+          if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.CHUNKED_BODY_DONE;
             _index = _index - 1; // Make the new state see the LF again.
             break;
           }
           _expect(byte, _CharCode.CR);
+          _state = _State.CHUNKED_BODY_DONE;
           break;
 
         case _State.CHUNKED_BODY_DONE:
@@ -1094,7 +1103,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
   }
 
   static bool _isTokenChar(int byte) {
-    return byte > 31 && byte < 128 && !_Const.SEPARATOR_MAP[byte];
+    return byte > 31 && byte < 127 && !_Const.SEPARATOR_MAP[byte];
   }
 
   static bool _isValueChar(int byte) {

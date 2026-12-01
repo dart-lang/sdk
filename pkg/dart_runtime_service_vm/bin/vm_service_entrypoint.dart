@@ -118,7 +118,10 @@ Future<void> main([List<String> args = const []]) async {
       config: DartRuntimeServiceOptions(
         enableLogging: Platform.environment.containsKey('VM_SERVICE_LOGGING'),
         port: _port,
-        disableAuthCodes: _authCodesDisabled,
+        // On Fuchsia, authentication codes are disabled by default. To enable,
+        // the authentication token would have to be written into the hub
+        // alongside the port number.
+        disableAuthCodes: _authCodesDisabled || Platform.isFuchsia,
         disableOriginCheck: _originCheckDisabled,
         autoStart: _autoStart,
         serveDevTools: _serveDevtools,

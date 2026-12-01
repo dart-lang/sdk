@@ -322,6 +322,7 @@ class A(final int [!^b!]);
 
   Future<void> test_atDeclaration_typeAlias_functionType() async {
     var contents = '''
+// @dart = 3.14
 typedef void [!^F!]();
 ''';
 

@@ -2087,6 +2087,7 @@ class /*[0*/MyAlias/*0]*/ = MyClass with MyMixin;
   Future<void> test_typeAlias_function() async {
     await _testMarkedContent(
       '''
+// @dart = 3.14
 typedef /*[0*/myFunc/*0]*/();
 /*[1*/myFunc/*1]*/? f;
 ''',

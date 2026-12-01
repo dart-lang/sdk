@@ -1316,6 +1316,7 @@ class A {
 
   Future<void> test_createChange_FieldElement_invocation() async {
     await indexTestUnit('''
+// @dart = 3.14
 typedef F(a);
 class A {
   final F test;
@@ -1335,6 +1336,7 @@ void f(A a) {
     refactoring.newName = 'newName';
     // validate change
     return assertSuccessfulRefactoring('''
+// @dart = 3.14
 typedef F(a);
 class A {
   final F newName;

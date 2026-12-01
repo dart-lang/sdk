@@ -709,6 +709,76 @@ ISOLATE_UNIT_TEST_CASE(SerializeEmptyByteArray) {
   CheckEncodeDecodeMessage(scope.zone(), root);
 }
 
+#if defined(ARCH_IS_64_BIT) && !defined(DART_COMPRESSED_POINTERS)
+ISOLATE_UNIT_TEST_CASE(SerializeTypedDataViewLargeOffsetAndLength) {
+  const intptr_t kLargeOffset = static_cast<intptr_t>(0x80000100);
+  const intptr_t kLargeLength = static_cast<intptr_t>(0x80000200);
+  const intptr_t kHugeOffset = static_cast<intptr_t>(0x100000100);
+  const intptr_t kHugeLength = static_cast<intptr_t>(0x100000200);
+  const intptr_t kSmallOffset = 4;
+  const intptr_t kSmallLength = 8;
+
+  const auto& backing =
+      TypedData::Handle(TypedData::New(kTypedDataUint8ArrayCid, 16));
+  const auto& large_offset_view = TypedDataView::Handle(TypedDataView::New(
+      kTypedDataUint8ArrayViewCid, backing, kLargeOffset, kSmallLength));
+  const auto& large_length_view = TypedDataView::Handle(TypedDataView::New(
+      kTypedDataUint8ArrayViewCid, backing, kSmallOffset, kLargeLength));
+  const auto& huge_view = TypedDataView::Handle(TypedDataView::New(
+      kTypedDataUint8ArrayViewCid, backing, kHugeOffset, kHugeLength));
+
+  const auto& array = Array::Handle(Array::New(4));
+  array.SetAt(0, backing);
+  array.SetAt(1, large_offset_view);
+  array.SetAt(2, large_length_view);
+  array.SetAt(3, huge_view);
+
+  std::unique_ptr<Message> message = WriteMessage(
+      /* same_group */ false, array, ILLEGAL_PORT, Message::kNormalPriority);
+
+  const auto& deserialized =
+      Array::CheckedHandle(thread->zone(), ReadMessage(thread, message.get()));
+  EXPECT_EQ(4, deserialized.Length());
+  const auto& d_large_offset =
+      TypedDataView::CheckedHandle(thread->zone(), deserialized.At(1));
+  EXPECT_EQ(kLargeOffset, Smi::Value(d_large_offset.offset_in_bytes()));
+  EXPECT_EQ(kSmallLength, d_large_offset.Length());
+  const auto& d_large_length =
+      TypedDataView::CheckedHandle(thread->zone(), deserialized.At(2));
+  EXPECT_EQ(kSmallOffset, Smi::Value(d_large_length.offset_in_bytes()));
+  EXPECT_EQ(kLargeLength, d_large_length.Length());
+  const auto& d_huge =
+      TypedDataView::CheckedHandle(thread->zone(), deserialized.At(3));
+  EXPECT_EQ(kHugeOffset, Smi::Value(d_huge.offset_in_bytes()));
+  EXPECT_EQ(kHugeLength, d_huge.Length());
+
+  ApiNativeScope scope;
+  Dart_CObject* root = ReadApiMessage(scope.zone(), message.get());
+  EXPECT_NOTNULL(root);
+  EXPECT_EQ(Dart_CObject_kArray, root->type);
+  EXPECT_EQ(4, root->value.as_array.length);
+
+  Dart_CObject* c_backing = root->value.as_array.values[0];
+  Dart_CObject* c_large_offset = root->value.as_array.values[1];
+  Dart_CObject* c_large_length = root->value.as_array.values[2];
+  Dart_CObject* c_huge = root->value.as_array.values[3];
+  EXPECT_EQ(Dart_CObject_kTypedData, c_backing->type);
+  EXPECT_EQ(Dart_CObject_kTypedData, c_large_offset->type);
+  EXPECT_EQ(Dart_CObject_kTypedData, c_large_length->type);
+  EXPECT_EQ(Dart_CObject_kTypedData, c_huge->type);
+
+  const uint8_t* base = c_backing->value.as_typed_data.values;
+  EXPECT_EQ(kLargeOffset, c_large_offset->value.as_typed_data.values - base);
+  EXPECT_EQ(kSmallLength, c_large_offset->value.as_typed_data.length);
+
+  EXPECT_EQ(kSmallOffset, c_large_length->value.as_typed_data.values - base);
+  EXPECT_EQ(kLargeLength, c_large_length->value.as_typed_data.length);
+
+  EXPECT_EQ(kHugeOffset, c_huge->value.as_typed_data.values - base);
+  EXPECT_EQ(kHugeLength, c_huge->value.as_typed_data.length);
+}
+#endif
+
 VM_UNIT_TEST_CASE(FullSnapshot) {
   // clang-format off
   const char* kScriptChars =

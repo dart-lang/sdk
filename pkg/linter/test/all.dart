@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'ascii_utils_test.dart' as ascii_utils;
+import 'benchmark_test.dart' as benchmark;
 import 'doc_test.dart' as doc;
 import 'formatter_test.dart' as formatter;
 import 'integration_test.dart' as integration;
@@ -23,6 +24,7 @@ import 'verify_reflective_test_suites_test.dart'
 
 void main() {
   ascii_utils.main();
+  benchmark.main();
   doc.main();
   formatter.main();
   integration.main();

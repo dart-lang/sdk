@@ -126,6 +126,7 @@ class A {
 
   test_functionTypedParameter() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(void g([!dynamic x!])) {}
 ''');
   }
@@ -219,6 +220,7 @@ class B extends A {
 
   test_typedef() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef void F([!dynamic x!]);
 ''');
   }

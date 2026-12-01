@@ -121,6 +121,7 @@ import 'type_info.dart'
         computeTypeParamOrArg,
         computeVariablePatternType,
         illegalPatternIdentifiers,
+        isGeneralizedFunctionType,
         isValidNonRecordTypeReference,
         noType,
         noTypeParamOrArg;
@@ -2182,6 +2183,23 @@ class Parser {
       typeInfo = computeType(beforeType, /* required = */ true);
       token = typeInfo.skipType(beforeType);
       next = token.next!;
+    }
+
+    // Without the old syntax, `Function` followed by `(` or `<` can't be the
+    // name of a function-typed parameter, so it starts a function type, even
+    // without a parameter name after it.
+    if (_isRemoveOldFunctionSyntaxFeatureEnabled &&
+        !inFunctionType &&
+        isGeneralizedFunctionType(next)) {
+      TypeInfo functionTypeInfo = computeType(
+        beforeType,
+        /* required = */ true,
+      );
+      if (functionTypeInfo.isFunctionType) {
+        typeInfo = functionTypeInfo;
+        token = typeInfo.skipType(beforeType);
+        next = token.next!;
+      }
     }
 
     Token? thisKeyword;

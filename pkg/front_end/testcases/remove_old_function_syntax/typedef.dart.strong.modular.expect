@@ -1,0 +1,33 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef.dart:5:14: Error: The old syntax for function typedefs is no longer supported.
+// Try using '=' and a function type, such as 'typedef Callback = void Function();'.
+// typedef void F1();
+//              ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef.dart:7:13: Error: The old syntax for function typedefs is no longer supported.
+// Try using '=' and a function type, such as 'typedef Callback = void Function();'.
+// typedef int F2(String s);
+//             ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef.dart:9:9: Error: The old syntax for function typedefs is no longer supported.
+// Try using '=' and a function type, such as 'typedef Callback = void Function();'.
+// typedef F3(x);
+//         ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef.dart:11:11: Error: The old syntax for function typedefs is no longer supported.
+// Try using '=' and a function type, such as 'typedef Callback = void Function();'.
+// typedef T F4<T>(T t);
+//           ^^
+//
+import self as self;
+import "dart:core" as core;
+
+typedef F1 = () → void;
+typedef F2 = (core::String) → core::int;
+typedef F3 = (dynamic) → dynamic;
+typedef F4<invariant T extends core::Object? = dynamic> = (T%) → T%;
+static method f(() → void f1, (core::String) → core::int f2, (dynamic) → dynamic f3, (core::int) → core::int f4) → void {}
+static method main() → dynamic {}

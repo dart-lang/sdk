@@ -238,6 +238,11 @@ mixin ResolutionTest implements ResourceProviderMixin {
     expect(actual, isDynamicType);
   }
 
+  void modifyFileWithLanguageFeatureDirective(File file, String content) {
+    var featureDirectiveLowering = LanguageFeatureDirectiveLowering(content);
+    modifyFile2(file, featureDirectiveLowering.loweredCode);
+  }
+
   File newFileWithLanguageFeatureDirective(String path, String content) {
     var featureDirectiveLowering = LanguageFeatureDirectiveLowering(content);
     return newFile(path, featureDirectiveLowering.loweredCode);

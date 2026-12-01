@@ -344,6 +344,7 @@ class C {
   Future<void>
   test_parameter_declaring_requiredPositional_functionTyped_private() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C^(var int _x(String)) {
   void c() {
     print(_x);
@@ -351,6 +352,7 @@ class C^(var int _x(String)) {
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class C {
   int Function(String) _x;
 
@@ -366,9 +368,11 @@ class C {
   Future<void>
   test_parameter_declaring_requiredPositional_functionTyped_public() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C^(var int x(String)) {}
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class C {
   int Function(String) x;
 
@@ -494,9 +498,11 @@ class C {
   Future<void>
   test_parameter_nonDeclaring_requiredPositional_functionTyped() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C^(int x(String)) {}
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class C {
   new(int x(String));
 }
