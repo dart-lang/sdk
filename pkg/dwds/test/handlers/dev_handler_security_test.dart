@@ -6,10 +6,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dwds/dart_web_debug_service.dart';
 import 'package:dwds/data/build_result.dart';
 import 'package:dwds/data/connect_request.dart';
 import 'package:dwds/src/config/tool_configuration.dart';
-import 'package:dwds/src/handlers/dev_handler.dart';
 import 'package:dwds/src/handlers/injector.dart';
 import 'package:dwds/src/utilities/server.dart';
 import 'package:dwds_test_common/fixtures/fakes.dart';
@@ -24,10 +24,10 @@ const _xForwardedHostHeader = 'X-Forwarded-Host';
 
 class _TestHarness {
   final HttpServer server;
-  final DevHandler devHandler;
+  final Dwds dwds;
   final HttpClient client;
 
-  _TestHarness._(this.server, this.devHandler, this.client);
+  _TestHarness._(this.server, this.dwds, this.client);
 
   int get port => server.port;
 
@@ -73,7 +73,7 @@ class _TestHarness {
 
   Future<void> close() async {
     client.close(force: true);
-    await devHandler.close();
+    await dwds.stop();
     await server.close(force: true);
   }
 }
@@ -82,38 +82,31 @@ Future<_TestHarness> _startHarness({
   String hostname = 'localhost',
   bool useSse = false,
   UrlEncoder? urlEncoder,
+  bool Function(String origin)? originCheck,
 }) async {
   final assetReader = FakeAssetReader();
-  final debugSettings = DebugSettings(
-    enableDebugging: false,
-    useSseForInjectedClient: useSse,
-    urlEncoder: urlEncoder,
-    ddsConfiguration: const DartDevelopmentServiceConfiguration(enable: false),
+  final dwds = await Dwds.start(
+    assetReader: assetReader,
+    buildResults: const Stream<BuildResult>.empty(),
+    chromeConnection: () =>
+        Future<ChromeConnection>.error(UnimplementedError()),
+    toolConfiguration: ToolConfiguration(
+      loadStrategy: FakeStrategy(assetReader),
+      debugSettings: DebugSettings(
+        enableDebugging: false,
+        useSseForInjectedClient: useSse,
+        urlEncoder: urlEncoder,
+        originCheck: originCheck,
+        ddsConfiguration: const DartDevelopmentServiceConfiguration(
+          enable: false,
+        ),
+      ),
+      appMetadata: AppMetadata(hostname: hostname),
+    ),
   );
-  globalToolConfiguration = ToolConfiguration(
-    loadStrategy: FakeStrategy(assetReader),
-    debugSettings: debugSettings,
-    appMetadata: AppMetadata(hostname: hostname),
-  );
-  final injector = DwdsInjector();
-  final devHandler = DevHandler(
-    () => Future<ChromeConnection>.error(UnimplementedError()),
-    const Stream<BuildResult>.empty(),
-    null,
-    assetReader,
-    hostname,
-    null,
-    urlEncoder,
-    true,
-    useSse,
-    null,
-    injector,
-    debugSettings.ddsConfiguration,
-    false,
-  );
-  final pipeline = const Pipeline().addMiddleware(injector.middleware);
+  final pipeline = const Pipeline().addMiddleware(dwds.middleware);
   final cascade = Cascade()
-      .add(devHandler.handler)
+      .add(dwds.handler)
       .add(
         pipeline.addHandler(
           (request) => request.url.path == 'main.dart.bootstrap.js'
@@ -126,7 +119,7 @@ Future<_TestHarness> _startHarness({
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   serveHttpRequests(server, cascade.handler, (_, _) {});
   final client = HttpClient();
-  final harness = _TestHarness._(server, devHandler, client);
+  final harness = _TestHarness._(server, dwds, client);
   // Trigger DwdsInjector to register the DevHandler path deterministically.
   final status = await harness.sendHttp(path: _bootstrapPath);
   expect(status, HttpStatus.ok);
@@ -222,7 +215,7 @@ void main() {
       final harness = await _startHarness();
       addTearDown(harness.close);
 
-      final response = await harness.devHandler.handler(
+      final response = await harness.dwds.handler(
         Request('GET', harness.httpUri(_devHandlerPath)),
       );
       expect(response.statusCode, HttpStatus.forbidden);
@@ -391,7 +384,7 @@ void main() {
       final wsHarness = await _startHarness();
       addTearDown(wsHarness.close);
       final wsApps = <String>[];
-      final wsSub = wsHarness.devHandler.connectedApps.listen(
+      final wsSub = wsHarness.dwds.connectedApps.listen(
         (c) => wsApps.add(c.request.appId),
       );
       addTearDown(wsSub.cancel);
@@ -404,7 +397,7 @@ void main() {
       );
       expect(wsApps, isEmpty);
 
-      final wsConnected = wsHarness.devHandler.connectedApps.first;
+      final wsConnected = wsHarness.dwds.connectedApps.first;
       final ws = await wsHarness.connectWebSocket(
         host: 'localhost:${wsHarness.port}',
         origin: 'http://localhost:${wsHarness.port}',
@@ -417,7 +410,7 @@ void main() {
       final sseHarness = await _startHarness(useSse: true);
       addTearDown(sseHarness.close);
       final sseApps = <String>[];
-      final sseSub = sseHarness.devHandler.connectedApps.listen(
+      final sseSub = sseHarness.dwds.connectedApps.listen(
         (c) => sseApps.add(c.request.appId),
       );
       addTearDown(sseSub.cancel);
@@ -435,7 +428,7 @@ void main() {
       );
       expect(sseApps, isEmpty);
 
-      final sseConnected = sseHarness.devHandler.connectedApps.first;
+      final sseConnected = sseHarness.dwds.connectedApps.first;
       final sseReq = await sseHarness.client.getUrl(
         sseHarness.httpUri(_devHandlerPath, const <String, String>{
           'sseClientId': _sseClientId,
@@ -464,6 +457,118 @@ void main() {
       await postResp.drain<void>();
       expect(postResp.statusCode, HttpStatus.ok);
       expect((await sseConnected).request.appId, 'app-1');
+    });
+  });
+
+  group('DevHandler originCheck via Dwds.start', () {
+    const trustedOrigin = 'https://app.proxy.example.com';
+    const trustedOriginMixedCase = 'HTTPS://App.Proxy.Example.Com';
+    const untrustedOrigin = 'https://evil.example.com';
+
+    test(
+      'allows trusted and rejects untrusted cross-origin WS and SSE requests',
+      () async {
+        final wsChecked = <String>[];
+        final wsHarness = await _startHarness(
+          originCheck: (origin) {
+            wsChecked.add(origin);
+            return origin == trustedOrigin;
+          },
+        );
+        addTearDown(wsHarness.close);
+
+        final ws = await wsHarness.connectWebSocket(
+          origin: trustedOriginMixedCase,
+        );
+        await ws.close();
+        await expectLater(
+          wsHarness.connectWebSocket(origin: untrustedOrigin),
+          throwsA(isA<WebSocketException>()),
+        );
+        expect(wsChecked, <String>[trustedOrigin, untrustedOrigin]);
+
+        final sseChecked = <String>[];
+        final sseHarness = await _startHarness(
+          useSse: true,
+          originCheck: (origin) {
+            sseChecked.add(origin);
+            return origin == trustedOrigin;
+          },
+        );
+        addTearDown(sseHarness.close);
+
+        expect(
+          await sseHarness.sendHttp(
+            path: _devHandlerPath,
+            origin: trustedOriginMixedCase,
+            extraHeaders: const <String, String>{
+              HttpHeaders.acceptHeader: 'text/event-stream',
+            },
+            query: const <String, String>{'sseClientId': _sseClientId},
+          ),
+          HttpStatus.ok,
+        );
+        expect(
+          await sseHarness.sendHttp(
+            path: _devHandlerPath,
+            origin: untrustedOrigin,
+            extraHeaders: const <String, String>{
+              HttpHeaders.acceptHeader: 'text/event-stream',
+            },
+            query: const <String, String>{'sseClientId': _sseClientId},
+          ),
+          HttpStatus.forbidden,
+        );
+        expect(sseChecked, <String>[trustedOrigin, untrustedOrigin]);
+      },
+    );
+
+    test('rejects invalid Origins and disallowed Hosts without invoking '
+        'originCheck', () async {
+      final checkedOrigins = <String>[];
+      final harness = await _startHarness(
+        originCheck: (origin) {
+          checkedOrigins.add(origin);
+          return true;
+        },
+      );
+      addTearDown(harness.close);
+      final p = harness.port;
+
+      final invalidOrigins = <String>[
+        'null',
+        'chrome-extension://abcdefghijklmnop',
+        'http://',
+        '$trustedOrigin/path',
+        'http://%6cocalhost:$p',
+        'https://user:pass@example.com',
+      ];
+      for (final origin in invalidOrigins) {
+        expect(
+          await harness.sendHttp(path: _devHandlerPath, origin: origin),
+          HttpStatus.forbidden,
+          reason: origin,
+        );
+      }
+
+      expect(
+        await harness.sendHttp(
+          path: _devHandlerPath,
+          host: 'evil.test:$p',
+          origin: trustedOrigin,
+        ),
+        HttpStatus.forbidden,
+      );
+
+      final missingHostResponse = await harness.dwds.handler(
+        Request(
+          'GET',
+          harness.httpUri(_devHandlerPath),
+          headers: const <String, String>{'origin': trustedOrigin},
+        ),
+      );
+      expect(missingHostResponse.statusCode, HttpStatus.forbidden);
+      expect(checkedOrigins, isEmpty);
     });
   });
 }

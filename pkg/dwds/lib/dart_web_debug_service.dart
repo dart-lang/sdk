@@ -166,6 +166,7 @@ class Dwds {
       debugSettings.launchDevToolsInNewWindow,
       useWebSocketConnection: useDwdsWebSocketConnection,
       sseIgnoreDisconnect: debugSettings.sseIgnoreDisconnect,
+      originCheck: debugSettings.originCheck,
     );
 
     return Dwds._(
