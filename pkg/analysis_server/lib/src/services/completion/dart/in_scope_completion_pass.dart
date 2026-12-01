@@ -798,8 +798,17 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitConstantPattern(ConstantPattern node) {
     var expression = node.expression;
-    if (expression is SimpleIdentifier) {
-      node.parent?.accept(this);
+    if (expression is SimpleIdentifier ||
+        expression is PrefixedIdentifier &&
+            offset <= expression.period.offset) {
+      var constKeyword = node.constKeyword;
+      if (constKeyword != null && offset >= constKeyword.end) {
+        collector.completionLocation =
+            CompletionLocation.constantPatternExpression;
+        _forExpression(expression, mustBeNonVoid: true);
+      } else {
+        node.parent?.accept(this);
+      }
     }
   }
 
@@ -3365,19 +3374,16 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
 
       var previous = node.colon.previous!;
       var previousKeyword = previous.keyword;
-      if (previousKeyword == null) {
-        if (previous.isSynthetic || previous.coversOffset(offset)) {
-          keywordHelper.addKeyword(Keyword.FINAL);
-          keywordHelper.addKeyword(Keyword.VAR);
-          var pattern = node.guardedPattern.pattern;
-          if (pattern is ConstantPattern) {
-            _forExpression(pattern.expression, mustBeNonVoid: true);
-          } else {
-            _forExpression(pattern, mustBeNonVoid: true);
-          }
+      if (pattern.beginToken.isSynthetic ||
+          pattern.beginToken.coversOffset(offset) ||
+          (previousKeyword == null &&
+              (previous.isSynthetic || previous.coversOffset(offset)))) {
+        keywordHelper.addKeyword(Keyword.FINAL);
+        keywordHelper.addKeyword(Keyword.VAR);
+        if (pattern is ConstantPattern) {
+          _forExpression(pattern.expression, mustBeNonVoid: true);
         } else {
-          keywordHelper.addKeyword(Keyword.AS);
-          keywordHelper.addKeyword(Keyword.WHEN);
+          _forExpression(pattern, mustBeNonVoid: true);
         }
       } else if (previousKeyword == Keyword.AS) {
         keywordHelper.addKeyword(Keyword.DYNAMIC);
