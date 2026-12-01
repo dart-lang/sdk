@@ -9,6 +9,8 @@
 #error "Should not include runtime"
 #endif
 
+#include <type_traits>
+
 #include "platform/assert.h"
 #include "platform/thread_sanitizer.h"
 #include "vm/class_id.h"
@@ -524,7 +526,7 @@ class UntaggedObject {
       intptr_t bit = sizeof(UntaggedObject) / kCompressedWordSize;
       for (CompressedObjectPtr* current = first; current <= last; current++) {
         if (!unboxed_fields_bitmap.Get(bit++)) {
-          visitor->VisitCompressedPointers(heap_base(), current, current);
+          visitor->VisitCompressedPointer(heap_base(), current);
         }
       }
     } else {
@@ -536,6 +538,15 @@ class UntaggedObject {
 
   template <class V>
   DART_FORCE_INLINE intptr_t VisitPointersNonvirtual(V* visitor) {
+    static_assert(std::is_final_v<V>,
+                  "V must be final to guarantee non-virtual dispatch");
+    static_assert(std::is_same_v<decltype(&V::VisitCompressedPointers),
+                                 void (V::*)(uword, CompressedObjectPtr*,
+                                             CompressedObjectPtr*)>,
+                  "V must define VisitCompressedPointers directly");
+    static_assert(std::is_same_v<decltype(&V::VisitCompressedPointer),
+                                 void (V::*)(uword, CompressedObjectPtr*)>,
+                  "V must define VisitCompressedPointer directly");
     // Fall back to virtual variant for predefined classes
     intptr_t class_id = GetClassId();
     if (class_id < kNumPredefinedCids) {
@@ -557,7 +568,7 @@ class UntaggedObject {
       intptr_t bit = sizeof(UntaggedObject) / kCompressedWordSize;
       for (CompressedObjectPtr* current = first; current <= last; current++) {
         if (!unboxed_fields_bitmap.Get(bit++)) {
-          visitor->V::VisitCompressedPointers(heap_base(), current, current);
+          visitor->V::VisitCompressedPointer(heap_base(), current);
         }
       }
     } else {

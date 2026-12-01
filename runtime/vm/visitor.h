@@ -53,6 +53,9 @@ class ObjectPointerVisitor {
   }
 
   void VisitPointer(ObjectPtr* p) { VisitPointers(p, p); }
+  void VisitCompressedPointer(uword heap_base, CompressedObjectPtr* p) {
+    VisitCompressedPointers(heap_base, p, p);
+  }
 
   const char* gc_root_type() const { return gc_root_type_; }
   void set_gc_root_type(const char* gc_root_type) {

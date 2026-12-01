@@ -217,10 +217,11 @@ class BlockWorkList : public ValueObject {
     return false;
   }
 
+  DART_FORCE_INLINE
   void Push(ObjectPtr raw_obj) {
     if (local_output_->IsFull()) [[unlikely]] {
-      stack_->PushBlock(local_output_);
-      local_output_ = stack_->PopEmptyBlock();
+      PushSlow(raw_obj);
+      return;
     }
     local_output_->Push(raw_obj);
   }
@@ -279,6 +280,13 @@ class BlockWorkList : public ValueObject {
   bool IsEmpty() { return IsLocalEmpty() && stack_->IsEmpty(); }
 
  private:
+  DART_NOINLINE
+  void PushSlow(ObjectPtr raw_obj) {
+    stack_->PushBlock(local_output_);
+    local_output_ = stack_->PopEmptyBlock();
+    local_output_->Push(raw_obj);
+  }
+
   Block* local_output_;
   Block* local_input_;
   Stack* stack_;
