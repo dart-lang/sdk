@@ -1356,9 +1356,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
         count += builder.buildBodyNodes(
           addMembersToLibrary: !builder.isDuplicate,
         );
-      } else if (builder is SourceClassBuilder) {
-        // Coverage-ignore-block(suite): Not run.
-        count += builder.buildBodyNodes();
       } else if (builder is SourceTypeAliasBuilder) {
         // Do nothing.
       }

@@ -335,7 +335,7 @@ void main() {
 
     setUp(() {
       partFile.writeAsStringSync(
-        'part of hello;\n'
+        'part of "hello.dart";\n'
         'String greeting = "hello";',
       );
       libraryFile.writeAsStringSync(
