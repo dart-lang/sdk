@@ -20,9 +20,7 @@ class FieldIndex {
   static const asyncSuspendStateContext = 3;
   static const asyncSuspendStateTargetIndex = 4;
   static const asyncSuspendStateFuture = 5;
-  static const asyncSuspendStateCurrentException = 6;
-  static const asyncSuspendStateCurrentExceptionStackTrace = 7;
-  static const asyncSuspendStateCurrentReturnValue = 8;
+  static const asyncSuspendStateCurrentReturnValue = 6;
 
   static const classId = 0;
   static const boxValue = 1;
@@ -47,8 +45,6 @@ class FieldIndex {
   static const suspendStateIterator = 4;
   static const suspendStateContext = 5;
   static const suspendStateTargetIndex = 6;
-  static const suspendStateCurrentException = 7;
-  static const suspendStateCurrentExceptionStackTrace = 8;
   static const syncStarIteratorCurrent = 3;
   static const syncStarIteratorYieldStarIterable = 4;
   static const recordFieldBase = 2;
@@ -106,16 +102,6 @@ class FieldIndex {
     );
     check(
       translator.asyncSuspendStateClass,
-      "_currentException",
-      FieldIndex.asyncSuspendStateCurrentException,
-    );
-    check(
-      translator.asyncSuspendStateClass,
-      "_currentExceptionStackTrace",
-      FieldIndex.asyncSuspendStateCurrentExceptionStackTrace,
-    );
-    check(
-      translator.asyncSuspendStateClass,
       "_currentReturnValue",
       FieldIndex.asyncSuspendStateCurrentReturnValue,
     );
@@ -163,16 +149,6 @@ class FieldIndex {
       translator.suspendStateClass,
       "_targetIndex",
       FieldIndex.suspendStateTargetIndex,
-    );
-    check(
-      translator.suspendStateClass,
-      "_currentException",
-      FieldIndex.suspendStateCurrentException,
-    );
-    check(
-      translator.suspendStateClass,
-      "_currentExceptionStackTrace",
-      FieldIndex.suspendStateCurrentExceptionStackTrace,
     );
     check(
       translator.syncStarIteratorClass,

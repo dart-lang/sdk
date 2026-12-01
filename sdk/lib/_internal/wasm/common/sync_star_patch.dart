@@ -37,15 +37,6 @@ class _SuspendState {
   @pragma("wasm:entry-point")
   WasmI32 _targetIndex = WasmI32.fromInt(_initialTargetIndex);
 
-  // When a called function throws this stores the thrown exception. Used when
-  // performing type tests in catch blocks.
-  @pragma("wasm:entry-point")
-  Object? _currentException = null;
-
-  // When a called function throws this stores the stack trace.
-  @pragma("wasm:entry-point")
-  StackTrace? _currentExceptionStackTrace = null;
-
   _SuspendState(_SyncStarIterable iterable, _SuspendState? parent)
     : _resume = iterable._resume,
       _parent = parent,
