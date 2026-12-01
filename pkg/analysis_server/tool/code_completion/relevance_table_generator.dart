@@ -230,6 +230,21 @@ bool validateDir(ArgParser parser, String dirPath) {
 
 /// Pre-computed completion relevance tables for non-test and test files.
 class GeneratedRelevanceTables {
+  /// The minimum number of recorded observations required at a completion
+  /// location before generating a relevance table for it.
+  ///
+  /// Locations with very few observations (for example, unbraced
+  /// `ForStatement_body` due to `curly_braces_in_flow_control_structures`)
+  /// can produce single-entry tables with `[0.000, 1.000]` or noisy
+  /// distributions that distort ranking.
+  ///
+  /// When the primary dataset (`data` or `testData`) has fewer than this many
+  /// observations at a location, [_computeTables] falls back to the other
+  /// dataset if it meets the threshold, and otherwise omits the location so
+  /// completion falls back to neutral `0.0` relevance instead of skewed
+  /// numbers.
+  static const int defaultMinimumSampleCount = 25;
+
   /// The relevance table for element kinds in non-test files.
   final Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance;
 
@@ -253,18 +268,22 @@ class GeneratedRelevanceTables {
 
   /// Computes the non-test and test relevance tables from [data] and
   /// [testData], pre-computing fallbacks from the opposite dataset for any
-  /// location missing from a dataset.
+  /// location missing from a dataset or having fewer than
+  /// [minimumSampleCount] total observations.
   factory compute({
     required RelevanceData data,
     required RelevanceData testData,
+    int minimumSampleCount = defaultMinimumSampleCount,
   }) {
     var (elementKindRelevance, keywordRelevance) = _computeTables(
       data: data,
       fallback: testData,
+      minimumSampleCount: minimumSampleCount,
     );
     var (testElementKindRelevance, testKeywordRelevance) = _computeTables(
       data: testData,
       fallback: data,
+      minimumSampleCount: minimumSampleCount,
     );
     return GeneratedRelevanceTables(
       elementKindRelevance: elementKindRelevance,
@@ -281,6 +300,7 @@ class GeneratedRelevanceTables {
   _computeTables({
     required RelevanceData data,
     required RelevanceData fallback,
+    required int minimumSampleCount,
   }) {
     var elementKindTable = <String, Map<ElementKind, ProbabilityRange>>{};
     var keywordTable = <String, Map<String, ProbabilityRange>>{};
@@ -288,8 +308,8 @@ class GeneratedRelevanceTables {
       ..sort();
     for (var completionLocation in locations) {
       var counts =
-          _countsFor(data, completionLocation) ??
-          _countsFor(fallback, completionLocation);
+          _countsFor(data, completionLocation, minimumSampleCount) ??
+          _countsFor(fallback, completionLocation, minimumSampleCount);
       if (counts != null) {
         var totalCount = _totalCount(counts);
         // TODO(brianwilkerson): If two entries have the same count they ought to
@@ -324,14 +344,17 @@ class GeneratedRelevanceTables {
     return (elementKindTable, keywordTable);
   }
 
-  /// Returns the counts map for [completionLocation] in [data] if it contains
-  /// at least one observation, or `null` otherwise.
+  /// Returns the counts map for [completionLocation] in [data] if it has at
+  /// least [minimumSampleCount] total observations, or `null` otherwise.
   static Map<_Kind, int>? _countsFor(
     RelevanceData data,
     String completionLocation,
+    int minimumSampleCount,
   ) {
     var counts = data._byKind[completionLocation];
-    if (counts != null && counts.isNotEmpty) {
+    if (counts != null &&
+        counts.isNotEmpty &&
+        _totalCount(counts) >= minimumSampleCount) {
       return counts;
     }
     return null;

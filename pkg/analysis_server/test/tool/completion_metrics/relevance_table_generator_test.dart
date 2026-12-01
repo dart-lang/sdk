@@ -33,6 +33,7 @@ class GeneratedRelevanceTablesTest {
     var tables = GeneratedRelevanceTables.compute(
       data: data,
       testData: testData,
+      minimumSampleCount: 1,
     );
 
     var fullRange = ProbabilityRange(lower: 0.0, upper: 1.0);
@@ -55,6 +56,127 @@ class GeneratedRelevanceTablesTest {
     });
   }
 
+  void test_minimumSampleCount_fallbackToNonTest() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Non-test data has 10 * 2 = 20 samples, at the threshold.
+    for (var i = 0; i < 10; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+      data.recordKeyword('testLocation', .CLASS);
+    }
+    // Test data has 10 + 9 = 19 samples, just below the threshold.
+    for (var i = 0; i < 10; i++) {
+      testData.recordElementKind('testLocation', .ENUM);
+    }
+    for (var i = 0; i < 9; i++) {
+      testData.recordKeyword('testLocation', .ENUM);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    expect(tables.elementKindRelevance['testLocation']?.keys, [
+      ElementKind.CLASS,
+    ]);
+    expect(tables.keywordRelevance['testLocation']?.keys, ['class']);
+    expect(tables.testElementKindRelevance['testLocation']?.keys, [
+      ElementKind.CLASS,
+    ]);
+    expect(tables.testKeywordRelevance['testLocation']?.keys, ['class']);
+  }
+
+  void test_minimumSampleCount_fallbackToTest() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Non-test data has 10 + 9 = 19 samples, just below the threshold.
+    for (var i = 0; i < 10; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+    }
+    for (var i = 0; i < 9; i++) {
+      data.recordKeyword('testLocation', .CLASS);
+    }
+    // Test data has 10 * 2 = 20 samples, at the threshold.
+    for (var i = 0; i < 10; i++) {
+      testData.recordElementKind('testLocation', .ENUM);
+      testData.recordKeyword('testLocation', .ENUM);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    expect(tables.elementKindRelevance['testLocation']?.keys, [
+      ElementKind.ENUM,
+    ]);
+    expect(tables.keywordRelevance['testLocation']?.keys, ['enum']);
+    expect(tables.testElementKindRelevance['testLocation']?.keys, [
+      ElementKind.ENUM,
+    ]);
+    expect(tables.testKeywordRelevance['testLocation']?.keys, ['enum']);
+  }
+
+  void test_minimumSampleCount_noCrossDatasetMixing() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Non-test data meets the threshold with elements only (no keywords).
+    for (var i = 0; i < 20; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+    }
+    // Test data meets the threshold with both elements and keywords.
+    for (var i = 0; i < 10; i++) {
+      testData.recordElementKind('testLocation', .ENUM);
+      testData.recordKeyword('testLocation', .ENUM);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    expect(tables.elementKindRelevance['testLocation']?.keys, [
+      ElementKind.CLASS,
+    ]);
+    expect(tables.keywordRelevance['testLocation'], isNull);
+    expect(tables.testElementKindRelevance['testLocation']?.keys, [
+      ElementKind.ENUM,
+    ]);
+    expect(tables.testKeywordRelevance['testLocation']?.keys, ['enum']);
+  }
+
+  void test_minimumSampleCount_omitsBelowThreshold() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Both only have 5 * 2 = 10 samples, below the threshold.
+    for (var i = 0; i < 5; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+      data.recordKeyword('testLocation', .CLASS);
+      testData.recordElementKind('testLocation', .CLASS);
+      testData.recordKeyword('testLocation', .CLASS);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    // Nothing falls back.
+    expect(tables.elementKindRelevance['testLocation'], isNull);
+    expect(tables.keywordRelevance['testLocation'], isNull);
+    expect(tables.testElementKindRelevance['testLocation'], isNull);
+    expect(tables.testKeywordRelevance['testLocation'], isNull);
+  }
+
   void test_precomputedFallback() {
     var data = RelevanceData()
       ..recordElementKind('both', .CLASS)
@@ -70,6 +192,7 @@ class GeneratedRelevanceTablesTest {
     var tables = GeneratedRelevanceTables.compute(
       data: data,
       testData: testData,
+      minimumSampleCount: 1,
     );
 
     var kindRange = ProbabilityRange(lower: 0.0, upper: 0.5);
@@ -243,6 +366,7 @@ void f(dynamic d) {
     return GeneratedRelevanceTables.compute(
       data: data,
       testData: RelevanceData(),
+      minimumSampleCount: 1,
     );
   }
 }
