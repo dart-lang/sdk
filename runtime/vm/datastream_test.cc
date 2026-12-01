@@ -182,4 +182,44 @@ TEST_CASE(BaseWriteStream_WriteSLEB128) {
   EXPECT_EQ(half_max, read_half_max);
 }
 
+TEST_CASE(BaseWriteStream_WriteFill) {
+  constexpr intptr_t kInitialSize = 64;
+  // Larger than the initial size, so the buffer must grow.
+  constexpr intptr_t kLargeFill = 3 * kInitialSize;
+  constexpr intptr_t kAlignment = 16;
+  MallocWriteStream writer(kInitialSize);
+  writer.WriteByte(1);
+  writer.WriteFill(0);
+  EXPECT_EQ(1, writer.bytes_written());
+  writer.WriteFill(3);
+  writer.WriteFill(2, 0xab);
+  writer.WriteFill(kLargeFill, 0xcd);
+  writer.WriteByte(2);
+  const intptr_t unaligned_size = writer.bytes_written();
+  const intptr_t padding = writer.Align(kAlignment, 0, 0xef);
+  EXPECT_EQ(Utils::RoundUp(unaligned_size, kAlignment) - unaligned_size,
+            padding);
+  EXPECT(padding > 0);
+  EXPECT_EQ(0, writer.Align(kAlignment));
+  EXPECT_EQ(unaligned_size + padding, writer.bytes_written());
+
+  const uint8_t* bytes = writer.buffer();
+  intptr_t i = 0;
+  EXPECT_EQ(1, bytes[i++]);
+  for (intptr_t j = 0; j < 3; j++) {
+    EXPECT_EQ(0, bytes[i++]);
+  }
+  for (intptr_t j = 0; j < 2; j++) {
+    EXPECT_EQ(0xab, bytes[i++]);
+  }
+  for (intptr_t j = 0; j < kLargeFill; j++) {
+    EXPECT_EQ(0xcd, bytes[i++]);
+  }
+  EXPECT_EQ(2, bytes[i++]);
+  for (intptr_t j = 0; j < padding; j++) {
+    EXPECT_EQ(0xef, bytes[i++]);
+  }
+  EXPECT_EQ(writer.bytes_written(), i);
+}
+
 }  // namespace dart

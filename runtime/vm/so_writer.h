@@ -179,6 +179,9 @@ class SharedObjectWriter : public ZoneObject {
       stream_->WriteBytes(b, size);
     }
     void WriteByte(uint8_t value) override { stream_->WriteByte(value); }
+    void WriteFill(intptr_t count, uint8_t fill_byte = 0) override {
+      stream_->WriteFill(count, fill_byte);
+    }
     intptr_t Align(intptr_t alignment,
                    intptr_t offset = 0,
                    uint8_t fill_byte = 0) override {

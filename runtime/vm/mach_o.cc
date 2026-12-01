@@ -204,9 +204,11 @@ class MachOWriteStream : public SharedObjectWriter::WriteStream {
   // than n bytes, then the remainder of the space is padded with '\0'.
   void WriteFixedLengthCString(const char* str, intptr_t n) {
     const intptr_t len = strlen(str);
-    WriteBytes(str, n - len <= 0 ? n : len);
-    for (intptr_t i = n - len; i > 0; --i) {
-      WriteByte('\0');
+    if (len >= n) {
+      WriteBytes(str, n);
+    } else {
+      WriteBytes(str, len);
+      WriteFill(n - len);
     }
   }
 
@@ -291,6 +293,9 @@ class NonHashingMachOWriteStream
   void WriteBytes(const void* bytes, intptr_t len) override {
     SharedObjectWriter::DelegatingWriteStream::WriteBytes(bytes, len);
   }
+  void WriteFill(intptr_t count, uint8_t fill_byte = 0) override {
+    SharedObjectWriter::DelegatingWriteStream::WriteFill(count, fill_byte);
+  }
   intptr_t Align(intptr_t alignment,
                  intptr_t offset = 0,
                  uint8_t fill_byte = 0) override {
@@ -349,6 +354,9 @@ class HashingMachOWriteStream : public BaseWriteStream,
   }
   void WriteBytes(const void* bytes, intptr_t len) override {
     BaseWriteStream::WriteBytes(bytes, len);
+  }
+  void WriteFill(intptr_t count, uint8_t fill_byte = 0) override {
+    BaseWriteStream::WriteFill(count, fill_byte);
   }
   intptr_t Align(intptr_t alignment,
                  intptr_t offset = 0,
