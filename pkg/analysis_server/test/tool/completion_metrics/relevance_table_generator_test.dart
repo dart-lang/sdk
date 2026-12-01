@@ -104,6 +104,56 @@ class GeneratedRelevanceTablesTest {
 
 @reflectiveTest
 class RelevanceDataCollectorTest extends SingleUnitTest {
+  /// Identifiers whose names are keywords should only be recorded as their
+  /// element kind, not keywords.
+  Future<void> test_identifier_keywordAsName() async {
+    var tables = await _computeTables('''
+int await = 0;
+
+void f() {
+  await;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    // Variable elements in both locations.
+    expect(elements[CompletionLocation.blockStatement]?.keys, [
+      ElementKind.TOP_LEVEL_VARIABLE,
+    ]);
+    expect(elements[CompletionLocation.expressionStatementExpression]?.keys, [
+      ElementKind.TOP_LEVEL_VARIABLE,
+    ]);
+
+    // No keywords.
+    expect(keywords[CompletionLocation.blockStatement], isNull);
+    expect(keywords[CompletionLocation.expressionStatementExpression], isNull);
+  }
+
+  /// Untyped parameters whose names are keywords should not be recorded as
+  /// keywords.
+  Future<void> test_parameter_keywordAsName() async {
+    var tables = await _computeTables('''
+void f(required) {
+  required;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.formalParameterListParameter], isNull);
+    expect(keywords[CompletionLocation.formalParameterListParameter], isNull);
+    expect(elements[CompletionLocation.simpleFormalParameterType], isNull);
+    expect(keywords[CompletionLocation.simpleFormalParameterType], isNull);
+
+    expect(elements[CompletionLocation.blockStatement]?.keys, [
+      ElementKind.PARAMETER,
+    ]);
+    expect(elements[CompletionLocation.expressionStatementExpression]?.keys, [
+      ElementKind.PARAMETER,
+    ]);
+  }
+
   /// If the getter is named explicitly, record the keyword.
   Future<void> test_patternFieldPattern_explicit() async {
     var tables = await _computeTables('''

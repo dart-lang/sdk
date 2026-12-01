@@ -2628,7 +2628,19 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
       token = token?.next;
     }
     _identifiersAndKeywords.remove(token);
-    _recordElementKind(context, node);
+
+    if (_recordElementKind(context, node)) {
+      // Exit if we recorded an element so we won't also record a keyword if the
+      // identifier is something like `await` or `late`.
+      return;
+    }
+
+    // Also don't record a keyword for an untyped parameter whose name is a
+    // keyword, like `void f(dynamic)`.
+    if (node is FormalParameter && token == node.name) {
+      return;
+    }
+
     _recordKeywordToken(context, token, allowedKeywords: allowedKeywords);
     // Record data for all of the keywords in a formal parameter. This is
     // contrary to the way other strings of keywords are handled, and probably
@@ -2659,7 +2671,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   /// Record the element kind of the element associated with the left-most
   /// identifier that is a child of the [node] in the given [context].
-  void _recordElementKind(String context, AstNode? node) {
+  ///
+  /// Return `true` if an element kind was recorded.
+  bool _recordElementKind(String context, AstNode? node) {
     if (node != null) {
       var kind = _leftMostKind(node);
       if (kind != null) {
@@ -2669,8 +2683,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
         } else if (node is Statement) {
           data.recordElementKind('Statement', kind);
         }
+        return true;
       }
     }
+    return false;
   }
 
   /// If the left-most token of the [node] is a keyword, then record that it
