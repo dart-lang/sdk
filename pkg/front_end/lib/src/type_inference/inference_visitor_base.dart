@@ -6656,12 +6656,12 @@ class ForInData {
 class PatternForInData {
   final DeclaredVariable loopVariable;
   final Expression iterable;
-  final PatternVariableDeclaration Function() computePatternVariableDeclaration;
+  final PatternVariableDeclaration patternVariableDeclaration;
 
   new({
     required this.loopVariable,
     required this.iterable,
-    required this.computePatternVariableDeclaration,
+    required this.patternVariableDeclaration,
   });
 }
 

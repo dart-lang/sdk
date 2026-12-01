@@ -5832,7 +5832,6 @@ sealed class _BaseForInElement({required super.fileOffset})
       inferBody: inferBody,
     );
     return new ForInHeaderResult(
-      declaredVariable: _declaredVariable,
       loopVariable: forInData.loopVariable,
       iterable: forInData.iterable,
       encoding: forInData.encoding,
@@ -6102,11 +6101,10 @@ class PatternForInElement extends InternalForInElement {
     );
 
     ForInEncoding encoding = new ForInEncoding(
-      bodyPrologue: data.computePatternVariableDeclaration(),
+      bodyPrologue: data.patternVariableDeclaration,
     );
 
     return new ForInHeaderResult(
-      declaredVariable: null,
       loopVariable: data.loopVariable,
       iterable: data.iterable,
       encoding: encoding,
@@ -6500,9 +6498,6 @@ class ForInEncoding {
 
 /// The result of inferring a for-in loop element and iterable.
 class ForInHeaderResult {
-  /// The [InternalVariable] declared in the for-in statement, if any.
-  final InternalVariable? declaredVariable;
-
   /// The [Variable] that should be used as the variable in the
   /// emitted [ForInStatement].
   final DeclaredVariable loopVariable;
@@ -6515,7 +6510,6 @@ class ForInHeaderResult {
   final ForInEncoding encoding;
 
   new({
-    required this.declaredVariable,
     required this.loopVariable,
     required this.iterable,
     required this.encoding,

@@ -3378,17 +3378,16 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     return new PatternForInData(
       loopVariable: loopVariable,
       iterable: inferredIterable,
-      computePatternVariableDeclaration: () =>
-          extern.createPatternVariableDeclaration(
-            pattern: outputPattern,
-            initializer: extern.createVariableGet(
-              loopVariable,
-              fileOffset: inOffset,
-            ),
-            isFinal: false,
-            fileOffset: inOffset,
-            matchedValueType: matchedValueType,
-          ),
+      patternVariableDeclaration: extern.createPatternVariableDeclaration(
+        pattern: outputPattern,
+        initializer: extern.createVariableGet(
+          loopVariable,
+          fileOffset: inOffset,
+        ),
+        isFinal: false,
+        fileOffset: inOffset,
+        matchedValueType: matchedValueType,
+      ),
     );
   }
 
