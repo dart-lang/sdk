@@ -8,9 +8,11 @@
 
 // SharedOptions=--enable-experiment=variance
 
-extension type Covariant<out X>(Object? base) {}
+extension type Covariant<out X>(Object? covariantBase) {}
 
-extension type Contravariant<in X>(Object? base) {}
+extension type Contravariant<in X>(Object? contravariantBase) {}
+
+extension type Invariant<inout X>(Object? invariantBase) {}
 
 extension type OutFunctionParameter<out T>(void Function(T) function) {}
 //                                                       ^
@@ -52,10 +54,14 @@ extension type InRepresentation<in T>(void Function(T) function) {}
 
 extension type InoutRepresentation<inout T>(T Function(T) function) {}
 
+extension type InoutAnyPosition<inout T>(Object? it)
+    implements Invariant<T>, Contravariant<T>, Covariant<T> {}
+
 void subtyping(
   OutRepresentation<num> outValue,
   InRepresentation<int> inValue,
-  InoutRepresentation<int> inoutValue,
+  InoutRepresentation<int> inoutIntValue,
+  InoutRepresentation<num> inoutNumValue,
 ) {
   OutRepresentation<int> outInt = outValue;
   //                              ^^^^^^^^
@@ -67,8 +73,33 @@ void subtyping(
   // [analyzer] unspecified
   // [cfe] unspecified
 
-  InoutRepresentation<num> inoutNum = inoutValue;
-  //                                  ^^^^^^^^^^
+  InoutRepresentation<num> inoutNum = inoutIntValue;
+  //                                  ^^^^^^^^^^^^^
+  // [analyzer] unspecified
+  // [cfe] unspecified
+
+  InoutRepresentation<int> inoutInt = inoutNumValue;
+  //                                  ^^^^^^^^^^^^^
+  // [analyzer] unspecified
+  // [cfe] unspecified
+
+  Invariant<num> invariantNum = InoutAnyPosition<int>(null);
+  //                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  // [analyzer] unspecified
+  // [cfe] unspecified
+
+  Invariant<int> invariantInt = InoutAnyPosition<num>(null);
+  //                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  // [analyzer] unspecified
+  // [cfe] unspecified
+
+  Contravariant<num> contravariantNum = InoutAnyPosition<int>(null);
+  //                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  // [analyzer] unspecified
+  // [cfe] unspecified
+
+  Covariant<int> covariantInt = InoutAnyPosition<num>(null);
+  //                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
   // [analyzer] unspecified
   // [cfe] unspecified
 }
