@@ -56,6 +56,9 @@ class A<inout T> {
 
   void method26({ContraFunction<T>? a, CovFunction<T>? b, T? c}) {}
   void method27({Contravariant<T>? a, Covariant<T>? b}) {}
+
+  void method28(InvBoundFunction<T> x) {}
+  InvBoundFunction<T>? method29() => null;
 }
 
 mixin BMixin<inout T> {
@@ -99,6 +102,9 @@ mixin BMixin<inout T> {
 
   void method26({ContraFunction<T>? a, CovFunction<T>? b, T? c}) {}
   void method27({Contravariant<T>? a, Covariant<T>? b}) {}
+
+  void method28(InvBoundFunction<T> x) {}
+  InvBoundFunction<T>? method29() => null;
 }
 
 class B with BMixin<num> {}
