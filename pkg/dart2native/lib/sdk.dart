@@ -66,10 +66,6 @@ class Sdk {
     'analysis_server_aot.dart.snapshot',
   );
 
-  String get analysisServerSnapshot => _snapshotPathFor(
-    'analysis_server.dart.snapshot',
-  );
-
   String get ddcAotSnapshot => runFromBuildRoot
       ? _snapshotPathFor(
           'dartdevc_aot_product.dart.snapshot',
