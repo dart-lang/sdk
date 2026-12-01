@@ -1920,7 +1920,8 @@ mixin TypeAnalyzer<
   /// Returns a [PatternForInResult] containing information on reported errors.
   ///
   /// Note, however, that the caller is responsible for reporting an error if
-  /// the static type of [expression] is potentially nullable.
+  /// the static type of [expression] is potentially nullable. It should do so
+  /// in [handle_patternForIn_afterExpression].
   PatternForInResult<Error> analyzePatternForIn({
     required Node node,
     required bool hasAwait,
@@ -1964,6 +1965,13 @@ mixin TypeAnalyzer<
         elementType = operations.errorType;
       }
     }
+    handle_patternForIn_afterExpression(
+      node,
+      expression,
+      hasAwait: hasAwait,
+      expressionType: expressionType,
+      elementType: elementType,
+    );
     flow.patternForIn_beforePattern(
       node,
       elementType,
@@ -2942,6 +2950,33 @@ mixin TypeAnalyzer<
 
   /// Called after visiting the left hand side of a logical-or (`||`) pattern.
   void handle_logicalOrPattern_afterLhs(Pattern node) {}
+
+  /// Called by [analyzePatternForIn] right after the iterable [expression] of
+  /// the pattern for-in loop [node] has been analyzed, before the pattern and
+  /// the body.
+  ///
+  /// [hasAwait] indicates whether the loop is an `await for` loop,
+  /// [expressionType] is the static type of [expression], and [elementType] is
+  /// the type of the elements produced by the loop.
+  ///
+  /// Note that [expression] is the expression as it was before it was
+  /// analyzed. If the client rewrote it during analysis, the rewritten
+  /// expression is the one on top of the stack.
+  ///
+  /// The client should report an error here if [expressionType] is
+  /// potentially nullable. That way, the error is reported before any errors
+  /// in the pattern or body, and any "why not promoted" information is
+  /// computed from the flow analysis state right after [expression], which the
+  /// pattern and the body might change.
+  ///
+  /// Stack effect: none. On entry, the top of the stack is (Expression).
+  void handle_patternForIn_afterExpression(
+    Node node,
+    Expression expression, {
+    required bool hasAwait,
+    required SharedTypeView expressionType,
+    required SharedTypeView elementType,
+  });
 
   /// Called after visiting a merged set of `case` / `default` clauses.
   ///
