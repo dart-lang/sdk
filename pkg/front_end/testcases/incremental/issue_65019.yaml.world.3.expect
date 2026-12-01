@@ -1,0 +1,46 @@
+main = <No Member>;
+library from "org-dartlang-test:///a.dart" as a {
+
+  import "org-dartlang-test:///b.dart";
+
+  abstract class Class1<T extends dart.core::Object? = dynamic> extends dart.core::Object {
+    synthetic constructor •() → a::Class1<a::Class1::T%>
+      : super dart.core::Object::•()
+      ;
+    method method() → dart.core::String {
+      return "Class1 updated";
+    }
+  }
+  class Class3 extends b::Class2 {
+    synthetic constructor •() → a::Class3
+      : super b::Class2::•()
+      ;
+    method method() → dart.core::String {
+      return "Class3";
+    }
+  }
+}
+library from "org-dartlang-test:///b.dart" as b {
+
+  import "org-dartlang-test:///a.dart";
+
+  class Class2 extends a::Class1<dart.core::String> {
+    synthetic constructor •() → b::Class2
+      : super a::Class1::•()
+      ;
+  }
+}
+library from "org-dartlang-test:///c.dart" as c {
+
+  import "org-dartlang-test:///a.dart";
+
+  static method use() → dart.core::String {
+    return new a::Class3::•().{a::Class3::method}(){() → dart.core::String};
+  }
+}
+library from "org-dartlang-test:///main.dart" as main {
+
+  import "org-dartlang-test:///a.dart";
+  import "org-dartlang-test:///c.dart";
+
+}
