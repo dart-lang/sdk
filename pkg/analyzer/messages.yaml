@@ -14787,6 +14787,12 @@ CompileTimeErrorCode:
         C operator +(C other) => this;
       }
       ```
+  partInDifferentPackage:
+    type: compileTimeError
+    parameters: none
+    problemMessage: The included file must be in the same package as the file that includes it.
+    correctionMessage: Try moving the included file to this package, or including a different file.
+    hasPublishedDocs: false
   partOfDifferentLibrary:
     type: compileTimeError
     parameters:

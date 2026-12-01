@@ -13880,6 +13880,21 @@ parseError = DiagnosticWithArguments(
   expectedTypes: [ExpectedType.string],
 );
 
+/// No parameters.
+const DiagnosticWithoutArguments
+partInDifferentPackage = DiagnosticWithoutArgumentsImpl(
+  name: 'part_in_different_package',
+  problemMessage:
+      "The included file must be in the same package as the file that includes "
+      "it.",
+  correctionMessage:
+      "Try moving the included file to this package, or including a "
+      "different file.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'part_in_different_package',
+  expectedTypes: [],
+);
+
 /// Parameters:
 /// String expectedName: the URI of the including file, or the name of the
 ///                      library

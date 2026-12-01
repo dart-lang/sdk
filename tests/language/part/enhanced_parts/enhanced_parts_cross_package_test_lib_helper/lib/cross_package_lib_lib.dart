@@ -6,8 +6,8 @@
 // dart format off
 
 part "package:enhanced_parts_cross_package_test_part_helper/cross_package_lib_part.dart";
-//   ^
-// [analyzer] unspecified
+//   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [analyzer] COMPILE_TIME_ERROR.PART_IN_DIFFERENT_PACKAGE
 // [cfe] unspecified
 
 var ll = 42;
