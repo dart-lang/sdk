@@ -2,15 +2,19 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
 import 'package:analyzer_plugin/src/utilities/completion/completion_target.dart';
 import 'package:analyzer_testing/src/single_unit.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import '../../../../find_element.dart';
+
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(ContextTypeTest);
+    defineReflectiveTests(ElementKindTest);
   });
 }
 
@@ -1444,6 +1448,46 @@ void f(int i) {
   if (i case > 0 when ^) {}
 }
 ''', 'bool');
+  }
+}
+
+@reflectiveTest
+class ElementKindTest extends FeatureComputerTest with FindElementMixin {
+  Future<void> test_enumConstant_fieldAndGetter() async {
+    await resolveTestCode('''
+enum E {
+  a;
+  int get g => 0;
+}
+
+class C {
+  int f = 0;
+}
+''');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+
+    for (var element in [findElement.field('a'), findElement.getter('a')]) {
+      expect(
+        computer.computeElementKind(element),
+        protocol.ElementKind.ENUM_CONSTANT,
+      );
+      expect(
+        computer.computeElementKind2(element),
+        protocol.ElementKind.ENUM_CONSTANT,
+      );
+    }
+
+    for (var element in [
+      findElement.field('f'),
+      findElement.getter('g'),
+      findElement.getter('values'),
+    ]) {
+      expect(computer.computeElementKind(element), protocol.ElementKind.FIELD);
+      expect(computer.computeElementKind2(element), protocol.ElementKind.FIELD);
+    }
   }
 }
 

@@ -1661,6 +1661,72 @@ ISOLATE_UNIT_TEST_CASE(SourceReport_Coverage_ImplicitGettersAndClosures) {
       buffer);
 }
 
+// Initializers of non-late instance fields are not reported. Constructors
+// initialize the fields inline, so the initializer functions only run when a
+// hot reload adds a field to existing instances, which isn't normal execution.
+ISOLATE_UNIT_TEST_CASE(SourceReport_Coverage_InstanceFieldInitializers) {
+  // WARNING: This MUST be big enough for the serialized JSON string.
+  const int kBufferSize = 2048;
+  char buffer[kBufferSize];
+  const char* kScript =
+      "class Foo {\n"
+      "  int x = 4;\n"
+      "}\n"
+      "Foo? value;\n"
+      "main() {\n"
+      "  value = Foo();\n"
+      "  return value!.x;\n"
+      "}\n";
+  // Adds the field y to the existing instance.
+  const char* kReloadScript =
+      "class Foo {\n"
+      "  int x = 4;\n"
+      "  int y = 7;\n"
+      "}\n"
+      "Foo? value;\n"
+      "main() {\n"
+      "  return value!.y;\n"
+      "}\n";
+
+  Library& lib = Library::Handle();
+  lib ^= ExecuteScript(kScript);
+  ASSERT(!lib.IsNull());
+  Dart_Handle reloaded;
+  {
+    TransitionVMToNative transition(thread);
+    reloaded = TestCase::ReloadTestScript(kReloadScript);
+    EXPECT_VALID(reloaded);
+    Dart_Handle result = Dart_Invoke(reloaded, NewString("main"), 0, nullptr);
+    EXPECT_VALID(result);
+    int64_t value = 0;
+    EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+    EXPECT_EQ(7, value);
+  }
+  lib ^= Api::UnwrapHandle(reloaded);
+  const Script& script =
+      Script::Handle(lib.LookupScript(String::Handle(String::New("test-lib"))));
+
+  SourceReport report(SourceReport::kCoverage);
+  JSONStream js;
+  report.PrintJSON(&js, script);
+  const char* json_str = js.ToCString();
+  ASSERT(strlen(json_str) < kBufferSize);
+  ElideJSONSubstring("classes", json_str, buffer);
+  ElideJSONSubstring("libraries", buffer, buffer);
+  EXPECT_STREQ(
+      "{\"type\":\"SourceReport\",\"ranges\":["
+
+      // main() is hit. The initializers of x and y are not reported, even
+      // though the reload ran the initializer of y for the existing instance.
+      "{\"scriptIndex\":0,\"startPos\":52,\"endPos\":80,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[52,77],\"misses\":[]}}],"
+
+      // Only one script in the script table.
+      "\"scripts\":[{\"type\":\"@Script\",\"fixedId\":true,\"id\":\"\","
+      "\"uri\":\"file:\\/\\/\\/test-lib\",\"_kind\":\"kernel\"}]}",
+      buffer);
+}
+
 #endif  // !PRODUCT
 
 }  // namespace dart

@@ -606,8 +606,8 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
     return library;
   }
 
-  void includeParts(Set<Uri> usedParts) {
-    compilationUnit.includeParts(_parts, usedParts);
+  void includeParts() {
+    compilationUnit.includeParts(_parts);
   }
 
   void buildInitialScopes() {

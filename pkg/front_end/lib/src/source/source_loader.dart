@@ -11,7 +11,7 @@ import 'package:_fe_analyzer_shared/src/parser/experimental_features.dart'
 import 'package:_fe_analyzer_shared/src/parser/forwarding_listener.dart'
     show ForwardingListener;
 import 'package:_fe_analyzer_shared/src/parser/parser.dart'
-    show Parser, lengthForToken;
+    show Parser, lengthForToken, ClassMemberParser;
 import 'package:_fe_analyzer_shared/src/scanner/abstract_scanner.dart'
     show ScannerConfiguration, LanguageVersionChanged;
 import 'package:_fe_analyzer_shared/src/scanner/scanner.dart'
@@ -39,6 +39,7 @@ import '../api_prototype/deprecated_js_interop_libraries.dart';
 import '../api_prototype/experimental_flags.dart';
 import '../api_prototype/file_system.dart';
 import '../base/common.dart';
+import '../base/directives.dart';
 import '../base/export.dart' show Export;
 import '../base/extension_scope.dart';
 import '../base/import_chains.dart';
@@ -85,6 +86,7 @@ import 'diet_listener.dart' show DietListener;
 import 'diet_parser.dart' show DietParser;
 import 'offset_map.dart';
 import 'outline_builder.dart' show OutlineBuilder;
+import 'part_of_directive_listener.dart';
 import 'source_class_builder.dart' show SourceClassBuilder;
 import 'source_compilation_unit.dart' show SourceCompilationUnitImpl;
 import 'source_enum_builder.dart';
@@ -148,7 +150,22 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
 
   final SourceLoaderDataForTesting? dataForTesting;
 
+  /// Mapping of files read as non-parts. Used to avoid compiling the same
+  /// libraries several times.
   final Map<Uri, CompilationUnit> _compilationUnits = {};
+
+  /// Mapping of of files read as parts. Used to avoid recompilation and cycles
+  /// (e.g. if a file tries to include itself as a part).
+  final Map<String, SourceCompilationUnit> _partCompilationUnits = {};
+
+  /// Set of all files read as parts. Used to make sure the entry point was read
+  /// in the case it was found to be a part.
+  final Set<Uri> _seenPartCompilationUnits = {};
+
+  /// Set of entry points that was found to be parts. Used to - in combination
+  /// with [_seenPartCompilationUnits] - make sure all entry points are read,
+  /// but also allow for not reading parts as libraries unless forced to.
+  final Set<Uri> _entryPointWasParts = {};
 
   Map<Uri, LibraryBuilder> _loadedLibraryBuilders = <Uri, LibraryBuilder>{};
 
@@ -420,6 +437,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     IndexedLibrary? referencesFromIndex,
     bool? referenceIsPartOwner,
     bool isPatch = false,
+    required bool readAsPart,
     required bool mayImplementRestrictedTypes,
   }) {
     final bool isDartLib = importUri.isScheme('dart');
@@ -444,6 +462,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
               : Importability.always),
       isAugmenting: origin != null,
       forPatchLibrary: isPatch,
+      readAsPart: readAsPart,
       mayImplementRestrictedTypes: mayImplementRestrictedTypes,
     );
   }
@@ -484,23 +503,13 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
         : null;
   }
 
-  SourceCompilationUnit _createSourceCompilationUnit({
-    required Uri uri,
-    required Uri? fileUri,
-    required Uri? originImportUri,
-    required SourceCompilationUnit? origin,
-    required IndexedLibrary? referencesFromIndex,
-    required bool? referenceIsPartOwner,
-    required bool isPatch,
-    required bool addAsRoot,
-  }) {
+  Uri _getFileUri({required Uri uri, required Uri? fileUri}) {
     if (fileUri != null &&
         (fileUri.isScheme("dart") ||
             fileUri.isScheme("package") ||
             fileUri.isScheme("dart-ext"))) {
       fileUri = null;
     }
-    package_config.Package? packageForLanguageVersion;
     if (fileUri == null) {
       switch (uri.scheme) {
         case "package":
@@ -511,27 +520,36 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
                 scheme: untranslatableUriScheme,
                 path: Uri.encodeComponent("$uri"),
               );
-          if (uri.isScheme("package")) {
-            packageForLanguageVersion = target.uriTranslator.getPackage(uri);
-          } else {
-            packageForLanguageVersion = target.uriTranslator.packages.packageOf(
-              fileUri,
-            );
-          }
           break;
 
         default:
           fileUri = uri;
-          packageForLanguageVersion = target.uriTranslator.packages.packageOf(
-            fileUri,
-          );
           break;
       }
+    }
+    return fileUri;
+  }
+
+  SourceCompilationUnit _createSourceCompilationUnit({
+    required Uri uri,
+    required Uri? fileUri,
+    required Uri? originImportUri,
+    required SourceCompilationUnit? origin,
+    required IndexedLibrary? referencesFromIndex,
+    required bool? referenceIsPartOwner,
+    required bool isPatch,
+    required bool readAsPart,
+  }) {
+    fileUri = _getFileUri(uri: uri, fileUri: fileUri);
+    package_config.Package? packageForLanguageVersion;
+    if (uri.isScheme("package")) {
+      packageForLanguageVersion = target.uriTranslator.getPackage(uri);
     } else {
       packageForLanguageVersion = target.uriTranslator.packages.packageOf(
         fileUri,
       );
     }
+
     LanguageVersion? packageLanguageVersion;
     Uri? packageUri;
     Message? packageLanguageVersionProblem;
@@ -613,6 +631,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       referencesFromIndex: referencesFromIndex,
       referenceIsPartOwner: referenceIsPartOwner,
       isPatch: isPatch,
+      readAsPart: readAsPart,
       mayImplementRestrictedTypes: target.backendTarget.mayDefineRestrictedType(
         originImportUri,
       ),
@@ -626,20 +645,18 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       );
     }
 
-    if (addAsRoot) {
-      roots.add(uri);
-    }
+    if (!readAsPart) {
+      _checkForDartCore(uri, compilationUnit);
 
-    _checkForDartCore(uri, compilationUnit);
-
-    if (uri.isScheme("dart") && originImportUri == uri) {
-      // We only read the patch files if the [compilationUnit] is loaded as a
-      // root of a dart: library.
-      //
-      // This is to avoid reading patches and when reading dart: parts, and to
-      // avoid reading patches of non-dart: libraries that claim to be a part of
-      // a dart: library.
-      target.readPatchFiles(compilationUnit, originImportUri);
+      if (uri.isScheme("dart") && originImportUri == uri) {
+        // We only read the patch files if the [compilationUnit] is loaded as a
+        // root of a dart: library.
+        //
+        // This is to avoid reading patches and when reading dart: parts, and to
+        // avoid reading patches of non-dart: libraries that claim to be a part
+        // of a dart: library.
+        target.readPatchFiles(compilationUnit, originImportUri);
+      }
     }
     _unparsedLibraries.addLast(compilationUnit);
 
@@ -678,17 +695,16 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     }
   }
 
-  /// Look up a library builder by the [uri], or if such doesn't exist, create
+  /// Look up a [CompilationUnit] by the [uri], or if such doesn't exist, create
   /// one. The canonical URI of the library is [uri], and its actual location is
   /// [fileUri].
   ///
   /// Canonical URIs have schemes like "dart", or "package", and the actual
   /// location is often a file URI.
   ///
-  /// The [accessor] is the library that's trying to import, export, or include
-  /// as part [uri], and [charOffset] is the location of the corresponding
-  /// directive. If [accessor] isn't allowed to access [uri], it's a
-  /// compile-time error.
+  /// The [accessor] is the library that's trying to import or export [uri],
+  /// and [charOffset] is the location of the corresponding directive.
+  /// If [accessor] isn't allowed to access [uri], it's a compile-time error.
   CompilationUnit read(
     Uri uri,
     int charOffset, {
@@ -700,7 +716,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     bool? referenceIsPartOwner,
     bool isPatch = false,
   }) {
-    CompilationUnit libraryBuilder = _read(
+    CompilationUnit compilationUnit = _read(
       uri,
       fileUri: fileUri,
       originImportUri: originImportUri,
@@ -708,9 +724,61 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       referencesFromIndex: referencesFromIndex,
       referenceIsPartOwner: referenceIsPartOwner,
       isPatch: isPatch,
-      addAsRoot: false,
     );
-    libraryBuilder.recordAccess(
+    _postReadChecks(compilationUnit, accessor, charOffset, uri);
+    return compilationUnit;
+  }
+
+  /// Look up a [CompilationUnit] used as a part via [accessor] by the [uri],
+  /// or if such doesn't exist, create one.
+  /// The canonical URI of the unit is [uri], and its actual location is
+  /// [fileUri].
+  ///
+  /// Canonical URIs have schemes like "dart", or "package", and the actual
+  /// location is often a file URI.
+  ///
+  /// The [accessor] is the unit that's trying to use this as a part,
+  /// and [charOffset] is the location of the corresponding directive.
+  /// If [accessor] isn't allowed to access [uri], it's a compile-time error.
+  CompilationUnit readAsPart(
+    Uri uri,
+    int charOffset, {
+    Uri? fileUri,
+    required SourceCompilationUnit accessor,
+    Uri? originImportUri,
+    SourceCompilationUnit? origin,
+    IndexedLibrary? referencesFromIndex,
+    bool? referenceIsPartOwner,
+    bool isPatch = false,
+  }) {
+    String key = "${accessor.importUri} -> $uri";
+    SourceCompilationUnit? compilationUnit = _partCompilationUnits[key];
+    if (compilationUnit == null) {
+      compilationUnit = _createSourceCompilationUnit(
+        uri: uri,
+        fileUri: fileUri,
+        originImportUri: originImportUri,
+        origin: origin,
+        referencesFromIndex: referencesFromIndex,
+        referenceIsPartOwner: referenceIsPartOwner,
+        isPatch: isPatch,
+        readAsPart: true,
+      );
+      _partCompilationUnits[key] = compilationUnit;
+      _seenPartCompilationUnits.add(uri);
+    }
+
+    _postReadChecks(compilationUnit, accessor, charOffset, uri);
+    return compilationUnit;
+  }
+
+  void _postReadChecks(
+    CompilationUnit compilationUnit,
+    CompilationUnit accessor,
+    int charOffset,
+    Uri uri,
+  ) {
+    compilationUnit.recordAccess(
       accessor,
       charOffset,
       noLength,
@@ -726,13 +794,12 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       );
     }
     _issueErrorsOnUnsupportedDartColonImports(
-      libraryBuilder,
+      compilationUnit,
       uri,
       accessor,
       charOffset,
       noLength,
     );
-    return libraryBuilder;
   }
 
   void _issueErrorsOnUnsupportedDartColonImports(
@@ -807,7 +874,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
   ///
   /// This differs from [read] in that there is no accessor library, meaning
   /// that access to platform private libraries cannot be granted.
-  CompilationUnit readAsEntryPoint(
+  CompilationUnit readAsEntryPointLibrary(
     Uri uri, {
     Uri? fileUri,
     IndexedLibrary? referencesFromIndex,
@@ -816,9 +883,161 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       uri,
       fileUri: fileUri,
       referencesFromIndex: referencesFromIndex,
-      addAsRoot: true,
       isPatch: false,
     );
+    roots.add(uri);
+    _readAsEntryPointChecks(libraryBuilder, uri);
+    return libraryBuilder;
+  }
+
+  void ensureEntryPoint() {
+    if (roots.isNotEmpty) return;
+    if (_entryPointWasParts.isEmpty) return;
+    _readRoot(_entryPointWasParts.first);
+  }
+
+  /// Reads the library [uri] as an entry point. This is used for reading the
+  /// entry point library of a script or the explicitly mention libraries of
+  /// a modular or incremental compilation.
+  ///
+  /// This differs from [read] in that there is no accessor library, meaning
+  /// that access to platform private libraries cannot be granted.
+  Future<void> readAsEntryPointPossiblePart(Uri uri) async {
+    CompilationUnit? compilationUnit = _compilationUnits[uri];
+    if (compilationUnit == null && target.dillTarget.isLoaded) {
+      compilationUnit = _lookupDillLibraryBuilder(uri)
+          // Coverage-ignore(suite): Not run.
+          ?.mainCompilationUnit;
+      if (compilationUnit != null) {
+        // Coverage-ignore-block(suite): Not run.
+        _compilationUnits[uri] = compilationUnit;
+      }
+    }
+
+    if (compilationUnit != null) {
+      roots.add(uri);
+      _readAsEntryPointChecks(compilationUnit, uri);
+      return;
+    }
+
+    // The uri isn't cached, i.e. we haven't seen it before. It could be a part
+    // where we then have to find and rewrite to the owning library instead.
+    Set<Uri> seen = {uri};
+    Uri? uriRedirect = uri;
+    while (true) {
+      Uri? uriRedirectStep = await _getRedirectViaPartOf(uriRedirect!);
+      if (uriRedirectStep == null || identical(uriRedirect, uriRedirectStep)) {
+        uriRedirect = uriRedirectStep;
+        break;
+      }
+      if (!seen.add(uriRedirectStep)) {
+        // Cycle. Fall-back to the original uri.
+        uriRedirect = uri;
+        break;
+      }
+      uriRedirect = uriRedirectStep;
+    }
+    if (identical(uri, uriRedirect)) {
+      // Either not a part, an erroneous part or part of a cycle.
+      // Either way read it as a library.
+      _readRoot(uri);
+    } else if (uriRedirect != null) {
+      // Part of via uri: Read that as the entry.
+      _readRoot(uriRedirect);
+
+      // Make sure to have read the part as well (in the case the part points to
+      // a parent that doesn't point to the part).
+      _entryPointWasParts.add(uri);
+    } else {
+      // Part of via library name. If we get to it via another import we don't
+      // do anything else, otherwise we'll read it as a library later.
+      _entryPointWasParts.add(uri);
+    }
+  }
+
+  void _readRoot(Uri uri) {
+    roots.add(uri);
+    CompilationUnit unit = _read(
+      uri,
+      fileUri: null,
+      referencesFromIndex: null,
+      isPatch: false,
+    );
+    _readAsEntryPointChecks(unit, uri);
+  }
+
+  /// Reads the declaration of [uri], returning either
+  /// * null if it's a part of <library.name> (and we should read the file as a
+  ///   library if it's not reached as a part via other entry points),
+  /// * The redirect target if it's a part of <uri> (and we should read the
+  ///   owner as a library and only read this file as a library if it's not
+  ///   reached as a part via other entry points),
+  /// * [uri] (identical) otherwise (e.g. not a part, bad uri, file not existing
+  ///   etc) (and we should just read it as a library).
+  Future<Uri?> _getRedirectViaPartOf(Uri uri, {Uri? fileUri}) async {
+    fileUri = _getFileUri(uri: uri, fileUri: fileUri);
+
+    Uint8List? bytes = sourceBytes[fileUri];
+    if (bytes == null) {
+      try {
+        bytes = await fileSystem.entityForUri(fileUri).readAsBytes();
+        sourceBytes[fileUri] = bytes;
+      } catch (_) {
+        return uri;
+      }
+    }
+
+    // TODO(jensj): Currently the language version doesn't matter for the
+    // directives. If it becomes important this has to be updated.
+    ExperimentalFeaturesFromVersion experimentalFeatures =
+        new ExperimentalFeaturesFromVersion(target.leastSupportedVersion);
+    ScannerConfiguration configuration = experimentalFeatures
+        .buildScannerConfiguration();
+    LanguageVersionChanged languageVersionChanged = (
+      Scanner scanner,
+      LanguageVersionToken versionToken,
+    ) {};
+
+    ScannerResult result = scanDirectives(
+      bytes,
+      configuration: configuration,
+      languageVersionChanged: languageVersionChanged,
+    );
+    Token tokens = result.tokens;
+
+    PartOfDirectiveListener partOfDirectiveListener =
+        new PartOfDirectiveListener();
+
+    ClassMemberParser classMemberParser = new ClassMemberParser(
+      partOfDirectiveListener,
+      experimentalFeatures: experimentalFeatures,
+    );
+    classMemberParser.parseDirectives(tokens);
+    if (!partOfDirectiveListener.seenPartOf) {
+      // Common scenario: Not a part-of. Read as a library.
+      return uri;
+    }
+    if (partOfDirectiveListener.partOfWithName) {
+      // Using part-of <name>. Return null, indicating that we should ignore
+      // this for now.
+      return null;
+    }
+    String? partUri = partOfDirectiveListener.getPartOfUri;
+    if (partUri == null) {
+      // This is an error-case. Read as a library.
+      return uri;
+    }
+    Uri parsedUri;
+    try {
+      parsedUri = Uri.parse(partUri);
+      return uri.resolveUri(parsedUri);
+    } catch (_) {}
+
+    // This is an error-case. Read as a library.
+    return uri;
+  }
+
+  void _readAsEntryPointChecks(CompilationUnit libraryBuilder, Uri uri) {
     // TODO(johnniwinther): Avoid using the first library, if present, as the
     // accessor of [libraryBuilder]. Currently the incremental compiler doesn't
     // handle errors reported without an accessor, since the messages are not
@@ -860,7 +1079,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
         noLength,
       );
     }
-    return libraryBuilder;
   }
 
   bool _hasLibraryAccess({required Uri imported, required Uri? importer}) {
@@ -885,7 +1103,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     required IndexedLibrary? referencesFromIndex,
     bool? referenceIsPartOwner,
     required bool isPatch,
-    required bool addAsRoot,
   }) {
     CompilationUnit? compilationUnit = _compilationUnits[uri];
     if (compilationUnit == null) {
@@ -901,7 +1118,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
           referencesFromIndex: referencesFromIndex,
           referenceIsPartOwner: referenceIsPartOwner,
           isPatch: isPatch,
-          addAsRoot: addAsRoot,
+          readAsPart: false,
         );
       }
       _compilationUnits[uri] = compilationUnit;
@@ -911,11 +1128,11 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
 
   void _ensureCoreLibrary() {
     if (_coreLibraryCompilationUnit == null) {
-      readAsEntryPoint(Uri.parse("dart:core"));
+      _readRoot(Uri.parse("dart:core"));
       // TODO(askesc): When all backends support set literals, we no longer
       // need to index dart:collection, as it is only needed for desugaring of
       // const sets. We can remove it from this list at that time.
-      readAsEntryPoint(Uri.parse("dart:collection"));
+      _readRoot(Uri.parse("dart:collection"));
       assert(_coreLibraryCompilationUnit != null);
     }
   }
@@ -1172,15 +1389,27 @@ severity: $severity
       // Error recovery.
       if (fileUri.isScheme(untranslatableUriScheme)) {
         Uri importUri = compilationUnit.importUri;
-        if (importUri.isScheme('dart')) {
-          // We report this error later in [buildOutlines].
-          _unavailableDartLibraries.add(compilationUnit);
+        if (compilationUnit.readAsPart) {
+          // When used as part we don't want to synthesize the source to
+          // something non-empty (e.g. on `part of 'dart:core'`) nor say that a
+          // dart-uri is not supported or not found.
+          if (!importUri.isScheme('dart')) {
+            compilationUnit.addProblemAtAccessors(
+              diag.untranslatableUri.withArguments(uri: importUri),
+            );
+          }
+          bytes = new Uint8List(0);
         } else {
-          compilationUnit.addProblemAtAccessors(
-            diag.untranslatableUri.withArguments(uri: importUri),
-          );
+          if (importUri.isScheme('dart')) {
+            // We report this error later in [buildOutlines].
+            _unavailableDartLibraries.add(compilationUnit);
+          } else {
+            compilationUnit.addProblemAtAccessors(
+              diag.untranslatableUri.withArguments(uri: importUri),
+            );
+          }
+          bytes = synthesizeSourceForMissingFile(importUri, null);
         }
-        bytes = synthesizeSourceForMissingFile(importUri, null);
       } else if (!fileUri.hasScheme) {
         // Coverage-ignore-block(suite): Not run.
         target.benchmarker?.endSubdivide();
@@ -1353,6 +1582,24 @@ severity: $severity
         TreeNode.noOffset,
       );
       await buildOutline(compilationUnit, onlyDirectives: onlyDirectives);
+    }
+    if (_entryPointWasParts.isNotEmpty) {
+      for (Uri uri in _entryPointWasParts) {
+        if (!_seenPartCompilationUnits.contains(uri) &&
+            !_compilationUnits.containsKey(uri)) {
+          _readRoot(uri);
+        }
+      }
+      _entryPointWasParts.clear();
+      while (_unparsedLibraries.isNotEmpty) {
+        SourceCompilationUnit compilationUnit = _unparsedLibraries
+            .removeFirst();
+        currentUriForCrashReporting = new UriOffset(
+          compilationUnit.importUri,
+          TreeNode.noOffset,
+        );
+        await buildOutline(compilationUnit, onlyDirectives: onlyDirectives);
+      }
     }
     currentUriForCrashReporting = null;
     logSummary(outlineSummaryTemplate);
@@ -1654,51 +1901,31 @@ severity: $severity
   }
 
   void resolveParts() {
-    Map<Uri, SourceCompilationUnit> parts = {};
     List<SourceLibraryBuilder> sourceLibraries = [];
     List<SourceCompilationUnit> augmentationCompilationUnits = [];
     _compilationUnits.forEach((Uri uri, CompilationUnit compilationUnit) {
       switch (compilationUnit) {
         case SourceCompilationUnit():
-          if (compilationUnit.isPart) {
-            parts[uri] = compilationUnit;
+          if (compilationUnit.isAugmenting) {
+            augmentationCompilationUnits.add(compilationUnit);
           } else {
-            if (compilationUnit.isAugmenting) {
-              augmentationCompilationUnits.add(compilationUnit);
-            } else {
-              SourceLibraryBuilder sourceLibraryBuilder = compilationUnit
-                  .createLibrary();
-              sourceLibraries.add(sourceLibraryBuilder);
-              _loadedLibraryBuilders[uri] = sourceLibraryBuilder;
-            }
+            SourceLibraryBuilder sourceLibraryBuilder = compilationUnit
+                .createLibrary();
+            sourceLibraries.add(sourceLibraryBuilder);
+            _loadedLibraryBuilders[uri] = sourceLibraryBuilder;
           }
         case DillCompilationUnit():
           _loadedLibraryBuilders[uri] = compilationUnit.libraryBuilder;
       }
     });
 
-    Set<Uri> usedParts = new Set<Uri>();
-
     // Include parts in normal libraries.
     for (SourceLibraryBuilder library in sourceLibraries) {
-      library.includeParts(usedParts);
+      library.includeParts();
     }
 
-    for (MapEntry<Uri, SourceCompilationUnit> entry in parts.entries) {
-      Uri uri = entry.key;
-      SourceCompilationUnit part = entry.value;
-      if (usedParts.contains(uri)) {
-        _compilationUnits.remove(uri);
-        if (roots.contains(uri)) {
-          roots.remove(uri);
-          roots.add(part.partOfLibrary!.importUri);
-        }
-      } else {
-        SourceLibraryBuilder sourceLibraryBuilder = part.createLibrary();
-        sourceLibraries.add(sourceLibraryBuilder);
-        _loadedLibraryBuilders[uri] = sourceLibraryBuilder;
-      }
-    }
+    _issueErrorsWhenPartsAreIncludedInSeveralLibraries();
+
     ticker.logMs("Resolved parts");
 
     _sourceLibraryBuilders = sourceLibraries;
@@ -1719,6 +1946,127 @@ severity: $severity
           ".",
     );
     ticker.logMs("Applied augmentations");
+  }
+
+  void _issueErrorsWhenPartsAreIncludedInSeveralLibraries() {
+    // Issue errors if multiple libraries have included the same part.
+    // This has to include all reachable, also non-source ones to issue all
+    // errors correctly.
+    Set<CompilationUnit> reachableUnits = new Set<CompilationUnit>();
+    List<CompilationUnit> workList = <CompilationUnit>[];
+    for (CompilationUnit compilationUnit in _compilationUnits.values) {
+      if (roots.contains(compilationUnit.importUri)) {
+        if (reachableUnits.add(compilationUnit)) {
+          workList.add(compilationUnit);
+        }
+      }
+    }
+    while (workList.isNotEmpty) {
+      CompilationUnit compilationUnit = workList.removeLast();
+      for (Uri dependency in compilationUnit.dependencies) {
+        CompilationUnit? dependencyUnit = _compilationUnits[dependency];
+        if (dependencyUnit == null && target.dillTarget.isLoaded) {
+          // If the dependency was loaded from a dill module we hit this case.
+          dependencyUnit = _lookupDillLibraryBuilder(dependency)
+              ?.mainCompilationUnit;
+        }
+        if (dependencyUnit != null && reachableUnits.add(dependencyUnit)) {
+          workList.add(dependencyUnit);
+        }
+      }
+      if (compilationUnit is SourceCompilationUnit) {
+        // Enhanced parts can have imports/exports so we added included parts
+        // too.
+        for (PartDirective part in compilationUnit.partDirectives) {
+          if (!part.kernelPart.isIncluded) continue;
+          CompilationUnit dependencyUnit = part.compilationUnit;
+          if (reachableUnits.add(dependencyUnit)) {
+            workList.add(dependencyUnit);
+          }
+        }
+      }
+    }
+
+    Set<Uri> seenParts = {};
+    bool foundErrors = false;
+    for (CompilationUnit compilationUnit in reachableUnits) {
+      switch (compilationUnit) {
+        case DillCompilationUnit():
+          for (LibraryPart part
+              in compilationUnit.libraryBuilder.library.parts) {
+            if (part.isIncluded && !seenParts.add(part.fileUri)) {
+              foundErrors = true;
+              break;
+            }
+          }
+        case SourceCompilationUnit():
+          for (PartDirective partDirective in compilationUnit.partDirectives) {
+            if (partDirective.kernelPart.isIncluded &&
+                !seenParts.add(partDirective.kernelPart.fileUri)) {
+              foundErrors = true;
+              break;
+            }
+          }
+      }
+    }
+
+    if (!foundErrors) return;
+
+    Map<Uri, List<_CompilationUnitLibraryPart>> mapping = {};
+    for (CompilationUnit compilationUnit in reachableUnits) {
+      switch (compilationUnit) {
+        case DillCompilationUnit():
+          for (LibraryPart part
+              in compilationUnit.libraryBuilder.library.parts) {
+            if (part.isIncluded) {
+              (mapping[part.fileUri] ??= []).add(
+                new _CompilationUnitLibraryPart(compilationUnit, part),
+              );
+            }
+          }
+        case SourceCompilationUnit():
+          for (PartDirective partDirective in compilationUnit.partDirectives) {
+            LibraryPart part = partDirective.kernelPart;
+            if (part.isIncluded) {
+              (mapping[part.fileUri] ??= []).add(
+                new _CompilationUnitLibraryPart(compilationUnit, part),
+              );
+            }
+          }
+      }
+    }
+
+    for (MapEntry<Uri, List<_CompilationUnitLibraryPart>> entry
+        in mapping.entries) {
+      if (entry.value.length < 2) continue;
+      entry.value.sort(
+        (a, b) =>
+            a.unit.importUri.toString().compareTo(b.unit.importUri.toString()),
+      );
+      addComponentProblem(
+        diag.partTwice.withArguments(uri: entry.key),
+        TreeNode.noOffset,
+        noLength,
+        entry.key,
+        context: [
+          for (_CompilationUnitLibraryPart context in entry.value)
+            // TODO(jensj): For enhanced parts, from a dill, the uri can be
+            // incorrect and the offset thus be relative to a wrong file.
+            // Once there is a story around that for enhanced parts this should
+            // likely be updated.
+            diag.partTwiceContext.withLocation(
+              context.unit.fileUri,
+              context.part.fileOffset,
+              noLength,
+            ),
+        ],
+        involvedFiles: [
+          entry.key,
+          for (_CompilationUnitLibraryPart context in entry.value)
+            context.unit.fileUri,
+        ],
+      );
+    }
   }
 
   void buildNameSpaces(Iterable<SourceLibraryBuilder> sourceLibraryBuilders) {
@@ -1746,6 +2094,11 @@ severity: $severity
       if (library.exporters.isNotEmpty) {
         exportees.add(library);
         for (Export exporter in library.exporters) {
+          if (exporter.exporter.readAsPartButNotIncluded) {
+            // The unit saying 'export' was read as a part, but not included as
+            // a part so we ignore it here.
+            continue;
+          }
           exporters.add(exporter.exporter.libraryBuilder);
         }
       }
@@ -1756,6 +2109,11 @@ severity: $severity
         both.add(exported as SourceLibraryBuilder);
       }
       for (Export export in exported.exporters) {
+        if (export.exporter.readAsPartButNotIncluded) {
+          // The unit saying 'export' was read as a part, but not included as
+          // a part so we ignore it here.
+          continue;
+        }
         Iterator<NamedBuilder> iterator = exported.exportNameSpace
             .filteredIterator();
         while (iterator.moveNext()) {
@@ -1769,6 +2127,11 @@ severity: $severity
       wasChanged = false;
       for (SourceLibraryBuilder exported in both) {
         for (Export export in exported.exporters) {
+          if (export.exporter.readAsPartButNotIncluded) {
+            // The unit saying 'export' was read as a part, but not included as
+            // a part so we ignore it here.
+            continue;
+          }
           Iterator<NamedBuilder> iterator = exported.exportNameSpace
               .filteredIterator();
           while (iterator.moveNext()) {
@@ -3227,6 +3590,9 @@ severity: $severity
     _membersBuilder = null;
     _typeInferenceEngine = null;
     _compilationUnits.clear();
+    _partCompilationUnits.clear();
+    _seenPartCompilationUnits.clear();
+    _entryPointWasParts.clear();
     libraries.clear();
     sourceBytes.clear();
     target.releaseAncillaryResources();
@@ -3756,3 +4122,8 @@ class _SuperMemberCache {
     return null;
   }
 }
+
+class _CompilationUnitLibraryPart(
+  final CompilationUnit unit,
+  final LibraryPart part,
+);

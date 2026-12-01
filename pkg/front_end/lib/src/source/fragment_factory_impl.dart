@@ -824,7 +824,7 @@ class FragmentFactoryImpl implements FragmentFactory {
     Uri? newFileUri = resolvedUri.isScheme("package")
         ? null
         : _resolve(_compilationUnit.fileUri, uri, charOffset);
-    CompilationUnit compilationUnit = loader.read(
+    CompilationUnit compilationUnit = loader.readAsPart(
       resolvedUri,
       charOffset,
       origin: _compilationUnit.isAugmenting ? _augmentationRoot : null,
@@ -878,18 +878,14 @@ class FragmentFactoryImpl implements FragmentFactory {
     required int fileOffset,
   }) {
     Uri resolvedUri = _resolve(_compilationUnit.importUri, uri, uriOffset);
-    // To support absolute paths from within packages in the part of uri, we
-    // let the loader translate the resolved package import uri instead of
-    // resolving through the file uri of this library. See issue #52964.
-    Uri? newFileUri = resolvedUri.isScheme("package")
-        ? null
-        : _resolve(_compilationUnit.fileUri, uri, uriOffset);
-    loader.read(
-      resolvedUri,
-      uriOffset,
-      fileUri: newFileUri,
-      accessor: _compilationUnit,
-    );
+
+    // We don't read the file here.
+    // Normally we will have gotten here because this file was pointed at by the
+    // part owner and we will already have it. In error cases we don't want to
+    // read the owner.
+    // If nothing else there will be issues with the parts-with-parts feature as
+    // parts should be read as parts, not libraries).
+
     _compilationUnitRegistry.registerPartOf(
       new PartOf.withUri(
         fileUri: _compilationUnit.fileUri,

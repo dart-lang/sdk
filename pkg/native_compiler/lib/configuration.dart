@@ -26,6 +26,7 @@ import 'package:native_compiler/back_end/regalloc_checker.dart';
 import 'package:native_compiler/back_end/register_allocator.dart';
 import 'package:native_compiler/back_end/stack_frame.dart';
 import 'package:native_compiler/back_end/stub_code_generator.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/passes/lowering.dart';
 import 'package:native_compiler/passes/reorder_blocks.dart';
 import 'package:native_compiler/passes/unboxing.dart';
@@ -78,6 +79,7 @@ abstract base class Configuration(
   Pipeline createPipeline(
     CFunction function,
     FunctionRegistry functionRegistry,
+    FfiUtils ffiUtils,
     StubFactory stubFactory,
     AsmIntrinsics asmIntrinsics,
     CodeConsumer consumeGeneratedCode,
@@ -96,11 +98,13 @@ abstract base class Configuration(
     BackEndState backEndState,
     AsmIntrinsics asmIntrinsics,
     FunctionRegistry functionRegistry,
+    FfiUtils ffiUtils,
   ) => switch (targetCPU) {
     TargetCPU.arm64 => Arm64CodeGenerator(
       backEndState,
       asmIntrinsics,
       functionRegistry,
+      ffiUtils,
     ),
   };
 
@@ -166,6 +170,7 @@ final class DevelopmentCompilerConfiguration extends Configuration {
   Pipeline createPipeline(
     CFunction function,
     FunctionRegistry functionRegistry,
+    FfiUtils ffiUtils,
     StubFactory stubFactory,
     AsmIntrinsics asmIntrinsics,
     CodeConsumer consumeGeneratedCode,
@@ -212,7 +217,12 @@ final class DevelopmentCompilerConfiguration extends Configuration {
       ReorderBlocks(backEndState),
       LinearScanRegisterAllocator(backEndState, constraints),
       RegisterAllocationChecker(backEndState, constraints),
-      createCodeGenerator(backEndState, asmIntrinsics, functionRegistry),
+      createCodeGenerator(
+        backEndState,
+        asmIntrinsics,
+        functionRegistry,
+        ffiUtils,
+      ),
     ], afterPass: afterPass);
   }
 }

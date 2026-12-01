@@ -32,32 +32,19 @@
     (local $var5 (ref $Object))
     (local $var6 (ref $Object))
     (local $var7 (ref $#Top))
-    (local $var8 (ref null $#Top))
-    (local $var9 (ref null $Object))
-    (local $var10 externref)
-    (local $var11 (ref $Object))
-    (local $var12 (ref $#Top))
-    (local $var13 (ref null $#Top))
-    (local $var14 (ref null $Object))
-    (local $var15 externref)
-    (local $var16 (ref $Object))
-    (local $var17 (ref $#Top))
-    (local $var18 (ref null $#Top))
-    (local $var19 (ref null $Object))
+    (local $var8 externref)
+    (local $var9 (ref $Object))
+    (local $var10 (ref $#Top))
+    (local $var11 externref)
+    (local $var12 (ref $Object))
+    (local $var13 (ref $#Top))
+    (local $var14 externref)
+    (local $var15 (ref $Object))
+    (local $var16 (ref $#Top))
+    (local $var17 externref)
+    (local $var18 (ref $Object))
+    (local $var19 (ref $#Top))
     (local $var20 externref)
-    (local $var21 (ref $Object))
-    (local $var22 (ref $#Top))
-    (local $var23 (ref null $#Top))
-    (local $var24 (ref null $Object))
-    (local $var25 externref)
-    (local $var26 (ref $Object))
-    (local $var27 (ref $#Top))
-    (local $var28 (ref null $#Top))
-    (local $var29 (ref null $Object))
-    (local $var30 externref)
-    (local $var31 (ref $Object))
-    (local $var32 (ref $#Top))
-    (local $var33 externref)
     ;; Future<void> testAsyncTryCatch🎯() async { file:///.../async_try_blocks.dart:17
     local.get $var0
     struct.get $_AsyncSuspendState $_targetIndex
@@ -72,315 +59,209 @@
                   block $label7
                     block $label8
                       block $label9
-                        block $label10
-                          local.get $targetIndex
-                          br_table $label10 $label9 $label8 $label7 $label6 $label5 $label4
-                        end $label10
-                        local.get $var0
-                        struct.get $_AsyncSuspendState $_context
-                        ref.cast null $"<context file:///.../async_try_blocks.dart:17:31>"
-                        local.set $context
-                        ;; <unmapped>
-                        local.get $context
-                        i64.const 0
-                        struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
-                        block $label11
-                          block $label12 (result (ref $#Top)) (result (ref $Object))
-                            block $label13 (result externref)
-                              try_table $label14 (catch $tag0 $label12) (catch $WebAssembly.JSTag $label13)
-                                ;;   🎯try {  file:///.../async_try_blocks.dart:18
-                                block $label15
-                                  block $label16 (result (ref $#Top)) (result (ref $Object))
-                                    block $label17 (result externref)
-                                      try_table $label18 (catch $tag0 $label16) (catch $WebAssembly.JSTag $label17)
-                                        ;;     print(🎯"try"); file:///.../async_try_blocks.dart:19
-                                        global.get $"\"try\""
-                                        ;;     🎯print("try");
-                                        call $print
-                                        ref.null none
-                                        drop
-                                        ;;     throw 🎯"dart error"; file:///.../async_try_blocks.dart:20
-                                        global.get $"\"dart error\""
-                                        ;;     🎯throw "dart error";
-                                        local.set $var4
-                                        call $StackTrace.current
-                                        local.set $var5
-                                        local.get $context
-                                        i64.const 2
-                                        struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
-                                        local.get $context
-                                        local.get $var4
-                                        struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
-                                        local.get $context
-                                        local.get $var5
-                                        struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
-                                        local.get $var4
-                                        local.get $var5
-                                        call $Error._throw
-                                        unreachable
-                                        ;;   🎯try { file:///.../async_try_blocks.dart:18
-                                      end
+                        local.get $targetIndex
+                        br_table $label9 $label8 $label7 $label6 $label5 $label4
+                      end $label9
+                      local.get $var0
+                      struct.get $_AsyncSuspendState $_context
+                      ref.cast null $"<context file:///.../async_try_blocks.dart:17:31>"
+                      local.set $context
+                      ;; <unmapped>
+                      local.get $context
+                      i64.const 0
+                      struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
+                      block $label10
+                        block $label11 (result (ref $#Top)) (result (ref $Object))
+                          block $label12 (result externref)
+                            try_table $label13 (catch $tag0 $label11) (catch $WebAssembly.JSTag $label12)
+                              ;;   🎯try {    file:///.../async_try_blocks.dart:18
+                              block $label14
+                                block $label15 (result (ref $#Top)) (result (ref $Object))
+                                  block $label16 (result externref)
+                                    try_table $label17 (catch $tag0 $label15) (catch $WebAssembly.JSTag $label16)
+                                      ;;     print(🎯"try"); file:///.../async_try_blocks.dart:19
+                                      global.get $"\"try\""
+                                      ;;     🎯print("try");
+                                      call $print
+                                      ref.null none
+                                      drop
+                                      ;;     throw 🎯"dart error"; file:///.../async_try_blocks.dart:20
+                                      global.get $"\"dart error\""
+                                      ;;     🎯throw "dart error";
+                                      local.set $var4
+                                      call $StackTrace.current
+                                      local.set $var5
+                                      local.get $context
+                                      i64.const 2
+                                      struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
+                                      local.get $context
+                                      local.get $var4
+                                      struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
+                                      local.get $context
+                                      local.get $var5
+                                      struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
+                                      local.get $var4
+                                      local.get $var5
+                                      call $Error._throw
                                       unreachable
-                                    end $label17
-                                    local.tee $var10
-                                    call $boxJsException
-                                    local.set $var7
-                                    local.get $var10
-                                    call $jsExceptionStackTrace
-                                    local.set $var6
-                                    local.get $var0
-                                    struct.get $_AsyncSuspendState $_currentException
-                                    local.set $var8
-                                    local.get $var0
-                                    struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                                    local.set $var9
-                                    local.get $var0
-                                    local.get $var7
-                                    struct.set $_AsyncSuspendState $_currentException
-                                    local.get $var0
-                                    local.get $var6
-                                    struct.set $_AsyncSuspendState $_currentExceptionStackTrace
-                                    br $label9
+                                      ;;   🎯try { file:///.../async_try_blocks.dart:18
+                                    end
+                                    unreachable
                                   end $label16
-                                  local.set $var6
+                                  local.tee $var8
+                                  call $boxJsException
                                   local.set $var7
-                                  local.get $var0
-                                  struct.get $_AsyncSuspendState $_currentException
-                                  local.set $var8
-                                  local.get $var0
-                                  struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                                  local.set $var9
+                                  local.get $var8
+                                  call $jsExceptionStackTrace
+                                  local.set $var6
                                   local.get $var0
                                   local.get $var7
                                   struct.set $_AsyncSuspendState $_currentException
                                   local.get $var0
                                   local.get $var6
                                   struct.set $_AsyncSuspendState $_currentExceptionStackTrace
-                                  br $label9
-                                end
-                                br $label11
+                                  br $label8
+                                end $label15
+                                local.set $var6
+                                local.set $var7
+                                local.get $var0
+                                local.get $var7
+                                struct.set $_AsyncSuspendState $_currentException
+                                local.get $var0
+                                local.get $var6
+                                struct.set $_AsyncSuspendState $_currentExceptionStackTrace
+                                br $label8
                               end
-                              unreachable
-                            end $label13
-                            local.tee $var15
-                            call $boxJsException
-                            local.set $var12
-                            local.get $var15
-                            call $jsExceptionStackTrace
-                            local.set $var11
-                            local.get $context
-                            i64.const 2
-                            struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
-                            local.get $context
-                            local.get $var12
-                            struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
-                            local.get $context
-                            local.get $var11
-                            struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
-                            local.get $var0
-                            struct.get $_AsyncSuspendState $_currentException
-                            local.set $var13
-                            local.get $var0
-                            struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                            local.set $var14
-                            local.get $var0
-                            local.get $var12
-                            struct.set $_AsyncSuspendState $_currentException
-                            local.get $var0
-                            local.get $var11
-                            struct.set $_AsyncSuspendState $_currentExceptionStackTrace
-                            br $label6
+                              br $label10
+                            end
+                            unreachable
                           end $label12
-                          local.set $var11
-                          local.set $var12
+                          local.tee $var11
+                          call $boxJsException
+                          local.set $var10
+                          local.get $var11
+                          call $jsExceptionStackTrace
+                          local.set $var9
                           local.get $context
                           i64.const 2
                           struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
                           local.get $context
-                          local.get $var12
+                          local.get $var10
                           struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
                           local.get $context
-                          local.get $var11
+                          local.get $var9
                           struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
                           local.get $var0
-                          struct.get $_AsyncSuspendState $_currentException
-                          local.set $var13
-                          local.get $var0
-                          struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                          local.set $var14
-                          local.get $var0
-                          local.get $var12
+                          local.get $var10
                           struct.set $_AsyncSuspendState $_currentException
                           local.get $var0
-                          local.get $var11
+                          local.get $var9
                           struct.set $_AsyncSuspendState $_currentExceptionStackTrace
                           br $label6
                         end $label11
-                      end $label9
-                      block $label19
-                        block $label20 (result (ref $#Top)) (result (ref $Object))
-                          block $label21 (result externref)
-                            try_table $label22 (catch $tag0 $label20) (catch $WebAssembly.JSTag $label21)
-                              local.get $context
-                              local.get $var0
-                              struct.get $_AsyncSuspendState $_currentException
-                              ref.as_non_null
-                              struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field3
-                              local.get $context
-                              local.get $var0
-                              struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                              struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field4
-                              ;;     print(🎯"caught $e"); file:///.../async_try_blocks.dart:22
-                              global.get $"\"caught \""
-                              ;;     print("caught $🎯e");
-                              local.get $context
-                              struct.get $"<context file:///.../async_try_blocks.dart:17:31>" $field3
-                              ;;     print(🎯"caught $e");
-                              call $JSStringImpl._interpolate2
-                              ;;     🎯print("caught $e");
-                              call $print
-                              ref.null none
-                              drop
-                              ;; <unmapped>
-                              local.get $context
-                              struct.get $"<context file:///.../async_try_blocks.dart:17:31>" $field3
-                              drop
-                              local.get $context
-                              struct.get $"<context file:///.../async_try_blocks.dart:17:31>" $field4
-                              drop
-                              ;;   🎯try {    file:///.../async_try_blocks.dart:18
-                              br $label8
-                            end
-                            unreachable
-                          end $label21
-                          local.tee $var20
-                          call $boxJsException
-                          local.set $var17
-                          local.get $var20
-                          call $jsExceptionStackTrace
-                          local.set $var16
-                          local.get $context
-                          i64.const 2
-                          struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
-                          local.get $context
-                          local.get $var17
-                          struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
-                          local.get $context
-                          local.get $var16
-                          struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
-                          local.get $var0
-                          struct.get $_AsyncSuspendState $_currentException
-                          local.set $var18
-                          local.get $var0
-                          struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                          local.set $var19
-                          local.get $var0
-                          local.get $var17
-                          struct.set $_AsyncSuspendState $_currentException
-                          local.get $var0
-                          local.get $var16
-                          struct.set $_AsyncSuspendState $_currentExceptionStackTrace
-                          br $label6
-                        end $label20
-                        local.set $var16
-                        local.set $var17
+                        local.set $var9
+                        local.set $var10
                         local.get $context
                         i64.const 2
                         struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
                         local.get $context
-                        local.get $var17
+                        local.get $var10
                         struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
                         local.get $context
-                        local.get $var16
+                        local.get $var9
                         struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
                         local.get $var0
-                        struct.get $_AsyncSuspendState $_currentException
-                        local.set $var18
-                        local.get $var0
-                        struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                        local.set $var19
-                        local.get $var0
-                        local.get $var17
+                        local.get $var10
                         struct.set $_AsyncSuspendState $_currentException
                         local.get $var0
-                        local.get $var16
+                        local.get $var9
                         struct.set $_AsyncSuspendState $_currentExceptionStackTrace
                         br $label6
-                      end
+                      end $label10
                     end $label8
-                    block $label23
-                      block $label24 (result (ref $#Top)) (result (ref $Object))
-                        block $label25 (result externref)
-                          try_table $label26 (catch $tag0 $label24) (catch $WebAssembly.JSTag $label25)
+                    block $label18
+                      block $label19 (result (ref $#Top)) (result (ref $Object))
+                        block $label20 (result externref)
+                          try_table $label21 (catch $tag0 $label19) (catch $WebAssembly.JSTag $label20)
+                            local.get $context
                             local.get $var0
-                            local.get $var18
-                            struct.set $_AsyncSuspendState $_currentException
+                            struct.get $_AsyncSuspendState $_currentException
+                            ref.as_non_null
+                            struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field3
+                            local.get $context
                             local.get $var0
-                            local.get $var19
-                            struct.set $_AsyncSuspendState $_currentExceptionStackTrace
+                            struct.get $_AsyncSuspendState $_currentExceptionStackTrace
+                            struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field4
+                            ;;     print(🎯"caught $e"); file:///.../async_try_blocks.dart:22
+                            global.get $"\"caught \""
+                            ;;     print("caught $🎯e");
+                            local.get $context
+                            struct.get $"<context file:///.../async_try_blocks.dart:17:31>" $field3
+                            ;;     print(🎯"caught $e");
+                            call $JSStringImpl._interpolate2
+                            ;;     🎯print("caught $e");
+                            call $print
+                            ref.null none
+                            drop
+                            ;; <unmapped>
+                            local.get $context
+                            struct.get $"<context file:///.../async_try_blocks.dart:17:31>" $field3
+                            drop
+                            local.get $context
+                            struct.get $"<context file:///.../async_try_blocks.dart:17:31>" $field4
+                            drop
+                            ;;   🎯try {      file:///.../async_try_blocks.dart:18
                             br $label7
                           end
                           unreachable
-                        end $label25
-                        local.tee $var25
+                        end $label20
+                        local.tee $var14
                         call $boxJsException
-                        local.set $var22
-                        local.get $var25
+                        local.set $var13
+                        local.get $var14
                         call $jsExceptionStackTrace
-                        local.set $var21
+                        local.set $var12
                         local.get $context
                         i64.const 2
                         struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
                         local.get $context
-                        local.get $var22
+                        local.get $var13
                         struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
                         local.get $context
-                        local.get $var21
+                        local.get $var12
                         struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
                         local.get $var0
-                        struct.get $_AsyncSuspendState $_currentException
-                        local.set $var23
-                        local.get $var0
-                        struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                        local.set $var24
-                        local.get $var0
-                        local.get $var22
+                        local.get $var13
                         struct.set $_AsyncSuspendState $_currentException
                         local.get $var0
-                        local.get $var21
+                        local.get $var12
                         struct.set $_AsyncSuspendState $_currentExceptionStackTrace
                         br $label6
-                      end $label24
-                      local.set $var21
-                      local.set $var22
+                      end $label19
+                      local.set $var12
+                      local.set $var13
                       local.get $context
                       i64.const 2
                       struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
                       local.get $context
-                      local.get $var22
+                      local.get $var13
                       struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
                       local.get $context
-                      local.get $var21
+                      local.get $var12
                       struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
                       local.get $var0
-                      struct.get $_AsyncSuspendState $_currentException
-                      local.set $var23
-                      local.get $var0
-                      struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                      local.set $var24
-                      local.get $var0
-                      local.get $var22
+                      local.get $var13
                       struct.set $_AsyncSuspendState $_currentException
                       local.get $var0
-                      local.get $var21
+                      local.get $var12
                       struct.set $_AsyncSuspendState $_currentExceptionStackTrace
                       br $label6
                     end
                   end $label7
-                  block $label27
-                    block $label28 (result (ref $#Top)) (result (ref $Object))
-                      block $label29 (result externref)
-                        try_table $label30 (catch $tag0 $label28) (catch $WebAssembly.JSTag $label29)
+                  block $label22
+                    block $label23 (result (ref $#Top)) (result (ref $Object))
+                      block $label24 (result externref)
+                        try_table $label25 (catch $tag0 $label23) (catch $WebAssembly.JSTag $label24)
                           ;; <unmapped>
                           local.get $context
                           i64.const 0
@@ -388,58 +269,46 @@
                           br $label6
                         end
                         unreachable
-                      end $label29
-                      local.tee $var30
+                      end $label24
+                      local.tee $var17
                       call $boxJsException
-                      local.set $var27
-                      local.get $var30
+                      local.set $var16
+                      local.get $var17
                       call $jsExceptionStackTrace
-                      local.set $var26
+                      local.set $var15
                       local.get $context
                       i64.const 2
                       struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
                       local.get $context
-                      local.get $var27
+                      local.get $var16
                       struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
                       local.get $context
-                      local.get $var26
+                      local.get $var15
                       struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
                       local.get $var0
-                      struct.get $_AsyncSuspendState $_currentException
-                      local.set $var28
-                      local.get $var0
-                      struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                      local.set $var29
-                      local.get $var0
-                      local.get $var27
+                      local.get $var16
                       struct.set $_AsyncSuspendState $_currentException
                       local.get $var0
-                      local.get $var26
+                      local.get $var15
                       struct.set $_AsyncSuspendState $_currentExceptionStackTrace
                       br $label6
-                    end $label28
-                    local.set $var26
-                    local.set $var27
+                    end $label23
+                    local.set $var15
+                    local.set $var16
                     local.get $context
                     i64.const 2
                     struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field0
                     local.get $context
-                    local.get $var27
+                    local.get $var16
                     struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field1
                     local.get $context
-                    local.get $var26
+                    local.get $var15
                     struct.set $"<context file:///.../async_try_blocks.dart:17:31>" $field2
                     local.get $var0
-                    struct.get $_AsyncSuspendState $_currentException
-                    local.set $var28
-                    local.get $var0
-                    struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                    local.set $var29
-                    local.get $var0
-                    local.get $var27
+                    local.get $var16
                     struct.set $_AsyncSuspendState $_currentException
                     local.get $var0
-                    local.get $var26
+                    local.get $var15
                     struct.set $_AsyncSuspendState $_currentExceptionStackTrace
                     br $label6
                   end
@@ -513,24 +382,24 @@
         end
         unreachable
       end $label1
-      local.tee $var33
+      local.tee $var20
       call $boxJsException
-      local.set $var32
-      local.get $var33
+      local.set $var19
+      local.get $var20
       call $jsExceptionStackTrace
-      local.set $var31
+      local.set $var18
       local.get $var0
-      local.get $var32
-      local.get $var31
+      local.get $var19
+      local.get $var18
       call $_AsyncSuspendState._completeError
       ref.null none
       return
     end $label0
-    local.set $var31
-    local.set $var32
+    local.set $var18
+    local.set $var19
     local.get $var0
-    local.get $var32
-    local.get $var31
+    local.get $var19
+    local.get $var18
     call $_AsyncSuspendState._completeError
     ref.null none
     return
@@ -540,12 +409,10 @@
     (local $targetIndex i32)
     (local $var4 (ref $Object))
     (local $var5 (ref $#Top))
-    (local $var6 (ref null $#Top))
-    (local $var7 (ref null $Object))
-    (local $var8 externref)
-    (local $var9 (ref $Object))
-    (local $var10 (ref $#Top))
-    (local $var11 externref)
+    (local $var6 externref)
+    (local $var7 (ref $Object))
+    (local $var8 (ref $#Top))
+    (local $var9 externref)
     ;; Future<void> testAsyncTryCatchJs🎯() async { file:///.../async_try_blocks.dart:28
     local.get $var0
     struct.get $_AsyncSuspendState $_targetIndex
@@ -558,118 +425,97 @@
               block $label5
                 block $label6
                   block $label7
-                    block $label8
-                      local.get $targetIndex
-                      br_table $label8 $label7 $label6 $label5 $label4
-                    end $label8
-                    local.get $var0
-                    struct.get $_AsyncSuspendState $_context
-                    ref.cast null $"<context file:///.../async_try_blocks.dart:28:33>"
-                    local.set $context
-                    ;;   🎯try {              file:///.../async_try_blocks.dart:29
-                    block $label9
-                      block $label10 (result (ref $#Top)) (result (ref $Object))
-                        block $label11 (result externref)
-                          try_table $label12 (catch $tag0 $label10) (catch $WebAssembly.JSTag $label11)
-                            ;;     print(🎯"try js"); file:///.../async_try_blocks.dart:30
-                            global.get $"\"try js\""
-                            ;;     🎯print("try js");
-                            call $print
-                            ref.null none
-                            drop
-                            ;;   🎯try {      file:///.../async_try_blocks.dart:29
-                            br $label5
-                          end
-                          unreachable
-                        end $label11
-                        local.tee $var8
-                        call $boxJsException
-                        local.set $var5
-                        local.get $var8
-                        call $jsExceptionStackTrace
-                        local.set $var4
-                        local.get $var0
-                        struct.get $_AsyncSuspendState $_currentException
-                        local.set $var6
-                        local.get $var0
-                        struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                        local.set $var7
-                        local.get $var0
-                        local.get $var5
-                        struct.set $_AsyncSuspendState $_currentException
-                        local.get $var0
-                        local.get $var4
-                        struct.set $_AsyncSuspendState $_currentExceptionStackTrace
-                        br $label7
+                    local.get $targetIndex
+                    br_table $label7 $label6 $label5 $label4
+                  end $label7
+                  local.get $var0
+                  struct.get $_AsyncSuspendState $_context
+                  ref.cast null $"<context file:///.../async_try_blocks.dart:28:33>"
+                  local.set $context
+                  ;;   🎯try {                file:///.../async_try_blocks.dart:29
+                  block $label8
+                    block $label9 (result (ref $#Top)) (result (ref $Object))
+                      block $label10 (result externref)
+                        try_table $label11 (catch $tag0 $label9) (catch $WebAssembly.JSTag $label10)
+                          ;;     print(🎯"try js"); file:///.../async_try_blocks.dart:30
+                          global.get $"\"try js\""
+                          ;;     🎯print("try js");
+                          call $print
+                          ref.null none
+                          drop
+                          ;;   🎯try {        file:///.../async_try_blocks.dart:29
+                          br $label5
+                        end
+                        unreachable
                       end $label10
-                      local.set $var4
+                      local.tee $var6
+                      call $boxJsException
                       local.set $var5
-                      local.get $var0
-                      struct.get $_AsyncSuspendState $_currentException
-                      local.set $var6
-                      local.get $var0
-                      struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                      local.set $var7
+                      local.get $var6
+                      call $jsExceptionStackTrace
+                      local.set $var4
                       local.get $var0
                       local.get $var5
                       struct.set $_AsyncSuspendState $_currentException
                       local.get $var0
                       local.get $var4
                       struct.set $_AsyncSuspendState $_currentExceptionStackTrace
-                      br $label7
-                    end
-                  end $label7
+                      br $label6
+                    end $label9
+                    local.set $var4
+                    local.set $var5
+                    local.get $var0
+                    local.get $var5
+                    struct.set $_AsyncSuspendState $_currentException
+                    local.get $var0
+                    local.get $var4
+                    struct.set $_AsyncSuspendState $_currentExceptionStackTrace
+                    br $label6
+                  end
+                end $label6
+                local.get $var0
+                struct.get $_AsyncSuspendState $_currentException
+                ref.as_non_null
+                global.get $_InterfaceType
+                call $_isSubtype
+                i32.eqz
+                if
                   local.get $var0
                   struct.get $_AsyncSuspendState $_currentException
                   ref.as_non_null
-                  global.get $_InterfaceType
-                  call $_isSubtype
-                  i32.eqz
-                  if
-                    local.get $var0
-                    struct.get $_AsyncSuspendState $_currentException
-                    ref.as_non_null
-                    local.get $var0
-                    struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                    ref.as_non_null
-                    throw $tag0
-                  end
-                  local.get $context
-                  local.get $var0
-                  struct.get $_AsyncSuspendState $_currentException
-                  ref.cast $JSExternWrapper
-                  struct.set $"<context file:///.../async_try_blocks.dart:28:33>" $field0
-                  local.get $context
                   local.get $var0
                   struct.get $_AsyncSuspendState $_currentExceptionStackTrace
-                  struct.set $"<context file:///.../async_try_blocks.dart:28:33>" $field1
-                  ;;     print(🎯"caught js $e"); file:///.../async_try_blocks.dart:34
-                  global.get $"\"caught js \""
-                  ;;     print("caught js $🎯e");
-                  local.get $context
-                  struct.get $"<context file:///.../async_try_blocks.dart:28:33>" $field0
-                  ;;     print(🎯"caught js $e");
-                  call $JSStringImpl._interpolate2
-                  ;;     🎯print("caught js $e");
-                  call $print
-                  ref.null none
-                  drop
-                  ;; <unmapped>
-                  local.get $context
-                  struct.get $"<context file:///.../async_try_blocks.dart:28:33>" $field0
-                  drop
-                  local.get $context
-                  struct.get $"<context file:///.../async_try_blocks.dart:28:33>" $field1
-                  drop
-                  ;;   🎯try {                file:///.../async_try_blocks.dart:29
-                  br $label6
-                end $label6
+                  ref.as_non_null
+                  throw $tag0
+                end
+                local.get $context
                 local.get $var0
-                local.get $var6
-                struct.set $_AsyncSuspendState $_currentException
+                struct.get $_AsyncSuspendState $_currentException
+                ref.cast $JSExternWrapper
+                struct.set $"<context file:///.../async_try_blocks.dart:28:33>" $field0
+                local.get $context
                 local.get $var0
-                local.get $var7
-                struct.set $_AsyncSuspendState $_currentExceptionStackTrace
+                struct.get $_AsyncSuspendState $_currentExceptionStackTrace
+                struct.set $"<context file:///.../async_try_blocks.dart:28:33>" $field1
+                ;;     print(🎯"caught js $e"); file:///.../async_try_blocks.dart:34
+                global.get $"\"caught js \""
+                ;;     print("caught js $🎯e");
+                local.get $context
+                struct.get $"<context file:///.../async_try_blocks.dart:28:33>" $field0
+                ;;     print(🎯"caught js $e");
+                call $JSStringImpl._interpolate2
+                ;;     🎯print("caught js $e");
+                call $print
+                ref.null none
+                drop
+                ;; <unmapped>
+                local.get $context
+                struct.get $"<context file:///.../async_try_blocks.dart:28:33>" $field0
+                drop
+                local.get $context
+                struct.get $"<context file:///.../async_try_blocks.dart:28:33>" $field1
+                drop
+                ;;   🎯try {                  file:///.../async_try_blocks.dart:29
                 br $label5
               end $label5
               ;; Future<void> testAsyncTryCatchJs🎯() async { file:///.../async_try_blocks.dart:28
@@ -683,24 +529,24 @@
         end
         unreachable
       end $label1
-      local.tee $var11
+      local.tee $var9
       call $boxJsException
-      local.set $var10
-      local.get $var11
-      call $jsExceptionStackTrace
-      local.set $var9
-      local.get $var0
-      local.get $var10
+      local.set $var8
       local.get $var9
+      call $jsExceptionStackTrace
+      local.set $var7
+      local.get $var0
+      local.get $var8
+      local.get $var7
       call $_AsyncSuspendState._completeError
       ref.null none
       return
     end $label0
-    local.set $var9
-    local.set $var10
+    local.set $var7
+    local.set $var8
     local.get $var0
-    local.get $var10
-    local.get $var9
+    local.get $var8
+    local.get $var7
     call $_AsyncSuspendState._completeError
     ref.null none
     return

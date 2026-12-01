@@ -8075,6 +8075,15 @@ class _MiniAstTypeAnalyzer
     _irVariables(node, node._candidateVariables.values);
   }
 
+  @override
+  void handle_patternForIn_afterExpression(
+    Node node,
+    Expression expression, {
+    required bool hasAwait,
+    required SharedTypeView expressionType,
+    required SharedTypeView elementType,
+  }) {}
+
   void handleAssignedVariablePattern(covariant VariablePattern node) {
     _irBuilder.atom(node.variable.name, Kind.variable, location: node.location);
     _irBuilder.apply(

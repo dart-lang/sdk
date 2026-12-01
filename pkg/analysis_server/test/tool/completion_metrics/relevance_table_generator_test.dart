@@ -1,0 +1,467 @@
+// Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
+import 'package:analysis_server/src/protocol_server.dart' show ElementKind;
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
+import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
+import 'package:analyzer_testing/src/single_unit.dart';
+import 'package:test/test.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import '../../../tool/code_completion/relevance_table_generator.dart';
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(GeneratedRelevanceTablesTest);
+    defineReflectiveTests(RelevanceDataCollectorTest);
+  });
+}
+
+@reflectiveTest
+class GeneratedRelevanceTablesTest {
+  void test_fallback_doesNotMixDatasets() {
+    var data = RelevanceData()
+      ..recordElementKind('elementsOnly', .CLASS)
+      ..recordKeyword('keywordsOnly', .RETURN);
+    var testData = RelevanceData()
+      ..recordElementKind('elementsOnly', .FIELD)
+      ..recordKeyword('elementsOnly', .FACTORY)
+      ..recordElementKind('keywordsOnly', .FIELD)
+      ..recordKeyword('keywordsOnly', .FACTORY);
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 1,
+    );
+
+    var fullRange = ProbabilityRange(lower: 0.0, upper: 1.0);
+    var kindRange = ProbabilityRange(lower: 0.0, upper: 0.5);
+    var keywordRange = ProbabilityRange(lower: 0.5, upper: 1.0);
+
+    expect(tables.elementKindRelevance, {
+      'elementsOnly': {ElementKind.CLASS: fullRange},
+    });
+    expect(tables.keywordRelevance, {
+      'keywordsOnly': {'return': fullRange},
+    });
+    expect(tables.testElementKindRelevance, {
+      'elementsOnly': {ElementKind.FIELD: kindRange},
+      'keywordsOnly': {ElementKind.FIELD: kindRange},
+    });
+    expect(tables.testKeywordRelevance, {
+      'elementsOnly': {'factory': keywordRange},
+      'keywordsOnly': {'factory': keywordRange},
+    });
+  }
+
+  void test_minimumSampleCount_fallbackToNonTest() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Non-test data has 10 * 2 = 20 samples, at the threshold.
+    for (var i = 0; i < 10; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+      data.recordKeyword('testLocation', .CLASS);
+    }
+    // Test data has 10 + 9 = 19 samples, just below the threshold.
+    for (var i = 0; i < 10; i++) {
+      testData.recordElementKind('testLocation', .ENUM);
+    }
+    for (var i = 0; i < 9; i++) {
+      testData.recordKeyword('testLocation', .ENUM);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    expect(tables.elementKindRelevance['testLocation']?.keys, [
+      ElementKind.CLASS,
+    ]);
+    expect(tables.keywordRelevance['testLocation']?.keys, ['class']);
+    expect(tables.testElementKindRelevance['testLocation']?.keys, [
+      ElementKind.CLASS,
+    ]);
+    expect(tables.testKeywordRelevance['testLocation']?.keys, ['class']);
+  }
+
+  void test_minimumSampleCount_fallbackToTest() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Non-test data has 10 + 9 = 19 samples, just below the threshold.
+    for (var i = 0; i < 10; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+    }
+    for (var i = 0; i < 9; i++) {
+      data.recordKeyword('testLocation', .CLASS);
+    }
+    // Test data has 10 * 2 = 20 samples, at the threshold.
+    for (var i = 0; i < 10; i++) {
+      testData.recordElementKind('testLocation', .ENUM);
+      testData.recordKeyword('testLocation', .ENUM);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    expect(tables.elementKindRelevance['testLocation']?.keys, [
+      ElementKind.ENUM,
+    ]);
+    expect(tables.keywordRelevance['testLocation']?.keys, ['enum']);
+    expect(tables.testElementKindRelevance['testLocation']?.keys, [
+      ElementKind.ENUM,
+    ]);
+    expect(tables.testKeywordRelevance['testLocation']?.keys, ['enum']);
+  }
+
+  void test_minimumSampleCount_noCrossDatasetMixing() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Non-test data meets the threshold with elements only (no keywords).
+    for (var i = 0; i < 20; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+    }
+    // Test data meets the threshold with both elements and keywords.
+    for (var i = 0; i < 10; i++) {
+      testData.recordElementKind('testLocation', .ENUM);
+      testData.recordKeyword('testLocation', .ENUM);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    expect(tables.elementKindRelevance['testLocation']?.keys, [
+      ElementKind.CLASS,
+    ]);
+    expect(tables.keywordRelevance['testLocation'], isNull);
+    expect(tables.testElementKindRelevance['testLocation']?.keys, [
+      ElementKind.ENUM,
+    ]);
+    expect(tables.testKeywordRelevance['testLocation']?.keys, ['enum']);
+  }
+
+  void test_minimumSampleCount_omitsBelowThreshold() {
+    var data = RelevanceData();
+    var testData = RelevanceData();
+
+    // Both only have 5 * 2 = 10 samples, below the threshold.
+    for (var i = 0; i < 5; i++) {
+      data.recordElementKind('testLocation', .CLASS);
+      data.recordKeyword('testLocation', .CLASS);
+      testData.recordElementKind('testLocation', .CLASS);
+      testData.recordKeyword('testLocation', .CLASS);
+    }
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 20,
+    );
+
+    // Nothing falls back.
+    expect(tables.elementKindRelevance['testLocation'], isNull);
+    expect(tables.keywordRelevance['testLocation'], isNull);
+    expect(tables.testElementKindRelevance['testLocation'], isNull);
+    expect(tables.testKeywordRelevance['testLocation'], isNull);
+  }
+
+  void test_precomputedFallback() {
+    var data = RelevanceData()
+      ..recordElementKind('both', .CLASS)
+      ..recordKeyword('both', .CASE)
+      ..recordElementKind('nonTestOnly', .TOP_LEVEL_VARIABLE)
+      ..recordKeyword('nonTestOnly', .THROW);
+    var testData = RelevanceData()
+      ..recordElementKind('both', .FIELD)
+      ..recordKeyword('both', .FACTORY)
+      ..recordElementKind('testOnly', .METHOD)
+      ..recordKeyword('testOnly', .MIXIN);
+
+    var tables = GeneratedRelevanceTables.compute(
+      data: data,
+      testData: testData,
+      minimumSampleCount: 1,
+    );
+
+    var kindRange = ProbabilityRange(lower: 0.0, upper: 0.5);
+    var keywordRange = ProbabilityRange(lower: 0.5, upper: 1.0);
+
+    expect(tables.elementKindRelevance, {
+      // For the shared key, `CLASS` was in the non-test data.
+      'both': {ElementKind.CLASS: kindRange},
+      'nonTestOnly': {ElementKind.TOP_LEVEL_VARIABLE: kindRange},
+      'testOnly': {ElementKind.METHOD: kindRange},
+    });
+    expect(tables.keywordRelevance, {
+      // For the shared key, `case` was in the non-test data.
+      'both': {'case': keywordRange},
+      'nonTestOnly': {'throw': keywordRange},
+      'testOnly': {'mixin': keywordRange},
+    });
+    expect(tables.testElementKindRelevance, {
+      // For the shared key, `FIELD` was in the test data.
+      'both': {ElementKind.FIELD: kindRange},
+      'nonTestOnly': {ElementKind.TOP_LEVEL_VARIABLE: kindRange},
+      'testOnly': {ElementKind.METHOD: kindRange},
+    });
+    expect(tables.testKeywordRelevance, {
+      // For the shared key, `factory` was in the test data.
+      'both': {'factory': keywordRange},
+      'nonTestOnly': {'throw': keywordRange},
+      'testOnly': {'mixin': keywordRange},
+    });
+  }
+}
+
+@reflectiveTest
+class RelevanceDataCollectorTest extends SingleUnitTest {
+  /// CompilationUnit_directive should record directives plus the first
+  /// top-level declaration, while `CompilationUnit_declaration` records all
+  /// top-level declarations.
+  Future<void> test_compilationUnitDirective() async {
+    var tables = await _computeTables('''
+import 'dart:async';
+
+class A {}
+enum B { a }
+''');
+    var directiveKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitDirective];
+    var declarationKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitDeclaration];
+
+    // Directive keywords, plus the first declaration.
+    expect(directiveKeywords?.keys, unorderedEquals(['import', 'class']));
+    // Top-level declarations.
+    expect(declarationKeywords?.keys, unorderedEquals(['class', 'enum']));
+  }
+
+  /// `dynamic` in type positions should be recorded as the keyword `dynamic`,
+  /// not as `ElementKind.UNKNOWN` because completion suggests it as a keyword.
+  Future<void> test_dynamic_typePositions() async {
+    var tables = await _computeTables('''
+dynamic v;
+dynamic f(dynamic p, Object? o) {
+  var x = o as dynamic;
+  // ignore: unnecessary_type_check
+  if (o is dynamic) {}
+  List<dynamic> y = [];
+  return [x, y];
+}
+extension E on dynamic {}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    for (var location in [
+      CompletionLocation.variableDeclarationListType,
+      CompletionLocation.functionDeclarationReturnType,
+      CompletionLocation.formalParameterListParameter,
+      CompletionLocation.simpleFormalParameterType,
+      CompletionLocation.asExpressionType,
+      CompletionLocation.isExpressionType,
+      CompletionLocation.typeArgumentListArgument,
+      CompletionLocation.extensionOnClauseExtendedType,
+    ]) {
+      expect(keywords[location]?.keys, contains('dynamic'), reason: location);
+      expect(
+        elements[location]?.keys,
+        isNot(contains(ElementKind.UNKNOWN)),
+        reason: location,
+      );
+    }
+  }
+
+  /// Untyped parameters named `dynamic` should not record `dynamic` as a
+  /// keyword or type.
+  Future<void> test_dynamic_untypedParameter() async {
+    var tables = await _computeTables('''
+void h(dynamic) {}
+void i({required dynamic}) {}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(keywords[CompletionLocation.formalParameterListParameter]?.keys, [
+      'required',
+    ]);
+    expect(elements[CompletionLocation.formalParameterListParameter], isNull);
+    expect(keywords[CompletionLocation.simpleFormalParameterType], isNull);
+  }
+
+  /// Identifiers whose names are keywords should only be recorded as their
+  /// element kind, not keywords.
+  Future<void> test_identifier_keywordAsName() async {
+    var tables = await _computeTables('''
+int await = 0;
+
+void f() {
+  await;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    // Variable elements in both locations.
+    expect(elements[CompletionLocation.blockStatement]?.keys, [
+      ElementKind.TOP_LEVEL_VARIABLE,
+    ]);
+    expect(elements[CompletionLocation.expressionStatementExpression]?.keys, [
+      ElementKind.TOP_LEVEL_VARIABLE,
+    ]);
+
+    // No keywords.
+    expect(keywords[CompletionLocation.blockStatement], isNull);
+    expect(keywords[CompletionLocation.expressionStatementExpression], isNull);
+  }
+
+  /// `Never` in type positions should not be recorded as `ElementKind.UNKNOWN`
+  /// (it is suggested as a `NameSuggestion`), but a `typedef` to `Never` should
+  /// still be recorded as `TYPE_ALIAS`.
+  Future<void> test_never_notRecordedAsUnknown() async {
+    var tables = await _computeTables('''
+typedef MyNever = Never;
+
+Never f(Never p, MyNever m) {
+  Never v = throw 0;
+  List<Never> l = [];
+  return throw 0;
+}
+
+extension E on Never {}
+''');
+    var elements = tables.elementKindRelevance;
+
+    for (var location in [
+      CompletionLocation.functionDeclarationReturnType,
+      CompletionLocation.formalParameterListParameter,
+      CompletionLocation.simpleFormalParameterType,
+      CompletionLocation.variableDeclarationListType,
+      CompletionLocation.typeArgumentListArgument,
+      CompletionLocation.extensionOnClauseExtendedType,
+    ]) {
+      expect(
+        elements[location]?.keys,
+        isNot(contains(ElementKind.UNKNOWN)),
+        reason: location,
+      );
+    }
+
+    expect(
+      elements[CompletionLocation.formalParameterListParameter]?.keys,
+      contains(ElementKind.TYPE_ALIAS),
+    );
+    expect(
+      elements[CompletionLocation.simpleFormalParameterType]?.keys,
+      contains(ElementKind.TYPE_ALIAS),
+    );
+  }
+
+  /// Untyped parameters whose names are keywords should not be recorded as
+  /// keywords.
+  Future<void> test_parameter_keywordAsName() async {
+    var tables = await _computeTables('''
+void f(required) {
+  required;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.formalParameterListParameter], isNull);
+    expect(keywords[CompletionLocation.formalParameterListParameter], isNull);
+    expect(elements[CompletionLocation.simpleFormalParameterType], isNull);
+    expect(keywords[CompletionLocation.simpleFormalParameterType], isNull);
+
+    expect(elements[CompletionLocation.blockStatement]?.keys, [
+      ElementKind.PARAMETER,
+    ]);
+    expect(elements[CompletionLocation.expressionStatementExpression]?.keys, [
+      ElementKind.PARAMETER,
+    ]);
+  }
+
+  /// If the getter is named explicitly, record the keyword.
+  Future<void> test_patternFieldPattern_explicit() async {
+    var tables = await _computeTables('''
+class A {
+  final int f = 0;
+}
+void f(A a) {
+  if (a case A(f: final y)) {}
+}
+''');
+    expect(
+      tables.elementKindRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+    expect(
+      tables.keywordRelevance[CompletionLocation.patternFieldPattern]?.keys,
+      ['final'],
+    );
+  }
+
+  /// If using shorthand, record the elements.
+  Future<void> test_patternFieldPattern_shorthand() async {
+    var tables = await _computeTables('''
+class A {
+  int m() => 0;
+}
+void f(A a, ({int x}) r) {
+  if (a case A(: final m)) {}
+  if (r case (: final x)) {}
+}
+''');
+    expect(
+      tables.elementKindRelevance[CompletionLocation.patternFieldPattern]?.keys,
+      unorderedEquals([ElementKind.METHOD, ElementKind.FIELD]),
+    );
+    expect(
+      tables.keywordRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+  }
+
+  /// Shorthand fields on `dynamic` have no resolved `element` and are not on a
+  /// record pattern, so they should not be recorded as `ElementKind.FIELD`.
+  Future<void> test_patternFieldPattern_shorthand_dynamic() async {
+    var tables = await _computeTables('''
+void f(dynamic d) {
+  if (d case dynamic(: final z)) {}
+}
+''');
+    expect(
+      tables.elementKindRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+    expect(
+      tables.keywordRelevance[CompletionLocation.patternFieldPattern],
+      isNull,
+    );
+  }
+
+  Future<GeneratedRelevanceTables> _computeTables(String content) async {
+    await resolveTestCode(content);
+    var data = RelevanceData();
+    var collector = RelevanceDataCollector(data)
+      ..initializeFrom(testAnalysisResult);
+    testUnit.accept(collector);
+    return GeneratedRelevanceTables.compute(
+      data: data,
+      testData: RelevanceData(),
+      minimumSampleCount: 1,
+    );
+  }
+}

@@ -5,3 +5,5 @@
 library part_of_multiple;
 
 part 'part_of_multiple_part.dart';
+
+void lib1() {}

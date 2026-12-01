@@ -2518,6 +2518,115 @@ final class ReachabilityFence extends Instruction
   R accept<R>(InstructionVisitor<R> v) => v.visitReachabilityFence(this);
 }
 
+/// Lookup address of the FFI native function or variable.
+final class FfiNativeAddress extends Definition
+    with CanThrow, HasSideEffects, BackendInstruction {
+  /// Constant instance of `Native` class from dart:ffi describing
+  /// native symbol (taken from the `@Native` annotation).
+  final ConstantValue nativeAnnotation;
+
+  FfiNativeAddress(super.graph, super.sourcePosition, this.nativeAnnotation)
+    : super(inputCount: 0);
+
+  @override
+  CType get type => const IntType();
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitFfiNativeAddress(this);
+}
+
+/// Native types of arguments and results of [FfiCall].
+enum FfiType {
+  int8,
+  int16,
+  int32,
+  int64,
+  uint8,
+  uint16,
+  uint32,
+  uint64,
+  float32,
+  float64,
+  // C bool, represented as Dart bool.
+  boolean,
+  pointer,
+  // Handle to a Dart object.
+  handle,
+  // Compound type (array/struct/union)
+  compound,
+  // No value, represented as null. Only allowed as a return type.
+  voidType;
+
+  /// Representation of values of this type in [FfiCall] inputs and results.
+  CType get representationType => switch (this) {
+    int8 ||
+    int16 ||
+    int32 ||
+    int64 ||
+    uint8 ||
+    uint16 ||
+    uint32 ||
+    uint64 ||
+    pointer => const IntType(),
+    float32 || float64 => const DoubleType(),
+    boolean => const BoolType(),
+    handle || compound => const TopType(),
+    voidType => const NullType(),
+  };
+
+  bool get isFloatingPoint => switch (this) {
+    .float32 || .float64 => true,
+    _ => false,
+  };
+}
+
+/// Call native function using FFI.
+///
+/// The first input is an address of the target native function,
+/// followed by the arguments.
+final class FfiCall extends Definition with HasSideEffects, BackendInstruction {
+  final CFunction function;
+
+  /// Native types of the arguments.
+  final List<FfiType> argumentTypes;
+
+  /// Native type of the result.
+  final FfiType returnType;
+
+  /// Whether this is a leaf call which does not transition
+  /// into native state (and cannot call back into Dart).
+  final bool isLeaf;
+
+  FfiCall(
+    super.graph,
+    super.sourcePosition,
+    this.function,
+    this.argumentTypes,
+    this.returnType, {
+    required this.isLeaf,
+  }) : assert(!argumentTypes.contains(FfiType.voidType)),
+       // Leaf calls cannot have handle arguments or return value.
+       assert(!isLeaf || !argumentTypes.contains(FfiType.handle)),
+       assert(!isLeaf || returnType != FfiType.handle),
+       super(inputCount: 1 + argumentTypes.length);
+
+  Definition get address => inputDefAt(0);
+  Definition argumentAt(int i) => inputDefAt(i + 1);
+
+  /// Number of arguments with [FfiType.handle] type.
+  int get numberOfHandleArguments =>
+      argumentTypes.where((type) => type == FfiType.handle).length;
+
+  @override
+  CType get type => returnType.representationType;
+
+  @override
+  bool get canThrow => !isLeaf;
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitFfiCall(this);
+}
+
 /// Base class for move operations, part of [ParallelMove].
 abstract base class MoveOp {}
 

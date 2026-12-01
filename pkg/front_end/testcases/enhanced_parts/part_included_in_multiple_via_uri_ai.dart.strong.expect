@@ -1,0 +1,19 @@
+library;
+import self as self;
+
+import "org-dartlang-testcase:///part_included_in_multiple_via_uri_ai_lib2.dart";
+
+part part_included_in_multiple_via_uri_ai_part1.dart;
+part part_included_in_multiple_via_uri_ai_part2.dart;
+
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_parts/part_included_in_multiple_via_uri_ai_lib2.dart:5:6: Error: Using 'pkg/front_end/testcases/enhanced_parts/part_included_in_multiple_via_uri_ai_part1.dart' as part of 'pkg/front_end/testcases/enhanced_parts/part_included_in_multiple_via_uri_ai_lib2.dart' but its 'part of' declaration says 'pkg/front_end/testcases/enhanced_parts/part_included_in_multiple_via_uri_ai.dart'.
+// part 'part_included_in_multiple_via_uri_ai_part1.dart';
+//      ^
+//
+import self as self2;
+
+part part_included_in_multiple_via_uri_ai_part1.dart /* not included */;

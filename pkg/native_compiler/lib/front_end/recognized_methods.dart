@@ -13,6 +13,7 @@ import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:kernel/external_name.dart' show getExternalName;
 import 'package:native_compiler/configuration.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/runtime/constant_objects.dart';
 import 'package:native_compiler/runtime/object_layout.dart';
 import 'package:native_compiler/runtime/vm_defs.dart';
@@ -609,20 +610,20 @@ void buildExtensionStreamHasListener(
   builder.addComparison(.intNotEqual);
 }
 
-/// Build IR for dart:ffi::_fromAddress.
-void buildPointerFromAddress(
+/// Allocate `Pointer<Never>` instance with an address
+/// taken from the expression stack.
+void buildAllocatePointer(
   FlowGraphBuilder builder,
   ObjectLayout objectLayout,
-  ast.Class cls,
+  ast.Class pointerClass,
 ) {
   final ptr = builder.pop();
-  builder.pop(); // Drop passed type arguments.
 
   builder.addTypeArguments(const [ast.NeverType.nonNullable()]);
   final typeArgs = builder.pop();
   final type = StaticType(
     ast.InterfaceType(
-      cls,
+      pointerClass,
       .nonNullable,
       ast.DartTypeList(const ast.NeverType.nonNullable()),
     ),
@@ -632,6 +633,160 @@ void buildPointerFromAddress(
   builder.push(obj);
   builder.push(ptr);
   builder.addStoreInstanceField(objectLayout.PointerBase_data);
+}
+
+/// Build IR for dart:ffi::_fromAddress.
+void buildPointerFromAddress(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class pointerClass,
+) {
+  final ptr = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  builder.push(ptr);
+  buildAllocatePointer(builder, objectLayout, pointerClass);
+}
+
+/// Build IR for dart:ffi::Native._addressOf.
+///
+/// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/use_sites.dart)
+/// replaces `Native.addressOf(f)` with `Native._addressOf(annotation)`, where
+/// `annotation` is a constant `Native` annotation of `f`.
+/// This method should be expanded at call sites as it requires
+/// a constant argument.
+void buildFfiNativeAddressOf(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class pointerClass,
+) {
+  final annotation = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  if (annotation is! Constant) {
+    throw 'Native._addressOf expects a constant argument, got $annotation';
+  }
+  builder.addFfiNativeAddress(annotation.value);
+  buildAllocatePointer(builder, objectLayout, pointerClass);
+}
+
+/// Build IR for FFI call with given [signature].
+///
+/// Takes target address and arguments (in their Dart representation)
+/// from the expression stack.
+void buildFfiCall(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  CFunction function,
+  FfiSignature signature,
+  ast.Class pointerClass,
+) {
+  final (:argumentTypes, :returnType, :isLeaf) = signature;
+  final numArguments = argumentTypes.length;
+  final arguments = builder.take(numArguments);
+
+  // Convert pointer arguments to their FFI call representation.
+  // TODO: support compound arguments, varargs.
+  for (var i = 0; i < numArguments; ++i) {
+    builder.push(arguments[i]);
+    if (argumentTypes[i] == .pointer) {
+      builder.addLoadInstanceField(objectLayout.PointerBase_data);
+    }
+  }
+
+  builder.addFfiCall(function, argumentTypes, returnType, isLeaf: isLeaf);
+
+  // Convert result to Dart.
+  // TODO: support compound return values.
+  if (returnType == .pointer) {
+    buildAllocatePointer(builder, objectLayout, pointerClass);
+  }
+}
+
+/// Build IR for FFI native function (`@Native` external function).
+///
+/// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/native.dart)
+/// ensures that such functions are static, have only positional parameters
+/// and do not need any wrapping/unwrapping of arguments and return value
+/// besides conversions between Dart and native types.
+void buildFfiNativeCall(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  FfiUtils ffiUtils,
+  CFunction function,
+  ffi_abi.Abi targetAbi,
+  ast.Class pointerClass,
+) {
+  final signature = ffiUtils.getFfiNativeSignature(function, targetAbi);
+  final arguments = builder.take(signature.argumentTypes.length);
+
+  // Target address.
+  builder.addFfiNativeAddress(
+    ConstantValue(ffiUtils.getFfiNativePragma(function.member)!),
+  );
+
+  // Arguments.
+  for (final arg in arguments) {
+    builder.push(arg);
+  }
+
+  buildFfiCall(builder, objectLayout, function, signature, pointerClass);
+}
+
+/// Build IR for dart:ffi::_ffiCall inside FFI call closure.
+///
+/// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/use_sites.dart)
+/// replaces `Pointer.asFunction` and `DynamicLibrary.lookupFunction` with
+/// a closure annotated with 'vm:ffi:call-closure' pragma:
+///
+/// ```
+/// final #ffiTarget = <pointer>;
+/// @pragma('vm:ffi:call-closure', _FfiCall<NativeSignature>(isLeaf: <isLeaf>))
+/// ReturnType #ffiClosure(Arg1 arg1, ..., ArgN argN) {
+///   _nativeEffect(arg1);
+///   ...
+///   _nativeEffect(argN);
+///   return _ffiCall<ReturnType>(#ffiTarget);
+/// }
+/// ```
+///
+/// `_ffiCall` performs an FFI call to the given target, passing
+/// parameters of the enclosing FFI call closure as arguments.
+/// Native signature of the call is taken from the 'vm:ffi:call-closure' pragma.
+void buildFfiCallClosureCall(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  FfiUtils ffiUtils,
+  ffi_abi.Abi targetAbi,
+  ast.Class pointerClass,
+) {
+  final target = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+
+  final function = builder.graph.function;
+  if (function is! LocalFunction || !ffiUtils.isFfiCallClosure(function)) {
+    throw '_ffiCall should only be used in FFI call closures, got $function';
+  }
+  assert(!function.hasFunctionTypeParameters);
+  assert(!function.hasOptionalPositionalParameters);
+  assert(!function.hasNamedParameters);
+  final signature = ffiUtils.getFfiCallClosureSignature(function, targetAbi);
+
+  // Target address.
+  builder.push(target);
+  builder.addLoadInstanceField(objectLayout.PointerBase_data);
+
+  // Arguments are taken from the parameters of the closure
+  // (following implicit closure parameter).
+  final localVariables = builder.graph.localVariables;
+  for (
+    var i = function.numberOfImplicitParameters,
+        n = function.numberOfParameters;
+    i < n;
+    ++i
+  ) {
+    builder.addLoadLocal(localVariables[i]);
+  }
+
+  buildFfiCall(builder, objectLayout, function, signature, pointerClass);
 }
 
 /// Build IR for ThreadLocal._hasValue.
@@ -854,6 +1009,7 @@ extension on SimdOpcode {
 /// VM-specific recognized methods.
 final class VmRecognizedMethods(
   final FunctionRegistry functionRegistry,
+  final FfiUtils ffiUtils,
   final ObjectLayout objectLayout,
   final TargetCPU targetCPU,
   final TargetOS targetOS,
@@ -890,16 +1046,26 @@ final class VmRecognizedMethods(
       }
       if (member.isFfiNative(coreTypes)) {
         return (FlowGraphBuilder builder) {
-          buildUnimplementedMethod(
+          buildFfiNativeCall(
             builder,
+            objectLayout,
+            ffiUtils,
             function,
-            'Unimplemented FFI native method: $function',
+            _targetAbi,
+            _ffiPointerClass,
           );
         };
       }
     }
     return null;
   }
+
+  late final ffi_abi.Abi _targetAbi = switch ((targetOS, targetCPU)) {
+    (.macos, .arm64) => ffi_abi.Abi.macosArm64,
+    (.ios, .arm64) => ffi_abi.Abi.iosArm64,
+  };
+
+  late final ast.Class _ffiPointerClass = index.getClass('dart:ffi', 'Pointer');
 
   @override
   late final staticInvocations = <ast.Member, RecognizedCallMatcher>{
@@ -912,6 +1078,24 @@ final class VmRecognizedMethods(
           !member.isSetter &&
           member.isPreferInline(coreTypes))
         member: AnyArgsMatcher(builder),
+
+    // dart:ffi
+    index.getProcedure('dart:ffi', 'Native', '_addressOf'): AnyArgsMatcher((
+      FlowGraphBuilder builder,
+    ) {
+      buildFfiNativeAddressOf(builder, objectLayout, _ffiPointerClass);
+    }),
+    index.getTopLevelProcedure('dart:ffi', '_ffiCall'): AnyArgsMatcher((
+      FlowGraphBuilder builder,
+    ) {
+      buildFfiCallClosureCall(
+        builder,
+        objectLayout,
+        ffiUtils,
+        _targetAbi,
+        _ffiPointerClass,
+      );
+    }),
   };
 
   late final _recognizedMembers = <ast.Member, BuildIR>{
@@ -2121,11 +2305,7 @@ final class VmRecognizedMethods(
 
     // dart:ffi
     index.getTopLevelProcedure('dart:ffi', '_abi'): (FlowGraphBuilder builder) {
-      final targetAbi = switch ((targetOS, targetCPU)) {
-        (.macos, .arm64) => ffi_abi.Abi.macosArm64,
-        (.ios, .arm64) => ffi_abi.Abi.iosArm64,
-      };
-      final targetAbiIndex = ffi_abi.Abi.values.indexOf(targetAbi);
+      final targetAbiIndex = ffi_abi.Abi.values.indexOf(_targetAbi);
       assert(targetAbiIndex >= 0);
       buildConstantGetter(builder, ConstantValue.fromInt(targetAbiIndex));
     },
@@ -2140,11 +2320,7 @@ final class VmRecognizedMethods(
       'dart:ffi',
       '_fromAddress',
     ): (FlowGraphBuilder builder) {
-      buildPointerFromAddress(
-        builder,
-        objectLayout,
-        index.getClass('dart:ffi', 'Pointer'),
-      );
+      buildPointerFromAddress(builder, objectLayout, _ffiPointerClass);
     },
     for (ArrayKind arrayKind in [
       .int8ByteData,

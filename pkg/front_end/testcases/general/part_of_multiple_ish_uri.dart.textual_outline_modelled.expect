@@ -1,0 +1,2 @@
+import 'part_of_multiple_ish_uri_lib1.dart';
+import 'part_of_multiple_ish_uri_lib2.dart';

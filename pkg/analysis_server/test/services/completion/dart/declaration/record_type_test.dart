@@ -45,15 +45,15 @@ void f((int,) r) {
 
     assertResponse(r'''
 suggestions
+  $1
+    kind: identifier
+    returnType: int
   hashCode
     kind: getter
     returnType: int
   runtimeType
     kind: getter
     returnType: Type
-  $1
-    kind: identifier
-    returnType: int
   foo
     kind: methodInvocation
     returnType: void
@@ -82,15 +82,15 @@ extension on (int,) {
 
     assertResponse(r'''
 suggestions
+  $1
+    kind: identifier
+    returnType: int
   hashCode
     kind: getter
     returnType: int
   runtimeType
     kind: getter
     returnType: Type
-  $1
-    kind: identifier
-    returnType: int
   foo
     kind: methodInvocation
     returnType: void
@@ -121,15 +121,15 @@ void f((int,) r) {
 
     assertResponse(r'''
 suggestions
+  $1
+    kind: identifier
+    returnType: int
   hashCode
     kind: getter
     returnType: int
   runtimeType
     kind: getter
     returnType: Type
-  $1
-    kind: identifier
-    returnType: int
   toString
     kind: methodInvocation
     returnType: String
@@ -154,18 +154,18 @@ void f((int, {String foo02}) r) {
 
     assertResponse(r'''
 suggestions
-  hashCode
-    kind: getter
-    returnType: int
-  runtimeType
-    kind: getter
-    returnType: Type
   $1
     kind: identifier
     returnType: int
   foo02
     kind: identifier
     returnType: String
+  hashCode
+    kind: getter
+    returnType: int
+  runtimeType
+    kind: getter
+    returnType: Type
   toString
     kind: methodInvocation
     returnType: String
@@ -187,18 +187,51 @@ void f(({int foo01, String foo02}) r) {
 
     assertResponse(r'''
 suggestions
-  hashCode
-    kind: getter
-    returnType: int
-  runtimeType
-    kind: getter
-    returnType: Type
   foo01
     kind: identifier
     returnType: int
   foo02
     kind: identifier
     returnType: String
+  hashCode
+    kind: getter
+    returnType: int
+  runtimeType
+    kind: getter
+    returnType: Type
+  toString
+    kind: methodInvocation
+    returnType: String
+  jsify
+    kind: methodInvocation
+    returnType: JSAny?
+  noSuchMethod
+    kind: methodInvocation
+    returnType: dynamic
+''');
+  }
+
+  Future<void> test_named_ranksAboveObjectMembers() async {
+    await computeSuggestions('''
+void f(({int value, String z}) r) {
+  r.^
+}
+''');
+
+    assertResponse(r'''
+suggestions
+  value
+    kind: identifier
+    returnType: int
+  z
+    kind: identifier
+    returnType: String
+  hashCode
+    kind: getter
+    returnType: int
+  runtimeType
+    kind: getter
+    returnType: Type
   toString
     kind: methodInvocation
     returnType: String
@@ -220,18 +253,18 @@ void f((int, String) r) {
 
     assertResponse(r'''
 suggestions
-  hashCode
-    kind: getter
-    returnType: int
-  runtimeType
-    kind: getter
-    returnType: Type
   $1
     kind: identifier
     returnType: int
   $2
     kind: identifier
     returnType: String
+  hashCode
+    kind: getter
+    returnType: int
+  runtimeType
+    kind: getter
+    returnType: Type
   toString
     kind: methodInvocation
     returnType: String

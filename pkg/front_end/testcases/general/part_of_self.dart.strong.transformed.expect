@@ -9,3 +9,4 @@ library;
 import self as self;
 
 part part_of_self.dart /* not included */;
+static method foo() → void {}

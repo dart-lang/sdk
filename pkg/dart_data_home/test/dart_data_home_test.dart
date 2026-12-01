@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:cli_util/cli_util.dart';
 import 'package:dart_data_home/dart_data_home.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -31,5 +32,27 @@ void main() {
       () => getDartDataHome('some_app', environment: <String, String>{}),
       throwsA(isA<Exception>()),
     );
+  });
+
+  test('matches cli_util BaseDirectories.stateHome', () {
+    final environments = <Map<String, String>>[
+      if (!Platform.environment.containsKey('DART_DATA_HOME'))
+        Platform.environment,
+      if (Platform.isWindows) {'LOCALAPPDATA': r'C:\Users\user\AppData\Local'},
+      if (Platform.isMacOS) {'HOME': '/Users/user'},
+      if (Platform.isLinux) ...[
+        {'HOME': '/home/user'},
+        {'HOME': '/home/user', 'XDG_STATE_HOME': '/custom/state'},
+        {'XDG_STATE_HOME': '/custom/state'},
+      ],
+    ];
+
+    for (final env in environments) {
+      final expected = p.join(
+        BaseDirectories('Dart', environment: env).stateHome,
+        'my_app',
+      );
+      expect(getDartDataHome('my_app', environment: env), equals(expected));
+    }
   });
 }

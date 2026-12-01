@@ -2,9 +2,11 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analysis_server/src/protocol_server.dart'
+    as protocol
+    show ElementKind;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
-import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analysis_server/src/services/completion/dart/utilities.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -161,6 +163,16 @@ class RelevanceComputer {
             request.contextType,
             suggestion.field.type,
           ),
+          // Record fields have no Element and are direct members of the record
+          // type, so score them as FIELD at distance 0 to rank higher than
+          // inherited Object members (like hashCode/runtimeType).
+          elementKind: _computeElementKindForKind(
+            protocol.ElementKind.FIELD,
+            distance: featureComputer.distanceToPercent(0),
+          ),
+          // Do not compute a startsWithDollar feature because that's intended
+          // to penalize generated code and we don't want positional fields
+          // to be dropped to the bottom.
         );
       case ClassSuggestion():
         return computeTopLevelRelevance2(
@@ -410,7 +422,7 @@ class RelevanceComputer {
       request.contextType,
       elementType,
     );
-    var elementKind = _computeElementKind2(element);
+    var elementKind = _computeElementKind(element, distance: null);
     var hasDeprecated = featureComputer.hasDeprecatedFeature(element);
     var isConstant = preferConstants
         ? featureComputer.isConstantFeature(element)
@@ -471,36 +483,21 @@ class RelevanceComputer {
   /// Compute the value of the _element kind_ feature for the given [element] in
   /// the completion context.
   double _computeElementKind(Element element, {required double? distance}) {
-    var location = completionLocation;
-    var elementKind = featureComputer.elementKindFeature(
-      element,
-      location,
+    return _computeElementKindForKind(
+      featureComputer.computeElementKind2(element),
       distance: distance,
     );
-    if (listener case var listener? when elementKind == 0.0) {
-      if (location == null) {
-        listener.missingCompletionLocationAt(
-          request.target.containingNode,
-          request.target.entity!,
-        );
-      } else if (elementKindRelevance[location] case var locationTable?) {
-        var kind = featureComputer.computeElementKind2(element);
-        if (locationTable[kind] == null) {
-          listener.missingElementKindEntryFor(location, kind);
-        }
-      } else {
-        listener.missingElementKindTableFor(location);
-      }
-    }
-    return elementKind;
   }
 
-  /// Compute the value of the _element kind_ feature for the given [element] in
+  /// Compute the value of the _element kind_ feature for the element [kind] in
   /// the completion context.
-  double _computeElementKind2(Element element, {double? distance}) {
+  double _computeElementKindForKind(
+    protocol.ElementKind kind, {
+    required double? distance,
+  }) {
     var location = completionLocation;
-    var elementKind = featureComputer.elementKindFeature(
-      element,
+    var elementKind = featureComputer.elementKindFeatureForKind(
+      kind,
       location,
       distance: distance,
     );
@@ -510,8 +507,8 @@ class RelevanceComputer {
           request.target.containingNode,
           request.target.entity!,
         );
-      } else if (elementKindRelevance[location] case var locationTable?) {
-        var kind = featureComputer.computeElementKind2(element);
+      } else if (featureComputer.elementKindRelevanceFor(location)
+          case var locationTable?) {
         if (locationTable[kind] == null) {
           listener.missingElementKindEntryFor(location, kind);
         }

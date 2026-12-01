@@ -176,8 +176,19 @@ class FeatureComputer {
   /// The type provider used to access types defined by the spec.
   final TypeProvider typeProvider;
 
+  /// The element kind relevance table for the current file.
+  final Map<String, Map<protocol.ElementKind, ProbabilityRange>>
+  _elementKindRelevance;
+
+  /// The keyword relevance table for the current file.
+  final Map<String, Map<String, ProbabilityRange>> _keywordRelevance;
+
   /// Initialize a newly created feature computer.
-  new(this.typeSystem, this.typeProvider);
+  new(this.typeSystem, this.typeProvider, {bool isTestFile = false})
+    : _elementKindRelevance = isTestFile
+          ? testElementKindRelevance
+          : elementKindRelevance,
+      _keywordRelevance = isTestFile ? testKeywordRelevance : keywordRelevance;
 
   /// Return the type imposed when completing at the given [offset], where the
   /// offset is within the given [node], or `null` if the context does not
@@ -204,10 +215,11 @@ class FeatureComputer {
       return protocol.ElementKind.MIXIN;
     } else if (element is ClassElement) {
       return protocol.ElementKind.CLASS;
-    } else if (element is FieldElement && element.isEnumConstant) {
-      return protocol.ElementKind.ENUM_CONSTANT;
     } else if (element is PropertyAccessorElement) {
       element = element.variable;
+    }
+    if (element is FieldElement && element.isEnumConstant) {
+      return protocol.ElementKind.ENUM_CONSTANT;
     }
     var kind = element.kind;
     if (kind == ElementKind.CONSTRUCTOR) {
@@ -262,10 +274,11 @@ class FeatureComputer {
       return protocol.ElementKind.MIXIN;
     } else if (element is ClassElement) {
       return protocol.ElementKind.CLASS;
-    } else if (element is FieldElement && element.isEnumConstant) {
-      return protocol.ElementKind.ENUM_CONSTANT;
     } else if (element is PropertyAccessorElement) {
       element = element.variable;
+    }
+    if (element is FieldElement && element.isEnumConstant) {
+      return protocol.ElementKind.ENUM_CONSTANT;
     }
     var kind = element.kind;
     if (kind == ElementKind.CONSTRUCTOR) {
@@ -346,6 +359,21 @@ class FeatureComputer {
     String? completionLocation, {
     double? distance,
   }) {
+    return elementKindFeatureForKind(
+      computeElementKind2(element),
+      completionLocation,
+      distance: distance,
+    );
+  }
+
+  /// Return the value of the _element kind_ feature for the element [kind] when
+  /// completing at the given [completionLocation]. If a [distance] is given it
+  /// will be used to provide finer-grained relevance scores.
+  double elementKindFeatureForKind(
+    protocol.ElementKind kind,
+    String? completionLocation, {
+    double? distance,
+  }) {
     if (!useRelevanceTables) {
       // TODO(dantup): Review this behaviour when testing this flag and see if
       //  we can decouple distance from this?
@@ -363,11 +391,11 @@ class FeatureComputer {
     if (completionLocation == null) {
       return 0.0;
     }
-    var locationTable = elementKindRelevance[completionLocation];
+    var locationTable = _elementKindRelevance[completionLocation];
     if (locationTable == null) {
       return 0.0;
     }
-    var range = locationTable[computeElementKind2(element)];
+    var range = locationTable[kind];
     if (range == null) {
       return 0.0;
     }
@@ -375,6 +403,13 @@ class FeatureComputer {
       return range.middle;
     }
     return range.conditionalProbability(distance);
+  }
+
+  /// Returns the element kind relevance table for [completionLocation].
+  Map<protocol.ElementKind, ProbabilityRange>? elementKindRelevanceFor(
+    String completionLocation,
+  ) {
+    return _elementKindRelevance[completionLocation];
   }
 
   // Return the value of the _has deprecated_ feature for the given [element].
@@ -456,7 +491,7 @@ class FeatureComputer {
     if (completionLocation == null) {
       return 0.0;
     }
-    var locationTable = keywordRelevance[completionLocation];
+    var locationTable = _keywordRelevance[completionLocation];
     if (locationTable == null) {
       return 0.0;
     }

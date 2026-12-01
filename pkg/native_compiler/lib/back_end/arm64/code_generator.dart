@@ -13,12 +13,14 @@ import 'package:cfg/ir/types.dart';
 import 'package:cfg/utils/misc.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:native_compiler/back_end/arm64/assembler.dart';
+import 'package:native_compiler/back_end/arm64/ffi_calling_convention.dart';
 import 'package:native_compiler/back_end/arm64/stack_frame.dart';
 import 'package:native_compiler/back_end/arm64/stub_code_generator.dart';
 import 'package:native_compiler/back_end/assembler.dart';
 import 'package:native_compiler/back_end/code_generator.dart';
 import 'package:native_compiler/back_end/locations.dart';
 import 'package:native_compiler/back_end/object_pool.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/runtime/names.dart';
 import 'package:native_compiler/runtime/object_layout.dart';
 import 'package:native_compiler/runtime/type_utils.dart';
@@ -27,6 +29,7 @@ import 'package:vm/modular/transformations/pragma.dart';
 
 final class Arm64CodeGenerator extends CodeGenerator {
   final FunctionRegistry functionRegistry;
+  final FfiUtils ffiUtils;
   late final Arm64Assembler _asm;
 
   late final CFunction _asyncStarStreamControllerAdd = functionRegistry
@@ -62,10 +65,20 @@ final class Arm64CodeGenerator extends CodeGenerator {
     ),
   );
 
+  late final CFunction _nativeFfiResolverFunction = functionRegistry
+      .getFunction(
+        GlobalContext.instance.coreLibraries.getProcedure(
+          'dart:ffi',
+          'Native',
+          '_ffi_resolver_function',
+        ),
+      );
+
   Arm64CodeGenerator(
     super.backEndState,
     super.asmIntrinsics,
     this.functionRegistry,
+    this.ffiUtils,
   );
 
   @override
@@ -866,6 +879,397 @@ final class Arm64CodeGenerator extends CodeGenerator {
     );
     _asm.callPlatformStub(stubFactory.getPlatformStub(.CallBootstrapNative));
     _asm.ldr(returnReg, _asm.address(stackPointerReg, 0));
+  }
+
+  @override
+  void visitFfiNativeAddress(FfiNativeAddress instr) {
+    final resultReg = outputReg(instr);
+    assert(resultReg == returnReg);
+    final scratch1Reg = temporaryReg(instr, 0);
+    final scratch2Reg = temporaryReg(instr, 1);
+
+    final resolverArgs = ffiUtils.getFfiNativeResolverArgs(
+      instr.nativeAnnotation,
+    );
+    final entryOffset = vmOffsets.ObjectPool_elementOffset(
+      _asm.objectPool.getObject(FfiNativeFunction()),
+    );
+
+    final done = Label();
+    final slowPath = addSlowPath(() {
+      // Call _ffi_resolver_function(assetId, symbol, numArguments).
+      assert(stackFrame.maxArgumentsStackSlots >= 3);
+      _asm.loadConstant(
+        scratch1Reg,
+        ConstantValue.fromString(resolverArgs.assetId),
+      );
+      _asm.str(scratch1Reg, _asm.address(stackPointerReg, 2 * wordSize));
+      _asm.loadConstant(
+        scratch1Reg,
+        ConstantValue.fromString(resolverArgs.symbol),
+      );
+      _asm.loadConstant(
+        scratch2Reg,
+        ConstantValue.fromInt(resolverArgs.numArguments),
+      );
+      _asm.stp(scratch2Reg, scratch1Reg, _asm.pairAddress(stackPointerReg, 0));
+      recordOutgoingArgumentsAtSafepoint(.dartCall, 3);
+      _asm.loadFromPool(
+        argumentsDescriptorReg,
+        functionRegistry.getArgumentsShape(3),
+      );
+      _callFunction(_nativeFfiResolverFunction);
+
+      // Unbox resolved address.
+      final store = Label();
+      _asm.asr(tempReg, returnReg, smiShift);
+      _asm.branchIfSmi(returnReg, store);
+      _asm.ldr(
+        tempReg,
+        _asm.fieldAddress(returnReg, vmOffsets.Mint_value_offset),
+      );
+      _asm.bind(store);
+
+      // Cache resolved address in the object pool.
+      // Resolution is idempotent, so concurrent updates are benign.
+      _asm.str(tempReg, _asm.address(poolPointerReg, entryOffset));
+      _asm.mov(resultReg, tempReg);
+      _asm.b(done);
+    });
+
+    _asm.ldr(resultReg, _asm.address(poolPointerReg, entryOffset));
+    _asm.cbz(resultReg, slowPath);
+    _asm.bind(done);
+  }
+
+  /// Convert FFI call argument in [src] from its Dart representation
+  /// to the native representation and place it to [reg] or stack location at [stackOffset].
+  void _passFfiArgument(
+    FfiType type,
+    Location src,
+    PhysicalRegister? reg,
+    int? stackOffset, {
+    required bool insideDummyExitFrame,
+  }) {
+    assert(reg != null || stackOffset != null);
+    if (reg != null) {
+      assert(reg == src);
+      switch (type) {
+        case .int8:
+          _asm.sxtb(reg as Register, src as Register);
+        case .int16:
+          _asm.sxth(reg as Register, src as Register);
+        case .int32:
+          _asm.sxtw(reg as Register, src as Register);
+        case .uint8:
+          _asm.uxtb(reg as Register, src as Register);
+        case .uint16:
+          _asm.uxth(reg as Register, src as Register);
+        case .uint32:
+          // 32-bit move zero-extends the value.
+          _asm.movw(reg as Register, src as Register);
+        case .int64 || .uint64 || .pointer:
+          break;
+        case .float32:
+          _asm.fcvt(reg as FPRegister, reg, .s64, .s32);
+        case .float64:
+          break;
+        case .boolean:
+          // Convert Dart bool to 0 or 1.
+          // Bool value bit is 0 for true and 1 for false.
+          _asm.tst(
+            reg as Register,
+            Immediate(1 << boolValueBitPosition(log2wordSize)),
+          );
+          _asm.cset(reg, .equal);
+        case .compound:
+          _asm.unimplemented('Unimplemented: FFI compound argument');
+          return;
+        case .handle:
+          throw 'Handle arguments should be passed separately';
+        case .voidType:
+          throw 'Unexpected void argument';
+      }
+    } else {
+      final scratchReg = type.isFloatingPoint ? fpTempReg : tempReg;
+      if (src is! PhysicalRegister) {
+        assert(src is! SimdSpillSlot);
+        Register frameReg = FP;
+        if (insideDummyExitFrame) {
+          // Load FP of the current function saved in the dummy exit frame.
+          _asm.ldr(tempReg, RegOffsetAddress(FP, 0));
+          frameReg = tempReg;
+        }
+        final address = _asm.address(
+          frameReg,
+          stackFrame.offsetFromFP(src as StackLocation),
+        );
+        if (type.isFloatingPoint) {
+          _asm.fldr(scratchReg as FPRegister, address);
+        } else {
+          _asm.ldr(scratchReg as Register, address);
+        }
+        src = scratchReg;
+      }
+      switch (type) {
+        case .float32:
+          _asm.fcvt(scratchReg as FPRegister, src as FPRegister, .s64, .s32);
+          src = scratchReg;
+        case .boolean:
+          // Convert Dart bool to 0 or 1.
+          // Bool value bit is 0 for true and 1 for false.
+          _asm.tst(
+            src as Register,
+            Immediate(1 << boolValueBitPosition(log2wordSize)),
+          );
+          _asm.cset(scratchReg as Register, .equal);
+          src = scratchReg;
+        case .compound:
+          _asm.unimplemented('Unimplemented: FFI compound argument');
+          return;
+        case .handle:
+          throw 'Handle arguments should be passed separately';
+        default:
+      }
+      final operandSize = type.operandSize;
+      if (type.isFloatingPoint) {
+        _asm.fstr(
+          src as FPRegister,
+          _asm.address(stackPointerReg, stackOffset!, operandSize),
+          operandSize,
+        );
+      } else {
+        _asm.str(
+          src as Register,
+          _asm.address(stackPointerReg, stackOffset!, operandSize),
+          operandSize,
+        );
+      }
+    }
+  }
+
+  /// Convert FFI call result in [reg] from its native representation
+  /// to the Dart representation (in place).
+  void _convertFfiResult(FfiType type, PhysicalRegister reg) {
+    // Apple arm64 ABI extends 1 and 2-byte results to 4 bytes, but
+    // the upper bits are not specified, so always extend result to 8 bytes.
+    switch (type) {
+      case .int8:
+        _asm.sxtb(reg as Register, reg);
+      case .int16:
+        _asm.sxth(reg as Register, reg);
+      case .int32:
+        _asm.sxtw(reg as Register, reg);
+      case .uint8:
+        _asm.uxtb(reg as Register, reg);
+      case .uint16:
+        _asm.uxth(reg as Register, reg);
+      case .uint32:
+        // 32-bit move zero-extends the value.
+        _asm.movw(reg as Register, reg);
+      case .int64 || .uint64 || .pointer:
+        break;
+      case .float32:
+        _asm.fcvt(reg as FPRegister, reg, .s32, .s64);
+      case .float64:
+        break;
+      case .boolean:
+        // C bool is 1 byte, upper bits are not specified.
+        _asm.tst(reg as Register, Immediate(0xff));
+        _asm.loadConstant(reg, ConstantValue.fromBool(true));
+        _asm.loadConstant(tempReg, ConstantValue.fromBool(false));
+        _asm.csel(reg, reg, tempReg, .notEqual);
+      case .handle:
+        _asm.unimplemented('Unimplemented: FFI handle result');
+      case .compound:
+        _asm.unimplemented('Unimplemented: FFI compound result');
+      case .voidType:
+        _asm.mov(reg as Register, nullReg);
+    }
+  }
+
+  @override
+  void visitFfiCall(FfiCall instr) {
+    const targetReg = Arm64FfiCallingConvention.targetReg;
+    final callingConvention = Arm64FfiCallingConvention(instr);
+    final argumentTypes = instr.argumentTypes;
+    assert(inputReg(instr, 0) == targetReg);
+
+    // Handle arguments are passed as pointers to the stack slots
+    // containing object pointers (Dart_Handle is a pointer to LocalHandle,
+    // which only contains an object pointer).
+    //
+    // Objects are stored into the outgoing arguments area of the
+    // current Dart frame. These slots are recorded in the stack map at the
+    // safepoint of this call, so GC keeps objects alive and updates
+    // slots if objects are moved while native code is running.
+    //
+    // This should be done before entering the dummy exit frame, as
+    // stack locations of the inputs are addressed relative to FP.
+    final handleSlotOffsets = List<int?>.filled(argumentTypes.length, null);
+    final numberOfHandleArguments = instr.numberOfHandleArguments;
+    assert(numberOfHandleArguments <= stackFrame.maxArgumentsStackSlots);
+    if (numberOfHandleArguments > 0) {
+      assert(!instr.isLeaf);
+      assert(vmOffsets.LocalHandle_ptr_offset == 0);
+      var handleSlotOffset = 0;
+      for (var i = 0, n = argumentTypes.length; i < n; ++i) {
+        if (argumentTypes[i] != .handle) {
+          continue;
+        }
+        final src = inputLoc(instr, i + 1);
+        final Register objectReg;
+        if (src is Register) {
+          objectReg = src;
+        } else {
+          generateMove(src, tempReg);
+          objectReg = tempReg;
+        }
+        _asm.str(objectReg, _asm.address(stackPointerReg, handleSlotOffset));
+        handleSlotOffsets[i] = handleSlotOffset;
+        final argReg = callingConvention.argumentLocations[i];
+        if (argReg != null) {
+          // Pass address of the stack slot in the argument register.
+          assert(argReg == objectReg);
+          _asm.addImmediate(
+            argReg as Register,
+            stackPointerReg,
+            handleSlotOffset,
+          );
+        }
+        handleSlotOffset += wordSize;
+      }
+      assert(handleSlotOffset == numberOfHandleArguments * wordSize);
+      recordOutgoingArgumentsAtSafepoint(.runtimeCall, numberOfHandleArguments);
+    }
+
+    if (!instr.isLeaf) {
+      // Create a dummy exit frame with the same pool pointer
+      // and null Code object. Stack walker uses it to find the
+      // frame of the current function and its safepoint.
+      _asm.pushPair(FP, LR);
+      _asm.mov(FP, stackPointerReg);
+      // Tag and save caller pool pointer.
+      _asm.add(tempReg, poolPointerReg, Immediate(heapObjectTag));
+      _asm.pushPair(tempReg, nullReg);
+    }
+
+    // Allocate outgoing stack arguments area.
+    _asm.subImmediate(
+      stackPointerReg,
+      stackPointerReg,
+      callingConvention.stackArgumentsSize,
+    );
+    // Native stack should be aligned according to the C ABI.
+    // TODO: align frame at compile time.
+    const stackAlignment = 16;
+    _asm.andImmediate(stackPointerReg, stackPointerReg, ~(stackAlignment - 1));
+
+    // Convert arguments to the native representation and move them to the
+    // outgoing locations.
+    for (var i = 0, n = argumentTypes.length; i < n; ++i) {
+      final argLoc = callingConvention.argumentLocations[i];
+      final stackOffset = callingConvention.stackArgumentOffsets[i];
+      if (argumentTypes[i] == .handle) {
+        if (argLoc == null) {
+          // Pass address of the stack slot on the stack.
+          // Stack pointer of the Dart frame is located right above
+          // the saved FP and LR of the dummy exit frame.
+          assert(!instr.isLeaf);
+          _asm.addImmediate(
+            tempReg,
+            FP,
+            Arm64StackFrame.lastParameterOffsetFromFP + handleSlotOffsets[i]!,
+          );
+          _asm.str(tempReg, _asm.address(stackPointerReg, stackOffset!));
+        }
+        continue;
+      }
+      _passFfiArgument(
+        argumentTypes[i],
+        inputLoc(instr, i + 1),
+        argLoc,
+        stackOffset,
+        insideDummyExitFrame: !instr.isLeaf,
+      );
+    }
+
+    if (instr.isLeaf) {
+      const savedCStackPointerReg =
+          Arm64FfiCallingConvention.leafSavedCStackPointerReg;
+      assert(abiCalleeSaveRegisters.contains(savedCStackPointerReg));
+
+      _asm.mov(savedCStackPointerReg, SP);
+      _asm.mov(SP, stackPointerReg);
+
+      // Mark that thread is executing native code (for the profiler).
+      _asm.str(
+        FP,
+        _asm.address(threadReg, vmOffsets.Thread_top_exit_frame_info_offset),
+      );
+      _asm.str(
+        targetReg,
+        _asm.address(threadReg, vmOffsets.Thread_vm_tag_offset),
+      );
+
+      _asm.blr(targetReg);
+
+      _asm.loadImmediate(tempReg, vmOffsets.VMTag_kDartTagId);
+      _asm.str(
+        tempReg,
+        _asm.address(threadReg, vmOffsets.Thread_vm_tag_offset),
+      );
+      _asm.str(
+        ZR,
+        _asm.address(threadReg, vmOffsets.Thread_top_exit_frame_info_offset),
+      );
+
+      _asm.mov(SP, savedCStackPointerReg);
+
+      // Restore stackPointerReg.
+      _asm.subImmediate(
+        stackPointerReg,
+        FP,
+        (2 + stackFrame.frameSizeInSlots) * wordSize,
+      );
+    } else {
+      // Use the address of the next instruction as a return address
+      // in the dummy exit frame, so stack walker can find
+      // the stack map of the current function.
+      _asm.adr(tempReg, Arm64Assembler.instructionSize);
+      addCallSiteMetadata(.runtimeCall);
+      _asm.str(tempReg, RegOffsetAddress(FP, wordSize));
+
+      // Transition to native state, enter safepoint and call target
+      // (in [targetReg]).
+      // Clobbers R19/R25 in addition to volatile registers.
+      _asm.ldr(
+        tempReg,
+        _asm.address(
+          threadReg,
+          vmOffsets.Thread_call_native_through_safepoint_entry_point_offset,
+        ),
+      );
+      _asm.blr(tempReg);
+
+      // Refresh write barrier mask which could change while
+      // thread was in a safepoint.
+      _asm.ldr(
+        heapBitsReg,
+        _asm.address(threadReg, vmOffsets.Thread_write_barrier_mask_offset),
+      );
+      _asm.lsl(heapBitsReg, heapBitsReg, 32);
+    }
+
+    final resultLoc = callingConvention.resultLocation;
+    assert(outputLoc(instr) == resultLoc);
+    _convertFfiResult(instr.returnType, resultLoc);
+
+    if (!instr.isLeaf) {
+      // Leave the dummy exit frame and reload pool pointer
+      // (which could be moved by GC).
+      _asm.leaveDartFrame();
+    }
   }
 
   @override
@@ -3806,5 +4210,17 @@ extension on SimdType {
     Float32x4Type() => vmOffsets.Float32x4_value_offset,
     Float64x2Type() => vmOffsets.Float64x2_value_offset,
     Int32x4Type() => vmOffsets.Int32x4_value_offset,
+  };
+}
+
+extension on FfiType {
+  OperandSize get operandSize => switch (this) {
+    .int8 || .uint8 || .boolean => .u8,
+    .int16 || .uint16 => .u16,
+    .int32 || .uint32 => .u32,
+    .int64 || .uint64 || .pointer => .u64,
+    .float32 => .s32,
+    .float64 => .s64,
+    .handle || .compound || .voidType => throw 'Unknown operand size for $this',
   };
 }

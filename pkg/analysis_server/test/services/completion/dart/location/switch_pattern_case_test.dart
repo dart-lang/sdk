@@ -52,6 +52,60 @@ suggestions
 ''');
   }
 
+  Future<void> test_afterCase_const_prefixed() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case const ^E0.v0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_const_simple() async {
+    await computeSuggestions('''
+const c0 = 0;
+
+void f(int x) {
+  switch (x) {
+    case const ^c0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  c0
+    kind: topLevelVariable
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+''');
+  }
+
   Future<void> test_afterCase_declaredVariablePattern_typeX_name() async {
     // It is essential to import this library.
     // Currently not-yet imported contributor adds classes.
@@ -282,6 +336,105 @@ replacement
   left: 2
 suggestions
   true
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_qualified_partial() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case E^0.v0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  left: 1
+  right: 1
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  false
+    kind: keyword
+  true
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_qualified_prefix() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case ^E0.v0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  const
+    kind: keyword
+  final
+    kind: keyword
+  switch
+    kind: keyword
+  var
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_qualified_when() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case ^E0.v0 when true:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  const
+    kind: keyword
+  final
+    kind: keyword
+  switch
+    kind: keyword
+  var
     kind: keyword
 ''');
   }

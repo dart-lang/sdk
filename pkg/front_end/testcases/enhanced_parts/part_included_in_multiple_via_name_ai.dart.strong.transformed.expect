@@ -1,0 +1,27 @@
+library lib;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_parts/part_included_in_multiple_via_name_ai.dart:9:6: Error: The 'part of' directive can't use a name with the enhanced-parts feature.
+// Try using 'part of' with a URI instead.
+// part 'part_included_in_multiple_via_name_ai_part1.dart';
+//      ^
+//
+import self as self;
+
+import "org-dartlang-testcase:///part_included_in_multiple_via_name_ai_lib2.dart";
+
+part part_included_in_multiple_via_name_ai_part1.dart /* not included */;
+
+library lib;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_parts/part_included_in_multiple_via_name_ai_lib2.dart:7:6: Error: The 'part of' directive can't use a name with the enhanced-parts feature.
+// Try using 'part of' with a URI instead.
+// part 'part_included_in_multiple_via_name_ai_part1.dart';
+//      ^
+//
+import self as self2;
+
+part part_included_in_multiple_via_name_ai_part1.dart /* not included */;

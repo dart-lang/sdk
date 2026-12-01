@@ -1,0 +1,49 @@
+//
+// Problems in component:
+//
+// pkg/front_end/testcases/general/part_of_multiple_name_clash_in_one_part.dart: Error: Can't use 'pkg/front_end/testcases/general/part_of_multiple_name_clash_in_one_part.dart' as a part more than once.
+// pkg/front_end/testcases/general/part_of_multiple_name_clash_in_one_lib1.dart:7:6: Context: Used as a part in this library.
+// part 'part_of_multiple_name_clash_in_one_part.dart';
+//      ^
+// pkg/front_end/testcases/general/part_of_multiple_name_clash_in_one_lib2.dart:7:6: Context: Used as a part in this library.
+// part 'part_of_multiple_name_clash_in_one_part.dart';
+//      ^
+//
+library;
+import self as self;
+
+import "org-dartlang-testcase:///part_of_multiple_name_clash_in_one_lib1.dart";
+import "org-dartlang-testcase:///part_of_multiple_name_clash_in_one_lib2.dart";
+
+
+library part_of_multiple_name_clash_in_one;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/part_of_multiple_name_clash_in_one_part.dart:9:6: Error: 'nameClash' is already declared in this scope.
+// void nameClash() {}
+//      ^^^^^^^^^
+// pkg/front_end/testcases/general/part_of_multiple_name_clash_in_one_lib1.dart:11:6: Context: Previous declaration of 'nameClash'.
+// void nameClash() {}
+//      ^^^^^^^^^
+//
+import self as self2;
+
+part part_of_multiple_name_clash_in_one_part.dart;
+static method lib1() → void
+  ;
+static method nameClash() → void
+  ;
+static method /* from org-dartlang-testcase:///part_of_multiple_name_clash_in_one_part.dart */ thePart() → void
+  ;
+
+library part_of_multiple_name_clash_in_one;
+import self as self3;
+
+part part_of_multiple_name_clash_in_one_part.dart;
+static method lib2() → void
+  ;
+static method /* from org-dartlang-testcase:///part_of_multiple_name_clash_in_one_part.dart */ thePart() → void
+  ;
+static method /* from org-dartlang-testcase:///part_of_multiple_name_clash_in_one_part.dart */ nameClash() → void
+  ;

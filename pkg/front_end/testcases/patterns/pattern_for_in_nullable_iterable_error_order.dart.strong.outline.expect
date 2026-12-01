@@ -1,0 +1,11 @@
+library;
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+static method forStatement(core::List<(core::int)>? x) → void
+  ;
+static method forElement(core::List<(core::int)>? x) → core::List<core::int>
+  ;
+static method awaitForStatement(asy::Stream<(core::int)>? x) → asy::Future<void> async 
+  ;

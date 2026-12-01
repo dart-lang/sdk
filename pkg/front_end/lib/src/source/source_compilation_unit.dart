@@ -164,6 +164,9 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
   final bool forPatchLibrary;
 
   @override
+  final bool readAsPart;
+
+  @override
   final bool isAugmenting;
 
   @override
@@ -195,6 +198,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required LibraryBuilder? resolveInLibrary,
     required bool? referenceIsPartOwner,
     required bool forPatchLibrary,
+    required bool readAsPart,
     required bool isAugmenting,
     required bool conditionalImportSupported,
     required Importability importability,
@@ -221,6 +225,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
       resolveInLibrary: resolveInLibrary,
       referenceIsPartOwner: referenceIsPartOwner,
       forPatchLibrary: forPatchLibrary,
+      readAsPart: readAsPart,
       isAugmenting: isAugmenting,
       conditionalImportSupported: conditionalImportSupported,
       importability: importability,
@@ -245,6 +250,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required LibraryBuilder? resolveInLibrary,
     required bool? referenceIsPartOwner,
     required this.forPatchLibrary,
+    required this.readAsPart,
     required this.isAugmenting,
     required this.conditionalImportSupported,
     required this.importability,
@@ -300,6 +306,9 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
   }
 
   SourceCompilationUnitState get state => _state;
+
+  @override
+  bool get readAsPartButNotIncluded => readAsPart && partOfLibrary == null;
 
   void set state(SourceCompilationUnitState value) {
     assert(
@@ -563,6 +572,11 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     }
   }
 
+  /// Returns the [PartDirective] in this compilation unit.
+  @override
+  Iterable<PartDirective> get partDirectives =>
+      _compilationUnitData.partDirectives;
+
   @override
   bool get isPart => _compilationUnitData.isPart;
 
@@ -791,15 +805,11 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
   }
 
   @override
-  void includeParts(
-    List<SourceCompilationUnit> includedParts,
-    Set<Uri> usedParts,
-  ) {
+  void includeParts(List<SourceCompilationUnit> includedParts) {
     _includeParts(
       libraryBuilder: libraryBuilder,
       libraryNameSpaceBuilder: _libraryNameSpaceBuilder,
       includedParts: includedParts,
-      usedParts: usedParts,
     );
   }
 
@@ -807,7 +817,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required SourceLibraryBuilder libraryBuilder,
     required LibraryNameSpaceBuilder libraryNameSpaceBuilder,
     required List<SourceCompilationUnit> includedParts,
-    required Set<Uri> usedParts,
     required Set<Uri> seenParts,
     required Uri partFileUri,
     required int partFileOffset,
@@ -815,7 +824,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required bool forPatch,
     required PartDirective? partDirective,
   }) {
-    if (compilationUnit == this) {
+    if (compilationUnit.fileUri == this.fileUri) {
       _problemReporting.addProblem(
         diag.partOfSelf,
         partFileOffset,
@@ -823,36 +832,18 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
         partFileUri,
       );
     } else if (seenParts.add(compilationUnit.fileUri)) {
-      if (compilationUnit.partOfLibrary != null) {
-        _problemReporting.addProblem(
-          diag.partOfTwoLibraries.withArguments(uri: compilationUnit.fileUri),
-          partFileOffset,
-          noLength,
-          partFileUri,
-          context: [
-            diag.partOfTwoLibrariesContext.withLocation(
-              compilationUnit.partOfLibrary!.fileUri,
-              -1,
-              noLength,
-            ),
-            diag.partOfTwoLibrariesContext.withLocation(fileUri, -1, noLength),
-          ],
-        );
-      } else {
-        usedParts.add(compilationUnit.importUri);
-        _includePartIfValid(
-          libraryBuilder: libraryBuilder,
-          libraryNameSpaceBuilder: libraryNameSpaceBuilder,
-          parentCompilationUnit: this,
-          includedParts: includedParts,
-          part: compilationUnit,
-          usedParts: usedParts,
-          partOffset: partFileOffset,
-          partUri: fileUri,
-          forPatch: forPatch,
-          partDirective: partDirective,
-        );
-      }
+      assert(compilationUnit.partOfLibrary == null);
+      _includePartIfValid(
+        libraryBuilder: libraryBuilder,
+        libraryNameSpaceBuilder: libraryNameSpaceBuilder,
+        parentCompilationUnit: this,
+        includedParts: includedParts,
+        part: compilationUnit,
+        partOffset: partFileOffset,
+        partUri: fileUri,
+        forPatch: forPatch,
+        partDirective: partDirective,
+      );
     } else {
       _problemReporting.addProblem(
         diag.partTwice.withArguments(uri: compilationUnit.fileUri),
@@ -867,15 +858,15 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required SourceLibraryBuilder libraryBuilder,
     required LibraryNameSpaceBuilder libraryNameSpaceBuilder,
     required List<SourceCompilationUnit> includedParts,
-    required Set<Uri> usedParts,
   }) {
+    // TODO(jensj): This possibly has to be a set of SourceCompilationUnit
+    // instead.
     Set<Uri> seenParts = new Set<Uri>();
     for (PartDirective partDirective in _compilationUnitData.partDirectives) {
       _tryIncludePart(
         libraryBuilder: libraryBuilder,
         libraryNameSpaceBuilder: libraryNameSpaceBuilder,
         includedParts: includedParts,
-        usedParts: usedParts,
         seenParts: seenParts,
         partFileUri: partDirective.fileUri,
         partFileOffset: partDirective.fileOffset,
@@ -890,7 +881,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
           libraryBuilder: libraryBuilder,
           libraryNameSpaceBuilder: libraryNameSpaceBuilder,
           includedParts: includedParts,
-          usedParts: usedParts,
           seenParts: seenParts,
           partFileUri: fileUri,
           partFileOffset: TreeNode.noOffset,
@@ -908,7 +898,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required SourceCompilationUnit parentCompilationUnit,
     required List<SourceCompilationUnit> includedParts,
     required CompilationUnit part,
-    required Set<Uri> usedParts,
     required Uri partUri,
     required int partOffset,
     required bool forPatch,
@@ -916,6 +905,9 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
   }) {
     switch (part) {
       case SourceCompilationUnit():
+        bool withEnhancedParts =
+            parentCompilationUnit.libraryFeatures.enhancedParts.isEnabled;
+
         // TODO(johnniwinther): Add part of directives to patch parts.
         if (!forPatch) {
           PartOf? partOf = part.partOfDirective;
@@ -937,6 +929,19 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
                 return;
               }
             } else {
+              if (withEnhancedParts) {
+                // We do not include this part as it could cause us to try to
+                // include the same part unit in multiple libraries.
+                parentCompilationUnit.problemReporting.addProblem(
+                  diag.partOfName,
+                  partOffset,
+                  noLength,
+                  parentCompilationUnit.fileUri,
+                  // TODO(jensj): Possibly add a context instead of the error in
+                  // OutlineBuilder.endPartOf.
+                );
+                return;
+              }
               String partOfName = partOf.name!;
               String? libraryName =
                   parentCompilationUnit.libraryDirective?.name;
@@ -990,28 +995,23 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
             return;
           }
         }
+
         _includePart(
           libraryBuilder,
           libraryNameSpaceBuilder,
           parentCompilationUnit,
           includedParts,
           part,
-          usedParts,
           partOffset: partOffset,
           partUri: partUri,
-          allowPartInParts:
-              forPatch ||
-              parentCompilationUnit.libraryFeatures.enhancedParts.isEnabled,
+          allowPartInParts: forPatch || withEnhancedParts,
           partDirective: partDirective,
         );
+      // Coverage-ignore(suite): Not run.
       case DillCompilationUnit():
-        // Trying to add a dill library builder as a part means that it exists
-        // as a stand-alone library in the dill file.
-        // This means, that it's not a part (if it had been it would be been
-        // "merged in" to the real library and thus not been a library on its
-        // own) so we behave like if it's a library with a missing "part of"
-        // declaration (i.e. as it was a SourceLibraryBuilder without a
-        // "part of" declaration).
+        assert(false);
+        // Any time we see `part <uri>` we read it from source so this shouldn't
+        // happen.
         if (isNotMalformedUriScheme(part.fileUri)) {
           parentCompilationUnit.problemReporting.addProblem(
             diag.missingPartOf.withArguments(uri: part.fileUri),
@@ -1028,8 +1028,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     LibraryNameSpaceBuilder libraryNameSpaceBuilder,
     SourceCompilationUnit parentCompilationUnit,
     List<SourceCompilationUnit> includedParts,
-    SourceCompilationUnit part,
-    Set<Uri> usedParts, {
+    SourceCompilationUnit part, {
     required int partOffset,
     required Uri partUri,
     required bool allowPartInParts,
@@ -1101,7 +1100,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
       libraryNameSpaceBuilder,
       parentCompilationUnit,
       includedParts,
-      usedParts,
       allowPartInParts: allowPartInParts,
       partDirective: partDirective,
     );
@@ -1161,8 +1159,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     SourceLibraryBuilder libraryBuilder,
     LibraryNameSpaceBuilder libraryNameSpaceBuilder,
     SourceCompilationUnit parentCompilationUnit,
-    List<SourceCompilationUnit> includedParts,
-    Set<Uri> usedParts, {
+    List<SourceCompilationUnit> includedParts, {
     required bool allowPartInParts,
     required PartDirective? partDirective,
   }) {
@@ -1192,11 +1189,28 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
             fileUri,
             context: context,
           );
-          // Mark this part as used so we don't report it as orphaned.
-          usedParts.add(partDirective.compilationUnit.importUri);
         }
       }
       _compilationUnitData.partDirectives.clear();
+
+      for (Import import in _compilationUnitData.imports) {
+        assert(import.importUriOffset.fileUri == fileUri);
+        _problemReporting.addProblem(
+          diag.nonPartOfDirectiveInPart,
+          import.importUriOffset.fileOffset,
+          noLength,
+          import.importUriOffset.fileUri,
+        );
+      }
+      for (Export export in _compilationUnitData.exports) {
+        _problemReporting.addProblem(
+          diag.nonPartOfDirectiveInPart,
+          export.charOffset,
+          noLength,
+          fileUri,
+        );
+      }
+
       _reportExporters();
       _becomePart(libraryBuilder, libraryNameSpaceBuilder, partDirective);
     } else {
@@ -1206,7 +1220,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
         libraryBuilder: libraryBuilder,
         libraryNameSpaceBuilder: libraryNameSpaceBuilder,
         includedParts: includedParts,
-        usedParts: usedParts,
       );
     }
   }
@@ -1617,6 +1630,9 @@ class _CompilationUnitData implements CompilationUnitRegistry {
 
   @override
   void registerPartOf(PartOf partOf) {
+    // Multiple part ofs are an error and the parser has issued the error
+    // already, so we keep the first one here.
+    if (_partOf != null) return;
     _partOf = partOf;
   }
 

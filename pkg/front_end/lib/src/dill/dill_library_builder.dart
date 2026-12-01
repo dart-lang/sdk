@@ -91,6 +91,7 @@ class DillCompilationUnitImpl extends DillCompilationUnit {
   Loader get loader => _dillLibraryBuilder.loader;
 
   @override
+  // Coverage-ignore(suite): Not run.
   Null get partOfLibrary => _dillLibraryBuilder.partOfLibrary;
 
   @override

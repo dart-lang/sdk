@@ -1,0 +1,17 @@
+main = <No Member>;
+library from "org-dartlang-test:///lib1.dart" as lib1 {
+
+  part part.dart;
+  static method lib1Method() → dynamic {}
+  static method /* from org-dartlang-test:///part.dart */ partMethod() → dynamic {}
+}
+library from "org-dartlang-test:///lib2.dart" as lib2 {
+
+  static method lib2Method() → dynamic {}
+}
+library from "org-dartlang-test:///main.dart" as main {
+
+  import "org-dartlang-test:///lib1.dart";
+  import "org-dartlang-test:///lib2.dart";
+
+}

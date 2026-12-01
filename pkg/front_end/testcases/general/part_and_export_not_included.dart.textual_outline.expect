@@ -1,0 +1,3 @@
+part "part_and_export_not_included_lib1.dart";
+
+void mainFile() {}

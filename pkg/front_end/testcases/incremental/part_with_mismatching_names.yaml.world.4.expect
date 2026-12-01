@@ -1,0 +1,13 @@
+main = <No Member>;
+library fancyName from "org-dartlang-test:///lib.dart" as fan {
+//
+// Problems in library:
+//
+// org-dartlang-test:///lib.dart:2:6: Error: Using 'org-dartlang-test:///part.dart' as part of 'fancyName' but its 'part of' declaration says 'fancyWrongNameName'.
+// part 'part.dart';
+//      ^
+//
+
+  part part.dart /* not included */;
+  static method libMethod() → dynamic {}
+}

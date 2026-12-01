@@ -10,10 +10,10 @@ resolution: workspace
 
 # Use 'any' constraints here; we get our versions from the DEPS file.
 dependencies:
+  front_end: any
   kernel: any
   meta: any
 
 dev_dependencies:
-  front_end: any
   test: any
   vm: any

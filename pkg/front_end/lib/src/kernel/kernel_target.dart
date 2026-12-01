@@ -322,15 +322,12 @@ class KernelTarget {
   }
 
   /// Return list of same size as input with possibly translated uris.
-  List<Uri> setEntryPoints(List<Uri> entryPoints) {
+  Future<List<Uri>> setEntryPoints(List<Uri> entryPoints) async {
     List<Uri> result = <Uri>[];
     for (Uri entryPoint in entryPoints) {
       Uri translatedEntryPoint = getEntryPointUri(entryPoint);
       result.add(translatedEntryPoint);
-      loader.readAsEntryPoint(
-        translatedEntryPoint,
-        fileUri: translatedEntryPoint != entryPoint ? entryPoint : null,
-      );
+      await loader.readAsEntryPointPossiblePart(translatedEntryPoint);
     }
     return result;
   }
@@ -380,6 +377,7 @@ class KernelTarget {
       !_hasComputedNeededPrecompilations,
       "Needed precompilations have already been computed.",
     );
+    loader.ensureEntryPoint();
     _hasComputedNeededPrecompilations = true;
     if (loader.roots.isEmpty) return null;
     return await withCrashReporting<void>(() async {
@@ -446,6 +444,7 @@ class KernelTarget {
   }
 
   Future<BuildResult> buildOutlines({CanonicalName? nameRoot}) async {
+    loader.ensureEntryPoint();
     if (loader.roots.isEmpty) {
       // Coverage-ignore-block(suite): Not run.
       return new BuildResult();

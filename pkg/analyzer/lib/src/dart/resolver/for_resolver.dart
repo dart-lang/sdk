@@ -121,10 +121,6 @@ class ForResolver {
       endOffset: endOffset,
     );
     _typeAnalyzer.popRewrite();
-    _typeAnalyzer.nullableDereferenceVerifier.expression(
-      diag.uncheckedUseOfNullableValueAsIterator,
-      forLoopParts.iterable2,
-    );
   }
 
   /// Given an iterable expression from a foreach loop, attempt to infer

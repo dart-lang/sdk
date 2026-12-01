@@ -155,8 +155,8 @@ Future<BuildResult> compile({
         );
       }
 
-      kernelTarget.setEntryPoints(c.options.inputs);
       dillTarget.buildOutlines();
+      await kernelTarget.setEntryPoints(c.options.inputs);
       BuildResult buildResult = await kernelTarget.buildOutlines();
       buildResult = await kernelTarget.buildComponent();
       return buildResult;

@@ -2645,6 +2645,7 @@ final class ObjectPoolSerializationCluster extends SerializationCluster {
             serializer.push(entry.stc);
             serializer.push(entry.name);
           case NativeFunction():
+          case FfiNativeFunction():
           case ReservedEntry():
             break;
         }
@@ -2699,6 +2700,10 @@ final class ObjectPoolSerializationCluster extends SerializationCluster {
               serializer.writeRefId(entry.name);
             case NativeFunction():
               serializer.writeUint(ObjectPoolEntryKind.nativeFunction.index);
+            case FfiNativeFunction():
+              // Initially 0, populated when native function is resolved.
+              serializer.writeUint(ObjectPoolEntryKind.unboxedInt.index);
+              serializer.writeInt(0);
             case ReservedEntry():
           }
         } else if (entry is UnboxedIntConstant) {

@@ -1,0 +1,14 @@
+main = <No Member>;
+library from "org-dartlang-test:///lib.dart" as lib {
+//
+// Problems in library:
+//
+// org-dartlang-test:///lib.dart:1:6: Error: Using 'org-dartlang-test:///part.dart' as part of 'org-dartlang-test:///lib.dart' but its 'part of' declaration says 'fancyName'.
+// Try changing the 'part of' declaration to use a relative file name.
+// part 'part.dart';
+//      ^
+//
+
+  part part.dart /* not included */;
+  static method libMethod() → dynamic {}
+}

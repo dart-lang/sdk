@@ -1249,6 +1249,22 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   }
 
   @override
+  void handle_patternForIn_afterExpression(
+    AstNodeImpl node,
+    ExpressionImpl expression, {
+    required bool hasAwait,
+    required SharedTypeView expressionType,
+    required SharedTypeView elementType,
+  }) {
+    // `expression` may have been rewritten during analysis; the rewritten
+    // expression is on top of the rewrite stack.
+    nullableDereferenceVerifier.expression(
+      diag.uncheckedUseOfNullableValueAsIterator,
+      peekRewrite()!,
+    );
+  }
+
+  @override
   void handleCase_afterCaseHeads(
     AstNode node,
     int caseIndex,

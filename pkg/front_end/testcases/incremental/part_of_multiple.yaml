@@ -1,0 +1,127 @@
+# Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+# Extended incremental version of strong/general/part_of_multiple fuzzing.
+# Two libraries with the same name claim a part that specifies its owner by
+# name.
+# Invalidating various libraries, removing the problem, changing entry points,
+# reintroducing the problem etc should all result in the same output as when
+# we compile from scratch.
+
+type: newworld
+worlds:
+    # World 1
+  - entry: main.dart
+    sources:
+      main.dart: |
+        import 'lib1.dart';
+        import 'lib2.dart';
+      lib1.dart: |
+        library libName;
+        part 'part.dart';
+        lib1Method() {}
+      lib2.dart: |
+        library libName;
+        part 'part.dart';
+        lib2Method() {}
+      part.dart: |
+        part of libName;
+        partMethod() {}
+    expectedLibraryCount: 3
+    errors: true
+
+    # World 2
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    expectedLibraryCount: 3
+    advancedInvalidation: bodiesOnly
+    errors: true
+
+    # World 3
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - lib1.dart
+    expectedLibraryCount: 3
+    advancedInvalidation: bodiesOnly
+    errors: true
+
+    # World 4
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - lib2.dart
+    expectedLibraryCount: 3
+    advancedInvalidation: bodiesOnly
+    errors: true
+
+    # World 5
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        import 'lib2.dart';
+        import 'lib1.dart';
+    expectedLibraryCount: 3
+    advancedInvalidation: bodiesOnly
+    errors: true
+
+    # World 6
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        import 'lib1.dart';
+    expectedLibraryCount: 2
+    advancedInvalidation: outlineChange
+    errors: false
+
+    # World 7
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        import 'lib2.dart';
+    expectedLibraryCount: 2
+    advancedInvalidation: outlineChange
+    errors: false
+
+    # World 8
+  - entry: changedEntry.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    sources:
+      changedEntry.dart: |
+        import 'lib1.dart';
+    expectedLibraryCount: 2
+    advancedInvalidation: noDirectlyInvalidated
+    errors: false
+
+    # World 9
+  - entry: changedEntry.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - changedEntry.dart
+    sources:
+      changedEntry.dart: |
+        import 'lib2.dart';
+        import 'lib1.dart';
+    expectedLibraryCount: 3
+    advancedInvalidation: outlineChange
+    errors: true

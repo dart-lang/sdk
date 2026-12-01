@@ -12,7 +12,6 @@ import 'package:analysis_server/src/services/completion/dart/candidate_suggestio
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/dart_completion_suggestion.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_computer.dart';
-import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analysis_server/src/services/completion/dart/utilities.dart';
 import 'package:analysis_server/src/utilities/extensions/ast.dart';
 import 'package:analysis_server/src/utilities/extensions/element.dart';
@@ -1357,7 +1356,8 @@ class SuggestionBuilder {
           request.target.containingNode,
           request.target.entity!,
         );
-      } else if (elementKindRelevance[location] case var locationTable?) {
+      } else if (request.featureComputer.elementKindRelevanceFor(location)
+          case var locationTable?) {
         var kind = request.featureComputer.computeElementKind2(element);
         if (locationTable[kind] == null) {
           listener.missingElementKindEntryFor(location, kind);
@@ -1607,15 +1607,16 @@ abstract class SuggestionListener {
   );
 
   /// Invoked when an element kind feature cannot be produced because there is
-  /// no entry for [elementKind] in the `elementKindRelevance` table associated
-  /// with the [completionLocation].
+  /// no entry for [elementKind] in the active element kind relevance table
+  /// associated with the [completionLocation].
   void missingElementKindEntryFor(
     String completionLocation,
     protocol.ElementKind elementKind,
   );
 
   /// Invoked when an element kind feature cannot be produced because there is
-  /// no `elementKindRelevance` table associated with the [completionLocation].
+  /// no active element kind relevance table associated with the
+  /// [completionLocation].
   void missingElementKindTableFor(String completionLocation);
 }
 

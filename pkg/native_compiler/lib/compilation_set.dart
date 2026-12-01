@@ -13,6 +13,7 @@ import 'package:native_compiler/back_end/asm_intrinsics.dart';
 import 'package:native_compiler/back_end/code.dart';
 import 'package:native_compiler/back_end/stub_code_generator.dart';
 import 'package:native_compiler/configuration.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/front_end/recognized_methods.dart';
 import 'package:native_compiler/runtime/type_utils.dart';
 import 'package:native_compiler/snapshot/image_writer.dart';
@@ -23,10 +24,12 @@ class CompilationSet {
   final List<ast.Library> libraries;
   final Configuration config;
   final FunctionRegistry functionRegistry = FunctionRegistry();
+  final FfiUtils ffiUtils = FfiUtils();
   final List<CFunction> _pendingFunctions = [];
   final ImageWriter _imageWriter;
   late final RecognizedMethods recognizedMethods = VmRecognizedMethods(
     functionRegistry,
+    ffiUtils,
     config.objectLayout,
     config.targetCPU,
     config.targetOS,
@@ -164,6 +167,7 @@ class CompilationSet {
         .createPipeline(
           function,
           functionRegistry,
+          ffiUtils,
           _stubFactory,
           _asmIntrinsics,
           _consumeGeneratedCode,

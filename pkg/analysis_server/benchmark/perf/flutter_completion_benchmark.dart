@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
+import '../../test/support/sdk_paths.dart';
 import '../benchmarks.dart';
 import 'memory_tests.dart';
 
@@ -44,6 +45,8 @@ class FlutterCompletionBenchmark extends Benchmark implements FlutterBenchmark {
     if (!quick) {
       deleteServerCache();
     }
+
+    await SdkPath(dartSdkPath).compileAnalysisServer(useKernel: true);
 
     var test = testConstructor();
     if (verbose) {

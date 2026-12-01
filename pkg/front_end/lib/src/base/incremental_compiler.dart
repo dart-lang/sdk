@@ -148,6 +148,7 @@ import 'incremental_compiler_cache_impl.dart' show IncrementalCompilerCacheImpl;
 import 'incremental_compiler_utils.dart' show MD5Ish;
 import 'incremental_serializer.dart' show IncrementalSerializer;
 import 'library_graph.dart' show LibraryGraph;
+import 'loader.dart' show untranslatableUriScheme;
 import 'lookup_result.dart' show LookupResult;
 import 'messages.dart'
     show DiagnosticMessageFromJson, Message, ProblemReporting;
@@ -431,17 +432,20 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     _benchmarker
     // Coverage-ignore(suite): Not run.
     ?.enterPhase(BenchmarkPhases.incremental_cleanup);
-    Set<Uri> partsUsed = {};
+    Set<Uri> partsStillIncluded = {};
+    Set<Uri> partsStillReferenced = {};
     for (DillLibraryBuilder library in reusedResult.reusedLibraries) {
       for (LibraryPart part in library.library.parts) {
-        partsUsed.add(part.fileUri);
+        partsStillReferenced.add(part.fileUri);
+        if (part.isIncluded) partsStillIncluded.add(part.fileUri);
       }
     }
     _cleanupRemovedBuilders(
       lastGoodKernelTarget,
       reusedResult,
       uriTranslator,
-      partsUsed,
+      partsStillIncluded: partsStillIncluded,
+      partsStillReferenced: partsStillReferenced,
     );
     _recreateDillTargetIfPackageWasUpdated(uriTranslator, c);
     ClassHierarchy? hierarchy = lastGoodKernelTarget?.loader.hierarchy;
@@ -491,7 +495,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
           experimentalInvalidation,
           uriTranslator,
         );
-    entryPoints = currentKernelTarget.setEntryPoints(entryPoints);
+    entryPoints = await currentKernelTarget.setEntryPoints(entryPoints);
 
     _benchmarker
     // Coverage-ignore(suite): Not run.
@@ -1044,7 +1048,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
       for (DillLibraryBuilder library
           in experimentalInvalidation.rebuildBodies) {
         CompilationUnit newMainCompilationUnit = currentKernelTarget.loader
-            .readAsEntryPoint(
+            .readAsEntryPointLibrary(
               library.importUri,
               fileUri: library.fileUri,
               referencesFromIndex: new IndexedLibrary(library.library),
@@ -1238,9 +1242,10 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
   void _cleanupRemovedBuilders(
     IncrementalKernelTarget? lastGoodKernelTarget,
     ReusageResult reusedResult,
-    UriTranslator uriTranslator,
-    Set<Uri> partsUsed,
-  ) {
+    UriTranslator uriTranslator, {
+    required Set<Uri> partsStillIncluded,
+    required Set<Uri> partsStillReferenced,
+  }) {
     bool removedDillBuilders = false;
     for (LibraryBuilder builder in reusedResult.notReusedLibraries) {
       _cleanupSourcesForBuilder(
@@ -1249,7 +1254,8 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
         builder,
         uriTranslator,
         context.uriToSource,
-        partsUsed: partsUsed,
+        partsStillReferenced: partsStillReferenced,
+        partsStillIncluded: partsStillIncluded,
       );
       _incrementalSerializer
       // Coverage-ignore(suite): Not run.
@@ -1266,7 +1272,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
       _componentProblems.removeLibrary(
         builder.library,
         uriTranslator,
-        partsUsed,
+        partsStillIncluded: partsStillIncluded,
       );
     }
 
@@ -1875,7 +1881,8 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     }
 
     LibraryGraph graph = new LibraryGraph(libraryMap);
-    Set<Uri> partsUsed = new Set<Uri>();
+    Set<Uri> partsStillReferenced = new Set<Uri>();
+    Set<Uri> partsStillIncluded = new Set<Uri>();
     while (worklist.isNotEmpty && potentiallyReferencedLibraries.isNotEmpty) {
       Uri uri = worklist.removeLast();
       if (libraryMap.containsKey(uri)) {
@@ -1891,7 +1898,8 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
             inputLibrariesFiltered?.add(library);
           }
           for (LibraryPart part in library.parts) {
-            partsUsed.add(part.fileUri);
+            partsStillReferenced.add(part.fileUri);
+            if (part.isIncluded) partsStillIncluded.add(part.fileUri);
           }
         }
       }
@@ -1920,10 +1928,15 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
           uriTranslator,
           context.uriToSource,
           uriToSourceExtra: uriToSource,
-          partsUsed: partsUsed,
+          partsStillReferenced: partsStillReferenced,
+          partsStillIncluded: partsStillIncluded,
         );
         _userBuilders?.remove(uri);
-        _componentProblems.removeLibrary(lib, uriTranslator, partsUsed);
+        _componentProblems.removeLibrary(
+          lib,
+          uriTranslator,
+          partsStillIncluded: partsStillIncluded,
+        );
 
         // Technically this isn't necessary as the uri is not a package-uri.
         _incrementalSerializer
@@ -1953,7 +1966,10 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
 
   /// Internal method.
   ///
-  /// [partsUsed] indicates part uris that are used by (other/alive) libraries.
+  /// [partsStillReferenced] indicates part uris that are referenced by
+  /// (other/alive) libraries.
+  /// [partsStillIncluded] indicates part uris that are referenced and included
+  /// by (other/alive) libraries.
   /// Those parts will not be cleaned up. This is useful when a part has been
   /// "moved" to be part of another library.
   void _cleanupSourcesForBuilder(
@@ -1963,14 +1979,32 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     UriTranslator uriTranslator,
     Map<Uri, Source> uriToSource, {
     Map<Uri, Source>? uriToSourceExtra,
-    required Set<Uri> partsUsed,
+    required Set<Uri> partsStillReferenced,
+    required Set<Uri> partsStillIncluded,
   }) {
-    uriToSource.remove(builder.fileUri);
-    uriToSourceExtra?.remove(builder.fileUri);
+    // If a part was previously imported it got a library. Now it was removed,
+    // but if we still use it as a part, we shouldn't remove the
+    // uri-to-source mapping.
+    if (!partsStillReferenced.contains(builder.fileUri)) {
+      uriToSource.remove(builder.fileUri);
+      uriToSourceExtra?.remove(builder.fileUri);
+    } else if (!partsStillIncluded.contains(builder.fileUri)) {
+      // Still referenced, but not included: Keep the source,
+      // but there's no more constant coverage.
+      uriToSource[builder.fileUri]
+          // Coverage-ignore(suite): Not run.
+          ?.constantCoverageConstructors
+          // Coverage-ignore(suite): Not run.
+          ?.clear();
+      // Coverage-ignore-block(suite): Not run.
+      uriToSourceExtra?[builder.fileUri]?.constantCoverageConstructors?.clear();
+    }
+
     Library lib = builder.library;
     for (LibraryPart part in lib.parts) {
       Uri partFileUri = part.fileUri;
-      if (partsUsed.contains(partFileUri)) {
+      if (partsStillIncluded.contains(partFileUri)) {
+        // We keep both source and constant coverage.
         continue;
       }
 
@@ -2001,9 +2035,21 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
           continue;
         }
       }
-      uriToSource.remove(partFileUri);
-      // Coverage-ignore-block(suite): Not run.
-      uriToSourceExtra?.remove(partFileUri);
+
+      // Not used as library.
+      if (!partsStillReferenced.contains(partFileUri)) {
+        // Not used as library or referenced as a part. Remove the source.
+        uriToSource.remove(partFileUri);
+        uriToSourceExtra?.remove(partFileUri);
+      } else {
+        // Still referenced, but not included: Keep the source,
+        // but there's no more constant coverage.
+        uriToSource[partFileUri]?.constantCoverageConstructors
+            // Coverage-ignore(suite): Not run.
+            ?.clear();
+        // Coverage-ignore-block(suite): Not run.
+        uriToSourceExtra?[partFileUri]?.constantCoverageConstructors?.clear();
+      }
     }
   }
 
@@ -2179,6 +2225,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
                 libraryBuilder.conditionalImportSupported,
             importability: libraryBuilder.importability,
             forPatchLibrary: false,
+            readAsPart: false,
             referenceIsPartOwner: null,
             packageUri: null,
             augmentationRoot: null,
@@ -2236,6 +2283,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
         conditionalImportSupported: libraryBuilder.conditionalImportSupported,
         importability: libraryBuilder.importability,
         forPatchLibrary: false,
+        readAsPart: false,
         referenceIsPartOwner: null,
         packageUri: null,
         augmentationRoot: null,
@@ -2729,7 +2777,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     // etc.).
     List<Uri> invalidatedImportUris = [];
 
-    bool isInvalidated(Uri importUri, Uri? fileUri) {
+    bool isInvalidated(Uri importUri, Uri fileUri) {
       // Check translation of package uris before checking direct invalidation
       // to ensure proper setting of [invalidatedBecauseOfPackageUpdate].
       if (_hasToCheckPackageUris &&
@@ -2761,8 +2809,13 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
       }
 
       if (invalidatedUris.contains(importUri)) return true;
-      if (importUri != fileUri && invalidatedUris.contains(fileUri)) {
-        return true;
+      if (importUri != fileUri) {
+        if (invalidatedUris.contains(fileUri)) {
+          return true;
+        }
+        if (fileUri.isScheme(untranslatableUriScheme)) {
+          return true;
+        }
       }
 
       if (builders[importUri]?.isSynthetic ?? false) return true;
@@ -2846,7 +2899,6 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
       if (current != null) {
         Set<Uri>? s = directDependencies[current.importUri];
         if (current.importUri != removed) {
-          // Coverage-ignore-block(suite): Not run.
           if (s == null) {
             s = directDependencies[removed];
           } else {
@@ -3746,7 +3798,7 @@ class _InitializationFromExperimentalCache
           entryPoints,
           dillLoadedData,
         );
-    kernelTarget.setEntryPoints(entryPoints);
+    await kernelTarget.setEntryPoints(entryPoints);
     context.options.temporarilySkipReporting = true;
     bool? enableColorsRaw = colors.enableColorsRaw;
     colors.enableColors = false;
@@ -3919,16 +3971,16 @@ class _ComponentProblems {
   /// This is useful when a part has been "moved" to be part of another library.
   void removeLibrary(
     Library lib,
-    UriTranslator uriTranslator,
-    Set<Uri> partsUsed,
-  ) {
+    UriTranslator uriTranslator, {
+    required Set<Uri> partsStillIncluded,
+  }) {
     if (_remainingComponentProblems.isNotEmpty) {
       _remainingComponentProblems.remove(lib.fileUri);
       // Remove parts too.
       for (LibraryPart part in lib.parts) {
         // Coverage-ignore-block(suite): Not run.
         Uri partUri = part.fileUri;
-        if (partsUsed.contains(partUri)) continue;
+        if (partsStillIncluded.contains(partUri)) continue;
         _remainingComponentProblems.remove(partUri);
       }
     }
@@ -3978,6 +4030,11 @@ class _ComponentProblems {
                   message.involvedFiles!.isNotEmpty),
           jsonString,
         );
+        if (message.codeName == diag.partTwice.name) {
+          // Part used twice as a component problem is issued by the compiler
+          // for the program every time and should not be reissued here.
+          continue;
+        }
         if (message.uri != null) {
           List<DiagnosticMessageFromJson> messages =
               _remainingComponentProblems[message.uri!] ??=

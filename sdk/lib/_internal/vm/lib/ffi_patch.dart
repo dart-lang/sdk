@@ -1957,7 +1957,11 @@ class Native<T> {
           >()
           .asFunction<int Function(Object, Object, int)>();
 
+  // Resolves FFI native C function pointer.
   @pragma('vm:entry-point')
-  static int _ffi_resolver_function(Object a, Object s, int n) =>
-      _ffi_resolver(a, s, n);
+  static int _ffi_resolver_function(
+    Object assetId,
+    Object symbol,
+    int numArgs,
+  ) => _ffi_resolver(assetId, symbol, numArgs);
 }

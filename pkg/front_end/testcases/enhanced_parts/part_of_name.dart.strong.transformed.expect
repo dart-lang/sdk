@@ -2,11 +2,11 @@ library lib;
 //
 // Problems in library:
 //
-// pkg/front_end/testcases/enhanced_parts/part_of_name_part.dart:5:9: Error: The 'part of' directive can't use a name with the enhanced-parts feature.
+// pkg/front_end/testcases/enhanced_parts/part_of_name.dart:7:6: Error: The 'part of' directive can't use a name with the enhanced-parts feature.
 // Try using 'part of' with a URI instead.
-// part of lib;
-//         ^
+// part 'part_of_name_part.dart';
+//      ^
 //
 import self as self;
 
-part part_of_name_part.dart;
+part part_of_name_part.dart /* not included */;

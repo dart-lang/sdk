@@ -267,6 +267,18 @@ const Set<FPRegister> allFPRegisters = {
   V31,
 };
 
+/// Floating-point argument registers according to the C ABI.
+const List<FPRegister> abiArgumentFPRegisters = [
+  V0,
+  V1,
+  V2,
+  V3,
+  V4,
+  V5,
+  V6,
+  V7,
+];
+
 const Set<FPRegister> reservedFPRegisters = {fpTempReg};
 
 /// Floating-point registers preserved by a call according to C ABI
@@ -391,6 +403,9 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
   final ObjectLayout objectLayout;
 
   Arm64Assembler(super.vmOffsets, super.addCallSiteMetadata, this.objectLayout);
+
+  /// Size of each instruction in bytes.
+  static const int instructionSize = 4;
 
   @override
   int get currentPcOffset => length << 2;
@@ -2376,6 +2391,17 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
   void nop() {
     emit(
       B31 | B30 | B28 | B26 | B24 | B17 | B16 | B13 | B4 | B3 | B2 | B1 | B0,
+    );
+  }
+
+  /// Form PC-relative address: [rd] = PC of this instruction + [offset].
+  void adr(Register rd, int offset) {
+    assert(_isInt(21, offset));
+    emit(
+      B28 |
+          ((offset & 0x3) << 29) |
+          (((offset >> 2) & 0x7ffff) << 5) |
+          rd.encodingRd(),
     );
   }
 

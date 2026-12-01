@@ -133,14 +133,14 @@ suggestions
     kind: parameter
   $1
     kind: parameter
-  this.named
-    kind: getter
-  this.$1
-    kind: getter
   this?.$1
     kind: identifier
   this?.named
     kind: identifier
+  this.named
+    kind: getter
+  this.$1
+    kind: getter
 ''');
   }
 

@@ -3363,17 +3363,6 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression inferredIterable = popRewrite() as Expression;
 
     DartType elementType = result.elementType.unwrapTypeView();
-    inferredIterable = ensureAssignable(
-      wrapType(
-        const DynamicType(),
-        isAsync ? coreTypes.streamClass : coreTypes.iterableClass,
-        Nullability.nonNullable,
-      ),
-      result.expressionType.unwrapTypeView(),
-      inferredIterable,
-      errorTemplate: diag.forInLoopTypeNotIterable,
-      assignedNode: iterable,
-    );
 
     DeclaredVariable loopVariable = extern.createUninitializedVariable(
       type: elementType,
@@ -3389,17 +3378,40 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     return new PatternForInData(
       loopVariable: loopVariable,
       iterable: inferredIterable,
-      computePatternVariableDeclaration: () =>
-          extern.createPatternVariableDeclaration(
-            pattern: outputPattern,
-            initializer: extern.createVariableGet(
-              loopVariable,
-              fileOffset: inOffset,
-            ),
-            isFinal: false,
-            fileOffset: inOffset,
-            matchedValueType: matchedValueType,
-          ),
+      patternVariableDeclaration: extern.createPatternVariableDeclaration(
+        pattern: outputPattern,
+        initializer: extern.createVariableGet(
+          loopVariable,
+          fileOffset: inOffset,
+        ),
+        isFinal: false,
+        fileOffset: inOffset,
+        matchedValueType: matchedValueType,
+      ),
+    );
+  }
+
+  @override
+  void handle_patternForIn_afterExpression(
+    InternalNode node,
+    InternalExpression expression, {
+    required bool hasAwait,
+    required SharedTypeView expressionType,
+    required SharedTypeView elementType,
+  }) {
+    Expression inferredIterable = popRewrite() as Expression;
+    pushRewrite(
+      ensureAssignable(
+        wrapType(
+          const DynamicType(),
+          hasAwait ? coreTypes.streamClass : coreTypes.iterableClass,
+          Nullability.nonNullable,
+        ),
+        expressionType.unwrapTypeView(),
+        inferredIterable,
+        errorTemplate: diag.forInLoopTypeNotIterable,
+        assignedNode: expression,
+      ),
     );
   }
 

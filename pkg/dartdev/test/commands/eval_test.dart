@@ -359,44 +359,161 @@ void main(List<String> args) {
   });
 
   group('DartdevRunner top-level eval option rejection', () {
-    test('raw dart -e throws UsageException', () async {
-      const args = ['--suppress-analytics', '-e', 'void main() { print(1); }'];
+    const suppressAnalytics = '--suppress-analytics';
+    const sampleCode = 'void main() { print(1); }';
+
+    void expectRunOptionHint(
+      String description,
+      List<String> args,
+      String expectedHint, {
+      List<String> vmArgs = const <String>[],
+    }) {
+      test(
+        '$description throws UsageException pointing to $expectedHint',
+        () async {
+          final runner = DartdevRunner(args, vmArgs: vmArgs);
+          await expectLater(
+            runner.run(args),
+            throwsA(
+              isA<UsageException>().having(
+                (e) => e.toString(),
+                'toString()',
+                contains(expectedHint),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    expectRunOptionHint(
+      'raw dart -e',
+      const [suppressAnalytics, '-e', sampleCode],
+      'dart run -e',
+    );
+    expectRunOptionHint(
+      'raw dart -e<code> (attached)',
+      const [suppressAnalytics, '-e$sampleCode'],
+      'dart run -e',
+    );
+    expectRunOptionHint(
+      'raw dart --eval',
+      const [suppressAnalytics, '--$evalOption', sampleCode],
+      'dart run --$evalOption',
+    );
+    expectRunOptionHint(
+      'raw dart --eval=<code>',
+      const [suppressAnalytics, '--$evalOption=$sampleCode'],
+      'dart run --$evalOption',
+    );
+    expectRunOptionHint(
+      'raw dart -P <pkg>',
+      const [suppressAnalytics, '-P', 'path'],
+      'dart run -P',
+    );
+    expectRunOptionHint(
+      'raw dart -P<pkg> (attached)',
+      const [suppressAnalytics, '-Ppath'],
+      'dart run -P',
+    );
+    expectRunOptionHint(
+      'raw dart --package-constraint <pkg>',
+      const [suppressAnalytics, '--$packageConstraintOption', 'path'],
+      'dart run --$packageConstraintOption',
+    );
+    expectRunOptionHint(
+      'raw dart --package-constraint=<pkg>',
+      const [suppressAnalytics, '--$packageConstraintOption=path'],
+      'dart run --$packageConstraintOption',
+    );
+    expectRunOptionHint(
+      'dart --eval via vmArgs (space-separated)',
+      const [sampleCode],
+      'dart run --$evalOption',
+      vmArgs: const ['--$evalOption'],
+    );
+    expectRunOptionHint(
+      'dart --eval=<code> with trailing arg via vmArgs',
+      const ['extra_arg'],
+      'dart run --$evalOption',
+      vmArgs: const ['--$evalOption=$sampleCode'],
+    );
+    expectRunOptionHint(
+      'dart --package-constraint via vmArgs (space-separated)',
+      const ['path'],
+      'dart run --$packageConstraintOption',
+      vmArgs: const ['--$packageConstraintOption'],
+    );
+
+    test('unrelated unknown global option does not suggest dart run', () async {
+      const args = [suppressAnalytics, '-x'];
       final runner = DartdevRunner(args);
       await expectLater(
         runner.run(args),
-        throwsA(isA<UsageException>()),
+        throwsA(
+          isA<UsageException>().having(
+            (e) => e.toString(),
+            'toString()',
+            allOf(isNot(contains('dart run')), contains('Usage: dart')),
+          ),
+        ),
       );
     });
 
-    test('raw dart -P <pkg> throws UsageException', () async {
-      const args = ['--suppress-analytics', '-P', 'path'];
+    test('unknown -e on a subcommand does not suggest dart run -e', () async {
+      const args = [suppressAnalytics, 'analyze', '-e'];
       final runner = DartdevRunner(args);
       await expectLater(
         runner.run(args),
-        throwsA(isA<UsageException>()),
-      );
-    });
-
-    test('raw dart --eval throws UsageException', () async {
-      const args = [
-        '--suppress-analytics',
-        '--eval',
-        'void main() { print(1); }',
-      ];
-      final runner = DartdevRunner(args);
-      await expectLater(
-        runner.run(args),
-        throwsA(isA<UsageException>()),
+        throwsA(
+          isA<UsageException>().having(
+            (e) => e.toString(),
+            'toString()',
+            isNot(contains('dart run -e')),
+          ),
+        ),
       );
     });
   });
 
   group('end-to-end process execution', () {
-    test('dart -e exits with usage exit code 64', () async {
-      final p = project();
-      final result = await p.run(['-e', 'void main() {}']);
-      expect(result.exitCode, equals(DartdevRunner.usageExitCode));
-    });
+    const sampleCode = 'void main() {}';
+    const samplePackage = 'path';
+    const topLevelOptionCases = <(String, List<String>)>[
+      ('-e', ['-e', sampleCode]),
+      ('--$evalOption', ['--$evalOption', sampleCode]),
+      ('--$evalOption', ['--$evalOption=$sampleCode']),
+      ('-P', ['-P', samplePackage]),
+      (
+        '--$packageConstraintOption',
+        [
+          '--$packageConstraintOption',
+          samplePackage,
+        ],
+      ),
+      (
+        '--$packageConstraintOption',
+        [
+          '--$packageConstraintOption=$samplePackage',
+        ],
+      ),
+    ];
+
+    for (final (option, args) in topLevelOptionCases) {
+      test(
+        'dart ${args.join(' ')} exits with usage exit code and suggests dart run $option',
+        () async {
+          final p = project();
+          final result = await p.run(args);
+          expect(
+            result.exitCode,
+            equals(DartdevRunner.usageExitCode),
+            reason: 'stderr: ${result.stderr}',
+          );
+          expect(result.stderr, contains('Did you mean "dart run $option"?'));
+        },
+      );
+    }
 
     test(
       'dart run -e succeeds from a directory with no pubspec.yaml or package_config.json',

@@ -12,7 +12,7 @@ worlds:
         main() {}
       lib.dart: |
         methodFromLib() {}
-    expectedLibraryCount: 2
+    expectedLibraryCount: 1
 
   - entry: main.dart
     errors: true
@@ -20,7 +20,7 @@ worlds:
     expectInitializeFromDill: false
     invalidate:
       - main.dart
-    expectedLibraryCount: 2
+    expectedLibraryCount: 1
     advancedInvalidation: problemsInLibrary
 
   - entry: main.dart
@@ -29,5 +29,26 @@ worlds:
     expectInitializeFromDill: false
     invalidate:
       - lib.dart
-    expectedLibraryCount: 2
+    expectedLibraryCount: 1
+    advancedInvalidation: problemsInLibrary
+
+  - entry: main.dart
+    errors: false
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        main() {}
+    expectedLibraryCount: 1
+    advancedInvalidation: problemsInLibrary
+
+  - entry: main.dart
+    errors: false
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    expectedLibraryCount: 1
     advancedInvalidation: bodiesOnly

@@ -257,6 +257,7 @@ analyzer/tool/experiments/experiments_test: Skip # https://github.com/dart-lang/
 analyzer_plugin/test/src/utilities/change_builder/change_builder_dart_test: Slow, Pass
 analyzer_plugin/test/src/utilities/completion/optype_test: Slow, Pass
 dap_adapters/test/dap/integration/*: Slow, Pass
+dart_data_home/test/dart_data_home_node_test: SkipByDesign # Uses dart:js_interop
 dartdev/test/*: Slow, Pass
 dds/test/devtools_server/server_connection_api_test: Slow, Pass
 dds/test/devtools_server/server_connection_vm_service_test: Slow, Pass
@@ -265,6 +266,8 @@ test_runner/test/update_error_cmdline_test: Slow, Pass
 [ $runtime != vm ]
 dap_adapters/test/*: SkipByDesign # Only meant to run on vm
 dart2js_info/test/*: SkipByDesign # Only meant to run on vm
+dart_data_home/test/dart_data_home_test: SkipByDesign # Uses dart:io
+dart_data_home/test/pid_files_test: SkipByDesign # Uses dart:io
 dds/test/*: SkipByDesign # Only meant to run on vm
 dev_compiler/test/options/*: SkipByDesign
 frontend_server/test/*: SkipByDesign # Only meant to run on vm

@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
+import '../../test/support/sdk_paths.dart';
 import '../benchmarks.dart';
 import 'memory_tests.dart';
 
@@ -33,6 +34,8 @@ class AnalysisBenchmark extends Benchmark {
     bool quick = false,
     bool verbose = false,
   }) async {
+    await SdkPath(dartSdkPath).compileAnalysisServer(useKernel: true);
+
     var stopwatch = Stopwatch()..start();
 
     var test = testConstructor();
@@ -183,6 +186,8 @@ class ColdAnalysisBenchmark extends Benchmark {
     if (!quick) {
       deleteServerCache();
     }
+
+    await SdkPath(dartSdkPath).compileAnalysisServer(useKernel: true);
 
     var stopwatch = Stopwatch()..start();
 

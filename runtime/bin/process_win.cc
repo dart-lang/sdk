@@ -217,7 +217,9 @@ enum NamedPipeType { kInheritRead, kInheritWrite, kInheritNone };
 
 // Create a pipe for communicating with a new process. The handles array
 // will contain the read and write ends of the pipe. Based on the type
-// one of the handles will be inheritable.
+// one of the handles will be inheritable. This uses a named pipe instead of an
+// anonymous pipe because Windows provides no way to create an anonymous pipe
+// that supports overlapped I/O.
 // NOTE: If this function returns false the handles might have been allocated
 // and the caller should make sure to close them in case of an error.
 static bool CreateProcessPipe(HANDLE handles[2],
@@ -343,9 +345,9 @@ static int GenerateNames(wchar_t pipe_names[Count][kMaxPipeNameSize]) {
     return status;
   }
   for (int i = 0; i < Count; i++) {
-    static const wchar_t* prefix = L"\\\\.\\Pipe\\dart";
-    _snwprintf(pipe_names[i], kMaxPipeNameSize, L"%s_%s_%d", prefix,
-               uuid_string, i + 1);
+    // To work under app containers, must use the prefix `\\.\pipe\LOCAL\`.
+    _snwprintf(pipe_names[i], kMaxPipeNameSize,
+               L"\\\\.\\pipe\\LOCAL\\dart_%s_%d", uuid_string, i + 1);
   }
   status = RpcStringFreeW(&uuid_string);
   if (status != RPC_S_OK) {

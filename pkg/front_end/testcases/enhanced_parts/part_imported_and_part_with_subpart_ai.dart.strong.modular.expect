@@ -1,0 +1,28 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_parts/part_imported_and_part_with_subpart_ai.dart:5:1: Error: Can't import 'pkg/front_end/testcases/enhanced_parts/part_imported_and_part_with_subpart_ai_part1.dart', because it has a 'part of' declaration.
+// Try removing the 'part of' declaration, or using 'pkg/front_end/testcases/enhanced_parts/part_imported_and_part_with_subpart_ai_part1.dart' as a part.
+// import 'part_imported_and_part_with_subpart_ai_part1.dart';
+// ^
+//
+import self as self;
+
+import "org-dartlang-testcase:///part_imported_and_part_with_subpart_ai_part1.dart";
+
+part part_imported_and_part_with_subpart_ai_part1.dart;
+part part_imported_and_part_with_subpart_ai_part2.dart;
+
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_parts/part_imported_and_part_with_subpart_ai_part1.dart:1:1: Error: This part doesn't have a containing library.
+// Try removing the 'part of' declaration.
+// // Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
+// ^
+//
+import self as self2;
+
+part part_imported_and_part_with_subpart_ai_part2.dart /* not included */;

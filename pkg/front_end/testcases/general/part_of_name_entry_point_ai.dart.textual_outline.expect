@@ -1,0 +1,3 @@
+part of foo;
+
+void part() {}

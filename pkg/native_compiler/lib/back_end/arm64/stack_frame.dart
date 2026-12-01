@@ -165,6 +165,10 @@ final class Arm64StackFrame extends StackFrame {
         return 1; // Result for BoxDouble runtime call.
       case BoxSimd():
         return 1; // Result for BoxFloat32x4/BoxFloat64x2/BoxInt32x4 runtime call.
+      case FfiNativeAddress():
+        return 3; // 3 arguments for Native._ffi_resolver_function call.
+      case FfiCall():
+        return instr.numberOfHandleArguments; // Slots for handle arguments.
       default:
         return 0;
     }

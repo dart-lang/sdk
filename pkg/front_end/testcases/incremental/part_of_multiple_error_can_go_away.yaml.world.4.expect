@@ -1,0 +1,32 @@
+main = <No Member>;
+//
+// Problems in component:
+//
+// org-dartlang-test:///part.dart: Error: Can't use 'org-dartlang-test:///part.dart' as a part more than once.
+// org-dartlang-test:///lib1.dart:2:6: Context: Used as a part in this library.
+// part 'part.dart';
+//      ^
+// org-dartlang-test:///lib2.dart:2:6: Context: Used as a part in this library.
+// part 'part.dart';
+//      ^
+//
+library libName from "org-dartlang-test:///lib1.dart" as lib {
+
+  part part.dart;
+  static method lib1Method() → void {}
+  static method /* from org-dartlang-test:///part.dart */ partMethod1() → void {}
+  static method /* from org-dartlang-test:///part.dart */ partMethod2() → void {}
+}
+library libName from "org-dartlang-test:///lib2.dart" as lib2 {
+
+  part part.dart;
+  static method lib2Method() → void {}
+  static method /* from org-dartlang-test:///part.dart */ partMethod1() → void {}
+  static method /* from org-dartlang-test:///part.dart */ partMethod2() → void {}
+}
+library from "org-dartlang-test:///main.dart" as main {
+
+  import "org-dartlang-test:///lib1.dart";
+  import "org-dartlang-test:///lib2.dart";
+
+}
