@@ -628,6 +628,11 @@ void SourceReport::VisitField(JSONArray* jsarr,
                               const Field& field,
                               CompileMode compile_mode) {
   if (ShouldSkipField(field) || !field.HasInitializerFunction()) return;
+  // Constructors initialize non-late instance fields inline. The initializer
+  // functions of these fields are only run when a hot reload adds a field to
+  // existing instances, and the bytecode reader creates them for all such
+  // fields with initializers, so they aren't reported.
+  if (!field.is_static() && !field.is_late()) return;
   const Function& func = Function::Handle(field.InitializerFunction());
   VisitFunction(jsarr, func, compile_mode);
 }
