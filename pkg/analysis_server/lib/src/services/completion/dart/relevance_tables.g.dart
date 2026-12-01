@@ -4,7 +4,7 @@
 
 // This file has been automatically generated. Please do not edit it manually.
 // To regenerate the file, use the script
-// "pkg/analysis_server/tool/completion_metrics/relevance_table_generator.dart",
+// "pkg/analysis_server/tool/code_completion/relevance_table_generator.dart",
 // passing it the location of a corpus of code that is large enough for the
 // computed values to be statistically meaningful.
 
@@ -1708,6 +1708,12 @@ const defaultKeywordRelevance = {
   },
 };
 
+// Temporary aliases that use the same data for test files until relevance
+// tables are regenerated from a new corpus.
+const defaultTestElementKindRelevance = defaultElementKindRelevance;
+
+const defaultTestKeywordRelevance = defaultKeywordRelevance;
+
 /// A table keyed by completion location and element kind whose values are the
 /// ranges of the relevance of those element kinds in those locations.
 Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance =
@@ -1717,3 +1723,15 @@ Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance =
 /// ranges of the relevance of those keywords in those locations.
 Map<String, Map<String, ProbabilityRange>> keywordRelevance =
     defaultKeywordRelevance;
+
+/// A table keyed by completion location and element kind whose values are the
+/// ranges of the relevance of those element kinds in those locations when
+/// completing in test files.
+Map<String, Map<ElementKind, ProbabilityRange>> testElementKindRelevance =
+    defaultTestElementKindRelevance;
+
+/// A table keyed by completion location and keyword whose values are the
+/// ranges of the relevance of those keywords in those locations when
+/// completing in test files.
+Map<String, Map<String, ProbabilityRange>> testKeywordRelevance =
+    defaultTestKeywordRelevance;

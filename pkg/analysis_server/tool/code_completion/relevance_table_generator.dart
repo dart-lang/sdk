@@ -9,6 +9,8 @@ import 'package:_fe_analyzer_shared/src/base/syntactic_entity.dart';
 import 'package:analysis_server/src/protocol_server.dart' show ElementKind;
 import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
+import 'package:analysis_server/src/utilities/extensions/file_state.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/context_root.dart';
 import 'package:analyzer/dart/analysis/results.dart';
@@ -21,6 +23,7 @@ import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/src/dart/analysis/results.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
 import 'package:analyzer/src/utilities/extensions/ast.dart';
@@ -42,7 +45,11 @@ Future<void> main(List<String> args) async {
     var provider = PhysicalResourceProvider.INSTANCE;
     var packageRoot = provider.pathContext.normalize(package_root.packageRoot);
 
-    void writeRelevanceTable(RelevanceData data, {String suffix = ''}) {
+    void writeRelevanceTable(
+      RelevanceData data,
+      RelevanceData testData, {
+      String suffix = '',
+    }) {
       var generatedFilePath = provider.pathContext.join(
         packageRoot,
         'analysis_server',
@@ -55,24 +62,33 @@ Future<void> main(List<String> args) async {
       );
       var generatedFile = provider.getFile(generatedFilePath);
 
+      var tables = GeneratedRelevanceTables.compute(
+        data: data,
+        testData: testData,
+      );
       var buffer = StringBuffer();
       var writer = RelevanceTableWriter(buffer);
-      writer.write(data);
+      writer.write(tables);
       generatedFile.writeAsStringSync(buffer.toString());
       DartFormat.formatFile(io.File(generatedFile.path));
     }
 
     if (result.wasParsed('reduceDir')) {
       var data = RelevanceData();
+      var testData = RelevanceData();
       var dir = provider.getFolder(result['reduceDir'] as String);
       var suffix = result.rest.isNotEmpty ? result.rest[0] : '';
       for (var child in dir.getChildren()) {
         if (child is File) {
-          var newData = RelevanceData.fromJson(child.readAsStringSync());
-          data.addData(newData);
+          var decoded = decodeRelevanceData(
+            child.readAsStringSync(),
+            sourcePath: child.path,
+          );
+          data.addData(decoded.data);
+          testData.addData(decoded.testData);
         }
       }
-      writeRelevanceTable(data, suffix: suffix);
+      writeRelevanceTable(data, testData, suffix: suffix);
       return;
     }
 
@@ -84,9 +100,14 @@ Future<void> main(List<String> args) async {
     await computer.compute(rootPath, verbose: result['verbose'] as bool);
     if (result.wasParsed('mapFile')) {
       var mapFile = provider.getFile(result['mapFile'] as String);
-      mapFile.writeAsStringSync(computer.data.toJson());
+      mapFile.writeAsStringSync(
+        json.encode({
+          'data': computer.data.toMap(),
+          'testData': computer.testData.toMap(),
+        }),
+      );
     } else {
-      writeRelevanceTable(computer.data);
+      writeRelevanceTable(computer.data, computer.testData);
     }
     stopwatch.stop();
 
@@ -124,6 +145,32 @@ ArgParser createArgParser() {
     negatable: false,
   );
   return parser;
+}
+
+/// Decodes a JSON-encoded relevance data map file containing both non-test
+/// (`data`) and test (`testData`) tables.
+///
+/// Throws a [FormatException] if [content] does not have the expected format.
+({RelevanceData data, RelevanceData testData}) decodeRelevanceData(
+  String content, {
+  String? sourcePath,
+}) {
+  var decoded = json.decode(content);
+  if (decoded case {
+    'data': Map<String, Object?> rawData,
+    'testData': Map<String, Object?> rawTestData,
+  }) {
+    return (
+      data: RelevanceData.fromMap(rawData),
+      testData: RelevanceData.fromMap(rawTestData),
+    );
+  }
+  var sourceDescription = sourcePath != null ? ' "$sourcePath"' : '';
+  throw FormatException(
+    'Invalid relevance map file$sourceDescription: expected a JSON object '
+    'with "data" and "testData" maps. Re-generate map files with the '
+    'current version of relevance_table_generator.dart.',
+  );
 }
 
 /// Print usage information for this tool.
@@ -181,6 +228,124 @@ bool validateDir(ArgParser parser, String dirPath) {
   return true;
 }
 
+/// Pre-computed completion relevance tables for non-test and test files.
+class GeneratedRelevanceTables {
+  /// The relevance table for element kinds in non-test files.
+  final Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance;
+
+  /// The relevance table for keywords in non-test files.
+  final Map<String, Map<String, ProbabilityRange>> keywordRelevance;
+
+  /// The relevance table for element kinds in test files.
+  final Map<String, Map<ElementKind, ProbabilityRange>>
+  testElementKindRelevance;
+
+  /// The relevance table for keywords in test files.
+  final Map<String, Map<String, ProbabilityRange>> testKeywordRelevance;
+
+  /// Initializes a set of generated relevance tables.
+  const new({
+    required this.elementKindRelevance,
+    required this.keywordRelevance,
+    required this.testElementKindRelevance,
+    required this.testKeywordRelevance,
+  });
+
+  /// Computes the non-test and test relevance tables from [data] and
+  /// [testData], pre-computing fallbacks from the opposite dataset for any
+  /// location missing from a dataset.
+  factory compute({
+    required RelevanceData data,
+    required RelevanceData testData,
+  }) {
+    var (elementKindRelevance, keywordRelevance) = _computeTables(
+      data: data,
+      fallback: testData,
+    );
+    var (testElementKindRelevance, testKeywordRelevance) = _computeTables(
+      data: testData,
+      fallback: data,
+    );
+    return GeneratedRelevanceTables(
+      elementKindRelevance: elementKindRelevance,
+      keywordRelevance: keywordRelevance,
+      testElementKindRelevance: testElementKindRelevance,
+      testKeywordRelevance: testKeywordRelevance,
+    );
+  }
+
+  static (
+    Map<String, Map<ElementKind, ProbabilityRange>>,
+    Map<String, Map<String, ProbabilityRange>>,
+  )
+  _computeTables({
+    required RelevanceData data,
+    required RelevanceData fallback,
+  }) {
+    var elementKindTable = <String, Map<ElementKind, ProbabilityRange>>{};
+    var keywordTable = <String, Map<String, ProbabilityRange>>{};
+    var locations = {...data._byKind.keys, ...fallback._byKind.keys}.toList()
+      ..sort();
+    for (var completionLocation in locations) {
+      var counts =
+          _countsFor(data, completionLocation) ??
+          _countsFor(fallback, completionLocation);
+      if (counts != null) {
+        var totalCount = _totalCount(counts);
+        // TODO(brianwilkerson): If two entries have the same count they ought to
+        //  have the same probability. This doesn't correctly do that.
+        var entries = counts.entries.toList()
+          ..sort((first, second) => first.value.compareTo(second.value));
+
+        var elementKindLocationTable = <ElementKind, ProbabilityRange>{};
+        var keywordLocationTable = <String, ProbabilityRange>{};
+        var cumulativeCount = 0;
+        var lowerBound = 0.0;
+        for (var entry in entries) {
+          var kind = entry.key;
+          cumulativeCount += entry.value;
+          var upperBound = cumulativeCount / totalCount;
+          var range = ProbabilityRange(lower: lowerBound, upper: upperBound);
+          if (kind is _ElementKind) {
+            elementKindLocationTable[kind.elementKind] = range;
+          } else if (kind is _Keyword) {
+            keywordLocationTable[kind.keyword.lexeme] = range;
+          }
+          lowerBound = upperBound;
+        }
+        if (elementKindLocationTable.isNotEmpty) {
+          elementKindTable[completionLocation] = elementKindLocationTable;
+        }
+        if (keywordLocationTable.isNotEmpty) {
+          keywordTable[completionLocation] = keywordLocationTable;
+        }
+      }
+    }
+    return (elementKindTable, keywordTable);
+  }
+
+  /// Returns the counts map for [completionLocation] in [data] if it contains
+  /// at least one observation, or `null` otherwise.
+  static Map<_Kind, int>? _countsFor(
+    RelevanceData data,
+    String completionLocation,
+  ) {
+    var counts = data._byKind[completionLocation];
+    if (counts != null && counts.isNotEmpty) {
+      return counts;
+    }
+    return null;
+  }
+
+  /// Return the total of the counts in the given table of [counts].
+  static int _totalCount(Map<_Kind, int> counts) {
+    return counts.values.fold(
+      0,
+      (previousValue, value) => previousValue + value,
+    );
+  }
+}
+
 /// An object that records the data used to compute the tables.
 class RelevanceData {
   /// A table mapping element kinds and keywords to counts by context.
@@ -190,13 +355,12 @@ class RelevanceData {
   new();
 
   /// Initialize a newly created set of relevance data based on the content of
-  /// the JSON encoded string.
-  new fromJson(String encoded) {
-    var map = json.decode(encoded) as Map<String, dynamic>;
+  /// [map].
+  new fromMap(Map<String, Object?> map) {
     for (var contextEntry in map.entries) {
       var contextMap = _byKind.putIfAbsent(contextEntry.key, () => {});
       for (var kindEntry
-          in (contextEntry.value as Map<String, dynamic>).entries) {
+          in (contextEntry.value as Map<String, Object?>).entries) {
         _Kind kind;
         var key = kindEntry.key;
         if (key.startsWith('e')) {
@@ -238,8 +402,8 @@ class RelevanceData {
     contextMap[key] = (contextMap[key] ?? 0) + 1;
   }
 
-  /// Convert this data to a JSON encoded format.
-  String toJson() {
+  /// Convert this data to a JSON-encodable map.
+  Map<String, Map<String, String>> toMap() {
     var map = <String, Map<String, String>>{};
     for (var contextEntry in _byKind.entries) {
       var kindMap = <String, String>{};
@@ -248,7 +412,7 @@ class RelevanceData {
       }
       map[contextEntry.key] = kindMap;
     }
-    return json.encode(map);
+    return map;
   }
 }
 
@@ -2554,8 +2718,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
 /// An object used to compute metrics for a single file or directory.
 class RelevanceMetricsComputer {
-  /// The metrics data that was computed.
+  /// The metrics data computed from non-test files.
   final RelevanceData data = RelevanceData();
+
+  /// The metrics data computed from test files.
+  final RelevanceData testData = RelevanceData();
 
   /// Initialize a newly created metrics computer that can compute the metrics
   /// in one or more files and directories.
@@ -2570,18 +2737,25 @@ class RelevanceMetricsComputer {
       resourceProvider: PhysicalResourceProvider.INSTANCE,
     );
     var collector = RelevanceDataCollector(data);
+    var testCollector = RelevanceDataCollector(testData);
     for (var context in collection.contexts) {
-      await _computeInContext(context.contextRoot, collector, verbose: verbose);
+      await _computeInContext(
+        context.contextRoot,
+        collector,
+        testCollector,
+        verbose: verbose,
+      );
     }
   }
 
   /// Compute the metrics for the files in the context [root], creating a
-  /// separate context collection to prevent accumulating memory. The metrics
-  /// should be captured in the [collector]. Include additional details in the
-  /// output if [verbose] is `true`.
+  /// separate context collection to prevent accumulating memory. Non-test files
+  /// are recorded into [collector] and test files into [testCollector].
+  /// Include additional details in the output if [verbose] is `true`.
   Future<void> _computeInContext(
     ContextRoot root,
-    RelevanceDataCollector collector, {
+    RelevanceDataCollector collector,
+    RelevanceDataCollector testCollector, {
     required bool verbose,
   }) async {
     // Create a new collection to avoid consuming large quantities of memory.
@@ -2603,7 +2777,7 @@ class RelevanceMetricsComputer {
         //
         // Check for errors that cause the file to be skipped.
         //
-        if (resolvedUnitResult is! ResolvedUnitResult) {
+        if (resolvedUnitResult is! ResolvedUnitResultImpl) {
           print("File $filePath skipped because it couldn't be analyzed.");
           if (verbose) {
             print('');
@@ -2622,9 +2796,12 @@ class RelevanceMetricsComputer {
           continue;
         }
 
-        collector.initializeFrom(resolvedUnitResult);
-        resolvedUnitResult.unit.accept(collector);
-        var identifiersAndKeywords = collector._identifiersAndKeywords;
+        var fileCollector = resolvedUnitResult.fileState.isTestFile
+            ? testCollector
+            : collector;
+        fileCollector.initializeFrom(resolvedUnitResult);
+        resolvedUnitResult.unit.accept(fileCollector);
+        var identifiersAndKeywords = fileCollector._identifiersAndKeywords;
         if (identifiersAndKeywords.isNotEmpty) {
           print('Unrecorded identifiers and keywords in $filePath:');
           for (var token in identifiersAndKeywords) {
@@ -2687,60 +2864,40 @@ class RelevanceTableWriter {
 
   new(this.sink);
 
-  void write(RelevanceData data) {
+  /// Writes the non-test and test relevance [tables] to [sink].
+  void write(GeneratedRelevanceTables tables) {
     writeFileHeader();
-    writeElementKindTable(data);
-    writeKeywordTable(data);
+    writeElementKindTable(
+      'defaultElementKindRelevance',
+      tables.elementKindRelevance,
+    );
+    writeKeywordTable('defaultKeywordRelevance', tables.keywordRelevance);
+    writeElementKindTable(
+      'defaultTestElementKindRelevance',
+      tables.testElementKindRelevance,
+    );
+    writeKeywordTable(
+      'defaultTestKeywordRelevance',
+      tables.testKeywordRelevance,
+    );
     writeFileFooter();
   }
 
-  void writeElementKindTable(RelevanceData data) {
-    sink.writeln();
-    sink.write('''
-const defaultElementKindRelevance = {
-''');
-
-    var byKind = data._byKind;
-    var entries = byKind.entries.toList()
-      ..sort((first, second) => first.key.compareTo(second.key));
-    for (var entry in entries) {
-      var completionLocation = entry.key;
-      var counts = entry.value;
-      if (_hasElementKind(counts)) {
-        var totalCount = _totalCount(counts);
-        // TODO(brianwilkerson): If two element kinds have the same count they
-        //  ought to have the same probability. This doesn't correctly do that.
-        var entries = counts.entries.toList()
-          ..sort((first, second) => first.value.compareTo(second.value));
-
-        sink.write("  '");
-        sink.write(completionLocation);
-        sink.writeln("': {");
-        var cumulativeCount = 0;
-        var lowerBound = 0.0;
-        for (var entry in entries) {
-          var kind = entry.key;
-          cumulativeCount += entry.value;
-          var upperBound = cumulativeCount / totalCount;
-          if (kind is _ElementKind) {
-            sink.write('    ElementKind.');
-            sink.write(kind.elementKind.name);
-            sink.write(': ProbabilityRange(lower: ');
-            sink.write(lowerBound.toStringAsFixed(3));
-            sink.write(', upper: ');
-            sink.write(upperBound.toStringAsFixed(3));
-            sink.writeln('),');
-          }
-          lowerBound = upperBound;
-        }
-        sink.writeln('  },');
-      }
-    }
-    sink.writeln('};');
+  void writeElementKindTable(
+    String name,
+    Map<String, Map<ElementKind, ProbabilityRange>> table,
+  ) {
+    _writeTable(
+      name,
+      table,
+      'ElementKind',
+      (kind) => 'ElementKind.${kind.name}',
+    );
   }
 
   void writeFileFooter() {
     sink.write('''
+
 /// A table keyed by completion location and element kind whose values are the
 /// ranges of the relevance of those element kinds in those locations.
 Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance =
@@ -2750,6 +2907,18 @@ Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance =
 /// ranges of the relevance of those keywords in those locations.
 Map<String, Map<String, ProbabilityRange>> keywordRelevance =
     defaultKeywordRelevance;
+
+/// A table keyed by completion location and element kind whose values are the
+/// ranges of the relevance of those element kinds in those locations when
+/// completing in test files.
+Map<String, Map<ElementKind, ProbabilityRange>> testElementKindRelevance =
+    defaultTestElementKindRelevance;
+
+/// A table keyed by completion location and keyword whose values are the
+/// ranges of the relevance of those keywords in those locations when
+/// completing in test files.
+Map<String, Map<String, ProbabilityRange>> testKeywordRelevance =
+    defaultTestKeywordRelevance;
 ''');
   }
 
@@ -2761,7 +2930,7 @@ Map<String, Map<String, ProbabilityRange>> keywordRelevance =
 
 // This file has been automatically generated. Please do not edit it manually.
 // To regenerate the file, use the script
-// "pkg/analysis_server/tool/completion_metrics/relevance_table_generator.dart",
+// "pkg/analysis_server/tool/code_completion/relevance_table_generator.dart",
 // passing it the location of a corpus of code that is large enough for the
 // computed values to be statistically meaningful.
 
@@ -2770,79 +2939,41 @@ import 'package:analyzer_plugin/protocol/protocol_common.dart';
 ''');
   }
 
-  void writeKeywordTable(RelevanceData data) {
+  void writeKeywordTable(
+    String name,
+    Map<String, Map<String, ProbabilityRange>> table,
+  ) {
+    _writeTable(name, table, 'String', (keyword) => "'$keyword'");
+  }
+
+  void _writeTable<K>(
+    String tableName,
+    Map<String, Map<K, ProbabilityRange>> table,
+    String keyType,
+    String Function(K) formatKey,
+  ) {
     sink.writeln();
-    sink.write('''
-const defaultKeywordRelevance = {
-''');
+    sink.writeln(
+      'const Map<String, Map<$keyType, ProbabilityRange>> $tableName = {',
+    );
 
-    var byKind = data._byKind;
-    var entries = byKind.entries.toList()
-      ..sort((first, second) => first.key.compareTo(second.key));
-    for (var entry in entries) {
-      var completionLocation = entry.key;
-      var counts = entry.value;
-      if (_hasKeyword(counts)) {
-        var totalCount = _totalCount(counts);
-        // TODO(brianwilkerson): If two keywords have the same count they ought to
-        //  have the same probability. This doesn't correctly do that.
-        var entries = counts.entries.toList()
-          ..sort((first, second) => first.value.compareTo(second.value));
-
-        sink.write("  '");
-        sink.write(completionLocation);
-        sink.writeln("': {");
-        var cumulativeCount = 0;
-        var lowerBound = 0.0;
-        for (var entry in entries) {
-          var kind = entry.key;
-          cumulativeCount += entry.value;
-          var upperBound = cumulativeCount / totalCount;
-          if (kind is _Keyword) {
-            sink.write("    '");
-            sink.write(kind.keyword.lexeme);
-            sink.write("': ProbabilityRange(lower: ");
-            sink.write(lowerBound.toStringAsFixed(3));
-            sink.write(', upper: ');
-            sink.write(upperBound.toStringAsFixed(3));
-            sink.writeln('),');
-          }
-          lowerBound = upperBound;
-        }
-        sink.writeln('  },');
+    for (var MapEntry(key: completionLocation, value: ranges)
+        in table.entries) {
+      sink.write("  '");
+      sink.write(completionLocation);
+      sink.writeln("': {");
+      for (var MapEntry(key: kind, value: range) in ranges.entries) {
+        sink.write('    ');
+        sink.write(formatKey(kind));
+        sink.write(': ProbabilityRange(lower: ');
+        sink.write(range.lower.toStringAsFixed(3));
+        sink.write(', upper: ');
+        sink.write(range.upper.toStringAsFixed(3));
+        sink.writeln('),');
       }
+      sink.writeln('  },');
     }
     sink.writeln('};');
-  }
-
-  /// Return `true` if the table of [counts] contains at least one key that is
-  /// an element kind.
-  bool _hasElementKind(Map<_Kind, int> counts) {
-    for (var kind in counts.keys) {
-      if (kind is _ElementKind) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /// Return `true` if the table of [counts] contains at least one key that is a
-  /// keyword.
-  bool _hasKeyword(Map<_Kind, int> counts) {
-    for (var kind in counts.keys) {
-      if (kind is _Keyword) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /// Return the total of the counts in the given table of [counts].
-  int _totalCount(Map<_Kind, int> counts) {
-    return counts.values.fold(
-      0,
-      (previousValue, value) => previousValue + value,
-    );
   }
 }
 

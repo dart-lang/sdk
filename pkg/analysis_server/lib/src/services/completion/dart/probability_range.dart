@@ -14,8 +14,15 @@ class ProbabilityRange {
   /// [upper] bounds.
   const new({required this.lower, required this.upper});
 
+  @override
+  int get hashCode => Object.hash(lower, upper);
+
   /// The middle of the range.
   double get middle => (upper + lower) / 2;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProbabilityRange && other.lower == lower && other.upper == upper;
 
   /// Given the [probability] of an occurrence of an event that is conditional
   /// on the event represented by this range, return the probability of the
@@ -23,4 +30,7 @@ class ProbabilityRange {
   double conditionalProbability(double probability) {
     return middle + ((upper - lower) * probability / 2);
   }
+
+  @override
+  String toString() => 'ProbabilityRange(lower: $lower, upper: $upper)';
 }

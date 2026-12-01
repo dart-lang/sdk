@@ -880,17 +880,21 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
   /// Compare the relevance [tables] to the default relevance tables.
   void compareRelevanceTables(List<RelevanceTables> tables) {
     assert(tables.isNotEmpty);
-    for (var tablePair in tables) {
+    for (var tableSet in tables) {
       targetMetrics.add(
         CompletionMetrics(
-          tablePair.name,
+          tableSet.name,
           enableFunction: () {
-            elementKindRelevance = tablePair.elementKindRelevance;
-            keywordRelevance = tablePair.keywordRelevance;
+            elementKindRelevance = tableSet.elementKindRelevance;
+            keywordRelevance = tableSet.keywordRelevance;
+            testElementKindRelevance = tableSet.testElementKindRelevance;
+            testKeywordRelevance = tableSet.testKeywordRelevance;
           },
           disableFunction: () {
             elementKindRelevance = defaultElementKindRelevance;
             keywordRelevance = defaultKeywordRelevance;
+            testElementKindRelevance = defaultTestElementKindRelevance;
+            testKeywordRelevance = defaultTestKeywordRelevance;
           },
         ),
       );
@@ -1997,6 +2001,9 @@ class MetricsSuggestionListener implements SuggestionListener {
     }
   }
 
+  // TODO(dantup): Distinguish between test and non-test relevance tables when
+  //  reporting missing entries or tables once the tables have different
+  //  contents.
   @override
   void missingElementKindEntryFor(
     String completionLocation,
@@ -2013,7 +2020,7 @@ class MetricsSuggestionListener implements SuggestionListener {
   }
 }
 
-/// A description of a pair of relevance tables to be used in an experiment.
+/// A description of a set of relevance tables to be used in an experiment.
 class RelevanceTables {
   /// The name of the experiment using the tables.
   final String name;
@@ -2025,8 +2032,21 @@ class RelevanceTables {
   /// The relevance table used for keywords.
   final Map<String, Map<String, ProbabilityRange>> keywordRelevance;
 
-  /// Initialize a newly created description of a pair of relevance tables.
-  new(this.name, this.elementKindRelevance, this.keywordRelevance);
+  /// The relevance table used for element kinds in test files.
+  final Map<String, Map<protocol.ElementKind, ProbabilityRange>>
+  testElementKindRelevance;
+
+  /// The relevance table used for keywords in test files.
+  final Map<String, Map<String, ProbabilityRange>> testKeywordRelevance;
+
+  /// Initialize a newly created description of a set of relevance tables.
+  new(
+    this.name, {
+    required this.elementKindRelevance,
+    required this.keywordRelevance,
+    required this.testElementKindRelevance,
+    required this.testKeywordRelevance,
+  });
 }
 
 /// Information about a completion suggestion that suggested a shadowed element.

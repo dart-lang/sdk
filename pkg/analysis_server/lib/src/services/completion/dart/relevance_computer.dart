@@ -4,7 +4,6 @@
 
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
-import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analysis_server/src/services/completion/dart/utilities.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -483,7 +482,8 @@ class RelevanceComputer {
           request.target.containingNode,
           request.target.entity!,
         );
-      } else if (elementKindRelevance[location] case var locationTable?) {
+      } else if (featureComputer.elementKindRelevanceFor(location)
+          case var locationTable?) {
         var kind = featureComputer.computeElementKind2(element);
         if (locationTable[kind] == null) {
           listener.missingElementKindEntryFor(location, kind);
@@ -510,7 +510,8 @@ class RelevanceComputer {
           request.target.containingNode,
           request.target.entity!,
         );
-      } else if (elementKindRelevance[location] case var locationTable?) {
+      } else if (featureComputer.elementKindRelevanceFor(location)
+          case var locationTable?) {
         var kind = featureComputer.computeElementKind2(element);
         if (locationTable[kind] == null) {
           listener.missingElementKindEntryFor(location, kind);

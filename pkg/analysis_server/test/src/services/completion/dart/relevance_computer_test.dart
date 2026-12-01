@@ -11,6 +11,7 @@ import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer_testing/src/single_unit.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -27,6 +28,41 @@ void main() {
 @reflectiveTest
 class RelevanceComputerTest extends SingleUnitTest
     with FindElementMixin, FindNodeMixin {
+  String? _testFilePath;
+
+  @override
+  String get testFilePath => _testFilePath ?? super.testFilePath;
+
+  KeywordSuggestion get _awaitSuggestion => KeywordSuggestion.fromKeyword(
+    keyword: Keyword.AWAIT,
+    annotatedText: null,
+    matcherScore: 0.0,
+  );
+
+  ClassSuggestion get _classSuggestion => ClassSuggestion(
+    importData: null,
+    element: findElement.class_('C'),
+    matcherScore: 0.0,
+  );
+
+  EnumSuggestion get _enumSuggestion => EnumSuggestion(
+    importData: null,
+    element: findElement.enum_('E'),
+    matcherScore: 0.0,
+  );
+
+  MixinSuggestion get _mixinSuggestion => MixinSuggestion(
+    importData: null,
+    element: findElement.mixin('M'),
+    matcherScore: 0.0,
+  );
+
+  KeywordSuggestion get _returnSuggestion => KeywordSuggestion.fromKeyword(
+    keyword: Keyword.RETURN,
+    annotatedText: null,
+    matcherScore: 0.0,
+  );
+
   @override
   void setUp() {
     super.setUp();
@@ -44,11 +80,39 @@ class RelevanceComputerTest extends SingleUnitTest
         ),
       },
     };
+    // The test file relevance is inverted so we can test the difference.
+    testElementKindRelevance = {
+      'TestLocation': {
+        protocol.ElementKind.ENUM: const ProbabilityRange(
+          lower: 0.0,
+          upper: 0.0,
+        ),
+        protocol.ElementKind.MIXIN: const ProbabilityRange(
+          lower: 0.1,
+          upper: 0.5,
+        ),
+      },
+    };
+    keywordRelevance = {
+      'TestLocation': {
+        'return': const ProbabilityRange(lower: 0.1, upper: 0.5),
+        'await': const ProbabilityRange(lower: 0.0, upper: 0.1),
+      },
+    };
+    testKeywordRelevance = {
+      'TestLocation': {
+        'return': const ProbabilityRange(lower: 0.0, upper: 0.1),
+        'await': const ProbabilityRange(lower: 0.1, upper: 0.5),
+      },
+    };
   }
 
   @override
   Future<void> tearDown() async {
     elementKindRelevance = defaultElementKindRelevance;
+    testElementKindRelevance = defaultTestElementKindRelevance;
+    keywordRelevance = defaultKeywordRelevance;
+    testKeywordRelevance = defaultTestKeywordRelevance;
     await super.tearDown();
   }
 
@@ -60,13 +124,7 @@ void f() {
 }
 ''');
     var (computer, listener) = _createComputer(completionLocation: null);
-    computer.computeRelevance(
-      ClassSuggestion(
-        importData: null,
-        element: findElement.class_('C'),
-        matcherScore: 0.0,
-      ),
-    );
+    computer.computeRelevance(_classSuggestion);
 
     var block = findNode.singleBlock;
     expect(listener.missingLocations, [(block, block.rightBracket)]);
@@ -81,15 +139,10 @@ void f() {
   ^
 }
 ''');
-    var suggestion = EnumSuggestion(
-      importData: null,
-      element: findElement.enum_('E'),
-      matcherScore: 0.0,
-    );
     var (computer, listener) = _createComputer(
       completionLocation: 'TestLocation',
     );
-    var relevance = computer.computeRelevance(suggestion);
+    var relevance = computer.computeRelevance(_enumSuggestion);
 
     expect(listener.missingLocations, isEmpty);
     expect(listener.missingTables, isEmpty);
@@ -98,7 +151,9 @@ void f() {
     // Only compare relative relevances, not exact values, which change whenever
     // the feature weights or relevance tables are tuned.
     var (noLocationComputer, _) = _createComputer(completionLocation: null);
-    var noLocationRelevance = noLocationComputer.computeRelevance(suggestion);
+    var noLocationRelevance = noLocationComputer.computeRelevance(
+      _enumSuggestion,
+    );
     expect(relevance, greaterThan(noLocationRelevance));
   }
 
@@ -114,13 +169,7 @@ void f() {
     var (computer, listener) = _createComputer(
       completionLocation: 'TestLocation',
     );
-    computer.computeRelevance(
-      ClassSuggestion(
-        importData: null,
-        element: findElement.class_('C'),
-        matcherScore: 0.0,
-      ),
-    );
+    computer.computeRelevance(_classSuggestion);
     computer.computeRelevance(
       ExtensionSuggestion(
         importData: null,
@@ -160,20 +209,8 @@ void f() {
     var (computer, listener) = _createComputer(
       completionLocation: 'TestLocation',
     );
-    var enumRelevance = computer.computeRelevance(
-      EnumSuggestion(
-        importData: null,
-        element: findElement.enum_('E'),
-        matcherScore: 0.0,
-      ),
-    );
-    var mixinRelevance = computer.computeRelevance(
-      MixinSuggestion(
-        importData: null,
-        element: findElement.mixin('M'),
-        matcherScore: 0.0,
-      ),
-    );
+    var enumRelevance = computer.computeRelevance(_enumSuggestion);
+    var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
 
     expect(listener.missingLocations, isEmpty);
     expect(listener.missingTables, isEmpty);
@@ -194,13 +231,7 @@ void f() {
     var (computer, listener) = _createComputer(
       completionLocation: 'MissingLocation',
     );
-    computer.computeRelevance(
-      ClassSuggestion(
-        importData: null,
-        element: findElement.class_('C'),
-        matcherScore: 0.0,
-      ),
-    );
+    computer.computeRelevance(_classSuggestion);
 
     expect(listener.missingLocations, isEmpty);
     expect(listener.missingTables, ['MissingLocation']);
@@ -214,15 +245,10 @@ void f() {
   ^
 }
 ''');
-    var suggestion = EnumSuggestion(
-      importData: null,
-      element: findElement.enum_('E'),
-      matcherScore: 0.0,
-    );
     var (computer, listener) = _createComputer(
       completionLocation: 'TestLocation',
     );
-    var relevance = computer.computeRelevance(suggestion);
+    var relevance = computer.computeRelevance(_enumSuggestion);
 
     expect(listener.missingLocations, isEmpty);
     expect(listener.missingTables, isEmpty);
@@ -234,9 +260,70 @@ void f() {
       completionLocation: 'MissingLocation',
     );
     var missingTableRelevance = missingTableComputer.computeRelevance(
-      suggestion,
+      _enumSuggestion,
     );
     expect(relevance, greaterThan(missingTableRelevance));
+  }
+
+  Future<void> test_relevanceTables_nonTestFile() async {
+    await resolveTestCode('''
+enum E { a }
+mixin M {}
+void f() {
+  ^
+}
+''');
+    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var enumRelevance = computer.computeRelevance(_enumSuggestion);
+    var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
+    var returnRelevance = computer.computeRelevance(_returnSuggestion);
+    var awaitRelevance = computer.computeRelevance(_awaitSuggestion);
+
+    // In the non-test file, enum>mixin and return>await.
+    expect(enumRelevance, greaterThan(mixinRelevance));
+    expect(returnRelevance, greaterThan(awaitRelevance));
+  }
+
+  Future<void> test_relevanceTables_testFile_testDirectory() async {
+    _testFilePath = '$testPackageTestPath/helpers.dart';
+
+    await resolveTestCode('''
+enum E { a }
+mixin M {}
+void f() {
+  ^
+}
+''');
+    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var enumRelevance = computer.computeRelevance(_enumSuggestion);
+    var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
+    var returnRelevance = computer.computeRelevance(_returnSuggestion);
+    var awaitRelevance = computer.computeRelevance(_awaitSuggestion);
+
+    // In the test file, mixin>enum and await>return.
+    expect(mixinRelevance, greaterThan(enumRelevance));
+    expect(awaitRelevance, greaterThan(returnRelevance));
+  }
+
+  Future<void> test_relevanceTables_testFile_testSuffix() async {
+    _testFilePath = '$testPackageLibPath/a_test.dart';
+
+    await resolveTestCode('''
+enum E { a }
+mixin M {}
+void f() {
+  ^
+}
+''');
+    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var enumRelevance = computer.computeRelevance(_enumSuggestion);
+    var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
+    var returnRelevance = computer.computeRelevance(_returnSuggestion);
+    var awaitRelevance = computer.computeRelevance(_awaitSuggestion);
+
+    // In the test file, mixin>enum and await>return.
+    expect(mixinRelevance, greaterThan(enumRelevance));
+    expect(awaitRelevance, greaterThan(returnRelevance));
   }
 
   (RelevanceComputer, _RecordingSuggestionListener) _createComputer({

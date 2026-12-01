@@ -176,8 +176,19 @@ class FeatureComputer {
   /// The type provider used to access types defined by the spec.
   final TypeProvider typeProvider;
 
+  /// The element kind relevance table for the current file.
+  final Map<String, Map<protocol.ElementKind, ProbabilityRange>>
+  _elementKindRelevance;
+
+  /// The keyword relevance table for the current file.
+  final Map<String, Map<String, ProbabilityRange>> _keywordRelevance;
+
   /// Initialize a newly created feature computer.
-  new(this.typeSystem, this.typeProvider);
+  new(this.typeSystem, this.typeProvider, {bool isTestFile = false})
+    : _elementKindRelevance = isTestFile
+          ? testElementKindRelevance
+          : elementKindRelevance,
+      _keywordRelevance = isTestFile ? testKeywordRelevance : keywordRelevance;
 
   /// Return the type imposed when completing at the given [offset], where the
   /// offset is within the given [node], or `null` if the context does not
@@ -363,7 +374,7 @@ class FeatureComputer {
     if (completionLocation == null) {
       return 0.0;
     }
-    var locationTable = elementKindRelevance[completionLocation];
+    var locationTable = _elementKindRelevance[completionLocation];
     if (locationTable == null) {
       return 0.0;
     }
@@ -375,6 +386,13 @@ class FeatureComputer {
       return range.middle;
     }
     return range.conditionalProbability(distance);
+  }
+
+  /// Returns the element kind relevance table for [completionLocation].
+  Map<protocol.ElementKind, ProbabilityRange>? elementKindRelevanceFor(
+    String completionLocation,
+  ) {
+    return _elementKindRelevance[completionLocation];
   }
 
   // Return the value of the _has deprecated_ feature for the given [element].
@@ -456,7 +474,7 @@ class FeatureComputer {
     if (completionLocation == null) {
       return 0.0;
     }
-    var locationTable = keywordRelevance[completionLocation];
+    var locationTable = _keywordRelevance[completionLocation];
     if (locationTable == null) {
       return 0.0;
     }

@@ -16,6 +16,7 @@ import 'package:analysis_server/src/services/completion/dart/not_imported_comple
 import 'package:analysis_server/src/services/completion/dart/relevance_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_collector.dart';
+import 'package:analysis_server/src/utilities/extensions/file_state.dart';
 import 'package:analysis_server_plugin/src/utilities/selection.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/analysis/results.dart';
@@ -316,6 +317,7 @@ class DartCompletionRequest {
     var featureComputer = FeatureComputer(
       libraryElement.typeSystem,
       libraryElement.typeProvider,
+      isTestFile: fileState.isTestFile,
     );
 
     var contextType = featureComputer.computeContextType(
