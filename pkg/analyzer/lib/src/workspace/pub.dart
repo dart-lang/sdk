@@ -32,20 +32,6 @@ String? _fileContentOrNull(File file) {
   }
 }
 
-/// Check if the given list of path components contains a package build
-/// generated directory, it would have the following path segments,
-/// '.dart_tool/build/generated'.
-bool _isPackageBuildGeneratedPath(List<String> pathComponents, int startIndex) {
-  if (pathComponents.length > startIndex + 2) {
-    if (pathComponents[startIndex] == file_paths.dotDartTool &&
-        pathComponents[startIndex + 1] == file_paths.packageBuild &&
-        pathComponents[startIndex + 2] == file_paths.packageBuildGenerated) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /// Whether the file at [path] can be build generated.
 ///
 /// Almost no file is, so URI resolvers use this cheap check to avoid the much
@@ -64,23 +50,15 @@ class PackageConfigFileUriResolver extends ResourceUriResolver {
 
   @override
   Uri pathToUri(String path) {
-    var pathContext = workspace.provider.pathContext;
-
-    if (_mayBeBuildGenerated(path) &&
-        pathContext.isWithin(workspace.root, path)) {
+    if (workspace._restoreGenerated(path) case var generated?) {
       var package = workspace.findPackageFor(path);
-      if (package is PubPackage) {
-        var relative = pathContext.relative(path, from: workspace.root);
-        var components = pathContext.split(relative);
-        if (components.length > 4 &&
-            _isPackageBuildGeneratedPath(components, 0) &&
-            components[3] == package._name) {
-          var canonicalPath = pathContext.joinAll([
-            workspace.root,
-            ...components.skip(4),
-          ]);
-          return pathContext.toUri(canonicalPath);
-        }
+      if (package is PubPackage && package._name == generated.packageName) {
+        var pathContext = workspace.provider.pathContext;
+        var canonicalPath = pathContext.joinAll([
+          package.root.path,
+          ...generated.components,
+        ]);
+        return pathContext.toUri(canonicalPath);
       }
     }
 
@@ -121,12 +99,10 @@ class PackageConfigPackageUriResolver extends UriResolver {
 
   @override
   Uri? pathToUri(String path) {
-    if (_mayBeBuildGenerated(path) &&
-        _context.isWithin(_workspace.root, path)) {
-      var uriParts = _restoreUriParts(path);
-      if (uriParts != null) {
-        return uriCache.parse('package:${uriParts[0]}/${uriParts[1]}');
-      }
+    if (_workspace._restoreGenerated(path)
+        case (:var packageName, components: ['lib', ...var pathInLib])
+        when pathInLib.isNotEmpty) {
+      return uriCache.parse('package:$packageName/${pathInLib.join('/')}');
     }
     return _normalUriResolver.pathToUri(path);
   }
@@ -162,21 +138,6 @@ class PackageConfigPackageUriResolver extends UriResolver {
       return FileSource(file, uri);
     }
     return basicResolverSource;
-  }
-
-  List<String>? _restoreUriParts(String filePath) {
-    String relative = _context.relative(filePath, from: _workspace.root);
-    List<String> components = _context.split(relative);
-    if (components.length > 5 &&
-        components[0] == '.dart_tool' &&
-        components[1] == 'build' &&
-        components[2] == 'generated' &&
-        components[4] == 'lib') {
-      String packageName = components[3];
-      String pathInLib = components.skip(5).join('/');
-      return [packageName, pathInLib];
-    }
-    return null;
   }
 }
 
@@ -321,9 +282,35 @@ class PackageConfigWorkspace extends SimpleWorkspace {
 
   /// Find the [PubPackage] that contains the given file path. The path
   /// can be for a source file or a generated file. Generated files are located
-  /// in the '.dart_tool/build/generated' folder of the containing package.
+  /// in the '.dart_tool/build/generated' folder of the workspace, in a folder
+  /// with the name of the containing package.
   @override
   WorkspacePackageImpl? findPackageFor(String filePath) {
+    if (_restoreGenerated(filePath) case var generated?) {
+      if (packages[generated.packageName] case var package?) {
+        var sourcePath = provider.pathContext.joinAll([
+          package.rootFolder.path,
+          ...generated.components,
+        ]);
+        return _findPackageForSource(sourcePath);
+      }
+    }
+    return _findPackageForSource(filePath);
+  }
+
+  /// Unlike the way that sources are resolved against `.packages` (if foo
+  /// points to folder bar, then `foo:baz.dart` is found at `bar/baz.dart`), the
+  /// built sources for a package require the `lib/` prefix first. This is
+  /// because `bin/`, `web/`, and `test/` etc can all be built as well. This
+  /// method exists to give a name to that prefix processing step.
+  String _builtPackageSourcePath(String filePath) {
+    var context = provider.pathContext;
+    assert(context.isRelative(filePath), 'Not a relative path: $filePath');
+    return context.join('lib', filePath);
+  }
+
+  /// Find the package in which folder the [filePath] is.
+  WorkspacePackageImpl? _findPackageForSource(String filePath) {
     var pathContext = provider.pathContext;
     // Must be in this workspace.
     if (!pathContext.isWithin(root, filePath)) {
@@ -365,15 +352,33 @@ class PackageConfigWorkspace extends SimpleWorkspace {
     return null;
   }
 
-  /// Unlike the way that sources are resolved against `.packages` (if foo
-  /// points to folder bar, then `foo:baz.dart` is found at `bar/baz.dart`), the
-  /// built sources for a package require the `lib/` prefix first. This is
-  /// because `bin/`, `web/`, and `test/` etc can all be built as well. This
-  /// method exists to give a name to that prefix processing step.
-  String _builtPackageSourcePath(String filePath) {
-    var context = provider.pathContext;
-    assert(context.isRelative(filePath), 'Not a relative path: $filePath');
-    return context.join('lib', filePath);
+  /// If the [path] is in the folder of generated files of a package, returns
+  /// the name of the package, and the path components inside the package.
+  ///
+  /// Otherwise returns `null`.
+  ({String packageName, List<String> components})? _restoreGenerated(
+    String path,
+  ) {
+    var pathContext = provider.pathContext;
+    if (!_mayBeBuildGenerated(path) || !pathContext.isWithin(root, path)) {
+      return null;
+    }
+
+    var relativeComponents = pathContext.split(
+      pathContext.relative(path, from: root),
+    );
+    if (relativeComponents
+        case [
+          file_paths.dotDartTool,
+          file_paths.packageBuild,
+          file_paths.packageBuildGenerated,
+          var packageName,
+          ...var components,
+        ]
+        when components.isNotEmpty) {
+      return (packageName: packageName, components: components);
+    }
+    return null;
   }
 
   /// Find the package config workspace that contains the given [filePath].
@@ -534,7 +539,11 @@ class PubPackage extends WorkspacePackageImpl {
       return null;
     }
 
-    var generatedRoot = _generatedPathParts.fold(root, (current, segment) {
+    var workspaceRoot = workspace.provider.getFolder(workspace.root);
+    var generatedRoot = _generatedPathParts.fold(workspaceRoot, (
+      current,
+      segment,
+    ) {
       return current.getFolder(segment);
     });
 
