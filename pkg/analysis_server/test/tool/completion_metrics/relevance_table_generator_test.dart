@@ -248,6 +248,59 @@ enum B { a }
     expect(declarationKeywords?.keys, unorderedEquals(['class', 'enum']));
   }
 
+  /// `dynamic` in type positions should be recorded as the keyword `dynamic`,
+  /// not as `ElementKind.UNKNOWN` because completion suggests it as a keyword.
+  Future<void> test_dynamic_typePositions() async {
+    var tables = await _computeTables('''
+dynamic v;
+dynamic f(dynamic p, Object? o) {
+  var x = o as dynamic;
+  // ignore: unnecessary_type_check
+  if (o is dynamic) {}
+  List<dynamic> y = [];
+  return [x, y];
+}
+extension E on dynamic {}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    for (var location in [
+      CompletionLocation.variableDeclarationListType,
+      CompletionLocation.functionDeclarationReturnType,
+      CompletionLocation.formalParameterListParameter,
+      CompletionLocation.simpleFormalParameterType,
+      CompletionLocation.asExpressionType,
+      CompletionLocation.isExpressionType,
+      CompletionLocation.typeArgumentListArgument,
+      CompletionLocation.extensionOnClauseExtendedType,
+    ]) {
+      expect(keywords[location]?.keys, contains('dynamic'), reason: location);
+      expect(
+        elements[location]?.keys,
+        isNot(contains(ElementKind.UNKNOWN)),
+        reason: location,
+      );
+    }
+  }
+
+  /// Untyped parameters named `dynamic` should not record `dynamic` as a
+  /// keyword or type.
+  Future<void> test_dynamic_untypedParameter() async {
+    var tables = await _computeTables('''
+void h(dynamic) {}
+void i({required dynamic}) {}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(keywords[CompletionLocation.formalParameterListParameter]?.keys, [
+      'required',
+    ]);
+    expect(elements[CompletionLocation.formalParameterListParameter], isNull);
+    expect(keywords[CompletionLocation.simpleFormalParameterType], isNull);
+  }
+
   /// Identifiers whose names are keywords should only be recorded as their
   /// element kind, not keywords.
   Future<void> test_identifier_keywordAsName() async {
@@ -272,6 +325,48 @@ void f() {
     // No keywords.
     expect(keywords[CompletionLocation.blockStatement], isNull);
     expect(keywords[CompletionLocation.expressionStatementExpression], isNull);
+  }
+
+  /// `Never` in type positions should not be recorded as `ElementKind.UNKNOWN`
+  /// (it is suggested as a `NameSuggestion`), but a `typedef` to `Never` should
+  /// still be recorded as `TYPE_ALIAS`.
+  Future<void> test_never_notRecordedAsUnknown() async {
+    var tables = await _computeTables('''
+typedef MyNever = Never;
+
+Never f(Never p, MyNever m) {
+  Never v = throw 0;
+  List<Never> l = [];
+  return throw 0;
+}
+
+extension E on Never {}
+''');
+    var elements = tables.elementKindRelevance;
+
+    for (var location in [
+      CompletionLocation.functionDeclarationReturnType,
+      CompletionLocation.formalParameterListParameter,
+      CompletionLocation.simpleFormalParameterType,
+      CompletionLocation.variableDeclarationListType,
+      CompletionLocation.typeArgumentListArgument,
+      CompletionLocation.extensionOnClauseExtendedType,
+    ]) {
+      expect(
+        elements[location]?.keys,
+        isNot(contains(ElementKind.UNKNOWN)),
+        reason: location,
+      );
+    }
+
+    expect(
+      elements[CompletionLocation.formalParameterListParameter]?.keys,
+      contains(ElementKind.TYPE_ALIAS),
+    );
+    expect(
+      elements[CompletionLocation.simpleFormalParameterType]?.keys,
+      contains(ElementKind.TYPE_ALIAS),
+    );
   }
 
   /// Untyped parameters whose names are keywords should not be recorded as
