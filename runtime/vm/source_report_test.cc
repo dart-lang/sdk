@@ -1588,6 +1588,79 @@ main() {
       buffer);
 }
 
+// Implicit static getters and implicit closures are reported once they have
+// run, also in bytecode, where they are implemented by interpreter stubs.
+ISOLATE_UNIT_TEST_CASE(SourceReport_Coverage_ImplicitGettersAndClosures) {
+  // WARNING: This MUST be big enough for the serialized JSON string.
+  const int kBufferSize = 4096;
+  char buffer[kBufferSize];
+  const char* kScript =
+      "late int lateField;\n"
+      "int initialized = compute();\n"
+      "int compute() => 3;\n"
+      "class A {\n"
+      "  int method() => 1;\n"
+      "  static int staticMethod() => 2;\n"
+      "}\n"
+      "main() {\n"
+      "  lateField = 4;\n"
+      "  final instanceTearOff = A().method;\n"
+      "  final staticTearOff = A.staticMethod;\n"
+      "  return lateField + initialized + instanceTearOff() + "
+      "staticTearOff();\n"
+      "}\n";
+
+  Library& lib = Library::Handle();
+  lib ^= ExecuteScript(kScript);
+  ASSERT(!lib.IsNull());
+  const Script& script =
+      Script::Handle(lib.LookupScript(String::Handle(String::New("test-lib"))));
+
+  SourceReport report(SourceReport::kCoverage);
+  JSONStream js;
+  report.PrintJSON(&js, script);
+  const char* json_str = js.ToCString();
+  ASSERT(strlen(json_str) < kBufferSize);
+  ElideJSONSubstring("classes", json_str, buffer);
+  ElideJSONSubstring("libraries", buffer, buffer);
+  EXPECT_STREQ(
+      "{\"type\":\"SourceReport\",\"ranges\":["
+
+      // A.method() is hit through the instance tear-off.
+      "{\"scriptIndex\":0,\"startPos\":81,\"endPos\":98,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[81],\"misses\":[]}},"
+
+      // A.staticMethod() is hit through the static tear-off.
+      "{\"scriptIndex\":0,\"startPos\":102,\"endPos\":132,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[102],\"misses\":[]}},"
+
+      // The getter of lateField is hit.
+      "{\"scriptIndex\":0,\"startPos\":9,\"endPos\":18,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[9],\"misses\":[]}},"
+
+      // The getter of initialized is hit.
+      "{\"scriptIndex\":0,\"startPos\":24,\"endPos\":47,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[24],\"misses\":[]}},"
+
+      // compute() is hit.
+      "{\"scriptIndex\":0,\"startPos\":49,\"endPos\":67,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[49],\"misses\":[]}},"
+
+      // main() is hit.
+      "{\"scriptIndex\":0,\"startPos\":136,\"endPos\":312,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[136,188,192,249,259,261,273,290,293,308],"
+      "\"misses\":[]}},"
+
+      // The initializer of initialized is hit.
+      "{\"scriptIndex\":0,\"startPos\":24,\"endPos\":47,\"compiled\":true,"
+      "\"coverage\":{\"hits\":[24,38],\"misses\":[]}}],"
+
+      // Only one script in the script table.
+      "\"scripts\":[{\"type\":\"@Script\",\"fixedId\":true,\"id\":\"\","
+      "\"uri\":\"file:\\/\\/\\/test-lib\",\"_kind\":\"kernel\"}]}",
+      buffer);
+}
+
 #endif  // !PRODUCT
 
 }  // namespace dart

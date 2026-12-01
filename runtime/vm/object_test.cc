@@ -8623,4 +8623,61 @@ TEST_CASE(STC_HashLookup) {
                        /*expect_hash=*/true);
 }
 
+// Functions that the interpreter implements with stubs instead of Entry
+// instructions count their calls like other functions.
+TEST_CASE(Function_WasExecuted_ImplicitFunctions) {
+  const char* kScript = R"(
+class A {
+  int field = 1;
+  late final int lateFinal;
+  static late final int staticLateFinal;
+  int method() => 2;
+}
+main() {
+  final a = A();
+  a.field = a.field + 1;
+  a.lateFinal = 3;
+  A.staticLateFinal = 4;
+  final tearOff = a.method;
+  return a.field + a.lateFinal + A.staticLateFinal + tearOff();
+}
+)";
+  Dart_Handle lib_h = TestCase::LoadTestScript(kScript, nullptr);
+  EXPECT_VALID(lib_h);
+  Dart_Handle result = Dart_Invoke(lib_h, NewString("main"), 0, nullptr);
+  EXPECT_VALID(result);
+  int64_t value = 0;
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(11, value);
+
+  TransitionNativeToVM transition(thread);
+  Library& lib = Library::Handle();
+  lib ^= Api::UnwrapHandle(lib_h);
+  const Class& cls =
+      Class::Handle(lib.LookupClass(String::Handle(String::New("A"))));
+  EXPECT(!cls.IsNull());
+
+  Function& function = Function::Handle();
+  auto check = [&](const char* description) {
+    if (!function.WasExecuted()) {
+      FAIL("%s was not executed", description);
+    }
+  };
+  function = GetFunction(cls, "get:field");
+  check("Implicit getter");
+  function = GetFunction(cls, "set:field");
+  check("Implicit setter");
+  function = GetFunction(cls, "set:lateFinal");
+  check("Implicit setter of a late final field");
+  function = GetStaticFunction(cls, "get:staticLateFinal");
+  check("Implicit static getter");
+  function = GetStaticFunction(cls, "set:staticLateFinal");
+  check("Implicit static setter");
+  function = GetFunction(cls, "get:method");
+  check("Method extractor");
+  function = GetFunction(cls, "method");
+  function = function.ImplicitClosureFunction();
+  check("Implicit closure function");
+}
+
 }  // namespace dart

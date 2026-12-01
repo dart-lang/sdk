@@ -3800,6 +3800,9 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kImplicitGetter);
+    // Functions implemented by these VMInternal instructions have no Entry
+    // instruction, so count their calls here, as for other functions.
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -3847,6 +3850,7 @@ SwitchDispatchNoSingleStep:
     BYTECODE(VMInternal_ImplicitSetter, 0);
 
     FunctionPtr function = FrameFunction(FP);
+    InterpreterHelpers::IncrementUsageCounter(function);
     if (Function::KindOf(function) ==
         UntaggedFunction::kDynamicInvocationForwarder) {
       function = Function::RawCast(function->untag()->data());
@@ -3915,6 +3919,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitStaticGetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -3962,6 +3967,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitStaticGetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -4004,6 +4010,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kImplicitSetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -4040,6 +4047,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kImplicitSetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -4085,6 +4093,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kMethodExtractor);
+    InterpreterHelpers::IncrementUsageCounter(function);
     function = Function::RawCast(function->untag()->data());
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
@@ -4129,6 +4138,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kMethodExtractor);
+    InterpreterHelpers::IncrementUsageCounter(function);
     function = Function::RawCast(function->untag()->data());
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
@@ -4172,6 +4182,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kInvokeFieldDispatcher);
+    InterpreterHelpers::IncrementUsageCounter(function);
     const bool is_dynamic_call =
         Function::IsDynamicInvocationForwarderName(function->untag()->name());
 
@@ -4217,6 +4228,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kInvokeFieldDispatcher);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     const intptr_t type_args_len =
         InterpreterHelpers::ArgDescTypeArgsLen(argdesc_);
@@ -4346,6 +4358,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kDynamicInvocationForwarder);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     FunctionPtr target = Function::RawCast(function->untag()->data());
     ASSERT(Function::KindOf(target) !=
@@ -4403,6 +4416,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kNoSuchMethodDispatcher);
+    InterpreterHelpers::IncrementUsageCounter(function);
     SP[1] = function;
     goto NoSuchMethodFromPrologue;
   }
@@ -4438,6 +4452,7 @@ SwitchDispatchNoSingleStep:
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
     CHECK_FOR_RELOADED_IMPLICIT_CLOSURE;
+    InterpreterHelpers::IncrementUsageCounter(function);
     ClosureDataPtr data = ClosureData::RawCast(function->untag()->data());
     FunctionPtr target = Function::RawCast(data->untag()->parent_function());
 
@@ -4504,6 +4519,7 @@ SwitchDispatchNoSingleStep:
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
     CHECK_FOR_RELOADED_IMPLICIT_CLOSURE;
+    InterpreterHelpers::IncrementUsageCounter(function);
     ClosureDataPtr data = ClosureData::RawCast(function->untag()->data());
     FunctionPtr target = Function::RawCast(data->untag()->parent_function());
 
@@ -4580,6 +4596,7 @@ SwitchDispatchNoSingleStep:
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
     CHECK_FOR_RELOADED_IMPLICIT_CLOSURE;
+    InterpreterHelpers::IncrementUsageCounter(function);
     ClosureDataPtr data = ClosureData::RawCast(function->untag()->data());
     FunctionPtr target = Function::RawCast(data->untag()->parent_function());
     ASSERT(Function::KindOf(target) == UntaggedFunction::kConstructor);
