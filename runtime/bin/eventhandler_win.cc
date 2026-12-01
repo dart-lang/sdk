@@ -112,7 +112,8 @@ std::unique_ptr<OverlappedBuffer> OverlappedBuffer::AllocateAcceptBuffer(
   auto result =
       AllocateBuffer(handle, 2 * kAcceptExAddressStorageSize, kAccept);
   result->client_ =
-      socket(sa_family, SOCK_STREAM, sa_family == AF_UNIX ? 0 : IPPROTO_TCP);
+      WSASocket(sa_family, SOCK_STREAM, sa_family == AF_UNIX ? 0 : IPPROTO_TCP,
+                nullptr, 0, WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
   return result;
 }
 
@@ -1278,7 +1279,8 @@ void EventHandlerImplementation::InitializeSocketExtensions() {
   }
 
   MonitorLocker ml(&monitor_);
-  SOCKET dummy = socket(AF_INET, SOCK_STREAM, 0);
+  SOCKET dummy = WSASocket(AF_INET, SOCK_STREAM, 0, nullptr, 0,
+                           WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
   GetSocketExtensionFunction(dummy, WSAID_ACCEPTEX, &accept_ex_);
   GetSocketExtensionFunction(dummy, WSAID_CONNECTEX, &connect_ex_);
   GetSocketExtensionFunction(dummy, WSAID_DISCONNECTEX, &disconnect_ex_);
