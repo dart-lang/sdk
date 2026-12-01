@@ -4,7 +4,9 @@
 
 import 'dart:io';
 
-import 'package:cli_util/cli_util.dart';
+import 'package:path/path.dart' as p;
+
+import 'dart_data_home_impl.dart';
 
 /// Get the file system location for storing global data on the users' system.
 ///
@@ -34,17 +36,12 @@ import 'package:cli_util/cli_util.dart';
 /// location.
 String getDartDataHome(String packageName, {Map<String, String>? environment}) {
   environment ??= Platform.environment;
-  final overridden = environment['DART_DATA_HOME'];
-  final Directory dartDataHome;
-  if (overridden != null) {
-    dartDataHome = Directory(overridden);
-  } else {
-    final dartBaseDirectories = BaseDirectories(
-      'Dart',
-      environment: environment,
-    );
-    // Use 'state', not 'data': Don't synchronize across devices.
-    dartDataHome = Directory(dartBaseDirectories.stateHome);
-  }
-  return dartDataHome.uri.resolve('$packageName/').toFilePath();
+  return p.join(
+    getDartDataHomeInternal(
+      os: Platform.operatingSystem,
+      getEnv: (key) => environment![key],
+      pathContext: p.context,
+    ),
+    packageName,
+  );
 }
