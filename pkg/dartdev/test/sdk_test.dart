@@ -22,7 +22,7 @@ void _sdk() {
   });
 
   test('analysis_server snapshot', () {
-    expectFileExists(Sdk().analysisServerSnapshot);
+    expectFileExists(Sdk().analysisServerAotSnapshot);
   });
 
   test('dds snapshot', () {

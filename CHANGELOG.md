@@ -211,6 +211,13 @@ of 3.15 or greater. For more details, see
 
 [#64517]: https://github.com/dart-lang/sdk/issues/64517
 
+#### dart2js
+
+- JS objects that do not get intercepted as a specific class e.g. `dart:html`
+  types now use a `WeakMap` to compute a random hash code for that object.
+  Before, dart2js used to return `0` for these values. This may affect iteration
+  order of `HashMap`/`HashSet` for these values.
+
 #### Pub
 
 - `dart pub publish` now creates reproducible `.tar.gz` package archives with

@@ -325,14 +325,53 @@ class Primitives {
         _computeIdentityHashCodeProperty();
     int? hash = JS('int|Null', r'#[#]', object, property);
     if (hash == null) {
-      hash = JS('int', '(Math.random() * 0x3fffffff) | 0');
+      hash = _computeRandomHash();
       JS('void', r'#[#] = #', object, property, hash);
     }
     return JS('int', '#', hash);
   }
 
+  static int _computeRandomHash() =>
+      JS('int', '(Math.random() * 0x3fffffff) | 0');
+
   static Object _computeIdentityHashCodeProperty() =>
       JS('', 'Symbol("identityHashCode")');
+
+  static Object? _jsObjectHashCodes;
+
+  /// Hash code for a JavaScript object or function that is not a Dart object.
+  ///
+  /// Unlike [objectHashCode], this does not add a property to [object] as the
+  /// object is owned by JavaScript code. Instead, hash codes are stored in a
+  /// `WeakMap` keyed by the object.
+  static int jsObjectHashCode(Object object) {
+    Object map = _jsObjectHashCodes ??= _createWeakMap();
+    // `WeakMap.prototype.get` returns `undefined` rather than throwing for
+    // values that can't be keys, so we only need to check the type before
+    // adding an entry.
+    int? hash = JS('int|Null', '#.get(#)', map, object);
+    if (hash == null) {
+      // JavaScript bigint and symbol primitives may reach here as they are not
+      // always intercepted by their own interceptors. Bigints and registered
+      // symbols can't be keys in a `WeakMap`, so return the same hash code
+      // their interceptors would.
+      // TODO(srujzs): Remove this once those primitives are always intercepted
+      // correctly. See https://github.com/dart-lang/sdk/issues/65117.
+      if (JS(
+        'bool',
+        'typeof # != "object" && typeof # != "function"',
+        object,
+        object,
+      )) {
+        return 0;
+      }
+      hash = _computeRandomHash();
+      JS('void', '#.set(#, #)', map, object, hash);
+    }
+    return JS('int', '#', hash);
+  }
+
+  static Object _createWeakMap() => JS('=Object', 'new WeakMap()');
 
   static int? parseInt(String source, int? radix) {
     checkString(source);

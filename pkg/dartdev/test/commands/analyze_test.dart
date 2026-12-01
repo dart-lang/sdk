@@ -363,7 +363,7 @@ int a = '';
 
   test('--sdk-path without analysis_server_aot.dart.snapshot', () async {
     p = project();
-    p.file('fake_sdk/bin/snapshots/analysis_server.dart.snapshot', '');
+    p.file('fake_sdk/bin/snapshots/dartdev_aot.dart.snapshot', '');
     final fakeSdkPath = path.join(p.dirPath, 'fake_sdk');
     var result = await p.runAnalyze(['--sdk-path=$fakeSdkPath']);
 
