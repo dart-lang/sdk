@@ -53,7 +53,6 @@ _ddc_builder(
     category = "ddc|chrome|w",
     dimensions = windows,
     properties = [chrome],
-    caches = [swarming.cache("builder", name = "builder_dart_win_release_x64")],
 )
 
 _ddc_builder(
