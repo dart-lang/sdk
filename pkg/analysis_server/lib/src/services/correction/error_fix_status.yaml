@@ -3577,6 +3577,10 @@ representation_field_modifier:
   status: hasFix
 representation_field_trailing_comma:
   status: hasFix
+script_tag_in_part_file:
+  status: needsFix
+  notes: |-
+    Remove the script tag.
 sealed_enum:
   status: needsEvaluation
 sealed_mixin:

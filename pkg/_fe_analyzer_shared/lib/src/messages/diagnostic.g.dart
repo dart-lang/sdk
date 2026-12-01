@@ -2675,6 +2675,14 @@ const MessageCode requiredParameterWithDefault = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode scriptTagInPartFile = const MessageCode(
+  "ScriptTagInPartFile",
+  sharedCode: SharedCode.scriptTagInPartFile,
+  problemMessage: """A part file can't have script tag.""",
+  correctionMessage: """Try removing the script tag.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode sealedEnum = const MessageCode(
   "SealedEnum",
   sharedCode: SharedCode.sealedEnum,
@@ -3291,6 +3299,7 @@ enum SharedCode {
   redirectGenerativeToNonGenerativeConstructor,
   redirectingConstructorWithBody,
   redirectionInNonFactoryConstructor,
+  scriptTagInPartFile,
   sealedEnum,
   sealedMixin,
   sealedMixinClass,

@@ -1983,6 +1983,20 @@ partOfTwice:
         part of "main.dart";
         part of "main.dart";
 
+scriptTagInPartFile:
+  type: syntacticError
+  parameters: none
+  problemMessage: "A part file can't have script tag."
+  correctionMessage: "Try removing the script tag."
+  analyzerCode: scriptTagInPartFile
+  hasPublishedDocs: false
+  script:
+    main.dart: |
+      part 'part.dart';
+    part.dart: |
+      #!dart
+      part of 'main.dart';
+
 factoryTopLevelDeclaration:
   type: syntacticError
   parameters: none

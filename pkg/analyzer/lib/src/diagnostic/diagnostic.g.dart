@@ -13881,9 +13881,10 @@ parseError = DiagnosticWithArguments(
 );
 
 /// Parameters:
-/// String expectedName: the name of expected library name
-/// String actualName: the non-matching actual library name from the "part of"
-///                    declaration
+/// String expectedName: the URI of the including file, or the name of the
+///                      library
+/// String actualName: the URI or the name from the part-of directive of the
+///                    included file
 const DiagnosticWithArguments<
   LocatableDiagnostic Function({
     required String expectedName,
@@ -13892,10 +13893,11 @@ const DiagnosticWithArguments<
 >
 partOfDifferentLibrary = DiagnosticWithArguments(
   name: 'part_of_different_library',
-  problemMessage: "Expected this library to be part of '{0}', not '{1}'.",
+  problemMessage:
+      "The part-of directive of the included file refers to '{1}', not '{0}'.",
   correctionMessage:
-      "Try including a different part, or changing the name of the library "
-      "in the part's part-of directive.",
+      "Try including a different part, or changing the part-of directive of "
+      "the included file.",
   hasPublishedDocs: true,
   type: DiagnosticType.COMPILE_TIME_ERROR,
   uniqueName: 'part_of_different_library',
@@ -15416,6 +15418,17 @@ const DiagnosticWithoutArguments returnWithoutValue =
       hasPublishedDocs: true,
       type: DiagnosticType.COMPILE_TIME_ERROR,
       uniqueName: 'return_without_value',
+      expectedTypes: [],
+    );
+
+/// No parameters.
+const DiagnosticWithoutArguments scriptTagInPartFile =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'script_tag_in_part_file',
+      problemMessage: "A part file can't have script tag.",
+      correctionMessage: "Try removing the script tag.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'script_tag_in_part_file',
       expectedTypes: [],
     );
 

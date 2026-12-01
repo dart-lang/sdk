@@ -868,15 +868,6 @@ class FragmentFactoryImpl implements FragmentFactory {
         name: name,
       ),
     );
-    if (_scriptTokenOffset != null) {
-      // Coverage-ignore-block(suite): Not run.
-      _problemReporting.addProblem(
-        diag.scriptTagInPartFile,
-        _scriptTokenOffset!,
-        noLength,
-        _compilationUnit.fileUri,
-      );
-    }
   }
 
   @override
@@ -906,22 +897,6 @@ class FragmentFactoryImpl implements FragmentFactory {
         parentUri: resolvedUri,
       ),
     );
-    if (_scriptTokenOffset != null) {
-      _problemReporting.addProblem(
-        diag.scriptTagInPartFile,
-        _scriptTokenOffset!,
-        noLength,
-        _compilationUnit.fileUri,
-      );
-    }
-  }
-
-  /// Offset of the first script tag (`#!...`) in this library or part.
-  int? _scriptTokenOffset;
-
-  @override
-  void addScriptToken(int charOffset) {
-    _scriptTokenOffset ??= charOffset;
   }
 
   @override

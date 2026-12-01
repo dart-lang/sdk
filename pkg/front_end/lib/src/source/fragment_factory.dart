@@ -167,8 +167,6 @@ abstract class FragmentFactory {
 
   void checkStacks();
 
-  void addScriptToken(int charOffset);
-
   void addLibraryDirective({
     required String? libraryName,
     required int fileOffset,

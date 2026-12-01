@@ -2926,7 +2926,6 @@ class OutlineBuilder extends StackListenerImpl {
   @override
   void handleScript(Token token) {
     debugEvent("handleScript");
-    _builderFactory.addScriptToken(token.charOffset);
   }
 
   @override

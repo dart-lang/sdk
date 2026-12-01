@@ -2267,6 +2267,9 @@ abstract class PartOfUriFileKind extends PartFileKind {
 
   new({required super.file, required this.unlinked});
 
+  /// The URI of the parent file, resolved if possible, otherwise as written.
+  String get parentUriStr;
+
   @override
   List<UnlinkedLibraryImportDirective> get _unlinkedDocImports {
     return unlinked.docImports;
@@ -2307,6 +2310,9 @@ class PartOfUriKnownFileKind extends PartOfUriFileKind {
   }
 
   @override
+  String get parentUriStr => uriFile.uriStr;
+
+  @override
   bool isPartOf(FileKind container) {
     return uriFile == container.file;
   }
@@ -2318,6 +2324,16 @@ class PartOfUriUnknownFileKind extends PartOfUriFileKind {
 
   @override
   LibraryFileKind? get library => null;
+
+  @override
+  String get parentUriStr {
+    if (unlinked.uri case var uri?) {
+      return uri;
+    }
+    // The URI has an interpolation.
+    var range = unlinked.uriRange;
+    return file.content.substring(range.offset, range.offset + range.length);
+  }
 
   @override
   bool isPartOf(FileKind container) => false;
