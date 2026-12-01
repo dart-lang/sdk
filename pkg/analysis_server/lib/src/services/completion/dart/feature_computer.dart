@@ -215,10 +215,11 @@ class FeatureComputer {
       return protocol.ElementKind.MIXIN;
     } else if (element is ClassElement) {
       return protocol.ElementKind.CLASS;
-    } else if (element is FieldElement && element.isEnumConstant) {
-      return protocol.ElementKind.ENUM_CONSTANT;
     } else if (element is PropertyAccessorElement) {
       element = element.variable;
+    }
+    if (element is FieldElement && element.isEnumConstant) {
+      return protocol.ElementKind.ENUM_CONSTANT;
     }
     var kind = element.kind;
     if (kind == ElementKind.CONSTRUCTOR) {
@@ -273,10 +274,11 @@ class FeatureComputer {
       return protocol.ElementKind.MIXIN;
     } else if (element is ClassElement) {
       return protocol.ElementKind.CLASS;
-    } else if (element is FieldElement && element.isEnumConstant) {
-      return protocol.ElementKind.ENUM_CONSTANT;
     } else if (element is PropertyAccessorElement) {
       element = element.variable;
+    }
+    if (element is FieldElement && element.isEnumConstant) {
+      return protocol.ElementKind.ENUM_CONSTANT;
     }
     var kind = element.kind;
     if (kind == ElementKind.CONSTRUCTOR) {
