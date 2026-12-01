@@ -44,7 +44,11 @@ abstract final class CompletionLocation {
       'CommentReference_identifier';
   static const String compilationUnitDeclaration =
       'CompilationUnit_declaration';
+
+  /// The location before/between directives and before the first declaration in
+  /// a file.
   static const String compilationUnitDirective = 'CompilationUnit_directive';
+
   static const String conditionalExpressionElseExpression =
       'ConditionalExpression_elseExpression';
   static const String conditionalExpressionThenExpression =

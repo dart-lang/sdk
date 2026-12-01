@@ -838,6 +838,19 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
         allowedKeywords: directiveKeywords,
       );
     }
+    // InScopeCompletionPass uses "CompilationUnit_directive" before/between
+    // directives and before the first declaration (only suggesting declarations
+    // after the last directive).
+    // Record the first declaration here as well so declaration keywords/types
+    // compete directly with directives instead of defaulting to 0.0 (and
+    // losing to `part`/`part of` despite being more common).
+    if (node.declarations.firstOrNull case var firstDeclaration?) {
+      _recordDataForNode(
+        CompletionLocation.compilationUnitDirective,
+        firstDeclaration,
+        allowedKeywords: declarationKeywords,
+      );
+    }
     for (var declaration in node.declarations) {
       _recordDataForNode(
         CompletionLocation.compilationUnitDeclaration,

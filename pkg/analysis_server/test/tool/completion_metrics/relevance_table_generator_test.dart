@@ -104,6 +104,27 @@ class GeneratedRelevanceTablesTest {
 
 @reflectiveTest
 class RelevanceDataCollectorTest extends SingleUnitTest {
+  /// CompilationUnit_directive should record directives plus the first
+  /// top-level declaration, while `CompilationUnit_declaration` records all
+  /// top-level declarations.
+  Future<void> test_compilationUnitDirective() async {
+    var tables = await _computeTables('''
+import 'dart:async';
+
+class A {}
+enum B { a }
+''');
+    var directiveKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitDirective];
+    var declarationKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitDeclaration];
+
+    // Directive keywords, plus the first declaration.
+    expect(directiveKeywords?.keys, unorderedEquals(['import', 'class']));
+    // Top-level declarations.
+    expect(declarationKeywords?.keys, unorderedEquals(['class', 'enum']));
+  }
+
   /// Identifiers whose names are keywords should only be recorded as their
   /// element kind, not keywords.
   Future<void> test_identifier_keywordAsName() async {
