@@ -69,30 +69,3 @@ part org-dartlang-malformed-uri:bad319 /* not included */;
 part org-dartlang-malformed-uri:bad348 /* not included */;
 static method main() → dynamic
   ;
-
-library;
-import self as self2;
-
-
-library;
-import self as self3;
-
-
-library;
-import self as self4;
-
-
-library;
-import self as self5;
-
-
-library;
-import self as self6;
-
-
-library;
-import self as self7;
-
-
-library;
-import self as self8;

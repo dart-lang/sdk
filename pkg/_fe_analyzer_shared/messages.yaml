@@ -1963,6 +1963,7 @@ partOfTwice:
   correctionMessage: "Try removing all but one of the part-of directives."
   analyzerCode: multiplePartOfDirectives
   hasPublishedDocs: false
+  exampleAllowOtherCodes: true
   script:
     - main.dart: |
         part "part.dart";

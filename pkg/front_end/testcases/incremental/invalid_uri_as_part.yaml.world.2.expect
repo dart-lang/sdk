@@ -1,7 +1,4 @@
 main = main::main;
-library from "org-dartlang-malformed-uri:bad5" as bad5 {
-
-}
 library from "org-dartlang-test:///main.dart" as main {
 //
 // Problems in library:

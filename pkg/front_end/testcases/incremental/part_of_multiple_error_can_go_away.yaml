@@ -1,0 +1,93 @@
+# Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+type: newworld
+worlds:
+  - entry: main.dart
+    errors: true
+    sources:
+      main.dart: |
+        import "lib1.dart";
+        import "lib2.dart";
+      lib1.dart: |
+        library libName;
+        part 'part.dart';
+        void lib1Method() {}
+      lib2.dart: |
+        library libName;
+        part 'part.dart';
+        void lib2Method() {}
+      part.dart: |
+        part of libName;
+        void partMethod() {}
+    expectedLibraryCount: 3
+
+  - entry: main.dart
+    errors: true
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    expectedLibraryCount: 3
+    advancedInvalidation: bodiesOnly
+
+  - entry: main.dart
+    errors: true
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - part.dart
+    sources:
+      part.dart: |
+        part of libName;
+        void partMethod1() {}
+        void partMethod2() {}
+    expectedLibraryCount: 3
+    advancedInvalidation: outlineChange
+
+  - entry: main.dart
+    errors: true
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - part.dart
+    expectedLibraryCount: 3
+    advancedInvalidation: bodiesOnly
+
+  - entry: main.dart
+    errors: false
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        import "lib1.dart";
+    expectedLibraryCount: 2
+    advancedInvalidation: outlineChange
+
+  - entry: main.dart
+    errors: false
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        import "lib2.dart";
+    expectedLibraryCount: 2
+    advancedInvalidation: outlineChange
+
+  - entry: main.dart
+    errors: true
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        import "lib1.dart";
+        import "lib2.dart";
+    expectedLibraryCount: 3
+    advancedInvalidation: outlineChange

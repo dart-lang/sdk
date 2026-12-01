@@ -1,0 +1,51 @@
+# Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+# A part with a component error (!) is claimed by two libraries.
+# When the good one is changed to no longer include the part (and invalidated)
+# the part is no longer included and the errors in it is not included.
+# We do know about the part though (and the sources of the part).
+
+type: newworld
+worlds:
+  - entry: main.dart
+    sources:
+      main.dart: |
+        // Bad first gives us the same error message in all compiles.
+        // If good is first we sometimes get a
+        // "Can't use <part-URI> as a part of more than one library."
+        import "bad.dart";
+        import "good.dart";
+
+        main() {
+          // no matter
+        }
+      good.dart: |
+        import 'dart:ffi';
+        part "part.dart";
+      bad.dart: |
+        import 'dart:ffi';
+        part "part.dart";
+      part.dart: |
+        part of "good.dart";
+        // Errors reported by a transformation (currently) becomes a component
+        // problem.
+        final class BadStruct extends Struct {
+          @Int8()
+          int foo = 42;
+        }
+    expectedLibraryCount: 3
+    errors: true
+
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - good.dart
+    sources:
+      good.dart: |
+        import 'dart:ffi';
+    expectedLibraryCount: 3
+    advancedInvalidation: outlineChange
+    errors: true

@@ -11,6 +11,6 @@ part of 'part_cycle_part1.dart';
 part 'part_cycle_part1.dart';
 //   ^^^^^^^^^^^^^^^^^^^^^^^
 // [analyzer] COMPILE_TIME_ERROR.DUPLICATE_PART
-// [cfe] Can't use 'tests/language/part/enhanced_parts/part_cycle_part1.dart' as a part of more than one library.
+// [cfe] Using 'tests/language/part/enhanced_parts/part_cycle_part1.dart' as part of 'tests/language/part/enhanced_parts/part_cycle_part2.dart' but its 'part of' declaration says 'tests/language/part/enhanced_parts/part_cycle_error_test.dart'.
 
 int y = 42;

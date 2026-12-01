@@ -18,12 +18,11 @@ library from "org-dartlang-test:///lib.dart" as lib {
 // ^^^^^^
 // org-dartlang-test:///part.dart: Context: This is the file that can't be exported.
 //
-additionalExports = (main::main,
-  main::partMethod)
+additionalExports = (part::partMethod)
 
-  export "org-dartlang-test:///main.dart";
-  export "org-dartlang-test:///main.dart";
-  export "org-dartlang-test:///main.dart";
+  export "org-dartlang-test:///part.dart";
+  export "org-dartlang-test:///part.dart";
+  export "org-dartlang-test:///part.dart";
 
   static method libMethod() → void {}
 }
@@ -33,7 +32,19 @@ library from "org-dartlang-test:///main.dart" as main {
 
   part part.dart;
   static method main() → void {
-    main::partMethod();
+    part::partMethod();
   }
   static method /* from org-dartlang-test:///part.dart */ partMethod() → void {}
+}
+library from "org-dartlang-test:///part.dart" as part {
+//
+// Problems in library:
+//
+// org-dartlang-test:///part.dart:1:1: Error: This part doesn't have a containing library.
+// Try removing the 'part of' declaration.
+// part of "main.dart";
+// ^
+//
+
+  static method partMethod() → void {}
 }

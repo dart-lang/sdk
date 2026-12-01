@@ -1,0 +1,12 @@
+library;
+import self as self;
+
+part part_nested_entry_point_ai_part1.dart;
+part part_nested_entry_point_ai.dart;
+static method /* from org-dartlang-testcase:///part_nested_entry_point_ai.dart */ foo() → void {
+  self::bar();
+}
+static method main() → void {
+  self::foo();
+}
+static method /* from org-dartlang-testcase:///part_nested_entry_point_ai_part1.dart */ bar() → void {}

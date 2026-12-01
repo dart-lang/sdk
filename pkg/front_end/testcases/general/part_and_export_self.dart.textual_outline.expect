@@ -1,0 +1,5 @@
+export "part_and_export_self.dart";
+
+part "part_and_export_self.dart";
+
+int x = 42;

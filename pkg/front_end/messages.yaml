@@ -3129,26 +3129,7 @@ partTwice:
     part.dart: "part of 'main.dart';"
     main.dart: "part 'part.dart'; part 'part.dart';"
 
-partOfTwoLibraries:
-  parameters:
-    Uri uri: The URI that is used as a part in more than one library.
-  problemMessage: "Can't use '#uri' as a part of more than one library."
-  correctionMessage: "Try moving the shared declarations into the libraries, or into a new library."
-  script:
-    main.dart: |
-      // @dart=3.14
-      library lib;
-      import 'lib.dart';
-      part 'part.dart';
-    lib.dart: |
-      // @dart=3.14
-      library lib;
-      part 'part.dart';
-    part.dart: |
-      // @dart=3.14
-      part of lib;
-
-partOfTwoLibrariesContext:
+partTwiceContext:
   parameters: none
   problemMessage: "Used as a part in this library."
   severity: CONTEXT
@@ -3190,6 +3171,7 @@ partOfInLibrary:
     Uri uri: The URI of the invalid library.
   problemMessage: "Can't import '#uri', because it has a 'part of' declaration."
   correctionMessage: "Try removing the 'part of' declaration, or using '#uri' as a part."
+  exampleAllowOtherCodes: true
   script:
     main.dart: |
       import "part.dart";
@@ -3238,6 +3220,7 @@ partOrphan:
 partExport:
   parameters: none
   problemMessage: "Can't export this file because it contains a 'part of' declaration."
+  exampleAllowOtherCodes: true
   script:
     main.dart: |
       export "part.dart";
@@ -7829,6 +7812,7 @@ partOfName:
   problemMessage: "The 'part of' directive can't use a name with the enhanced-parts feature."
   correctionMessage: "Try using 'part of' with a URI instead."
   experiments: enhanced-parts
+  exampleAllowMultipleReports: true
   script:
     main.dart: |
       library lib;

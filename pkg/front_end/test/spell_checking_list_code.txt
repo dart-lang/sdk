@@ -1291,6 +1291,7 @@ occasionally
 occupied
 occupy
 offending
+ofs
 ogham
 okay
 oked
@@ -1338,6 +1339,7 @@ overview
 overwrite
 overwriting
 ownership
+owning
 p
 par
 parallel

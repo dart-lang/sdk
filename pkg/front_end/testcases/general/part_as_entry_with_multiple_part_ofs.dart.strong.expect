@@ -1,0 +1,19 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/part_as_entry_with_multiple_part_ofs.dart:2:1: Error: Only one part-of directive may be declared in a file.
+// Try removing all but one of the part-of directives.
+// part of 'part_as_entry_with_multiple_part_ofs_lib2.dart';
+// ^^^^
+//
+// pkg/front_end/testcases/general/part_as_entry_with_multiple_part_ofs.dart:3:1: Error: Only one part-of directive may be declared in a file.
+// Try removing all but one of the part-of directives.
+// part of lib3;
+// ^^^^
+//
+import self as self;
+
+part part_as_entry_with_multiple_part_ofs.dart;
+static method /* from org-dartlang-testcase:///part_as_entry_with_multiple_part_ofs.dart */ part() → void {}
+static method lib1() → dynamic {}

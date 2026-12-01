@@ -3,3 +3,5 @@
 // BSD-style license that can be found in the LICENSE file.
 // @dart=3.14
 part of part_of_multiple;
+
+void thePart() {}

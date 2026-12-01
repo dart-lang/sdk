@@ -1,0 +1,5 @@
+library lib;
+
+import 'part_included_in_multiple_via_name_ai_lib2.dart';
+
+part 'part_included_in_multiple_via_name_ai_part1.dart';

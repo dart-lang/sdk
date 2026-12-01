@@ -126,7 +126,7 @@ Future<InternalCompilerResult> generateKernelInternal(
         uriTranslator,
       );
       sourceLoader = kernelTarget.loader;
-      kernelTarget.setEntryPoints(options.inputs);
+      await kernelTarget.setEntryPoints(options.inputs);
       await kernelTarget.computeNeededPrecompilations(
         onlyDirectives: onlyDirectives,
       );

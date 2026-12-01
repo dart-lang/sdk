@@ -12,7 +12,7 @@ worlds:
         main() {}
       lib.dart: |
         methodFromLib() {}
-    expectedLibraryCount: 2
+    expectedLibraryCount: 1
 
   - entry: main.dart
     errors: true
@@ -24,7 +24,7 @@ worlds:
         main() {}
       lib.dart: |
         methodFromLib() {}
-    expectedLibraryCount: 2
+    expectedLibraryCount: 1
     advancedInvalidation: problemsInLibrary
 
   - entry: main.dart
@@ -37,5 +37,25 @@ worlds:
         main() {}
       lib.dart: |
         methodFromLib() {}
-    expectedLibraryCount: 2
+    expectedLibraryCount: 1
+    advancedInvalidation: problemsInLibrary
+
+  - entry: main.dart
+    errors: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        main() {}
+    expectedLibraryCount: 1
+    advancedInvalidation: problemsInLibrary
+
+  - entry: main.dart
+    errors: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        main() {}
+    expectedLibraryCount: 1
     advancedInvalidation: bodiesOnly

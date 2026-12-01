@@ -4,11 +4,14 @@
 
 // SharedOptions=--enable-experiment=enhanced-parts
 
+// The formatter puts a blank line above the static error marker.
+// dart format off
+
 // A 'part of' with a library name is an error with enhanced parts, also
 // when the including library has no name.
 
 part 'part_of_name_unnamed_library_part.dart';
 //   ^
-// [cfe] Using 'tests/language/part/enhanced_parts/part_of_name_unnamed_library_part.dart' as part of 'tests/language/part/enhanced_parts/part_of_name_unnamed_library_error_test.dart' but its 'part of' declaration says 'my.lib'.
+// [cfe] The 'part of' directive can't use a name with the enhanced-parts feature.
 
 void main() {}

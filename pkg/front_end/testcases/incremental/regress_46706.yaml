@@ -21,7 +21,7 @@ worlds:
         void libMethod() {
           partMethod();
         }
-    expectedLibraryCount: 2
+    expectedLibraryCount: 3
 
   - entry: main.dart
     invalidate:

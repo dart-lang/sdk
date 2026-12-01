@@ -1,0 +1,3 @@
+part of 'part_nested_entry_point_ai_part1.dart';
+
+void foo() {}

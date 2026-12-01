@@ -1,0 +1,3 @@
+part 'part_dependency_part_twice_ai_part1.dart';
+
+void mainFile() {}
