@@ -75,14 +75,11 @@ Future<void> main() async {
       const ['--no-macho-reduce-padding'],
     );
 
-    // TODO(dartbug.com/61973): Also run the snapshot with reduced padding once
-    // its segments can be loaded.
     final reducedPaddingTestCase = await createTestCase(
       tempDir,
       scriptDill,
       'reduced_padding',
       const ['--macho-reduce-padding'],
-      runSnapshot: false,
     );
 
     for (final (name, testCase) in [
@@ -97,12 +94,11 @@ Future<void> main() async {
         "Testing debugging information with $name MachO padding",
         () => checkDebugInfo(testCase),
       );
+      test(
+        "Running snapshot with $name MachO padding",
+        () => checkRunResult(testCase),
+      );
     }
-
-    test(
-      "Running snapshot with page-sized MachO padding",
-      () => checkRunResult(pagePaddingTestCase),
-    );
   });
 }
 

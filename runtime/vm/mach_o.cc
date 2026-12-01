@@ -37,8 +37,17 @@ DEFINE_FLAG(charp,
 DEFINE_FLAG(bool,
             macho_reduce_padding,
             false,
-            "Whether to use a smaller alignment size for segments and the "
-            "text/const sections in Mach-O outputs.")
+            "Whether to use a smaller alignment size for the text/const "
+            "sections in Mach-O outputs and for segments in Mach-O "
+            "relocatable objects.")
+
+// The alignment used for the text/const sections, and for segments in
+// relocatable objects, when --macho-reduce-padding is used.
+static constexpr intptr_t kReducedPadding = 64;
+
+static intptr_t TextSectionAlignment() {
+  return FLAG_macho_reduce_padding ? kReducedPadding : MachOWriter::kPageSize;
+}
 
 #if defined(DART_TARGET_OS_MACOS_IOS)
 static constexpr bool kDefaultEncryptable = true;
@@ -950,15 +959,18 @@ class MachOSegment : public MachOCommand {
   }
 
   intptr_t Alignment() const override {
-    // Pad the text segment to page size if it is encryptable, so the
+    // TODO(dartbug.com/61973): Consider using reduced padding as the default
+    // for the sections of native (macOS/iOS) snapshots.
+    //
+    // Only segments in relocatable objects use reduced padding. dyld maps
+    // each segment of a loaded snapshot from the file separately, which
+    // requires segments to start on page boundaries both in memory and in
+    // the file. This also pads an encryptable text segment to a page, so the
     // encrypted contents end on a page boundary.
-    if (HasEncryptionInfo(type_) && HasName(mach_o::SEG_TEXT)) {
-      return MachOWriter::kPageSize;
+    if (type_ == SnapshotType::Object && FLAG_macho_reduce_padding) {
+      return kReducedPadding;
     }
-    // TODO(dartbug.com/61973): Use the reduced padding size as the default
-    // for native (macOS/iOS) snapshots once the loading issue is resolved, or
-    // document why we can't use it for native snapshots loaded by the Dart VM.
-    return FLAG_macho_reduce_padding ? 64 : MachOWriter::kPageSize;
+    return MachOWriter::kPageSize;
   }
 
   // The text segment has a file and memory offset of 0, so the superclass's
@@ -2457,7 +2469,7 @@ void MachOWriter::AddText(const char* name,
     const intptr_t attributes =
         mach_o::S_ATTR_PURE_INSTRUCTIONS | mach_o::S_ATTR_SOME_INSTRUCTIONS;
     text_section = new (zone()) MachOSection(
-        zone(), mach_o::SECT_TEXT, mach_o::SEG_TEXT, text_segment->Alignment(),
+        zone(), mach_o::SECT_TEXT, mach_o::SEG_TEXT, TextSectionAlignment(),
         mach_o::S_REGULAR, attributes, has_contents);
     text_segment->AddContents(text_section);
   }
@@ -2480,7 +2492,7 @@ void MachOWriter::AddROData(const char* name,
   if (const_section == nullptr) {
     const bool has_contents = type_ != Type::DebugInfo;
     const_section = new (zone()) MachOSection(
-        zone(), mach_o::SECT_CONST, mach_o::SEG_TEXT, text_segment->Alignment(),
+        zone(), mach_o::SECT_CONST, mach_o::SEG_TEXT, TextSectionAlignment(),
         mach_o::S_REGULAR, mach_o::S_NO_ATTRIBUTES, has_contents);
     text_segment->AddContents(const_section);
   }
