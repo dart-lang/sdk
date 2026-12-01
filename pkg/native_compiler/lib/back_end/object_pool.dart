@@ -142,3 +142,10 @@ final class SubtypeTestCacheWithName extends PairSpecializedEntry {
 
 /// Object pool entry for caching native function entry point.
 final class NativeFunction(final CFunction target) extends SpecializedEntry;
+
+/// Object pool entry for caching address of the FFI native function
+/// (`@Native` external function).
+///
+/// This is an immediate entry which is initially 0 and populated
+/// at runtime when native function is resolved.
+final class FfiNativeFunction() extends SpecializedEntry;

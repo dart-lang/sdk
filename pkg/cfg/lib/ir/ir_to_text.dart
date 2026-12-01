@@ -249,6 +249,9 @@ final class IrToText extends VoidInstructionVisitor {
     ParallelMove() => 'ParallelMove ${instr.stage.name}',
     AllocateArray() => 'AllocateArray ${instr.kind.name}',
     AllocateRecord() => 'AllocateRecord ${instr.type}',
+    FfiNativeAddress() => 'FfiNativeAddress ${instr.nativeAnnotation}',
+    FfiCall() =>
+      'FfiCall ${instr.function} ${instr.isLeaf ? 'leaf ' : ''}${instr.returnType.name}(${instr.argumentTypes.map((t) => t.name).join(', ')})',
     _ => instr.runtimeType.toString(),
   };
 }

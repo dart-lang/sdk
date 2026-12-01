@@ -80,6 +80,7 @@ abstract base class CodeGenerator extends Pass
       backEndState.operandLocations[operandId]!.physicalLocation;
   Location inputLoc(Instruction instr, int inputIndex) =>
       loc(OperandId.input(instr.id, inputIndex));
+  Location outputLoc(Instruction instr) => loc(OperandId.result(instr.id));
 
   Register inputReg(Instruction instr, int inputIndex) =>
       inputLoc(instr, inputIndex) as Register;

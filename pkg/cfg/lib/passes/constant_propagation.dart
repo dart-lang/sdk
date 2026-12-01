@@ -741,6 +741,16 @@ final class ConstantPropagation extends Pass
   void visitReachabilityFence(ReachabilityFence instr) {}
 
   @override
+  void visitFfiNativeAddress(FfiNativeAddress instr) {
+    _setNonConstant(instr);
+  }
+
+  @override
+  void visitFfiCall(FfiCall instr) {
+    _setNonConstant(instr);
+  }
+
+  @override
   void visitParallelMove(ParallelMove instr) {}
 
   void transform() {

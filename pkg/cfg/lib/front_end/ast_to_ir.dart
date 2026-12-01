@@ -15,6 +15,8 @@ import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/local_variable.dart';
 import 'package:cfg/ir/source_position.dart';
 import 'package:cfg/ir/types.dart';
+import 'package:front_end/src/api_prototype/external_effect.dart'
+    show ExternalEffect; // ignore: implementation_imports
 import 'package:kernel/ast.dart' as ast;
 import 'package:kernel/class_hierarchy.dart' show ClassHierarchy;
 import 'package:kernel/core_types.dart' show CoreTypes;
@@ -794,6 +796,10 @@ class AstToIr extends ast.RecursiveVisitor {
   @override
   void visitStaticInvocation(ast.StaticInvocation node) {
     assert(!node.isConst);
+    if (ExternalEffect.isExternalEffect(node)) {
+      builder.addNullConstant();
+      return;
+    }
     final args = node.arguments;
     final target = functionRegistry.getFunction(node.target);
     final inputCount = _translateArguments(null, args);

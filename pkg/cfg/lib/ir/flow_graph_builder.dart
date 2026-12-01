@@ -106,6 +106,15 @@ class FlowGraphBuilder {
     stack.removeRange(stack.length - count, stack.length);
   }
 
+  /// Take the top [count] values out of the expression stack.
+  ///
+  /// The values are returned in the reverse order (the topmost value is returned in the last element).
+  List<Definition> take(int count) {
+    final result = stack.sublist(stack.length - count);
+    drop(count);
+    return result;
+  }
+
   /// Create a new [JoinBlock].
   JoinBlock newJoinBlock() => JoinBlock(graph, currentSourcePosition);
 
@@ -936,5 +945,40 @@ class FlowGraphBuilder {
     final value = pop();
     final instr = ReachabilityFence(graph, currentSourcePosition, value);
     appendInstruction(instr);
+  }
+
+  /// Append [FfiNativeAddress] to the graph.
+  FfiNativeAddress addFfiNativeAddress(ConstantValue nativeAnnotation) {
+    final instr = FfiNativeAddress(
+      graph,
+      currentSourcePosition,
+      nativeAnnotation,
+    );
+    push(instr);
+    appendInstruction(instr);
+    return instr;
+  }
+
+  /// Append [FfiCall] to the graph.
+  ///
+  /// Takes target address and arguments from the expression stack.
+  FfiCall addFfiCall(
+    CFunction function,
+    List<FfiType> argumentTypes,
+    FfiType returnType, {
+    required bool isLeaf,
+  }) {
+    final instr = FfiCall(
+      graph,
+      currentSourcePosition,
+      function,
+      argumentTypes,
+      returnType,
+      isLeaf: isLeaf,
+    );
+    popInputs(instr, 0, instr.inputCount);
+    push(instr);
+    appendInstruction(instr);
+    return instr;
   }
 }

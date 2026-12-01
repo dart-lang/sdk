@@ -682,5 +682,25 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
   void visitReachabilityFence(ReachabilityFence instr) {}
 
   @override
+  void visitFfiNativeAddress(FfiNativeAddress instr) {}
+
+  @override
+  void visitFfiCall(FfiCall instr) {
+    assert(instr.address.type is IntType);
+    for (var i = 0, n = instr.argumentTypes.length; i < n; ++i) {
+      final argType = instr.argumentAt(i).type;
+      switch (instr.argumentTypes[i].representationType) {
+        case IntType():
+          assert(argType is IntType);
+        case DoubleType():
+          assert(argType is DoubleType);
+        case BoolType():
+          assert(argType is BoolType);
+        default:
+      }
+    }
+  }
+
+  @override
   void visitParallelMove(ParallelMove instr) {}
 }

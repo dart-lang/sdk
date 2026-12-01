@@ -75,6 +75,8 @@ abstract interface class InstructionVisitor<R> {
   R visitUnboxSimd(UnboxSimd instr);
   R visitSimdOp(SimdOp instr);
   R visitReachabilityFence(ReachabilityFence instr);
+  R visitFfiNativeAddress(FfiNativeAddress instr);
+  R visitFfiCall(FfiCall instr);
   R visitParallelMove(ParallelMove instr);
 }
 
@@ -177,6 +179,9 @@ abstract mixin class DefaultInstructionVisitor<R>
   R visitSimdOp(SimdOp instr) => defaultBackendInstruction(instr);
   R visitReachabilityFence(ReachabilityFence instr) =>
       defaultBackendInstruction(instr);
+  R visitFfiNativeAddress(FfiNativeAddress instr) =>
+      defaultBackendInstruction(instr);
+  R visitFfiCall(FfiCall instr) => defaultBackendInstruction(instr);
   R visitParallelMove(ParallelMove instr) => defaultBackendInstruction(instr);
 }
 

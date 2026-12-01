@@ -6,6 +6,7 @@ import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:native_compiler/back_end/arm64/assembler.dart';
+import 'package:native_compiler/back_end/arm64/ffi_calling_convention.dart';
 import 'package:native_compiler/back_end/arm64/stub_code_generator.dart';
 import 'package:native_compiler/back_end/constraints.dart';
 import 'package:native_compiler/back_end/locations.dart';
@@ -779,6 +780,43 @@ final class Arm64Constraints extends Constraints {
   @override
   InstructionConstraints? visitUnaryBoolOp(UnaryBoolOp instr) =>
       const InstructionConstraints(anyCpuRegister, [anyCpuRegister]);
+
+  @override
+  InstructionConstraints? visitFfiNativeAddress(FfiNativeAddress instr) =>
+      InstructionConstraints(
+        returnReg,
+        const [],
+        // Slow path calls Dart function to resolve native symbol.
+        // TODO: save registers on slow path
+        volatileRegistersExceptReturnReg,
+        Safepoint(),
+      );
+
+  @override
+  InstructionConstraints? visitFfiCall(FfiCall instr) {
+    final callingConvention = Arm64FfiCallingConvention(instr);
+    final result = callingConvention.resultLocation;
+    final inputs = <Constraint?>[
+      Arm64FfiCallingConvention.targetReg,
+      for (
+        var i = 0, n = callingConvention.argumentLocations.length;
+        i < n;
+        ++i
+      )
+        callingConvention.argumentLocations[i] ??
+            anyLocation(instr.argumentAt(i)),
+    ];
+    return InstructionConstraints(
+      result,
+      inputs,
+      // Native code can clobber any register which is not callee-saved.
+      // TODO: add callee-save registers
+      allRegistersExcept(result, inputs),
+      // GC can happen while native code is running
+      // (thread is in a safepoint during non-leaf FFI calls).
+      instr.isLeaf ? null : Safepoint(),
+    );
+  }
 
   @override
   InstructionConstraints? visitEnterSuspendableFunction(

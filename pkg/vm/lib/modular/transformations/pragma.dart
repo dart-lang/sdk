@@ -19,6 +19,7 @@ const vmKeepNamePragmaName = "vm:keep-name";
 const vmPlatformConstPragmaName = "vm:platform-const";
 const vmPlatformConstIfPragmaName = "vm:platform-const-if";
 const vmFfiNative = "vm:ffi:native";
+const vmFfiCallClosure = "vm:ffi:call-closure";
 const vmSharedPragmaName = "vm:shared";
 const vmDeeplyImmutablePragmaName = "vm:deeply-immutable";
 const vmInvisiblePragmaName = "vm:invisible";
@@ -301,6 +302,22 @@ class ConstantPragmaAnnotationParser implements PragmaAnnotationParser {
 extension AnnotatablePragmaHelpers on Annotatable {
   /// Returns true if this node is annotated with pragma [pragmaName].
   bool hasPragma(String pragmaName, CoreTypes coreTypes) {
+    return _findPragma(pragmaName, coreTypes) != null;
+  }
+
+  /// Returns options of the pragma [pragmaName], or null if this node
+  /// is not annotated with pragma [pragmaName].
+  Constant? getPragmaOptions(String pragmaName, CoreTypes coreTypes) {
+    final pragma = _findPragma(pragmaName, coreTypes);
+    if (pragma != null) {
+      return pragma.fieldValues[coreTypes.pragmaOptions.fieldReference]!;
+    }
+    return null;
+  }
+
+  /// Returns annotation constant of the pragma [pragmaName], or null if this
+  /// node is not annotated with pragma [pragmaName].
+  InstanceConstant? _findPragma(String pragmaName, CoreTypes coreTypes) {
     for (final annotation in annotations) {
       switch (annotation) {
         case ConstantExpression(:InstanceConstant constant)
@@ -309,7 +326,7 @@ extension AnnotatablePragmaHelpers on Annotatable {
                             as StringConstant)
                         .value ==
                     pragmaName:
-          return true;
+          return constant;
         case ConstantExpression(constant: UnevaluatedConstant()):
           throw 'Error: unevaluated constant $annotation';
         case ConstantExpression():
@@ -319,7 +336,7 @@ extension AnnotatablePragmaHelpers on Annotatable {
           throw 'Error: non-constant annotation $annotation';
       }
     }
-    return false;
+    return null;
   }
 }
 

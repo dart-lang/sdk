@@ -35,6 +35,7 @@ import 'package:native_compiler/back_end/back_end_state.dart';
 import 'package:native_compiler/back_end/regalloc_checker.dart';
 import 'package:native_compiler/back_end/register_allocator.dart';
 import 'package:native_compiler/configuration.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/front_end/recognized_methods.dart';
 import 'package:native_compiler/passes/lowering.dart';
 import 'package:native_compiler/passes/reorder_blocks.dart';
@@ -113,6 +114,7 @@ Future<Component> compileTestCaseToKernelProgram(
 class CompileAndDumpIr extends RecursiveVisitor {
   final buffer = StringBuffer();
   final FunctionRegistry functionRegistry = FunctionRegistry();
+  final FfiUtils ffiUtils = FfiUtils();
   final VMOffsets vmOffsets = Arm64VMOffsets();
   late final ObjectLayout objectLayout = ObjectLayout(
     vmOffsets,
@@ -121,6 +123,7 @@ class CompileAndDumpIr extends RecursiveVisitor {
   );
   late final RecognizedMethods recognizedMethods = VmRecognizedMethods(
     functionRegistry,
+    ffiUtils,
     objectLayout,
     TargetCPU.arm64,
     TargetOS.macos,

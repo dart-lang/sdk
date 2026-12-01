@@ -1,0 +1,202 @@
+--- nativeFoo
+B0 = EntryBlock()
+  v1 = Parameter(a)   # RA: param[0] <- ()
+  v2 = Parameter(b)   # RA: param[1] <- ()
+  ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  v5 = FfiNativeAddress InstanceConstant(const Native<Int32 Function(Int32, Double)>{Native.symbol: "foo", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  v8 = UnboxInt(v1)   # RA: R1 <- (R1)
+  ParallelMove output(param[1] -> R2)
+  v9 = UnboxDouble(v2)   # RA: V0 <- (R2)
+  ParallelMove input(vloc:R0 -> R9, vloc:R1 -> R0, vloc:V0 -> V0)
+  v6 = FfiCall nativeFoo int32(int32, float64)(v5, v8, v9)   # RA: R0 <- (R9, R0, V0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R9, V0], objects: []}
+  ParallelMove output(R0 -> vloc:R1)
+  ParallelMove input(vloc:R1 -> R1)
+  v10 = BoxInt(v6)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v10)   # RA: (R0)
+
+--- asFunction
+B0 = EntryBlock()
+  v1 = Parameter(ptr)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove spill(R0 -> stack[0])
+  StoreInstanceField(#context-field:#ffiTarget0, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v5)   # RA: (R0)
+
+--- closure FunctionDeclaration(int #ffiClosure0(int arg1, double arg2) {
+  _nativeEffect(arg1);
+  _nativeEffect(arg2);
+  return _ffiCall<int>(#0);
+}) at asFunction
+B0 = EntryBlock()
+  v1 = Parameter(#closure)   # RA: param[0] <- ()
+  v2 = Parameter(arg1)   # RA: param[1] <- ()
+  v3 = Parameter(arg2)   # RA: param[2] <- ()
+  ParallelMove output(param[2] -> vloc:R2, param[1] -> vloc:R1, param[0] -> vloc:R0)
+  v5 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
+  v8 = LoadInstanceField(#context-field:#ffiTarget0, v5)   # RA: R0 <- (R0)
+  v9 = LoadInstanceField(#PointerBase.data, v8)   # RA: R9 <- (R0)
+  v14 = UnboxInt(v2)   # RA: R0 <- (R1)
+  v15 = UnboxDouble(v3)   # RA: V0 <- (R2)
+  ParallelMove input(vloc:R9 -> R9, vloc:R0 -> R0, vloc:V0 -> V0)
+  v12 = FfiCall closure FunctionDeclaration(int #ffiClosure0(int arg1, double arg2) {
+  _nativeEffect(arg1);
+  _nativeEffect(arg2);
+  return _ffiCall<int>(#0);
+}) at asFunction int32(int32, float64)(v9, v14, v15)   # RA: R0 <- (R9, R0, V0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R9, V0], objects: []}
+  ParallelMove output(R0 -> vloc:R1)
+  ParallelMove input(vloc:R1 -> R1)
+  v16 = BoxInt(v12)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v16)   # RA: (R0)
+
+--- asFunctionLeaf
+B0 = EntryBlock()
+  v1 = Parameter(ptr)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove spill(R0 -> stack[0])
+  StoreInstanceField(#context-field:#ffiTarget1, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v5)   # RA: (R0)
+
+--- closure FunctionDeclaration(Pointer<Void> #ffiClosure1(Pointer<Void> arg1, int arg2) {
+  _nativeEffect(arg1);
+  _nativeEffect(arg2);
+  return _ffiCall<Pointer<Void>>(#0);
+}) at asFunctionLeaf
+B0 = EntryBlock()
+  v14 = Constant(<Never>)
+  v1 = Parameter(#closure)   # RA: param[0] <- ()
+  v2 = Parameter(arg1)   # RA: param[1] <- ()
+  v3 = Parameter(arg2)   # RA: param[2] <- ()
+  ParallelMove output(param[2] -> vloc:R2, param[1] -> vloc:R1, param[0] -> vloc:R0)
+  v5 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
+  v8 = LoadInstanceField(#context-field:#ffiTarget1, v5)   # RA: R0 <- (R0)
+  v9 = LoadInstanceField(#PointerBase.data, v8)   # RA: R9 <- (R0)
+  v12 = LoadInstanceField(#PointerBase.data, v2)   # RA: R0 <- (R1)
+  v18 = UnboxInt(v3)   # RA: R1 <- (R2)
+  ParallelMove input(vloc:R9 -> R9, vloc:R0 -> R0, vloc:R1 -> R1)
+  v13 = FfiCall closure FunctionDeclaration(Pointer<Void> #ffiClosure1(Pointer<Void> arg1, int arg2) {
+  _nativeEffect(arg1);
+  _nativeEffect(arg2);
+  return _ffiCall<Pointer<Void>>(#0);
+}) at asFunctionLeaf leaf pointer(pointer, int64)(v9, v12, v18)   # RA: R0 <- (R9, R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  ParallelMove input(<Never> -> R1)
+  v15 = AllocateObject Pointer<Never>(v14)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: [R1]}
+  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
+  StoreInstanceField(#PointerBase.data, v15, v13)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v15)   # RA: (R0)
+
+--- asFunctionVoid
+B0 = EntryBlock()
+  v12 = Constant(null)
+  v1 = Parameter(ptr)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove spill(R0 -> stack[0])
+  StoreInstanceField(#context-field:#ffiTarget2, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  DirectCall closure FunctionDeclaration(void #ffiClosure2() {
+  return _ffiCall<void>(#0);
+}) at asFunctionVoid(v5)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v12)   # RA: (R0)
+
+--- closure FunctionDeclaration(void #ffiClosure2() {
+  return _ffiCall<void>(#0);
+}) at asFunctionVoid
+B0 = EntryBlock()
+  v1 = Parameter(#closure)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v3 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
+  v5 = LoadInstanceField(#context-field:#ffiTarget2, v3)   # RA: R0 <- (R0)
+  v6 = LoadInstanceField(#PointerBase.data, v5)   # RA: R9 <- (R0)
+  ParallelMove input(vloc:R9 -> R9)
+  v7 = FfiCall closure FunctionDeclaration(void #ffiClosure2() {
+  return _ffiCall<void>(#0);
+}) at asFunctionVoid voidType()(v6)   # RA: R0 <- (R9) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R9], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v7)   # RA: (R0)
+
+--- nativeHandle
+B0 = EntryBlock()
+  v1 = Parameter(a)   # RA: param[0] <- ()
+  v2 = Parameter(b)   # RA: param[1] <- ()
+  ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  v5 = FfiNativeAddress InstanceConstant(const Native<Int64 Function(Handle, Int32)>{Native.symbol: "handle", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0, param[1] -> R1)
+  v8 = UnboxInt(v2)   # RA: R1 <- (R1)
+  ParallelMove output(param[0] -> R2)
+  ParallelMove input(vloc:R0 -> R9, vloc:R2 -> R0, vloc:R1 -> R1)
+  v6 = FfiCall nativeHandle int64(handle, int32)(v5, v1, v8)   # RA: R0 <- (R9, R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R1, R9], objects: [R0]}
+  ParallelMove output(R0 -> vloc:R1)
+  ParallelMove input(vloc:R1 -> R1)
+  v9 = BoxInt(v6)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v9)   # RA: (R0)
+
+--- asFunctionHandle
+B0 = EntryBlock()
+  v1 = Parameter(ptr)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove spill(R0 -> stack[0])
+  StoreInstanceField(#context-field:#ffiTarget3, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v5)   # RA: (R0)
+
+--- closure FunctionDeclaration(int #ffiClosure3(Object arg1) {
+  _nativeEffect(arg1);
+  return _ffiCall<int>(#0);
+}) at asFunctionHandle
+B0 = EntryBlock()
+  v1 = Parameter(#closure)   # RA: param[0] <- ()
+  v2 = Parameter(arg1)   # RA: param[1] <- ()
+  ParallelMove output(param[1] -> vloc:R1, param[0] -> vloc:R0)
+  v4 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
+  v7 = LoadInstanceField(#context-field:#ffiTarget3, v4)   # RA: R0 <- (R0)
+  v8 = LoadInstanceField(#PointerBase.data, v7)   # RA: R9 <- (R0)
+  ParallelMove input(vloc:R9 -> R9, vloc:R1 -> R0)
+  v10 = FfiCall closure FunctionDeclaration(int #ffiClosure3(Object arg1) {
+  _nativeEffect(arg1);
+  return _ffiCall<int>(#0);
+}) at asFunctionHandle int64(handle)(v8, v2)   # RA: R0 <- (R9, R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R9], objects: [R0]}
+  ParallelMove output(R0 -> vloc:R1)
+  ParallelMove input(vloc:R1 -> R1)
+  v12 = BoxInt(v10)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v12)   # RA: (R0)
+
+--- main
+B0 = EntryBlock()
+  v1 = Constant(null)
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v1)   # RA: (R0)
+
