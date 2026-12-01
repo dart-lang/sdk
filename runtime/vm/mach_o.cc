@@ -943,6 +943,11 @@ class MachOSegment : public MachOCommand {
   }
 
   intptr_t Alignment() const override {
+    // Pad the text segment to page size if it is encryptable, so the
+    // encrypted contents end on a page boundary.
+    if (HasEncryptionInfo(type_) && HasName(mach_o::SEG_TEXT)) {
+      return MachOWriter::kPageSize;
+    }
     // TODO(dartbug.com/61973): Use the reduced padding size as the default
     // for native (macOS/iOS) snapshots once the loading issue is resolved, or
     // document why we can't use it for native snapshots loaded by the Dart VM.
@@ -991,7 +996,7 @@ class MachOSegment : public MachOCommand {
     if (PadFileSizeToAlignment()) {
       file_size = Utils::RoundUp(file_size, Alignment());
     }
-    return AddRequiredPadding(file_size);
+    return file_size;
   }
 
   intptr_t UnpaddedMemorySize() const {
@@ -1005,8 +1010,7 @@ class MachOSegment : public MachOCommand {
   }
 
   intptr_t MemorySize() const override {
-    intptr_t memory_size = Utils::RoundUp(UnpaddedMemorySize(), Alignment());
-    return AddRequiredPadding(memory_size);
+    return Utils::RoundUp(UnpaddedMemorySize(), Alignment());
   }
 
   // The initial segment of the Mach-O file always includes the header
@@ -1102,13 +1106,6 @@ class MachOSegment : public MachOCommand {
   }
 
  private:
-  intptr_t AddRequiredPadding(intptr_t unpadded_size) const {
-    // Pad the text segment to page size if it is encryptable.
-    return HasEncryptionInfo(type_) && HasName(mach_o::SEG_TEXT)
-               ? Utils::RoundUp(unpadded_size, MachOWriter::kPageSize)
-               : unpadded_size;
-  }
-
   const SnapshotType type_;
   const char* const name_;
   bool has_contents_ = false;
@@ -2057,22 +2054,18 @@ class MachOHeader : public MachOContents {
     return SelfFileSize();
   }
 
-  intptr_t MemorySize() const override {
-    if (!IsAllocated()) return 0;
-    return AddRequiredPadding(SelfMemorySize());
-  }
-
+  // The header is padded with zeros after the load commands when required,
+  // so the padding is included in its own size.
   intptr_t SelfFileSize() const override {
     intptr_t size = SizeWithoutLoadCommands();
     for (auto* const command : commands_) {
       size += command->cmdsize();
     }
-    return size;
+    return AddRequiredPadding(size);
   }
 
-  intptr_t FileSize() const override {
-    return AddRequiredPadding(SelfFileSize());
-  }
+  // Overridden because the header is not allocated in relocatable objects.
+  intptr_t FileSize() const override { return SelfFileSize(); }
 
   uint32_t filetype() const {
     switch (type_) {
@@ -2162,6 +2155,8 @@ class MachOHeader : public MachOContents {
       ASSERT_EQUAL(stream->Position() - load_start,
                    static_cast<intptr_t>(command->cmdsize()));
     }
+    // Pad the header with zeros after the load commands.
+    stream->WriteFill(SelfFileSize() - (stream->Position() - start));
   }
 
   // Returns the command with the given concrete subclass of MachOCommand
