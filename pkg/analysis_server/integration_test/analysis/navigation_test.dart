@@ -20,8 +20,6 @@ class AnalysisNavigationTest extends AbstractAnalysisServerIntegrationTest {
   Future<void> test_navigation() async {
     var pathname1 = sourcePath('test1.dart');
     var text1 = r'''
-library foo;
-
 import 'dart:async';
 part 'test2.dart';
 
@@ -51,7 +49,7 @@ void f() {
     writeFile(pathname1, text1);
     var pathname2 = sourcePath('test2.dart');
     var text2 = r'''
-part of foo;
+part of 'test1.dart';
 ''';
     writeFile(pathname2, text2);
     await standardAnalysisSetup();

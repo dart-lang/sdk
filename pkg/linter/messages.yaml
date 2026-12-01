@@ -18468,6 +18468,7 @@ LinterLintCode:
       Given a file named `lib.dart` that contains the following:
 
       ```dart
+      %language=3.4
       %uri="lib/lib.dart"
       library lib;
 
@@ -18479,6 +18480,7 @@ LinterLintCode:
       it's part of:
 
       ```dart
+      %language=3.4
       [!part of lib;!]
       ```
 
@@ -18487,6 +18489,7 @@ LinterLintCode:
       Use a URI to reference the library:
 
       ```dart
+      %language=3.4
       part of 'lib.dart';
       ```
     deprecatedDetails: |-
