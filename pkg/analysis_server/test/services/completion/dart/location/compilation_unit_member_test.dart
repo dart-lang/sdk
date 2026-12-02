@@ -189,6 +189,33 @@ suggestions
 ''');
   }
 
+  Future<void> test_afterBOF_beforeExport_prefix_part() async {
+    await computeSuggestions('''
+par^
+export "package:foo/foo.dart";
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+  part of '^';
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterBOF_beforeExport_prefix_part_preEnhancedParts() async {
+    await computeSuggestions('''
+// @dart=3.5
+par^
+export "package:foo/foo.dart";
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+''');
+  }
+
   Future<void> test_afterBOF_beforeIdentifier() async {
     await computeSuggestions('''
 ^
@@ -315,8 +342,6 @@ suggestions
     kind: keyword
   library
     kind: keyword
-  part '^';
-    kind: keyword
   part of '^';
     kind: keyword
 ''');
@@ -335,8 +360,6 @@ suggestions
   export '^';
     kind: keyword
   library
-    kind: keyword
-  part '^';
     kind: keyword
 ''');
   }
@@ -383,8 +406,6 @@ suggestions
     kind: keyword
   library
     kind: keyword
-  part '^';
-    kind: keyword
   part of '^';
     kind: keyword
 ''');
@@ -405,8 +426,6 @@ suggestions
   export '^';
     kind: keyword
   library
-    kind: keyword
-  part '^';
     kind: keyword
 ''');
   }
@@ -669,6 +688,44 @@ suggestions
 ''');
   }
 
+  Future<void> test_afterPart_export() async {
+    await computeSuggestions('''
+part 'a.dart';
+exp^
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+''');
+  }
+
+  Future<void> test_afterPart_import() async {
+    await computeSuggestions('''
+part 'a.dart';
+imp^
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+''');
+  }
+
+  Future<void> test_afterPart_part() async {
+    await computeSuggestions('''
+part 'a.dart';
+par^
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+  part '^';
+    kind: keyword
+''');
+  }
+
   Future<void> test_afterPartOf() async {
     await computeSuggestions('''
 part of foo;
@@ -744,8 +801,6 @@ suggestions
     kind: keyword
   library
     kind: keyword
-  part '^';
-    kind: keyword
   part of '^';
     kind: keyword
 ''');
@@ -766,8 +821,6 @@ suggestions
   export '^';
     kind: keyword
   library
-    kind: keyword
-  part '^';
     kind: keyword
 ''');
   }
@@ -839,6 +892,16 @@ suggestions
     kind: keyword
   void
     kind: keyword
+''');
+  }
+
+  Future<void> test_beforeLibrary() async {
+    await computeSuggestions('''
+^
+library;
+''');
+    assertResponse(r'''
+suggestions
 ''');
   }
 
@@ -1025,6 +1088,17 @@ suggestions
     kind: keyword
   sealed
     kind: keyword
+''');
+  }
+
+  Future<void> test_beforePartOf() async {
+    newFile('$testPackageLibPath/lib.dart', '');
+    await computeSuggestions('''
+^
+part of 'lib.dart';
+''');
+    assertResponse(r'''
+suggestions
 ''');
   }
 

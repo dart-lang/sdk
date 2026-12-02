@@ -2110,8 +2110,12 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     if (offset >= node.end) {
       var unit = node.parent;
       if (unit is CompilationUnit) {
-        _forDirective(unit, node);
         var (before: _, :after) = unit.membersBeforeAndAfterMember(node);
+        _forDirective(
+          unit,
+          before: node,
+          after: after is Directive ? after : null,
+        );
         if (after is CompilationUnitMember?) {
           _forCompilationUnitDeclaration(unit);
         }
@@ -3976,13 +3980,17 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     CompilationUnit unit,
     ({AstNode? before, AstNode? after}) surroundingMembers,
   ) {
-    var before = surroundingMembers.before;
+    var (:before, :after) = surroundingMembers;
     if (before is Directive?) {
       collector.completionLocation =
           CompletionLocation.compilationUnitDirective;
-      _forDirective(unit, before);
+      _forDirective(
+        unit,
+        before: before,
+        after: after is Directive ? after : null,
+      );
     }
-    if (surroundingMembers.after is CompilationUnitMember?) {
+    if (after is CompilationUnitMember?) {
       collector.completionLocation ??=
           CompletionLocation.compilationUnitDeclaration;
       _forCompilationUnitDeclaration(unit);
@@ -4062,10 +4070,14 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   }
 
   /// Adds the suggestions that are appropriate when the selection is at the
-  /// beginning of a directive. The [before] directive is the directive before
-  /// the one being added.
-  void _forDirective(CompilationUnit unit, Directive? before) {
-    keywordHelper.addDirectiveKeywords(unit, before);
+  /// beginning of a directive. The [before] and [after] directives are the
+  /// directives immediately before and after the one being added.
+  void _forDirective(
+    CompilationUnit unit, {
+    required Directive? before,
+    required Directive? after,
+  }) {
+    keywordHelper.addDirectiveKeywords(unit, before: before, after: after);
   }
 
   /// Adds the suggestions that are appropriate when the selection is at the
