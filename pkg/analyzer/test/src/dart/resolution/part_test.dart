@@ -191,6 +191,35 @@ PartDirective
 ''');
   }
 
+  test_inLibrary_withPart_partOfName_libraryDirective() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+library foo;
+part 'part.dart';
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of foo;
+//      ^^^
+// [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
+library my;
+// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithUnit
+      uri: package:test/part.dart
+''');
+  }
+
   test_inLibrary_withPart_partOfUri() async {
     newFile('$testPackageLibPath/a.dart', r'''
 part of 'test.dart';
@@ -366,6 +395,32 @@ PartDirective
   partInclude: PartInclude
     uri: DirectiveUriWithSource
       source: package:test/part.dart
+''');
+  }
+
+  test_inLibrary_withPart_partOfUri_libraryDirective() async {
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+library my;
+// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+''',
+    });
+    var result = results[testFile]!;
+
+    var node = result.findNode.singlePartDirective;
+    assertResolvedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithUnit
+      uri: package:test/part.dart
 ''');
   }
 

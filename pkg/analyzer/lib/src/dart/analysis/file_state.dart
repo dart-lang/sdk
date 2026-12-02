@@ -979,6 +979,22 @@ class FileState {
     }
   }
 
+  /// Returns the directive that decides the kind of the file with the given
+  /// [directives]: the first `library` or `part of` directive, or `null` if
+  /// there is none.
+  ///
+  /// The unlinked data keeps the doc imports of only this directive, so the
+  /// analyzer must use this method to find the same directive in the AST.
+  static DirectiveImpl? firstKindDirective(List<DirectiveImpl> directives) {
+    for (var directive in directives) {
+      if (directive is LibraryDirectiveImpl ||
+          directive is PartOfDirectiveImpl) {
+        return directive;
+      }
+    }
+    return null;
+  }
+
   static UnlinkedUnit serializeAstUnlinked2(
     CompilationUnitImpl unit, {
     required bool exists,
@@ -996,9 +1012,11 @@ class FileState {
       }).toFixedList();
     }
 
+    var kindDirective = firstKindDirective(unit.directives);
     UnlinkedLibraryDirective? libraryDirective;
     UnlinkedPartOfNameDirective? partOfNameDirective;
     UnlinkedPartOfUriDirective? partOfUriDirective;
+
     var exports = <UnlinkedLibraryExportDirective>[];
     var imports = <UnlinkedLibraryImportDirective>[];
     var parts = <UnlinkedPartDirective>[];
@@ -1015,7 +1033,8 @@ class FileState {
             hasDartCoreImport = true;
           }
         case LibraryDirectiveImpl():
-          libraryDirective ??= UnlinkedLibraryDirective(
+          if (directive != kindDirective) continue;
+          libraryDirective = UnlinkedLibraryDirective(
             docImports: buildDocImports(directive),
             name: directive.name?.tokens.map((e) => e.lexeme).join(),
           );
@@ -1023,10 +1042,11 @@ class FileState {
           var unlinked = _serializePart(directive);
           parts.add(unlinked);
         case PartOfDirectiveImpl():
+          if (directive != kindDirective) continue;
           var libraryName = directive.libraryName;
           var uri = directive.uri;
           if (libraryName != null) {
-            partOfNameDirective ??= UnlinkedPartOfNameDirective(
+            partOfNameDirective = UnlinkedPartOfNameDirective(
               docImports: buildDocImports(directive),
               name: libraryName.tokens.map((e) => e.lexeme).join(),
               nameRange: UnlinkedSourceRange(
@@ -1035,7 +1055,7 @@ class FileState {
               ),
             );
           } else if (uri != null) {
-            partOfUriDirective ??= UnlinkedPartOfUriDirective(
+            partOfUriDirective = UnlinkedPartOfUriDirective(
               docImports: buildDocImports(directive),
               uri: uri.stringValue,
               uriRange: UnlinkedSourceRange(

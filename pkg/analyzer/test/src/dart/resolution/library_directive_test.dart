@@ -35,6 +35,46 @@ LibraryDirective
 ''');
   }
 
+  test_named_partOfName() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+library foo;
+part of bar;
+// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+//      ^^^
+// [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
+''');
+
+    var node = result.findNode.singleLibraryDirective;
+    assertResolvedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  name: DottedName
+    tokens
+      foo
+  semicolon: ;
+  element: <testLibrary>
+''');
+  }
+
+  test_named_partOfUri() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+library foo;
+part of 'a.dart';
+// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+''');
+
+    var node = result.findNode.singleLibraryDirective;
+    assertResolvedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  name: DottedName
+    tokens
+      foo
+  semicolon: ;
+  element: <testLibrary>
+''');
+  }
+
   test_unnamed() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 library;

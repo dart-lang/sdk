@@ -842,21 +842,10 @@ class LibraryAnalyzer {
     required DocImportScope? parent,
     required DiagnosticReporter diagnosticReporter,
   }) {
-    var directives = containerUnit.directives;
-    Directive? directive = switch (fileKind) {
-      LibraryFileKind() =>
-        directives.whereType<LibraryDirectiveImpl>().firstOrNull,
-      PartOfNameFileKind() =>
-        directives
-            .whereType<PartOfDirectiveImpl>()
-            .where((directive) => directive.libraryName != null)
-            .firstOrNull,
-      PartOfUriFileKind() =>
-        directives
-            .whereType<PartOfDirectiveImpl>()
-            .where((directive) => directive.uri != null)
-            .firstOrNull,
-      _ => null,
+    // An orphan part analyzed as its own library has no doc import states.
+    var directive = switch (fileKind) {
+      LibraryFileKind(recoveredFrom: _?) => null,
+      _ => FileState.firstKindDirective(containerUnit.directives),
     };
 
     var docImports = directive?.documentationComment?.docImports;
@@ -875,6 +864,7 @@ class LibraryAnalyzer {
     }
 
     var states = fileKind.docLibraryImports;
+    assert(states.length == docImports.length);
     var elementFactory = _libraryElement.session.elementFactory;
     var prefixes = <String, DocImportPrefixElementImpl>{};
     var imports = <LibraryImportImpl>[];
