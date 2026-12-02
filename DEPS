@@ -133,24 +133,24 @@ vars = {
   ### /third_party/pkg dependencies
   # 'tools/rev_sdk_deps.dart' will rev pkg dependencies to their latest; put an
   # EOL comment after a dependency to instead pin at the current revision.
-  "core_rev": "0762ac318188cf0ade513d1c62b02b72b45f6b33",
-  "dartdoc_rev": "db680e18aa5d974587dc0c07295621e0f9ddb130",
-  "ecosystem_rev": "1d2b5ff862c6b93cd86dd06eadac4c9f4d5d6c20",
+  "core_rev": "fbb4f2b65905d1d1787d0b9357b96e8e63d07d22",
+  "dartdoc_rev": "4c55e91c953474dc6651f375d8eefff24dc0f307",
+  "ecosystem_rev": "089511113298a25fed9c0b9d05bda0e8a0bb18bf",
   "flute_rev": "b84119fba67016a80c3eb80765762bcc4d0d0b8d",
-  "http_rev": "f6fdb8c8857cee1f1cea2f1a0a5b6e1d7f116bae",
+  "http_rev": "a4d1d41a07be04f29799e8f81b8188f8925ab160",
   "i18n_rev": "bde721fe67be7cab4054227db858aac220bec305",
   "leak_tracker_rev": "f5620600a5ce1c44f65ddaa02001e200b096e14c", # rolled manually
   "material_color_utilities_rev": "799b6ba2f3f1c28c67cc7e0b4f18e0c7d7f3c03e",
-  "native_rev": "27c74d14eb9b5116962979ff9150bb6e3d7d5e02",
+  "native_rev": "2c63bb68a06658c8116510834f7dde38454522ec",
   "protobuf_rev": "19191c8c5881d4a63db804bbed26fa1dcdd17ed0",
   "pub_rev": "9df389a76385f82c1165c7cf93b78807b5ea8890", # rolled manually
   "shelf_rev": "ec6548800a39a09755ef2834a2bbb008840b9a4d",
   "sync_http_rev": "6666fff944221891182e1f80bf56569338164d72",
   "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",
-  "test_rev": "2e516e906babd2e41a481713d07c5135c47cc5ab",
-  "tools_rev": "d1b983afa15ae549d902c47a172a3b55b74c59b6",
+  "test_rev": "96d87a1b229f794fee050ef2e2ef688963d0bd3a",
+  "tools_rev": "b4eaf6e10f4ac9744c1646b97ea0b7a6050e2526",
   "vector_math_rev": "cf3b5db7340d317dd3489e5a35434b408020a852",
-  "web_rev": "f388bf5a1f8ce55f7e519110945c05e638bf0104",
+  "web_rev": "7a31fbcee73fed29846f544ce4d592017b88078e",
   "webdriver_rev": "8e5c611ea242efdc9f597a8a37c38a9c586120ee",
   "webkit_inspection_protocol_rev": "2c255f2a153239d009385774f12eb57e1c3056eb",
 

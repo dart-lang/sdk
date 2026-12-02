@@ -44,7 +44,7 @@ package:analysis_server_plugin/edit/change_builder/change_builder.dart:
     defaultEol (getter: String)
     selectionRange (getter: SourceRange?)
     sourceChange (getter: SourceChange)
-    addDartFileEdit (method: Future<void> Function(String, FutureOr<void> Function(DartFileEditBuilder), {bool createEditsForImports}))
+    addDartFileEdit (method: Future<void> Function(String, FutureOr<void> Function(DartFileEditBuilder), {bool createEditsForImports = true}))
     addGenericFileEdit (method: Future<void> Function(String, void Function(FileEditBuilder)))
     addYamlFileEdit (method: Future<void> Function(String, void Function(YamlFileEditBuilder)))
     hasEditsFor (method: bool Function(String))
@@ -59,28 +59,28 @@ package:analysis_server_plugin/edit/change_builder/change_builder.dart:
     addLinkedEdit (method: void Function(String, void Function(DartLinkedEditBuilder)))
     canWriteType (method: bool Function(DartType?, {List<TypeParameterElement>? typeParametersInScope}))
     getIndent (method: String Function(int))
-    writeClassDeclaration (method: void Function(String, {Iterable<DartType>? interfaces, bool isAbstract, void Function()? membersWriter, Iterable<DartType>? mixins, String? nameGroupName, DartType? superclass, String? superclassGroupName}))
-    writeComment (method: void Function(CommentToken?, {AfterCommentWrite after, BeforeCommentWrite before, bool indentTrailingNewLine, String? prefix}))
-    writeConstructorDeclaration (method: void Function(String, {ArgumentList? argumentList, void Function()? bodyWriter, String? classNameGroupName, String? constructorName, String? constructorNameGroupName, List<String>? fieldNames, void Function()? initializerWriter, bool isConst, void Function()? parameterWriter}))
-    writeFieldDeclaration (method: void Function(String, {bool alwaysWriteType, void Function()? initializerWriter, bool isConst, bool isFinal, bool isStatic, String? nameGroupName, DartType? type, String? typeGroupName, List<TypeParameterElement>? typeParametersInScope}))
+    writeClassDeclaration (method: void Function(String, {Iterable<DartType>? interfaces, bool isAbstract = false, void Function()? membersWriter, Iterable<DartType>? mixins, String? nameGroupName, DartType? superclass, String? superclassGroupName}))
+    writeComment (method: void Function(CommentToken?, {AfterCommentWrite after = AfterCommentWrite.nothing, BeforeCommentWrite before = BeforeCommentWrite.nothing, bool indentTrailingNewLine = true, String? prefix}))
+    writeConstructorDeclaration (method: void Function(String, {ArgumentList? argumentList, void Function()? bodyWriter, String? classNameGroupName, String? constructorName, String? constructorNameGroupName, List<String>? fieldNames, void Function()? initializerWriter, bool isConst = false, void Function()? parameterWriter}))
+    writeFieldDeclaration (method: void Function(String, {bool alwaysWriteType = false, void Function()? initializerWriter, bool isConst = false, bool isFinal = false, bool isStatic = false, String? nameGroupName, DartType? type, String? typeGroupName, List<TypeParameterElement>? typeParametersInScope}))
     writeFormalParameter (method: void Function(String, {bool isCovariant, bool isRequiredNamed, bool isRequiredType, String? nameGroupName, bool onClosure, DartType? type, String? typeGroupName, List<TypeParameterElement>? typeParametersInScope}))
-    writeFormalParameters (method: void Function(Iterable<FormalParameterElement>, {bool fillParameterNames, String? groupNamePrefix, bool includeDefaultValues, bool includeParentheses, bool requiredTypes, List<TypeParameterElement>? typeParametersInScope}))
-    writeFunctionDeclaration (method: void Function(String, {void Function()? bodyWriter, bool isStatic, String? nameGroupName, void Function()? parameterWriter, DartType? returnType, String? returnTypeGroupName, void Function()? typeParameterWriter, List<TypeParameterElement>? typeParametersInScope}))
-    writeGetterDeclaration (method: void Function(String, {bool alwaysWriteType, void Function() bodyWriter, bool isStatic, String nameGroupName, DartType? returnType, String returnTypeGroupName, List<TypeParameterElement>? typeParametersInScope}))
+    writeFormalParameters (method: void Function(Iterable<FormalParameterElement>, {bool fillParameterNames = true, String? groupNamePrefix, bool includeDefaultValues = true, bool includeParentheses = true, bool requiredTypes = false, List<TypeParameterElement>? typeParametersInScope}))
+    writeFunctionDeclaration (method: void Function(String, {void Function()? bodyWriter, bool isStatic = false, String? nameGroupName, void Function()? parameterWriter, DartType? returnType, String? returnTypeGroupName, void Function()? typeParameterWriter, List<TypeParameterElement>? typeParametersInScope}))
+    writeGetterDeclaration (method: void Function(String, {bool alwaysWriteType = false, void Function() bodyWriter, bool isStatic = false, String nameGroupName, DartType? returnType, String returnTypeGroupName, List<TypeParameterElement>? typeParametersInScope}))
     writeImportedName (method: void Function(List<Uri>, String))
-    writeIndent (method: void Function([int]))
-    writeLocalVariableDeclaration (method: void Function(String, {void Function()? initializerWriter, bool isConst, bool isFinal, String? nameGroupName, DartType? type, String? typeGroupName}))
+    writeIndent (method: void Function([int = 1]))
+    writeLocalVariableDeclaration (method: void Function(String, {void Function()? initializerWriter, bool isConst = false, bool isFinal = false, String? nameGroupName, DartType? type, String? typeGroupName}))
     writeMixinDeclaration (method: void Function(String, {Iterable<DartType>? interfaces, void Function()? membersWriter, String? nameGroupName, Iterable<DartType>? superclassConstraints}))
-    writeOverride (method: void Function(ExecutableElement, {StringBuffer? displayTextBuffer, bool invokeSuper, bool setSelection}))
+    writeOverride (method: void Function(ExecutableElement, {StringBuffer? displayTextBuffer, bool invokeSuper = false, bool setSelection = true}))
     writeParameter (method: void Function(String, {bool isCovariant, bool isRequiredNamed, bool isRequiredType, String? nameGroupName, DartType? type, String? typeGroupName, List<TypeParameterElement>? typeParametersInScope}))
-    writeParameterMatchingArgument (method: void Function(Expression, int, Set<String>, {bool isOptional, List<TypeParameterElement>? typeParametersInScope}))
+    writeParameterMatchingArgument (method: void Function(Expression, int, Set<String>, {bool isOptional = false, List<TypeParameterElement>? typeParametersInScope}))
     writeParametersMatchingArguments (method: void Function(ArgumentList, {List<TypeParameterElement>? typeParametersInScope}))
     writeReference (method: void Function(Element))
-    writeSetterDeclaration (method: void Function(String, {bool alwaysWriteType, void Function()? bodyWriter, bool isStatic, String? nameGroupName, String parameterName, DartType? parameterType, String? parameterTypeGroupName, List<TypeParameterElement>? typeParametersInScope}))
-    writeType (method: bool Function(DartType?, {bool addSupertypeProposals, String? groupName, bool required, bool shouldWriteDynamic, List<TypeParameterElement>? typeParametersInScope}))
+    writeSetterDeclaration (method: void Function(String, {bool alwaysWriteType = false, void Function()? bodyWriter, bool isStatic = false, String? nameGroupName, String parameterName = 'value', DartType? parameterType, String? parameterTypeGroupName, List<TypeParameterElement>? typeParametersInScope}))
+    writeType (method: bool Function(DartType?, {bool addSupertypeProposals = false, String? groupName, bool required = false, bool shouldWriteDynamic = false, List<TypeParameterElement>? typeParametersInScope}))
     writeTypeParameter (method: void Function(TypeParameterElement, {List<TypeParameterElement>? typeParametersInScope}))
     writeTypeParameters (method: void Function(List<TypeParameterElement>, {List<TypeParameterElement>? typeParametersInScope}))
-    writeTypes (method: void Function(Iterable<DartType>?, {String? prefix, bool shouldWriteDynamic}))
+    writeTypes (method: void Function(Iterable<DartType>?, {String? prefix, bool shouldWriteDynamic = false}))
   DartFileEditBuilder (class extends Object implements FileEditBuilder, abstract):
     new (constructor: DartFileEditBuilder Function())
     fileHeader= (setter: String)
@@ -91,16 +91,16 @@ package:analysis_server_plugin/edit/change_builder/change_builder.dart:
     convertFunctionFromAsyncToSync (method: void Function({required FunctionBody body, required TypeProvider typeProvider, required TypeSystem typeSystem}))
     convertFunctionFromSyncToAsync (method: void Function({required FunctionBody body, required TypeProvider typeProvider, required TypeSystem typeSystem}))
     deleteClassMember (method: void Function(ClassMember))
-    exportLibrary (method: String Function(Uri, {String? showName, bool useShow}))
+    exportLibrary (method: String Function(Uri, {String? showName, bool useShow = false}))
     format (method: void Function(SourceRange))
-    importLibrary (method: String Function(Uri, {String? prefix, String? showName, bool useShow}))
-    importLibraryElement (method: ImportLibraryElementResult Function(Uri, {String? prefix, String? showName, bool useShow}))
+    importLibrary (method: String Function(Uri, {String? prefix, String? showName, bool useShow = false}))
+    importLibraryElement (method: ImportLibraryElementResult Function(Uri, {String? prefix, String? showName, bool useShow = false}))
     importsLibrary (method: bool Function(Uri))
     insertCaseClauseAtEnd (method: void Function(void Function(DartEditBuilder), {required Token leftBracket, required Token rightBracket, required Token rightParenthesis, required Token switchKeyword}))
-    insertConstructor (method: void Function(CompilationUnitMember, void Function(DartEditBuilder), {bool isNamed}))
+    insertConstructor (method: void Function(CompilationUnitMember, void Function(DartEditBuilder), {bool isNamed = false}))
     insertField (method: void Function(CompilationUnitMember, void Function(DartEditBuilder)))
     insertGetter (method: void Function(CompilationUnitMember, void Function(DartEditBuilder)))
-    insertIntoUnitMember (method: void Function(CompilationUnitMember, void Function(DartEditBuilder), {bool indent, bool Function(ClassMember)? lastMemberFilter}))
+    insertIntoUnitMember (method: void Function(CompilationUnitMember, void Function(DartEditBuilder), {bool indent = true, bool Function(ClassMember)? lastMemberFilter}))
     insertMethod (method: void Function(CompilationUnitMember, void Function(DartEditBuilder)))
     replaceTypeWithFuture (method: void Function({required TypeAnnotation typeAnnotation, required TypeProvider typeProvider, required TypeSystem typeSystem}))
     replaceTypeWithFutureArgument (method: void Function({required TypeAnnotation typeAnnotation, required TypeProvider typeProvider, required TypeSystem typeSystem}))
@@ -170,7 +170,7 @@ package:analysis_server_plugin/edit/change_builder/change_builder.dart:
     selectionLength (getter: int?)
     selectionLength= (setter: int?)
     == (method: bool Function(Object))
-    addEdit (method: void Function(String, int, SourceEdit, {bool insertBeforeExisting}))
+    addEdit (method: void Function(String, int, SourceEdit, {bool insertBeforeExisting = false}))
     addFileEdit (method: void Function(SourceFileEdit))
     addLinkedEditGroup (method: void Function(LinkedEditGroup))
     getFileEdit (method: SourceFileEdit? Function(String))
@@ -199,17 +199,17 @@ package:analysis_server_plugin/edit/correction_utils.dart:
     getLineNext (method: int Function(int))
     getLinePrefix (method: String Function(int))
     getLineThis (method: int Function(int))
-    getLinesRange (method: SourceRange Function(SourceRange, {bool skipLeadingEmptyLines}))
+    getLinesRange (method: SourceRange Function(SourceRange, {bool skipLeadingEmptyLines = false}))
     getLinesRangeStatements (method: SourceRange Function(List<Statement>))
     getNodePrefix (method: String Function(AstNode))
-    getNodeText (method: String Function(AstNode, {bool withLeadingComments}))
+    getNodeText (method: String Function(AstNode, {bool withLeadingComments = false}))
     getPrefix (method: String Function(int))
     getRangeText (method: String Function(SourceRange))
     getText (method: String Function(int, int))
-    indentSourceLeftRight (method: String Function(String, {bool indentLeft}))
+    indentSourceLeftRight (method: String Function(String, {bool indentLeft = true}))
     invertCondition (method: String Function(Expression))
-    replaceSourceIndent (method: String Function(String, String, String, {bool ensureTrailingNewline, bool includeLeading}))
-    replaceSourceRangeIndent (method: String Function(SourceRange, String, String, {bool ensureTrailingNewline, bool includeLeading}))
+    replaceSourceIndent (method: String Function(String, String, String, {bool ensureTrailingNewline = false, bool includeLeading = false}))
+    replaceSourceRangeIndent (method: String Function(SourceRange, String, String, {bool ensureTrailingNewline = false, bool includeLeading = false}))
   TokenUtils (class extends Object):
     getTokens (static method: List<Token> Function(String, FeatureSet))
     new (constructor: TokenUtils Function())
@@ -239,8 +239,8 @@ package:analysis_server_plugin/edit/dart/correction_producer.dart:
     multiFixKind (getter: FixKind?)
     compute (method: Future<void> Function(ChangeBuilder))
   CorrectionProducerContext (class extends Object, final):
-    createParsed (static method: CorrectionProducerContext Function({bool applyingBulkFixes, DartFixContext? dartFixContext, Diagnostic? diagnostic, required ParsedLibraryResult libraryResult, int selectionLength, int selectionOffset, required ParsedUnitResult unitResult}))
-    createResolved (static method: CorrectionProducerContext Function({bool applyingBulkFixes, DartFixContext? dartFixContext, Diagnostic? diagnostic, required ResolvedLibraryResult libraryResult, int selectionLength, int selectionOffset, required ResolvedUnitResult unitResult}))
+    createParsed (static method: CorrectionProducerContext Function({bool applyingBulkFixes = false, DartFixContext? dartFixContext, Diagnostic? diagnostic, required ParsedLibraryResult libraryResult, int selectionLength = 0, int selectionOffset = -1, required ParsedUnitResult unitResult}))
+    createResolved (static method: CorrectionProducerContext Function({bool applyingBulkFixes = false, DartFixContext? dartFixContext, Diagnostic? diagnostic, required ResolvedLibraryResult libraryResult, int selectionLength = 0, int selectionOffset = -1, required ResolvedUnitResult unitResult}))
     dartFixContext (getter: DartFixContext?)
     node (getter: AstNode)
     path (getter: String)
@@ -267,7 +267,7 @@ package:analysis_server_plugin/edit/dart/correction_producer.dart:
     typeSystem (getter: TypeSystem)
     unitResult (getter: ResolvedUnitResult)
     getClassDeclaration (method: Future<ClassDeclaration?> Function(ClassFragment))
-    getDeclarationNodeFromElement (method: Future<CompilationUnitMember?> Function(InstanceElement, {bool includeExtensions}))
+    getDeclarationNodeFromElement (method: Future<CompilationUnitMember?> Function(InstanceElement, {bool includeExtensions = false}))
     getEnumDeclaration (method: Future<EnumDeclaration?> Function(EnumFragment))
     getExtensionDeclaration (method: Future<ExtensionDeclaration?> Function(ExtensionFragment))
     getExtensionTypeDeclaration (method: Future<ExtensionTypeDeclaration?> Function(ExtensionTypeFragment))
@@ -281,12 +281,12 @@ package:analysis_server_plugin/edit/dart/correction_producer.dart:
   _AbstractCorrectionProducer (non-public)
 package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart:
   DartFixKindPriority (class extends Object, abstract, final):
-    ignore (static const getter: int)
-    inFile (static const getter: int)
-    standard (static const getter: int)
+    ignore (static const getter: int = 30)
+    inFile (static const getter: int = 40)
+    standard (static const getter: int = 50)
 package:analysis_server_plugin/edit/fix/dart_fix_context.dart:
   DartFixContext (class extends Object implements FixContext):
-    new (constructor: DartFixContext Function({bool autoTriggered, CorrectionUtils? correctionUtils, required Diagnostic error, required InstrumentationService instrumentationService, required ResolvedLibraryResult libraryResult, required ResolvedUnitResult unitResult, required ChangeWorkspace workspace}))
+    new (constructor: DartFixContext Function({bool autoTriggered = false, CorrectionUtils? correctionUtils, required Diagnostic error, required InstrumentationService instrumentationService, required ResolvedLibraryResult libraryResult, required ResolvedUnitResult unitResult, required ChangeWorkspace workspace}))
     autoTriggered (getter: bool)
     correctionUtils (getter: CorrectionUtils)
     diagnostic (getter: Diagnostic)
@@ -376,19 +376,19 @@ package:_fe_analyzer_shared/src/base/syntactic_entity.dart:
 package:_fe_analyzer_shared/src/scanner/token.dart:
   CommentToken (referenced)
   Token (referenced)
-package:analyzer/dart/analysis/analysis_options.dart:
+package:analyzer/dart/analysis/analysis_options.dart (14.8.0-dev):
   AnalysisOptions (referenced)
-package:analyzer/dart/analysis/features.dart:
+package:analyzer/dart/analysis/features.dart (14.8.0-dev):
   Feature (referenced)
   FeatureSet (referenced)
-package:analyzer/dart/analysis/results.dart:
+package:analyzer/dart/analysis/results.dart (14.8.0-dev):
   ParsedLibraryResult (referenced)
   ParsedUnitResult (referenced)
   ResolvedLibraryResult (referenced)
   ResolvedUnitResult (referenced)
-package:analyzer/dart/analysis/session.dart:
+package:analyzer/dart/analysis/session.dart (14.8.0-dev):
   AnalysisSession (referenced)
-package:analyzer/dart/element/element.dart:
+package:analyzer/dart/element/element.dart (14.8.0-dev):
   ClassFragment (referenced)
   Element (referenced)
   EnumFragment (referenced)
@@ -402,19 +402,19 @@ package:analyzer/dart/element/element.dart:
   LibraryElement (referenced)
   MixinFragment (referenced)
   TypeParameterElement (referenced)
-package:analyzer/dart/element/type.dart:
+package:analyzer/dart/element/type.dart (14.8.0-dev):
   DartType (referenced)
-package:analyzer/dart/element/type_provider.dart:
+package:analyzer/dart/element/type_provider.dart (14.8.0-dev):
   TypeProvider (referenced)
-package:analyzer/dart/element/type_system.dart:
+package:analyzer/dart/element/type_system.dart (14.8.0-dev):
   TypeSystem (referenced)
-package:analyzer/diagnostic/diagnostic.dart:
+package:analyzer/diagnostic/diagnostic.dart (14.8.0-dev):
   Diagnostic (referenced)
-package:analyzer/file_system/file_system.dart:
+package:analyzer/file_system/file_system.dart (14.8.0-dev):
   ResourceProvider (referenced)
-package:analyzer/instrumentation/service.dart:
+package:analyzer/instrumentation/service.dart (14.8.0-dev):
   InstrumentationService (referenced)
-package:analyzer/src/dart/ast/ast.dart:
+package:analyzer/src/dart/ast/ast.dart (14.8.0-dev):
   ArgumentList (referenced)
   AstNode (referenced)
   ClassDeclaration (referenced)
@@ -430,17 +430,46 @@ package:analyzer/src/dart/ast/ast.dart:
   NodeList (referenced)
   Statement (referenced)
   TypeAnnotation (referenced)
-package:analyzer/src/dart/element/inheritance_manager3.dart:
+package:analyzer/src/dart/element/inheritance_manager3.dart (14.8.0-dev):
   InheritanceManager3 (referenced)
   Name (referenced)
-package:analyzer/src/lint/registry.dart:
+package:analyzer/src/lint/registry.dart (14.8.0-dev):
   RegistryBase (referenced)
-package:analyzer_plugin/protocol/protocol_common.dart:
+package:analyzer_plugin/protocol/protocol_common.dart (0.14.21-dev):
   LinkedEditGroup (referenced)
+  LinkedEditSuggestionKind (see above)
+  Position (see above)
+  SourceChange (see above)
   SourceEdit (referenced)
   SourceFileEdit (referenced)
-package:analyzer_plugin/src/protocol/protocol_internal.dart:
+package:analyzer_plugin/src/protocol/protocol_internal.dart (0.14.21-dev):
   HasToJson (referenced)
   JsonDecoder (referenced)
-package:analyzer_plugin/src/utilities/client_uri_converter.dart:
+package:analyzer_plugin/src/utilities/client_uri_converter.dart (0.14.21-dev):
   ClientUriConverter (referenced)
+package:analyzer_plugin/utilities/assist/assist.dart (0.14.21-dev):
+  AssistKind (see above)
+package:analyzer_plugin/utilities/change_builder/change_builder_core.dart (0.14.21-dev):
+  ChangeBuilder (see above)
+  EditBuilder (see above)
+  FileEditBuilder (see above)
+  LinkedEditBuilder (see above)
+package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart (0.14.21-dev):
+  AfterCommentWrite (see above)
+  BeforeCommentWrite (see above)
+  DartEditBuilder (see above)
+  DartFileEditBuilder (see above)
+  DartLinkedEditBuilder (see above)
+  ImportLibraryElementResult (see above)
+  ImportPrefixGenerator (see above)
+package:analyzer_plugin/utilities/change_builder/change_builder_yaml.dart (0.14.21-dev):
+  YamlEditBuilder (see above)
+  YamlFileEditBuilder (see above)
+  YamlLinkedEditBuilder (see above)
+package:analyzer_plugin/utilities/change_builder/change_workspace.dart (0.14.21-dev):
+  ChangeWorkspace (see above)
+package:analyzer_plugin/utilities/fixes/fixes.dart (0.14.21-dev):
+  FixKind (see above)
+package:analyzer_plugin/utilities/range_factory.dart (0.14.21-dev):
+  range (see above)
+  RangeFactory (see above)
