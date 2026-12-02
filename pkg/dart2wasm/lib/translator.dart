@@ -2651,6 +2651,20 @@ class Translator with KernelNodes {
     });
   }
 
+  /// The linear memory that `dart:_js_helper` uses as a staging buffer for
+  /// copying bytes between JS typed arrays and Wasm arrays.
+  ///
+  /// JS needs a typed array view of it, so the main module exports it.
+  ///
+  /// See sdk/lib/_internal/wasm/js/js_helper_patch.dart how this is used.
+  late final w.Memory typedDataCopyMemory = () {
+    const exportName = r'$copyMemory';
+    exportNamer.reserveName(exportName);
+    final memory = mainModule.memories.define(false, 1, 1);
+    mainModule.exports.export(exportName, memory);
+    return memory;
+  }();
+
   w.Global interopGlobal(Procedure topLevelExternalGlobalGetter) {
     return _globalsForGlobalInterop.putIfAbsent(
       topLevelExternalGlobalGetter,

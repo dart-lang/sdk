@@ -118,6 +118,10 @@ bool hasWasmWeakExportPragma(CoreTypes coreTypes, Member member) {
   return hasPragma(coreTypes, member, "wasm:weak-export");
 }
 
+bool hasIntrinsicPragma(CoreTypes coreTypes, Member member) {
+  return hasPragma(coreTypes, member, "wasm:intrinsic");
+}
+
 bool? getWasmPreferInlinePragma(CoreTypes coreTypes, Member member) {
   return getPragma<bool>(
     coreTypes,

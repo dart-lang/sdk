@@ -10,6 +10,7 @@ import 'abi.dart' show kWasmAbiEnumIndex;
 import 'class_info.dart';
 import 'code_generator.dart';
 import 'dynamic_dispatchers.dart';
+import 'js/typed_data_copy_module.dart';
 import 'translator.dart';
 import 'types.dart';
 import 'util.dart';
@@ -67,7 +68,10 @@ enum MemberIntrinsic {
   vtable('dart:core', '_Closure', '_vtable'),
   functionApply('dart:core', 'Function', 'apply'),
   errorThrow('dart:core', 'Error', '_throw'),
-  nullRef('dart:_wasm', 'WasmExternRef', 'nullRef');
+  nullRef('dart:_wasm', 'WasmExternRef', 'nullRef'),
+  copyHelperModuleBytes('dart:_js_helper', null, '_copyHelperModuleBytes'),
+  copyMemoryToWasmI8Array('dart:_js_helper', null, '_copyMemoryToWasmI8Array'),
+  copyWasmI8ArrayToMemory('dart:_js_helper', null, '_copyWasmI8ArrayToMemory');
 
   final String library;
   final String? cls;
@@ -90,7 +94,7 @@ enum MemberIntrinsic {
 
   static MemberIntrinsic? fromProcedure(CoreTypes coreTypes, Procedure member) {
     if (member.name.text == '_typeArguments' &&
-        hasPragma(coreTypes, member, 'wasm:intrinsic')) {
+        hasIntrinsicPragma(coreTypes, member)) {
       return MemberIntrinsic.typeArguments;
     }
     final intrinsic =
@@ -98,7 +102,7 @@ enum MemberIntrinsic {
             _populateLookup())['${member.enclosingLibrary.importUri}']?[member
             .enclosingClass
             ?.name]?[member.name.text];
-    assert(intrinsic == null || hasPragma(coreTypes, member, 'wasm:intrinsic'));
+    assert(intrinsic == null || hasIntrinsicPragma(coreTypes, member));
     return intrinsic;
   }
 }
@@ -523,7 +527,7 @@ enum StaticIntrinsic {
             _populateLookup())['${member.enclosingLibrary.importUri}']?[member
             .enclosingClass
             ?.name]?[member.name.text];
-    assert(intrinsic == null || hasPragma(coreTypes, member, 'wasm:intrinsic'));
+    assert(intrinsic == null || hasIntrinsicPragma(coreTypes, member));
     return intrinsic;
   }
 }
@@ -4281,6 +4285,31 @@ class Intrinsifier {
 
       case MemberIntrinsic.nullRef:
         b.ref_null(w.HeapType.noextern);
+
+      case MemberIntrinsic.copyHelperModuleBytes:
+        final bytes = buildTypedDataCopyHelperModule();
+        final segment = translator.constants.byteSegment(b.moduleBuilder);
+        b.i32_const(segment.length);
+        b.i32_const(bytes.length);
+        b.array_new_data(
+          translator.wasmArrayType(w.PackedType.i8, 'WasmI8'),
+          segment.dataSegment,
+        );
+        segment.append(bytes);
+
+      case MemberIntrinsic.copyMemoryToWasmI8Array ||
+          MemberIntrinsic.copyWasmI8ArrayToMemory:
+        // Exported functions are always in the main module, as is the memory.
+        assert(translator.isMainModule(b.moduleBuilder));
+        emitCopyBetweenMemoryAndI8Array(
+          b,
+          translator.typedDataCopyMemory,
+          translator.wasmArrayType(w.PackedType.i8, 'WasmI8'),
+          paramLocals[0],
+          paramLocals[1],
+          paramLocals[2],
+          toArray: intrinsic == MemberIntrinsic.copyMemoryToWasmI8Array,
+        );
     }
 
     return true;

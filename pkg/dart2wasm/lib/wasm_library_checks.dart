@@ -544,8 +544,12 @@ mixin _ImportExportVerifierMixin on _BaseVerifier {
     }
 
     if (hasExport || hasWeakExport) {
+      // An exported function needs a body: its own or, if it is an intrinsic,
+      // the one that the compiler generates for it.
+      final hasBody =
+          !node.isExternal || util.hasIntrinsicPragma(coreTypes, node);
       final isValidExport =
-          ((isMethod && node.isStatic && !node.isExternal) ||
+          ((isMethod && node.isStatic && hasBody) ||
               (externType != null && hasExport)) &&
           !hasImport &&
           !(hasExport && hasWeakExport) &&
