@@ -1198,8 +1198,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitExportDirective(ExportDirective node) {
     if (offset <= node.exportKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     } else if (offset <= node.uri.offset) {
       return;
@@ -1963,8 +1961,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitImportDirective(ImportDirective node) {
     if (offset <= node.importKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     } else if (offset <= node.uri.offset) {
       return;
@@ -2522,8 +2518,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitPartDirective(PartDirective node) {
     if (offset <= node.partKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     }
   }
@@ -2531,8 +2525,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitPartOfDirective(PartOfDirective node) {
     if (offset <= node.partKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     }
   }
@@ -3485,7 +3477,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     var parent = node.parent;
     if (parent is CompilationUnit) {
       var (:before, after: _) = parent.membersBeforeAndAfterMember(node);
-      if (before == null || before is Directive) {
+      if (before == null) {
+        collector.completionLocation = CompletionLocation.compilationUnitStart;
+      } else if (before is Directive) {
         collector.completionLocation =
             CompletionLocation.compilationUnitDirective;
       } else {
@@ -3982,8 +3976,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   ) {
     var (:before, :after) = surroundingMembers;
     if (before is Directive?) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
+      collector.completionLocation = before == null
+          ? CompletionLocation.compilationUnitStart
+          : CompletionLocation.compilationUnitDirective;
       _forDirective(
         unit,
         before: before,

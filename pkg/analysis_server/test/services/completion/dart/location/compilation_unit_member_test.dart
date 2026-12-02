@@ -1248,6 +1248,134 @@ suggestions
 ''');
   }
 
+  Future<void> test_location_afterBOF() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+^
+''');
+    assertResponse(r'''
+location: CompilationUnit_start
+suggestions
+  import '^';
+    kind: keyword
+  export '^';
+    kind: keyword
+  abstract
+    kind: keyword
+  base
+    kind: keyword
+  class
+    kind: keyword
+  const
+    kind: keyword
+  covariant
+    kind: keyword
+  dynamic
+    kind: keyword
+  enum
+    kind: keyword
+  extension
+    kind: keyword
+  external
+    kind: keyword
+  final
+    kind: keyword
+  interface
+    kind: keyword
+  late
+    kind: keyword
+  library
+    kind: keyword
+  mixin
+    kind: keyword
+  part '^';
+    kind: keyword
+  part of '^';
+    kind: keyword
+  sealed
+    kind: keyword
+  typedef
+    kind: keyword
+  var
+    kind: keyword
+  void
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterBOF_beforeImport() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+^
+import 'dart:async';
+''');
+    assertResponse(r'''
+location: CompilationUnit_start
+locationOpType: CompilationUnit_directive
+suggestions
+  import '^';
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  part of '^';
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterDirective_import() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+import 'dart:async';
+^
+''');
+    assertResponse(r'''
+location: CompilationUnit_directive
+suggestions
+  import '^';
+    kind: keyword
+  export '^';
+    kind: keyword
+  abstract
+    kind: keyword
+  base
+    kind: keyword
+  class
+    kind: keyword
+  const
+    kind: keyword
+  covariant
+    kind: keyword
+  dynamic
+    kind: keyword
+  enum
+    kind: keyword
+  extension
+    kind: keyword
+  external
+    kind: keyword
+  final
+    kind: keyword
+  interface
+    kind: keyword
+  late
+    kind: keyword
+  mixin
+    kind: keyword
+  part '^';
+    kind: keyword
+  sealed
+    kind: keyword
+  typedef
+    kind: keyword
+  var
+    kind: keyword
+  void
+    kind: keyword
+''');
+  }
+
   Future<void> test_mixin_prefix() async {
     await computeSuggestions('''
 m^

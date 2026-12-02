@@ -887,25 +887,40 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     typeSystem = enclosingLibrary.typeSystem;
     featureComputer = FeatureComputer(typeSystem, typeProvider);
 
-    for (var directive in node.directives) {
+    if (node.directives case [var firstDirective, ...var restDirectives]) {
       _recordKeyword(
-        CompletionLocation.compilationUnitDirective,
-        directive,
+        CompletionLocation.compilationUnitStart,
+        firstDirective,
         allowedKeywords: directiveKeywords,
       );
+      for (var directive in restDirectives) {
+        _recordKeyword(
+          CompletionLocation.compilationUnitDirective,
+          directive,
+          allowedKeywords: directiveKeywords,
+        );
+      }
     }
-    // InScopeCompletionPass uses "CompilationUnit_directive" before/between
-    // directives and before the first declaration (only suggesting declarations
-    // after the last directive).
-    // Record the first declaration here as well so declaration keywords/types
-    // compete directly with directives instead of defaulting to 0.0 (and
-    // losing to `part`/`part of` despite being more common).
+    // InScopeCompletionPass uses `CompilationUnit_start` before any directives
+    // or declarations, and `CompilationUnit_directive` after at least one
+    // directive and before the first declaration. Record the first declaration
+    // in `CompilationUnit_start` (since files often start with a declaration
+    // before imports are added automatically) and, when the file has
+    // directives, also in `CompilationUnit_directive`, so declaration keywords
+    // and types compete directly with directives in both locations.
     if (node.declarations.firstOrNull case var firstDeclaration?) {
       _recordDataForNode(
-        CompletionLocation.compilationUnitDirective,
+        CompletionLocation.compilationUnitStart,
         firstDeclaration,
         allowedKeywords: declarationKeywords,
       );
+      if (node.directives.isNotEmpty) {
+        _recordDataForNode(
+          CompletionLocation.compilationUnitDirective,
+          firstDeclaration,
+          allowedKeywords: declarationKeywords,
+        );
+      }
     }
     for (var declaration in node.declarations) {
       _recordDataForNode(

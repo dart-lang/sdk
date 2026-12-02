@@ -45,9 +45,13 @@ abstract final class CompletionLocation {
   static const String compilationUnitDeclaration =
       'CompilationUnit_declaration';
 
-  /// The location before/between directives and before the first declaration in
-  /// a file.
+  /// The location after at least one directive and before the first
+  /// declaration in a file.
   static const String compilationUnitDirective = 'CompilationUnit_directive';
+
+  /// The location at the start of a file, before any directives or
+  /// declarations.
+  static const String compilationUnitStart = 'CompilationUnit_start';
 
   static const String conditionalExpressionElseExpression =
       'ConditionalExpression_elseExpression';
