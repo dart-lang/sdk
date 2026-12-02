@@ -56,7 +56,7 @@ abstract base class CfgToWasm {
 
   void _generateSubtree(Block u, WasmInstructionLowerer lowerer) {
     setDebugPosition(u);
-    final isLoopHeader = graph.loops[u]?.header == u;
+    final isLoopHeader = u.isLoopHeader;
 
     if (isLoopHeader) {
       final continueLabel = b.loop();

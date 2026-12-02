@@ -3,6 +3,8 @@ B0 = EntryBlock()
   v6 = Constant(null)
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   DirectCall Object.(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v6)   # RA: (R0)
@@ -15,6 +17,7 @@ B0 = EntryBlock()
   v2 = Parameter(this)   # RA: param[1] <- ()
   v3 = Parameter(x)   # RA: param[2] <- ()
   ParallelMove output(param[2] -> vloc:R0, param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v8 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0, param[1] -> R3)
   ParallelMove spill(R0 -> stack[0])
@@ -61,6 +64,8 @@ B0 = EntryBlock()
   v11 = Constant(null)
   v1 = Parameter(#closure)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   v3 = LoadInstanceField(#closure-field[1], v1)   # RA: R1 <- (R0)
   v4 = LoadInstanceField(#context-field:this, v3)   # RA: R1 <- (R1)
   v7 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
@@ -87,22 +92,28 @@ B0 = EntryBlock() dominates:(B6, B9, B5)
   v36 = Constant(2)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R2 <- (R0)
-  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R1 <- (R0)
+  ParallelMove output(stack[0] -> R2)
+  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R2, -)
 B5 = TargetBlock() idom:B0 dominates:(B7, B8)
-  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R1, -)
+  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[0])
+  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R2, -)
 B8 = TargetBlock() idom:B5
-  ParallelMove input(<dynamic> -> R1)
+  ParallelMove input(<dynamic> -> R2)
   Goto(B9)
 B7 = TargetBlock() idom:B5
   Goto(B9)
 B6 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B6, B7, B8) idom:B0
-  v31 = Phi(v1, v15, v21)   # RA: R1 <- (R1, R1, -)
-  v34 = DirectCall _prependTypeArguments(v31, v4, v35, v36)   # RA: R0 <- (R1, R2, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v31 = Phi(v1, v15, v21)   # RA: R2 <- (R2, R2, -)
+  ParallelMove output(R2 -> stack[0])
+  v34 = DirectCall _prependTypeArguments(v31, v4, v35, v36)   # RA: R0 <- (R2, R1, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R2)
   ParallelMove input(NullConstant(null) -> R1, vloc:R2 -> R2)
   v28 = TypeLiteral(Map<C.typeParameters.U%, V%>, v27, v34)   # RA: R0 <- (R1, R2) temps: [R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1, R2], objects: [R1, R2]}
@@ -116,6 +127,8 @@ B0 = EntryBlock()
   v6 = Constant(null)
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   DirectCall Object.(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v6)   # RA: (R0)
@@ -126,6 +139,7 @@ B0 = EntryBlock()
   v1 = Parameter(#functionTypeParameters)   # RA: param[0] <- ()
   v2 = Parameter(this)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v7 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0, param[1] -> R3)
   ParallelMove spill(R0 -> stack[0])
@@ -178,22 +192,28 @@ B0 = EntryBlock() dominates:(B6, B9, B5)
   v36 = Constant(2)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R2 <- (R0)
-  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R1 <- (R0)
+  ParallelMove output(stack[0] -> R2)
+  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R2, -)
 B5 = TargetBlock() idom:B0 dominates:(B7, B8)
-  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R1, -)
+  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[0])
+  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R2, -)
 B8 = TargetBlock() idom:B5
-  ParallelMove input(<dynamic> -> R1)
+  ParallelMove input(<dynamic> -> R2)
   Goto(B9)
 B7 = TargetBlock() idom:B5
   Goto(B9)
 B6 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B6, B7, B8) idom:B0
-  v31 = Phi(v1, v15, v21)   # RA: R1 <- (R1, R1, -)
-  v34 = DirectCall _prependTypeArguments(v31, v4, v35, v36)   # RA: R0 <- (R1, R2, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v31 = Phi(v1, v15, v21)   # RA: R2 <- (R2, R2, -)
+  ParallelMove output(R2 -> stack[0])
+  v34 = DirectCall _prependTypeArguments(v31, v4, v35, v36)   # RA: R0 <- (R2, R1, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v28 = TypeLiteral(V%, v27, v34)   # RA: R0 <- (R1, R0)
@@ -211,29 +231,34 @@ B0 = EntryBlock() dominates:(B10, B13, B9)
   v43 = Constant(2)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[3], v2)   # RA: R2 <- (R0)
-  v5 = LoadInstanceField(#context-field:this, v4)   # RA: R2 <- (R2)
-  v8 = LoadInstanceField(#closure-field[2], v2)   # RA: R3 <- (R0)
-  ParallelMove output(R3 -> stack[0])
-  CompareAndBranch ==(v1, v15, true: B9, false: B10)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[3], v2)   # RA: R1 <- (R0)
+  v5 = LoadInstanceField(#context-field:this, v4)   # RA: R1 <- (R1)
+  v8 = LoadInstanceField(#closure-field[2], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[1], stack[0] -> R3)
+  CompareAndBranch ==(v1, v15, true: B9, false: B10)   # RA: (R3, -)
 B9 = TargetBlock() idom:B0 dominates:(B11, B12)
-  v19 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v19, v15, true: B12, false: B11)   # RA: (R1, -)
+  v19 = LoadInstanceField(#closure-field[0], v2)   # RA: R3 <- (R0)
+  ParallelMove output(R3 -> stack[0])
+  CompareAndBranch ==(v19, v15, true: B12, false: B11)   # RA: (R3, -)
 B12 = TargetBlock() idom:B9
-  v38 = LoadInstanceField(G.#typeArguments, v5)   # RA: R2 <- (R2)
-  ParallelMove input(vloc:R2 -> R2, NullConstant(null) -> R1)
-  v26 = TypeArguments(v38, v25, <G.T%>)   # RA: R0 <- (R2, R1) temps: [R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1, R2], objects: [R1, R2, stack[0]]}
-  ParallelMove output(R0 -> vloc:R1)
+  v38 = LoadInstanceField(G.#typeArguments, v5)   # RA: R0 <- (R1)
+  ParallelMove input(vloc:R0 -> R2, NullConstant(null) -> R1)
+  v26 = TypeArguments(v38, v25, <G.T%>)   # RA: R0 <- (R2, R1) temps: [R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1, R2], objects: [R1, R2, stack[1]]}
+  ParallelMove output(R0 -> vloc:R3)
+  ParallelMove spill(R3 -> stack[0])
   Goto(B13)
 B11 = TargetBlock() idom:B9
   Goto(B13)
 B10 = TargetBlock() idom:B0
   Goto(B13)
 B13 = JoinBlock(B10, B11, B12) idom:B0
-  v37 = Phi(v1, v19, v26)   # RA: R1 <- (R1, R1, R1)
-  ParallelMove output(stack[0] -> R0)
-  v41 = DirectCall _prependTypeArguments(v37, v8, v42, v43)   # RA: R0 <- (R1, R0, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v37 = Phi(v1, v19, v26)   # RA: R3 <- (R3, R3, R3)
+  ParallelMove output(stack[1] -> R0, R3 -> stack[0])
+  v41 = DirectCall _prependTypeArguments(v37, v8, v42, v43)   # RA: R0 <- (R3, R0, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v34 = TypeLiteral(V%, v25, v41)   # RA: R0 <- (R1, R0)
@@ -251,27 +276,32 @@ B0 = EntryBlock() dominates:(B6, B9, B5)
   v36 = Constant(2)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R2 <- (R0)
-  ParallelMove output(R2 -> stack[0])
-  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R1 <- (R0)
+  ParallelMove output(R1 -> stack[1], stack[0] -> R2)
+  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R2, -)
 B5 = TargetBlock() idom:B0 dominates:(B7, B8)
-  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R1, -)
+  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[0])
+  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R2, -)
 B8 = TargetBlock() idom:B5
-  ParallelMove output(R2 -> R0)
+  ParallelMove output(R1 -> R0)
   ParallelMove input(NullConstant(null) -> R2, vloc:R0 -> R1)
-  v22 = TypeArguments(v21, v4, <List<G.defaultFunctionTypeArguments.U%>>)   # RA: R0 <- (R2, R1) temps: [R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1, R2], objects: [R1, R2, stack[0]]}
-  ParallelMove output(R0 -> vloc:R1)
+  v22 = TypeArguments(v21, v4, <List<G.defaultFunctionTypeArguments.U%>>)   # RA: R0 <- (R2, R1) temps: [R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1, R2], objects: [R1, R2, stack[1]]}
+  ParallelMove output(R0 -> vloc:R2)
+  ParallelMove spill(R2 -> stack[0])
   Goto(B9)
 B7 = TargetBlock() idom:B5
   Goto(B9)
 B6 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B6, B7, B8) idom:B0
-  v31 = Phi(v1, v15, v22)   # RA: R1 <- (R1, R1, R1)
-  ParallelMove output(stack[0] -> R0)
-  v34 = DirectCall _prependTypeArguments(v31, v4, v35, v36)   # RA: R0 <- (R1, R0, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v31 = Phi(v1, v15, v22)   # RA: R2 <- (R2, R2, R2)
+  ParallelMove output(stack[1] -> R0, R2 -> stack[0])
+  v34 = DirectCall _prependTypeArguments(v31, v4, v35, v36)   # RA: R0 <- (R2, R0, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v28 = TypeLiteral(V, v21, v34)   # RA: R0 <- (R1, R0)
@@ -289,30 +319,35 @@ B0 = EntryBlock() dominates:(B10, B13, B9)
   v43 = Constant(3)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[3], v2)   # RA: R2 <- (R0)
-  v5 = LoadInstanceField(#context-field:this, v4)   # RA: R2 <- (R2)
-  v8 = LoadInstanceField(#closure-field[2], v2)   # RA: R3 <- (R0)
-  ParallelMove output(R3 -> stack[0])
-  CompareAndBranch ==(v1, v15, true: B9, false: B10)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[3], v2)   # RA: R1 <- (R0)
+  v5 = LoadInstanceField(#context-field:this, v4)   # RA: R1 <- (R1)
+  v8 = LoadInstanceField(#closure-field[2], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[1], stack[0] -> R3)
+  CompareAndBranch ==(v1, v15, true: B9, false: B10)   # RA: (R3, -)
 B9 = TargetBlock() idom:B0 dominates:(B11, B12)
-  v19 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v19, v15, true: B12, false: B11)   # RA: (R1, -)
+  v19 = LoadInstanceField(#closure-field[0], v2)   # RA: R3 <- (R0)
+  ParallelMove output(R3 -> stack[0])
+  CompareAndBranch ==(v19, v15, true: B12, false: B11)   # RA: (R3, -)
 B12 = TargetBlock() idom:B9
-  v38 = LoadInstanceField(G.#typeArguments, v5)   # RA: R2 <- (R2)
-  ParallelMove output(R3 -> R0)
-  ParallelMove input(vloc:R2 -> R2, vloc:R0 -> R1)
-  v25 = TypeArguments(v38, v8, <Map<G.T%, G.defaultFunctionTypeArguments.U%>, Map<G.T%, G.defaultFunctionTypeArguments.U%>>)   # RA: R0 <- (R2, R1) temps: [R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1, R2], objects: [R1, R2, stack[0]]}
-  ParallelMove output(R0 -> vloc:R1)
+  v38 = LoadInstanceField(G.#typeArguments, v5)   # RA: R0 <- (R1)
+  ParallelMove output(R2 -> R1)
+  ParallelMove input(vloc:R0 -> R2, vloc:R1 -> R1)
+  v25 = TypeArguments(v38, v8, <Map<G.T%, G.defaultFunctionTypeArguments.U%>, Map<G.T%, G.defaultFunctionTypeArguments.U%>>)   # RA: R0 <- (R2, R1) temps: [R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1, R2], objects: [R1, R2, stack[1]]}
+  ParallelMove output(R0 -> vloc:R3)
+  ParallelMove spill(R3 -> stack[0])
   Goto(B13)
 B11 = TargetBlock() idom:B9
   Goto(B13)
 B10 = TargetBlock() idom:B0
   Goto(B13)
 B13 = JoinBlock(B10, B11, B12) idom:B0
-  v37 = Phi(v1, v19, v25)   # RA: R1 <- (R1, R1, R1)
-  ParallelMove output(stack[0] -> R0)
-  v41 = DirectCall _prependTypeArguments(v37, v8, v42, v43)   # RA: R0 <- (R1, R0, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v37 = Phi(v1, v19, v25)   # RA: R3 <- (R3, R3, R3)
+  ParallelMove output(stack[1] -> R0, R3 -> stack[0])
+  v41 = DirectCall _prependTypeArguments(v37, v8, v42, v43)   # RA: R0 <- (R3, R0, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v34 = TypeLiteral(W, v33, v41)   # RA: R0 <- (R1, R0)
@@ -325,6 +360,8 @@ B0 = EntryBlock()
   v6 = Constant(null)
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   DirectCall Object.(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v6)   # RA: (R0)
@@ -334,6 +371,8 @@ B0 = EntryBlock()
   v6 = Constant(null)
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   DirectCall D.(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v6)   # RA: (R0)
@@ -343,6 +382,8 @@ B0 = EntryBlock()
   v4 = Constant(null)
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   DirectCall E.(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v4)   # RA: (R0)
@@ -365,10 +406,13 @@ B0 = EntryBlock() dominates:(B9, B11, B8)
   v28 = Constant(null)
   v1 = Parameter(a)   # RA: param[0] <- ()
   v2 = Parameter(b)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R1, param[0] -> vloc:R0)
-  v30 = UnboxInt(v1)   # RA: R0 <- (R0)
-  v31 = UnboxInt(v2)   # RA: R1 <- (R1)
-  v7 = Comparison int & == 0(v30, v31)   # RA: R0 <- (R0, R1)
+  ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
+  v31 = UnboxInt(v1)   # RA: R0 <- (R0)
+  ParallelMove output(param[1] -> R1)
+  v32 = UnboxInt(v2)   # RA: R1 <- (R1)
+  v7 = Comparison int & == 0(v31, v32)   # RA: R0 <- (R0, R1)
   ParallelMove output(R0 -> stack[0])
   Branch(v7, true: B8, false: B9)   # RA: (R0)
 B8 = TargetBlock() idom:B0
@@ -393,10 +437,13 @@ B0 = EntryBlock() dominates:(B11, B13, B10)
   v15 = Constant("yes")
   v1 = Parameter(a)   # RA: param[0] <- ()
   v2 = Parameter(b)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R1, param[0] -> vloc:R0)
-  v20 = UnboxInt(v1)   # RA: R0 <- (R0)
-  v21 = UnboxInt(v2)   # RA: R1 <- (R1)
-  v7 = Comparison int & == 0(v20, v21)   # RA: R0 <- (R0, R1)
+  ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
+  v21 = UnboxInt(v1)   # RA: R0 <- (R0)
+  ParallelMove output(param[1] -> R1)
+  v22 = UnboxInt(v2)   # RA: R1 <- (R1)
+  v7 = Comparison int & == 0(v21, v22)   # RA: R0 <- (R0, R1)
   ParallelMove output(R0 -> stack[0])
   Branch(v7, true: B10, false: B11)   # RA: (R0)
 B10 = TargetBlock() idom:B0
@@ -417,16 +464,20 @@ B0 = EntryBlock() dominates:(B8, B14, B16, B7)
   v1 = Parameter(a)   # RA: param[0] <- ()
   v2 = Parameter(b)   # RA: param[1] <- ()
   v3 = Parameter(c)   # RA: param[2] <- ()
-  ParallelMove output(param[2] -> vloc:R2, param[1] -> vloc:R1, param[0] -> vloc:R0)
-  v35 = UnboxInt(v1)   # RA: R0 <- (R0)
-  v36 = UnboxInt(v2)   # RA: R1 <- (R1)
-  v6 = Comparison int >(v35, v36)   # RA: R0 <- (R0, R1)
+  ParallelMove output(param[2] -> vloc:R0, param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
+  v36 = UnboxInt(v1)   # RA: R0 <- (R0)
+  ParallelMove output(param[1] -> R1)
+  v37 = UnboxInt(v2)   # RA: R1 <- (R1)
+  v6 = Comparison int >(v36, v37)   # RA: R0 <- (R0, R1)
   ParallelMove output(R0 -> stack[0])
   Branch(v6, true: B7, false: B8)   # RA: (R0)
 B7 = TargetBlock() idom:B0
   Goto(B16)
 B8 = TargetBlock() idom:B0 dominates:(B12, B11)
-  Branch(v3, true: B11, false: B12)   # RA: (R2)
+  ParallelMove output(param[2] -> R1)
+  Branch(v3, true: B11, false: B12)   # RA: (R1)
 B11 = TargetBlock() idom:B8
   Goto(B16)
 B16 = JoinBlock(B11, B7) idom:B0
@@ -508,18 +559,19 @@ B0 = EntryBlock()
   v22 = Constant(7)
   v23 = Constant(8)
   v24 = Constant(9)
-  v62 = Constant(UnboxedIntConstant(0))
-  v63 = Constant(UnboxedIntConstant(1))
-  v64 = Constant(UnboxedIntConstant(2))
-  v65 = Constant(UnboxedIntConstant(3))
-  v66 = Constant(UnboxedIntConstant(4))
-  v67 = Constant(UnboxedIntConstant(5))
-  v68 = Constant(UnboxedIntConstant(6))
-  v69 = Constant(UnboxedIntConstant(7))
-  v70 = Constant(UnboxedIntConstant(8))
+  v63 = Constant(UnboxedIntConstant(0))
+  v64 = Constant(UnboxedIntConstant(1))
+  v65 = Constant(UnboxedIntConstant(2))
+  v66 = Constant(UnboxedIntConstant(3))
+  v67 = Constant(UnboxedIntConstant(4))
+  v68 = Constant(UnboxedIntConstant(5))
+  v69 = Constant(UnboxedIntConstant(6))
+  v70 = Constant(UnboxedIntConstant(7))
+  v71 = Constant(UnboxedIntConstant(8))
   v1 = Parameter(#functionTypeParameters)   # RA: param[0] <- ()
   v2 = Parameter(x)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:param[1], param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v7 = DirectCall _GrowableList.(v5, v6)   # RA: R0 <- (-, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   DirectCall print(v7)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
@@ -537,37 +589,37 @@ B0 = EntryBlock()
   v40 = AllocateArray fixedLengthList(v24)   # RA: R0 <- (-) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(IntConstant(1) -> vloc:R2)
-  StoreArrayElement(v40, v62, v14)   # RA: (R0, -, R2) temps: [R1, R3, R25] SAFEPT{live: [R0, R1, R3], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v63, v14)   # RA: (R0, -, R2) temps: [R1, R3, R25] SAFEPT{live: [R0, R1, R3], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(2) -> vloc:R3)
-  StoreArrayElement(v40, v63, v15)   # RA: (R0, -, R3) temps: [R2, R1, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v64, v15)   # RA: (R0, -, R3) temps: [R2, R1, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(3) -> vloc:R3)
-  StoreArrayElement(v40, v64, v16)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v65, v16)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(4) -> vloc:R2)
-  StoreArrayElement(v40, v65, v19)   # RA: (R0, -, R2) temps: [R1, R3, R25] SAFEPT{live: [R0, R1, R3], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v66, v19)   # RA: (R0, -, R2) temps: [R1, R3, R25] SAFEPT{live: [R0, R1, R3], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(5) -> vloc:R1)
-  StoreArrayElement(v40, v66, v20)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v67, v20)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(6) -> vloc:R1)
-  StoreArrayElement(v40, v67, v21)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v68, v21)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(7) -> vloc:R1)
-  StoreArrayElement(v40, v68, v22)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v69, v22)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(8) -> vloc:R1)
-  StoreArrayElement(v40, v69, v23)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v70, v23)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
   ParallelMove input(IntConstant(9) -> vloc:R1)
-  StoreArrayElement(v40, v70, v24)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
+  StoreArrayElement(v40, v71, v24)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0, stack[0]]}
   v50 = DirectCall _GrowableList._literal(v13, v40)   # RA: R0 <- (-, R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
   ParallelMove output(R0 -> vloc:R0)
   DirectCall print(v50)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
   v51 = AllocateArray fixedLengthList(v24)   # RA: R0 <- (-) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
   ParallelMove output(R0 -> vloc:R2, param[1] -> R3)
-  StoreArrayElement(v51, v62, v2)   # RA: (R2, -, R3) temps: [R0, R1, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
   StoreArrayElement(v51, v63, v2)   # RA: (R2, -, R3) temps: [R0, R1, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
   StoreArrayElement(v51, v64, v2)   # RA: (R2, -, R3) temps: [R0, R1, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
   StoreArrayElement(v51, v65, v2)   # RA: (R2, -, R3) temps: [R0, R1, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
   StoreArrayElement(v51, v66, v2)   # RA: (R2, -, R3) temps: [R0, R1, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
   StoreArrayElement(v51, v67, v2)   # RA: (R2, -, R3) temps: [R0, R1, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
-  StoreArrayElement(v51, v68, v2)   # RA: (R2, -, R3) temps: [R1, R0, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
+  StoreArrayElement(v51, v68, v2)   # RA: (R2, -, R3) temps: [R0, R1, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
   StoreArrayElement(v51, v69, v2)   # RA: (R2, -, R3) temps: [R1, R0, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
-  StoreArrayElement(v51, v70, v2)   # RA: (R2, -, R3) temps: [R1, R0, R25] SAFEPT{live: [R0, R1, R2], objects: [R2, stack[0]]}
+  StoreArrayElement(v51, v70, v2)   # RA: (R2, -, R3) temps: [R1, R0, R25] SAFEPT{live: [R0, R1, R2, R3], objects: [R2, R3, stack[0]]}
+  StoreArrayElement(v51, v71, v2)   # RA: (R2, -, R3) temps: [R1, R0, R25] SAFEPT{live: [R0, R1, R2], objects: [R2, stack[0]]}
   ParallelMove output(stack[0] -> R0)
   v61 = DirectCall _GrowableList._literal(v10, v51)   # RA: R0 <- (R0, R2) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
@@ -586,16 +638,17 @@ B0 = EntryBlock()
   v19 = Constant("bb")
   v31 = Constant(ListConstant(const <dynamic>[]))
   v34 = Constant(4)
-  v51 = Constant(UnboxedIntConstant(0))
-  v52 = Constant(UnboxedIntConstant(1))
-  v53 = Constant(UnboxedIntConstant(2))
-  v54 = Constant(UnboxedIntConstant(3))
+  v52 = Constant(UnboxedIntConstant(0))
+  v53 = Constant(UnboxedIntConstant(1))
+  v54 = Constant(UnboxedIntConstant(2))
+  v55 = Constant(UnboxedIntConstant(3))
   v1 = Parameter(#functionTypeParameters)   # RA: param[0] <- ()
   v2 = Parameter(key)   # RA: param[1] <- ()
   v3 = Parameter(value)   # RA: param[2] <- ()
   v4 = Parameter(key2)   # RA: param[3] <- ()
   v5 = Parameter(value2)   # RA: param[4] <- ()
   ParallelMove output(param[4] -> vloc:R0, param[3] -> vloc:param[3], param[2] -> vloc:param[2], param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v32 = DirectCall Map._fromLiteral(v8, v31)   # RA: R0 <- (-, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   DirectCall print(v32)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
@@ -610,13 +663,13 @@ B0 = EntryBlock()
   v35 = AllocateArray fixedLengthList(v34)   # RA: R0 <- (-) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
   ParallelMove output(R0 -> vloc:R1)
   ParallelMove input(StringConstant("a") -> vloc:R2)
-  StoreArrayElement(v35, v51, v16)   # RA: (R1, -, R2) temps: [R0, R3, R25] SAFEPT{live: [R0, R1, R3], objects: [R1, stack[0]]}
+  StoreArrayElement(v35, v52, v16)   # RA: (R1, -, R2) temps: [R0, R3, R25] SAFEPT{live: [R0, R1, R3], objects: [R1, stack[0]]}
   ParallelMove input(StringConstant("aa") -> vloc:R3)
-  StoreArrayElement(v35, v52, v17)   # RA: (R1, -, R3) temps: [R2, R0, R25] SAFEPT{live: [R0, R1, R2], objects: [R1, stack[0]]}
+  StoreArrayElement(v35, v53, v17)   # RA: (R1, -, R3) temps: [R2, R0, R25] SAFEPT{live: [R0, R1, R2], objects: [R1, stack[0]]}
   ParallelMove input(StringConstant("b") -> vloc:R3)
-  StoreArrayElement(v35, v53, v18)   # RA: (R1, -, R3) temps: [R2, R0, R25] SAFEPT{live: [R0, R1, R2], objects: [R1, stack[0]]}
+  StoreArrayElement(v35, v54, v18)   # RA: (R1, -, R3) temps: [R2, R0, R25] SAFEPT{live: [R0, R1, R2], objects: [R1, stack[0]]}
   ParallelMove input(StringConstant("bb") -> vloc:R0)
-  StoreArrayElement(v35, v54, v19)   # RA: (R1, -, R0) temps: [R2, R3, R25] SAFEPT{live: [R1, R2, R3], objects: [R1, stack[0]]}
+  StoreArrayElement(v35, v55, v19)   # RA: (R1, -, R0) temps: [R2, R3, R25] SAFEPT{live: [R1, R2, R3], objects: [R1, stack[0]]}
   v44 = DirectCall Map._fromLiteral(v15, v35)   # RA: R0 <- (-, R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
   ParallelMove output(R0 -> vloc:R0)
   DirectCall print(v44)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
@@ -626,13 +679,13 @@ B0 = EntryBlock()
   ParallelMove spill(R0 -> stack[1])
   v45 = AllocateArray fixedLengthList(v34)   # RA: R0 <- (-) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
   ParallelMove output(R0 -> vloc:R0, param[1] -> R3)
-  StoreArrayElement(v45, v51, v2)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0], stack[1]]}
+  StoreArrayElement(v45, v52, v2)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0], stack[1]]}
   ParallelMove output(stack[1] -> R3)
-  StoreArrayElement(v45, v52, v25)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  StoreArrayElement(v45, v53, v25)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
   ParallelMove output(param[3] -> R3)
-  StoreArrayElement(v45, v53, v4)   # RA: (R0, -, R3) temps: [R2, R1, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  StoreArrayElement(v45, v54, v4)   # RA: (R0, -, R3) temps: [R2, R1, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
   ParallelMove output(param[4] -> R3)
-  StoreArrayElement(v45, v54, v5)   # RA: (R0, -, R3) temps: [R2, R1, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  StoreArrayElement(v45, v55, v5)   # RA: (R0, -, R3) temps: [R2, R1, R25] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
   ParallelMove output(stack[0] -> R1)
   v50 = DirectCall Map._fromLiteral(v12, v45)   # RA: R0 <- (R1, R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
@@ -647,6 +700,7 @@ B0 = EntryBlock()
   v3 = Parameter(b)   # RA: param[2] <- ()
   v4 = Parameter(c)   # RA: param[3] <- ()
   ParallelMove output(param[3] -> vloc:R0, param[2] -> vloc:param[2], param[1] -> vloc:param[1])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v32 = AllocateRecord (int)()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0, param[1] -> R3)
   StoreInstanceField(#record-field[0], v32, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3]}
@@ -683,33 +737,35 @@ B0 = EntryBlock()
   v11 = Constant(", o=")
   v15 = Constant(null)
   v18 = Constant(6)
-  v33 = Constant(UnboxedIntConstant(0))
-  v34 = Constant(UnboxedIntConstant(1))
-  v35 = Constant(UnboxedIntConstant(2))
-  v36 = Constant(UnboxedIntConstant(3))
-  v37 = Constant(UnboxedIntConstant(4))
-  v38 = Constant(UnboxedIntConstant(5))
+  v34 = Constant(UnboxedIntConstant(0))
+  v35 = Constant(UnboxedIntConstant(1))
+  v36 = Constant(UnboxedIntConstant(2))
+  v37 = Constant(UnboxedIntConstant(3))
+  v38 = Constant(UnboxedIntConstant(4))
+  v39 = Constant(UnboxedIntConstant(5))
   v1 = Parameter(x)   # RA: param[0] <- ()
   v2 = Parameter(s)   # RA: param[1] <- ()
   v3 = Parameter(o)   # RA: param[2] <- ()
   ParallelMove output(param[2] -> vloc:R0, param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[2] -> R0)
   v17 = DirectCall _StringBase._interpolateSingle(v3)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   DirectCall print(v17)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v19 = AllocateArray fixedLengthList(v18)   # RA: R0 <- (-) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(StringConstant("Hey, x=") -> vloc:R1)
-  StoreArrayElement(v19, v33, v7)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0]}
+  StoreArrayElement(v19, v34, v7)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0]}
   ParallelMove output(param[0] -> R3)
-  StoreArrayElement(v19, v34, v1)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  StoreArrayElement(v19, v35, v1)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0]}
   ParallelMove input(StringConstant(", s=") -> vloc:R1)
-  StoreArrayElement(v19, v35, v9)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0]}
+  StoreArrayElement(v19, v36, v9)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0]}
   ParallelMove output(param[1] -> R3)
-  StoreArrayElement(v19, v36, v2)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  StoreArrayElement(v19, v37, v2)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0]}
   ParallelMove input(StringConstant(", o=") -> vloc:R1)
-  StoreArrayElement(v19, v37, v11)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0]}
+  StoreArrayElement(v19, v38, v11)   # RA: (R0, -, R1) temps: [R2, R3, R25] SAFEPT{live: [R0, R2, R3], objects: [R0]}
   ParallelMove output(param[2] -> R3)
-  StoreArrayElement(v19, v38, v3)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  StoreArrayElement(v19, v39, v3)   # RA: (R0, -, R3) temps: [R1, R2, R25] SAFEPT{live: [R0, R1, R2], objects: [R0]}
   v32 = DirectCall _StringBase._interpolate(v19)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   DirectCall print(v32)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
@@ -722,6 +778,7 @@ B0 = EntryBlock()
   v10 = Constant(null)
   v1 = Parameter(#functionTypeParameters)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v4 = AllocateClosure(delayed:0, fun:1, len:2)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
   StoreInstanceField(#closure-field[1], v4, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
@@ -753,26 +810,32 @@ B0 = EntryBlock() dominates:(B6, B9, B5)
   v41 = Constant(2)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R2 <- (R0)
-  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R1 <- (R0)
+  ParallelMove output(stack[0] -> R2)
+  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R2, -)
 B5 = TargetBlock() idom:B0 dominates:(B7, B8)
-  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R1, -)
+  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[0])
+  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R2, -)
 B8 = TargetBlock() idom:B5
-  ParallelMove input(<dynamic> -> R1)
+  ParallelMove input(<dynamic> -> R2)
   Goto(B9)
 B7 = TargetBlock() idom:B5
   Goto(B9)
 B6 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B6, B7, B8) idom:B0
-  v35 = Phi(v1, v15, v21)   # RA: R1 <- (R1, R1, -)
-  v39 = DirectCall _prependTypeArguments(v35, v4, v40, v41)   # RA: R0 <- (R1, R2, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v35 = Phi(v1, v15, v21)   # RA: R2 <- (R2, R2, -)
+  ParallelMove output(R2 -> stack[0])
+  v39 = DirectCall _prependTypeArguments(v35, v4, v40, v41)   # RA: R0 <- (R2, R1, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
-  ParallelMove spill(R0 -> stack[0])
-  v27 = AllocateClosure(delayed:0, fun:1, len:2)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
+  ParallelMove spill(R0 -> stack[1])
+  v27 = AllocateClosure(delayed:0, fun:1, len:2)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[1]]}
+  ParallelMove output(R0 -> vloc:R0, stack[1] -> R3)
   StoreInstanceField(#closure-field[1], v27, v39)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
   DirectCall closure FunctionDeclaration(void nested2<U extends Object?>() {
   print(nestedFunctionTypeParameters1.S%);
@@ -795,32 +858,38 @@ B0 = EntryBlock() dominates:(B6, B9, B5)
   v40 = Constant(3)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R2 <- (R0)
-  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R1 <- (R0)
+  ParallelMove output(stack[0] -> R2)
+  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R2, -)
 B5 = TargetBlock() idom:B0 dominates:(B7, B8)
-  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R1, -)
+  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[0])
+  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R2, -)
 B8 = TargetBlock() idom:B5
-  ParallelMove input(<dynamic> -> R1)
+  ParallelMove input(<dynamic> -> R2)
   Goto(B9)
 B7 = TargetBlock() idom:B5
   Goto(B9)
 B6 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B6, B7, B8) idom:B0
-  v35 = Phi(v1, v15, v21)   # RA: R1 <- (R1, R1, -)
-  v38 = DirectCall _prependTypeArguments(v35, v4, v39, v40)   # RA: R0 <- (R1, R2, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v35 = Phi(v1, v15, v21)   # RA: R2 <- (R2, R2, -)
+  ParallelMove output(R2 -> stack[0])
+  v38 = DirectCall _prependTypeArguments(v35, v4, v39, v40)   # RA: R0 <- (R2, R1, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
-  ParallelMove spill(R0 -> stack[0])
+  ParallelMove spill(R0 -> stack[1])
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v28 = TypeLiteral(nestedFunctionTypeParameters1.S%, v27, v38)   # RA: R1 <- (R1, R0)
-  DirectCall print(v28)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(stack[0] -> R2)
+  DirectCall print(v28)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[1]]}
+  ParallelMove output(stack[1] -> R2)
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v30 = TypeLiteral(T%, v27, v38)   # RA: R0 <- (R1, R2)
-  DirectCall print(v30)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(stack[0] -> R2)
+  DirectCall print(v30)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[1]]}
+  ParallelMove output(stack[1] -> R2)
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v32 = TypeLiteral(U%, v27, v38)   # RA: R0 <- (R1, R2)
   DirectCall print(v32)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
@@ -832,6 +901,7 @@ B0 = EntryBlock()
   v9 = Constant(null)
   v1 = Parameter(#functionTypeParameters)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v4 = AllocateClosure(fun:0, len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
   StoreInstanceField(#closure-field[0], v4, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
@@ -857,6 +927,8 @@ B0 = EntryBlock()
   v11 = Constant(null)
   v1 = Parameter(#closure)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   v3 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
   ParallelMove output(R0 -> stack[0])
   v5 = AllocateClosure(delayed:0, fun:1, len:2)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
@@ -881,28 +953,34 @@ B0 = EntryBlock() dominates:(B6, B9, B5)
   v38 = Constant(2)
   v1 = Parameter(#functionTypeParameters)   # RA: R0 <- ()
   v2 = Parameter(#closure)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R0, R0 -> vloc:R1)
-  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R2 <- (R0)
-  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R1, -)
+  ParallelMove output(param[1] -> vloc:param[1], R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(param[1] -> R0)
+  v4 = LoadInstanceField(#closure-field[1], v2)   # RA: R1 <- (R0)
+  ParallelMove output(stack[0] -> R2)
+  CompareAndBranch ==(v1, v11, true: B5, false: B6)   # RA: (R2, -)
 B5 = TargetBlock() idom:B0 dominates:(B7, B8)
-  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R1 <- (R0)
-  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R1, -)
+  v15 = LoadInstanceField(#closure-field[0], v2)   # RA: R2 <- (R0)
+  ParallelMove output(R2 -> stack[0])
+  CompareAndBranch ==(v15, v11, true: B8, false: B7)   # RA: (R2, -)
 B8 = TargetBlock() idom:B5
-  ParallelMove input(<dynamic> -> R1)
+  ParallelMove input(<dynamic> -> R2)
   Goto(B9)
 B7 = TargetBlock() idom:B5
   Goto(B9)
 B6 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B6, B7, B8) idom:B0
-  v33 = Phi(v1, v15, v21)   # RA: R1 <- (R1, R1, -)
-  v36 = DirectCall _prependTypeArguments(v33, v4, v37, v38)   # RA: R0 <- (R1, R2, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v33 = Phi(v1, v15, v21)   # RA: R2 <- (R2, R2, -)
+  ParallelMove output(R2 -> stack[0])
+  v36 = DirectCall _prependTypeArguments(v33, v4, v37, v38)   # RA: R0 <- (R2, R1, -, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
-  ParallelMove spill(R0 -> stack[0])
+  ParallelMove spill(R0 -> stack[1])
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v28 = TypeLiteral(nestedFunctionTypeParameters2.S%, v27, v36)   # RA: R1 <- (R1, R0)
-  DirectCall print(v28)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(stack[0] -> R2)
+  DirectCall print(v28)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[1]]}
+  ParallelMove output(stack[1] -> R2)
   ParallelMove input(NullConstant(null) -> vloc:R1)
   v30 = TypeLiteral(T%, v27, v36)   # RA: R0 <- (R1, R2)
   DirectCall print(v30)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
@@ -917,6 +995,7 @@ B0 = EntryBlock()
   v22 = Constant(<String, num, double>)
   v1 = Parameter(#functionTypeParameters)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(<int, double> -> R1)
   v5 = AllocateObject D<int, double>(v4)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: [R1]}
   ParallelMove output(R0 -> vloc:R0)
@@ -959,8 +1038,10 @@ B0 = EntryBlock()
   v1 = Parameter(#functionTypeParameters)   # RA: param[0] <- ()
   v2 = Parameter(foo)   # RA: param[1] <- ()
   v3 = Parameter(bar)   # RA: param[2] <- ()
-  ParallelMove output(param[2] -> vloc:R0, param[1] -> vloc:R1, param[0] -> vloc:param[0])
-  v22 = DirectCall _instantiateClosure(v2, v6)   # RA: R0 <- (R1, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[2] -> vloc:R0, param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[1] -> R0)
+  v22 = DirectCall _instantiateClosure(v2, v6)   # RA: R0 <- (R0, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   DirectCall print(v22)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(param[0] -> R0)
@@ -988,7 +1069,9 @@ B0 = EntryBlock() dominates:(B7, B9, B6)
   v33 = Constant(null)
   v1 = Parameter(c1)   # RA: param[0] <- ()
   v2 = Parameter(c2)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R1, param[0] -> vloc:R0)
+  ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   Branch(v1, true: B6, false: B7)   # RA: (R0)
 B6 = TargetBlock() idom:B0
   ParallelMove input(IntConstant(10) -> R0)
@@ -998,6 +1081,7 @@ B7 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B7, B6) idom:B0 dominates:(B16, B18, B15)
   v35 = Phi(v3, v11)   # RA: R0 <- (-, -)
+  ParallelMove output(param[1] -> R1)
   Branch(v2, true: B15, false: B16)   # RA: (R1)
 B15 = TargetBlock() idom:B9 dominates:(B21, B20)
   CompareAndBranch ==(v35, v3, true: B20, false: B21)   # RA: (R0, -)
@@ -1023,7 +1107,9 @@ B0 = EntryBlock() dominates:(B7, B9, B6)
   v47 = Constant(null)
   v1 = Parameter(c1)   # RA: param[0] <- ()
   v2 = Parameter(c2)   # RA: param[1] <- ()
-  ParallelMove output(param[1] -> vloc:R1, param[0] -> vloc:R0)
+  ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   Branch(v1, true: B6, false: B7)   # RA: (R0)
 B6 = TargetBlock() idom:B0
   ParallelMove input(IntConstant(10) -> R0)
@@ -1033,6 +1119,7 @@ B7 = TargetBlock() idom:B0
   Goto(B9)
 B9 = JoinBlock(B7, B6) idom:B0 dominates:(B23, B25, B22)
   v49 = Phi(v3, v11)   # RA: R0 <- (-, -)
+  ParallelMove output(param[1] -> R1)
   Branch(v2, true: B22, false: B23)   # RA: (R1)
 B22 = TargetBlock() idom:B9 dominates:(B29, B28)
   CompareAndBranch ==(v49, v3, true: B28, false: B29)   # RA: (R0, -)
@@ -1061,6 +1148,7 @@ B0 = EntryBlock() dominates:(B13, B14, B12)
   v7 = Constant(#sentinel)
   v25 = Constant("i")
   v33 = Constant(null)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v3 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
@@ -1104,6 +1192,8 @@ B0 = EntryBlock() dominates:(B10, B13, B9)
   v27 = Constant(10)
   v1 = Parameter(#closure)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   v3 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
   v4 = LoadInstanceField(#context-field:init, v3)   # RA: R0 <- (R0)
   CompareAndBranch ==(v4, v7, true: B9, false: B10)   # RA: (R0, -)
@@ -1141,6 +1231,8 @@ B0 = EntryBlock() dominates:(B7, B8, B6)
   v28 = Constant(20)
   v1 = Parameter(#closure)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
   v3 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
   ParallelMove output(R0 -> stack[0])
   ParallelMove input(NullConstant(null) -> vloc:R1)
@@ -1168,6 +1260,78 @@ B8 = JoinBlock(B7, B15) idom:B0
 B16 = TargetBlock() idom:B6
   DirectCall LateError._throwLocalAssignedDuringInitialization(v20)   # RA: R0 <- (-) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   Unreachable(message: "LateError._throwLocalAssignedDuringInitialization should not return")
+
+--- interruptCheckInLoops
+B0 = EntryBlock() dominates:(B4)
+  v43 = Constant(UnboxedIntConstant(0))
+  v46 = Constant(UnboxedIntConstant(1))
+  v1 = Parameter(n)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove input(UnboxedIntConstant(0) -> R0)
+  Goto(B4)
+B4 = JoinBlock(B0, B19) idom:B0 dominates:(B10, B9) loop-header (depth:1 body:(B4, B9, B13, B19, B18) back-edges:(B19))
+  v35 = Phi(v43, v29)   # RA: R0 <- (-, R0)
+  ParallelMove output(R0 -> stack[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
+  v44 = UnboxInt(v1)   # RA: R1 <- (R0)
+  ParallelMove output(stack[0] -> R2)
+  CompareAndBranch int <(v35, v44, true: B9, false: B10)   # RA: (R2, R1)
+B9 = TargetBlock() idom:B4 dominates:(B13) in-loop:B4
+  ParallelMove input(UnboxedIntConstant(0) -> R1)
+  Goto(B13)
+B13 = JoinBlock(B9, B18) idom:B9 dominates:(B19, B18) loop-header (depth:2 body:(B13, B18) back-edges:(B18))
+  v36 = Phi(v43, v25)   # RA: R1 <- (-, R1)
+  ParallelMove output(R1 -> stack[1])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(stack[0] -> R0, stack[1] -> R1)
+  CompareAndBranch int <(v36, v35, true: B18, false: B19)   # RA: (R1, R0)
+B18 = TargetBlock() idom:B13 in-loop:B13
+  ParallelMove output(R1 -> R0)
+  ParallelMove input(vloc:R0 -> R1)
+  v45 = BoxInt(v36)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  DirectCall print(v45)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(stack[1] -> R1)
+  v25 = BinaryIntOp +(v36, v46)   # RA: R1 <- (R1, -)
+  ParallelMove output(R1 -> stack[1])
+  ParallelMove input(param[0] -> R0, stack[0] -> R2)
+  Goto(B13)
+B19 = TargetBlock() idom:B13 in-loop:B4
+  ParallelMove output(stack[0] -> R0)
+  v29 = BinaryIntOp +(v35, v46)   # RA: R0 <- (R0, -)
+  ParallelMove output(R0 -> stack[0])
+  Goto(B4)
+B10 = TargetBlock() idom:B4 dominates:(B32)
+  Goto(B32)
+B32 = JoinBlock(B10, B32) idom:B10 loop-header (depth:1 body:(B32) back-edges:(B32))
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  Goto(B32)
+
+--- interruptCheckInEntryBlock
+B0 = EntryBlock()
+  v1 = Parameter(o)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(param[0] -> R0)
+  v5 = DirectCall _StringBase._interpolateSingle(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v5)   # RA: (R0)
+
+--- noInterruptCheckWithoutCalls
+B0 = EntryBlock()
+  v7 = Constant(UnboxedIntConstant(1))
+  v1 = Parameter(x)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v6 = UnboxInt(v1)   # RA: R0 <- (R0)
+  v4 = BinaryIntOp +(v6, v7)   # RA: R1 <- (R0, -)
+  ParallelMove input(vloc:R1 -> R1)
+  v8 = BoxInt(v4)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v8)   # RA: (R0)
 
 --- main
 B0 = EntryBlock()

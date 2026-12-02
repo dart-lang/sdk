@@ -2054,6 +2054,25 @@ final class Arm64CodeGenerator extends CodeGenerator {
   }
 
   @override
+  void visitInterruptCheck(InterruptCheck instr) {
+    final done = Label();
+    final Label slowPath = addSlowPath(() {
+      assert(stackFrame.maxArgumentsStackSlots >= 1);
+      // Space for result.
+      _asm.str(nullReg, RegOffsetAddress(stackPointerReg, 0));
+      _callRuntime(RuntimeEntry.InterruptOrStackOverflow, 0);
+      _asm.b(done);
+    });
+    _asm.ldr(
+      tempReg,
+      _asm.address(threadReg, vmOffsets.Thread_stack_limit_offset),
+    );
+    _asm.cmp(stackPointerReg, tempReg);
+    _asm.b(slowPath, .unsignedLessOrEqual);
+    _asm.bind(done);
+  }
+
+  @override
   void visitIndexCheck(IndexCheck instr) {
     final indexReg = inputReg(instr, 0);
     final lengthReg = inputReg(instr, 1);

@@ -568,6 +568,8 @@ abstract base class Block extends Instruction
 
   int get loopDepth => loop?.depth ?? 0;
 
+  bool get isLoopHeader => loop?.header == this;
+
   /// Replace [oldPredecessor] with [newPredecessor].
   void replacePredecessor(Block oldPredecessor, Block newPredecessor) {
     final predecessors = this.predecessors;
@@ -2516,6 +2518,16 @@ final class ReachabilityFence extends Instruction
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitReachabilityFence(this);
+}
+
+/// Check for pending interrupts (such as OOB messages, isolate kill
+/// requests or GC requests).
+final class InterruptCheck extends Instruction
+    with CanThrow, HasSideEffects, BackendInstruction {
+  InterruptCheck(super.graph, super.sourcePosition) : super(inputCount: 0);
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitInterruptCheck(this);
 }
 
 /// Lookup address of the FFI native function or variable.

@@ -203,4 +203,18 @@ void lateLocalVar3(bool c1, bool c2) {
   print(i);
 }
 
+void interruptCheckInLoops(int n) {
+  for (var i = 0; i < n; ++i) {
+    for (var j = 0; j < i; ++j) {
+      print(j);
+    }
+  }
+  for (;;) {}
+}
+
+// Call is introduced by lowering.
+String interruptCheckInEntryBlock(Object o) => '$o';
+
+int noInterruptCheckWithoutCalls(int x) => x + 1;
+
 void main() {}

@@ -682,6 +682,9 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
   void visitReachabilityFence(ReachabilityFence instr) {}
 
   @override
+  void visitInterruptCheck(InterruptCheck instr) {}
+
+  @override
   void visitFfiNativeAddress(FfiNativeAddress instr) {}
 
   @override

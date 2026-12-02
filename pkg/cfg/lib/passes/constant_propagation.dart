@@ -741,6 +741,9 @@ final class ConstantPropagation extends Pass
   void visitReachabilityFence(ReachabilityFence instr) {}
 
   @override
+  void visitInterruptCheck(InterruptCheck instr) {}
+
+  @override
   void visitFfiNativeAddress(FfiNativeAddress instr) {
     _setNonConstant(instr);
   }
