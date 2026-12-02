@@ -21,6 +21,7 @@ import 'dart:_internal' as internal;
 /// print(extractIterableTypeArgument(iterable, <T>() => new Set<T>());
 /// // Prints "Instance of 'Set<int>'".
 /// ```
+@Deprecated('Avoid relying on runtime type arguments.')
 Object? extractIterableTypeArgument(
         Iterable iterable, Object? Function<T>() extract) =>
     internal.extractTypeArguments<Iterable>(iterable, extract);
@@ -39,5 +40,6 @@ Object? extractIterableTypeArgument(
 ///   // Prints "Instance of 'Two<String, int>'".
 /// }
 /// ```
+@Deprecated('Avoid relying on runtime type arguments.')
 Object? extractMapTypeArguments(Map map, Object? Function<K, V>() extract) =>
     internal.extractTypeArguments<Map>(map, extract);
