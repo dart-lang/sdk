@@ -59,6 +59,8 @@ class A<inout T> {
 
   void method28(InvBoundFunction<T> x) {}
   InvBoundFunction<T>? method29() => null;
+
+  (T, void Function(T)) method30((T, void Function(T)) r) => r;
 }
 
 mixin BMixin<inout T> {
