@@ -46,7 +46,7 @@ by the community and the Dart team.
 Our API reference documentation is published at [api.dart.dev](https://api.dart.dev),
 based on the stable release. (We also publish docs from our 
 [beta](https://api.dart.dev/beta) and [dev](https://api.dart.dev/dev) channels,
-as well as from the [primary development branch](https://api.dart.dev/be)).
+as well as from the [primary development branch](https://api.dart.dev/main)).
 
 ## Contributing to Dart
 
