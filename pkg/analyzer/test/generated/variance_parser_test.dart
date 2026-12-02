@@ -123,6 +123,89 @@ V1: ClassDeclaration
 ''');
   }
 
+  void test_class_enabled_metadataBeforeVariance() {
+    var parseResult = parseTestCodeWithDiagnostics(
+      'class A<@meta @Foo<int>(0) out T> { }',
+      featureSet: _enabledFeatureSet,
+    );
+
+    var node = parseResult.findNode.singleClassDeclaration;
+    assertParsedNodeText(node, r'''
+ClassDeclaration2
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          metadata
+            Annotation
+              atSign: @
+              expression: ParsedUnqualifiedName
+                name: meta
+            Annotation
+              atSign: @
+              expression: ConstructorInvocation
+                constructorReference: ConstructorReference2
+                  typeReference: ConstructorTypeReference
+                    name: Foo
+                    typeArguments: TypeArgumentList
+                      leftBracket: <
+                      arguments
+                        NamedType
+                          name: int
+                      rightBracket: >
+                argumentList: ArgumentList
+                  leftParenthesis: (
+                  arguments2
+                    IntegerLiteral
+                      literal: 0
+                  rightParenthesis: )
+          varianceKeyword: out
+          name: T
+      rightBracket: >
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ClassDeclaration
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          metadata
+            Annotation
+              atSign: @
+              name: SimpleIdentifier
+                token: meta
+            Annotation
+              atSign: @
+              name: SimpleIdentifier
+                token: Foo
+              typeArguments: TypeArgumentList
+                leftBracket: <
+                arguments
+                  NamedType
+                    name: int
+                rightBracket: >
+              arguments: ArgumentList
+                leftParenthesis: (
+                arguments
+                  IntegerLiteral
+                    literal: 0
+                rightParenthesis: )
+          varianceKeyword: out
+          name: T
+      rightBracket: >
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
   void test_class_enabled_multiple() {
     var parseResult = parseTestCodeWithDiagnostics(
       'class A<in T, inout U, out V, W> { }',

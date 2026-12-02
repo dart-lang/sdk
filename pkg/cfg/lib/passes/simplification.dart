@@ -379,6 +379,9 @@ final class Simplification extends Pass
   Instruction visitReachabilityFence(ReachabilityFence instr) => instr;
 
   @override
+  Instruction visitInterruptCheck(InterruptCheck instr) => instr;
+
+  @override
   Instruction visitFfiNativeAddress(FfiNativeAddress instr) => instr;
 
   @override

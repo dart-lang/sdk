@@ -6,6 +6,8 @@
 
 // SharedOptions=--enable-experiment=variance
 
+import "dart:async";
+
 import "variance_helper.dart";
 
 class A<inout T> extends LegacyCovariant<T> {}
@@ -45,6 +47,20 @@ class AB<inout T> = Invariant<T> with MInvariant<T>;
 class AC<inout T> = Covariant<T> with MCovariant<T>;
 class AD<inout T> = Contravariant<T> with MContravariant<T>;
 
+mixin InoutOnContravariant<inout T> on Contravariant<T>;
+mixin InoutOnCovariant<inout T> on Covariant<T>;
+mixin InoutOnInvariant<inout T> on Invariant<T>;
+
+class RecordInout<inout T> extends Covariant<(T, {void Function(T) named})>;
+class FutureOrInout<inout T> extends Covariant<FutureOr<InvFunction<T>>>;
+class BoundInout<inout T> extends Covariant<InvBoundFunction<T>>;
+
+// The mixin type argument is inferred as T.
+class InferredInout<inout T> extends LegacyCovariant<T> with MInvariantOnLegacyCovariant;
+class InferredInoutCovariant<inout T> extends Covariant<T> with MInvariantOnCovariant;
+class InferredInoutContravariant<inout T> extends Contravariant<T> with MInvariantOnContravariant;
+class InferredInoutInvariant<inout T> extends Invariant<T> with MInvariantOnInvariant;
+
 main() {
   A<num> a = A();
   B<num> b = B();
@@ -76,4 +92,11 @@ main() {
   AB<num> ab = AB();
   AC<num> ac = AC();
   AD<num> ad = AD();
+  MInvariantOnLegacyCovariant<num> inferredInout = InferredInout<num>();
+  MInvariantOnCovariant<num> inferredInoutCovariant = InferredInoutCovariant<num>();
+  MInvariantOnContravariant<num> inferredInoutContravariant = InferredInoutContravariant<num>();
+  MInvariantOnInvariant<num> inferredInoutInvariant = InferredInoutInvariant<num>();
+  RecordInout<num> recordInout = RecordInout();
+  FutureOrInout<num> futureOrInout = FutureOrInout();
+  BoundInout<num> boundInout = BoundInout();
 }

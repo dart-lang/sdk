@@ -202,6 +202,12 @@ class A<in T> {
   //                      ^
   // [analyzer] unspecified
   // [cfe] unspecified
+
+  (T, void Function(T)) method33() => throw "uncalled";
+  // [error column 3, length 21]
+  // [analyzer] COMPILE_TIME_ERROR.WRONG_TYPE_PARAMETER_VARIANCE_POSITION
+  //                    ^
+  // [cfe] Can't use 'in' type variable 'T' in an 'inout' position in the return type.
 }
 
 mixin BMixin<in T> {

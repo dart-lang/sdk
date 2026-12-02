@@ -84,7 +84,7 @@ final class IrToText extends VoidInstructionVisitor {
     if (printLoops) {
       final loop = block.loop;
       if (loop != null) {
-        if (block == loop.header) {
+        if (block.isLoopHeader) {
           _currentLine.write(
             ' loop-header (depth:${loop.depth}' +
                 ' body:${loop.body.map(reference)}' +

@@ -40,7 +40,6 @@ web/*: SkipByDesign
 js/static_interop_test/disallowed_interop_libraries_test: SkipByDesign # Only checks on dart2wasm.
 
 [ $compiler == modaot ]
-isolate/kill_infinite_loop_in_initializer_test: Skip # Meta-flaky, dartbug.com/63956
 mirrors/*: SkipByDesign # dart:mirrors is not supported.
 
 [ $mode == product ]

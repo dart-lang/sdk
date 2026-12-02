@@ -6,6 +6,8 @@
 
 // SharedOptions=--enable-experiment=variance
 
+import "dart:async";
+
 import "variance_helper.dart";
 
 class A<in T> extends Contravariant<T> {}
@@ -27,6 +29,11 @@ class K<in T> = Contravariant<T> with MContravariant<T>;
 class L<in T> = Covariant<Contravariant<T>> with MContravariant<T>;
 class M<in T> = Contravariant<T> with MContravariant<Covariant<T>>;
 
+mixin InOnContravariant<in T> on Contravariant<T>;
+
+class RecordIn<in T> extends Covariant<(void Function(T), {void Function(T) named})>;
+class FutureOrIn<in T> extends Covariant<FutureOr<void Function(T)>>;
+
 main() {
   A<num> a = A();
   B<num> b = B();
@@ -41,4 +48,6 @@ main() {
   K<num> k = K();
   L<num> l = L();
   M<num> m = M();
+  RecordIn<num> recordIn = RecordIn();
+  FutureOrIn<num> futureOrIn = FutureOrIn();
 }

@@ -6,6 +6,8 @@
 
 // SharedOptions=--enable-experiment=variance
 
+import "dart:async";
+
 import "variance_helper.dart";
 
 class A<out T> extends LegacyCovariant<T> {}
@@ -31,6 +33,11 @@ class N<out T> = Covariant<T> with MCovariant<T>;
 class O<out T> = Contravariant<Contravariant<T>> with MCovariant<T>;
 class P<out T> = Covariant<T> with MCovariant<Covariant<T>>;
 
+mixin OutOnCovariant<out T> on Covariant<T>;
+
+class RecordOut<out T> extends Covariant<(T, {T named})>;
+class FutureOrOut<out T> extends Covariant<FutureOr<T>>;
+
 main() {
   A<num> a = A();
   B<num> b = B();
@@ -48,4 +55,6 @@ main() {
   N<num> n = N();
   O<num> o = O();
   P<num> p = P();
+  RecordOut<num> recordOut = RecordOut();
+  FutureOrOut<num> futureOrOut = FutureOrOut();
 }

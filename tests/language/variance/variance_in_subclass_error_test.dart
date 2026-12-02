@@ -6,6 +6,8 @@
 
 // SharedOptions=--enable-experiment=variance
 
+import "dart:async";
+
 import "variance_helper.dart";
 
 class A<in T> extends LegacyCovariant<T> {}
@@ -128,4 +130,41 @@ class T<in X> = Invariant<X> with MInvariant<X>;
 // [cfe] Can't use 'in' type variable 'X' in an 'inout' position in supertype 'MInvariant'.
 //         ^
 // [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE
+// [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE
+
+mixin InOnCovariant<in T> on Covariant<T>;
+//    ^
+// [cfe] Can't use 'in' type variable 'T' in an 'out' position in supertype 'Covariant'.
+//                     ^
+// [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE
+
+// The superinterface rule applies after inference of the mixin type argument.
+class InferredIn<in X> extends Contravariant<X> with MInvariantOnContravariant;
+//    ^
+// [cfe] Can't use 'in' type variable 'X' in an 'inout' position in supertype 'MInvariantOnContravariant'.
+//                  ^
+// [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE
+
+class RecordIn<in T> extends Covariant<(T, int)>;
+//    ^
+// [cfe] Can't use 'in' type variable 'T' in an 'out' position in supertype 'Covariant'.
+//                ^
+// [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE
+
+class NamedRecordIn<in T> extends Covariant<({T named})>;
+//    ^
+// [cfe] Can't use 'in' type variable 'T' in an 'out' position in supertype 'Covariant'.
+//                     ^
+// [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE
+
+class FutureOrIn<in T> extends Covariant<FutureOr<T>>;
+//    ^
+// [cfe] Can't use 'in' type variable 'T' in an 'out' position in supertype 'Covariant'.
+//                  ^
+// [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE
+
+class BoundIn<in T> extends Covariant<InvBoundFunction<T>>;
+//    ^
+// [cfe] Can't use 'in' type variable 'T' in an 'inout' position in supertype 'Covariant'.
+//               ^
 // [analyzer] COMPILE_TIME_ERROR.WRONG_EXPLICIT_TYPE_PARAMETER_VARIANCE_IN_SUPERINTERFACE

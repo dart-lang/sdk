@@ -1,8 +1,8 @@
 environment:
   sdk: ^3.13.0
 package:analyzer_testing/analysis_rule/analysis_rule.dart:
-  contextMessage (function: ExpectedContextMessage Function(File, int, int, {deprecated String? text, List<Pattern> textContains}))
-  error (function: ExpectedDiagnostic Function(DiagnosticCode, int, int, {List<ExpectedContextMessage>? contextMessages, Pattern? correctionContains, deprecated Pattern? messageContains, List<Pattern> messageContainsAll}))
+  contextMessage (function: ExpectedContextMessage Function(File, int, int, {deprecated String? text, List<Pattern> textContains = []}))
+  error (function: ExpectedDiagnostic Function(DiagnosticCode, int, int, {List<ExpectedContextMessage>? contextMessages, Pattern? correctionContains, deprecated Pattern? messageContains, List<Pattern> messageContainsAll = []}))
   AnalysisRuleTest (class extends PubPackageResolutionTest, abstract):
     new (constructor: AnalysisRuleTest Function())
     analysisRule (getter: String, deprecated)
@@ -11,7 +11,7 @@ package:analyzer_testing/analysis_rule/analysis_rule.dart:
     assertNoPubspecDiagnostics (method: Future<void> Function(String))
     assertPubspecDiagnostics (method: Future<void> Function(String, List<ExpectedDiagnostic>))
     correctionMessage (method: String Function(List<Diagnostic>))
-    lint (method: ExpectedDiagnostic Function(int, int, {List<ExpectedContextMessage>? contextMessages, Pattern? correctionContains, deprecated Pattern? messageContains, List<Pattern> messageContainsAll, String? name}))
+    lint (method: ExpectedDiagnostic Function(int, int, {List<ExpectedContextMessage>? contextMessages, Pattern? correctionContains, deprecated Pattern? messageContains, List<Pattern> messageContainsAll = [], String? name}))
     setUp (method: void Function(), must call super)
     unexpectedMessage (method: String Function(List<Diagnostic>))
   PackageBuilder (class extends Object):
@@ -36,8 +36,8 @@ package:analyzer_testing/correction/assist_processor.dart:
     kind (getter: AssistKind)
     workspace (getter: Future<ChangeWorkspace>)
     addTestSource (method: void Function(String))
-    assertHasAssist (method: Future<SourceChange> Function(String, {int index}))
-    assertNoAssist (method: Future<void> Function([int]))
+    assertHasAssist (method: Future<SourceChange> Function(String, {int index = 0}))
+    assertNoAssist (method: Future<void> Function([int = 0]))
     registerAssist (method: void Function(CorrectionProducer<ParsedUnitResult> Function({required CorrectionProducerContext context})))
     tearDown (method: Future<void> Function(), must call super)
 package:analyzer_testing/experiments/experiments.dart:
@@ -62,7 +62,7 @@ package:analyzer_testing/mock_packages/mock_packages.dart:
 package:analyzer_testing/package_config_file_builder.dart:
   PackageConfigFileBuilder (class extends Object):
     new (constructor: PackageConfigFileBuilder Function())
-    add (method: void Function({String? languageVersion, required String name, String packageUriStr, required Folder rootFolder}))
+    add (method: void Function({String? languageVersion, required String name, String packageUriStr = 'lib/', required Folder rootFolder}))
     copy (method: PackageConfigFileBuilder Function())
     hasPackage (method: bool Function(String))
     toContent (method: String Function())
@@ -107,8 +107,8 @@ package:analyzer_testing/utilities/extensions/string.dart:
     toPascalCase (method: String Function())
     toSnakeCase (method: String Function())
 package:analyzer_testing/utilities/utilities.dart:
-  analysisOptionsContent (function: String Function({Map<String, Object?> errors, List<Feature> experimentalFeatures, List<String> includes, List<String> legacyPlugins, bool propagateLinterExceptions, List<String> rules, bool strictCasts, bool strictInference, bool strictRawTypes, List<String> unignorableNames}))
-  pubspecYamlContent (function: String Function({List<String> dependencies, String? name, String? sdkVersion}))
+  analysisOptionsContent (function: String Function({Map<String, Object?> errors = {}, List<Feature> experimentalFeatures = [], List<String> includes = [], List<String> legacyPlugins = [], bool propagateLinterExceptions = true, List<String> rules = [], bool strictCasts = false, bool strictInference = false, bool strictRawTypes = false, List<String> unignorableNames = []}))
+  pubspecYamlContent (function: String Function({List<String> dependencies = [], String? name, String? sdkVersion}))
 package:analyzer_testing/src/analysis_rule/pub_package_resolution.dart:
   ExpectedContextMessage (non-public)
   ExpectedDiagnostic (non-public)
@@ -130,27 +130,27 @@ dart:core:
   int (referenced)
 package:_fe_analyzer_shared/src/base/errors.dart:
   DiagnosticCode (referenced)
-package:analysis_server_plugin/edit/dart/correction_producer.dart:
+package:analysis_server_plugin/edit/dart/correction_producer.dart (0.3.27-dev):
   CorrectionProducer (referenced)
   CorrectionProducerContext (referenced)
-package:analyzer/dart/analysis/features.dart:
+package:analyzer/dart/analysis/features.dart (14.8.0-dev):
   Feature (referenced)
-package:analyzer/dart/analysis/results.dart:
+package:analyzer/dart/analysis/results.dart (14.8.0-dev):
   ParsedUnitResult (referenced)
-package:analyzer/diagnostic/diagnostic.dart:
+package:analyzer/diagnostic/diagnostic.dart (14.8.0-dev):
   Diagnostic (referenced)
-package:analyzer/file_system/file_system.dart:
+package:analyzer/file_system/file_system.dart (14.8.0-dev):
   File (referenced)
   Folder (referenced)
   Link (referenced)
   ResourceProvider (referenced)
-package:analyzer/src/analysis_rule/analysis_rule.dart:
+package:analyzer/src/analysis_rule/analysis_rule.dart (14.8.0-dev):
   AbstractAnalysisRule (referenced)
-package:analyzer_plugin/protocol/protocol_common.dart:
+package:analyzer_plugin/protocol/protocol_common.dart (0.14.21-dev):
   SourceChange (referenced)
-package:analyzer_plugin/utilities/assist/assist.dart:
+package:analyzer_plugin/utilities/assist/assist.dart (0.14.21-dev):
   AssistKind (referenced)
-package:analyzer_plugin/utilities/change_builder/change_workspace.dart:
+package:analyzer_plugin/utilities/change_builder/change_workspace.dart (0.14.21-dev):
   ChangeWorkspace (referenced)
-package:path/src/context.dart:
+package:path/src/context.dart (^1.9.0):
   Context (referenced)

@@ -398,6 +398,16 @@ final class Arm64Constraints extends Constraints {
       InstructionConstraints(anyCpuRegister, [anyCpuRegister], [], Safepoint());
 
   @override
+  InstructionConstraints? visitInterruptCheck(InterruptCheck instr) =>
+      InstructionConstraints(
+        null,
+        [],
+        // TODO: save live registers on slow path instead of clobbering them.
+        allRegisters,
+        Safepoint(),
+      );
+
+  @override
   InstructionConstraints? visitIndexCheck(IndexCheck instr) =>
       InstructionConstraints(
         anyCpuRegister,

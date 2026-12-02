@@ -25,6 +25,9 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
   final FunctionRegistry functionRegistry;
   final ObjectLayout objectLayout;
 
+  /// Whether the graph contains calls, including calls introduced by lowering.
+  bool _hasCalls = false;
+
   Lowering(this.functionRegistry, this.objectLayout) : super('Lowering');
 
   late final CFunction _growableListLiteral = functionRegistry.getFunction(
@@ -107,12 +110,45 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
   void run() {
     for (final block in graph.reversePostorder) {
       currentBlock = block;
+      if (block.isLoopHeader) {
+        _insertInterruptCheck(block);
+      }
       for (final instr in block) {
         currentInstruction = instr;
+        if (instr is CallInstruction) {
+          _hasCalls = true;
+        }
         instr.accept(this);
       }
     }
+    currentBlock = null;
+    currentInstruction = null;
+    if (_hasCalls) {
+      _insertInterruptCheck(graph.entryBlock);
+    }
     graph.invalidateInstructionNumbering();
+  }
+
+  /// Insert [call] created during lowering before [instr].
+  void _insertCallBefore(CallInstruction call, Instruction instr) {
+    call.insertBefore(instr);
+    _hasCalls = true;
+  }
+
+  /// Insert [InterruptCheck] instruction into the loop header or
+  /// [EntryBlock] in order to make sure long-running loops and
+  /// deep recursion can be interrupted (e.g. to handle OOB messages,
+  /// isolate kill requests, GC or stack overflow).
+  void _insertInterruptCheck(Block block) {
+    assert(block is JoinBlock || block is EntryBlock);
+    Instruction insertionPoint = block;
+    for (final instr in block) {
+      if (instr is! Phi && instr is! Constant && instr is! Parameter) {
+        break;
+      }
+      insertionPoint = instr;
+    }
+    InterruptCheck(graph, block.sourcePosition).insertAfter(insertionPoint);
   }
 
   @override
@@ -240,7 +276,7 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
               3,
               graph.getConstant(ConstantValue.fromInt(numTotalTypeParameters)),
             );
-            replacement.insertBefore(instr);
+            _insertCallBefore(replacement, instr);
             instr.replaceUsesWith(replacement);
             break;
           default:
@@ -339,7 +375,7 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
     );
     replacement.setInputAt(0, instr.typeArguments);
     replacement.setInputAt(1, argument);
-    replacement.insertBefore(instr);
+    _insertCallBefore(replacement, instr);
     instr.replaceUsesWith(replacement);
     instr.removeFromGraph();
   }
@@ -390,7 +426,7 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
     );
     replacement.setInputAt(0, instr.typeArguments);
     replacement.setInputAt(1, argument);
-    replacement.insertBefore(instr);
+    _insertCallBefore(replacement, instr);
     instr.replaceUsesWith(replacement);
     instr.removeFromGraph();
   }
@@ -454,7 +490,7 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
       argumentsShape: functionRegistry.getArgumentsShape(1),
     );
     replacement.setInputAt(0, argument);
-    replacement.insertBefore(instr);
+    _insertCallBefore(replacement, instr);
     instr.replaceUsesWith(replacement);
     instr.removeFromGraph();
   }
@@ -471,7 +507,7 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
     );
     replacement.setInputAt(0, instr.closure);
     replacement.setInputAt(1, instr.typeArguments);
-    replacement.insertBefore(instr);
+    _insertCallBefore(replacement, instr);
     instr.replaceUsesWith(replacement);
     instr.removeFromGraph();
   }
@@ -497,7 +533,7 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
       argumentsShape: functionRegistry.getArgumentsShape(1),
     );
     replacement.setInputAt(0, instr.inputDefAt(0));
-    replacement.insertBefore(instr);
+    _insertCallBefore(replacement, instr);
     // Terminate basic block with Unreachable after Throw is removed.
     final unreachable = Unreachable(
       graph,

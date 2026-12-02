@@ -160,6 +160,9 @@ class BytecodeGenerator extends RecursiveVisitor {
   int currentLoopDepth = 0;
   List<int>? savedMaxSourcePositions;
   int maxSourcePosition = 0;
+  // Nesting depth of synthetic error handling throws being generated.
+  // Source positions within them are synthetic.
+  int syntheticErrorHandlerDepth = 0;
   Member? dynModuleEntryPoint;
 
   bool isInDeeplyImmutableClass = false;
@@ -1316,6 +1319,8 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   void _recordCoverage(TreeNode? call) {
     if (call == null) return;
+    // Synthetic code is not covered.
+    if (syntheticErrorHandlerDepth > 0) return;
     final offset = call is AssertStatement
         ? call.conditionStartOffset
         : call.fileOffset;
@@ -1325,6 +1330,8 @@ class BytecodeGenerator extends RecursiveVisitor {
   }
 
   void _recordBranchTargetCoverage(TreeNode target) {
+    // Synthetic code is not covered.
+    if (syntheticErrorHandlerDepth > 0) return;
     // If there is no source position, coverage cannot be recorded.
     if (target.fileOffset == TreeNode.noOffset) return;
     asm.recordCoverage(RecordedCoverageType.branchTarget, target.fileOffset);
@@ -1336,7 +1343,10 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
     final savedSourcePosition = asm.currentSourcePosition;
     final savedFlags = asm.currentSourcePositionFlags;
-    _recordSourcePosition(node.fileOffset, 0);
+    _recordSourcePosition(
+      node.fileOffset,
+      syntheticErrorHandlerDepth > 0 ? SourcePositions.syntheticFlag : 0,
+    );
     node.accept(this);
     asm.currentSourcePosition = savedSourcePosition;
     asm.currentSourcePositionFlags = savedFlags;
@@ -3315,7 +3325,12 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
 
     assert(growableListLiteral.isFactory);
-    _genDirectCall(growableListLiteral, objectTable.getArgDescHandle(1, 1), 2);
+    _genDirectCall(
+      growableListLiteral,
+      objectTable.getArgDescHandle(1, 1),
+      2,
+      node: node,
+    );
   }
 
   @override
@@ -3377,7 +3392,12 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
 
     assert(mapFromLiteral.isFactory);
-    _genDirectCall(mapFromLiteral, objectTable.getArgDescHandle(1, 2), 2);
+    _genDirectCall(
+      mapFromLiteral,
+      objectTable.getArgDescHandle(1, 2),
+      2,
+      node: node,
+    );
   }
 
   void _genMethodInvocationUsingSpecializedBytecode(
@@ -4004,7 +4024,12 @@ class BytecodeGenerator extends RecursiveVisitor {
   void visitStringConcatenation(StringConcatenation node) {
     if (node.expressions.length == 1) {
       _generateNode(node.expressions.single);
-      _genDirectCall(interpolateSingle, objectTable.getArgDescHandle(1), 1);
+      _genDirectCall(
+        interpolateSingle,
+        objectTable.getArgDescHandle(1),
+        1,
+        node: node,
+      );
     } else {
       asm.emitPushNull();
       _genPushInt(node.expressions.length);
@@ -4017,7 +4042,12 @@ class BytecodeGenerator extends RecursiveVisitor {
         asm.emitStoreIndexedTOS();
       }
 
-      _genDirectCall(interpolate, objectTable.getArgDescHandle(1), 1);
+      _genDirectCall(
+        interpolate,
+        objectTable.getArgDescHandle(1),
+        1,
+        node: node,
+      );
     }
   }
 
@@ -4039,9 +4069,15 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   @override
   void visitThrow(Throw node) {
+    if (node.forErrorHandling) {
+      ++syntheticErrorHandlerDepth;
+    }
     _generateNode(node.expression);
 
     asm.emitThrow(0);
+    if (node.forErrorHandling) {
+      --syntheticErrorHandlerDepth;
+    }
   }
 
   @override
