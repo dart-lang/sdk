@@ -48,6 +48,13 @@ declare_args() {
 
   # Binaryen does not build under MSVC.
   dart_include_wasm_opt = is_clang || !is_win
+
+  # Whether to copy the ASan, MSan and TSan variants of the AOT runtime
+  # into the SDK. They are instrumented builds of the VM, meant for
+  # debugging the VM itself, and each comes from its own toolchain, so the
+  # runtime is compiled once more per sanitizer. An SDK that is shipped as a
+  # distribution package does not need them.
+  dart_include_sanitizer_runtimes = true
 }
 
 # The directory layout of the SDK is as follows:
@@ -410,7 +417,8 @@ copy_sanitizer_deps = []
 # and not useable outside our tree. If we're on Linux with musl-libc, the
 # sanitizers don't work. If we're are embedded in another GN buildroot, such as
 # Flutter, the sanitizer variant toolchains might not be defined.
-if (!using_sanitizer && current_os == "linux" &&
+if (dart_include_sanitizer_runtimes && !using_sanitizer &&
+    current_os == "linux" &&
     !(defined(dart_sysroot) && dart_sysroot == "alpine") &&
     get_path_info(".", "abspath") == "//sdk/") {
   sanitizers = []

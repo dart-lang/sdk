@@ -2,12 +2,12 @@
 
 IMPORTANT: memory snapshots should not be requested from external users because they may contain PII.
 
-If a user reports that the process `dart:analysis_server.dart.snapshot` takes too much memory,
+If a user reports that the process `analysis_server_aot.dart.snapshot` takes too much memory,
 and the issue is hard to reproduce, you may want to request memory snapshots from the user.
 
 ## Request numbers
 
-Ask user to provide memory footprint for the process `dart:analysis_server.dart.snapshot`.
+Ask user to provide memory footprint for the process `analysis_server_aot.dart.snapshot`.
 If there are many instances of the process, ask for the biggest memory footprint among
 the instances.
 

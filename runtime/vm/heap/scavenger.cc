@@ -270,6 +270,12 @@ class ScavengerVisitor final : public ObjectPointerVisitor,
   }
 #endif
 
+  // Shadows the base version, which would dispatch through the vtable.
+  DART_FORCE_INLINE void VisitCompressedPointer(uword heap_base,
+                                                CompressedObjectPtr* p) {
+    VisitCompressedPointers(heap_base, p, p);
+  }
+
   void VisitingOldObject(ObjectPtr obj) {
     ASSERT((obj == nullptr) || obj->IsOldObject());
     visiting_old_object_ = obj;
