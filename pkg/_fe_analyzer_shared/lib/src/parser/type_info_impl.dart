@@ -1493,7 +1493,7 @@ class ComplexTypeParamOrArgInfo extends TypeParamOrArgInfo {
     while (true) {
       token = parser.parseMetadataStar(next);
 
-      Token variance = next.next!;
+      Token variance = token.next!;
       Token? identifier = variance.next;
       if (allowsVariance &&
           isVariance(variance) &&
