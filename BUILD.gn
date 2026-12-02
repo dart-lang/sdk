@@ -221,7 +221,13 @@ group("dartpad") {
 }
 
 group("analysis_server") {
-  deps = [ "utils/analysis_server" ]
+  import("runtime/runtime_args.gni")
+  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
+    deps = [
+      ":runtime_precompiled",
+      "utils/analysis_server",
+    ]
+  }
 }
 
 group("tools") {
