@@ -1097,21 +1097,28 @@ class LibraryAnalyzer {
     if (partElementUri is! DirectiveUriWithUnitImpl) {
       switch (includedKind) {
         case PartOfNameFileKind():
-          if (!_libraryElement.featureSet.isEnabled(Feature.enhanced_parts)) {
-            var name = includedKind.unlinked.name;
-            var libraryName = _libraryElement.name;
-            if (libraryName.isEmpty) {
-              reportOnDirectiveUri(
-                diag.partOfUnnamedLibrary.withArguments(libraryName: name),
-              );
-            } else {
+          var partOfName = includedKind.unlinked.name;
+          switch (partState.container) {
+            case LibraryFileKind(name: var libraryName?):
               reportOnDirectiveUri(
                 diag.partOfDifferentLibrary.withArguments(
                   expectedName: libraryName,
-                  actualName: name,
+                  actualName: partOfName,
                 ),
               );
-            }
+            case LibraryFileKind():
+              reportOnDirectiveUri(
+                diag.partOfUnnamedLibrary.withArguments(
+                  libraryName: partOfName,
+                ),
+              );
+            case _:
+              reportOnDirectiveUri(
+                diag.partOfDifferentLibrary.withArguments(
+                  expectedName: enclosingFile.file.uriStr,
+                  actualName: partOfName,
+                ),
+              );
           }
         case PartOfUriFileKind():
           // A part in `lib` resolves a relative `part of` URI against its
