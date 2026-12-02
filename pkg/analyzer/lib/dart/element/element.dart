@@ -96,6 +96,24 @@ abstract class BindPatternVariableFragment implements PatternVariableFragment {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class ClassElement implements InterfaceElement {
+  /// The direct subtypes of this class, if it is sealed, or `null` otherwise.
+  ///
+  /// These are the classes, enums, and mixins declared in the library of this
+  /// class that name it, possibly through a type alias, in an `extends`,
+  /// `with`, `implements`, or `on` clause. These are the subtypes that the
+  /// exhaustiveness analysis of `switch` statements and expressions uses. The
+  /// order of the subtypes is not specified, and the returned list is
+  /// unmodifiable.
+  ///
+  /// Extension types that implement this class are not included. At run time
+  /// an instance of an extension type is an instance of its representation
+  /// type, so extension types are not counted by the exhaustiveness analysis,
+  /// and are allowed to implement a sealed class in any library.
+  ///
+  /// Declarations in other libraries are not included. It is a compile-time
+  /// error for them to have a sealed class as a direct supertype.
+  List<InterfaceElement>? get directSubtypesOfSealed;
+
   @override
   ClassFragment get firstFragment;
 

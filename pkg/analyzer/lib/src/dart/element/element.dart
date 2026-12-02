@@ -205,9 +205,13 @@ class ClassElementImpl extends InterfaceElementImpl implements ClassElement {
     });
   }
 
+  @override
   @trackedDirectly
-  List<InterfaceElementImpl> get directSubtypesOfSealed {
-    assert(isSealed);
+  List<InterfaceElementImpl>? get directSubtypesOfSealed {
+    if (!isSealed) {
+      return null;
+    }
+
     globalResultRequirements?.record_classElement_directSubtypesOfSealed(
       element: this,
     );
@@ -250,7 +254,7 @@ class ClassElementImpl extends InterfaceElementImpl implements ClassElement {
           }
         }
       }
-      return subclasses;
+      return List<InterfaceElementImpl>.unmodifiable(subclasses);
     });
   }
 

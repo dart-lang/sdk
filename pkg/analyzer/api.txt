@@ -5721,6 +5721,7 @@ package:analyzer/dart/element/element.dart:
     previousFragment (getter: BindPatternVariableFragment?)
   ClassElement (class extends Object implements InterfaceElement, abstract):
     new (constructor: ClassElement Function())
+    directSubtypesOfSealed (getter: List<InterfaceElement>?)
     firstFragment (getter: ClassFragment)
     fragments (getter: List<ClassFragment>)
     hasNonFinalField (getter: bool)

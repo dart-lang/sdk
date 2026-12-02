@@ -1292,11 +1292,11 @@ class LibraryManifestBuilder {
   void _fillClassDirectSubtypesOfSealed() {
     for (var libraryElement in libraryElements) {
       for (var classElement in libraryElement.classes) {
-        if (classElement.isSealed) {
+        if (classElement.directSubtypesOfSealed case var subtypes?) {
           var classItem = declaredItems[classElement];
           if (classItem != null) {
             classItem as ClassItem;
-            var ids = classElement.directSubtypesOfSealed
+            var ids = subtypes
                 .map((element) => declaredItems[element])
                 .whereType<InterfaceItem>()
                 .map((item) => item.id)

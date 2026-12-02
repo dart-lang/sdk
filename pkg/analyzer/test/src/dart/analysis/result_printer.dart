@@ -272,10 +272,12 @@ class BundleRequirementsPrinter extends ManifestPrinter {
         if (requirements.allSubtypesRequested) {
           _writelnIdListOrNull('allSubtypes', requirements.allSubtypes);
         }
-        _writelnIdListIfNotNull(
-          'directSubtypesOfSealed',
-          requirements.directSubtypesOfSealed,
-        );
+        if (requirements.directSubtypesOfSealedRequested) {
+          _writelnIdListOrNull(
+            'directSubtypesOfSealed',
+            requirements.directSubtypesOfSealed,
+          );
+        }
         sink.writeElements(
           'requestedConstructors',
           requirements.requestedConstructors.sorted,
