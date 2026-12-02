@@ -20,6 +20,14 @@ mixin MContravariant<in T>;
 
 mixin MInvariant<inout T>;
 
+mixin MInvariantOnLegacyCovariant<inout T> on LegacyCovariant<T>;
+
+mixin MInvariantOnCovariant<inout T> on Covariant<T>;
+
+mixin MInvariantOnContravariant<inout T> on Contravariant<T>;
+
+mixin MInvariantOnInvariant<inout T> on Invariant<T>;
+
 typedef CovFunction<T> = T Function();
 
 typedef ContraFunction<T> = void Function(T);
