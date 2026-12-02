@@ -4220,10 +4220,12 @@ class BytecodeGenerator extends RecursiveVisitor {
 
     final fileUri = node.location!.file;
     final source = node.enclosingComponent!.uriToSource[fileUri]!;
-    final conditionSource = source.text.substring(
-      node.conditionStartOffset,
-      node.conditionEndOffset,
-    );
+    // The source text is not available unless it is embedded, so use the
+    // same placeholder as the runtime does for scripts without source.
+    final text = source.text;
+    final conditionSource = node.conditionEndOffset <= text.length
+        ? text.substring(node.conditionStartOffset, node.conditionEndOffset)
+        : '<optimized out>';
     final location = source.getLocation(fileUri, node.conditionStartOffset);
     asm.emitPushConstant(cp.addString(conditionSource));
     asm.emitPushConstant(cp.addString(fileUri.toString()));

@@ -1961,6 +1961,7 @@ class BytecodeCompilerConfiguration extends CompilerConfiguration {
     List<String> args,
   ) {
     return [
+      ...vmOptions,
       ...testFile.sharedOptions,
       ..._configuration.sharedOptions,
       ..._experimentsArgument(_configuration, testFile),
