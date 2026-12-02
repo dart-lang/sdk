@@ -41,15 +41,6 @@ class _AsyncSuspendState {
   @pragma("wasm:entry-point")
   final _Future _future;
 
-  // When a called function throws this stores the thrown exception. Used when
-  // performing type tests in catch blocks.
-  @pragma("wasm:entry-point")
-  Object? _currentException;
-
-  // When a called function throws this stores the stack trace.
-  @pragma("wasm:entry-point")
-  StackTrace? _currentExceptionStackTrace;
-
   // When running finalizers and the continuation is "return", the value to
   // return after the last finalizer.
   //
@@ -66,8 +57,6 @@ class _AsyncSuspendState {
   @pragma("wasm:entry-point")
   _AsyncSuspendState(this._resume, this._context, this._future)
     : _targetIndex = WasmI32.fromInt(0),
-      _currentException = null,
-      _currentExceptionStackTrace = null,
       _currentReturnValue = null;
 
   @pragma("wasm:entry-point")

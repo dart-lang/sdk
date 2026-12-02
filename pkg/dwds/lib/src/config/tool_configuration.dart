@@ -96,6 +96,14 @@ class DebugSettings {
   final DartDevelopmentServiceConfiguration ddsConfiguration;
   final Duration? sseIgnoreDisconnect;
 
+  /// Optional predicate to allow additional cross-origin requests to the
+  /// injected client handler.
+  ///
+  /// Invoked with the lowercased, syntax-validated `http` or `https` `Origin`
+  /// header value when default same-authority and loopback checks do not match.
+  /// Does not bypass `Host` header validation.
+  final bool Function(String origin)? originCheck;
+
   const DebugSettings({
     this.enableDebugging = true,
     this.enableDebugExtension = false,
@@ -116,5 +124,6 @@ class DebugSettings {
     this.urlEncoder,
     this.ddsConfiguration = const DartDevelopmentServiceConfiguration(),
     this.sseIgnoreDisconnect,
+    this.originCheck,
   });
 }

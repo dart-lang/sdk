@@ -1112,6 +1112,12 @@ class LibraryAnalyzer {
       return;
     }
 
+    if (_libraryElement.featureSet.isEnabled(Feature.enhanced_parts)) {
+      if (includedFile.languagePackage != enclosingFile.file.languagePackage) {
+        reportOnDirectiveUri(diag.partInDifferentPackage);
+      }
+    }
+
     if (directive != null) {
       _resolveUriConfigurations(
         configurationNodes: [],

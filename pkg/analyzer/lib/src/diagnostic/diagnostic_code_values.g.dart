@@ -885,6 +885,7 @@ const List<DiagnosticCode> diagnosticCodeValues = [
   diag.packedAnnotation,
   diag.packedAnnotationAlignment,
   diag.parseError,
+  diag.partInDifferentPackage,
   diag.partOfDifferentLibrary,
   diag.partOfName,
   diag.partOfNonPart,

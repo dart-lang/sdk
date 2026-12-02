@@ -34,7 +34,13 @@ class FeatureSetProvider {
     );
   }
 
-  /// Returns the [FeatureSet] and the default language [Version] of the file.
+  /// Returns the package to which the file belongs, with the [FeatureSet]
+  /// and the default language [Version] of the file.
+  ///
+  /// The package config defines which package a file belongs to: a file with
+  /// a `package:` URI belongs to the package with that name, any other file
+  /// belongs to the inner-most package whose root folder contains it. SDK
+  /// libraries don't belong to any package.
   ///
   /// SDK libraries use the experiments allowed for them. Files in a package
   /// use the experiments allowed for the package, or [contextFeatures]. Their
@@ -50,33 +56,41 @@ class FeatureSetProvider {
   ///
   /// Each individual file might use `// @dart` to override this version, to
   /// be either lower, or higher than the package language version.
-  (FeatureSet, Version) getFeatureSetAndLanguageVersion(
+  ({Package? package, FeatureSet featureSet, Version languageVersion})
+  getFeatureSetAndLanguageVersion(
     String path,
     Uri uri, {
     required FeatureSet contextFeatures,
   }) {
     if (uri.isScheme('dart')) {
       var pathSegments = uri.pathSegments;
-      if (pathSegments.isNotEmpty) {
-        var libraryName = pathSegments.first;
-        var experiments = _allowedExperiments.forSdkLibrary(libraryName);
-        return (featureSetForExperiments(experiments), sdkLanguageVersion);
-      } else {
-        return (featureSetForExperiments([]), sdkLanguageVersion);
-      }
+      var experiments = pathSegments.isNotEmpty
+          ? _allowedExperiments.forSdkLibrary(pathSegments.first)
+          : const <String>[];
+      return (
+        package: null,
+        featureSet: featureSetForExperiments(experiments),
+        languageVersion: sdkLanguageVersion,
+      );
     }
 
     var package = _findPackage(uri, path);
     if (package != null) {
       var experiments = _allowedExperiments.forPackage(package.name);
-      var languageVersion = package.languageVersion ?? sdkLanguageVersion;
-      if (experiments != null) {
-        return (featureSetForExperiments(experiments), languageVersion);
-      }
-      return (contextFeatures, languageVersion);
+      return (
+        package: package,
+        featureSet: experiments != null
+            ? featureSetForExperiments(experiments)
+            : contextFeatures,
+        languageVersion: package.languageVersion ?? sdkLanguageVersion,
+      );
     }
 
-    return (contextFeatures, sdkLanguageVersion);
+    return (
+      package: null,
+      featureSet: contextFeatures,
+      languageVersion: sdkLanguageVersion,
+    );
   }
 
   /// Return the package corresponding to the [uri] or [path], `null` if none.

@@ -101,6 +101,8 @@ class DevHandler {
 
   final Duration? sseIgnoreDisconnect;
 
+  final bool Function(String origin)? _originCheck;
+
   DevHandler(
     this._chromeConnection,
     this.buildResults,
@@ -118,6 +120,7 @@ class DevHandler {
     this._launchDevToolsInNewWindow, {
     this.useWebSocketConnection = false,
     this.sseIgnoreDisconnect,
+    this._originCheck,
   }) {
     _subs.add(buildResults.listen(_emitBuildResults));
     _listen();
@@ -171,16 +174,19 @@ class DevHandler {
     final origin = request.headers['origin'];
     if (origin == null) return true;
     final originUri = Uri.tryParse(origin);
+    final normalizedOrigin = origin.toLowerCase();
     if (originUri == null ||
+        originUri.host.isEmpty ||
         (!originUri.isScheme('http') && !originUri.isScheme('https')) ||
-        origin.toLowerCase() != originUri.origin) {
+        normalizedOrigin != originUri.origin) {
       return false;
     }
     // Ignore scheme so TLS-terminating proxies (https Origin, http request)
     // still match.
     return originUri.authority == hostUri.authority ||
         (_loopbackHosts.contains(originUri.host) &&
-            _loopbackHosts.contains(hostUri.host));
+            _loopbackHosts.contains(hostUri.host)) ||
+        (_originCheck?.call(normalizedOrigin) ?? false);
   }
 
   Future<void> close() => _closed ??= () async {

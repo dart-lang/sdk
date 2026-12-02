@@ -325,8 +325,14 @@ class LspAnalysisServer extends AnalysisServer {
   /// register/unregister requests for any supported/enabled dynamic
   /// registrations.
   @override
-  Future<void> fetchClientConfiguration(String reason) async {
-    await super.fetchClientConfiguration(reason);
+  Future<void> fetchClientConfiguration(
+    String reason, {
+    bool forceRefreshRoots = false,
+  }) async {
+    await super.fetchClientConfiguration(
+      reason,
+      forceRefreshRoots: forceRefreshRoots,
+    );
 
     // Client config can affect capabilities, so this should only be done after
     // we have the initial/updated config.
@@ -695,7 +701,10 @@ class LspAnalysisServer extends AnalysisServer {
 
   @override
   @protected
-  Future<void> refreshAnalysisRoots(String reason) async {
+  Future<void> refreshAnalysisRoots(
+    String reason, {
+    bool forceRebuild = false,
+  }) async {
     // When there are open folders, they are always the roots. If there are no
     // open workspace folders, then we use the open (priority) files to compute
     // roots.
@@ -730,7 +739,12 @@ class LspAnalysisServer extends AnalysisServer {
     } else {
       var completer = analysisContextRebuildCompleter = Completer();
       try {
-        await contextManager.setRoots(includedPaths, excludedPaths, reason);
+        await contextManager.setRoots(
+          includedPaths,
+          excludedPaths,
+          reason,
+          forceRebuild: forceRebuild,
+        );
       } finally {
         completer.complete();
       }
@@ -1076,9 +1090,7 @@ class LspAnalysisServer extends AnalysisServer {
     try {
       // This async request is why we need to prevent this code running
       // concurrently because they could overlap with each other.
-      await fetchClientConfiguration(reason);
-
-      await refreshAnalysisRoots(reason);
+      await fetchClientConfiguration(reason, forceRefreshRoots: true);
     } finally {
       completer.complete();
     }

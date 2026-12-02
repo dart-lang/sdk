@@ -50,12 +50,14 @@ void f() {
 
   Future<void> test_createChange_outsideOfProject_referenceInPart() async {
     newFile('/home/part.dart', r'''
+// @dart = 3.5
 part of 'test/bin/test.dart';
 
 Test test2;
 ''');
 
     await indexTestUnit('''
+// @dart = 3.5
 part '../../part.dart';
 
 class Test {}
@@ -66,6 +68,7 @@ void f(Test a) {}
     refactoring.newName = 'NewName';
 
     await assertSuccessfulRefactoring('''
+// @dart = 3.5
 part '../../part.dart';
 
 class NewName {}

@@ -378,15 +378,15 @@ class ExceptionHandlerStack {
           }
         }
 
-        // Set the untyped "current exception" variable. Catch blocks will do the
-        // type tests as necessary using this variable and set their exception
-        // and stack trace locals.
-        codeGen.setSuspendStateCurrentException(
-          () => b.local_get(exceptionLocal),
-        );
-        codeGen.setSuspendStateCurrentStackTrace(
-          () => b.local_get(stackTraceLocal),
-        );
+        // Set the untyped "current exception" locals when jumping to a catch
+        // handler. Catch blocks will do the type tests as necessary using these
+        // locals and copy them into their exception and stack trace variables.
+        if (_handlers[nextHandlerIdx] is _Catcher) {
+          b.local_get(exceptionLocal);
+          b.local_set(codeGen.currentExceptionLocal);
+          b.local_get(stackTraceLocal);
+          b.local_set(codeGen.currentStackTraceLocal);
+        }
 
         codeGen._jumpToTarget(_handlers[nextHandlerIdx].target);
       }
@@ -744,6 +744,18 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
   /// [Rethrow]'s parent [Catch] block's exception and stack variables.
   List<CatchVariables> catchVariableStack = [];
 
+  /// Locals used to pass the caught exception and stack trace from a
+  /// `try_table` catch handler to the target [Catch] block(s) for guard checks
+  /// and catch variable initialization. Never live across a suspension point.
+  late final w.Local currentExceptionLocal = addLocal(
+    translator.topType,
+    name: "currentException",
+  );
+  late final w.Local currentStackTraceLocal = addLocal(
+    translator.stackTraceTypeNullable,
+    name: "currentStackTrace",
+  );
+
   @override
   void generateInternal() {
     setSourceMapSource(functionSource);
@@ -769,22 +781,6 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
 
     generateInner(functionNode, context);
   }
-
-  /// Store the exception value emitted by [emitValue] in suspension state.
-  /// [getSuspendStateCurrentException] should return the value even after
-  /// suspending the function and continuing it later.
-  void setSuspendStateCurrentException(void Function() emitValue);
-
-  /// Get the value set by [setSuspendStateCurrentException].
-  void getSuspendStateCurrentException();
-
-  /// Same as [setSuspendStateCurrentException], but for the exception stack
-  /// trace.
-  void setSuspendStateCurrentStackTrace(void Function() emitValue);
-
-  /// Same as [getSuspendStateCurrentException], but for the exception stack
-  /// trace.
-  void getSuspendStateCurrentStackTrace();
 
   /// Store the return value emitted by [emitValue] in suspension state.
   /// [getSuspendStateReturnValue] should return the value ven after suspending
@@ -1053,7 +1049,7 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
 
     void emitCatchBlock(Catch catch_, Catch? nextCatch, bool emitGuard) {
       if (emitGuard) {
-        getSuspendStateCurrentException();
+        b.local_get(currentExceptionLocal);
         b.ref_as_non_null();
         types.emitIsTest(
           this,
@@ -1074,13 +1070,13 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
           // directly, instead of via throw/catch. Would that be faster?
           exceptionHandlers.forEachFinalizer(
             (finalizer, last) => finalizer.setContinuationRethrow(
-              () => getSuspendStateCurrentException(),
-              () => getSuspendStateCurrentStackTrace(),
+              () => b.local_get(currentExceptionLocal),
+              () => b.local_get(currentStackTraceLocal),
             ),
           );
-          getSuspendStateCurrentException();
+          b.local_get(currentExceptionLocal);
           b.ref_as_non_null();
-          getSuspendStateCurrentStackTrace();
+          b.local_get(currentStackTraceLocal);
           b.ref_as_non_null();
           b.throw_(translator.getDartExceptionTag(b.moduleBuilder));
         }
@@ -1089,7 +1085,7 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
 
       // Set exception and stack trace variables.
       setVariable(catch_.exception!, () {
-        getSuspendStateCurrentException();
+        b.local_get(currentExceptionLocal);
         // Type test already passed, convert the exception.
         translator.convertType(
           b,
@@ -1097,7 +1093,10 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
           translator.translateType(catch_.exception!.type),
         );
       });
-      setVariable(catch_.stackTrace!, () => getSuspendStateCurrentStackTrace());
+      setVariable(
+        catch_.stackTrace!,
+        () => b.local_get(currentStackTraceLocal),
+      );
 
       catchVariableStack.add(
         CatchVariables._(catch_.exception!, catch_.stackTrace!),

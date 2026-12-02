@@ -4,6 +4,8 @@
   on SSE debug handlers.
 - Validate `Host` and `Origin` headers in `DevHandler` and restrict
   `ExtensionBackend` WebSocket connections to `chrome-extension://` origins.
+- Add optional `originCheck` callback to `DebugSettings` to allow additional
+  cross-origin requests to the injected client handler.
 
 ## 27.2.1
 

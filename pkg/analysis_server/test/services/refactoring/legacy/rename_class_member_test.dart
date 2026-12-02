@@ -79,6 +79,7 @@ void f(A a, B b) {
 
   Future<void> test_createChange_referenceInPart() async {
     newFile('/home/part.dart', r'''
+// @dart = 3.5
 part of 'test/bin/test.dart';
 
 void foo(A a) {
@@ -87,6 +88,7 @@ void foo(A a) {
 ''');
 
     await indexTestUnit('''
+// @dart = 3.5
 part '../../part.dart';
 
 class A {
@@ -101,6 +103,7 @@ void f(A a) {
     refactoring.newName = 'newName';
 
     await assertSuccessfulRefactoring('''
+// @dart = 3.5
 part '../../part.dart';
 
 class A {

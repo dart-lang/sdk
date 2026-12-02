@@ -1425,6 +1425,8 @@ on_repeated:
     Remove the repeated type.
 optional_parameter_in_operator:
   status: noFix
+part_in_different_package:
+  status: noFix
 part_of_different_library:
   status: noFix
 part_of_non_part:

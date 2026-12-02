@@ -33,6 +33,8 @@
     (local $var4 (ref $Object))
     (local $var5 (ref $#Top))
     (local $var6 externref)
+    (local $currentException (ref null $#Top))
+    (local $currentStackTrace (ref null $Object))
     (local $var7 (ref $Object))
     (local $var8 (ref $#Top))
     (local $var9 externref)
@@ -110,22 +112,18 @@
                                   local.get $var6
                                   call $jsExceptionStackTrace
                                   local.set $var4
-                                  local.get $var0
                                   local.get $var5
-                                  struct.set $_SuspendState $_currentException
-                                  local.get $var0
+                                  local.set $currentException
                                   local.get $var4
-                                  struct.set $_SuspendState $_currentExceptionStackTrace
+                                  local.set $currentStackTrace
                                   br $label7
                                 end $label15
                                 local.set $var4
                                 local.set $var5
-                                local.get $var0
                                 local.get $var5
-                                struct.set $_SuspendState $_currentException
-                                local.get $var0
+                                local.set $currentException
                                 local.get $var4
-                                struct.set $_SuspendState $_currentExceptionStackTrace
+                                local.set $currentStackTrace
                                 br $label7
                               end
                               br $label10
@@ -147,12 +145,6 @@
                           local.get $var3
                           local.get $var7
                           struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                          local.get $var0
-                          local.get $var8
-                          struct.set $_SuspendState $_currentException
-                          local.get $var0
-                          local.get $var7
-                          struct.set $_SuspendState $_currentExceptionStackTrace
                           br $label4
                         end $label11
                         local.set $var7
@@ -166,12 +158,6 @@
                         local.get $var3
                         local.get $var7
                         struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                        local.get $var0
-                        local.get $var8
-                        struct.set $_SuspendState $_currentException
-                        local.get $var0
-                        local.get $var7
-                        struct.set $_SuspendState $_currentExceptionStackTrace
                         br $label4
                       end $label10
                     end $label8
@@ -221,12 +207,10 @@
                         local.get $var3
                         local.get $var12
                         struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                        local.get $var0
                         local.get $var13
-                        struct.set $_SuspendState $_currentException
-                        local.get $var0
+                        local.set $currentException
                         local.get $var12
-                        struct.set $_SuspendState $_currentExceptionStackTrace
+                        local.set $currentStackTrace
                         br $label7
                       end $label19
                       local.set $var12
@@ -240,12 +224,10 @@
                       local.get $var3
                       local.get $var12
                       struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                      local.get $var0
                       local.get $var13
-                      struct.set $_SuspendState $_currentException
-                      local.get $var0
+                      local.set $currentException
                       local.get $var12
-                      struct.set $_SuspendState $_currentExceptionStackTrace
+                      local.set $currentStackTrace
                       br $label7
                     end
                   end $label7
@@ -254,13 +236,11 @@
                       block $label24 (result externref)
                         try_table $label25 (catch $tag0 $label23) (catch $WebAssembly.JSTag $label24)
                           local.get $var3
-                          local.get $var0
-                          struct.get $_SuspendState $_currentException
+                          local.get $currentException
                           ref.as_non_null
                           struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field3
                           local.get $var3
-                          local.get $var0
-                          struct.get $_SuspendState $_currentExceptionStackTrace
+                          local.get $currentStackTrace
                           struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field4
                           ;;     🎯yield 2;   file:///.../state_machine_try_blocks.dart:19
                           local.get $var0
@@ -295,12 +275,6 @@
                       local.get $var3
                       local.get $var15
                       struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                      local.get $var0
-                      local.get $var16
-                      struct.set $_SuspendState $_currentException
-                      local.get $var0
-                      local.get $var15
-                      struct.set $_SuspendState $_currentExceptionStackTrace
                       br $label4
                     end $label23
                     local.set $var15
@@ -314,12 +288,6 @@
                     local.get $var3
                     local.get $var15
                     struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                    local.get $var0
-                    local.get $var16
-                    struct.set $_SuspendState $_currentException
-                    local.get $var0
-                    local.get $var15
-                    struct.set $_SuspendState $_currentExceptionStackTrace
                     br $label4
                   end
                 end $label6
@@ -358,12 +326,6 @@
                     local.get $var3
                     local.get $var18
                     struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                    local.get $var0
-                    local.get $var19
-                    struct.set $_SuspendState $_currentException
-                    local.get $var0
-                    local.get $var18
-                    struct.set $_SuspendState $_currentExceptionStackTrace
                     br $label4
                   end $label27
                   local.set $var18
@@ -377,12 +339,6 @@
                   local.get $var3
                   local.get $var18
                   struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                  local.get $var0
-                  local.get $var19
-                  struct.set $_SuspendState $_currentException
-                  local.get $var0
-                  local.get $var18
-                  struct.set $_SuspendState $_currentExceptionStackTrace
                   br $label4
                 end
               end $label5
@@ -413,12 +369,6 @@
                   local.get $var3
                   local.get $var21
                   struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                  local.get $var0
-                  local.get $var22
-                  struct.set $_SuspendState $_currentException
-                  local.get $var0
-                  local.get $var21
-                  struct.set $_SuspendState $_currentExceptionStackTrace
                   br $label4
                 end $label31
                 local.set $var21
@@ -432,12 +382,6 @@
                 local.get $var3
                 local.get $var21
                 struct.set $"<context file:///.../state_machine_try_blocks.dart:14:39>" $field2
-                local.get $var0
-                local.get $var22
-                struct.set $_SuspendState $_currentException
-                local.get $var0
-                local.get $var21
-                struct.set $_SuspendState $_currentExceptionStackTrace
                 br $label4
               end
             end $label4
@@ -529,6 +473,8 @@
     (local $var4 (ref $Object))
     (local $var5 (ref $#Top))
     (local $var6 externref)
+    (local $currentException (ref null $#Top))
+    (local $currentStackTrace (ref null $Object))
     (local $var7 (ref $Object))
     (local $var8 (ref $#Top))
     (local $var9 externref)
@@ -581,22 +527,18 @@
                     local.get $var6
                     call $jsExceptionStackTrace
                     local.set $var4
-                    local.get $var0
                     local.get $var5
-                    struct.set $_SuspendState $_currentException
-                    local.get $var0
+                    local.set $currentException
                     local.get $var4
-                    struct.set $_SuspendState $_currentExceptionStackTrace
+                    local.set $currentStackTrace
                     br $label4
                   end $label8
                   local.set $var4
                   local.set $var5
-                  local.get $var0
                   local.get $var5
-                  struct.set $_SuspendState $_currentException
-                  local.get $var0
+                  local.set $currentException
                   local.get $var4
-                  struct.set $_SuspendState $_currentExceptionStackTrace
+                  local.set $currentStackTrace
                   br $label4
                 end
               end $label5
@@ -619,48 +561,39 @@
                   local.get $var9
                   call $jsExceptionStackTrace
                   local.set $var7
-                  local.get $var0
                   local.get $var8
-                  struct.set $_SuspendState $_currentException
-                  local.get $var0
+                  local.set $currentException
                   local.get $var7
-                  struct.set $_SuspendState $_currentExceptionStackTrace
+                  local.set $currentStackTrace
                   br $label4
                 end $label12
                 local.set $var7
                 local.set $var8
-                local.get $var0
                 local.get $var8
-                struct.set $_SuspendState $_currentException
-                local.get $var0
+                local.set $currentException
                 local.get $var7
-                struct.set $_SuspendState $_currentExceptionStackTrace
+                local.set $currentStackTrace
                 br $label4
               end
             end $label4
-            local.get $var0
-            struct.get $_SuspendState $_currentException
+            local.get $currentException
             ref.as_non_null
             global.get $_InterfaceType
             call $_isSubtype
             i32.eqz
             if
-              local.get $var0
-              struct.get $_SuspendState $_currentException
+              local.get $currentException
               ref.as_non_null
-              local.get $var0
-              struct.get $_SuspendState $_currentExceptionStackTrace
+              local.get $currentStackTrace
               ref.as_non_null
               throw $tag0
             end
             local.get $var3
-            local.get $var0
-            struct.get $_SuspendState $_currentException
+            local.get $currentException
             ref.cast $JSExternWrapper
             struct.set $"<context file:///.../state_machine_try_blocks.dart:25:41>" $field0
             local.get $var3
-            local.get $var0
-            struct.get $_SuspendState $_currentExceptionStackTrace
+            local.get $currentStackTrace
             struct.set $"<context file:///.../state_machine_try_blocks.dart:25:41>" $field1
             ;;     🎯yield 5;                 file:///.../state_machine_try_blocks.dart:29
             local.get $var0

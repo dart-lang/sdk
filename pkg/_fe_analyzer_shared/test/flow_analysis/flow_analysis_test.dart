@@ -6670,16 +6670,15 @@ main() {
     });
 
     group('pattern promotions of property not filtered:', () {
-      // When a pattern promotes a property, it uses a reference to the
-      // property that was created before the pattern began, so its type
-      // doesn't reflect promotions made by earlier subpatterns or `switch`
-      // cases. Therefore a promotion made by a later subpattern or case might
-      // not be a strict subtype of the last type in the property's promotion
-      // chain. But the target of the property access hasn't been promoted, so
-      // the last type in the property's promotion chain is a subtype of the
-      // property's unpromoted type, and the property's promotion chain is not
-      // filtered (see `FlowModel._filterPropertyPromotionChain`). These tests
-      // verify that the behavior in this situation is unchanged.
+      // When a pattern promotes a property more than once, the target of the
+      // property access hasn't been promoted, so the last type in the
+      // property's promotion chain is a subtype of the property's unpromoted
+      // type, and the property's promotion chain is not filtered (see
+      // `FlowModel._filterPropertyPromotionChain`). Each promotion is computed
+      // relative to the property's current type (see
+      // `FlowModel._currentTypeForPromotion`), so the promotion chain remains
+      // valid. These tests verify that promotions that are valid before the
+      // pattern survive joins.
       test('logical-and pattern with unrelated types', () {
         h.addSuperInterfaces('A', (_) => [Type('Object')]);
         h.addSuperInterfaces('B', (_) => [Type('Object')]);
@@ -6696,7 +6695,9 @@ main() {
               ifCase(
                 x.property('_field'),
                 wildcard(type: 'A').and(wildcard(type: 'B')),
-                [],
+                [
+                  checkPromotionChain(x.property('_field'), ['A']),
+                ],
                 [return_()],
               ),
             ],
@@ -6723,7 +6724,9 @@ main() {
                   x.property('_field'),
                   wildcard(type: 'B')
                       .and(wildcard(type: 'A')..errorId = 'WILDCARD'),
-                  [],
+                  [
+                    checkPromotionChain(x.property('_field'), ['B']),
+                  ],
                   [return_()],
                 ),
               ],
@@ -6754,7 +6757,13 @@ main() {
                   requiredType: 'Future<num>',
                   fields: [],
                 ).then([return_()]),
-                default_.then([break_()]),
+                default_.then([
+                  checkPromotionChain(x.property('_field'), [
+                    'FutureOr<num>',
+                    'num',
+                  ]),
+                  break_(),
+                ]),
               ]),
             ],
           ),
@@ -7956,6 +7965,304 @@ main() {
   });
 
   group('Patterns:', () {
+    group('Scrutinee promoted relative to its current type:', () {
+      // When a pattern promotes its scrutinee more than once (e.g. in a
+      // logical-and pattern, or in successive `switch` cases), the reference
+      // used to promote the scrutinee is created when the pattern begins, so
+      // its type doesn't reflect promotions made by earlier subpatterns or
+      // cases. When the promotion-chain-intersection-join feature is enabled,
+      // each promotion is computed relative to the scrutinee's current type
+      // instead (see `FlowModel._currentTypeForPromotion`), as it would be for
+      // an equivalent sequence of `is` checks, so the promotion chain remains
+      // valid. When the feature is disabled, each promotion is computed
+      // relative to the scrutinee's type before the pattern. See
+      // https://github.com/dart-lang/sdk/issues/64812.
+      for (var property in [false, true]) {
+        group(property ? 'Property:' : 'Variable:', () {
+          late Var x;
+
+          setUp(() {
+            x = Var('x');
+          });
+
+          /// Statements declaring `x`, so that the scrutinee (see [scrutinee])
+          /// has static type [type].
+          List<ProtoStatement> declareScrutinee(String type) {
+            if (property) {
+              h.addMember('D', '_field', type, promotable: true);
+              return [declare(x, type: 'D', initializer: expr('D'))];
+            } else {
+              return [declare(x, type: type, initializer: expr(type))];
+            }
+          }
+
+          /// The scrutinee: either `x` or `x._field`.
+          ProtoExpression scrutinee() => property ? x.property('_field') : x;
+
+          /// The scrutinee, as a [Promotable].
+          Promotable promotable() => property ? x.property('_field') : x;
+
+          for (var enabled in [true, false]) {
+            group(enabled ? 'When enabled:' : 'When disabled:', () {
+              setUp(() {
+                if (!enabled) h.disablePromotionChainIntersectionJoin();
+              });
+
+              test('Logical-and pattern with unrelated types', () {
+                h.addSuperInterfaces('A', (_) => [Type('Object')]);
+                h.addSuperInterfaces('B', (_) => [Type('Object')]);
+                h.run([
+                  ...declareScrutinee('Object?'),
+                  ifCase(
+                    scrutinee(),
+                    wildcard(type: 'A').and(wildcard(type: 'B')),
+                    [
+                      // `B` isn't a subtype of `A`, so when enabled, the
+                      // second promotion doesn't happen.
+                      checkPromotionChain(
+                        promotable(),
+                        enabled ? ['A'] : ['A', 'B'],
+                      ),
+                    ],
+                  ),
+                ]);
+              });
+
+              test('Logical-and pattern with subtype then supertype', () {
+                h.addSuperInterfaces('A', (_) => [Type('Object')]);
+                h.addSuperInterfaces('B', (_) => [Type('A'), Type('Object')]);
+                h.run(
+                  [
+                    ...declareScrutinee('Object?'),
+                    ifCase(
+                      scrutinee(),
+                      wildcard(type: 'B')
+                          .and(wildcard(type: 'A')..errorId = 'WILDCARD'),
+                      [
+                        // `A` isn't a subtype of `B`, so when enabled, the
+                        // second promotion doesn't happen, and the scrutinee
+                        // remains promoted to `B`.
+                        checkPromotionChain(
+                          promotable(),
+                          enabled ? ['B'] : ['B', 'A'],
+                        ),
+                        checkPromoted(promotable(), enabled ? 'B' : 'A'),
+                      ],
+                    ),
+                  ],
+                  expectedErrors: {
+                    'unnecessaryWildcardPattern(pattern: WILDCARD, '
+                        'kind: logicalAndPatternOperand)',
+                  },
+                );
+              });
+
+              test('Switch cases', () {
+                h.run([
+                  ...declareScrutinee('FutureOr<num>?'),
+                  switch_(scrutinee(), [
+                    nullLiteral.pattern.then([return_()]),
+                    objectPattern(
+                      requiredType: 'Future<num>',
+                      fields: [],
+                    ).then([return_()]),
+                    default_.then([
+                      // The first case promotes the scrutinee to
+                      // `FutureOr<num>`. When enabled, the second case factors
+                      // `Future<num>` out of `FutureOr<num>`, producing `num`;
+                      // when disabled, it factors it out of `FutureOr<num>?`,
+                      // producing `num?`.
+                      checkPromotionChain(
+                        promotable(),
+                        enabled
+                            ? ['FutureOr<num>', 'num']
+                            : ['FutureOr<num>', 'num?'],
+                      ),
+                      break_(),
+                    ]),
+                  ]),
+                ]);
+              });
+
+              group('Guard promotes scrutinee:', () {
+                // A guard can promote the scrutinee, but not the matched value,
+                // so the scrutinee's current type can be more precise than the
+                // matched value's. In these tests, when the first case's guard
+                // is false, the scrutinee is promoted to `B`. So when enabled,
+                // the second case's type test (`A _`) can't fail for the
+                // scrutinee. But exhaustiveness analysis ignores guards, so
+                // the code after it is still considered reachable, based on
+                // the matched value's type (`Object?`).
+                setUp(() {
+                  h.addSuperInterfaces('A', (_) => [Type('Object')]);
+                  h.addSuperInterfaces('B', (_) => [Type('A'), Type('Object')]);
+                });
+
+                test('Switch statement', () {
+                  h.run([
+                    ...declareScrutinee('Object?'),
+                    switch_(scrutinee(), [
+                      wildcard().when(scrutinee().isNot('B')).then([return_()]),
+                      wildcard(type: 'A').then([return_()]),
+                      default_.then([
+                        checkReachable(true),
+                        checkPromotionChain(promotable(), ['B']),
+                        break_(),
+                      ]),
+                    ]),
+                  ]);
+                });
+
+                test('Switch expression', () {
+                  h.run([
+                    ...declareScrutinee('Object?'),
+                    switchExpr(scrutinee(), [
+                      wildcard()
+                          .when(scrutinee().isNot('B'))
+                          .thenExpr(intLiteral(0)),
+                      wildcard(type: 'A').thenExpr(intLiteral(1)),
+                      wildcard().thenExpr(
+                        second(checkReachable(true), intLiteral(2)),
+                      ),
+                    ]),
+                  ]);
+                });
+
+                test('Null check pattern', () {
+                  h.run([
+                    ...declareScrutinee('Object?'),
+                    switch_(scrutinee(), [
+                      wildcard().when(scrutinee().isNot('int?')).then([
+                        return_(),
+                      ]),
+                      wildcard().nullCheck.then([
+                        // When enabled, the null check promotes the
+                        // scrutinee's current type (`int?`, from the guard) to
+                        // `int`; when disabled, it promotes the scrutinee's
+                        // type before the pattern (`Object?`) to `Object`.
+                        checkPromoted(promotable(), enabled ? 'int' : 'Object'),
+                        break_(),
+                      ]),
+                    ]),
+                  ]);
+                });
+              });
+            });
+          }
+
+          group('Join is independent of order:', () {
+            // In each branch, the scrutinee is promoted to `B` or `A` (where
+            // `B` is a subtype of `A`) and then to `C` (which is unrelated to
+            // both). Since `C` isn't a subtype of `A` or `B`, the second
+            // promotion doesn't happen, so the promotion chains are `[B]` and
+            // `[A]`, and their join is `[]`, regardless of the order of the
+            // branches. (Previously, the promotion chains were `[B, C]` and
+            // `[A, C]`, and their join was `[C]` in one order and `[]` in the
+            // other.)
+            void checkJoin(String thenType, String elseType) {
+              h.addSuperInterfaces('A', (_) => [Type('Object')]);
+              h.addSuperInterfaces('B', (_) => [Type('A'), Type('Object')]);
+              h.addSuperInterfaces('C', (_) => [Type('Object')]);
+              h.run([
+                ...declareScrutinee('Object?'),
+                if_(
+                  expr('bool'),
+                  [
+                    ifCase(
+                      scrutinee(),
+                      wildcard(type: thenType).and(wildcard(type: 'C')),
+                      [],
+                      [return_()],
+                    ),
+                  ],
+                  [
+                    ifCase(
+                      scrutinee(),
+                      wildcard(type: elseType).and(wildcard(type: 'C')),
+                      [],
+                      [return_()],
+                    ),
+                  ],
+                ),
+                checkPromotionChain(promotable(), []),
+                checkNotPromoted(promotable()),
+              ]);
+            }
+
+            test('B then A', () {
+              checkJoin('B', 'A');
+            });
+
+            test('A then B', () {
+              checkJoin('A', 'B');
+            });
+          });
+        });
+      }
+
+      for (var enabled in [true, false]) {
+        group(enabled ? 'When enabled:' : 'When disabled:', () {
+          setUp(() {
+            if (!enabled) h.disablePromotionChainIntersectionJoin();
+          });
+
+          test('This', () {
+            h.thisType = 'Object';
+            h.addSuperInterfaces('A', (_) => [Type('Object')]);
+            h.addSuperInterfaces('B', (_) => [Type('A'), Type('Object')]);
+            h.run(
+              [
+                ifCase(
+                  this_,
+                  wildcard(type: 'B')
+                      .and(wildcard(type: 'A')..errorId = 'WILDCARD'),
+                  [
+                    // When enabled, `A` isn't a subtype of `B` (the current
+                    // type of `this`), so the second promotion doesn't
+                    // happen.
+                    checkPromotionChain(this_, enabled ? ['B'] : ['A']),
+                    checkPromoted(this_, enabled ? 'B' : 'A'),
+                  ],
+                ),
+              ],
+              expectedErrors: {
+                'unnecessaryWildcardPattern(pattern: WILDCARD, '
+                    'kind: logicalAndPatternOperand)',
+              },
+            );
+          });
+
+          test('Property whose target is promoted by a guard', () {
+            // The scrutinee's reference records the unpromoted type of
+            // `x._f` when `x` has type `D` (`Object?`). The guard promotes
+            // `x` to `E`, so a fresh `x._f` would have unpromoted type `num?`
+            // instead, but the scrutinee's reference isn't updated. The
+            // promotions are still computed relative to the property's last
+            // promoted type (`Object`, from the first case), which is sound,
+            // and the promotion chain remains valid.
+            h.addSuperInterfaces('D', (_) => [Type('Object')]);
+            h.addSuperInterfaces('E', (_) => [Type('D'), Type('Object')]);
+            h.addMember('D', '_f', 'Object?', promotable: true);
+            h.addMember('E', '_f', 'num?', promotable: true);
+            var x = Var('x');
+            h.run([
+              declare(x, type: 'D', initializer: expr('D')),
+              switch_(x.property('_f'), [
+                nullLiteral.pattern.then([return_()]),
+                wildcard().when(x.isNot('E')).then([return_()]),
+                wildcard(type: 'int').then([
+                  checkPromoted(x, 'E'),
+                  checkPromotionChain(x.property('_f'), ['Object', 'int']),
+                  checkPromoted(x.property('_f'), 'int'),
+                  break_(),
+                ]),
+              ]),
+            ]);
+          });
+        });
+      }
+    });
+
     group('Assignment:', () {
       group('Demotion', () {
         test('Demoting', () {
@@ -14634,6 +14941,7 @@ extension on FlowModel {
         SharedTypeView(variable.type),
     isThisOrSuper: false,
     version: ValueVersion(),
+    unpromotedType: SharedTypeView(variable.type),
   );
 
   FlowModel _write(

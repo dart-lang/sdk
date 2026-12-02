@@ -19,6 +19,7 @@ import 'package:analyzer/source/file_source.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/source/source.dart';
 import 'package:analyzer/src/analysis_options/analysis_options.dart';
+import 'package:analyzer/src/context/packages.dart';
 import 'package:analyzer/src/dart/analysis/analysis_options_map.dart';
 import 'package:analyzer/src/dart/analysis/analyzer_diagnostic_expectations.dart';
 import 'package:analyzer/src/dart/analysis/byte_store.dart';
@@ -45,6 +46,7 @@ import 'package:analyzer/src/util/performance/operation_performance.dart';
 import 'package:analyzer/src/util/uri.dart';
 import 'package:analyzer/src/utilities/extensions/collection.dart';
 import 'package:analyzer/src/utilities/uri_cache.dart';
+import 'package:analyzer/src/workspace/blaze.dart';
 import 'package:analyzer/src/workspace/workspace.dart';
 import 'package:collection/collection.dart';
 import 'package:convert/convert.dart';
@@ -492,7 +494,15 @@ class FileState {
   /// The [WorkspacePackageImpl] that contains this file.
   ///
   /// It might be `null` if the file is outside of the workspace.
+  ///
+  /// This is the unit that owns the file, such as a Pub package with its
+  /// `pubspec.yaml`, used by checks like public API and dependencies. It is
+  /// not the package in the language sense, see [languagePackage].
   final WorkspacePackageImpl? workspacePackage;
+
+  /// The package to which this file belongs in the language sense, `null` if
+  /// the file does not belong to any package.
+  final LanguagePackage? languagePackage;
 
   /// The [FeatureSet] for this file.
   ///
@@ -535,6 +545,7 @@ class FileState {
     this.uri,
     this.source,
     this.workspacePackage,
+    this.languagePackage,
     this.featureSet,
     this.packageLanguageVersion,
     this.analysisOptions,
@@ -1431,12 +1442,24 @@ class FileSystemState {
     return _uriToFile[uri];
   }
 
-  (FeatureSet, Version) getFeatureSetAndLanguageVersion(
+  /// Returns the package to which the file belongs in the language sense,
+  /// with the [FeatureSet] and the default language [Version] of the file.
+  ({
+    LanguagePackage? languagePackage,
+    FeatureSet featureSet,
+    Version languageVersion,
+  })
+  getFeatureSetAndLanguageVersion(
     String path,
     Uri uri,
     WorkspacePackageImpl? workspacePackage,
     AnalysisOptionsImpl analysisOptions,
   ) {
+    BlazeWorkspacePackage? blazePackage;
+    if (!uri.isScheme('dart') && workspacePackage is BlazeWorkspacePackage) {
+      blazePackage = workspacePackage;
+    }
+
     FeatureSet? featureSet;
     var workspacePackageExperiments = workspacePackage?.enabledExperiments;
     if (workspacePackageExperiments != null) {
@@ -1451,19 +1474,38 @@ class FileSystemState {
     }
 
     if (featureSet != null && languageVersion != null) {
-      return (featureSet, languageVersion);
+      return (
+        languagePackage: blazePackage != null
+            ? LanguagePackage.fromBlaze(blazePackage)
+            : null,
+        featureSet: featureSet,
+        languageVersion: languageVersion,
+      );
     }
 
-    var (packageFeatureSet, packageLanguageVersion) = featureSetProvider
-        .getFeatureSetAndLanguageVersion(
-          path,
-          uri,
-          contextFeatures: analysisOptions.contextFeatures,
-        );
-    featureSet ??= packageFeatureSet;
-    languageVersion ??= packageLanguageVersion;
+    var fromPackageConfig = featureSetProvider.getFeatureSetAndLanguageVersion(
+      path,
+      uri,
+      contextFeatures: analysisOptions.contextFeatures,
+    );
 
-    return (featureSet, languageVersion);
+    // The package that provides the language version is the package of the
+    // file. Without it, Blaze can still say which `BUILD` package owns the
+    // file, so that parts across `BUILD` packages are still reported.
+    LanguagePackage? languagePackage;
+    if (blazePackage != null && blazePackage.languageVersion != null) {
+      languagePackage = LanguagePackage.fromBlaze(blazePackage);
+    } else if (fromPackageConfig.package case var package?) {
+      languagePackage = LanguagePackage.fromPackageConfig(package);
+    } else if (blazePackage != null) {
+      languagePackage = LanguagePackage.fromBlaze(blazePackage);
+    }
+
+    return (
+      languagePackage: languagePackage,
+      featureSet: featureSet ?? fromPackageConfig.featureSet,
+      languageVersion: languageVersion ?? fromPackageConfig.languageVersion,
+    );
   }
 
   /// Return the [FileState] for the given absolute [path]. The returned file
@@ -1651,7 +1693,11 @@ class FileSystemState {
     FileSource uriSource = FileSource(resource, uri);
     WorkspacePackageImpl? workspacePackage = _workspace?.findPackageFor(path);
     AnalysisOptionsImpl analysisOptions = _getAnalysisOptions(resource);
-    var (featureSet, packageLanguageVersion) = getFeatureSetAndLanguageVersion(
+    var (
+      :languagePackage,
+      :featureSet,
+      :languageVersion,
+    ) = getFeatureSetAndLanguageVersion(
       path,
       uri,
       workspacePackage,
@@ -1663,8 +1709,9 @@ class FileSystemState {
       uri,
       uriSource,
       workspacePackage,
+      languagePackage,
       featureSet,
-      packageLanguageVersion,
+      languageVersion,
       analysisOptions,
     );
     _pathToFile[path] = file;
@@ -2421,6 +2468,24 @@ class _LibraryNameToFiles {
       }
     }
   }
+}
+
+/// The package to which a file belongs in the language sense: the unit that
+/// determines the default language version of the file.
+///
+/// This is not [WorkspacePackageImpl], which is the unit that owns files,
+/// such as a Pub package with its `pubspec.yaml`.
+///
+/// Two files belong to the same package if their [LanguagePackage]s are equal,
+/// which means that they have the same root folder.
+extension type LanguagePackage._(Folder _root) {
+  /// The `BUILD` package, used when it provides the language version, or
+  /// when the package config does not know the file.
+  new fromBlaze(BlazeWorkspacePackage package) : this._(package.root);
+
+  /// The package defined by the package config, see
+  /// [FeatureSetProvider.getFeatureSetAndLanguageVersion].
+  new fromPackageConfig(Package package) : this._(package.rootFolder);
 }
 
 extension on List<DirectiveState> {
