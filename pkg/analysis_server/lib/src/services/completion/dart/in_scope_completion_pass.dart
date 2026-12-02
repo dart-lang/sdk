@@ -2577,24 +2577,15 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       // not in declaration (`PatternVariableDeclaration`,
       // `ForEachPartsWithPattern`) or assignment (`PatternAssignment`)
       // contexts, and type annotations are invalid in `PatternAssignment`.
-      // Match the nearest enclosing pattern context so a pattern nested inside
-      // an expression (such as a `when` guard or initializer) does not inherit
-      // an outer context.
-      var enclosingPatternContext = node.thisOrAncestorMatching(
-        (n) =>
-            n is GuardedPattern ||
-            n is PatternVariableDeclaration ||
-            n is ForEachPartsWithPattern ||
-            n is PatternAssignment,
-      );
-      var isKeywordNeeded = enclosingPatternContext is GuardedPattern;
+      var patternContext = (node.pattern as DartPatternImpl).patternContext;
+      var isKeywordNeeded = patternContext is GuardedPattern;
       if (isKeywordNeeded) {
         _forVariablePattern();
       }
       _forPatternFieldName(
         name,
         isKeywordNeeded: isKeywordNeeded,
-        isTypeNeeded: enclosingPatternContext is! PatternAssignment,
+        isTypeNeeded: patternContext is! PatternAssignment,
       );
     } else {
       collector.completionLocation = CompletionLocation.patternFieldPattern;
