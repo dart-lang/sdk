@@ -2292,11 +2292,9 @@ class _HttpClientConnection {
           );
         }
 
-        // Check for status code '100 Continue'. In that case just
-        // consume that response as the final response will follow
-        // it. There is currently no API for the client to wait for
-        // the '100 Continue' response.
-        if (incoming.statusCode == 100) {
+        // Consume interim 1xx informational responses (except 101 Switching
+        // Protocols) as the final response will follow.
+        if (_isInterimResponseStatusCode(incoming.statusCode!)) {
           incoming
               .drain()
               .then((_) {
@@ -2460,6 +2458,7 @@ class _HttpClientConnection {
               }
               if (!closing &&
                   !_dispose &&
+                  incoming.statusCode != HttpStatus.switchingProtocols &&
                   incoming.headers.persistentConnection &&
                   request.persistentConnection) {
                 // Return connection, now we are done.

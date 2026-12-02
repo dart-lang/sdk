@@ -34,7 +34,7 @@ Future<void> testConnect(int statusCode, int port) async {
 Future<void> main() async {
   final server = await HttpServer.bind('127.0.0.1', 0);
   try {
-    final statusCodes = <int>[200, 299, 199, 300];
+    final statusCodes = <int>[200, 201, 299, 300, 403];
     int index = 0;
     server.listen((request) {
       request.response.statusCode = statusCodes[index++];
