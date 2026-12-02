@@ -80,23 +80,44 @@ intptr_t FileSystemWatcher::GetSocketId(intptr_t id, intptr_t path_id) {
   return path_id;
 }
 
+static Dart_Handle InvalidNotifyDataError() {
+  OSError os_error(ERROR_INVALID_DATA, "Invalid FILE_NOTIFY_INFORMATION record",
+                   OSError::kSystem);
+  return Dart_NewUnhandledExceptionError(DartUtils::NewDartOSError(&os_error));
+}
+
 Dart_Handle FileSystemWatcher::ReadEvents(intptr_t id, intptr_t path_id) {
   USE(id);
-  const intptr_t kEventSize = sizeof(FILE_NOTIFY_INFORMATION);
+  constexpr size_t kHeaderSize = offsetof(FILE_NOTIFY_INFORMATION, FileName);
   DirectoryWatchHandle* dir = reinterpret_cast<DirectoryWatchHandle*>(path_id);
   intptr_t available = dir->Available();
   if (available <= 0) {
     return Dart_NewList(0);
   }
-  intptr_t max_count = available / kEventSize + 1;
-  Dart_Handle events = Dart_NewList(max_count);
   uint8_t* buffer = Dart_ScopeAllocate(available);
-  intptr_t bytes = dir->Read(buffer, available);
-  intptr_t offset = 0;
+  intptr_t read_bytes = dir->Read(buffer, available);
+  if (read_bytes <= 0) {
+    return Dart_NewList(0);
+  }
+  const size_t bytes = static_cast<size_t>(read_bytes);
+  if (bytes < kHeaderSize) {
+    return InvalidNotifyDataError();
+  }
+  // Over-allocate for the worst-case number of entries; the Dart side
+  // stops at the first trailing null (see _FileSystemWatcher._readEvents).
+  Dart_Handle events = Dart_NewList(bytes / kHeaderSize);
+  size_t offset = 0;
   intptr_t i = 0;
-  while (offset < bytes) {
+  while (bytes - offset >= kHeaderSize) {
     FILE_NOTIFY_INFORMATION* e =
         reinterpret_cast<FILE_NOTIFY_INFORMATION*>(buffer + offset);
+
+    // Records may originate from an untrusted SMB server over a UNC watch.
+    const size_t remaining = bytes - offset;
+    if (e->FileNameLength > remaining - kHeaderSize ||
+        (e->FileNameLength % sizeof(WCHAR)) != 0) {
+      return InvalidNotifyDataError();
+    }
 
     Dart_Handle event = Dart_NewList(kEventNumElements);
     int mask = 0;
@@ -121,12 +142,19 @@ Dart_Handle FileSystemWatcher::ReadEvents(intptr_t id, intptr_t path_id) {
     Dart_ListSetAt(
         event, kEventPathIndex,
         Dart_NewStringFromUTF16(reinterpret_cast<uint16_t*>(e->FileName),
-                                e->FileNameLength / 2));
+                                e->FileNameLength / sizeof(WCHAR)));
     Dart_ListSetAt(event, kEventPathIdIndex, Dart_NewInteger(path_id));
     Dart_ListSetAt(events, i, event);
     i++;
+
     if (e->NextEntryOffset == 0) {
       break;
+    }
+    const size_t entry_size = kHeaderSize + e->FileNameLength;
+    if (e->NextEntryOffset < entry_size ||
+        e->NextEntryOffset > remaining - kHeaderSize ||
+        (e->NextEntryOffset % alignof(FILE_NOTIFY_INFORMATION)) != 0) {
+      return InvalidNotifyDataError();
     }
     offset += e->NextEntryOffset;
   }

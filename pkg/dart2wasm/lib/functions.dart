@@ -167,7 +167,14 @@ class FunctionCollector {
           member.reference == target,
           "Cannot use non-member reference $target for exported function $member",
         );
-        assert(member is Procedure && member.isStatic && !member.isExternal);
+        // The function has a body of its own, or it is an intrinsic and the
+        // compiler generates the body.
+        assert(
+          member is Procedure &&
+              member.isStatic &&
+              (!member.isExternal ||
+                  util.hasIntrinsicPragma(translator.coreTypes, member)),
+        );
       }
 
       final w.FunctionType ftype = exportName != null
