@@ -969,6 +969,9 @@ abstract interface class HttpRequest implements Stream<Uint8List> {
   /// To reconstruct the host, the 'X-Forwarded-Host' header is used. If it is
   /// not present then the 'Host' header is used. If neither is present then
   /// the host name of the server is used.
+  ///
+  /// Throws a [FormatException] if the reconstructed URI components are
+  /// invalid.
   Uri get requestedUri;
 
   /// The request headers.
