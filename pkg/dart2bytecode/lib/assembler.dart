@@ -644,7 +644,6 @@ class BytecodeAssembler {
 
   @pragma('vm:prefer-inline')
   void emitStoreStaticTOS(int rd) {
-    emitSourcePosition();
     _emitInstructionD(Opcode.kStoreStaticTOS, rd);
   }
 
