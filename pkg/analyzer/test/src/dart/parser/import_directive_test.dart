@@ -116,6 +116,61 @@ ImportDirective
 ''');
   }
 
+  test_inPart_afterDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+class A {}
+import 'b.dart';
+// [diag.directiveAfterDeclaration][column 1][length 6] Directives must appear before any declarations.
+''');
+
+    var node = parseResult.findNode.singleImportDirective;
+    assertParsedNodeText(node, r'''
+ImportDirective
+  importKeyword: import
+  uri: SimpleStringLiteral
+    literal: 'b.dart'
+  semicolon: ;
+''');
+  }
+
+  test_inPart_afterDeclaration_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+class A {}
+import 'b.dart';
+// [diag.nonPartOfDirectiveInPart][column 1][length 6] The part-of directive must be the only directive in a part.
+''');
+
+    var node = parseResult.findNode.singleImportDirective;
+    assertParsedNodeText(node, r'''
+ImportDirective
+  importKeyword: import
+  uri: SimpleStringLiteral
+    literal: 'b.dart'
+  semicolon: ;
+''');
+  }
+
+  test_inPart_afterPart() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+part 'b.dart';
+import 'c.dart';
+// [diag.importDirectiveAfterPartDirective][column 1][length 6] Import directives must precede part directives.
+''');
+
+    var node = parseResult.findNode.singleImportDirective;
+    assertParsedNodeText(node, r'''
+ImportDirective
+  importKeyword: import
+  uri: SimpleStringLiteral
+    literal: 'c.dart'
+  semicolon: ;
+''');
+  }
+
   test_it() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 import 'a.dart';

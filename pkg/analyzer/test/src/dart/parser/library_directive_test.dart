@@ -16,6 +16,53 @@ main() {
 
 @reflectiveTest
 class LibraryDirectiveParserTest extends ParserDiagnosticsTest {
+  void test_inPart_afterDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+class A {}
+library;
+// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterImport() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+import 'b.dart';
+library;
+// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterPartOf() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+library;
+// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
   void test_withName() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 library name.and.dots;
