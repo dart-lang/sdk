@@ -339,7 +339,7 @@ intptr_t FileSystemWatcher::GetSocketId(intptr_t id, intptr_t path_id) {
 
 Dart_Handle FileSystemWatcher::ReadEvents(intptr_t id, intptr_t path_id) {
   // This API should not be called. We are communicating over ports instead.
-  return DartUtils::NewDartOSError();
+  return Dart_NewUnhandledExceptionError(DartUtils::NewDartOSError());
 }
 
 }  // namespace bin
@@ -352,7 +352,7 @@ namespace bin {
 
 // FSEvents are unavailable on iOS. Stub out related methods
 Dart_Handle FileSystemWatcher::ReadEvents(intptr_t id, intptr_t path_id) {
-  return DartUtils::NewDartOSError();
+  return Dart_NewUnhandledExceptionError(DartUtils::NewDartOSError());
 }
 
 intptr_t FileSystemWatcher::GetSocketId(intptr_t id, intptr_t path_id) {
