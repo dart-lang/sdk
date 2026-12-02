@@ -1,4 +1,4 @@
-## 0.1.2-wip
+## 0.1.2
 
 * Add `updatePidFile` to update the contents of the current process's PID file in place.
 * Add `getDartDataHomeNode` for Node.js environments.

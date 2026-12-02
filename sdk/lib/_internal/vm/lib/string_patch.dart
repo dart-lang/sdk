@@ -574,35 +574,53 @@ abstract final class _StringBase implements String {
     return _substringUnchecked(0, last + 1);
   }
 
-  String operator *(int times) {
-    if (times <= 0) return "";
-    if (times == 1) return this;
-    StringBuffer buffer = StringBuffer(this);
-    for (int i = 1; i < times; i++) {
-      buffer.write(this);
-    }
-    return buffer.toString();
-  }
-
   String padLeft(int width, [String padding = ' ']) {
-    int delta = width - this.length;
-    if (delta <= 0) return this;
-    StringBuffer buffer = StringBuffer();
-    for (int i = 0; i < delta; i++) {
-      buffer.write(padding);
+    int length = this.length;
+    if (width <= length) return this;
+    int padLength = padding.length;
+    if (padLength == 0) return this;
+    int delta = width - length;
+    int resultLength = padLength == 1
+        ? width
+        : _computeLengthOfConcatenation(length, padLength, delta);
+    _TwoByteString result = _TwoByteString._allocate(resultLength);
+    int padEnd = resultLength - length;
+    if (padLength == 1) {
+      int padChar = padding.codeUnitAt(0);
+      for (int i = 0; i < padEnd; i++) {
+        result._setAt(i, padChar);
+      }
+    } else {
+      result._fillWith(0, padEnd, padding);
     }
-    buffer.write(this);
-    return buffer.toString();
+    for (int i = 0; i < length; i++) {
+      result._setAt(padEnd + i, this.codeUnitAt(i));
+    }
+    return result;
   }
 
   String padRight(int width, [String padding = ' ']) {
-    int delta = width - this.length;
-    if (delta <= 0) return this;
-    StringBuffer buffer = StringBuffer(this);
-    for (int i = 0; i < delta; i++) {
-      buffer.write(padding);
+    int length = this.length;
+    if (width <= length) return this;
+    int padLength = padding.length;
+    if (padLength == 0) return this;
+    int delta = width - length;
+    int resultLength = padLength == 1
+        ? width
+        : _computeLengthOfConcatenation(length, padLength, delta);
+    _TwoByteString result = _TwoByteString._allocate(resultLength);
+    for (int i = 0; i < length; i++) {
+      result._setAt(i, this.codeUnitAt(i));
     }
-    return buffer.toString();
+    if (padLength == 1) {
+      int padChar = padding.codeUnitAt(0);
+      for (int i = length; i < resultLength; i++) {
+        result._setAt(i, padChar);
+      }
+    } else {
+      result._fillWith(length, resultLength, padding);
+    }
+    return result;
   }
 
   bool contains(Pattern pattern, [int startIndex = 0]) {
@@ -991,24 +1009,30 @@ abstract final class _StringBase implements String {
   external static String _concatRangeNative(List strings, int start, int end);
 }
 
-/// Product of two positive integers, clamped to the maximum int value on
-/// overflow or non-positive inputs.
-int _clampedPositiveProduct(int a, int b) {
-  const MAX_INT64 = (-1) >>> 1;
+/// Computes `baseLength + repeatedLength * repeatCount`, throwing
+/// [OutOfMemoryError] on overflow.
+int _computeLengthOfConcatenation(
+  int baseLength,
+  int repeatedLength,
+  int repeatCount,
+) {
+  assert(baseLength >= 0);
+  assert(repeatedLength > 0);
+  assert(repeatCount > 0);
 
-  int product = a * b;
-
-  // `(a | b)` is negative if either is negative.
-  // `product <= 0` if `a` or `b` is zero, and in some cases of overflow.
-  if ((a | b) < 0 || product <= 0) return MAX_INT64;
-
-  // Both values are small enough that the product has no overflow.
-  if ((a | b) < (1 << 30)) return product;
-
-  // Check the product.
-  if (product ~/ a != b) return MAX_INT64;
-
-  return product;
+  int product = repeatedLength * repeatCount;
+  if (product <= 0) {
+    throw const OutOfMemoryError();
+  }
+  if ((repeatedLength | repeatCount) >= (1 << 30) &&
+      product ~/ repeatedLength != repeatCount) {
+    throw const OutOfMemoryError();
+  }
+  int result = baseLength + product;
+  if (result < 0) {
+    throw const OutOfMemoryError();
+  }
+  return result;
 }
 
 @pragma('vm:deeply-immutable')
@@ -1137,75 +1161,63 @@ final class _OneByteString extends _StringBase {
     if (times == 1) return this;
     if (this.isEmpty) return this; // Don't clone empty string.
     int length = this.length;
-    int resultLength = _clampedPositiveProduct(length, times);
+    int resultLength = _computeLengthOfConcatenation(0, length, times);
     _OneByteString result = _OneByteString._allocate(resultLength);
-    // Copy `this` into `result`.
-    for (int i = 0; i < length; i++) {
-      result._setAt(i, this.codeUnitAt(i));
-    }
-    // Make more copies by copying within `result`.
-    for (int i = length; i < resultLength; i++) {
-      result._setAt(i, result.codeUnitAt(i - length));
-    }
+    result._fillWith(0, resultLength, this);
     return result;
   }
 
   String padLeft(int width, [String padding = ' ']) {
-    int padCid = ClassID.getID(padding);
-    if (padCid != ClassID.cidOneByteString) {
+    if (padding is! _OneByteString) {
       return super.padLeft(width, padding);
     }
     int length = this.length;
-    int delta = width - length;
-    if (delta <= 0) return this;
+    if (width <= length) return this;
     int padLength = padding.length;
-    int resultLength = padLength * delta + length;
+    if (padLength == 0) return this;
+    int delta = width - length;
+    int resultLength = padLength == 1
+        ? width
+        : _computeLengthOfConcatenation(length, padLength, delta);
     _OneByteString result = _OneByteString._allocate(resultLength);
-    int index = 0;
+    int padEnd = resultLength - length;
     if (padLength == 1) {
       int padChar = padding.codeUnitAt(0);
-      for (int i = 0; i < delta; i++) {
-        result._setAt(index++, padChar);
+      for (int i = 0; i < padEnd; i++) {
+        result._setAt(i, padChar);
       }
     } else {
-      for (int i = 0; i < delta; i++) {
-        for (int j = 0; j < padLength; j++) {
-          result._setAt(index++, padding.codeUnitAt(j));
-        }
-      }
+      result._fillWith(0, padEnd, padding);
     }
     for (int i = 0; i < length; i++) {
-      result._setAt(index++, this.codeUnitAt(i));
+      result._setAt(padEnd + i, this.codeUnitAt(i));
     }
     return result;
   }
 
   String padRight(int width, [String padding = ' ']) {
-    int padCid = ClassID.getID(padding);
-    if (padCid != ClassID.cidOneByteString) {
+    if (padding is! _OneByteString) {
       return super.padRight(width, padding);
     }
     int length = this.length;
-    int delta = width - length;
-    if (delta <= 0) return this;
+    if (width <= length) return this;
     int padLength = padding.length;
-    int resultLength = length + padLength * delta;
+    if (padLength == 0) return this;
+    int delta = width - length;
+    int resultLength = padLength == 1
+        ? width
+        : _computeLengthOfConcatenation(length, padLength, delta);
     _OneByteString result = _OneByteString._allocate(resultLength);
-    int index = 0;
     for (int i = 0; i < length; i++) {
-      result._setAt(index++, this.codeUnitAt(i));
+      result._setAt(i, this.codeUnitAt(i));
     }
     if (padLength == 1) {
       int padChar = padding.codeUnitAt(0);
-      for (int i = 0; i < delta; i++) {
-        result._setAt(index++, padChar);
+      for (int i = length; i < resultLength; i++) {
+        result._setAt(i, padChar);
       }
     } else {
-      for (int i = 0; i < delta; i++) {
-        for (int j = 0; j < padLength; j++) {
-          result._setAt(index++, padding.codeUnitAt(j));
-        }
-      }
+      result._fillWith(length, resultLength, padding);
     }
     return result;
   }
@@ -1343,6 +1355,18 @@ final class _OneByteString extends _StringBase {
     }
     return index;
   }
+
+  void _fillWith(int index, int end, _OneByteString source) {
+    int sourceLength = source.length;
+    assert(sourceLength > 0);
+    assert(0 <= index && index + sourceLength <= end && end <= length);
+    for (int i = 0; i < sourceLength; i++) {
+      _setAt(index++, source.codeUnitAt(i));
+    }
+    for (int i = index; i < end; i++) {
+      _setAt(i, codeUnitAt(i - sourceLength));
+    }
+  }
 }
 
 @pragma('vm:deeply-immutable')
@@ -1393,17 +1417,22 @@ final class _TwoByteString extends _StringBase {
     if (times == 1) return this;
     if (this.isEmpty) return this; // Don't clone empty string.
     int length = this.length;
-    int resultLength = _clampedPositiveProduct(length, times);
+    int resultLength = _computeLengthOfConcatenation(0, length, times);
     _TwoByteString result = _TwoByteString._allocate(resultLength);
-    // Copy `this` into `result`.
-    for (int i = 0; i < length; i++) {
-      result._setAt(i, this.codeUnitAt(i));
-    }
-    // Make more copies by copying within `result`.
-    for (int i = length; i < resultLength; i++) {
-      result._setAt(i, result.codeUnitAt(i - length));
-    }
+    result._fillWith(0, resultLength, this);
     return result;
+  }
+
+  void _fillWith(int index, int end, String source) {
+    int sourceLength = source.length;
+    assert(sourceLength > 0);
+    assert(0 <= index && index + sourceLength <= end && end <= length);
+    for (int i = 0; i < sourceLength; i++) {
+      _setAt(index++, source.codeUnitAt(i));
+    }
+    for (int i = index; i < end; i++) {
+      _setAt(i, codeUnitAt(i - sourceLength));
+    }
   }
 }
 

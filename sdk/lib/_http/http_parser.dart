@@ -296,6 +296,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
   bool _chunked = false;
 
   bool _noMessageBody = false;
+  bool _isHead = false;
   int _remainingContent = -1;
   bool _contentLength = false;
   bool _transferEncoding = false;
@@ -450,7 +451,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
       return true;
     }
     if (_transferLength == 0 ||
-        (_messageType == _MessageType.RESPONSE && _noMessageBody)) {
+        (_messageType == _MessageType.RESPONSE &&
+            (_noMessageBody || _isHead))) {
       _reset();
       _closeIncoming();
       _controller.add(incoming);
@@ -648,7 +650,17 @@ class _HttpParser extends Stream<_HttpIncoming> {
           break;
 
         case _State.RESPONSE_LINE_STATUS_CODE:
-          if (byte == _CharCode.SP) {
+          if (_statusCodeLength != 3) {
+            _statusCodeLength++;
+            // Status code can't start with 0.
+            final minDigit = _statusCodeLength == 1
+                ? _CharCode.ONE
+                : _CharCode.ZERO;
+            if (byte < minDigit || byte > _CharCode.NINE) {
+              throw HttpException("Invalid response status code with $byte");
+            }
+            _statusCode = _statusCode * 10 + byte - _CharCode.ZERO;
+          } else if (byte == _CharCode.SP) {
             _state = _State.RESPONSE_LINE_REASON_PHRASE;
           } else if (byte == _CharCode.CR) {
             // Some HTTP servers do not follow the spec and send
@@ -658,16 +670,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
             _state = _State.RESPONSE_LINE_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           } else {
-            _statusCodeLength++;
-            if (byte < 0x30 || byte > 0x39) {
-              throw HttpException("Invalid response status code with $byte");
-            } else if (_statusCodeLength > 3) {
-              throw HttpException(
-                "Invalid response, status code is over 3 digits",
-              );
-            } else {
-              _statusCode = _statusCode * 10 + byte - 0x30;
-            }
+            throw HttpException("Invalid response status code with $byte");
           }
           break;
 
@@ -1050,7 +1053,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
   bool get persistentConnection => _persistentConnection;
 
   void set isHead(bool value) {
-    _noMessageBody = valueOfNonNullableParamWithDefault<bool>(value, false);
+    _isHead = valueOfNonNullableParamWithDefault<bool>(value, false);
   }
 
   _HttpDetachedIncoming detachIncoming() {
@@ -1071,6 +1074,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
 
   void _reset() {
     if (_state == _State.UPGRADED) return;
+    final isInterimResponse =
+        !_requestParser && _isInterimResponseStatusCode(_statusCode);
     _state = _State.START;
     _messageType = _MessageType.UNDETERMINED;
     _headerField.clear();
@@ -1089,6 +1094,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
     _chunked = false;
 
     _noMessageBody = false;
+    if (!isInterimResponse) {
+      _isHead = false;
+    }
     _remainingContent = -1;
 
     _contentLength = false;
@@ -1324,6 +1332,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
     _bodyController?.close();
   }
 }
+
+bool _isInterimResponseStatusCode(int statusCode) =>
+    statusCode < 200 && statusCode != HttpStatus.switchingProtocols;
 
 /// Growable byte accumulator backed by a [Uint8List].
 // TODO(64470): Use BytesBuilder once it is efficient.

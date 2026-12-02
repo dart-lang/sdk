@@ -2573,18 +2573,19 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       }
     } else if (name.name == null) {
       collector.completionLocation = CompletionLocation.patternFieldPattern;
-      var parent = node.thisOrAncestorOfType<PatternVariableDeclarationImpl>();
-      if (parent == null) {
+      // `final`/`var` are only valid in matching (`GuardedPattern`) contexts,
+      // not in declaration (`PatternVariableDeclaration`,
+      // `ForEachPartsWithPattern`) or assignment (`PatternAssignment`)
+      // contexts, and type annotations are invalid in `PatternAssignment`.
+      var patternContext = (node.pattern as DartPatternImpl).patternContext;
+      var isKeywordNeeded = patternContext is GuardedPattern;
+      if (isKeywordNeeded) {
         _forVariablePattern();
-      }
-      var isKeywordNeeded = false;
-      if (node.thisOrAncestorOfType<GuardedPattern>() != null) {
-        isKeywordNeeded = true;
       }
       _forPatternFieldName(
         name,
         isKeywordNeeded: isKeywordNeeded,
-        isTypeNeeded: true,
+        isTypeNeeded: patternContext is! PatternAssignment,
       );
     } else {
       collector.completionLocation = CompletionLocation.patternFieldPattern;

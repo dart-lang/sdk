@@ -13881,6 +13881,20 @@ parseError = DiagnosticWithArguments(
 );
 
 /// No parameters.
+const DiagnosticWithoutArguments partAcrossLibDirectory =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'part_across_lib_directory',
+      problemMessage:
+          "The included file and the file that includes it must both be inside "
+          "'lib', or both outside of it.",
+      correctionMessage:
+          "Try moving the included file, or including a different file.",
+      type: DiagnosticType.COMPILE_TIME_ERROR,
+      uniqueName: 'part_across_lib_directory',
+      expectedTypes: [],
+    );
+
+/// No parameters.
 const DiagnosticWithoutArguments
 partInDifferentPackage = DiagnosticWithoutArgumentsImpl(
   name: 'part_in_different_package',

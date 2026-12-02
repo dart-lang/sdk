@@ -118,8 +118,103 @@ void testOutOfBounds() {
       ..x = 6
       ..y = 8;
   });
+
+  // Exact boundary checks.
+  Coordinate.fromTypedList(typedList, 8);
+  Expect.throws<RangeError>(() => Coordinate.fromTypedList(typedList, 9));
+
+  // Negative offsets on a buffer large enough to hold the struct or union.
+  const minInt64 = -0x8000000000000000;
+  const maxInt64 = 0x7fffffffffffffff;
+  final largeBuf = Uint8List(64);
+  for (final offset in [-1, -8, -16, -1000000, minInt64]) {
+    Expect.throws<RangeError>(() => Coordinate.fromTypedList(largeBuf, offset));
+    Expect.throws<RangeError>(() => Coordinate.fromTypedList(view, offset));
+    Expect.throws<RangeError>(() => Union.create<MyUnion>(largeBuf, offset));
+    Expect.throws<RangeError>(
+      () => Coordinate.fromTypedList(ByteData(64), offset),
+    );
+  }
+
+  // Positive offsets that overflow `offset * elementSizeInBytes` or
+  // `offset * elementSizeInBytes + sizeInBytes`.
+  for (final offset in [
+    (1 << 59) - 1,
+    1 << 59,
+    maxInt64,
+    maxInt64 - sizeOf<Coordinate>() + 1,
+    maxInt64 - sizeOf<MyUnion>() + 1,
+  ]) {
+    Expect.throws<RangeError>(() => Coordinate.fromTypedList(largeBuf, offset));
+    Expect.throws<RangeError>(() => Union.create<MyUnion>(largeBuf, offset));
+    Expect.throws<RangeError>(
+      () => Coordinate.fromTypedList(ByteData(64), offset),
+    );
+  }
+
+  final u16 = Uint16List(32);
+  for (final offset in [-1, -8, minInt64, 1 << 62, maxInt64]) {
+    Expect.throws<RangeError>(() => Coordinate.fromTypedList(u16, offset));
+    Expect.throws<RangeError>(() => Union.create<MyUnion>(u16, offset));
+  }
+
+  final i32 = Int32List(16);
+  for (final offset in [
+    -1,
+    -4,
+    minInt64,
+    1 << 61,
+    1 << 62,
+    (1 << 62) + 1,
+    maxInt64,
+  ]) {
+    Expect.throws<RangeError>(() => Coordinate.fromTypedList(i32, offset));
+    Expect.throws<RangeError>(() => Union.create<MyUnion>(i32, offset));
+  }
+
+  final i64 = Int64List(8);
+  for (final offset in [
+    -1,
+    -2,
+    minInt64,
+    1 << 60,
+    1 << 61,
+    (1 << 61) + 1,
+    maxInt64,
+  ]) {
+    Expect.throws<RangeError>(() => Coordinate.fromTypedList(i64, offset));
+    Expect.throws<RangeError>(() => Union.create<MyUnion>(i64, offset));
+  }
+
+  final f32x4 = Float32x4List(4);
+  for (final offset in [
+    -1,
+    minInt64,
+    1 << 59,
+    1 << 60,
+    (1 << 60) + 1,
+    maxInt64,
+  ]) {
+    Expect.throws<RangeError>(() => Coordinate.fromTypedList(f32x4, offset));
+    Expect.throws<RangeError>(() => Union.create<MyUnion>(f32x4, offset));
+  }
+
+  // Non-multiple sizeInBytes vs elementSizeInBytes boundary check.
+  final i32Five = Int32List(5); // 20 bytes
+  Struct.create<SixByteStruct>(i32Five, 3); // 3 * 4 + 6 = 18 <= 20
+  Expect.throws<RangeError>(() => Struct.create<SixByteStruct>(i32Five, 4));
+
   Expect.approxEquals(c1.x, 4);
   Expect.approxEquals(c1.y, 6);
+}
+
+final class SixByteStruct extends Struct {
+  @Int16()
+  external int a;
+  @Int16()
+  external int b;
+  @Int16()
+  external int c;
 }
 
 final class MyUnion extends Union {

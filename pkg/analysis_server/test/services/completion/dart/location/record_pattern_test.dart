@@ -74,6 +74,51 @@ suggestions
 ''');
   }
 
+  Future<void> test_assignmentContext_namedField_withoutName_pattern() async {
+    await computeSuggestions('''
+void f(({int f01, int f02, int g01}) x0) {
+  int f01;
+  int f02;
+  int g01;
+  (: ^) = x0;
+}
+''');
+    assertResponse(r'''
+suggestions
+  f01
+    kind: identifier
+  f02
+    kind: identifier
+  g01
+    kind: identifier
+''');
+  }
+
+  Future<void>
+  test_assignmentContext_namedField_withoutName_pattern_types() async {
+    newAnalysisOptionsYamlFile(
+      testPackageRootPath,
+      analysisOptionsContent(rules: [LintNames.always_specify_types]),
+    );
+    await computeSuggestions('''
+void f(({int f01, String f02, double g01}) x0) {
+  int f01;
+  String f02;
+  double g01;
+  (: ^) = x0;
+}
+''');
+    assertResponse(r'''
+suggestions
+  f01
+    kind: identifier
+  f02
+    kind: identifier
+  g01
+    kind: identifier
+''');
+  }
+
   Future<void> test_declarationContext_namedField_name() async {
     await computeSuggestions('''
 void f(({int f01, int f02, int g01}) x0) {
@@ -243,6 +288,24 @@ suggestions
     kind: keyword
   true
     kind: keyword
+''');
+  }
+
+  Future<void>
+  test_forEachPartsWithPattern_namedField_withoutName_pattern() async {
+    await computeSuggestions('''
+void f(List<({int f01, int f02, int g01})> x0) {
+  for (final (: ^) in x0) {}
+}
+''');
+    assertResponse(r'''
+suggestions
+  f01
+    kind: identifier
+  f02
+    kind: identifier
+  g01
+    kind: identifier
 ''');
   }
 

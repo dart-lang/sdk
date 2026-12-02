@@ -14787,6 +14787,12 @@ CompileTimeErrorCode:
         C operator +(C other) => this;
       }
       ```
+  partAcrossLibDirectory:
+    type: compileTimeError
+    parameters: none
+    problemMessage: The included file and the file that includes it must both be inside 'lib', or both outside of it.
+    correctionMessage: Try moving the included file, or including a different file.
+    hasPublishedDocs: false
   partInDifferentPackage:
     type: compileTimeError
     parameters: none

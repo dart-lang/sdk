@@ -375,6 +375,52 @@ part of '../../test/tool/test.dart';
     });
   }
 
+  /// The part crosses both the package boundary and `lib`; the package
+  /// boundary is reported.
+  test_inLibrary_different_tool_lib_fileUris() async {
+    _newPackageConfig(
+      PackageConfigFileBuilder()
+        ..add(name: 'test', rootFolder: getFolder(testPackageRootPath))
+        ..add(name: 'other', rootFolder: getFolder(otherPackageRootPath)),
+    );
+
+    var library = getFile('$testPackageRootPath/tool/test.dart');
+    await resolveFilesWithDiagnostics({
+      library: r'''
+part 'package:other/part.dart';
+//   ^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.partInDifferentPackage] The included file must be in the same package as the file that includes it.
+''',
+      getFile('$otherPackageRootPath/lib/part.dart'):
+          '''
+part of '${toUriStr(library.path)}';
+''',
+    });
+  }
+
+  /// The part crosses both the package boundary and `lib`; the package
+  /// boundary is reported. The `part of` URI is relative to
+  /// `package:other/part.dart`, and cannot leave the `other` package, so it
+  /// is `package:other/test/tool/test.dart`, and not the library.
+  test_inLibrary_different_tool_lib_relativeUris() async {
+    _newPackageConfig(
+      PackageConfigFileBuilder()
+        ..add(name: 'test', rootFolder: getFolder(testPackageRootPath))
+        ..add(name: 'other', rootFolder: getFolder(otherPackageRootPath)),
+    );
+
+    await resolveFilesWithDiagnostics({
+      getFile('$testPackageRootPath/tool/test.dart'): r'''
+part '../../other/lib/part.dart';
+//   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.partInDifferentPackage] The included file must be in the same package as the file that includes it.
+''',
+      getFile('$otherPackageRootPath/lib/part.dart'): r'''
+part of '../../test/tool/test.dart';
+''',
+    });
+  }
+
   test_inLibrary_same_generated_lib() async {
     _newPackageConfig(
       PackageConfigFileBuilder()

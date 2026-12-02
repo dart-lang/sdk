@@ -41,6 +41,7 @@ js/static_interop_test/disallowed_interop_libraries_test: SkipByDesign # Only ch
 
 [ $compiler == modaot ]
 isolate/kill_infinite_loop_in_initializer_test: Skip # Meta-flaky, dartbug.com/63956
+mirrors/*: SkipByDesign # dart:mirrors is not supported.
 
 [ $mode == product ]
 developer/timeline_test: Skip # Not supported

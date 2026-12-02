@@ -456,7 +456,18 @@ void testPadLeft() {
   Expect.equals('xyzxyzxyzxyza', 'a'.padLeft(5, 'xyz'));
   Expect.equals('xyzxyzxyzaa', 'aa'.padLeft(5, 'xyz'));
   Expect.equals('\u{10002}\u{10002}\u{10002}aa', 'aa'.padLeft(5, '\u{10002}'));
+  Expect.equals('\u{2000}\u{2000}\u{2000}a', 'a'.padLeft(4, '\u{2000}'));
+  Expect.equals('xyxyxy\u{1000}', '\u{1000}'.padLeft(4, 'xy'));
+  Expect.equals(
+    '\u{2000}\u{2000}\u{2000}\u{1000}',
+    '\u{1000}'.padLeft(4, '\u{2000}'),
+  );
+  Expect.equals(
+    '\u{2000}\u{2001}\u{2000}\u{2001}\u{1000}',
+    '\u{1000}'.padLeft(3, '\u{2000}\u{2001}'),
+  );
   Expect.equals('a', 'a'.padLeft(10, ''));
+  Expect.equals('\u{1000}', '\u{1000}'.padLeft(10, ''));
 }
 
 void testPadRight() {
@@ -476,5 +487,16 @@ void testPadRight() {
   Expect.equals('axyzxyzxyzxyz', 'a'.padRight(5, 'xyz'));
   Expect.equals('aaxyzxyzxyz', 'aa'.padRight(5, 'xyz'));
   Expect.equals('aa\u{10002}\u{10002}\u{10002}', 'aa'.padRight(5, '\u{10002}'));
+  Expect.equals('a\u{2000}\u{2000}\u{2000}', 'a'.padRight(4, '\u{2000}'));
+  Expect.equals('\u{1000}xyxyxy', '\u{1000}'.padRight(4, 'xy'));
+  Expect.equals(
+    '\u{1000}\u{2000}\u{2000}\u{2000}',
+    '\u{1000}'.padRight(4, '\u{2000}'),
+  );
+  Expect.equals(
+    '\u{1000}\u{2000}\u{2001}\u{2000}\u{2001}',
+    '\u{1000}'.padRight(3, '\u{2000}\u{2001}'),
+  );
   Expect.equals('a', 'a'.padRight(10, ''));
+  Expect.equals('\u{1000}', '\u{1000}'.padRight(10, ''));
 }

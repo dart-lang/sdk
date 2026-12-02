@@ -7,6 +7,7 @@
 
 import 'dart:ffi';
 import 'dart:typed_data';
+
 import 'package:ffi/ffi.dart';
 
 import 'package:vm/testing/il_matchers.dart';
@@ -100,7 +101,9 @@ void _checkNoCallsInGraph(FlowGraph graph) {
   for (var block in graph.blocks()) {
     for (var instr in block['is']) {
       final op = instr['o'] as String;
-      if (op.endsWith('Call') && instr['d'].first != 'new RangeError.range') {
+      if (op.endsWith('Call') &&
+          instr['d'].first != 'new RangeError.range' &&
+          instr['d'].first != '_Compound._throwBoundsError') {
         throw 'Found unexpected call: $instr';
       }
     }
@@ -156,10 +159,7 @@ void matchIL$testCreation2(FlowGraph graph) {
       'S' << match.AllocateObject(),
       match.StoreField('S', 'td'),
     ]),
-    match.block('Target', [
-      'error' << match.AllocateObject(),
-      match.Throw('error'),
-    ]),
+    match.block('Target', [match.StaticCall(), match.Stop()]),
     match.block('Target', [match.DartReturn('S')]),
   ]);
 }
