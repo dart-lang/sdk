@@ -504,6 +504,7 @@ class BulkFixProcessor {
     List<RuleContextUnit> allUnits,
   ) {
     var nodeRegistry = RuleVisitorRegistryImpl(enableTiming: false);
+    var nodeRegistry2 = RuleVisitorRegistryImpl2(enableTiming: false);
     // TODO(srawlins): We are passing `currentUnit` in as `definingUnit`. Seems
     // wrong.
     var context = RuleContextWithParsedResults(allUnits, currentUnit);
@@ -511,11 +512,21 @@ class BulkFixProcessor {
     for (var lintRule in lintRules) {
       lintRule.reporter = currentUnit.diagnosticReporter;
       lintRule.registerNodeProcessors(nodeRegistry, context);
+      // ignore: experimental_member_use
+      lintRule.registerNodeProcessors2(nodeRegistry2, context);
+      // ignore: experimental_member_use
+      if (lintRule.createHandler(context) case var handler?) {
+        nodeRegistry2.addHandler(lintRule, handler);
+      }
     }
 
     // Run lints that handle specific node types.
     context.currentUnit = currentUnit;
     currentUnit.unit.accept(AnalysisRuleVisitor(nodeRegistry));
+    if (nodeRegistry2.hasNodeProcessors) {
+      // ignore: experimental_member_use
+      currentUnit.unit.accept2(AnalysisRuleVisitor2(nodeRegistry2));
+    }
   }
 
   /// Builds a temporary [AnalysisContext] that has the lint rules in

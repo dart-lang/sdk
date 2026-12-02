@@ -413,12 +413,14 @@ class PluginServer {
       // TODO(srawlins): Enable timing similar to what the linter package's
       // `benchmark.dart` script does.
       var ruleVisitorRegistry = RuleVisitorRegistryImpl(enableTiming: false);
+      var ruleVisitorRegistry2 = RuleVisitorRegistryImpl2(enableTiming: false);
       runZonedGuarded(
         () => _computeDiagnosticsFromPlugin(
           configuration,
           analysisContext: analysisContext,
           allUnits: allUnits,
           ruleVisitorRegistry: ruleVisitorRegistry,
+          ruleVisitorRegistry2: ruleVisitorRegistry2,
           context: context,
           pluginCodeMapping: pluginCodeMapping,
           severityMapping: severityMapping,
@@ -552,6 +554,7 @@ class PluginServer {
     required AnalysisContext analysisContext,
     required List<RuleContextUnit> allUnits,
     required RuleVisitorRegistryImpl ruleVisitorRegistry,
+    required RuleVisitorRegistryImpl2 ruleVisitorRegistry2,
     required RuleContext context,
     required Map<DiagnosticCode, String> pluginCodeMapping,
     required Map<DiagnosticCode, protocol.AnalysisErrorSeverity?>
@@ -584,6 +587,12 @@ class PluginServer {
       // TODO(srawlins): Enable timing similar to what the linter package's
       // `benchmark.dart` script does.
       rule.registerNodeProcessors(ruleVisitorRegistry, context);
+      // ignore: experimental_member_use
+      rule.registerNodeProcessors2(ruleVisitorRegistry2, context);
+      // ignore: experimental_member_use
+      if (rule.createHandler(context) case var handler?) {
+        ruleVisitorRegistry2.addHandler(rule, handler);
+      }
     }
 
     // Now to perform the actual analysis.
@@ -609,6 +618,15 @@ class PluginServer {
           shouldPropagateExceptions: true,
         ),
       );
+      if (ruleVisitorRegistry2.hasNodeProcessors) {
+        // ignore: experimental_member_use
+        currentUnit.unit.accept2(
+          AnalysisRuleVisitor2(
+            ruleVisitorRegistry2,
+            shouldPropagateExceptions: true,
+          ),
+        );
+      }
     }
 
     // Now that all lint rules have visited the code in each of the compilation
@@ -619,6 +637,10 @@ class PluginServer {
       context.currentUnit = context.definingUnit;
     }
     AnalysisRuleVisitor(ruleVisitorRegistry).afterLibrary();
+    AnalysisRuleVisitor2(
+      ruleVisitorRegistry2,
+      shouldPropagateExceptions: true,
+    ).afterLibrary();
   }
 
   /// Converts the severity of [code] into a [protocol.AnalysisErrorSeverity].

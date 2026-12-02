@@ -10,6 +10,7 @@ package:analyzer/analysis_rule/analysis_rule.dart:
     pubspecVisitor (getter: PubspecVisitor<dynamic>?)
     reporter= (setter: DiagnosticReporter)
     state (getter: RuleState)
+    createHandler (method: RuleHandler? Function(RuleContext), experimental)
     registerNodeProcessors (method: void Function(RuleVisitorRegistry, RuleContext))
     registerNodeProcessors2 (method: void Function(RuleVisitorRegistry2, RuleContext), experimental)
   AnalysisRule (class extends AbstractAnalysisRule, abstract):
@@ -106,6 +107,466 @@ package:analyzer/analysis_rule/rule_context.dart:
     diagnosticReporter (getter: DiagnosticReporter)
     file (getter: File)
     unit (getter: CompilationUnit)
+package:analyzer/analysis_rule/rule_handler.dart:
+  AdjacentStringsHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAdjacentStrings (method: void Function(AdjacentStrings))
+  AnnotationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAnnotation (method: void Function(Annotation))
+  AnonymousBlockBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAnonymousBlockBody (method: void Function(AnonymousBlockBody))
+  AnonymousExpressionBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAnonymousExpressionBody (method: void Function(AnonymousExpressionBody))
+  AnonymousMethodInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAnonymousMethodInvocation (method: void Function(AnonymousMethodInvocation))
+  ArgumentListHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleArgumentList (method: void Function(ArgumentList))
+  AsExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAsExpression (method: void Function(AsExpression))
+  AssertInitializerHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAssertInitializer (method: void Function(AssertInitializer))
+  AssertStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAssertStatement (method: void Function(AssertStatement))
+  AssignedVariablePatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAssignedVariablePattern (method: void Function(AssignedVariablePattern))
+  AwaitExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleAwaitExpression (method: void Function(AwaitExpression))
+  BinaryOperatorInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleBinaryOperatorInvocation (method: void Function(BinaryOperatorInvocation))
+  BlockEnumDeclarationBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleBlockEnumDeclarationBody (method: void Function(BlockEnumDeclarationBody))
+  BlockFunctionBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleBlockFunctionBody (method: void Function(BlockFunctionBody))
+  BlockHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleBlock (method: void Function(Block))
+  BlockInstanceDeclarationBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleBlockInstanceDeclarationBody (method: void Function(BlockInstanceDeclarationBody))
+  BooleanLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleBooleanLiteral (method: void Function(BooleanLiteral))
+  BreakStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleBreakStatement (method: void Function(BreakStatement))
+  CallInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCallInvocation (method: void Function(CallInvocation))
+  CascadeExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCascadeExpression (method: void Function(CascadeExpression))
+  CascadeIndexAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCascadeIndexAssignmentTarget (method: void Function(CascadeIndexAssignmentTarget))
+  CascadeIndexExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCascadeIndexExpression (method: void Function(CascadeIndexExpression))
+  CascadeMethodInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCascadeMethodInvocation (method: void Function(CascadeMethodInvocation))
+  CascadePropertyAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCascadePropertyAssignmentTarget (method: void Function(CascadePropertyAssignmentTarget))
+  CascadePropertyExtractionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCascadePropertyExtraction (method: void Function(CascadePropertyExtraction))
+  CascadeSectionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCascadeSection (method: void Function(CascadeSection))
+  CaseClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCaseClause (method: void Function(CaseClause))
+  CastPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCastPattern (method: void Function(CastPattern))
+  CatchClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCatchClause (method: void Function(CatchClause))
+  CatchClauseParameterHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCatchClauseParameter (method: void Function(CatchClauseParameter))
+  ClassDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleClassDeclaration2 (method: void Function(ClassDeclaration2))
+  ClassTypeAlias2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleClassTypeAlias2 (method: void Function(ClassTypeAlias2))
+  CombinatorNameHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCombinatorName (method: void Function(CombinatorName))
+  CommentHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleComment (method: void Function(Comment))
+  CommentReferenceComponentHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCommentReferenceComponent (method: void Function(CommentReferenceComponent))
+  CommentReferenceHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCommentReference (method: void Function(CommentReference))
+  CompilationUnitHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCompilationUnit (method: void Function(CompilationUnit))
+  CompoundAssignmentHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleCompoundAssignment (method: void Function(CompoundAssignment))
+  ConditionalExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConditionalExpression (method: void Function(ConditionalExpression))
+  ConfigurationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConfiguration (method: void Function(Configuration))
+  ConstantPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstantPattern (method: void Function(ConstantPattern))
+  ConstructorDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstructorDeclaration2 (method: void Function(ConstructorDeclaration2))
+  ConstructorFieldInitializerHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstructorFieldInitializer (method: void Function(ConstructorFieldInitializer))
+  ConstructorInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstructorInvocation (method: void Function(ConstructorInvocation@1))
+  ConstructorReference2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstructorReference2 (method: void Function(ConstructorReference2))
+  ConstructorSelectorHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstructorSelector (method: void Function(ConstructorSelector))
+  ConstructorTearOffHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstructorTearOff (method: void Function(ConstructorTearOff))
+  ConstructorTypeReferenceHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleConstructorTypeReference (method: void Function(ConstructorTypeReference))
+  ContinueStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleContinueStatement (method: void Function(ContinueStatement))
+  DeclaredIdentifierHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDeclaredIdentifier (method: void Function(DeclaredIdentifier))
+  DeclaredVariablePatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDeclaredVariablePattern (method: void Function(DeclaredVariablePattern))
+  DelimitedFormalParametersHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDelimitedFormalParameters (method: void Function(DelimitedFormalParameters))
+  DirectAssignmentHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDirectAssignment (method: void Function(DirectAssignment))
+  DoStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDoStatement (method: void Function(DoStatement))
+  DotShorthandConstructorInvocation2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDotShorthandConstructorInvocation2 (method: void Function(DotShorthandConstructorInvocation2))
+  DotShorthandMethodInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDotShorthandMethodInvocation (method: void Function(DotShorthandMethodInvocation))
+  DotShorthandNameExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDotShorthandNameExpression (method: void Function(DotShorthandNameExpression))
+  DottedNameHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDottedName (method: void Function(DottedName))
+  DoubleLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDoubleLiteral (method: void Function(DoubleLiteral))
+  EmptyFunctionBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleEmptyFunctionBody (method: void Function(EmptyFunctionBody))
+  EmptyStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleEmptyStatement (method: void Function(EmptyStatement))
+  EnumConstantArgumentsHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleEnumConstantArguments (method: void Function(EnumConstantArguments))
+  EnumConstantDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleEnumConstantDeclaration2 (method: void Function(EnumConstantDeclaration2))
+  EnumDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleEnumDeclaration2 (method: void Function(EnumDeclaration2))
+  ExportDirectiveHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExportDirective (method: void Function(ExportDirective))
+  ExpressionFunctionBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExpressionFunctionBody (method: void Function(ExpressionFunctionBody))
+  ExpressionStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExpressionStatement (method: void Function(ExpressionStatement))
+  ExtendsClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExtendsClause (method: void Function(ExtendsClause))
+  ExtensionDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExtensionDeclaration2 (method: void Function(ExtensionDeclaration2))
+  ExtensionOnClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExtensionOnClause (method: void Function(ExtensionOnClause))
+  ExtensionOverride2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExtensionOverride2 (method: void Function(ExtensionOverride2))
+  ExtensionTypeDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleExtensionTypeDeclaration2 (method: void Function(ExtensionTypeDeclaration2))
+  Field2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleField2 (method: void Function(Field2))
+  FieldFormalParameterHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFieldFormalParameter (method: void Function(FieldFormalParameter))
+  FieldsDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFieldsDeclaration (method: void Function(FieldsDeclaration))
+  ForEachPartsWithDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForEachPartsWithDeclaration (method: void Function(ForEachPartsWithDeclaration))
+  ForEachPartsWithIdentifierHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForEachPartsWithIdentifier (method: void Function(ForEachPartsWithIdentifier))
+  ForEachPartsWithPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForEachPartsWithPattern (method: void Function(ForEachPartsWithPattern))
+  ForElementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForElement (method: void Function(ForElement))
+  ForPartsWithDeclarationsHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForPartsWithDeclarations (method: void Function(ForPartsWithDeclarations))
+  ForPartsWithExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForPartsWithExpression (method: void Function(ForPartsWithExpression))
+  ForPartsWithPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForPartsWithPattern (method: void Function(ForPartsWithPattern))
+  ForStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleForStatement (method: void Function(ForStatement))
+  FormalParameterDefaultClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFormalParameterDefaultClause (method: void Function(FormalParameterDefaultClause))
+  FormalParameterListHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFormalParameterList (method: void Function(FormalParameterList))
+  FunctionExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFunctionExpression (method: void Function(FunctionExpression))
+  FunctionInstantiationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFunctionInstantiation (method: void Function(FunctionInstantiation))
+  FunctionTypeAlias2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFunctionTypeAlias2 (method: void Function(FunctionTypeAlias2))
+  FunctionTypedFormalParameterSuffixHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleFunctionTypedFormalParameterSuffix (method: void Function(FunctionTypedFormalParameterSuffix))
+  GenericFunctionTypeHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleGenericFunctionType (method: void Function(GenericFunctionType))
+  GenericTypeAlias2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleGenericTypeAlias2 (method: void Function(GenericTypeAlias2))
+  GetterDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleGetterDeclaration (method: void Function(GetterDeclaration))
+  GuardedPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleGuardedPattern (method: void Function(GuardedPattern))
+  HideCombinatorHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleHideCombinator (method: void Function(HideCombinator))
+  IfElementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleIfElement (method: void Function(IfElement))
+  IfNullAssignmentHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleIfNullAssignment (method: void Function(IfNullAssignment))
+  IfNullHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleIfNull (method: void Function(IfNull))
+  IfStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleIfStatement (method: void Function(IfStatement))
+  ImplementsClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImplementsClause (method: void Function(ImplementsClause))
+  ImplicitCallTearOffHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImplicitCallTearOff (method: void Function(ImplicitCallTearOff))
+  ImplicitFunctionInstantiationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImplicitFunctionInstantiation (method: void Function(ImplicitFunctionInstantiation))
+  ImportDirectiveHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImportDirective (method: void Function(ImportDirective))
+  ImportPrefixReferenceHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImportPrefixReference (method: void Function(ImportPrefixReference))
+  ImportPrefixedAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImportPrefixedAssignmentTarget (method: void Function(ImportPrefixedAssignmentTarget))
+  ImportPrefixedFunctionInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImportPrefixedFunctionInvocation (method: void Function(ImportPrefixedFunctionInvocation))
+  ImportPrefixedNameExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleImportPrefixedNameExpression (method: void Function(ImportPrefixedNameExpression))
+  IncrementOrDecrementExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleIncrementOrDecrementExpression (method: void Function(IncrementOrDecrementExpression))
+  IntegerLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleIntegerLiteral (method: void Function(IntegerLiteral))
+  InterpolationExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInterpolationExpression (method: void Function(InterpolationExpression))
+  InterpolationStringHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInterpolationString (method: void Function(InterpolationString))
+  InvalidExpressionAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInvalidExpressionAssignmentTarget (method: void Function(InvalidExpressionAssignmentTarget))
+  InvalidExtensionOverrideAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInvalidExtensionOverrideAssignmentTarget (method: void Function(InvalidExtensionOverrideAssignmentTarget))
+  InvalidExtensionOverrideExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInvalidExtensionOverrideExpression (method: void Function(InvalidExtensionOverrideExpression))
+  InvalidSuperAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInvalidSuperAssignmentTarget (method: void Function(InvalidSuperAssignmentTarget))
+  InvalidSuperExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInvalidSuperExpression (method: void Function(InvalidSuperExpression))
+  IsExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleIsExpression (method: void Function(IsExpression))
+  LabelHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLabel (method: void Function(Label))
+  LabelReferenceHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLabelReference (method: void Function(LabelReference))
+  LabeledStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLabeledStatement (method: void Function(LabeledStatement))
+  LibraryDirectiveHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLibraryDirective (method: void Function(LibraryDirective))
+  LibraryEndHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLibraryEnd (method: void Function())
+  ListLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleListLiteral (method: void Function(ListLiteral))
+  ListPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleListPattern (method: void Function(ListPattern))
+  LocalFunctionDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLocalFunctionDeclaration (method: void Function(LocalFunctionDeclaration))
+  LocalVariableHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLocalVariable (method: void Function(LocalVariable))
+  LocalVariablesDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLocalVariablesDeclaration (method: void Function(LocalVariablesDeclaration))
+  LocalVariablesDeclarationStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLocalVariablesDeclarationStatement (method: void Function(LocalVariablesDeclarationStatement))
+  LogicalAndHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLogicalAnd (method: void Function(LogicalAnd))
+  LogicalAndPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLogicalAndPattern (method: void Function(LogicalAndPattern))
+  LogicalNotHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLogicalNot (method: void Function(LogicalNot))
+  LogicalOrHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLogicalOr (method: void Function(LogicalOr))
+  LogicalOrPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleLogicalOrPattern (method: void Function(LogicalOrPattern))
+  MapLiteralEntryHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleMapLiteralEntry (method: void Function(MapLiteralEntry))
+  MapPatternEntryHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleMapPatternEntry (method: void Function(MapPatternEntry))
+  MapPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleMapPattern (method: void Function(MapPattern))
+  MethodDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleMethodDeclaration2 (method: void Function(MethodDeclaration2))
+  MixinDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleMixinDeclaration2 (method: void Function(MixinDeclaration2))
+  MixinOnClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleMixinOnClause (method: void Function(MixinOnClause))
+  NameWithTypeParametersHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNameWithTypeParameters (method: void Function(NameWithTypeParameters))
+  NamedArgumentHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNamedArgument (method: void Function(NamedArgument))
+  NamedTypeHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNamedType (method: void Function(NamedType))
+  NativeClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNativeClause (method: void Function(NativeClause))
+  NativeFunctionBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNativeFunctionBody (method: void Function(NativeFunctionBody))
+  NullAssertPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNullAssertPattern (method: void Function(NullAssertPattern))
+  NullAssertionExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNullAssertionExpression (method: void Function(NullAssertionExpression))
+  NullAwareElementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNullAwareElement (method: void Function(NullAwareElement))
+  NullCheckPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNullCheckPattern (method: void Function(NullCheckPattern))
+  NullLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNullLiteral (method: void Function(NullLiteral))
+  ObjectPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleObjectPattern (method: void Function(ObjectPattern))
+  OperatorDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleOperatorDeclaration (method: void Function(OperatorDeclaration))
+  ParenthesizedExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParenthesizedExpression (method: void Function(ParenthesizedExpression))
+  ParenthesizedPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParenthesizedPattern (method: void Function(ParenthesizedPattern))
+  ParsedCascadeNameHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedCascadeName (method: void Function(ParsedCascadeName))
+  ParsedDotShorthandExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedDotShorthandExpression (method: void Function(ParsedDotShorthandExpression))
+  ParsedDotShorthandNameHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedDotShorthandName (method: void Function(ParsedDotShorthandName))
+  ParsedNameAccessAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedNameAccessAssignmentTarget (method: void Function(ParsedNameAccessAssignmentTarget))
+  ParsedNameAccessHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedNameAccess (method: void Function(ParsedNameAccess))
+  ParsedTypeArgumentsHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedTypeArguments (method: void Function(ParsedTypeArguments))
+  ParsedUnqualifiedNameHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedUnqualifiedName (method: void Function(ParsedUnqualifiedName))
+  ParsedValueArgumentsHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleParsedValueArguments (method: void Function(ParsedValueArguments))
+  PartDirectiveHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePartDirective (method: void Function(PartDirective))
+  PartOfDirectiveHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePartOfDirective (method: void Function(PartOfDirective))
+  PatternAssignmentHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePatternAssignment (method: void Function(PatternAssignment))
+  PatternFieldHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePatternField (method: void Function(PatternField))
+  PatternFieldNameHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePatternFieldName (method: void Function(PatternFieldName))
+  PatternVariableDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePatternVariableDeclaration (method: void Function(PatternVariableDeclaration))
+  PatternVariableDeclarationStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePatternVariableDeclarationStatement (method: void Function(PatternVariableDeclarationStatement))
+  PrimaryConstructorBody2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePrimaryConstructorBody2 (method: void Function(PrimaryConstructorBody2))
+  PrimaryConstructorDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePrimaryConstructorDeclaration (method: void Function(PrimaryConstructorDeclaration))
+  PrimaryConstructorNameHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handlePrimaryConstructorName (method: void Function(PrimaryConstructorName))
+  ReceiverIndexAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleReceiverIndexAssignmentTarget (method: void Function(ReceiverIndexAssignmentTarget))
+  ReceiverIndexExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleReceiverIndexExpression (method: void Function(ReceiverIndexExpression))
+  ReceiverMethodInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleReceiverMethodInvocation (method: void Function(ReceiverMethodInvocation))
+  ReceiverPropertyAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleReceiverPropertyAssignmentTarget (method: void Function(ReceiverPropertyAssignmentTarget))
+  ReceiverPropertyExtractionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleReceiverPropertyExtraction (method: void Function(ReceiverPropertyExtraction))
+  RecordLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRecordLiteral (method: void Function(RecordLiteral))
+  RecordLiteralNamedFieldHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRecordLiteralNamedField (method: void Function(RecordLiteralNamedField))
+  RecordPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRecordPattern (method: void Function(RecordPattern))
+  RecordTypeAnnotationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRecordTypeAnnotation (method: void Function(RecordTypeAnnotation))
+  RecordTypeAnnotationNamedFieldHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRecordTypeAnnotationNamedField (method: void Function(RecordTypeAnnotationNamedField))
+  RecordTypeAnnotationNamedFieldsHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRecordTypeAnnotationNamedFields (method: void Function(RecordTypeAnnotationNamedFields))
+  RecordTypeAnnotationPositionalFieldHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRecordTypeAnnotationPositionalField (method: void Function(RecordTypeAnnotationPositionalField))
+  RedirectingConstructorInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRedirectingConstructorInvocation (method: void Function(RedirectingConstructorInvocation))
+  RegularFormalParameterHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRegularFormalParameter (method: void Function(RegularFormalParameter))
+  RelationalPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRelationalPattern (method: void Function(RelationalPattern))
+  RestPatternElementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRestPatternElement (method: void Function(RestPatternElement))
+  RethrowExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleRethrowExpression (method: void Function(RethrowExpression))
+  ReturnStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleReturnStatement (method: void Function(ReturnStatement))
+  RuleHandler (class extends Object, sealed (immediate subtypes: AdjacentStringsHandler, AnnotationHandler, AnonymousBlockBodyHandler, AnonymousExpressionBodyHandler, AnonymousMethodInvocationHandler, ArgumentListHandler, AsExpressionHandler, AssertInitializerHandler, AssertStatementHandler, AssignedVariablePatternHandler, AwaitExpressionHandler, BinaryOperatorInvocationHandler, BlockEnumDeclarationBodyHandler, BlockFunctionBodyHandler, BlockHandler, BlockInstanceDeclarationBodyHandler, BooleanLiteralHandler, BreakStatementHandler, CallInvocationHandler, CascadeExpressionHandler, CascadeIndexAssignmentTargetHandler, CascadeIndexExpressionHandler, CascadeMethodInvocationHandler, CascadePropertyAssignmentTargetHandler, CascadePropertyExtractionHandler, CascadeSectionHandler, CaseClauseHandler, CastPatternHandler, CatchClauseHandler, CatchClauseParameterHandler, ClassDeclaration2Handler, ClassTypeAlias2Handler, CombinatorNameHandler, CommentHandler, CommentReferenceComponentHandler, CommentReferenceHandler, CompilationUnitHandler, CompoundAssignmentHandler, ConditionalExpressionHandler, ConfigurationHandler, ConstantPatternHandler, ConstructorDeclaration2Handler, ConstructorFieldInitializerHandler, ConstructorInvocationHandler, ConstructorReference2Handler, ConstructorSelectorHandler, ConstructorTearOffHandler, ConstructorTypeReferenceHandler, ContinueStatementHandler, DeclaredIdentifierHandler, DeclaredVariablePatternHandler, DelimitedFormalParametersHandler, DirectAssignmentHandler, DoStatementHandler, DotShorthandConstructorInvocation2Handler, DotShorthandMethodInvocationHandler, DotShorthandNameExpressionHandler, DottedNameHandler, DoubleLiteralHandler, EmptyFunctionBodyHandler, EmptyStatementHandler, EnumConstantArgumentsHandler, EnumConstantDeclaration2Handler, EnumDeclaration2Handler, ExportDirectiveHandler, ExpressionFunctionBodyHandler, ExpressionStatementHandler, ExtendsClauseHandler, ExtensionDeclaration2Handler, ExtensionOnClauseHandler, ExtensionOverride2Handler, ExtensionTypeDeclaration2Handler, Field2Handler, FieldFormalParameterHandler, FieldsDeclarationHandler, ForEachPartsWithDeclarationHandler, ForEachPartsWithIdentifierHandler, ForEachPartsWithPatternHandler, ForElementHandler, ForPartsWithDeclarationsHandler, ForPartsWithExpressionHandler, ForPartsWithPatternHandler, ForStatementHandler, FormalParameterDefaultClauseHandler, FormalParameterListHandler, FunctionExpressionHandler, FunctionInstantiationHandler, FunctionTypeAlias2Handler, FunctionTypedFormalParameterSuffixHandler, GenericFunctionTypeHandler, GenericTypeAlias2Handler, GetterDeclarationHandler, GuardedPatternHandler, HideCombinatorHandler, IfElementHandler, IfNullAssignmentHandler, IfNullHandler, IfStatementHandler, ImplementsClauseHandler, ImplicitCallTearOffHandler, ImplicitFunctionInstantiationHandler, ImportDirectiveHandler, ImportPrefixReferenceHandler, ImportPrefixedAssignmentTargetHandler, ImportPrefixedFunctionInvocationHandler, ImportPrefixedNameExpressionHandler, IncrementOrDecrementExpressionHandler, IntegerLiteralHandler, InterpolationExpressionHandler, InterpolationStringHandler, InvalidExpressionAssignmentTargetHandler, InvalidExtensionOverrideAssignmentTargetHandler, InvalidExtensionOverrideExpressionHandler, InvalidSuperAssignmentTargetHandler, InvalidSuperExpressionHandler, IsExpressionHandler, LabelHandler, LabelReferenceHandler, LabeledStatementHandler, LibraryDirectiveHandler, LibraryEndHandler, ListLiteralHandler, ListPatternHandler, LocalFunctionDeclarationHandler, LocalVariableHandler, LocalVariablesDeclarationHandler, LocalVariablesDeclarationStatementHandler, LogicalAndHandler, LogicalAndPatternHandler, LogicalNotHandler, LogicalOrHandler, LogicalOrPatternHandler, MapLiteralEntryHandler, MapPatternEntryHandler, MapPatternHandler, MethodDeclaration2Handler, MixinDeclaration2Handler, MixinOnClauseHandler, NameWithTypeParametersHandler, NamedArgumentHandler, NamedTypeHandler, NativeClauseHandler, NativeFunctionBodyHandler, NullAssertPatternHandler, NullAssertionExpressionHandler, NullAwareElementHandler, NullCheckPatternHandler, NullLiteralHandler, ObjectPatternHandler, OperatorDeclarationHandler, ParenthesizedExpressionHandler, ParenthesizedPatternHandler, ParsedCascadeNameHandler, ParsedDotShorthandExpressionHandler, ParsedDotShorthandNameHandler, ParsedNameAccessAssignmentTargetHandler, ParsedNameAccessHandler, ParsedTypeArgumentsHandler, ParsedUnqualifiedNameHandler, ParsedValueArgumentsHandler, PartDirectiveHandler, PartOfDirectiveHandler, PatternAssignmentHandler, PatternFieldHandler, PatternFieldNameHandler, PatternVariableDeclarationHandler, PatternVariableDeclarationStatementHandler, PrimaryConstructorBody2Handler, PrimaryConstructorDeclarationHandler, PrimaryConstructorNameHandler, ReceiverIndexAssignmentTargetHandler, ReceiverIndexExpressionHandler, ReceiverMethodInvocationHandler, ReceiverPropertyAssignmentTargetHandler, ReceiverPropertyExtractionHandler, RecordLiteralHandler, RecordLiteralNamedFieldHandler, RecordPatternHandler, RecordTypeAnnotationHandler, RecordTypeAnnotationNamedFieldHandler, RecordTypeAnnotationNamedFieldsHandler, RecordTypeAnnotationPositionalFieldHandler, RedirectingConstructorInvocationHandler, RegularFormalParameterHandler, RelationalPatternHandler, RestPatternElementHandler, RethrowExpressionHandler, ReturnStatementHandler, ScriptTagHandler, SemicolonEnumDeclarationBodyHandler, SemicolonInstanceDeclarationBodyHandler, SetOrMapLiteralHandler, SetterDeclarationHandler, ShowCombinatorHandler, SimpleStringLiteralHandler, SpreadElementHandler, StaticQualifierHandler, StringInterpolationHandler, SuperConstructorInvocationHandler, SuperFormalParameterHandler, SuperReferenceHandler, SwitchCaseHandler, SwitchDefaultHandler, SwitchExpressionCaseHandler, SwitchExpressionHandler, SwitchPatternCaseHandler, SwitchStatementHandler, SymbolLiteralHandler, ThisExpressionHandler, ThrowExpressionHandler, TopLevelFunctionDeclarationHandler, TopLevelGetterDeclarationHandler, TopLevelSetterDeclarationHandler, TopLevelVariable2Handler, TopLevelVariablesDeclarationHandler, TryStatementHandler, TypeArgumentListHandler, TypeLiteralHandler, TypeParameterHandler, TypeParameterListHandler, UnaryOperatorInvocationHandler, UnqualifiedFunctionInvocationHandler, UnqualifiedNameAssignmentTargetHandler, UnqualifiedNameExpressionHandler, WhenClauseHandler, WhileStatementHandler, WildcardPatternHandler, WithClauseHandler, YieldStatementHandler), experimental)
+  ScriptTagHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleScriptTag (method: void Function(ScriptTag))
+  SemicolonEnumDeclarationBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSemicolonEnumDeclarationBody (method: void Function(SemicolonEnumDeclarationBody))
+  SemicolonInstanceDeclarationBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSemicolonInstanceDeclarationBody (method: void Function(SemicolonInstanceDeclarationBody))
+  SetOrMapLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSetOrMapLiteral (method: void Function(SetOrMapLiteral))
+  SetterDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSetterDeclaration (method: void Function(SetterDeclaration))
+  ShowCombinatorHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleShowCombinator (method: void Function(ShowCombinator))
+  SimpleStringLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSimpleStringLiteral (method: void Function(SimpleStringLiteral))
+  SpreadElementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSpreadElement (method: void Function(SpreadElement))
+  StaticQualifierHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleStaticQualifier (method: void Function(StaticQualifier))
+  StringInterpolationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleStringInterpolation (method: void Function(StringInterpolation))
+  SuperConstructorInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSuperConstructorInvocation (method: void Function(SuperConstructorInvocation))
+  SuperFormalParameterHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSuperFormalParameter (method: void Function(SuperFormalParameter))
+  SuperReferenceHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSuperReference (method: void Function(SuperReference))
+  SwitchCaseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSwitchCase (method: void Function(SwitchCase))
+  SwitchDefaultHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSwitchDefault (method: void Function(SwitchDefault))
+  SwitchExpressionCaseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSwitchExpressionCase (method: void Function(SwitchExpressionCase))
+  SwitchExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSwitchExpression (method: void Function(SwitchExpression))
+  SwitchPatternCaseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSwitchPatternCase (method: void Function(SwitchPatternCase))
+  SwitchStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSwitchStatement (method: void Function(SwitchStatement))
+  SymbolLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleSymbolLiteral (method: void Function(SymbolLiteral))
+  ThisExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleThisExpression (method: void Function(ThisExpression))
+  ThrowExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleThrowExpression (method: void Function(ThrowExpression))
+  TopLevelFunctionDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTopLevelFunctionDeclaration (method: void Function(TopLevelFunctionDeclaration))
+  TopLevelGetterDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTopLevelGetterDeclaration (method: void Function(TopLevelGetterDeclaration))
+  TopLevelSetterDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTopLevelSetterDeclaration (method: void Function(TopLevelSetterDeclaration))
+  TopLevelVariable2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTopLevelVariable2 (method: void Function(TopLevelVariable2))
+  TopLevelVariablesDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTopLevelVariablesDeclaration (method: void Function(TopLevelVariablesDeclaration))
+  TryStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTryStatement (method: void Function(TryStatement))
+  TypeArgumentListHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTypeArgumentList (method: void Function(TypeArgumentList))
+  TypeLiteralHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTypeLiteral (method: void Function(TypeLiteral))
+  TypeParameterHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTypeParameter (method: void Function(TypeParameter))
+  TypeParameterListHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleTypeParameterList (method: void Function(TypeParameterList))
+  UnaryOperatorInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleUnaryOperatorInvocation (method: void Function(UnaryOperatorInvocation))
+  UnqualifiedFunctionInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleUnqualifiedFunctionInvocation (method: void Function(UnqualifiedFunctionInvocation))
+  UnqualifiedNameAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleUnqualifiedNameAssignmentTarget (method: void Function(UnqualifiedNameAssignmentTarget))
+  UnqualifiedNameExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleUnqualifiedNameExpression (method: void Function(UnqualifiedNameExpression))
+  WhenClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleWhenClause (method: void Function(WhenClause))
+  WhileStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleWhileStatement (method: void Function(WhileStatement))
+  WildcardPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleWildcardPattern (method: void Function(WildcardPattern))
+  WithClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleWithClause (method: void Function(WithClause))
+  YieldStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleYieldStatement (method: void Function(YieldStatement))
 package:analyzer/analysis_rule/rule_state.dart:
   dart2_12 (static getter: Version)
   dart3 (static getter: Version)

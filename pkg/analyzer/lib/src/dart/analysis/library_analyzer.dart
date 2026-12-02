@@ -378,6 +378,9 @@ class LibraryAnalyzer {
     );
     _registerLintRules((rule) {
       rule.registerNodeProcessors2(nodeRegistry, context);
+      if (rule.createHandler(context) case var handler?) {
+        nodeRegistry.addHandler(rule, handler);
+      }
     });
 
     var visitor = AnalysisRuleVisitor2(
