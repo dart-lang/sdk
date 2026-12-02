@@ -464,6 +464,21 @@ void buildFinalizerBaseSetIsolate(
   builder.addNullConstant();
 }
 
+/// Build IR for FinalizerBase._exchangeEntriesCollectedWithNull.
+void buildFinalizerBaseExchangeEntriesCollectedWithNull(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+) {
+  final finalizer = builder.pop();
+  builder.push(finalizer);
+  // No GC from here until the store.
+  // Loaded value is left on the stack as a result.
+  builder.addLoadInstanceField(objectLayout.FinalizerBase_entriesCollected);
+  builder.push(finalizer);
+  builder.addNullConstant();
+  builder.addStoreInstanceField(objectLayout.FinalizerBase_entriesCollected);
+}
+
 void buildFinalizerEntryAllocate(
   FlowGraphBuilder builder,
   ObjectLayout objectLayout,
@@ -1811,6 +1826,27 @@ final class VmRecognizedMethods(
     },
     index.getProcedure(
       'dart:_internal',
+      'FinalizerBase',
+      'get:_detachments',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerBase_detachments);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerBase',
+      'set:_detachments',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceSetter(builder, objectLayout.FinalizerBase_detachments);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerBase',
+      '_exchangeEntriesCollectedWithNull',
+    ): (FlowGraphBuilder builder) {
+      buildFinalizerBaseExchangeEntriesCollectedWithNull(builder, objectLayout);
+    },
+    index.getProcedure(
+      'dart:_internal',
       'FinalizerEntry',
       'allocate',
     ): (FlowGraphBuilder builder) {
@@ -1819,6 +1855,48 @@ final class VmRecognizedMethods(
         objectLayout,
         index.getClass('dart:_internal', 'FinalizerEntry'),
       );
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:value',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_value);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:detach',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_detach);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:token',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_token);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'set:token',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceSetter(builder, objectLayout.FinalizerEntry_token);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:next',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_next);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:externalSize',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_externalSize);
     },
     index.getTopLevelProcedure('dart:_internal', 'reachabilityFence'):
         buildReachabilityFence,
@@ -2321,6 +2399,20 @@ final class VmRecognizedMethods(
       '_fromAddress',
     ): (FlowGraphBuilder builder) {
       buildPointerFromAddress(builder, objectLayout, _ffiPointerClass);
+    },
+    index.getProcedure(
+      'dart:ffi',
+      '_NativeFinalizer',
+      'get:_callback',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.NativeFinalizer_callback);
+    },
+    index.getProcedure(
+      'dart:ffi',
+      '_NativeFinalizer',
+      'set:_callback',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceSetter(builder, objectLayout.NativeFinalizer_callback);
     },
     for (ArrayKind arrayKind in [
       .int8ByteData,

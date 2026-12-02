@@ -215,6 +215,10 @@ class ObjectLayout {
     'dart:core',
     '_FinalizerImpl',
   );
+  late final ast.Class _expandoClass = _libraryIndex.getClass(
+    'dart:core',
+    'Expando',
+  );
   late final ast.Class _linkedHashBaseClass = _libraryIndex.getClass(
     'dart:_compact_hash',
     '_LinkedHashBase',
@@ -242,6 +246,14 @@ class ObjectLayout {
   late final ast.Class _sendPortClass = _libraryIndex.getClass(
     'dart:isolate',
     'SendPort',
+  );
+  late final ast.Class _ffiPointerClass = _libraryIndex.getClass(
+    'dart:ffi',
+    'Pointer',
+  );
+  late final ast.Class _nativeFinalizerClass = _libraryIndex.getClass(
+    'dart:ffi',
+    '_NativeFinalizer',
   );
   // Synthetic common base class for all typed data lists and ffi Pointer.
   late final ast.Class _pointerBaseClass = ast.Class(
@@ -410,6 +422,28 @@ class ObjectLayout {
     ),
     vmOffsets.FinalizerBase_all_entries_offset,
   );
+  late final CField FinalizerBase_detachments = _createBuiltinField(
+    _finalizerBaseClass,
+    'detachments',
+    ast.InterfaceType(
+      _expandoClass,
+      .nullable,
+      ast.DartTypeList(
+        ast.InterfaceType(
+          _coreTypes.setClass,
+          .nonNullable,
+          ast.DartTypeList(_coreTypes.nonNullableRawType(_finalizerEntryClass)),
+        ),
+      ),
+    ),
+    vmOffsets.FinalizerBase_detachments_offset,
+  );
+  late final CField FinalizerBase_entriesCollected = _createBuiltinField(
+    _finalizerBaseClass,
+    'entriesCollected',
+    _coreTypes.nullableRawType(_finalizerEntryClass),
+    vmOffsets.FinalizerBase_entries_collected_offset,
+  );
   late final CField FinalizerEntry_value = _createBuiltinField(
     _finalizerEntryClass,
     'value',
@@ -434,11 +468,18 @@ class ObjectLayout {
     _coreTypes.nonNullableRawType(_finalizerBaseClass),
     vmOffsets.FinalizerEntry_finalizer_offset,
   );
+  late final CField FinalizerEntry_next = _createBuiltinField(
+    _finalizerEntryClass,
+    'next',
+    _coreTypes.nullableRawType(_finalizerEntryClass),
+    vmOffsets.FinalizerEntry_next_offset,
+  );
   late final CField FinalizerEntry_externalSize = _createBuiltinField(
     _finalizerEntryClass,
     'externalSize',
     _coreTypes.intNonNullableRawType, // intptr_t
     vmOffsets.FinalizerEntry_external_size_offset,
+    isUnboxed: true,
   );
 
   // dart:async
@@ -516,6 +557,14 @@ class ObjectLayout {
     _coreTypes.intNonNullableRawType,
     vmOffsets.TypedDataView_offset_in_bytes_offset,
     isFinal: true,
+  );
+
+  // dart:ffi
+  late final CField NativeFinalizer_callback = _createBuiltinField(
+    _nativeFinalizerClass,
+    'callback',
+    _coreTypes.nonNullableRawType(_ffiPointerClass),
+    vmOffsets.NativeFinalizer_callback_offset,
   );
 
   // External non-Dart fields.
@@ -680,6 +729,7 @@ class ObjectLayout {
       vmOffsets.Pointer_InstanceSize,
       vmOffsets.Pointer_type_arguments_offset,
     ),
+    '_NativeFinalizer': vmOffsets.NativeFinalizer_InstanceSize,
   };
 
   late final Map<String, Object> _dartNativewrappersInstanceLayout = {
