@@ -590,6 +590,106 @@ CommentReference
 ''');
   }
 
+  test_class_constructor_named_qualified_importPrefix_preferredOverField() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  int foo = 0;
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_importPrefix_preferredOverGetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  int get foo => 0;
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
   test_class_constructor_named_qualified_importPrefix_preferredOverInheritedGetter() async {
     var result = await resolveTestCodeWithDiagnostics('''
 import '' as p;
@@ -746,6 +846,221 @@ CommentReference
 ''');
   }
 
+  test_class_constructor_named_qualified_importPrefix_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  void foo() {}
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_importPrefix_preferredOverSetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  set foo(int value) {}
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_onTypedef_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  void foo() {}
+}
+typedef B = A;
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@typeAlias::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@typeAlias::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverField() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  int foo = 0;
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverGetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  int get foo => 0;
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
   test_class_constructor_named_qualified_preferredOverInheritedGetter() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -863,6 +1178,82 @@ CommentReference
     element: <testLibrary>::@class::B::@constructor::foo
     staticType: null
   element: <testLibrary>::@class::B::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  void foo() {}
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverSetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  set foo(int value) {}
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
 ''');
   }
 
@@ -1425,16 +1816,12 @@ CommentReference
 ''');
   }
 
-  test_class_instanceMethod_qualified_importPrefix_sameNameAsConstructor() async {
+  test_class_instanceMethod_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
-import '' as p;
+/// [foo]
 class A {
-  A.foo();
   void foo() {}
 }
-
-/// [p.A.foo]
-void f() {}
 ''');
 
     var node = result.findNode.singleCommentReference;
@@ -1442,81 +1829,22 @@ void f() {}
 CommentReference
   components
     CommentReferenceComponent
-      name: p
-      element: <testLibraryFragment>::@prefix::p
-    CommentReferenceComponent
-      period: .
-      name: A
-      element: <testLibrary>::@class::A
-    CommentReferenceComponent
-      period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
-  expression: PropertyAccess
-    target: PrefixedIdentifier
-      prefix: SimpleIdentifier
-        token: p
-        element: <testLibraryFragment>::@prefix::p
-        staticType: null
-      period: .
-      identifier: SimpleIdentifier
-        token: A
-        element: <testLibrary>::@class::A
-        staticType: null
-      element: <testLibrary>::@class::A
-      staticType: null
-    operator: .
-    propertyName: SimpleIdentifier
-      token: foo
-      element: <testLibrary>::@class::A::@method::foo
-      staticType: null
-    staticType: null
-  element: <testLibrary>::@class::A::@method::foo
-''');
-  }
-
-  test_class_instanceMethod_qualified_sameNameAsConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics('''
-class A {
-  A.foo();
-  void foo() {}
-}
-
-/// [A.foo]
-void f() {}
-''');
-
-    var node = result.findNode.singleCommentReference;
-    assertResolvedNodeText(node, r'''
-CommentReference
-  components
-    CommentReferenceComponent
-      name: A
-      element: <testLibrary>::@class::A
-    CommentReferenceComponent
-      period: .
-      name: foo
-      element: <testLibrary>::@class::A::@method::foo
-  expression: PrefixedIdentifier
-    prefix: SimpleIdentifier
-      token: A
-      element: <testLibrary>::@class::A
-      staticType: null
-    period: .
-    identifier: SimpleIdentifier
-      token: foo
-      element: <testLibrary>::@class::A::@method::foo
-      staticType: null
+  expression: SimpleIdentifier
+    token: foo
     element: <testLibrary>::@class::A::@method::foo
     staticType: null
   element: <testLibrary>::@class::A::@method::foo
 ''');
   }
 
-  test_class_instanceMethod_unqualified() async {
+  test_class_instanceMethod_unqualified_sameNameAsConstructor() async {
     var result = await resolveTestCodeWithDiagnostics('''
-/// [foo]
 class A {
+  A.foo();
+
+  /// [foo]
   void foo() {}
 }
 ''');
@@ -1775,56 +2103,6 @@ CommentReference
 ''');
   }
 
-  test_class_instanceSetter_qualified_importPrefix_sameNameAsConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics('''
-import '' as p;
-class A {
-  A.foo();
-  set foo(int value) {}
-}
-
-/// [p.A.foo]
-void f() {}
-''');
-
-    var node = result.findNode.singleCommentReference;
-    assertResolvedNodeText(node, r'''
-CommentReference
-  components
-    CommentReferenceComponent
-      name: p
-      element: <testLibraryFragment>::@prefix::p
-    CommentReferenceComponent
-      period: .
-      name: A
-      element: <testLibrary>::@class::A
-    CommentReferenceComponent
-      period: .
-      name: foo
-      element: <testLibrary>::@class::A::@setter::foo
-  expression: PropertyAccess
-    target: PrefixedIdentifier
-      prefix: SimpleIdentifier
-        token: p
-        element: <testLibraryFragment>::@prefix::p
-        staticType: null
-      period: .
-      identifier: SimpleIdentifier
-        token: A
-        element: <testLibrary>::@class::A
-        staticType: null
-      element: <testLibrary>::@class::A
-      staticType: null
-    operator: .
-    propertyName: SimpleIdentifier
-      token: foo
-      element: <testLibrary>::@class::A::@setter::foo
-      staticType: null
-    staticType: null
-  element: <testLibrary>::@class::A::@setter::foo
-''');
-  }
-
   test_class_instanceSetter_qualified_inherited() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -1939,44 +2217,6 @@ CommentReference
     element: <testLibrary>::@class::B::@setter::foo
     staticType: null
   element: <testLibrary>::@class::B::@setter::foo
-''');
-  }
-
-  test_class_instanceSetter_qualified_sameNameAsConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics('''
-class A {
-  A.foo();
-  set foo(int value) {}
-}
-
-/// [A.foo]
-void f() {}
-''');
-
-    var node = result.findNode.singleCommentReference;
-    assertResolvedNodeText(node, r'''
-CommentReference
-  components
-    CommentReferenceComponent
-      name: A
-      element: <testLibrary>::@class::A
-    CommentReferenceComponent
-      period: .
-      name: foo
-      element: <testLibrary>::@class::A::@setter::foo
-  expression: PrefixedIdentifier
-    prefix: SimpleIdentifier
-      token: A
-      element: <testLibrary>::@class::A
-      staticType: null
-    period: .
-    identifier: SimpleIdentifier
-      token: foo
-      element: <testLibrary>::@class::A::@setter::foo
-      staticType: null
-    element: <testLibrary>::@class::A::@setter::foo
-    staticType: null
-  element: <testLibrary>::@class::A::@setter::foo
 ''');
   }
 
@@ -5513,6 +5753,45 @@ CommentReference
 ''');
   }
 
+  test_enum_constructor_named_qualified_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+enum E {
+  v.foo();
+  const E.foo();
+  void foo() {}
+}
+
+/// [E.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: E
+      element: <testLibrary>::@enum::E
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@enum::E::@constructor::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@enum::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@enum::E::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@enum::E::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::foo
+''');
+  }
+
   test_enum_instanceGetter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 /// [foo]
@@ -6614,6 +6893,94 @@ CommentReference
       staticType: null
     staticType: null
   element: <testLibrary>::@extensionType::A::@constructor::named
+''');
+  }
+
+  test_extensionType_constructor_named_qualified_importPrefix_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+extension type A(int it) {
+  A.foo(this.it);
+  void foo() {}
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@extensionType::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@extensionType::A
+        staticType: null
+      element: <testLibrary>::@extensionType::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@constructor::foo
+''');
+  }
+
+  test_extensionType_constructor_named_qualified_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension type A(int it) {
+  A.foo(this.it);
+  void foo() {}
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@extensionType::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@extensionType::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@extensionType::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@constructor::foo
 ''');
   }
 
