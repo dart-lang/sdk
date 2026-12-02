@@ -1,11 +1,14 @@
-## 27.2.2-wip
+## 28.0.0-wip
 
-- Update `package:sse` to `^5.0.0-wip` and allow `chrome-extension://` origins
+- Add optional `originCheck` callback to `DebugSettings` to allow additional
+  cross-origin requests to the injected client handler.
+
+**Breaking changes**
+
+- Update `package:sse` to `^5.0.0` and allow `chrome-extension://` origins
   on SSE debug handlers.
 - Validate `Host` and `Origin` headers in `DevHandler` and restrict
   `ExtensionBackend` WebSocket connections to `chrome-extension://` origins.
-- Add optional `originCheck` callback to `DebugSettings` to allow additional
-  cross-origin requests to the injected client handler.
 
 ## 27.2.1
 
