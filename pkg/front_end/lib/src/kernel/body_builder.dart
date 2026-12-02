@@ -8592,6 +8592,11 @@ class BodyBuilderImpl extends StackListenerImpl
   }
 
   @override
+  void handleSwitchExpressionCaseArrow(Token arrow) {
+    debugEvent("SwitchExpressionCaseArrow");
+  }
+
+  @override
   void handleSwitchExpressionCasePattern(Token token) {
     debugEvent("SwitchExpressionCasePattern");
     assert(

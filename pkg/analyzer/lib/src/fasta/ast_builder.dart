@@ -5768,6 +5768,11 @@ class AstBuilder extends StackListener {
   }
 
   @override
+  void handleSwitchExpressionCaseArrow(Token arrow) {
+    debugEvent("SwitchExpressionCaseArrow");
+  }
+
+  @override
   void handleSwitchExpressionCasePattern(Token token) {
     debugEvent("SwitchExpressionCasePattern");
   }

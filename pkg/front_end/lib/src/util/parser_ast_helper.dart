@@ -3565,6 +3565,15 @@ abstract class AbstractParserAstListener implements Listener {
   }
 
   @override
+  void handleSwitchExpressionCaseArrow(Token arrow) {
+    SwitchExpressionCaseArrowHandle data = new SwitchExpressionCaseArrowHandle(
+      ParserAstType.HANDLE,
+      arrow: arrow,
+    );
+    seen(data);
+  }
+
+  @override
   void handleSwitchExpressionCasePattern(Token token) {
     SwitchExpressionCasePatternHandle data =
         new SwitchExpressionCasePatternHandle(
@@ -9758,6 +9767,20 @@ class SwitchCaseNoWhenClauseHandle extends ParserAstNode {
       v.visitSwitchCaseNoWhenClauseHandle(this);
 }
 
+class SwitchExpressionCaseArrowHandle extends ParserAstNode {
+  final Token arrow;
+
+  new(ParserAstType type, {required this.arrow})
+    : super("SwitchExpressionCaseArrow", type);
+
+  @override
+  Map<String, Object?> get deprecatedArguments => {"arrow": arrow};
+
+  @override
+  R accept<R>(ParserAstVisitor<R> v) =>
+      v.visitSwitchExpressionCaseArrowHandle(this);
+}
+
 class SwitchExpressionCasePatternHandle extends ParserAstNode {
   final Token token;
 
@@ -10999,6 +11022,7 @@ abstract class ParserAstVisitor<R> {
   R visitNoTypeVariablesHandle(NoTypeVariablesHandle node);
   R visitOperatorHandle(OperatorHandle node);
   R visitSwitchCaseNoWhenClauseHandle(SwitchCaseNoWhenClauseHandle node);
+  R visitSwitchExpressionCaseArrowHandle(SwitchExpressionCaseArrowHandle node);
   R visitSwitchExpressionCasePatternHandle(
     SwitchExpressionCasePatternHandle node,
   );
@@ -12300,6 +12324,11 @@ class RecursiveParserAstVisitor implements ParserAstVisitor<void> {
   @override
   void visitSwitchCaseNoWhenClauseHandle(SwitchCaseNoWhenClauseHandle node) =>
       node.visitChildren(this);
+
+  @override
+  void visitSwitchExpressionCaseArrowHandle(
+    SwitchExpressionCaseArrowHandle node,
+  ) => node.visitChildren(this);
 
   @override
   void visitSwitchExpressionCasePatternHandle(
@@ -13813,6 +13842,11 @@ class RecursiveParserAstVisitorWithDefaultNodeAsync
   @override
   Future<void> visitSwitchCaseNoWhenClauseHandle(
     SwitchCaseNoWhenClauseHandle node,
+  ) => defaultNode(node);
+
+  @override
+  Future<void> visitSwitchExpressionCaseArrowHandle(
+    SwitchExpressionCaseArrowHandle node,
   ) => defaultNode(node);
 
   @override

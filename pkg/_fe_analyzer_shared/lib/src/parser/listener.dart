@@ -2128,6 +2128,16 @@ abstract class Listener implements UnescapeErrorListener {
     logEvent("SwitchCaseNoWhenClause");
   }
 
+  /// Invoked after the pattern and the guard (if any) of a switch expression
+  /// case have been parsed, but before its body is parsed.
+  ///
+  /// [arrow] is the `=>` token separating the case's head from its body. (In
+  /// case of error recovery, it might be a `:` token or a synthetic `=>`
+  /// token.)
+  void handleSwitchExpressionCaseArrow(Token arrow) {
+    logEvent("SwitchExpressionCaseArrow");
+  }
+
   void handleSwitchExpressionCasePattern(Token token) {
     logEvent("SwitchExpressionCasePattern");
   }

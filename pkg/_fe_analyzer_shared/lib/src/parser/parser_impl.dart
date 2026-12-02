@@ -12509,6 +12509,7 @@ class Parser {
         } else {
           arrow = ensureFunctionArrow(token);
         }
+        listener.handleSwitchExpressionCaseArrow(arrow);
         token = arrow;
         mayParseFunctionExpressions = true;
         token = parseExpression(token);
