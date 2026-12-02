@@ -2573,18 +2573,28 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       }
     } else if (name.name == null) {
       collector.completionLocation = CompletionLocation.patternFieldPattern;
-      var parent = node.thisOrAncestorOfType<PatternVariableDeclarationImpl>();
-      if (parent == null) {
+      // `final`/`var` are only valid in matching (`GuardedPattern`) contexts,
+      // not in declaration (`PatternVariableDeclaration`,
+      // `ForEachPartsWithPattern`) or assignment (`PatternAssignment`)
+      // contexts, and type annotations are invalid in `PatternAssignment`.
+      // Match the nearest enclosing pattern context so a pattern nested inside
+      // an expression (such as a `when` guard or initializer) does not inherit
+      // an outer context.
+      var enclosingPatternContext = node.thisOrAncestorMatching(
+        (n) =>
+            n is GuardedPattern ||
+            n is PatternVariableDeclaration ||
+            n is ForEachPartsWithPattern ||
+            n is PatternAssignment,
+      );
+      var isKeywordNeeded = enclosingPatternContext is GuardedPattern;
+      if (isKeywordNeeded) {
         _forVariablePattern();
-      }
-      var isKeywordNeeded = false;
-      if (node.thisOrAncestorOfType<GuardedPattern>() != null) {
-        isKeywordNeeded = true;
       }
       _forPatternFieldName(
         name,
         isKeywordNeeded: isKeywordNeeded,
-        isTypeNeeded: true,
+        isTypeNeeded: enclosingPatternContext is! PatternAssignment,
       );
     } else {
       collector.completionLocation = CompletionLocation.patternFieldPattern;

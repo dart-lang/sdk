@@ -37,6 +37,58 @@ class ObjectPatternTest extends AbstractCompletionDriverTest
 
 mixin ObjectPatternTestCases on AbstractCompletionDriverTest {
   Future<void>
+  test_assignmentContext_pattern_first_withoutGetter_afterColon() async {
+    await computeSuggestions('''
+void f1(A1 x0) {
+  int f01;
+  int f11;
+  int g01;
+  int g11;
+  int m01;
+  int m11;
+  A1(: ^) = x0;
+}
+class A0 {
+  int f01 = 0;
+  int get g01 => 0;
+  set s01(x) {}
+  int m01() => 0;
+  static int f02 = 0;
+  static int get g02 => 0;
+  static int m02() => 0;
+  static set s02(x) {}
+}
+class A1 extends A0 {
+  int f11 = 0;
+  int get g11 => 0;
+  set s11(x) {}
+  int m11() => 0;
+  static int f12 = 0;
+  static int get g12 => 0;
+  static int m12() => 0;
+  static set s12(x) {}
+}
+''');
+    assertResponse(r'''
+location: PatternField_pattern
+locationOpType: PatternField_pattern
+suggestions
+  f01
+    kind: field
+  f11
+    kind: field
+  g01
+    kind: getter
+  g11
+    kind: getter
+  m01
+    kind: method
+  m11
+    kind: method
+''');
+  }
+
+  Future<void>
   test_declarationContext_pattern_first_withoutGetter_afterColon() async {
     await computeSuggestions('''
 void f1(A1 x0) {
@@ -123,6 +175,52 @@ suggestions
   }
 
   Future<void>
+  test_declarationContext_pattern_insideWhenGuard_withoutGetter_afterColon() async {
+    await computeSuggestions('''
+void f1(A1 x0) {
+  if (x0 case _ when (() { var A1(: ^) = x0; return true; })()) {}
+}
+class A0 {
+  int f01 = 0;
+  int get g01 => 0;
+  set s01(x) {}
+  int m01() => 0;
+  static int f02 = 0;
+  static int get g02 => 0;
+  static int m02() => 0;
+  static set s02(x) {}
+}
+class A1 extends A0 {
+  int f11 = 0;
+  int get g11 => 0;
+  set s11(x) {}
+  int m11() => 0;
+  static int f12 = 0;
+  static int get g12 => 0;
+  static int m12() => 0;
+  static set s12(x) {}
+}
+''');
+    assertResponse(r'''
+location: PatternField_pattern
+locationOpType: PatternField_pattern
+suggestions
+  f01
+    kind: field
+  f11
+    kind: field
+  g01
+    kind: getter
+  g11
+    kind: getter
+  m01
+    kind: method
+  m11
+    kind: method
+''');
+  }
+
+  Future<void>
   test_forEachPartsWithPattern_first_afterColon_withoutGetter() async {
     await computeSuggestions('''
 void f1(List<A1> x0) {
@@ -157,8 +255,6 @@ suggestions
     kind: field
   f11
     kind: field
-  final
-    kind: keyword
   g01
     kind: getter
   g11
@@ -167,8 +263,6 @@ suggestions
     kind: method
   m11
     kind: method
-  var
-    kind: keyword
 ''');
   }
 
