@@ -1112,7 +1112,7 @@ class LibraryAnalyzer {
                   libraryName: partOfName,
                 ),
               );
-            case _:
+            case PartFileKind():
               reportOnDirectiveUri(
                 diag.partOfDifferentLibrary.withArguments(
                   expectedName: enclosingFile.file.uriStr,

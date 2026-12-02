@@ -235,8 +235,6 @@ class AnalyzerStatePrinter {
           sink.writelnWithIndent('uri: ${kind.unlinked.uri}');
           expect(kind.library, isNull);
         });
-      default:
-        throw UnimplementedError('${kind.runtimeType}');
     }
   }
 
@@ -749,10 +747,8 @@ class IdProvider {
           return 'partOfName_${_fileKind.length}';
         case PartOfUriKnownFileKind():
           return 'partOfUriKnown_${_fileKind.length}';
-        case PartFileKind():
+        case PartOfUriUnknownFileKind():
           return 'partOfUriUnknown_${_fileKind.length}';
-        default:
-          throw UnimplementedError('${kind.runtimeType}');
       }
     }();
   }
