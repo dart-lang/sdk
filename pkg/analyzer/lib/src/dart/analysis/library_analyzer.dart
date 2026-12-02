@@ -680,6 +680,28 @@ class LibraryAnalyzer {
     _computeConstants();
   }
 
+  /// Returns the diagnostic for including [part] into [container], if they are
+  /// not in the same package, or not both inside or outside of `lib`.
+  LocatableDiagnostic? _partBoundaryDiagnostic({
+    required FileState container,
+    required FileState part,
+  }) {
+    if (!_libraryElement.featureSet.isEnabled(Feature.enhanced_parts)) {
+      return null;
+    }
+
+    if (part.languagePackage != container.languagePackage) {
+      return diag.partInDifferentPackage;
+    }
+
+    // Exactly the files in `lib` have `package:` URIs.
+    if (part.uri.isScheme('package') != container.uri.isScheme('package')) {
+      return diag.partAcrossLibDirectory;
+    }
+
+    return null;
+  }
+
   /// Invokes [register] for each enabled lint rule, timing it if enabled.
   void _registerLintRules(void Function(AbstractAnalysisRule rule) register) {
     for (var rule in _analysisOptions.lintRules) {
@@ -1102,20 +1124,33 @@ class LibraryAnalyzer {
             }
           }
         case PartOfUriFileKind():
-          reportOnDirectiveUri(
-            diag.partOfDifferentLibrary.withArguments(
-              expectedName: enclosingFile.file.uriStr,
-              actualName: includedKind.parentUriStr,
-            ),
-          );
+          // A part in `lib` resolves a relative `part of` URI against its
+          // `package:` URI, so a boundary crossing is the likely reason for the
+          // mismatch, and the better error.
+          if (_partBoundaryDiagnostic(
+                container: enclosingFile.file,
+                part: includedFile,
+              )
+              case var diagnostic?) {
+            reportOnDirectiveUri(diagnostic);
+          } else {
+            reportOnDirectiveUri(
+              diag.partOfDifferentLibrary.withArguments(
+                expectedName: enclosingFile.file.uriStr,
+                actualName: includedKind.parentUriStr,
+              ),
+            );
+          }
       }
       return;
     }
 
-    if (_libraryElement.featureSet.isEnabled(Feature.enhanced_parts)) {
-      if (includedFile.languagePackage != enclosingFile.file.languagePackage) {
-        reportOnDirectiveUri(diag.partInDifferentPackage);
-      }
+    if (_partBoundaryDiagnostic(
+          container: enclosingFile.file,
+          part: includedFile,
+        )
+        case var diagnostic?) {
+      reportOnDirectiveUri(diagnostic);
     }
 
     if (directive != null) {
