@@ -1831,13 +1831,9 @@ DART_FORCE_INLINE void Simulator::DecodeType01(Instr* instr) {
             // Format(instr, "smull'cond's 'rd, 'rn, 'rm, 'rs");
             int64_t result;
             if (instr->Bits(21, 3) == 4) {  // umull
-              uint64_t left_op = static_cast<uint32_t>(rm_val);
-              uint64_t right_op = static_cast<uint32_t>(rs_val);
-              result = left_op * right_op;  // Unsigned multiplication.
-            } else {                        // smull
-              int64_t left_op = static_cast<int32_t>(rm_val);
-              int64_t right_op = static_cast<int32_t>(rs_val);
-              result = left_op * right_op;  // Signed multiplication.
+              result = Utils::MulUnsigned32To64(rm_val, rs_val);
+            } else {  // smull
+              result = Utils::MulSigned32To64(rm_val, rs_val);
             }
             int32_t hi_res = Utils::High32Bits(result);
             int32_t lo_res = Utils::Low32Bits(result);
@@ -1872,19 +1868,14 @@ DART_FORCE_INLINE void Simulator::DecodeType01(Instr* instr) {
             int64_t accum = Utils::LowHighTo64Bits(accum_lo, accum_hi);
             int64_t result;
             if (instr->Bits(21, 3) == 5) {  // umlal
-              uint64_t left_op = static_cast<uint32_t>(rm_val);
-              uint64_t right_op = static_cast<uint32_t>(rs_val);
-              result = accum + left_op * right_op;  // Unsigned multiplication.
-            } else if (instr->Bits(21, 3) == 7) {   // smlal
-              int64_t left_op = static_cast<int32_t>(rm_val);
-              int64_t right_op = static_cast<int32_t>(rs_val);
-              result = accum + left_op * right_op;  // Signed multiplication.
+              result = accum + Utils::MulUnsigned32To64(rm_val, rs_val);
+            } else if (instr->Bits(21, 3) == 7) {  // smlal
+              result = Utils::AddWithWrapAround(
+                  accum, Utils::MulSigned32To64(rm_val, rs_val));
             } else {
               ASSERT(instr->Bits(21, 3) == 2);  // umaal
               ASSERT(!instr->HasS());
-              uint64_t left_op = static_cast<uint32_t>(rm_val);
-              uint64_t right_op = static_cast<uint32_t>(rs_val);
-              result = left_op * right_op +  // Unsigned multiplication.
+              result = Utils::MulUnsigned32To64(rm_val, rs_val) +
                        static_cast<uint32_t>(rd_lo_val) +
                        static_cast<uint32_t>(rd_hi_val);
             }

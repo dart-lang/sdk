@@ -3102,17 +3102,17 @@ void Simulator::DecodeMiscDP3Source(Instr* instr) {
   } else if ((instr->Bits(29, 3) == 4) && (instr->Bit(15) == 0)) {
     if (instr->Bits(21, 3) == 5) {
       // Format(instr, "umaddl 'rd, 'rn, 'rm, 'ra");
-      const uint64_t rn_val = static_cast<uint32_t>(get_wregister(rn, R31IsZR));
-      const uint64_t rm_val = static_cast<uint32_t>(get_wregister(rm, R31IsZR));
       const uint64_t ra_val = get_register(ra, R31IsZR);
-      const uint64_t alu_out = ra_val + (rn_val * rm_val);
+      const uint64_t alu_out =
+          ra_val + Utils::MulUnsigned32To64(get_wregister(rn, R31IsZR),
+                                            get_wregister(rm, R31IsZR));
       set_register(instr, rd, alu_out, R31IsZR);
     } else {
       // Format(instr, "smaddl 'rd, 'rn, 'rm, 'ra");
-      const int64_t rn_val = static_cast<int32_t>(get_wregister(rn, R31IsZR));
-      const int64_t rm_val = static_cast<int32_t>(get_wregister(rm, R31IsZR));
       const int64_t ra_val = get_register(ra, R31IsZR);
-      const int64_t alu_out = ra_val + (rn_val * rm_val);
+      const int64_t alu_out =
+          ra_val + Utils::MulSigned32To64(get_wregister(rn, R31IsZR),
+                                          get_wregister(rm, R31IsZR));
       set_register(instr, rd, alu_out, R31IsZR);
     }
   } else {
@@ -3141,8 +3141,8 @@ void Simulator::DecodeConditionalSelect(Instr* instr) {
     }
   } else if ((instr->Bits(29, 2) == 0) && (instr->Bits(10, 2) == 1)) {
     // Format(instr, "csinc'sf'cond 'rd, 'rn, 'rm");
-    result64 = rm_val64 + 1;
-    result32 = rm_val32 + 1;
+    result64 = Utils::AddWithWrapAround<int64_t>(rm_val64, 1);
+    result32 = Utils::AddWithWrapAround<int32_t>(rm_val32, 1);
     if (ConditionallyExecute(instr)) {
       result64 = rn_val64;
       result32 = rn_val32;
@@ -3400,10 +3400,10 @@ void Simulator::DecodeSIMDThreeSame(Instr* instr) {
         }
       } else if ((U == 0) && (opcode == 0x10)) {
         // Format(instr, "vadd'vsz 'vd, 'vn, 'vm");
-        res = vn_val + vm_val;
+        res = Utils::AddWithWrapAround(vn_val, vm_val);
       } else if ((U == 1) && (opcode == 0x10)) {
         // Format(instr, "vsub'vsz 'vd, 'vn, 'vm");
-        res = vn_val - vm_val;
+        res = Utils::SubWithWrapAround(vn_val, vm_val);
       } else if ((U == 0) && (opcode == 0x13)) {
         // Format(instr, "vmul'vsz 'vd, 'vn, 'vm");
         res = Utils::MulWithWrapAround(vn_val, vm_val);
@@ -3490,10 +3490,10 @@ void Simulator::DecodeSIMDThreeSame(Instr* instr) {
         }
       } else if ((U == 0) && (opcode == 0x10)) {
         // Format(instr, "vadd'vsz 'vd, 'vn, 'vm");
-        res = vn_val + vm_val;
+        res = Utils::AddWithWrapAround(vn_val, vm_val);
       } else if ((U == 1) && (opcode == 0x10)) {
         // Format(instr, "vsub'vsz 'vd, 'vn, 'vm");
-        res = vn_val - vm_val;
+        res = Utils::SubWithWrapAround(vn_val, vm_val);
       } else if ((U == 0) && (opcode == 0x1a)) {
         if (instr->Bit(23) == 0) {
           // Format(instr, "vadd'vsz 'vd, 'vn, 'vm");
@@ -3684,10 +3684,8 @@ void Simulator::DecodeSIMDTwoReg(Instr* instr) {
       // Format(instr, "vabsw 'vd, 'vn");
       for (int i = 0; i < 4; i++) {
         const int32_t vn_val = get_vregisters(vn, i);
-        const uint32_t abs_val = vn_val < 0
-                                     ? (0u - static_cast<uint32_t>(vn_val))
-                                     : static_cast<uint32_t>(vn_val);
-        set_vregisters(vd, i, static_cast<int32_t>(abs_val));
+        set_vregisters(vd, i,
+                       vn_val < 0 ? Utils::NegWithWrapAround(vn_val) : vn_val);
       }
     } else {
       UnimplementedInstruction(instr);
@@ -3714,8 +3712,8 @@ void Simulator::DecodeSIMDTwoReg(Instr* instr) {
     if (sz == 2) {
       // Format(instr, "vnegw 'vd, 'vn");
       for (int i = 0; i < 4; i++) {
-        const uint32_t vn_val = static_cast<uint32_t>(get_vregisters(vn, i));
-        set_vregisters(vd, i, static_cast<int32_t>(0u - vn_val));
+        const int32_t vn_val = get_vregisters(vn, i);
+        set_vregisters(vd, i, Utils::NegWithWrapAround(vn_val));
       }
     } else {
       UnimplementedInstruction(instr);
