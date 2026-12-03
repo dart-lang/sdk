@@ -78,12 +78,14 @@ class _AssignedVariablesDataExtractor extends AstDataExtractor<_Data> {
       );
     }
     if (!currentAssignedVariables.isTracked(node)) return null;
+    var writtenAfter = currentAssignedVariables.writtenAfterNode(node);
     return _Data(
       _convertVars(currentAssignedVariables.declaredInNode(node)),
       _convertVars(currentAssignedVariables.readInNode(node)),
       _convertVars(currentAssignedVariables.readCapturedInNode(node)),
       _convertVars(currentAssignedVariables.writtenInNode(node)),
       _convertVars(currentAssignedVariables.capturedInNode(node)),
+      writtenAfter: writtenAfter == null ? null : _convertVars(writtenAfter),
     );
   }
 
@@ -148,13 +150,17 @@ class _AssignedVariablesDataInterpreter implements DataInterpreter<_Data> {
       parts.add('read=${_setToString(actualData.read)}');
     }
     if (actualData.readCaptured.isNotEmpty) {
-      parts.add('read=${_setToString(actualData.readCaptured)}');
+      parts.add('readCaptured=${_setToString(actualData.readCaptured)}');
     }
     if (actualData.assigned.isNotEmpty) {
       parts.add('assigned=${_setToString(actualData.assigned)}');
     }
     if (actualData.captured.isNotEmpty) {
       parts.add('captured=${_setToString(actualData.captured)}');
+    }
+    if (actualData.writtenAfter case var writtenAfter?
+        when writtenAfter.isNotEmpty) {
+      parts.add('writtenAfter=${_setToString(writtenAfter)}');
     }
     if (parts.isEmpty) return 'none';
     return parts.join(', ');
@@ -172,7 +178,9 @@ class _AssignedVariablesDataInterpreter implements DataInterpreter<_Data> {
 
   @override
   bool isEmpty(_Data actualData) =>
-      actualData.assigned.isEmpty && actualData.captured.isEmpty;
+      actualData.assigned.isEmpty &&
+      actualData.captured.isEmpty &&
+      (actualData.writtenAfter?.isEmpty ?? true);
 
   String _setToString(Set<String> values) {
     List<String> sortedValues = values.toList()..sort();
@@ -191,11 +199,17 @@ class _Data {
 
   final Set<String> captured;
 
+  /// For closures, local functions, and late variable initializers, the
+  /// variables that might be written after the node is created; otherwise
+  /// `null`.
+  final Set<String>? writtenAfter;
+
   new(
     this.declared,
     this.read,
     this.readCaptured,
     this.assigned,
-    this.captured,
-  );
+    this.captured, {
+    this.writtenAfter,
+  });
 }

@@ -623,12 +623,11 @@ class VariableUseGenerator extends Generator {
 
   @override
   InternalPattern buildPatternAssignment(Token token) {
-    InternalPattern pattern = intern.createAssignedVariablePattern(
-      token.charOffset,
-      variable,
-    );
-    _helper.registerVariableAssignment(variable);
-    return pattern;
+    // Note: the write to [variable] is registered by
+    // `BodyBuilder.handlePatternAssignment`, after the right hand side of the
+    // pattern assignment has been built, so that the order of writes seen by
+    // [AssignedVariables] matches evaluation order.
+    return intern.createAssignedVariablePattern(token.charOffset, variable);
   }
 
   @override
@@ -6106,13 +6105,22 @@ class DelayedAssignment extends ContextAwareGenerator {
 
   String assignmentOperator;
 
+  /// The position of this assignment's write in the order of writes,
+  /// reserved when this generator is created.
+  ///
+  /// This generator may not be built until after code that executes later
+  /// has been visited, so the write must be registered at the reserved
+  /// position in order for `AssignedVariables.writtenAfter` to be accurate.
+  final int _writeCount;
+
   new(
     ExpressionGeneratorHelper helper,
     Token token,
     Generator generator,
     this.value,
     this.assignmentOperator,
-  ) : super(helper, token, generator);
+  ) : _writeCount = helper.reserveWriteCount(),
+      super(helper, token, generator);
 
   @override
   // Coverage-ignore(suite): Not run.
@@ -6120,12 +6128,18 @@ class DelayedAssignment extends ContextAwareGenerator {
 
   @override
   InternalExpression buildSimpleRead() {
-    return handleAssignment(false);
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => handleAssignment(false),
+    );
   }
 
   @override
   InternalExpression buildForEffect() {
-    return handleAssignment(true);
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => handleAssignment(true),
+    );
   }
 
   InternalExpression handleAssignment(bool voidContext) {
@@ -6275,12 +6289,19 @@ class DelayedAssignment extends ContextAwareGenerator {
 class DelayedPostfixIncrement extends ContextAwareGenerator {
   final Name binaryOperator;
 
+  /// The position of this increment's write in the order of writes,
+  /// reserved when this generator is created.
+  ///
+  /// See [DelayedAssignment._writeCount].
+  final int _writeCount;
+
   new(
     ExpressionGeneratorHelper helper,
     Token token,
     Generator generator,
     this.binaryOperator,
-  ) : super(helper, token, generator);
+  ) : _writeCount = helper.reserveWriteCount(),
+      super(helper, token, generator);
 
   @override
   // Coverage-ignore(suite): Not run.
@@ -6288,19 +6309,25 @@ class DelayedPostfixIncrement extends ContextAwareGenerator {
 
   @override
   InternalExpression buildSimpleRead() {
-    return generator.buildPostfixIncrement(
-      binaryOperator,
-      operatorOffset: fileOffset,
-      voidContext: false,
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => generator.buildPostfixIncrement(
+        binaryOperator,
+        operatorOffset: fileOffset,
+        voidContext: false,
+      ),
     );
   }
 
   @override
   InternalExpression buildForEffect() {
-    return generator.buildPostfixIncrement(
-      binaryOperator,
-      operatorOffset: fileOffset,
-      voidContext: true,
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => generator.buildPostfixIncrement(
+        binaryOperator,
+        operatorOffset: fileOffset,
+        voidContext: true,
+      ),
     );
   }
 

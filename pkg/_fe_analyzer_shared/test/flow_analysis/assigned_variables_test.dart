@@ -592,6 +592,457 @@ main() {
     ]);
   });
 
+  group('writtenAfter:', () {
+    late AssignedVariablesForTesting<_Node, _Variable> assignedVariables;
+    late _Variable v;
+
+    setUp(() {
+      assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      v = _Variable('v');
+      assignedVariables.declare(v);
+    });
+
+    /// Records a closure with an empty body, and returns its node.
+    _Node closure() {
+      var node = _Node();
+      assignedVariables.beginNode();
+      assignedVariables.endNode(node, isClosureOrLateVariableInitializer: true);
+      return node;
+    }
+
+    Set<_Variable> writtenAfter(_Node node) => {
+      for (var key in assignedVariables.writtenAfterNode(node)!)
+        assignedVariables.variableForKey(key),
+    };
+
+    test('ignores writes before the closure', () {
+      assignedVariables.write(v);
+      var node = closure();
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+    });
+
+    test('includes writes after the closure', () {
+      var node = closure();
+      assignedVariables.write(v);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('ignores writes inside the closure', () {
+      var node = _Node();
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      assignedVariables.endNode(node, isClosureOrLateVariableInitializer: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+    });
+
+    test('includes writes before the closure in an enclosing loop', () {
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      var node = closure();
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('includes writes after the closure in an enclosing loop', () {
+      assignedVariables.beginNode();
+      var node = closure();
+      assignedVariables.write(v);
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('includes writes in a loop that is not the immediate parent', () {
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      assignedVariables.beginNode();
+      var node = closure();
+      assignedVariables.endNode(_Node());
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('ignores writes before the closure in an enclosing non-loop', () {
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      var node = closure();
+      assignedVariables.endNode(_Node());
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+    });
+
+    test('ignores earlier writes to variables declared inside the loop', () {
+      var v2 = _Variable('v2');
+      assignedVariables.beginNode();
+      assignedVariables.declare(v2);
+      assignedVariables.write(v2);
+      var node = closure();
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+    });
+
+    test('includes later writes to variables declared inside the loop', () {
+      var v2 = _Variable('v2');
+      assignedVariables.beginNode();
+      assignedVariables.declare(v2);
+      var node = closure();
+      assignedVariables.write(v2);
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v2});
+    });
+
+    test('includes writes in a loop after the closure', () {
+      var node = closure();
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('ignores writes in a loop before the closure', () {
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      assignedVariables.endNode(_Node(), isLoop: true);
+      var node = closure();
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+    });
+
+    test('includes writes after a nested closure inside the outer one', () {
+      var outerNode = _Node();
+      assignedVariables.beginNode();
+      var innerNode = closure();
+      assignedVariables.write(v);
+      assignedVariables.endNode(
+        outerNode,
+        isClosureOrLateVariableInitializer: true,
+      );
+      assignedVariables.finish();
+      expect(writtenAfter(innerNode), {v});
+      expect(writtenAfter(outerNode), isEmpty);
+    });
+
+    test('ignores earlier writes inside an enclosing closure', () {
+      // Mimics `void g() { v = ...; () {}; }`. Even though `g` might be
+      // called again after the inner closure is created, `writtenAfter`
+      // doesn't need to account for that, because `v` is written in a
+      // function other than the one that declares it, so it's in
+      // `capturedAnywhere`.
+      var outerNode = _Node();
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      var innerNode = closure();
+      assignedVariables.endNode(
+        outerNode,
+        isClosureOrLateVariableInitializer: true,
+      );
+      assignedVariables.finish();
+      expect(writtenAfter(innerNode), isEmpty);
+      expect(assignedVariables.capturedAnywhere, {
+        assignedVariables.keyForVariable(v),
+      });
+    });
+
+    test('ignores writes inside an earlier closure', () {
+      // Mimics `void h() { v = ...; } () {};`. Even though `h` might be
+      // called after the closure is created, `writtenAfter` doesn't need to
+      // account for that, because `v` is written in a function other than
+      // the one that declares it, so it's in `capturedAnywhere`.
+      assignedVariables.beginNode();
+      assignedVariables.write(v);
+      assignedVariables.endNode(
+        _Node(),
+        isClosureOrLateVariableInitializer: true,
+      );
+      var node = closure();
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+      expect(assignedVariables.capturedAnywhere, {
+        assignedVariables.keyForVariable(v),
+      });
+    });
+
+    test('includes implicit loop writes for closures in the loop', () {
+      // This mimics the analyzer's handling of `for (v in ...) { () {}; }`:
+      // the explicit write is recorded before the loop node begins.
+      assignedVariables.write(v);
+      assignedVariables.beginNode();
+      var node = closure();
+      var loopNode = _Node();
+      assignedVariables.endNode(loopNode, isLoop: true);
+      assignedVariables.recordImplicitLoopWrite(
+        assignedVariables.getInfoForNode(loopNode),
+        v,
+      );
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+      // The implicit write is not considered to be inside the loop.
+      expect(assignedVariables.writtenInNode(loopNode), isEmpty);
+    });
+
+    test('ignores implicit loop writes for closures after the loop', () {
+      assignedVariables.write(v);
+      assignedVariables.beginNode();
+      var loopNode = _Node();
+      assignedVariables.endNode(loopNode, isLoop: true);
+      assignedVariables.recordImplicitLoopWrite(
+        assignedVariables.getInfoForNode(loopNode),
+        v,
+      );
+      var node = closure();
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+    });
+
+    test('works with deferNode', () {
+      // This mimics the way the CFE uses deferNode and storeInfo.
+      assignedVariables.beginNode();
+      var node = closure();
+      var info = assignedVariables.deferNode(isLoop: true);
+      assignedVariables.write(v);
+      assignedVariables.storeInfo(_Node(), info);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('uses the reserved write count for a write reserved before the '
+        'closure', () {
+      // This mimics the CFE's handling of `[v = e, () {}]`: the write is
+      // registered after the closure is visited.
+      var writeCount = assignedVariables.reserveWriteCount();
+      var node = closure();
+      assignedVariables.write(v, writeCount: writeCount);
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
+      expect(assignedVariables.writtenAnywhere, {
+        assignedVariables.keyForVariable(v),
+      });
+    });
+
+    test('uses the reserved write count for a write reserved after the '
+        'closure', () {
+      var node = closure();
+      var writeCount = assignedVariables.reserveWriteCount();
+      assignedVariables.write(v, writeCount: writeCount);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('keeps write counts sorted when a reserved write is registered '
+        'late', () {
+      // The write at `writeCount` is registered after a later write, so it
+      // must be inserted rather than appended; otherwise the last write would
+      // appear to be before the closure.
+      var writeCount = assignedVariables.reserveWriteCount();
+      var node = closure();
+      assignedVariables.write(v);
+      assignedVariables.write(v, writeCount: writeCount);
+      assignedVariables.finish();
+      expect(writtenAfter(node), {v});
+    });
+
+    test('writtenAfterNode returns null for non-closures', () {
+      var node = _Node();
+      assignedVariables.beginNode();
+      assignedVariables.endNode(node, isLoop: true);
+      assignedVariables.finish();
+      expect(assignedVariables.writtenAfterNode(node), isNull);
+    });
+
+    group('exclusive groups:', () {
+      test('ignores writes in a later arm', () {
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), isEmpty);
+      });
+
+      test('ignores writes later in the group but outside any arm', () {
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.endArm();
+        assignedVariables.write(v);
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), isEmpty);
+      });
+
+      test('includes writes later in the same arm', () {
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('includes writes after the group', () {
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.write(v);
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('includes writes in a later arm for closures outside any arm', () {
+        assignedVariables.beginExclusiveGroup();
+        var node = closure();
+        assignedVariables.beginArm();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('ignores writes in later arms of all enclosing groups', () {
+        var v2 = _Variable('v2');
+        assignedVariables.declare(v2);
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        assignedVariables.write(v2);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), isEmpty);
+      });
+
+      test('includes writes between the inner group and the end of the outer '
+          'arm', () {
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('uses the outer arm for closures in an inner group but outside any '
+          'inner arm', () {
+        var v2 = _Variable('v2');
+        assignedVariables.declare(v2);
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        assignedVariables.beginExclusiveGroup();
+        var node = closure();
+        assignedVariables.beginArm();
+        // Not excluded, since the closure isn't in an arm of the inner group.
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        // Excluded, since the closure is in an earlier arm of the outer group.
+        assignedVariables.write(v2);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('includes a variable if only some later writes are excluded', () {
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.write(v);
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('includes a variable if its last write is excluded but an earlier '
+          'one is not', () {
+        // The last write to `v` is excluded, but an earlier one (which is
+        // still after the closure) is not.
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('includes writes in a later arm if the group is in a loop', () {
+        assignedVariables.beginNode();
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        var node = closure();
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        assignedVariables.endNode(_Node(), isLoop: true);
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('ignores writes in a later arm when using deferNode', () {
+        // This mimics the way the CFE uses deferNode and storeInfo.
+        assignedVariables.beginExclusiveGroup();
+        assignedVariables.beginArm();
+        assignedVariables.beginNode();
+        var info = assignedVariables.deferNode(
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.endArm();
+        assignedVariables.beginArm();
+        assignedVariables.write(v);
+        assignedVariables.endArm();
+        assignedVariables.endExclusiveGroup();
+        var node = _Node();
+        assignedVariables.storeInfo(node, info);
+        assignedVariables.finish();
+        expect(writtenAfter(node), isEmpty);
+      });
+    });
+  });
+
   group('Final assertions:', () {
     bool assertionsEnabled = false;
     assert(assertionsEnabled = true);
@@ -630,6 +1081,49 @@ main() {
       var v1 = _Variable('v1');
       assignedVariables.write(v1);
       expect(assignedVariables.finish, asserts);
+    });
+
+    test('writtenAfter may not be queried before finish', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginNode();
+      var info = assignedVariables.deferNode(
+        isClosureOrLateVariableInitializer: true,
+      );
+      expect(() => assignedVariables.writtenAfter(info), asserts);
+    });
+
+    test('writtenAfter may only be queried for closures', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginNode();
+      var info = assignedVariables.deferNode(isLoop: true);
+      assignedVariables.storeInfo(_Node(), info);
+      assignedVariables.finish();
+      expect(() => assignedVariables.writtenAfter(info), asserts);
+    });
+
+    test('all exclusive groups must be ended', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginExclusiveGroup();
+      expect(assignedVariables.finish, asserts);
+    });
+
+    test('all arms must be ended', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginExclusiveGroup();
+      assignedVariables.beginArm();
+      expect(assignedVariables.endExclusiveGroup, asserts);
+    });
+
+    test('arms must be inside exclusive groups', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      expect(assignedVariables.beginArm, asserts);
+    });
+
+    test('arms of the same exclusive group may not nest', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginExclusiveGroup();
+      assignedVariables.beginArm();
+      expect(assignedVariables.beginArm, asserts);
     });
   });
 }

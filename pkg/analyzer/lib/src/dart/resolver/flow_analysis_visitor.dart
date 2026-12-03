@@ -1146,10 +1146,17 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitConditionalExpression(ConditionalExpression node) {
     node.condition2.accept2(this);
+    // The "then" and "else" branches are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). Since the "else" branch is
+    // last, it doesn't need to be marked as an arm.
+    assignedVariables.beginExclusiveGroup();
     assignedVariables.beginNode();
+    assignedVariables.beginArm();
     node.thenExpression2.accept2(this);
+    assignedVariables.endArm();
     assignedVariables.endNode(node);
     node.elseExpression2.accept2(this);
+    assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -1167,7 +1174,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   void visitDoStatement(DoStatement node) {
     assignedVariables.beginNode();
     super.visitDoStatement(node);
-    assignedVariables.endNode(node);
+    assignedVariables.endNode(node, isLoop: true);
   }
 
   @override
@@ -1278,6 +1285,15 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitPatternAssignment(PatternAssignment node) {
+    // The writes performed by the pattern happen after the expression is
+    // evaluated, so visit the expression first (see
+    // [AssignedVariables.writtenAfter]).
+    node.expression2.accept2(this);
+    node.pattern.accept2(this);
+  }
+
+  @override
   void visitPatternVariableDeclaration(
     covariant PatternVariableDeclarationImpl node,
   ) {
@@ -1296,14 +1312,23 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   void visitSwitchExpression(covariant SwitchExpressionImpl node) {
     node.expression2.accept2(this);
 
+    // The case bodies are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]).
+    assignedVariables.beginExclusiveGroup();
     for (var case_ in node.cases) {
       var guardedPattern = case_.guardedPattern;
       var variables = guardedPattern.variables;
       for (var variable in variables.values) {
         assignedVariables.declare(variable);
       }
-      case_.accept2(this);
+      guardedPattern.accept2(this);
+      // The guard is not part of the arm, since it may execute before later
+      // cases.
+      assignedVariables.beginArm();
+      case_.expression2.accept2(this);
+      assignedVariables.endArm();
     }
+    assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -1311,6 +1336,9 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
     node.expression2.accept2(this);
 
     assignedVariables.beginNode();
+    // The bodies of the member groups are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]).
+    assignedVariables.beginExclusiveGroup();
     for (var group in node.memberGroups) {
       for (var member in group.members) {
         if (member is SwitchCaseImpl) {
@@ -1330,9 +1358,18 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
         // case.
         assignedVariables.declare(variable, ignoreDuplicates: true);
       }
+      assignedVariables.beginArm();
       group.statements.accept2(this);
+      assignedVariables.endArm();
     }
-    assignedVariables.endNode(node);
+    assignedVariables.endExclusiveGroup();
+    // A labeled case can be the target of a backward `continue`, so the switch
+    // statement is treated as a loop. This must match the `hasLabels` argument
+    // passed to `FlowAnalysis.switch_endAlternatives`.
+    assignedVariables.endNode(
+      node,
+      isLoop: node.memberGroups.any((group) => group.hasLabels),
+    );
   }
 
   @override
@@ -1343,13 +1380,24 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitTryStatement(TryStatement node) {
     var finallyBlock = node.finallyBlock;
+    // The catch clauses are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). The try body is not an arm,
+    // since a catch clause may execute after it.
+    assignedVariables.beginExclusiveGroup();
     assignedVariables.beginNode(); // Begin info for [node].
     assignedVariables.beginNode(); // Begin info for [node.body].
     node.body.accept2(this);
     assignedVariables.endNode(node.body);
 
-    node.catchClauses.accept2(this);
+    for (var catchClause in node.catchClauses) {
+      assignedVariables.beginArm();
+      catchClause.accept2(this);
+      assignedVariables.endArm();
+    }
     assignedVariables.endNode(node);
+    // The finally block is not part of the group, since it may execute after
+    // any of the catch clauses.
+    assignedVariables.endExclusiveGroup();
 
     finallyBlock?.accept2(this);
   }
@@ -1367,7 +1415,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   void visitWhileStatement(WhileStatement node) {
     assignedVariables.beginNode();
     super.visitWhileStatement(node);
-    assignedVariables.endNode(node);
+    assignedVariables.endNode(node, isLoop: true);
   }
 
   void _declareParameters(List<FormalParameterElementImpl>? parameters) {
@@ -1393,12 +1441,13 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
         forLoopParts.condition2?.accept2(this);
         body.accept2(this);
         forLoopParts.updaters2.accept2(this);
-        assignedVariables.endNode(node);
+        assignedVariables.endNode(node, isLoop: true);
       case ForEachPartsImpl():
         var iterable = forLoopParts.iterable2;
 
         iterable.accept2(this);
 
+        PromotableElementImpl? implicitlyWrittenElement;
         switch (forLoopParts) {
           case ForEachPartsWithIdentifierImpl():
             // Assigned-variable collection runs before expression resolution
@@ -1407,6 +1456,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
             var element = forLoopParts.target.scopeLookupResult?.getter;
             if (element is PromotableElementImpl) {
               assignedVariables.write(element);
+              implicitlyWrittenElement = element;
             }
           case ForEachPartsWithDeclarationImpl():
             forLoopParts.loopVariable.accept2(this);
@@ -1421,7 +1471,13 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
         }
         assignedVariables.beginNode();
         body.accept2(this);
-        assignedVariables.endNode(node);
+        assignedVariables.endNode(node, isLoop: true);
+        if (implicitlyWrittenElement != null) {
+          assignedVariables.recordImplicitLoopWrite(
+            assignedVariables.getInfoForNode(node),
+            implicitlyWrittenElement,
+          );
+        }
     }
   }
 
@@ -1440,6 +1496,9 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   void _visitIf(IfElementOrStatementImpl node) {
     node.expression2.accept2(this);
 
+    // The "then" branch and the "else" branch are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). Since the "else" branch is
+    // last, it doesn't need to be marked as an arm.
     var caseClause = node.caseClause;
     if (caseClause != null) {
       var guardedPattern = caseClause.guardedPattern;
@@ -1449,14 +1508,24 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
         assignedVariables.declare(variable);
       }
       guardedPattern.whenClause?.accept2(this);
+      // The guard is not part of the arm, since it may execute before the
+      // "else" branch.
+      assignedVariables.beginExclusiveGroup();
+      assignedVariables.beginArm();
       node.ifTrue2.accept2(this);
+      assignedVariables.endArm();
       assignedVariables.endNode(node);
       node.ifFalse2?.accept2(this);
+      assignedVariables.endExclusiveGroup();
     } else {
+      assignedVariables.beginExclusiveGroup();
       assignedVariables.beginNode();
+      assignedVariables.beginArm();
       node.ifTrue2.accept2(this);
+      assignedVariables.endArm();
       assignedVariables.endNode(node);
       node.ifFalse2?.accept2(this);
+      assignedVariables.endExclusiveGroup();
     }
   }
 

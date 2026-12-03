@@ -63,6 +63,18 @@ class AssignedVariablesImpl
   }
 
   @override
+  void beginArm() {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.beginArm();
+  }
+
+  @override
+  void beginExclusiveGroup() {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.beginExclusiveGroup();
+  }
+
+  @override
   void beginNode() {
     _delegate.beginNode();
     _insideAsserts?.beginNode();
@@ -79,19 +91,23 @@ class AssignedVariablesImpl
   @override
   AssignedVariablesNodeInfo deferNode({
     bool isClosureOrLateVariableInitializer = false,
+    bool isLoop = false,
   }) {
     AssignedVariablesNodeInfo delegateDeferred = _delegate.deferNode(
       isClosureOrLateVariableInitializer: isClosureOrLateVariableInitializer,
+      isLoop: isLoop,
     );
     _deferredInsideAssertsByDeferredDelegate?[delegateDeferred] =
         _insideAsserts!.deferNode(
           isClosureOrLateVariableInitializer:
               isClosureOrLateVariableInitializer,
+          isLoop: isLoop,
         );
     _deferredOutsideAssertsByDeferredDelegate?[delegateDeferred] =
         _outsideAsserts!.deferNode(
           isClosureOrLateVariableInitializer:
               isClosureOrLateVariableInitializer,
+          isLoop: isLoop,
         );
     return delegateDeferred;
   }
@@ -108,21 +124,37 @@ class AssignedVariablesImpl
   }
 
   @override
+  void endArm() {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.endArm();
+  }
+
+  @override
+  void endExclusiveGroup() {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.endExclusiveGroup();
+  }
+
+  @override
   void endNode(
     InternalNode node, {
     bool isClosureOrLateVariableInitializer = false,
+    bool isLoop = false,
   }) {
     _delegate.endNode(
       node,
       isClosureOrLateVariableInitializer: isClosureOrLateVariableInitializer,
+      isLoop: isLoop,
     );
     _insideAsserts?.endNode(
       node,
       isClosureOrLateVariableInitializer: isClosureOrLateVariableInitializer,
+      isLoop: isLoop,
     );
     _outsideAsserts?.endNode(
       node,
       isClosureOrLateVariableInitializer: isClosureOrLateVariableInitializer,
+      isLoop: isLoop,
     );
   }
 
@@ -173,6 +205,21 @@ class AssignedVariablesImpl
   }
 
   @override
+  void recordImplicitLoopWrite(
+    AssignedVariablesNodeInfo loopInfo,
+    InternalVariable variable,
+  ) {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.recordImplicitLoopWrite(loopInfo, variable);
+  }
+
+  @override
+  int reserveWriteCount() {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    return _delegate.reserveWriteCount();
+  }
+
+  @override
   void storeInfo(InternalNode node, AssignedVariablesNodeInfo info) {
     assert(_deferredInsideAssertsByDeferredDelegate?.containsKey(info) ?? true);
     assert(
@@ -190,8 +237,11 @@ class AssignedVariablesImpl
   }
 
   @override
-  void write(InternalVariable variable) {
-    _delegate.write(variable);
+  void write(InternalVariable variable, {int? writeCount}) {
+    // [writtenAfter] only uses the info stored in [_delegate], so
+    // [writeCount] (which was reserved from [_delegate]) is only passed to
+    // [_delegate].
+    _delegate.write(variable, writeCount: writeCount);
     if (_isInsideAssert) {
       _insideAsserts
       // Coverage-ignore(suite): Not run.
@@ -199,5 +249,11 @@ class AssignedVariablesImpl
     } else {
       _outsideAsserts?.write(variable);
     }
+  }
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  Set<PromotionKey> writtenAfter(AssignedVariablesNodeInfo info) {
+    return _delegate.writtenAfter(info);
   }
 }

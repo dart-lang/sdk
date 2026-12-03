@@ -107,6 +107,7 @@ aspect
 aspx
 asserting
 assigning
+assignment's
 assigns
 association
 assured
@@ -919,6 +920,7 @@ incomparable
 inconsistency
 increased
 increasing
+increment's
 incrementally
 incremented
 incrementing
@@ -1656,6 +1658,8 @@ requesting
 requests
 requirement
 res
+reserve
+reserves
 resident
 residue
 resource

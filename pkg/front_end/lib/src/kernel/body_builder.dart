@@ -197,6 +197,11 @@ class BodyBuilderImpl extends StackListenerImpl
 
   final AssignedVariablesImpl assignedVariables;
 
+  /// The write count to pass to [AssignedVariablesImpl.write] in
+  /// [registerVariableAssignment], if inside a call to
+  /// [withReservedWriteCount].
+  int? _reservedWriteCount;
+
   @override
   final TypeEnvironment typeEnvironment;
 
@@ -578,6 +583,10 @@ class BodyBuilderImpl extends StackListenerImpl
       tryStatementInfoStack = tryStatementInfoStack.prepend(
         assignedVariables.deferNode(),
       );
+      // This is matched by the call to [beginExclusiveGroup] in
+      // [beginTryStatement]. The finally block is not part of the group, since
+      // it may execute after any of the catch clauses.
+      assignedVariables.endExclusiveGroup();
     }
     debugEvent("beginBlock");
     createAndEnterLocalScope(kind: LocalScopeKind.statementLocalScope);
@@ -666,6 +675,13 @@ class BodyBuilderImpl extends StackListenerImpl
   @override
   void beginConditionalExpression(Token question) {
     InternalExpression condition = popForValue();
+    // The "then" and "else" branches are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). These are matched by the calls
+    // to [endExclusiveGroup] in [endConditionalExpression], and [endArm] in
+    // [handleConditionalExpressionColon]. Since the "else" branch is last, it
+    // doesn't need to be marked as an arm.
+    assignedVariables.beginExclusiveGroup();
+    assignedVariables.beginArm();
     // This is matched by the call to [deferNode] in
     // [handleConditionalExpressionColon].
     assignedVariables.beginNode();
@@ -948,6 +964,10 @@ class BodyBuilderImpl extends StackListenerImpl
     debugEvent("beginSwitchBlock");
     // This is matched by the [endNode] call in [endSwitchStatement].
     assignedVariables.beginNode();
+    // The case bodies are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). This is matched by the call to
+    // [endExclusiveGroup] in [endSwitchStatement].
+    assignedVariables.beginExclusiveGroup();
     createAndEnterLocalScope(kind: LocalScopeKind.switchBlock);
     enterSwitchScope();
     enterBreakTarget(token.charOffset);
@@ -957,6 +977,11 @@ class BodyBuilderImpl extends StackListenerImpl
   @override
   void beginSwitchCase(int labelCount, int expressionCount, Token beginToken) {
     debugEvent("beginSwitchCase");
+    // The parser calls this method after parsing all the case heads (and
+    // their guards) for this case, but before parsing its body, so the body
+    // is an arm of the exclusive group begun in [beginSwitchBlock]. This is
+    // matched by the call to [endArm] in [endSwitchCase].
+    assignedVariables.beginArm();
     int count = labelCount + expressionCount;
     assert(
       checkState(
@@ -1181,9 +1206,26 @@ class BodyBuilderImpl extends StackListenerImpl
   }
 
   @override
+  void beginSwitchExpressionBlock(Token token) {
+    debugEvent("beginSwitchExpressionBlock");
+    // The case bodies are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). This is matched by the call to
+    // [endExclusiveGroup] in [endSwitchExpressionBlock].
+    assignedVariables.beginExclusiveGroup();
+  }
+
+  @override
   void beginThenStatement(Token token) {
     debugEvent("beginThenStatement");
     assert(checkState(token, [ValueKinds.Condition]));
+    // The "then" and "else" branches are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). These are matched by the calls
+    // to [endExclusiveGroup] in [endIfStatement], and [endArm] in
+    // [endThenStatement]. Since the "else" branch is last, it doesn't need to
+    // be marked as an arm. Note that the guard (if any) has already been
+    // parsed, so it is not part of the arm.
+    assignedVariables.beginExclusiveGroup();
+    assignedVariables.beginArm();
     // This is matched by the call to [deferNode] in
     // [endThenStatement].
     assignedVariables.beginNode();
@@ -1219,6 +1261,12 @@ class BodyBuilderImpl extends StackListenerImpl
 
   @override
   void beginTryStatement(Token token) {
+    // The catch clauses are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). This is matched by the call to
+    // [endExclusiveGroup] in [beginBlock] (for the finally block) or
+    // [endTryStatement] (if there is no finally block). The try body is not
+    // an arm, since a catch clause may execute after it.
+    assignedVariables.beginExclusiveGroup();
     // This is matched by the call to [endNode] in [endTryStatement].
     assignedVariables.beginNode();
   }
@@ -3345,12 +3393,20 @@ class BodyBuilderImpl extends StackListenerImpl
     inCatchClause = false;
     push(inCatchBlock);
     inCatchBlock = true;
+    // The catch block is an arm of the exclusive group begun in
+    // [beginTryStatement]. This is matched by the call to [endArm] in
+    // [handleCatchBlock].
+    assignedVariables.beginArm();
   }
 
   @override
   void endConditionalExpression(Token question, Token colon, Token endToken) {
     debugEvent("ConditionalExpression");
     InternalExpression elseExpression = popForValue();
+    // This is matched by the call to [beginExclusiveGroup] in
+    // [beginConditionalExpression]. Note that this must happen after the call
+    // to [popForValue], since that call may register writes.
+    assignedVariables.endExclusiveGroup();
     InternalExpression thenExpression = pop() as InternalExpression;
     AssignedVariablesNodeInfo assignedVariablesInfo =
         pop() as AssignedVariablesNodeInfo;
@@ -3461,7 +3517,7 @@ class BodyBuilderImpl extends StackListenerImpl
       continueTarget.resolveContinues(doStatement);
     }
     // This is matched by the [beginNode] call in [beginDoWhileStatement].
-    assignedVariables.endNode(doStatement);
+    assignedVariables.endNode(doStatement, isLoop: true);
 
     exitLoopOrSwitch(doStatement);
   }
@@ -3594,7 +3650,7 @@ class BodyBuilderImpl extends StackListenerImpl
         body: toElement(entry),
         fileOffset: offsetForToken(forToken),
       );
-      assignedVariables.endNode(result);
+      assignedVariables.endNode(result, isLoop: true);
       push(result);
     } else {
       List<InternalVariableDeclaration> variables =
@@ -3615,7 +3671,7 @@ class BodyBuilderImpl extends StackListenerImpl
         body: toElement(entry),
         fileOffset: offsetForToken(forToken),
       );
-      assignedVariables.endNode(result);
+      assignedVariables.endNode(result, isLoop: true);
       push(result);
     }
   }
@@ -3653,19 +3709,21 @@ class BodyBuilderImpl extends StackListenerImpl
 
     // This is matched by the call to [beginNode] in [handleForInLoopParts].
     AssignedVariablesNodeInfo assignedVariablesNodeInfo = assignedVariables
-        .deferNode();
+        .deferNode(isLoop: true);
 
     InternalExpression expression = popForValue();
     Object? lvalue = pop();
     exitLocalScope();
     JumpTarget continueTarget = exitContinueTarget()!;
     JumpTarget breakTarget = exitBreakTarget()!;
+    InternalForInElement forInElement = _computeForInElement(
+      forToken: forToken,
+      inToken: inKeyword,
+      lvalue: lvalue,
+    );
+    _recordImplicitForInWrite(forInElement, assignedVariablesNodeInfo);
     InternalLoopStatement forInStatement = new InternalForInStatement(
-      _computeForInElement(
-        forToken: forToken,
-        inToken: inKeyword,
-        lvalue: lvalue,
-      ),
+      forInElement,
       expression,
       body,
       isAsync: awaitToken != null,
@@ -3730,6 +3788,7 @@ class BodyBuilderImpl extends StackListenerImpl
       inToken: inToken,
       lvalue: lvalue,
     );
+    _recordImplicitForInWrite(element, assignedVariablesNodeInfo);
     assignedVariables.pushNode(assignedVariablesNodeInfo);
     ForInElement result = intern.createForInElement(
       element: element,
@@ -3739,7 +3798,7 @@ class BodyBuilderImpl extends StackListenerImpl
       fileOffset: awaitToken?.charOffset ?? forToken.charOffset,
       forOffset: forToken.charOffset,
     );
-    assignedVariables.endNode(result);
+    assignedVariables.endNode(result, isLoop: true);
     push(result);
   }
 
@@ -4148,7 +4207,7 @@ class BodyBuilderImpl extends StackListenerImpl
     // [handleForInitializerExpressionStatement], and
     // [handleForInitializerLocalVariableDeclaration].
     AssignedVariablesNodeInfo assignedVariablesNodeInfo = assignedVariables
-        .deferNode();
+        .deferNode(isLoop: true);
 
     Object? variableOrExpression = pop();
     if (variableOrExpression is InternalPatternVariableDeclaration) {
@@ -4421,6 +4480,10 @@ class BodyBuilderImpl extends StackListenerImpl
     // This is matched by the call to [beginNode] in
     // [handleThenControlFlow].
     assignedVariables.endNode(node);
+    // These are matched by the calls to [beginArm] and [beginExclusiveGroup]
+    // in [handleThenControlFlow].
+    assignedVariables.endArm();
+    assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -4473,6 +4536,9 @@ class BodyBuilderImpl extends StackListenerImpl
     // This is matched by the call to [deferNode] in
     // [handleElseControlFlow].
     assignedVariables.storeInfo(node, assignedVariablesInfo);
+    // This is matched by the call to [beginExclusiveGroup] in
+    // [handleThenControlFlow].
+    assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -4516,6 +4582,9 @@ class BodyBuilderImpl extends StackListenerImpl
     // This is matched by the call to [deferNode] in
     // [endThenStatement].
     assignedVariables.storeInfo(node, assignedVariablesInfo);
+    // This is matched by the call to [beginExclusiveGroup] in
+    // [beginThenStatement].
+    assignedVariables.endExclusiveGroup();
     push(node);
   }
 
@@ -5455,6 +5524,8 @@ class BodyBuilderImpl extends StackListenerImpl
     Token endToken,
   ) {
     debugEvent("SwitchCase");
+    // This is matched by the call to [beginArm] in [beginSwitchCase].
+    assignedVariables.endArm();
     assert(
       checkState(beginToken, [
         ...repeatedKind(ValueKinds.Statement, statementCount),
@@ -5711,6 +5782,9 @@ class BodyBuilderImpl extends StackListenerImpl
       cases[i] = pop() as InternalSwitchExpressionCase;
     }
     push(cases);
+    // This is matched by the call to [beginExclusiveGroup] in
+    // [beginSwitchExpressionBlock].
+    assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -5735,6 +5809,11 @@ class BodyBuilderImpl extends StackListenerImpl
     );
 
     InternalExpression expression = popForValue();
+    // This is matched by the call to [beginArm] in
+    // [handleSwitchExpressionCaseArrow]. Note that this must happen after the
+    // call to [popForValue] for the body, since that call may register
+    // writes.
+    assignedVariables.endArm();
     InternalExpression? guard;
     if (when != null) {
       guard = popForValue();
@@ -5834,8 +5913,17 @@ class BodyBuilderImpl extends StackListenerImpl
       target.resolveBreaks(switchStatement);
     }
     exitLoopOrSwitch(switchStatement);
+    // This is matched by the [beginExclusiveGroup] call in [beginSwitchBlock].
+    assignedVariables.endExclusiveGroup();
     // This is matched by the [beginNode] call in [beginSwitchBlock].
-    assignedVariables.endNode(switchStatement);
+    //
+    // A labeled case can be the target of a backward `continue`, so the switch
+    // statement is treated as a loop. This must match the `hasLabels` argument
+    // passed to `FlowAnalysis.switch_endAlternatives`.
+    assignedVariables.endNode(
+      switchStatement,
+      isLoop: cases.any((InternalSwitchCase case_) => case_.hasLabel),
+    );
   }
 
   @override
@@ -5848,6 +5936,8 @@ class BodyBuilderImpl extends StackListenerImpl
     // [beginThenStatement] and by the call to [storeInfo] in
     // [endIfStatement].
     push(assignedVariables.deferNode());
+    // This is matched by the call to [beginArm] in [beginThenStatement].
+    assignedVariables.endArm();
   }
 
   @override
@@ -5883,6 +5973,10 @@ class BodyBuilderImpl extends StackListenerImpl
       tryStatementInfoStack = tryStatementInfoStack.prepend(
         assignedVariables.deferNode(),
       );
+      // This is matched by the call to [beginExclusiveGroup] in
+      // [beginTryStatement]. (If there is a finally block, the group is ended
+      // in [beginBlock] instead.)
+      assignedVariables.endExclusiveGroup();
     }
     List<InternalCatch>? catchBlocks;
     List<InternalStatement>? compileTimeErrors;
@@ -6111,7 +6205,7 @@ class BodyBuilderImpl extends StackListenerImpl
       continueTarget.resolveContinues(whileStatement);
     }
     // This is matched by the [beginNode] call in [beginWhileStatement].
-    assignedVariables.endNode(whileStatement);
+    assignedVariables.endNode(whileStatement, isLoop: true);
     exitLoopOrSwitch(whileStatement);
   }
 
@@ -6559,6 +6653,8 @@ class BodyBuilderImpl extends StackListenerImpl
   @override
   void handleCatchBlock(Token? onKeyword, Token? catchKeyword, Token? comma) {
     debugEvent("CatchBlock");
+    // This is matched by the call to [beginArm] in [endCatchClause].
+    assignedVariables.endArm();
     InternalStatement body = pop() as InternalStatement;
     inCatchBlock = pop() as bool;
     if (catchKeyword != null) {
@@ -6640,6 +6736,9 @@ class BodyBuilderImpl extends StackListenerImpl
     // [beginConditionalExpression] and by the call to [storeInfo] in
     // [endConditionalExpression].
     push(assignedVariables.deferNode());
+    // This is matched by the call to [beginArm] in
+    // [beginConditionalExpression].
+    assignedVariables.endArm();
     push(then);
     super.handleConditionalExpressionColon();
   }
@@ -6896,6 +6995,8 @@ class BodyBuilderImpl extends StackListenerImpl
     // [handleThenControlFlow] and by the call to [storeInfo] in
     // [endIfElseControlFlow].
     push(assignedVariables.deferNode());
+    // This is matched by the call to [beginArm] in [handleThenControlFlow].
+    assignedVariables.endArm();
     push(then);
   }
 
@@ -8116,6 +8217,10 @@ class BodyBuilderImpl extends StackListenerImpl
     );
     InternalExpression expression = popForValue();
     InternalPattern pattern = toPattern(pop());
+    // The writes performed by the pattern assignment are registered here,
+    // rather than when the assigned variable patterns are built, because they
+    // happen after the right hand side is evaluated.
+    _registerPatternAssignmentWrites(pattern);
     push(
       intern.createPatternAssignment(equals.charOffset, pattern, expression),
     );
@@ -8594,6 +8699,11 @@ class BodyBuilderImpl extends StackListenerImpl
   @override
   void handleSwitchExpressionCaseArrow(Token arrow) {
     debugEvent("SwitchExpressionCaseArrow");
+    // The case body is an arm of the exclusive group begun in
+    // [beginSwitchExpressionBlock]. The guard (if any) has already been
+    // parsed, so it is not part of the arm. This is matched by the call to
+    // [endArm] in [endSwitchExpressionCase].
+    assignedVariables.beginArm();
   }
 
   @override
@@ -8627,6 +8737,15 @@ class BodyBuilderImpl extends StackListenerImpl
   @override
   void handleThenControlFlow(Token token) {
     assert(checkState(token, [ValueKinds.Condition]));
+    // The "then" and "else" branches are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]). These are matched by the calls
+    // to [endExclusiveGroup] in [endIfControlFlow] or [endIfElseControlFlow],
+    // and [endArm] in [handleElseControlFlow] or [endIfControlFlow]. Since the
+    // "else" branch is last, it doesn't need to be marked as an arm. Note that
+    // the guard (if any) has already been parsed, so it is not part of the
+    // arm.
+    assignedVariables.beginExclusiveGroup();
+    assignedVariables.beginArm();
     // This is matched by the call to [deferNode] in
     // [handleElseControlFlow] and by the call to [endNode] in
     // [endIfControlFlow].
@@ -9944,13 +10063,27 @@ class BodyBuilderImpl extends StackListenerImpl
     // when [InferenceVisitorBase.flowAnalysis] will use
     // [InternalExpressionVariable] instead of [ExpressionVariable] (that is,
     // pass it for the `VariableDeclaration` type parameter of [FlowAnalysis]).
-    assignedVariables.write(variable);
+    assignedVariables.write(variable, writeCount: _reservedWriteCount);
   }
 
   @override
   void registerVariableRead(InternalVariable variable) {
     if (variable is! InternalLocalFunctionVariable && !variable.isWildcard) {
       assignedVariables.read(variable);
+    }
+  }
+
+  @override
+  int reserveWriteCount() => assignedVariables.reserveWriteCount();
+
+  @override
+  T withReservedWriteCount<T>(int writeCount, T Function() callback) {
+    int? previousReservedWriteCount = _reservedWriteCount;
+    _reservedWriteCount = writeCount;
+    try {
+      return callback();
+    } finally {
+      _reservedWriteCount = previousReservedWriteCount;
     }
   }
 
@@ -11390,6 +11523,23 @@ class BodyBuilderImpl extends StackListenerImpl
     }
   }
 
+  /// If [element] assigns to a pre-existing variable on each iteration,
+  /// records that implicit write as occurring inside the loop described by
+  /// [loopInfo].
+  ///
+  /// The write itself is registered (via [registerVariableAssignment]) after
+  /// the loop node has been ended, so this is needed to ensure that
+  /// [AssignedVariables.writtenAfter] considers the variable to be written
+  /// after any closure inside the loop.
+  void _recordImplicitForInWrite(
+    InternalForInElement element,
+    AssignedVariablesNodeInfo loopInfo,
+  ) {
+    if (element is ExistingVariableForInElement) {
+      assignedVariables.recordImplicitLoopWrite(loopInfo, element.variable);
+    }
+  }
+
   void _registerMultiTargetAnnotations(
     List<InternalAnnotatable> targets,
     List<InternalExpression> annotations,
@@ -11397,6 +11547,56 @@ class BodyBuilderImpl extends StackListenerImpl
     (_multiTargetAnnotations ??= []).add(
       new MultiTargetAnnotations(targets, annotations),
     );
+  }
+
+  /// Registers a write for each variable assigned by [pattern], which is (part
+  /// of) the pattern of a pattern assignment.
+  void _registerPatternAssignmentWrites(InternalPattern pattern) {
+    switch (pattern) {
+      case InternalAssignedVariablePattern(:var variable):
+        registerVariableAssignment(variable);
+      case InternalOrPattern(
+        // Coverage-ignore(suite): Not run.
+        :var left, // Coverage-ignore(suite): Not run.
+        :var right,
+      ):
+      case InternalAndPattern(:var left, :var right):
+        _registerPatternAssignmentWrites(left);
+        _registerPatternAssignmentWrites(right);
+      case InternalCastPattern(:var pattern):
+      case InternalNamedPattern(:var pattern):
+      case InternalNullAssertPattern(:var pattern):
+      case InternalNullCheckPattern(
+        // Coverage-ignore(suite): Not run.
+        :var pattern,
+      ):
+        _registerPatternAssignmentWrites(pattern);
+      case InternalListPattern(:var patterns):
+      case InternalRecordPattern(:var patterns):
+        for (InternalPattern subpattern in patterns) {
+          _registerPatternAssignmentWrites(subpattern);
+        }
+      case InternalMapPattern(:var entries):
+        for (InternalMapPatternEntry entry in entries) {
+          if (entry is! InternalMapPatternRestEntry) {
+            _registerPatternAssignmentWrites(entry.value);
+          }
+        }
+      case InternalObjectPattern(:var fields):
+        for (InternalNamedPattern field in fields) {
+          _registerPatternAssignmentWrites(field);
+        }
+      case InternalRestPattern(:var subPattern):
+        if (subPattern != null) {
+          _registerPatternAssignmentWrites(subPattern);
+        }
+      case InternalConstantPattern():
+      case InternalInvalidPattern():
+      case InternalRelationalPattern():
+      case InternalVariablePattern():
+      case InternalWildcardPattern():
+        break;
+    }
   }
 
   void _registerSingleTargetAnnotations(

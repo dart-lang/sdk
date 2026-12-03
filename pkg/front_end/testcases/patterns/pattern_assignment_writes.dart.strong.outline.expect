@@ -1,0 +1,12 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method castPattern(core::List<core::Object?> list) → dynamic
+  ;
+static method nullAssertPattern(core::List<core::Object?> list) → dynamic
+  ;
+static method restPatternWithSubpattern(core::List<core::Object?> list) → dynamic
+  ;
+static method nestedPatterns(core::List<core::Object?> list) → dynamic
+  ;
