@@ -40,6 +40,10 @@ Future<List<GeneratedContent>> get allTargets async {
       var generator = _RuleVisitorGenerator(astLibrary);
       return await generator.generate();
     }),
+    GeneratedFile('analyzer/lib/analysis_rule/rule_handler.g.dart', (_) async {
+      var generator = _RuleHandlerGenerator(astLibrary);
+      return await generator.generate();
+    }),
   ];
 }
 
@@ -818,6 +822,67 @@ part of 'linter_visitor.dart';
     return _formatSortCode(resultPath, out.toString());
   }
 
+  void _writeAddHandler() {
+    var handlers = _RuleHandlers(astLibrary);
+    for (var name in handlers.names) {
+      out.writeln(
+        '  final List<_HandlerEntry<${name}Handler>> _for${name}Handler = [];',
+      );
+    }
+
+    out.write('''
+
+  /// The indexes of the handler interfaces that each class of handlers
+  /// implements, see [_computeHandlerIndexes].
+  static final Map<Type, List<int>> _handlerIndexes = {};
+
+  /// Subscribes [handler], created by [rule], to the nodes and events of the
+  /// handler interfaces that it implements.
+  void addHandler(AbstractAnalysisRule rule, RuleHandler handler) {
+    var indexes = _handlerIndexes[handler.runtimeType] ??=
+        _computeHandlerIndexes(handler);
+    var timer = _getTimer(rule);
+    // Not `for-in`: it allocates an iterator for every handler.
+    for (var i = 0; i < indexes.length; i++) {
+      switch (indexes[i]) {
+''');
+    for (var (index, name) in handlers.names.indexed) {
+      out.write('''
+        case $index:
+          _hasNodeProcessors = true;
+          _for${name}Handler.add(
+            _HandlerEntry(rule, timer, handler as ${name}Handler),
+          );
+''');
+    }
+    out.write('''
+        case ${handlers.libraryEndIndex}:
+          _afterLibrary.add(
+            _AfterLibrarySubscription(
+              rule,
+              (handler as LibraryEndHandler).handleLibraryEnd,
+              timer,
+            ),
+          );
+      }
+    }
+  }
+
+  /// Returns the indexes of the handler interfaces that [handler] implements.
+  ///
+  /// The interfaces of a class do not change, so [addHandler] calls this once
+  /// for each class of handlers.
+  static List<int> _computeHandlerIndexes(RuleHandler handler) => [
+''');
+    for (var (index, name) in handlers.names.indexed) {
+      out.writeln('    if (handler is ${name}Handler) $index,');
+    }
+    out.write('''
+    if (handler is LibraryEndHandler) ${handlers.libraryEndIndex},
+  ];
+''');
+  }
+
   void _writeLinterVisitor() {
     out.write('''
 /// The AST visitor that runs handlers for nodes from the [_registry].
@@ -927,14 +992,36 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
     _runAfterLibrarySubscriptions(_registry._afterLibrary);
   }
 
+  void _logAfterLibraryException(
+    AbstractAnalysisRule rule,
+    Object exception,
+    StackTrace stackTrace,
+  ) {
+    AnalysisEngine.instance.instrumentationService.logException(
+      SilentException(
+        'Exception while using a \${rule.runtimeType} at the end of a library',
+        exception,
+        stackTrace,
+      ),
+    );
+  }
+
   void _runAfterLibrarySubscriptions(
     List<_AfterLibrarySubscription> subscriptions,
   ) {
     for (var subscription in subscriptions) {
       var timer = subscription.timer;
       timer?.start();
-      subscription.callback();
-      timer?.stop();
+      try {
+        subscription.callback();
+      } catch (exception, stackTrace) {
+        _logAfterLibraryException(subscription.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
     }
   }
 
@@ -952,8 +1039,9 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         if (_shouldPropagateExceptions) {
           rethrow;
         }
+      } finally {
+        timer?.stop();
       }
-      timer?.stop();
     }
   }
 
@@ -983,23 +1071,22 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
     );
   }
 ''');
-    for (var node in astLibrary.nodes) {
-      if (node.isConcrete && node.isV2ViewNode) {
-        var name = node.apiElementName;
-        if (node.isExperimental) {
-          out.writeln('  @experimental');
-        }
-        out.writeln('  @override');
-        if (node.isDeprecated) {
-          out.writeln('  // ignore: deprecated_member_use_from_same_package');
-        }
-        out.writeln('''
-  void visit$name($name node) {
-    _runSubscriptions(node, _registry._for$name);
-    node.visitChildren2(this);
-  }
-''');
+    var handlers = _RuleHandlers(astLibrary);
+    for (var node in handlers.leaves) {
+      var name = node.apiElementName;
+      if (node.isExperimental) {
+        out.writeln('  @experimental');
       }
+      out.writeln('  @override');
+      if (node.isDeprecated) {
+        out.writeln('  // ignore: deprecated_member_use_from_same_package');
+      }
+      out.writeln('  void visit$name($name node) {');
+      out.writeln('    _runSubscriptions(node, _registry._for$name);');
+      _writeRunHandlers(name);
+      out.writeln('    node.visitChildren2(this);');
+      out.writeln('  }');
+      out.writeln();
     }
     out.writeln('}');
   }
@@ -1106,7 +1193,34 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
 ''');
       }
     }
+    _writeAddHandler();
     out.writeln('}');
+  }
+
+  /// Writes the loop that runs the handlers of the handler interface for
+  /// [name], a node kind, for the visited `node`.
+  void _writeRunHandlers(String name) {
+    // A visit method may have several such loops, each needs its own variable.
+    var entries = '${name[0].toLowerCase()}${name.substring(1)}Entries';
+    out.write('''
+    var $entries = _registry._for${name}Handler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < $entries.length; i++) {
+      var entry = $entries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handle$name(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+''');
   }
 }
 
@@ -1143,6 +1257,70 @@ class _Node {
     var superElement = implElement.supertype?.element;
     return superElement.tryCast<ClassElement>()?.asNode;
   }
+}
+
+class _RuleHandlerGenerator {
+  final LibraryElement astLibrary;
+
+  final StringBuffer out = StringBuffer('''
+// Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
+// THIS FILE IS GENERATED. DO NOT EDIT.
+//
+// Run 'dart pkg/analyzer/tool/ast/generate.dart' to update.
+
+part of 'rule_handler.dart';
+''');
+
+  new(this.astLibrary);
+
+  Future<String> generate() async {
+    var handlers = _RuleHandlers(astLibrary);
+    for (var node in handlers.leaves) {
+      var name = node.apiElementName;
+      out.writeln();
+      out.writeln('/// The handler of [$name] nodes.');
+      _writeV2ExperimentalAnnotation(out);
+      if (node.isDeprecated) {
+        out.writeln("@Deprecated('See $name for details')");
+      }
+      out.writeln(
+        'abstract interface class ${name}Handler implements RuleHandler {',
+      );
+      if (node.isDeprecated) {
+        out.writeln('  // ignore: deprecated_member_use_from_same_package');
+      }
+      out.writeln('  void handle$name($name node);');
+      out.writeln('}');
+    }
+
+    var resultPath = normalize(
+      join(_analyzerPath, 'lib', 'analysis_rule', 'rule_handler.g.dart'),
+    );
+    return _formatSortCode(resultPath, out.toString());
+  }
+}
+
+/// The handler interfaces: one for each concrete V2 node kind.
+///
+/// The index of an interface in [names] is its subscription index, and
+/// [libraryEndIndex] follows them.
+class _RuleHandlers {
+  /// The concrete V2 node kinds.
+  final List<_Node> leaves;
+
+  new(LibraryElement astLibrary)
+    : leaves = astLibrary.nodes
+          .where((node) => node.isConcrete && node.isV2ViewNode)
+          .toList();
+
+  /// The index of the interface `LibraryEndHandler`.
+  int get libraryEndIndex => leaves.length;
+
+  /// The names of the node kinds.
+  List<String> get names => [for (var leaf in leaves) leaf.apiElementName];
 }
 
 class _RuleVisitorGenerator {

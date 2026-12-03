@@ -378,6 +378,9 @@ class LibraryAnalyzer {
     );
     _registerLintRules((rule) {
       rule.registerNodeProcessors2(nodeRegistry, context);
+      if (rule.createHandler(context) case var handler?) {
+        nodeRegistry.addHandler(rule, handler);
+      }
     });
 
     var visitor = AnalysisRuleVisitor2(
@@ -842,21 +845,10 @@ class LibraryAnalyzer {
     required DocImportScope? parent,
     required DiagnosticReporter diagnosticReporter,
   }) {
-    var directives = containerUnit.directives;
-    Directive? directive = switch (fileKind) {
-      LibraryFileKind() =>
-        directives.whereType<LibraryDirectiveImpl>().firstOrNull,
-      PartOfNameFileKind() =>
-        directives
-            .whereType<PartOfDirectiveImpl>()
-            .where((directive) => directive.libraryName != null)
-            .firstOrNull,
-      PartOfUriFileKind() =>
-        directives
-            .whereType<PartOfDirectiveImpl>()
-            .where((directive) => directive.uri != null)
-            .firstOrNull,
-      _ => null,
+    // An orphan part analyzed as its own library has no doc import states.
+    var directive = switch (fileKind) {
+      LibraryFileKind(recoveredFrom: _?) => null,
+      _ => FileState.firstKindDirective(containerUnit.directives),
     };
 
     var docImports = directive?.documentationComment?.docImports;
@@ -875,6 +867,7 @@ class LibraryAnalyzer {
     }
 
     var states = fileKind.docLibraryImports;
+    assert(states.length == docImports.length);
     var elementFactory = _libraryElement.session.elementFactory;
     var prefixes = <String, DocImportPrefixElementImpl>{};
     var imports = <LibraryImportImpl>[];
@@ -1107,21 +1100,28 @@ class LibraryAnalyzer {
     if (partElementUri is! DirectiveUriWithUnitImpl) {
       switch (includedKind) {
         case PartOfNameFileKind():
-          if (!_libraryElement.featureSet.isEnabled(Feature.enhanced_parts)) {
-            var name = includedKind.unlinked.name;
-            var libraryName = _libraryElement.name;
-            if (libraryName.isEmpty) {
-              reportOnDirectiveUri(
-                diag.partOfUnnamedLibrary.withArguments(libraryName: name),
-              );
-            } else {
+          var partOfName = includedKind.unlinked.name;
+          switch (partState.container) {
+            case LibraryFileKind(name: var libraryName?):
               reportOnDirectiveUri(
                 diag.partOfDifferentLibrary.withArguments(
                   expectedName: libraryName,
-                  actualName: name,
+                  actualName: partOfName,
                 ),
               );
-            }
+            case LibraryFileKind():
+              reportOnDirectiveUri(
+                diag.partOfUnnamedLibrary.withArguments(
+                  libraryName: partOfName,
+                ),
+              );
+            case PartFileKind():
+              reportOnDirectiveUri(
+                diag.partOfDifferentLibrary.withArguments(
+                  expectedName: enclosingFile.file.uriStr,
+                  actualName: partOfName,
+                ),
+              );
           }
         case PartOfUriFileKind():
           // A part in `lib` resolves a relative `part of` URI against its

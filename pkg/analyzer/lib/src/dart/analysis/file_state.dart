@@ -164,7 +164,7 @@ abstract class FileContentStrategy {
   FileContent get(String path);
 }
 
-abstract class FileKind {
+sealed class FileKind {
   final FileState file;
   List<LibraryExportState>? _libraryExports;
   List<LibraryImportState>? _libraryImports;
@@ -979,6 +979,22 @@ class FileState {
     }
   }
 
+  /// Returns the directive that decides the kind of the file with the given
+  /// [directives]: the first `library` or `part of` directive, or `null` if
+  /// there is none.
+  ///
+  /// The unlinked data keeps the doc imports of only this directive, so the
+  /// analyzer must use this method to find the same directive in the AST.
+  static DirectiveImpl? firstKindDirective(List<DirectiveImpl> directives) {
+    for (var directive in directives) {
+      if (directive is LibraryDirectiveImpl ||
+          directive is PartOfDirectiveImpl) {
+        return directive;
+      }
+    }
+    return null;
+  }
+
   static UnlinkedUnit serializeAstUnlinked2(
     CompilationUnitImpl unit, {
     required bool exists,
@@ -996,9 +1012,11 @@ class FileState {
       }).toFixedList();
     }
 
+    var kindDirective = firstKindDirective(unit.directives);
     UnlinkedLibraryDirective? libraryDirective;
     UnlinkedPartOfNameDirective? partOfNameDirective;
     UnlinkedPartOfUriDirective? partOfUriDirective;
+
     var exports = <UnlinkedLibraryExportDirective>[];
     var imports = <UnlinkedLibraryImportDirective>[];
     var parts = <UnlinkedPartDirective>[];
@@ -1015,7 +1033,8 @@ class FileState {
             hasDartCoreImport = true;
           }
         case LibraryDirectiveImpl():
-          libraryDirective ??= UnlinkedLibraryDirective(
+          if (directive != kindDirective) continue;
+          libraryDirective = UnlinkedLibraryDirective(
             docImports: buildDocImports(directive),
             name: directive.name?.tokens.map((e) => e.lexeme).join(),
           );
@@ -1023,10 +1042,11 @@ class FileState {
           var unlinked = _serializePart(directive);
           parts.add(unlinked);
         case PartOfDirectiveImpl():
+          if (directive != kindDirective) continue;
           var libraryName = directive.libraryName;
           var uri = directive.uri;
           if (libraryName != null) {
-            partOfNameDirective ??= UnlinkedPartOfNameDirective(
+            partOfNameDirective = UnlinkedPartOfNameDirective(
               docImports: buildDocImports(directive),
               name: libraryName.tokens.map((e) => e.lexeme).join(),
               nameRange: UnlinkedSourceRange(
@@ -1035,7 +1055,7 @@ class FileState {
               ),
             );
           } else if (uri != null) {
-            partOfUriDirective ??= UnlinkedPartOfUriDirective(
+            partOfUriDirective = UnlinkedPartOfUriDirective(
               docImports: buildDocImports(directive),
               uri: uri.stringValue,
               uriRange: UnlinkedSourceRange(
@@ -1922,7 +1942,7 @@ final class LibraryExportWithUriStr<U extends DirectiveUriWithString>
   });
 }
 
-class LibraryFileKind extends LibraryOrAugmentationFileKind {
+final class LibraryFileKind extends FileKind {
   /// The name of the library from the `library` directive.
   /// Or `null` if no `library` directive.
   final String? name;
@@ -2169,10 +2189,6 @@ final class LibraryImportWithUriStr<U extends DirectiveUriWithString>
   });
 }
 
-abstract class LibraryOrAugmentationFileKind extends FileKind {
-  new({required super.file});
-}
-
 /// The file has `part of` directive.
 sealed class PartFileKind extends FileKind {
   new({required super.file});
@@ -2248,7 +2264,7 @@ final class PartIncludeWithUriStr<U extends DirectiveUriWithString>
 }
 
 /// The file has `part of name` directive.
-class PartOfNameFileKind extends PartFileKind {
+final class PartOfNameFileKind extends PartFileKind {
   final UnlinkedPartOfNameDirective unlinked;
 
   new({required super.file, required this.unlinked});
@@ -2309,7 +2325,7 @@ class PartOfNameFileKind extends PartFileKind {
 }
 
 /// The file has `part of URI` directive.
-abstract class PartOfUriFileKind extends PartFileKind {
+sealed class PartOfUriFileKind extends PartFileKind {
   final UnlinkedPartOfUriDirective unlinked;
 
   new({required super.file, required this.unlinked});
@@ -2324,7 +2340,7 @@ abstract class PartOfUriFileKind extends PartFileKind {
 }
 
 /// The file has `part of URI` directive, and the URI can be resolved.
-class PartOfUriKnownFileKind extends PartOfUriFileKind {
+final class PartOfUriKnownFileKind extends PartOfUriFileKind {
   final FileState uriFile;
 
   new({required super.file, required super.unlinked, required this.uriFile});
@@ -2347,9 +2363,11 @@ class PartOfUriKnownFileKind extends PartOfUriFileKind {
       switch (current) {
         case LibraryFileKind():
           return current;
+        case PartOfNameFileKind():
+          return null;
         case PartOfUriKnownFileKind():
           current = current.includingContainer;
-        default:
+        case PartOfUriUnknownFileKind():
           return null;
       }
     }
@@ -2366,7 +2384,7 @@ class PartOfUriKnownFileKind extends PartOfUriFileKind {
 }
 
 /// The file has `part of URI` directive, and the URI cannot be resolved.
-class PartOfUriUnknownFileKind extends PartOfUriFileKind {
+final class PartOfUriUnknownFileKind extends PartOfUriFileKind {
   new({required super.file, required super.unlinked});
 
   @override

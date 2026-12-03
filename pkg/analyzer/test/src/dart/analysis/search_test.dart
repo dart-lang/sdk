@@ -4336,7 +4336,7 @@ void f() {
 class A {
   int foo;
   A({this.foo = 0});
-  A.foo() : foo = 0;
+  A.named() : foo = 0;
 
   void useField() {
     foo;
@@ -4395,8 +4395,8 @@ class A {
   int foo;
   A({this.foo = 0});
           ^^^ field WRITE qualified
-  A.foo() : foo = 0;
-            ^^^ field WRITE qualified
+  A.named() : foo = 0;
+              ^^^ field WRITE qualified
 
   void useField() {
     foo;

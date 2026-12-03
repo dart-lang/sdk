@@ -329,4 +329,79 @@ CompilationUnit
       semicolon: ;
 ''');
   }
+
+  test_uri_twoPartOf_afterDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+class A {}
+part of 'b.dart';
+// [diag.multiplePartOfDirectives][column 1][length 4] Only one part-of directive may be declared in a file.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'b.dart'
+      semicolon: ;
+  declarations2
+    ClassDeclaration2
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockInstanceDeclarationBody
+        leftBracket: {
+        rightBracket: }
+  declarations(v1)
+    ClassDeclaration
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockClassBody
+        leftBracket: {
+        rightBracket: }
+''');
+  }
+
+  test_uri_twoPartOf_afterImport() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+import 'c.dart';
+part of 'b.dart';
+// [diag.multiplePartOfDirectives][column 1][length 4] Only one part-of directive may be declared in a file.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+    ImportDirective
+      importKeyword: import
+      uri: SimpleStringLiteral
+        literal: 'c.dart'
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'b.dart'
+      semicolon: ;
+''');
+  }
 }

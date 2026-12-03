@@ -542,24 +542,110 @@ class _HttpRequest extends _HttpInboundMessage implements HttpRequest {
     }
 
     var proto = headers['x-forwarded-proto'];
-    var scheme = proto != null
-        ? proto.first
-        : _httpConnection._socket is SecureSocket
-        ? "https"
-        : "http";
-    var hostList = headers['x-forwarded-host'];
-    String host;
-    if (hostList != null) {
-      host = hostList.first;
+    String scheme;
+    if (proto != null) {
+      scheme = proto.first;
+      if (scheme.isEmpty) {
+        throw FormatException("Invalid empty scheme", scheme, 0);
+      }
     } else {
-      hostList = headers[HttpHeaders.hostHeader];
-      if (hostList != null) {
-        host = hostList.first;
+      scheme = _httpConnection._socket is SecureSocket ? "https" : "http";
+    }
+
+    var hostList =
+        headers['x-forwarded-host'] ?? headers[HttpHeaders.hostHeader];
+    String host;
+    int? port;
+    if (hostList != null) {
+      (host, port) = _parseHostHeader(hostList.first);
+    } else {
+      host = _httpServer.address.host;
+      port = _httpServer.port;
+    }
+
+    // In HTTP/1.1 (RFC 9112 Section 3.2.1), an origin-form target like
+    // `GET //foo/bar` is a path with an empty first segment, but `Uri.parse`
+    // parses it as a network-path reference (`authority: "foo"`, `path: "/bar"`).
+    // Reconstruct the full path `//foo/bar` under the request's host.
+    var path = uri.hasAuthority ? "//${uri.authority}${uri.path}" : uri.path;
+    return _requestedUri = Uri(
+      scheme: scheme,
+      host: host,
+      port: port,
+      path: path,
+      query: uri.hasQuery && uri.query.isNotEmpty ? uri.query : null,
+      queryParameters: uri.hasQuery && uri.query.isEmpty ? const {} : null,
+      fragment: uri.hasFragment ? uri.fragment : null,
+    );
+  }
+
+  /// Parses a `Host` or `X-Forwarded-Host` header value into `(host, port)`.
+  ///
+  /// Per RFC 9110 Section 7.2, `Host = uri-host [ ":" port ]` (userinfo is not
+  /// permitted), where RFC 3986 Section 3.2.2 defines:
+  ///   host       = IP-literal / IPv4address / reg-name
+  ///   IP-literal = "[" ( IPv6address / IPvFuture ) "]"
+  /// and RFC 3986 Section 3.2.3 defines `port = *DIGIT`.
+  static (String, int?) _parseHostHeader(String hostHeader) {
+    String host;
+    int portStart = hostHeader.length;
+    if (hostHeader.startsWith('[')) {
+      // IP-literal (RFC 3986 Section 3.2.2): `[IPv6address]` or `[IPvFuture]`,
+      // optionally followed by `:` and a port. Full IP-literal validation is
+      // delegated to `Uri(host: ...)`.
+      var closeBracket = hostHeader.indexOf(']');
+      if (closeBracket < 0) {
+        throw FormatException(
+          "Missing end `]` to match `[` in host",
+          hostHeader,
+          0,
+        );
+      }
+      host = hostHeader.substring(0, closeBracket + 1);
+      if (closeBracket + 1 < hostHeader.length) {
+        if (hostHeader.codeUnitAt(closeBracket + 1) != _CharCode.COLON) {
+          throw FormatException(
+            "Invalid character in host",
+            hostHeader,
+            closeBracket + 1,
+          );
+        }
+        portStart = closeBracket + 2;
+      }
+    } else {
+      // `reg-name` or `IPv4address` (RFC 3986 Section 3.2.2), optionally
+      // followed by `:` and a port. Unbracketed IPv6 literals are rejected
+      // because any additional `:` fails port parsing. Delimiter validation
+      // and normalization of `host` are delegated to `Uri(host: ...)`.
+      var colon = hostHeader.indexOf(':');
+      if (colon < 0) {
+        host = hostHeader;
       } else {
-        host = "${_httpServer.address.host}:${_httpServer.port}";
+        host = hostHeader.substring(0, colon);
+        portStart = colon + 1;
       }
     }
-    return _requestedUri = Uri.parse("$scheme://$host$uri");
+
+    if (host.isEmpty) {
+      throw FormatException("Empty host", hostHeader, 0);
+    }
+
+    int? port;
+    if (portStart < hostHeader.length) {
+      var parsedPort = 0;
+      for (var i = portStart; i < hostHeader.length; i++) {
+        var digit = hostHeader.codeUnitAt(i) ^ _CharCode.ZERO;
+        if (digit > 9) {
+          throw FormatException("Invalid port", hostHeader, i);
+        }
+        parsedPort = parsedPort * 10 + digit;
+        if (parsedPort > 0xFFFF) {
+          throw FormatException("Invalid port", hostHeader, portStart);
+        }
+      }
+      port = parsedPort;
+    }
+    return (host, port);
   }
 
   String get method => _incoming.method!;

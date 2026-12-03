@@ -605,6 +605,26 @@ void f() {
     );
   }
 
+  Future<void> test_lintRuleWithLibraryEndHandlerIsRun() async {
+    writeAnalysisOptionsWithPlugin({'library_end': 'enable'});
+    newFile(filePath, 'int x = 0;');
+    await _setRoots();
+    var paramsQueue = _analysisErrorsParams;
+    var params = await paramsQueue.next;
+    expect(params.errors, hasLength(1));
+    _expectAnalysisError(params.errors.single, message: 'Library end message');
+  }
+
+  Future<void> test_lintRuleWithHandlerIsRun() async {
+    writeAnalysisOptionsWithPlugin({'no_nulls': 'enable'});
+    newFile(filePath, 'int? x = null;');
+    await _setRoots();
+    var paramsQueue = _analysisErrorsParams;
+    var params = await paramsQueue.next;
+    expect(params.errors, hasLength(1));
+    _expectAnalysisError(params.errors.single, message: 'No nulls message');
+  }
+
   Future<void> test_lintCodesCanHaveConfigurableSeverity() async {
     writeAnalysisOptionsWithPlugin({'no_doubles_custom_severity': 'error'});
     newFile(filePath, 'double x = 3.14;');
@@ -758,8 +778,10 @@ C? c;
     expect(
       details.lintRules,
       unorderedEquals([
+        'library_end',
         'needs_package',
         'no_doubles',
+        'no_nulls',
         'no_doubles_custom_severity',
         'no_references_to_strings',
         'no_type_annotations',
@@ -1258,11 +1280,13 @@ class _NoLiteralsPlugin extends Plugin {
 
   @override
   void register(PluginRegistry registry) {
+    registry.registerLintRule(LibraryEndRule());
     registry.registerLintRule(NeedsPackageRule());
     registry.registerLintRule(ParsedOnlyRule());
     registry.registerWarningRule(NoBoolsRule());
     registry.registerWarningRule(NoInteger10Rule());
     registry.registerLintRule(NoDoublesRule());
+    registry.registerLintRule(NoNullsRule());
     registry.registerLintRule(NoDoublesCustomSeverityRule());
     registry.registerLintRule(NoReferencesToStringsRule());
     registry.registerLintRule(NoTypeAnnotationsRule());

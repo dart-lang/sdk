@@ -4,7 +4,6 @@
 
 part of my.lib;
 //      ^^^^^^
-// [analyzer] SYNTACTIC_ERROR.PART_OF_NAME
 // [cfe] The 'part of' directive can't use a name with the enhanced-parts feature.
 
 int x = 42;

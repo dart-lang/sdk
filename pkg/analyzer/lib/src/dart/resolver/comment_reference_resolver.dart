@@ -30,14 +30,26 @@ class CommentReferenceResolver {
     }
   }
 
-  /// Resolves [name] as a member of [container]: declared members first, then
-  /// inherited ones. Constructors are members only for qualified references,
-  /// because a bare name never refers to a constructor.
+  /// Resolves [name] as a member of [container]: constructors first, then
+  /// declared members, then inherited ones.
+  ///
+  /// Constructors are members only for qualified references, because a bare
+  /// name never refers to a constructor. In a qualified reference `[A.foo]`
+  /// the named constructor `A.foo` wins over any member `foo`, so that the
+  /// syntax that names a constructor everywhere else also names it here. The
+  /// member stays reachable as `[foo]` from inside `A`.
   Element? _resolveInstanceMember(
     InstanceElement container,
     String name, {
     required bool allowConstructors,
   }) {
+    if (allowConstructors && container is InterfaceElement) {
+      var constructor = container.getNamedConstructor(name);
+      if (constructor != null) {
+        return constructor;
+      }
+    }
+
     var declaredElement =
         container.getMethod(name) ??
         container.getGetter(name) ??
@@ -47,12 +59,6 @@ class CommentReferenceResolver {
     }
 
     if (container is InterfaceElement) {
-      if (allowConstructors) {
-        var constructor = container.getNamedConstructor(name);
-        if (constructor != null) {
-          return constructor;
-        }
-      }
       var memberName = Name(container.library.uri, name);
       return _typeAnalyzer.inheritance.getMember(container, memberName) ??
           _typeAnalyzer.inheritance.getMember(container, memberName.forSetter);

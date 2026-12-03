@@ -83,7 +83,7 @@ static method testRecursiveRecords() → void {
   core::print([@vm.inferred-type.metadata=dart.core::_Smi (value: 10) (receiver not int)] d2{dynamic}.$2);
   final dynamic d3 = [@vm.inferred-type.metadata=dart.core::_Record (inexact type args)] self::wrapRecord(4, true, true, true);
   core::print([@vm.inferred-type.metadata=! (receiver not int)] d3{dynamic}.$1);
-  core::print([@vm.inferred-type.metadata=! (receiver not int)] d3{dynamic}.$2);
+  core::print([@vm.inferred-type.metadata=? (receiver not int)] d3{dynamic}.$2);
 }
 
 [@vm.inferred-return-type.metadata=dart.core::Null? (value: null)]

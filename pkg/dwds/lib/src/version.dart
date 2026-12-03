@@ -1,2 +1,2 @@
 // Generated code. Do not modify.
-const packageVersion = '27.2.2-wip';
+const packageVersion = '28.0.0-wip';

@@ -1,6 +1,7 @@
 # 5.5.0-wip
 
 - Require devtools_shared ^14.0.0
+- Require sse ^5.0.0
 
 # 5.4.0
 
