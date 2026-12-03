@@ -3,6 +3,9 @@
 * Added `ClassElement.directSubtypesOfSealed`, the classes, enums, and mixins in the library of a sealed class that have
   it as a direct supertype, as used by the exhaustiveness analysis, or `null` if the class is not sealed.
   See https://github.com/dart-lang/sdk/issues/65121.
+* Added `InterfaceType.fields`, the fields declared in the type's element with the type arguments substituted, like
+  `InterfaceType.getters`, `methods`, and `setters`.
+  See https://github.com/dart-lang/sdk/issues/65148.
 * A V1 `FunctionExpressionInvocation` or `PostfixExpression` that begins a cascade section, as in `a..b(0)(1)` or
   `a..b!`, begins at the cascade operator again, as do the nodes that contain it, such as `PropertyAccess` in `a..b!.c`.
   So its `offset`, `beginToken`, and `toSource()` include `..` or `?..`. This was a regression in 14.2.0 for

@@ -7086,6 +7086,7 @@ package:analyzer/dart/element/type.dart:
     allSupertypes (getter: List<InterfaceType>)
     constructors (getter: List<ConstructorElement>)
     element (getter: InterfaceElement)
+    fields (getter: List<FieldElement>)
     getters (getter: List<GetterElement>)
     inheritedConcreteMembers (getter: Map<Name, ExecutableElement>)
     interfaceMembers (getter: Map<Name, ExecutableElement>)
