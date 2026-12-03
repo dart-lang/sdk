@@ -4,18 +4,34 @@
 
 import 'dart:io';
 
-final dartAotExecutable = Uri.parse(
-  Platform.resolvedExecutable,
-).resolve('dartaotruntime').toFilePath();
-final dart2wasmSnapshot = Uri.parse(
-  Platform.resolvedExecutable,
-).resolve('snapshots/dart2wasm_product.snapshot').toFilePath();
-final wasmOptExecutable = Uri.parse(
-  Platform.resolvedExecutable,
-).resolve('utils/wasm-opt').toFilePath();
-final platformDill = Uri.parse(
-  Platform.resolvedExecutable,
-).resolve('../lib/_internal/dart2wasm_platform.dill').toFilePath();
+import 'package:path/path.dart' as path;
+
+String runScriptWithFlagMessage(String flag) {
+  String formatPath(String p) {
+    // Print a relative location only if it doesn't then add '../'s.
+    if (path.isAbsolute(p) && path.isWithin(Directory.current.path, p)) {
+      return path.relative(p);
+    }
+    return p;
+  }
+
+  final dart = formatPath(Platform.executable);
+  final script = formatPath(Platform.script.toFilePath());
+  return '$dart $script --$flag';
+}
+
+final dartAotExecutable = Uri.parse(Platform.resolvedExecutable)
+    .resolve('dartaotruntime')
+    .toFilePath();
+final dart2wasmSnapshot = Uri.parse(Platform.resolvedExecutable)
+    .resolve('snapshots/dart2wasm_product.snapshot')
+    .toFilePath();
+final wasmOptExecutable = Uri.parse(Platform.resolvedExecutable)
+    .resolve('utils/wasm-opt')
+    .toFilePath();
+final platformDill = Uri.parse(Platform.resolvedExecutable)
+    .resolve('../lib/_internal/dart2wasm_platform.dill')
+    .toFilePath();
 
 Future<void> run(
   List<String> command, {

@@ -23,34 +23,6 @@ import 'package:analyzer/src/error/listener.dart';
 import 'package:analyzer/src/fasta/ast_builder.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 
-/// Given a comment reference without a closing `]`, search for a possible
-/// place where `]` should be.
-int _findCommentReferenceEnd(String comment, int index, int end) {
-  // Find the end of the identifier if there is one.
-  if (index >= end || !isLetter(comment.codeUnitAt(index))) {
-    return index;
-  }
-  while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
-    ++index;
-  }
-
-  // Check for a trailing `.`.
-  if (index >= end || comment.codeUnitAt(index) != 0x2E /* `.` */ ) {
-    return index;
-  }
-  ++index;
-
-  // Find end of the identifier after the `.`.
-  if (index >= end || !isLetter(comment.codeUnitAt(index))) {
-    return index;
-  }
-  ++index;
-  while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
-    ++index;
-  }
-  return index;
-}
-
 bool _isEqualSign(int character) => character == 0x3D /* '=' */;
 
 /// Returns whether bracketed text, ending at [rightIndex], appears to be a
@@ -253,6 +225,58 @@ final class DocCommentBuilder {
       return index;
     } else {
       return -1;
+    }
+  }
+
+  /// Given a comment reference without a closing `]`, search for a possible
+  /// place where `]` should be.
+  int _findCommentReferenceEnd(String comment, int index, int end) {
+    // Find the end of the identifier if there is one.
+    if (index >= end || !isLetter(comment.codeUnitAt(index))) {
+      return index;
+    }
+    while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
+      ++index;
+    }
+
+    // Check for a trailing `.`.
+    if (index >= end || comment.codeUnitAt(index) != 0x2E /* `.` */ ) {
+      return index;
+    }
+    ++index;
+
+    // Find end of the identifier after the `.`.
+    if (index >= end || !isLetter(comment.codeUnitAt(index))) {
+      return index;
+    }
+    ++index;
+    while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
+      ++index;
+    }
+    return index;
+  }
+
+  /// Returns the index of the `]` that closes a comment reference, or `-1` if
+  /// there is none. [afterLeftBracket] is the index right after the opening
+  /// `[` of the reference.
+  ///
+  /// Inside a reference, `[]` is the index operator, as in `[List.[]]` or
+  /// `[operator []=]`, so its `]` does not close the reference. Only `[]` is
+  /// skipped; a lone `[` in the text does not pair with a `]`.
+  int _findCommentReferenceRightBracket(String comment, int afterLeftBracket) {
+    var index = afterLeftBracket;
+    while (true) {
+      index = comment.indexOf(']', index);
+      if (index == -1) return -1;
+      // `[]` with nothing inside; its `[` is the opening bracket.
+      if (index == afterLeftBracket) return index;
+      // The `[]` index operator, not the end of the reference.
+      if (comment.codeUnitAt(index - 1) == 0x5B /* `[` */ ) {
+        index++;
+        continue;
+      }
+      // Any other `]` closes the reference.
+      return index;
     }
   }
 
@@ -779,7 +803,7 @@ final class DocCommentBuilder {
           }
         } else {
           var referenceStart = index;
-          index = content.indexOf(']', index);
+          index = _findCommentReferenceRightBracket(content, referenceStart);
           var isSynthetic = false;
           if (index == -1 || index >= end) {
             // Recovery: terminating ']' is not typed yet.

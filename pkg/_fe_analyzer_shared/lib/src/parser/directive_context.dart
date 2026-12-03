@@ -88,7 +88,7 @@ class DirectiveContext {
     }
     // Recovery
     if (_isPart) {
-      parser.reportRecoverableError(token, diag.nonPartOfDirectiveInPart);
+      parser.reportRecoverableError(token, diag.partWithLibraryDirective);
     } else if (state == DirectiveState.Library) {
       parser.reportRecoverableError(token, diag.multipleLibraryDirectives);
     } else {
@@ -128,7 +128,13 @@ class DirectiveContext {
     // Recovery
     if (_isPart) {
       parser.reportRecoverableError(token, diag.partOfTwice);
+    } else if (state == DirectiveState.Declarations) {
+      parser.reportRecoverableError(token, diag.directiveAfterDeclaration);
+    } else if (isEnhancedPartsFeatureEnabled) {
+      parser.reportRecoverableError(token, diag.partOfDirectiveNotFirst);
     } else {
+      // Without enhanced parts, moving the part-of directive first is not
+      // enough, because a part can't have any other directives.
       parser.reportRecoverableError(token, diag.nonPartOfDirectiveInPart);
     }
   }

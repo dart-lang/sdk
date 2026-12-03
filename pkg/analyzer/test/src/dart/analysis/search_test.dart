@@ -8493,6 +8493,8 @@ void useOperator(A a, A? b) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [A.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 class A {
   num operator [](int i) => 0;
 }
@@ -8901,6 +8903,8 @@ void useOperator(E e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [E.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 enum E {
   v;
   int operator [](int index) => 0;
@@ -8927,6 +8931,8 @@ void useOperator(E e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [E.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 enum E {
   v;
   operator []=(int index, int value) {}
@@ -9006,6 +9012,8 @@ void useOperator(int e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [E.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 extension E on int {
   int operator [](int index) => 0;
 }
@@ -9030,6 +9038,8 @@ void useOperator(int e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [E.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 extension E on int {
   operator []=(int index, int value) {}
 }
@@ -9115,6 +9125,8 @@ void useOperator(A a) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [A.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 extension type A(int it) {
   int operator [](int index) => 0;
 }
@@ -9139,6 +9151,8 @@ void useOperator(A a) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [A.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 extension type A(int it) {
   operator []=(int index, int value) {}
 }
@@ -9224,6 +9238,8 @@ void useOperator(M m) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [M.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 mixin M {
   int operator [](int index) => 0;
 }
@@ -9248,6 +9264,8 @@ void useOperator(M m) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [M.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 mixin M {
   operator []=(int index, int value) {}
 }

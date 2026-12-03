@@ -1457,7 +1457,7 @@ class Do extends Statement {
     body.preVisit(visitor);
     _syntheticConditionBeginOffset = visitor.generateSyntheticOffset();
     condition.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endNode(this, isLoop: true);
   }
 
   @override
@@ -1749,7 +1749,7 @@ class For extends Statement {
     updater?.preVisit(visitor);
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endNode(this, isLoop: true);
   }
 
   @override
@@ -1843,7 +1843,13 @@ class ForEach extends Statement {
     visitor._assignedVariables.beginNode();
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endNode(this, isLoop: true);
+    if (variable != null && !declaresVariable) {
+      visitor._assignedVariables.recordImplicitLoopWrite(
+        visitor._assignedVariables.getInfoForNode(this),
+        variable!,
+      );
+    }
   }
 
   @override
@@ -4520,13 +4526,26 @@ class PatternAssignment extends Expression {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
+    // The pattern is pre-visited first, so that synthetic offsets are in
+    // source order. But the writes it performs are recorded after the right
+    // hand side is pre-visited, since that's when they are executed.
+    //
+    // Pattern assignments can't nest in valid Dart, because any expressions
+    // in the pattern must be constant. But mini_ast doesn't enforce that, so
+    // the previous list of pending writes is saved and restored.
+    var previousPendingWrites = visitor._pendingPatternAssignmentWrites;
+    var pendingWrites = visitor._pendingPatternAssignmentWrites = [];
     var variableBinder = _VariableBinder(visitor);
     variableBinder.casePatternStart();
     lhs.preVisit(visitor, variableBinder, isInAssignment: true);
     variableBinder.casePatternFinish();
     variableBinder.finish();
+    visitor._pendingPatternAssignmentWrites = previousPendingWrites;
     _syntheticBeforeRhsOffset = visitor.generateSyntheticOffset();
     rhs.preVisit(visitor);
+    for (var variable in pendingWrites) {
+      visitor._assignedVariables.write(variable);
+    }
   }
 
   @override
@@ -4579,7 +4598,7 @@ class PatternForIn extends Statement {
     visitor._assignedVariables.beginNode();
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endNode(this, isLoop: true);
   }
 
   @override
@@ -4644,7 +4663,7 @@ class PatternForInElement extends CollectionElement {
     visitor._assignedVariables.beginNode();
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endNode(this, isLoop: true);
   }
 
   @override
@@ -4930,6 +4949,13 @@ class PreVisitor {
   final VariableBinderErrors<Node, Var>? errors;
 
   int _nextSyntheticOffset = 1;
+
+  /// If a pattern assignment's left hand side is being pre-visited, the
+  /// variables it assigns to.
+  ///
+  /// The writes are recorded in [_assignedVariables] after the right hand
+  /// side has been pre-visited, since that's when they are executed.
+  List<Var>? _pendingPatternAssignmentWrites;
 
   new(this.errors);
 
@@ -5816,7 +5842,10 @@ class SwitchStatement extends Statement {
     for (var case_ in cases) {
       case_._preVisit(visitor);
     }
-    visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endNode(
+      this,
+      isLoop: cases.any((case_) => case_.hasLabels),
+    );
   }
 
   @override
@@ -6494,6 +6523,7 @@ class VariablePattern extends Pattern {
         declaredType == null,
         "Variables in pattern assignments can't have declared types",
       );
+      visitor._pendingPatternAssignmentWrites!.add(variable);
     }
   }
 
@@ -6616,7 +6646,7 @@ class While extends Statement {
     condition.preVisit(visitor);
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endNode(this, isLoop: true);
   }
 
   @override

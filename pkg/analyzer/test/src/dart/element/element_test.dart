@@ -7,21 +7,27 @@ import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer_utilities/testing/tree_string_sink.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../../../generated/type_system_base.dart';
+import '../../../util/diff.dart';
+import '../../../util/element_printer.dart';
 import '../../summary/elements_base.dart';
 import '../resolution/context_collection_resolution.dart';
+import '../resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(ElementAnnotationImplTest);
     defineReflectiveTests(FieldElementImplTest);
     defineReflectiveTests(FunctionTypeImplTest);
+    defineReflectiveTests(InterfaceTypeImplTest);
     // TODO(scheglov): implement augmentation
     // defineReflectiveTests(MaybeAugmentedInstanceElementMixinTest);
     defineReflectiveTests(TypeParameterTypeImplTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -229,6 +235,201 @@ class FunctionTypeImplTest extends AbstractTypeSystemTest {
     expect(typeParameters[0].variance, Variance.contravariant);
     expect(typeParameters[1].variance, Variance.invariant);
     expect(typeParameters[2].variance, Variance.covariant);
+  }
+}
+
+@reflectiveTest
+class InterfaceTypeImplTest extends PubPackageResolutionTest {
+  test_fields_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  T? instanceField;
+  final List<T> finalField = [];
+  int notGenericField = 0;
+  static int staticField = 0;
+  T get getterOnly => throw 0;
+  set setterOnly(T value) {}
+}
+
+class B extends A<int> {}
+''');
+
+    var type = result.findElement.class_('B').supertype!;
+    _assertFieldsText(type, r'''
+instanceField
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@class::A::@field::instanceField
+    substitution: {T: int}
+  type: int?
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@class::A::@getter::instanceField
+    substitution: {T: int}
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@class::A::@setter::instanceField
+    substitution: {T: int}
+finalField
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@class::A::@field::finalField
+    substitution: {T: int}
+  type: List<int>
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@class::A::@getter::finalField
+    substitution: {T: int}
+  setter: <null>
+notGenericField
+  element: <testLibrary>::@class::A::@field::notGenericField
+  type: int
+  getter: <testLibrary>::@class::A::@getter::notGenericField
+  setter: <testLibrary>::@class::A::@setter::notGenericField
+staticField
+  element: <testLibrary>::@class::A::@field::staticField
+  type: int
+  getter: <testLibrary>::@class::A::@getter::staticField
+  setter: <testLibrary>::@class::A::@setter::staticField
+getterOnly
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@class::A::@field::getterOnly
+    substitution: {T: int}
+  type: int
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@class::A::@getter::getterOnly
+    substitution: {T: int}
+  setter: <null>
+setterOnly
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@class::A::@field::setterOnly
+    substitution: {T: int}
+  type: int
+  getter: <null>
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@class::A::@setter::setterOnly
+    substitution: {T: int}
+''');
+  }
+
+  test_fields_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T> {
+  v<int>();
+  final T? instanceField = null;
+}
+
+void f(E<int> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertFieldsText(type, r'''
+v
+  element: <testLibrary>::@enum::E::@field::v
+  type: E<int>
+  getter: <testLibrary>::@enum::E::@getter::v
+  setter: <null>
+values
+  element: <testLibrary>::@enum::E::@field::values
+  type: List<E<dynamic>>
+  getter: <testLibrary>::@enum::E::@getter::values
+  setter: <null>
+instanceField
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@enum::E::@field::instanceField
+    substitution: {T: int}
+  type: int?
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@enum::E::@getter::instanceField
+    substitution: {T: int}
+  setter: <null>
+''');
+  }
+
+  test_fields_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type E<T>(List<T> it) {}
+
+void f(E<int> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertFieldsText(type, r'''
+it
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@field::it
+    substitution: {T: int}
+  type: List<int>
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@getter::it
+    substitution: {T: int}
+  setter: <null>
+''');
+  }
+
+  test_fields_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+mixin M<T> {
+  T? instanceField;
+}
+
+class B with M<int> {}
+''');
+
+    var type = result.findElement.class_('B').mixins.single;
+    _assertFieldsText(type, r'''
+instanceField
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@mixin::M::@field::instanceField
+    substitution: {T: int}
+  type: int?
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@mixin::M::@getter::instanceField
+    substitution: {T: int}
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@mixin::M::@setter::instanceField
+    substitution: {T: int}
+''');
+  }
+
+  test_fields_notGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int instanceField = 0;
+}
+''');
+
+    var type = result.findElement.class_('A').thisType;
+    _assertFieldsText(type, r'''
+instanceField
+  element: <testLibrary>::@class::A::@field::instanceField
+  type: int
+  getter: <testLibrary>::@class::A::@getter::instanceField
+  setter: <testLibrary>::@class::A::@setter::instanceField
+''');
+  }
+
+  void _assertFieldsText(InterfaceType type, String expected) {
+    var buffer = StringBuffer();
+    var sink = TreeStringSink(sink: buffer, indent: '');
+    var elementPrinter = ElementPrinter(
+      sink: sink,
+      configuration: ElementPrinterConfiguration(),
+    );
+
+    for (var field in type.fields) {
+      sink.writelnWithIndent(field.name!);
+      sink.withIndent(() {
+        elementPrinter.writeNamedElement2('element', field);
+        elementPrinter.writeNamedType('type', field.type);
+        elementPrinter.writeNamedElement2('getter', field.getter);
+        elementPrinter.writeNamedElement2('setter', field.setter);
+      });
+    }
+
+    var actual = buffer.toString();
+    if (actual != expected) {
+      NodeTextExpectationsCollector.add(actual);
+      if (NodeTextExpectationsCollector.shouldPrintFailureDetails) {
+        printPrettyDiff(expected, actual);
+      }
+      fail('See the difference above.');
+    }
   }
 }
 

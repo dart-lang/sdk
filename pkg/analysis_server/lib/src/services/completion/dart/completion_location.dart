@@ -198,8 +198,17 @@ abstract final class CompletionLocation {
   static const String switchExpressionPattern = 'SwitchExpression_pattern';
   static const String switchExpressionExpression =
       'SwitchExpression_expression';
+
+  /// The expression of a `switch` expression case whose pattern does not
+  /// declare any pattern variables.
   static const String switchExpressionCaseExpression =
       'SwitchExpressionCase_expression';
+
+  /// The expression of a `switch` expression case whose pattern declares at
+  /// least one pattern variable.
+  static const String switchExpressionCaseExpressionWithPatternVariables =
+      'SwitchExpressionCase_expression_withPatternVariables';
+
   static const String switchMemberStatement = 'SwitchMember_statement';
   static const String switchPatternCasePattern = 'SwitchPatternCase_pattern';
   static const String switchStatementExpression = 'SwitchStatement_expression';

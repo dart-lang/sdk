@@ -271,6 +271,13 @@ abstract class InterfaceType implements ParameterizedType {
   @override
   InterfaceElement get element;
 
+  /// The fields declared in [element], with the type arguments of this type
+  /// substituted for the type parameters of [element].
+  ///
+  /// The fields are the same as [InterfaceElement.fields]: they include static
+  /// and synthetic fields, but not fields inherited from supertypes.
+  List<FieldElement> get fields;
+
   /// Return a list containing all of the getters declared in this type.
   List<GetterElement> get getters;
 

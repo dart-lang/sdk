@@ -951,31 +951,28 @@ class FileState {
   void _updateKind() {
     _kind?.dispose();
 
-    var libraryDirective = unlinked2.libraryDirective;
-    var partOfNameDirective = unlinked2.partOfNameDirective;
-    var partOfUriDirective = unlinked2.partOfUriDirective;
-    if (libraryDirective != null) {
-      _kind = LibraryFileKind(file: this, name: libraryDirective.name);
-    } else if (partOfNameDirective != null) {
-      _kind = PartOfNameFileKind(file: this, unlinked: partOfNameDirective);
-    } else if (partOfUriDirective != null) {
-      var uriStr = partOfUriDirective.uri;
-      var uriResolution = _fileForRelativeUri(uriStr);
-      switch (uriResolution) {
-        case UriResolutionFile(:var file):
-          _kind = PartOfUriKnownFileKind(
-            file: this,
-            unlinked: partOfUriDirective,
-            uriFile: file,
-          );
-        default:
-          _kind = PartOfUriUnknownFileKind(
-            file: this,
-            unlinked: partOfUriDirective,
-          );
-      }
-    } else {
-      _kind = LibraryFileKind(file: this, name: null);
+    switch (unlinked2.kindDirective) {
+      case null:
+        _kind = LibraryFileKind(file: this, name: null);
+      case UnlinkedLibraryDirective kindDirective:
+        _kind = LibraryFileKind(file: this, name: kindDirective.name);
+      case UnlinkedPartOfNameDirective kindDirective:
+        _kind = PartOfNameFileKind(file: this, unlinked: kindDirective);
+      case UnlinkedPartOfUriDirective kindDirective:
+        var uriResolution = _fileForRelativeUri(kindDirective.uri);
+        switch (uriResolution) {
+          case UriResolutionFile(:var file):
+            _kind = PartOfUriKnownFileKind(
+              file: this,
+              unlinked: kindDirective,
+              uriFile: file,
+            );
+          default:
+            _kind = PartOfUriUnknownFileKind(
+              file: this,
+              unlinked: kindDirective,
+            );
+        }
     }
   }
 
@@ -1012,10 +1009,38 @@ class FileState {
       }).toFixedList();
     }
 
-    var kindDirective = firstKindDirective(unit.directives);
-    UnlinkedLibraryDirective? libraryDirective;
-    UnlinkedPartOfNameDirective? partOfNameDirective;
-    UnlinkedPartOfUriDirective? partOfUriDirective;
+    UnlinkedKindDirective? kindDirective;
+    switch (firstKindDirective(unit.directives)) {
+      case LibraryDirectiveImpl directive:
+        kindDirective = UnlinkedLibraryDirective(
+          docImports: buildDocImports(directive),
+          name: directive.name?.tokens.map((e) => e.lexeme).join(),
+        );
+      case PartOfDirectiveImpl directive:
+        var libraryName = directive.libraryName;
+        var uri = directive.uri;
+        if (libraryName != null) {
+          kindDirective = UnlinkedPartOfNameDirective(
+            docImports: buildDocImports(directive),
+            name: libraryName.tokens.map((e) => e.lexeme).join(),
+            nameRange: UnlinkedSourceRange(
+              offset: libraryName.offset,
+              length: libraryName.length,
+            ),
+          );
+        } else if (uri != null) {
+          kindDirective = UnlinkedPartOfUriDirective(
+            docImports: buildDocImports(directive),
+            uri: uri.stringValue,
+            uriRange: UnlinkedSourceRange(
+              offset: uri.offset,
+              length: uri.length,
+            ),
+          );
+        }
+      default:
+        break;
+    }
 
     var exports = <UnlinkedLibraryExportDirective>[];
     var imports = <UnlinkedLibraryImportDirective>[];
@@ -1033,37 +1058,12 @@ class FileState {
             hasDartCoreImport = true;
           }
         case LibraryDirectiveImpl():
-          if (directive != kindDirective) continue;
-          libraryDirective = UnlinkedLibraryDirective(
-            docImports: buildDocImports(directive),
-            name: directive.name?.tokens.map((e) => e.lexeme).join(),
-          );
+          break;
         case PartDirectiveImpl():
           var unlinked = _serializePart(directive);
           parts.add(unlinked);
         case PartOfDirectiveImpl():
-          if (directive != kindDirective) continue;
-          var libraryName = directive.libraryName;
-          var uri = directive.uri;
-          if (libraryName != null) {
-            partOfNameDirective = UnlinkedPartOfNameDirective(
-              docImports: buildDocImports(directive),
-              name: libraryName.tokens.map((e) => e.lexeme).join(),
-              nameRange: UnlinkedSourceRange(
-                offset: libraryName.offset,
-                length: libraryName.length,
-              ),
-            );
-          } else if (uri != null) {
-            partOfUriDirective = UnlinkedPartOfUriDirective(
-              docImports: buildDocImports(directive),
-              uri: uri.stringValue,
-              uriRange: UnlinkedSourceRange(
-                offset: uri.offset,
-                length: uri.length,
-              ),
-            );
-          }
+          break;
       }
     }
 
@@ -1121,11 +1121,9 @@ class FileState {
       imports: imports.toFixedList(),
       informativeBytes: writeUnitInformative(unit),
       isDartCore: isDartCore,
-      libraryDirective: libraryDirective,
+      kindDirective: kindDirective,
       lineStarts: Uint32List.fromList(unit.lineInfo.lineStarts),
       parts: parts.toFixedList(),
-      partOfNameDirective: partOfNameDirective,
-      partOfUriDirective: partOfUriDirective,
       topLevelDeclarations: topLevelDeclarations,
       dartdocTemplates: dartdocTemplates,
     );
@@ -2045,7 +2043,10 @@ final class LibraryFileKind extends FileKind {
 
   @override
   List<UnlinkedLibraryImportDirective> get _unlinkedDocImports {
-    return file.unlinked2.libraryDirective?.docImports ?? const [];
+    return switch (file.unlinked2.kindDirective) {
+      UnlinkedLibraryDirective(:var docImports) => docImports,
+      _ => const [],
+    };
   }
 
   @override

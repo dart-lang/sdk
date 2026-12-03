@@ -668,6 +668,16 @@ class InterfaceTypeImpl extends TypeImpl implements InterfaceType {
   }
 
   @override
+  List<InternalFieldElement> get fields {
+    // Not cached, unlike `getters`: only clients call it, and a cache slot
+    // would make every instance larger. Cache it if the analyzer starts
+    // calling it on a hot path.
+    return element.fields.map((e) {
+      return e.substitute(_substitution);
+    }).toFixedList();
+  }
+
+  @override
   List<InternalGetterElement> get getters {
     element.getters; // record requirements
     return _getters ??= element.getters.map((e) {

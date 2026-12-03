@@ -10,6 +10,11 @@ library;
 //
 // Problems in library:
 //
+// pkg/front_end/testcases/general/part_exports_lib2.dart:2:1: Error: The part-of directive must be the only directive in a part.
+// Try removing the other directives, or moving them to the library for which this is a part.
+// part of 'part_exports_lib1.dart';
+// ^^^^
+//
 // pkg/front_end/testcases/general/part_exports_lib2.dart:1:1: Error: The part-of directive must be the only directive in a part.
 // Try removing the other directives, or moving them to the library for which this is a part.
 // export 'part_exports_lib3.dart';

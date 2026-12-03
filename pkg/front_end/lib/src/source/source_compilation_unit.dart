@@ -973,15 +973,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
                 return;
               }
             }
-            LibraryDirective? libraryDirective = part.libraryDirective;
-            if (libraryDirective != null) {
-              part.problemReporting.addProblem(
-                diag.partWithLibraryDirective,
-                libraryDirective.fileOffset,
-                noLength,
-                libraryDirective.fileUri,
-              );
-            }
           } else {
             assert(!part.isPart);
             if (isNotMalformedUriScheme(part.fileUri)) {

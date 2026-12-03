@@ -68,6 +68,48 @@ CommentReference
 ''');
   }
 
+  test_beforeClass_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+class A(final int p);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::p
+''');
+  }
+
+  test_beforeClass_primaryConstructor_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+class A(int p);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <null>
+  expression: SimpleIdentifier
+    token: p
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
   test_beforeClass_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 /// [foo]
@@ -165,6 +207,52 @@ CommentReference
 ''');
   }
 
+  test_beforeEnum_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+enum E(final int p) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@getter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@getter::p
+''');
+  }
+
+  test_beforeEnum_primaryConstructor_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+enum E(int p) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <null>
+  expression: SimpleIdentifier
+    token: p
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
   test_beforeEnum_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 /// This is the [Samurai] kind.
@@ -215,6 +303,27 @@ CommentReference
     element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
     staticType: null
   element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
+''');
+  }
+
+  test_beforeExtensionType_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+extension type A(int p) {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@getter::p
 ''');
   }
 
@@ -451,6 +560,202 @@ CommentReference
     element: <testLibrary>::@class::A::@method::md::@formalParameter::p6
     staticType: null
   element: <testLibrary>::@class::A::@method::md::@formalParameter::p6
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(final int p) {
+  v(0);
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_inExtensionType_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(final int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_fieldFormalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(this.p) {
+  v(0);
+
+  final int p;
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_fieldFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(this.p) {
+  final int p;
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_formalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(int p) {
+  v(0);
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_superFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(int p);
+
+class B(super.p) extends A {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
 ''');
   }
 
@@ -2226,6 +2531,31 @@ CommentReference
 class A {
   set foo(int value) {}
 }
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@setter::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@setter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@setter::foo
+''');
+  }
+
+  test_class_instanceSetter_unqualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  set foo(int value) {}
+}
+
+/// [foo]
+class B extends A {}
 ''');
 
     var node = result.findNode.singleCommentReference;
@@ -5892,6 +6222,44 @@ CommentReference
 ''');
   }
 
+  test_enum_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+enum A {
+  v;
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@enum::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@enum::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@enum::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@enum::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@enum::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@enum::A::@method::[]
+''');
+  }
+
   test_enum_staticGetter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 /// [foo]
@@ -6480,6 +6848,43 @@ CommentReference
     element: <testLibrary>::@class::A::@getter::foo
     staticType: null
   element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_extension_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension A on int {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@extension::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@extension::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@extension::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@extension::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@extension::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@extension::A::@method::[]
 ''');
   }
 
@@ -7607,6 +8012,43 @@ CommentReference
 ''');
   }
 
+  test_extensionType_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension type A(int it) {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@extensionType::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@extensionType::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@extensionType::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@extensionType::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@extensionType::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@method::[]
+''');
+  }
+
   test_extensionType_qualified_importPrefix() async {
     var result = await resolveTestCodeWithDiagnostics('''
 import '' as self;
@@ -8221,6 +8663,43 @@ CommentReference
 ''');
   }
 
+  test_mixin_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+mixin A {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@mixin::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@mixin::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@mixin::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@mixin::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@mixin::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@mixin::A::@method::[]
+''');
+  }
+
   test_mixin_staticGetter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 /// [foo]
@@ -8336,6 +8815,101 @@ void f() {}
 Comment
   tokens
     /// [new Missing]
+''');
+  }
+
+  test_onDeclaringFormalParameter_otherFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(
+  /// [q]
+  final int p,
+  int q,
+);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: q
+      element: <null>
+  expression: SimpleIdentifier
+    token: q
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(
+  /// [p]
+  final int p,
+) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@getter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@getter::p
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_inExtensionType_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(
+  /// [p]
+  int p,
+) {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@getter::p
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(
+  /// [p]
+  final int p,
+);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::p
 ''');
   }
 
@@ -8463,6 +9037,905 @@ CommentReference
     element: dart:core::@class::int
     staticType: null
   element: dart:core::@class::int
+''');
+  }
+
+  test_operator_gt_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator >(A other) => true;
+}
+
+/// [A.>]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: >
+      element: <testLibrary>::@class::A::@method::>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: >
+      element: <testLibrary>::@class::A::@method::>
+      staticType: null
+    element: <testLibrary>::@class::A::@method::>
+    staticType: null
+  element: <testLibrary>::@class::A::@method::>
+''');
+  }
+
+  test_operator_gt_qualified_onlyGtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator >=(A other) => true;
+}
+
+/// [A.>]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: >
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: >
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_qualified_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  int operator [](int index) => 0;
+}
+
+/// [p.A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_qualified_importPrefix_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [p.A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <null>
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: []
+      element: <null>
+      staticType: null
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int operator [](int index) => 0;
+}
+
+class B extends A {}
+
+/// [B.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_qualified_inherited_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+class B extends A {}
+
+/// [B.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int operator [](int index) => 0;
+}
+
+/// [A.operator []]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      operatorKeyword: operator
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [[]]
+class A {
+  int operator [](int index) => 0;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+  expression: SimpleIdentifier
+    token: []
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_unqualified_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [[]]
+class A {
+  void operator []=(int index, int value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: []
+      element: <null>
+  expression: SimpleIdentifier
+    token: []
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_unqualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [operator []]
+class A {
+  int operator [](int index) => 0;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      operatorKeyword: operator
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+  expression: SimpleIdentifier
+    token: []
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_indexEq_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [A.[]=]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_qualified_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [p.A.[]=]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_qualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [A.operator []=]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      operatorKeyword: operator
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [[]=]
+class A {
+  void operator []=(int index, int value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+  expression: SimpleIdentifier
+    token: []=
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_unqualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [operator []=]
+class A {
+  void operator []=(int index, int value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      operatorKeyword: operator
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+  expression: SimpleIdentifier
+    token: []=
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_lt_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <(A other) => true;
+}
+
+/// [A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <testLibrary>::@class::A::@method::<
+      staticType: null
+    element: <testLibrary>::@class::A::@method::<
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_qualified_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  bool operator <(A other) => true;
+}
+
+/// [p.A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: <
+      element: <testLibrary>::@class::A::@method::<
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_qualified_importPrefix_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  bool operator <=(A other) => true;
+}
+
+/// [p.A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <null>
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: <
+      element: <null>
+      staticType: null
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_lt_qualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <(A other) => true;
+}
+
+class B extends A {}
+
+/// [B.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <testLibrary>::@class::A::@method::<
+      staticType: null
+    element: <testLibrary>::@class::A::@method::<
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_qualified_inherited_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <=(A other) => true;
+}
+
+class B extends A {}
+
+/// [B.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_lt_qualified_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <=(A other) => true;
+}
+
+/// [A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_lt_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [<]
+class A {
+  bool operator <(A other) => true;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+  expression: SimpleIdentifier
+    token: <
+    element: <testLibrary>::@class::A::@method::<
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_unqualified_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [<]
+class A {
+  bool operator <=(A other) => true;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: <
+      element: <null>
+  expression: SimpleIdentifier
+    token: <
+    element: <null>
+    staticType: null
+  element: <null>
 ''');
   }
 

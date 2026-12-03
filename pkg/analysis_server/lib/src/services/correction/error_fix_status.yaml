@@ -3541,10 +3541,18 @@ out_of_order_clauses:
     so that each variant has enough information.
 pattern_assignment_declares_variable:
   status: hasFix
+part_of_directive_not_first:
+  status: needsFix
+  notes: |-
+    Move the directive.
 part_of_name:
   status: needsFix
   notes: |-
     Convert to URI.
+part_with_library_directive:
+  status: needsFix
+  notes: |-
+    Remove the directive.
 pattern_variable_declaration_outside_function_or_method:
   status: noFix
 positional_after_named_argument:

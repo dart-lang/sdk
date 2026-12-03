@@ -333,6 +333,7 @@ final class _ExpectedDiagnosticsUpdater {
   }
 
   static String _toPosixPaths(String message) {
+    message = message.replaceAll('file:///C:/', 'file:///');
     return message.replaceAllMapped(RegExp(r'C:\\([a-zA-Z0-9_.\\]*)'), (match) {
       var path = match.group(1)!;
       var posixPath = path.replaceAll(r'\', '/');

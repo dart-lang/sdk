@@ -10881,13 +10881,6 @@ const MessageCode partTwiceContext = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode partWithLibraryDirective = const MessageCode(
-  "PartWithLibraryDirective",
-  problemMessage: """A part cannot have a library directive.""",
-  correctionMessage: """Try removing the library directive.""",
-);
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode patchClassOrigin = const MessageCode(
   "PatchClassOrigin",
   severity: CfeSeverity.context,

@@ -8,7 +8,7 @@ singleNesting(int a, int b, int c) {
   // Note: for a local function, "assigned" and "captured" are
   // restricted to variables declared in enclosing contexts, so d is
   // not included.
-  /*declared={d, e}, assigned={b}*/
+  /*declared={d, e}, assigned={b}, writtenAfter={c}*/
   fn(int d, int e) {
     b = 0;
     d = 0;

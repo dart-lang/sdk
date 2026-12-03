@@ -2463,15 +2463,10 @@ class FragmentFactoryImpl implements FragmentFactory {
   @override
   void addLibraryDirective({
     required String? libraryName,
-    required int fileOffset,
     required List<MetadataBuilder>? metadata,
   }) {
     _compilationUnitRegistry.registerLibraryDirective(
-      libraryDirective: new LibraryDirective(
-        fileUri: _compilationUnit.fileUri,
-        fileOffset: fileOffset,
-        name: libraryName,
-      ),
+      libraryDirective: new LibraryDirective(name: libraryName),
       metadata: metadata,
     );
   }

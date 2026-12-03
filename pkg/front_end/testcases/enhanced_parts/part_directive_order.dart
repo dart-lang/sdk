@@ -8,3 +8,4 @@ part 'part_directive_order_part3.dart';
 part 'part_directive_order_part4.dart';
 part 'part_directive_order_part5.dart';
 part 'part_directive_order_part6.dart';
+part 'part_directive_order_part7.dart';

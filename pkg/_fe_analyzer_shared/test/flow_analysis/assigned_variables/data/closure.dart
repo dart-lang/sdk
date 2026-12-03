@@ -7,7 +7,7 @@ singleNesting(int a, int b, int c) {
   a = 0;
   // Note: for a closure, "assigned" and "captured" are restricted to
   // variables declared in enclosing contexts, so d is not included.
-  var fn = /*declared={d, e}, assigned={b}*/ (int d, int e) {
+  var fn = /*declared={d, e}, assigned={b}, writtenAfter={c}*/ (int d, int e) {
     b = 0;
     d = 0;
   };

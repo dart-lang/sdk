@@ -322,6 +322,21 @@ extension CompilationUnitExtension on CompilationUnit {
   }
 }
 
+extension DartPatternExtension on DartPattern {
+  /// Whether this pattern (or any nested subpattern) declares at least one
+  /// pattern variable.
+  bool get hasDeclaredVariable {
+    bool visit(AstNode node) => switch (node) {
+      DeclaredVariablePattern() => true,
+      // Don't descend into the expressions.
+      Expression() || TypeAnnotation() => false,
+      // Handle nested patterns (for example MapPatternEntry, PatternField)...
+      _ => node.childEntities.whereType<AstNode>().any(visit),
+    };
+    return visit(this);
+  }
+}
+
 extension DeclaredVariablePatternExtension on DeclaredVariablePattern {
   Token? get finalKeyword {
     return keyword.asFinalKeyword;

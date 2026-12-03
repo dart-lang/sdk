@@ -262,7 +262,7 @@ part of foo;
 //      ^^^
 // [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
 library my;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''',
     });
     var result = results[testFile]!;
@@ -496,7 +496,7 @@ part 'part.dart';
       getFile('$testPackageLibPath/part.dart'): r'''
 part of 'test.dart';
 library my;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''',
     });
     var result = results[testFile]!;
@@ -565,6 +565,49 @@ PartDirective
   partInclude: PartInclude
     uri: DirectiveUriWithUnit
       uri: package:test/part.dart
+''');
+  }
+
+  test_inLibrary_withPart_partOfUri_twoPartOf() async {
+    var b = getFile('$testPackageLibPath/b.dart');
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+''',
+      b: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'package:test/test.dart', not 'package:test/b.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+part of 'b.dart';
+// [diag.multiplePartOfDirectives][column 1][length 4] Only one part-of directive may be declared in a file.
+''',
+    });
+
+    var node1 = results[testFile]!.findNode.singlePartDirective;
+    assertResolvedNodeText(node1, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithUnit
+      uri: package:test/part.dart
+''');
+
+    var node2 = results[b]!.findNode.singlePartDirective;
+    assertResolvedNodeText(node2, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithSource
+      source: package:test/part.dart
 ''');
   }
 
@@ -725,7 +768,7 @@ part of my.lib;
 //      ^^^^^^
 // [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
 library my.lib;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 part 'b.dart';
 //   ^^^^^^^^
 // [diag.partOfUnnamedLibrary] The library is unnamed. A URI is expected, not a library name 'my.lib', in the part-of directive.

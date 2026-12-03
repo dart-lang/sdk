@@ -5,7 +5,6 @@
 import 'package:_fe_analyzer_shared/src/messages/codes.dart'
     show LocatedMessage, Message, MessageCode;
 import 'package:_fe_analyzer_shared/src/messages/diagnostic.dart' as fe_diag;
-import 'package:_fe_analyzer_shared/src/messages/diagnostic.dart';
 import 'package:_fe_analyzer_shared/src/parser/parser.dart'
     show
         Assert,
@@ -192,11 +191,6 @@ class AstBuilder extends StackListener {
     bool wasHandled = false,
     List<LocatedMessage>? context,
   }) {
-    if (directives.isEmpty &&
-        message.code.pseudoSharedCode ==
-            PseudoSharedCode.nonPartOfDirectiveInPart) {
-      message = fe_diag.directiveAfterDeclaration;
-    }
     diagnosticReporter.reportMessage(message, charOffset, length);
   }
 

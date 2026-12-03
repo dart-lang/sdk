@@ -1111,9 +1111,7 @@ class LibraryAnalyzer {
               );
             case LibraryFileKind():
               reportOnDirectiveUri(
-                diag.partOfUnnamedLibrary.withArguments(
-                  libraryName: partOfName,
-                ),
+                diag.partOfUnnamedLibrary.withArguments(partOfName: partOfName),
               );
             case PartFileKind():
               reportOnDirectiveUri(

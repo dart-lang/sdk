@@ -118,13 +118,36 @@ class UnlinkedDartdocTemplate {
   }
 }
 
-class UnlinkedLibraryDirective {
+/// The directive that decides the kind of the file: the first `library` or
+/// `part of` directive.
+sealed class UnlinkedKindDirective {
   /// `@docImport` directives in the doc comment.
   final List<UnlinkedLibraryImportDirective> docImports;
 
+  new({required this.docImports});
+
+  factory read(BinaryReader reader) {
+    var kind = reader.readEnum(_UnlinkedKindDirectiveKind.values);
+    return switch (kind) {
+      _UnlinkedKindDirectiveKind.library => UnlinkedLibraryDirective.read(
+        reader,
+      ),
+      _UnlinkedKindDirectiveKind.partOfName => UnlinkedPartOfNameDirective.read(
+        reader,
+      ),
+      _UnlinkedKindDirectiveKind.partOfUri => UnlinkedPartOfUriDirective.read(
+        reader,
+      ),
+    };
+  }
+
+  void write(BinaryWriter writer);
+}
+
+final class UnlinkedLibraryDirective extends UnlinkedKindDirective {
   final String? name;
 
-  new({required this.docImports, required this.name});
+  new({required super.docImports, required this.name});
 
   factory read(BinaryReader reader) {
     return UnlinkedLibraryDirective(
@@ -135,7 +158,9 @@ class UnlinkedLibraryDirective {
     );
   }
 
+  @override
   void write(BinaryWriter writer) {
+    writer.writeEnum(_UnlinkedKindDirectiveKind.library);
     writer.writeList(docImports, (docImport) {
       docImport.write(writer);
     });
@@ -359,14 +384,11 @@ class UnlinkedPartDirective extends UnlinkedConfigurableUriDirective {
   }
 }
 
-class UnlinkedPartOfNameDirective {
-  /// `@docImport` directives in the doc comment.
-  final List<UnlinkedLibraryImportDirective> docImports;
-
+final class UnlinkedPartOfNameDirective extends UnlinkedKindDirective {
   final String name;
   final UnlinkedSourceRange nameRange;
 
-  new({required this.docImports, required this.name, required this.nameRange});
+  new({required super.docImports, required this.name, required this.nameRange});
 
   factory read(BinaryReader reader) {
     return UnlinkedPartOfNameDirective(
@@ -378,7 +400,9 @@ class UnlinkedPartOfNameDirective {
     );
   }
 
+  @override
   void write(BinaryWriter writer) {
+    writer.writeEnum(_UnlinkedKindDirectiveKind.partOfName);
     writer.writeList(docImports, (docImport) {
       docImport.write(writer);
     });
@@ -387,14 +411,11 @@ class UnlinkedPartOfNameDirective {
   }
 }
 
-class UnlinkedPartOfUriDirective {
-  /// `@docImport` directives in the doc comment.
-  final List<UnlinkedLibraryImportDirective> docImports;
-
+final class UnlinkedPartOfUriDirective extends UnlinkedKindDirective {
   final String? uri;
   final UnlinkedSourceRange uriRange;
 
-  new({required this.docImports, required this.uri, required this.uriRange});
+  new({required super.docImports, required this.uri, required this.uriRange});
 
   factory read(BinaryReader reader) {
     return UnlinkedPartOfUriDirective(
@@ -406,7 +427,9 @@ class UnlinkedPartOfUriDirective {
     );
   }
 
+  @override
   void write(BinaryWriter writer) {
+    writer.writeEnum(_UnlinkedKindDirectiveKind.partOfUri);
     writer.writeList(docImports, (docImport) {
       docImport.write(writer);
     });
@@ -459,20 +482,15 @@ class UnlinkedUnit {
   /// Whether this file is `dart:core` library.
   final bool isDartCore;
 
-  /// The `library name;` directive.
-  final UnlinkedLibraryDirective? libraryDirective;
+  /// The directive that decides the kind of the file, or `null` if there is
+  /// no `library` or `part of` directive.
+  final UnlinkedKindDirective? kindDirective;
 
   /// Offsets of the first character of each line in the source code.
   final Uint32List lineStarts;
 
   /// `part` directives.
   final List<UnlinkedPartDirective> parts;
-
-  /// The `part of my.name';` directive.
-  final UnlinkedPartOfNameDirective? partOfNameDirective;
-
-  /// The `part of 'uri';` directive.
-  final UnlinkedPartOfUriDirective? partOfUriDirective;
 
   /// Top-level declarations of the unit.
   final Set<String> topLevelDeclarations;
@@ -487,11 +505,9 @@ class UnlinkedUnit {
     required this.imports,
     required this.informativeBytes,
     required this.isDartCore,
-    required this.libraryDirective,
+    required this.kindDirective,
     required this.lineStarts,
     required this.parts,
-    required this.partOfNameDirective,
-    required this.partOfUriDirective,
     required this.topLevelDeclarations,
     required this.dartdocTemplates,
   });
@@ -508,17 +524,11 @@ class UnlinkedUnit {
       ),
       informativeBytes: reader.readUint8List(),
       isDartCore: reader.readBool(),
-      libraryDirective: reader.readOptionalObject(
-        () => UnlinkedLibraryDirective.read(reader),
+      kindDirective: reader.readOptionalObject(
+        () => UnlinkedKindDirective.read(reader),
       ),
       lineStarts: reader.readUint30List(),
       parts: reader.readTypedList(() => UnlinkedPartDirective.read(reader)),
-      partOfNameDirective: reader.readOptionalObject(
-        () => UnlinkedPartOfNameDirective.read(reader),
-      ),
-      partOfUriDirective: reader.readOptionalObject(
-        () => UnlinkedPartOfUriDirective.read(reader),
-      ),
       topLevelDeclarations: reader.readStringUtf8Set(),
       dartdocTemplates: reader.readTypedList(
         () => UnlinkedDartdocTemplate.read(reader),
@@ -537,25 +547,19 @@ class UnlinkedUnit {
     });
     writer.writeUint8List(informativeBytes);
     writer.writeBool(isDartCore);
-    writer.writeOptionalObject<UnlinkedLibraryDirective>(
-      libraryDirective,
+    writer.writeOptionalObject<UnlinkedKindDirective>(
+      kindDirective,
       (x) => x.write(writer),
     );
     writer.writeUint30List(lineStarts);
     writer.writeList<UnlinkedPartDirective>(parts, (x) {
       x.write(writer);
     });
-    writer.writeOptionalObject<UnlinkedPartOfNameDirective>(
-      partOfNameDirective,
-      (x) => x.write(writer),
-    );
-    writer.writeOptionalObject<UnlinkedPartOfUriDirective>(
-      partOfUriDirective,
-      (x) => x.write(writer),
-    );
     writer.writeStringUtf8Iterable(topLevelDeclarations);
     writer.writeList(dartdocTemplates, (x) {
       x.write(writer);
     });
   }
 }
+
+enum _UnlinkedKindDirectiveKind { library, partOfName, partOfUri }

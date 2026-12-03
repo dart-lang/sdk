@@ -14892,8 +14892,8 @@ CompileTimeErrorCode:
   partOfUnnamedLibrary:
     type: compileTimeError
     parameters:
-      String libraryName: the non-matching actual library name from the "part of" declaration
-    problemMessage: "The library is unnamed. A URI is expected, not a library name '#libraryName', in the part-of directive."
+      String partOfName: the library name from the "part of" directive
+    problemMessage: "The library is unnamed. A URI is expected, not a library name '#partOfName', in the part-of directive."
     correctionMessage: Try changing the part-of directive to a URI, or try including a different part.
     hasPublishedDocs: true
     documentation: |-

@@ -12497,6 +12497,7 @@ class Parser {
         if (next.isA(Keyword.WHEN)) {
           when = token = next;
           token = parseExpression(token);
+          next = token.next!;
         }
         Token arrow;
         if (next.isA(TokenType.COLON)) {
