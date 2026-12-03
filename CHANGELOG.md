@@ -181,7 +181,14 @@ of 3.15 or greater. For more details, see
   `FutureOfJSAnyToJSPromise.toJS` and `FutureOfVoidToJSPromise.toJS` when they
   wrap a Dart error.
 
+- **Breaking change:** `Function.toJS` and `Function.toJSCaptureThis` no longer
+  support Dart functions returning a `Future`, reverting the support added in
+  3.14. Functions returning a `Future` must convert the returned `Future` to a
+  `JSPromise` explicitly via `Future.toJS`.
+  For more details, see SDK issue [#64996][].
+
 [#64558]: https://github.com/dart-lang/sdk/issues/64558
+[#64996]: https://github.com/dart-lang/sdk/issues/64996
 
 #### `dart:io`
 
