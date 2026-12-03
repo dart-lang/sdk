@@ -23,7 +23,7 @@ part of foo;
 // [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
 /// @docImport 'missing.dart';
 library;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''');
   }
 
@@ -32,7 +32,7 @@ library;
 part of 'a.dart';
 /// @docImport 'missing.dart';
 library;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''');
   }
 
@@ -46,7 +46,7 @@ part 'part.dart';
 part of 'test.dart';
 /// @docImport 'missing.dart';
 library;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''',
     });
   }

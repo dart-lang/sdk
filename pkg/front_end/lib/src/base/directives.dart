@@ -54,12 +54,6 @@ class PartOf {
 
 /// Information about a library directive.
 class LibraryDirective({
-  /// The file URI at which the library directive occurs.
-  required final Uri fileUri,
-
-  /// The file offset at which the library directive occurs.
-  required final int fileOffset,
-
   /// The library name provided in the library directive, if any.
   required final String? name,
 });

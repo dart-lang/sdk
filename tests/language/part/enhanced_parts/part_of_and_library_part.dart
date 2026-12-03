@@ -7,6 +7,6 @@ part of 'part_of_and_library_error_test.dart';
 library not_a_library;
 // [error column 1]
 // [analyzer] unspecified
-// [cfe] A part cannot have a library directive.
+// [cfe] A part can't have a library directive.
 
 int x = 42;

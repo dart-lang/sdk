@@ -126,6 +126,79 @@ PartOfDirective
 ''');
   }
 
+  test_uri_afterDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+class A {}
+part of 'a.dart';
+// [diag.directiveAfterDeclaration][column 1][length 4] Directives must appear before any declarations.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+  declarations2
+    ClassDeclaration2
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockInstanceDeclarationBody
+        leftBracket: {
+        rightBracket: }
+  declarations(v1)
+    ClassDeclaration
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockClassBody
+        leftBracket: {
+        rightBracket: }
+''');
+  }
+
+  test_uri_afterDeclaration_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+class A {}
+part of 'a.dart';
+// [diag.directiveAfterDeclaration][column 1][length 4] Directives must appear before any declarations.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+  declarations2
+    ClassDeclaration2
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockInstanceDeclarationBody
+        leftBracket: {
+        rightBracket: }
+  declarations(v1)
+    ClassDeclaration
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockClassBody
+        leftBracket: {
+        rightBracket: }
+''');
+  }
+
   test_uri_afterDeclaration_scriptTag() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 #! /bin/dart
@@ -166,13 +239,63 @@ CompilationUnit
 ''');
   }
 
+  test_uri_afterExport() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+export 'a.dart';
+part of 'b.dart';
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    ExportDirective
+      exportKeyword: export
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'b.dart'
+      semicolon: ;
+''');
+  }
+
+  test_uri_afterImport() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+import 'a.dart';
+part of 'b.dart';
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    ImportDirective
+      importKeyword: import
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'b.dart'
+      semicolon: ;
+''');
+  }
+
   test_uri_afterImport_scriptTag() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 #! /bin/dart
 // [diag.scriptTagInPartFile][column 1][length 12] A part file can't have script tag.
 import 'a.dart';
 part of 'b.dart';
-// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
 ''');
 
     var node = parseResult.findNode.unit;
@@ -195,13 +318,102 @@ CompilationUnit
 ''');
   }
 
+  test_uri_afterImportAndDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+import 'a.dart';
+class A {}
+part of 'b.dart';
+// [diag.directiveAfterDeclaration][column 1][length 4] Directives must appear before any declarations.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    ImportDirective
+      importKeyword: import
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'b.dart'
+      semicolon: ;
+  declarations2
+    ClassDeclaration2
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockInstanceDeclarationBody
+        leftBracket: {
+        rightBracket: }
+  declarations(v1)
+    ClassDeclaration
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockClassBody
+        leftBracket: {
+        rightBracket: }
+''');
+  }
+
+  test_uri_afterLibrary() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+library;
+part of 'a.dart';
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    LibraryDirective
+      libraryKeyword: library
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+''');
+  }
+
+  test_uri_afterLibrary_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+library;
+part of 'a.dart';
+// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    LibraryDirective
+      libraryKeyword: library
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+''');
+  }
+
   test_uri_afterLibrary_scriptTag() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 #! /bin/dart
 // [diag.scriptTagInPartFile][column 1][length 12] A part file can't have script tag.
 library my.library;
 part of 'a.dart';
-// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
 ''');
 
     var node = parseResult.findNode.unit;
@@ -223,6 +435,71 @@ CompilationUnit
       ofKeyword: of
       uri: SimpleStringLiteral
         literal: 'a.dart'
+      semicolon: ;
+''');
+  }
+
+  test_uri_afterLibraryAndDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+library;
+class A {}
+part of 'a.dart';
+// [diag.directiveAfterDeclaration][column 1][length 4] Directives must appear before any declarations.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    LibraryDirective
+      libraryKeyword: library
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+  declarations2
+    ClassDeclaration2
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockInstanceDeclarationBody
+        leftBracket: {
+        rightBracket: }
+  declarations(v1)
+    ClassDeclaration
+      classKeyword: class
+      namePart: NameWithTypeParameters
+        typeName: A
+      body: BlockClassBody
+        leftBracket: {
+        rightBracket: }
+''');
+  }
+
+  test_uri_afterPart() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part 'a.dart';
+part of 'b.dart';
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    PartDirective
+      partKeyword: part
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'b.dart'
       semicolon: ;
 ''');
   }

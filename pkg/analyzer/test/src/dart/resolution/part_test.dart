@@ -262,7 +262,7 @@ part of foo;
 //      ^^^
 // [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
 library my;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''',
     });
     var result = results[testFile]!;
@@ -496,7 +496,7 @@ part 'part.dart';
       getFile('$testPackageLibPath/part.dart'): r'''
 part of 'test.dart';
 library my;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''',
     });
     var result = results[testFile]!;
@@ -725,7 +725,7 @@ part of my.lib;
 //      ^^^^^^
 // [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
 library my.lib;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 part 'b.dart';
 //   ^^^^^^^^
 // [diag.partOfUnnamedLibrary] The library is unnamed. A URI is expected, not a library name 'my.lib', in the part-of directive.

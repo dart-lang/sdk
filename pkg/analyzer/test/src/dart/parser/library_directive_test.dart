@@ -21,7 +21,24 @@ class LibraryDirectiveParserTest extends ParserDiagnosticsTest {
 part of 'a.dart';
 class A {}
 library;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterDeclaration_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+class A {}
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''');
 
     var node = parseResult.findNode.singleLibraryDirective;
@@ -37,7 +54,25 @@ LibraryDirective
 part of 'a.dart';
 import 'b.dart';
 library;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterImport_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+import 'b.dart';
+// [diag.nonPartOfDirectiveInPart][column 1][length 6] The part-of directive must be the only directive in a part.
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''');
 
     var node = parseResult.findNode.singleLibraryDirective;
@@ -52,7 +87,23 @@ LibraryDirective
     var parseResult = parseTestCodeWithDiagnostics(r'''
 part of 'a.dart';
 library;
-// [diag.nonPartOfDirectiveInPart][column 1][length 7] The part-of directive must be the only directive in a part.
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterPartOf_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
 ''');
 
     var node = parseResult.findNode.singleLibraryDirective;

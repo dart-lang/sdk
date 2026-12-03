@@ -1046,7 +1046,6 @@ class OutlineBuilder extends StackListenerImpl {
     }
     _builderFactory.addLibraryDirective(
       libraryName: libraryName,
-      fileOffset: libraryKeyword.charOffset,
       metadata: metadata,
     );
   }
@@ -1072,7 +1071,6 @@ class OutlineBuilder extends StackListenerImpl {
     List<MetadataBuilder>? metadata = pop() as List<MetadataBuilder>?;
     _builderFactory.addLibraryDirective(
       libraryName: null,
-      fileOffset: libraryKeyword.charOffset,
       metadata: metadata,
     );
   }

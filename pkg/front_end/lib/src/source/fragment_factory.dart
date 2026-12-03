@@ -169,7 +169,6 @@ abstract class FragmentFactory {
 
   void addLibraryDirective({
     required String? libraryName,
-    required int fileOffset,
     required List<MetadataBuilder>? metadata,
   });
 

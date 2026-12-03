@@ -13935,6 +13935,19 @@ partOfDifferentLibrary = DiagnosticWithArguments(
 );
 
 /// No parameters.
+const DiagnosticWithoutArguments partOfDirectiveNotFirst =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'part_of_directive_not_first',
+      problemMessage:
+          "The part-of directive must appear before all other directives.",
+      correctionMessage:
+          "Try moving the part-of directive before any other directives.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'part_of_directive_not_first',
+      expectedTypes: [],
+    );
+
+/// No parameters.
 const DiagnosticWithoutArguments partOfName = DiagnosticWithoutArgumentsImpl(
   name: 'part_of_name',
   problemMessage: "The 'part of' directive can't use a name with the enhanced-parts feature.",
@@ -13980,6 +13993,17 @@ partOfUnnamedLibrary = DiagnosticWithArguments(
   withArguments: _withArgumentsPartOfUnnamedLibrary,
   expectedTypes: [ExpectedType.string],
 );
+
+/// No parameters.
+const DiagnosticWithoutArguments partWithLibraryDirective =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'part_with_library_directive',
+      problemMessage: "A part can't have a library directive.",
+      correctionMessage: "Try removing the library directive.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'part_with_library_directive',
+      expectedTypes: [],
+    );
 
 /// Parameters:
 /// String path: the path to the dependency as given in the file.

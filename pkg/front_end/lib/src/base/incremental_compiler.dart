@@ -1423,6 +1423,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
           experimentalFeatures: experimentalFeatures,
         );
         if (before == null) {
+          // Coverage-ignore-block(suite): Not run.
           recorderForTesting?.recordAdvancedInvalidationResult(
             AdvancedInvalidationResult.noPreviousOutline,
           );

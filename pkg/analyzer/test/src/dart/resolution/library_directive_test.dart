@@ -39,7 +39,7 @@ LibraryDirective
     var result = await resolveTestCodeWithDiagnostics(r'''
 library foo;
 part of bar;
-// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
 //      ^^^
 // [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
 ''');
@@ -60,7 +60,7 @@ LibraryDirective
     var result = await resolveTestCodeWithDiagnostics(r'''
 library foo;
 part of 'a.dart';
-// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+// [diag.partOfDirectiveNotFirst][column 1][length 4] The part-of directive must appear before all other directives.
 ''');
 
     var node = result.findNode.singleLibraryDirective;

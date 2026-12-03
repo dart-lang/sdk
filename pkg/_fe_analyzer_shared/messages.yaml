@@ -1984,6 +1984,36 @@ partOfTwice:
         part of "main.dart";
         part of "main.dart";
 
+partOfDirectiveNotFirst:
+  type: syntacticError
+  parameters: none
+  problemMessage: "The part-of directive must appear before all other directives."
+  correctionMessage: "Try moving the part-of directive before any other directives."
+  analyzerCode: partOfDirectiveNotFirst
+  hasPublishedDocs: false
+  experiments: enhanced-parts
+  exampleAllowOtherCodes: true
+  script:
+    main.dart: |
+      part 'part.dart';
+    part.dart: |
+      import 'dart:math';
+      part of 'main.dart';
+
+partWithLibraryDirective:
+  type: syntacticError
+  parameters: none
+  problemMessage: "A part can't have a library directive."
+  correctionMessage: "Try removing the library directive."
+  analyzerCode: partWithLibraryDirective
+  hasPublishedDocs: false
+  script:
+    main.dart: |
+      part 'part.dart';
+    part.dart: |
+      part of 'main.dart';
+      library;
+
 scriptTagInPartFile:
   type: syntacticError
   parameters: none

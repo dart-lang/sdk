@@ -148,7 +148,6 @@ none/issue_63440: SemiFuzzFailure
 
 # UNSORTED ONES:
 constructor_tearoffs/explicit_instantiation: SemiFuzzFailure
-enhanced_parts/deferred_siblings: SemiFuzzFailure
 enhanced_parts/export_part_file: SemiFuzzFailure
 general/error_recovery/issue_39058.crash: SemiFuzzFailure
 general/error_recovery/issue_39058_prime.crash: SemiFuzzFailure

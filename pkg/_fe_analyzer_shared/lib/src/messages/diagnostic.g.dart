@@ -2496,11 +2496,29 @@ Message _withArgumentsOutOfOrderClauses({
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode partOfDirectiveNotFirst = const MessageCode(
+  "PartOfDirectiveNotFirst",
+  sharedCode: SharedCode.partOfDirectiveNotFirst,
+  problemMessage:
+      """The part-of directive must appear before all other directives.""",
+  correctionMessage:
+      """Try moving the part-of directive before any other directives.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode partOfTwice = const MessageCode(
   "PartOfTwice",
   sharedCode: SharedCode.multiplePartOfDirectives,
   problemMessage: """Only one part-of directive may be declared in a file.""",
   correctionMessage: """Try removing all but one of the part-of directives.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode partWithLibraryDirective = const MessageCode(
+  "PartWithLibraryDirective",
+  sharedCode: SharedCode.partWithLibraryDirective,
+  problemMessage: """A part can't have a library directive.""",
+  correctionMessage: """Try removing the library directive.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -3289,6 +3307,8 @@ enum SharedCode {
   oldFunctionTypedParameter,
   oldFunctionTypedef,
   outOfOrderClauses,
+  partOfDirectiveNotFirst,
+  partWithLibraryDirective,
   patternAssignmentDeclaresVariable,
   patternVariableDeclarationOutsideFunctionOrMethod,
   prefixAfterCombinator,
