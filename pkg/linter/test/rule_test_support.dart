@@ -54,7 +54,7 @@ abstract class LintRuleTest extends AnalysisRuleTest {
   }
 
   Future<void> assertDiagnosticsInBinFromMarkup(String content) async {
-    var testCode = TestCode.parse(content);
+    var testCode = TestCode.parseNormalized(content);
     var filePath = '$testPackageRootPath/bin/bin.dart';
     newFile(filePath, testCode.code);
     var expectedDiagnostics = [
@@ -68,7 +68,7 @@ abstract class LintRuleTest extends AnalysisRuleTest {
     String fileName,
     String content,
   ) async {
-    var testCode = TestCode.parse(content);
+    var testCode = TestCode.parseNormalized(content);
     var filePath = convertPath('$testPackageLibPath/$fileName');
     newFile(filePath, testCode.code);
     var expectedDiagnostics = [
@@ -82,7 +82,7 @@ abstract class LintRuleTest extends AnalysisRuleTest {
     String fileName,
     String content,
   ) async {
-    var testCode = TestCode.parse(content);
+    var testCode = TestCode.parseNormalized(content);
     var filePath = '$testPackageRootPath/hook/$fileName';
     newFile(filePath, testCode.code);
     var expectedDiagnostics = [
@@ -97,7 +97,7 @@ abstract class LintRuleTest extends AnalysisRuleTest {
   ///
   /// See the [TestCode] class for more information about the markup format.
   Future<void> assertDiagnosticsInTestDirFromMarkup(String content) async {
-    var testCode = TestCode.parse(content);
+    var testCode = TestCode.parseNormalized(content);
     var filePath = '$testPackageRootPath/test/test.dart';
     newFile(filePath, testCode.code);
     var expectedDiagnostics = [
