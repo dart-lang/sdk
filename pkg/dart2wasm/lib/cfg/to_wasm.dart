@@ -26,12 +26,16 @@ abstract base class CfgToWasm {
 
   late final WasmLocalAllocator localAllocator;
 
-  /// Structured Wasm emission tree: children of each block indexed by
-  /// [Block.preorderNumber], sorted by ascending [Block.postorderNumber].
+  /// Structured Wasm emission tree: `block`-labeled children of each block
+  /// indexed by [Block.preorderNumber], sorted by ascending
+  /// [Block.postorderNumber].
   ///
-  /// Matches the dominator tree except that blocks outside a `try` that are
-  /// dominated by its body are hoisted out of the `try_table` to their nearest
-  /// dominator with the same [Block.exceptionHandler].
+  /// Matches the dominator tree except that:
+  /// - `TryEntry`'s try body and catch block are omitted (emitted directly
+  ///   inside `try_table` by [_emitTryCatch]), and
+  /// - blocks outside a `try` that are dominated by its body are hoisted out
+  ///   of the `try_table` to their nearest dominator with the same
+  ///   [Block.exceptionHandler].
   late final List<List<Block>> _emissionChildren;
   final Map<Block, w.Label> _blockLabels = {};
   final Map<Block, w.Label> _loopContinueLabels = {};
@@ -85,26 +89,24 @@ abstract base class CfgToWasm {
     // Iterating in postorder keeps every child list sorted by ascending
     // `postorderNumber`.
     for (final block in graph.postorder) {
-      if (block == graph.entryBlock) continue;
+      if (block == graph.entryBlock || block is CatchBlock) continue;
       var parent = block.dominator!;
       if (parent.exceptionHandler != block.exceptionHandler) {
-        final isTryBody = switch (parent.lastInstruction) {
-          TryEntry(:final tryBody) => tryBody == block,
-          _ => false,
-        };
-        if (!isTryBody) {
-          // Try regions are only entered through `TryEntry`, so `block` has
-          // left one or more try regions enclosing `parent` and its handler
-          // is on `parent`'s handler chain.
-          do {
-            final handler = parent.exceptionHandler;
-            assert(
-              handler != null,
-              'B${block.preorderNumber} enters a try region without `TryEntry`',
-            );
-            parent = handler!.dominator!;
-          } while (parent.exceptionHandler != block.exceptionHandler);
+        if (parent.lastInstruction case TryEntry(:final tryBody)
+            when tryBody == block) {
+          continue;
         }
+        // Try regions are only entered through `TryEntry`, so `block` has left
+        // one or more try regions enclosing `parent` and its handler is on
+        // `parent`'s handler chain.
+        do {
+          final handler = parent.exceptionHandler;
+          assert(
+            handler != null,
+            'B${block.preorderNumber} enters a try region without `TryEntry`',
+          );
+          parent = handler!.dominator!;
+        } while (parent.exceptionHandler != block.exceptionHandler);
       }
       final parentChildren = children[parent.preorderNumber];
       if (parentChildren.isEmpty) {
@@ -154,14 +156,17 @@ abstract base class CfgToWasm {
     final children = _emissionChildren[u.preorderNumber];
 
     for (final v in children) {
-      final label = b.block();
-      _blockLabels[v] = label;
+      _blockLabels[v] = b.block();
     }
 
     final terminal = u.lastInstruction;
     assert(terminal is ControlFlowInstruction);
     setDebugPosition(terminal);
-    terminal.accept(lowerer);
+    if (terminal is TryEntry) {
+      _emitTryCatch(terminal, lowerer);
+    } else {
+      terminal.accept(lowerer);
+    }
 
     for (final v in children.reversed) {
       b.end();
@@ -173,6 +178,63 @@ abstract base class CfgToWasm {
       b.end();
       _loopContinueLabels.remove(u);
       b.unreachable();
+    }
+  }
+
+  /// Emits a `try_table` around the try body of [tryEntry] which catches
+  /// exceptions and transfers control to its catch block after assigning the
+  /// exception and stack trace [Parameter]s of that catch block.
+  void _emitTryCatch(TryEntry tryEntry, WasmInstructionLowerer lowerer) {
+    final tryBody = tryEntry.tryBody;
+    final catchBlock = tryEntry.catchBlock;
+
+    w.Local? exceptionLocal;
+    w.Local? stackTraceLocal;
+    w.Local? thrownExnRef;
+    for (final instr in catchBlock) {
+      if (instr is! Parameter) break;
+      if (instr.variable.isExceptionVariable) {
+        exceptionLocal = localAllocator.localOrNull(instr);
+        thrownExnRef = localAllocator.catchExnRefLocal(instr);
+      } else if (instr.variable.isStackTraceVariable) {
+        stackTraceLocal = localAllocator.localOrNull(instr);
+      }
+    }
+
+    final dartTag = dartExceptionTag;
+    final dartTagInputs = dartTag.type.inputs;
+    assert(dartTagInputs.length == 2);
+
+    final catchDartLabel = b.block(const [], [
+      ...dartTagInputs,
+      if (thrownExnRef != null) const w.RefType.exn(nullable: false),
+    ]);
+
+    b.try_table([
+      thrownExnRef != null
+          ? w.CatchRef(dartTag, catchDartLabel)
+          : w.Catch(dartTag, catchDartLabel),
+    ]);
+    _generateSubtree(tryBody, lowerer);
+    b.end();
+    b.unreachable();
+
+    // Dart exception: stack has (exception, stackTrace[, exnref]).
+    b.end();
+    setDebugPosition(catchBlock);
+    if (thrownExnRef != null) b.local_set(thrownExnRef);
+    _storeOrDrop(stackTraceLocal, dartTagInputs[1]);
+    _storeOrDrop(exceptionLocal, dartTagInputs[0]);
+
+    _generateSubtree(catchBlock, lowerer);
+  }
+
+  void _storeOrDrop(w.Local? local, w.ValueType stackType) {
+    if (local != null) {
+      convertType(stackType, local.type);
+      b.local_set(local);
+    } else {
+      b.drop();
     }
   }
 
@@ -188,16 +250,7 @@ abstract base class CfgToWasm {
         final inputDef = phi.inputDefAt(predIndex);
         if (localAllocator.isPhiMoveNoOp(phi, inputDef)) continue;
         setDebugPosition(phi, inputIndex: predIndex);
-        final phiLocal = getLocal(phi);
-        if (isUndefined(inputDef)) {
-          // This value will never be observed. Reset value to default to not
-          // retain stale references.
-          _pushDefaultValue(phiLocal.type);
-        } else {
-          final inputLocal = getLocal(inputDef);
-          b.local_get(inputLocal);
-          convertType(inputLocal.type, phiLocal.type);
-        }
+        pushValueOrDefault(inputDef, getLocal(phi).type);
         lastPhi = phi;
       }
 
@@ -214,7 +267,23 @@ abstract base class CfgToWasm {
     }
   }
 
-  void _pushDefaultValue(w.ValueType type) {
+  /// Pushes [def] converted to [targetType], or the Wasm default value if [def]
+  /// is [UndefinedConstant].
+  @nonVirtual
+  void pushValueOrDefault(Definition def, w.ValueType targetType) {
+    if (isUndefined(def)) {
+      // This value will never be observed. Reset value to default to not
+      // retain stale references.
+      pushDefaultValue(b, targetType);
+    } else {
+      final local = getLocal(def);
+      b.local_get(local);
+      convertType(local.type, targetType);
+    }
+  }
+
+  /// Pushes the Wasm default value (`0` or `ref.null`) for [type].
+  static void pushDefaultValue(w.InstructionsBuilder b, w.ValueType type) {
     switch (type) {
       case w.NumType.i32:
         b.i32_const(0);
@@ -229,7 +298,7 @@ abstract base class CfgToWasm {
       case w.RefType(:final heapType, nullable: true):
         b.ref_null(heapType.bottomType);
       default:
-        throw StateError('Non-defaultable phi local type: $type');
+        throw StateError('Non-defaultable local/field type: $type');
     }
   }
 
@@ -237,6 +306,12 @@ abstract base class CfgToWasm {
   /// which is never observed on the given path.
   @nonVirtual
   bool isUndefined(Definition def) => WasmLocalAllocator.isUndefined(def);
+
+  /// Whether [instr] can accept an [UndefinedConstant] input (lowered to the
+  /// Wasm default value via [pushValueOrDefault] rather than a materialized
+  /// local).
+  bool allowsUndefinedInput(Instruction instr) =>
+      instr is Phi || instr is ExceptionalInput;
 
   /// Updates the current debug position in the emitted wasm bytecode stream.
   ///
@@ -304,6 +379,9 @@ abstract base class CfgToWasm {
   /// pool), or `null` if a separate local must be allocated.
   w.Local? functionParameterLocal(Parameter instr);
 
+  /// Wasm exception tag for Dart exceptions (takes `(exception, stackTrace)`).
+  w.Tag get dartExceptionTag;
+
   w.ValueType translateType(CType type);
 
   void convertType(w.ValueType from, w.ValueType to);
@@ -362,7 +440,39 @@ abstract base class WasmInstructionLowerer<T extends CfgToWasm>
 
   @override
   @nonVirtual
+  void visitCatchBlock(CatchBlock instr) {}
+
+  @override
+  @nonVirtual
+  void visitParameter(Parameter instr) {
+    assert(instr.hasUses);
+    if (instr.isCatchParameter) {
+      // The exception and stack trace parameters are assigned by
+      // `CfgToWasm._emitTryCatch` when entering the catch block.
+      if (instr.hasExceptionalInputs) {
+        final slotLocal = gen.localAllocator.catchSlotLocal(instr.variable);
+        b.local_get(slotLocal);
+        storeResult(instr, slotLocal.type);
+      }
+      return;
+    }
+    assert(instr.isFunctionParameter);
+    visitFunctionParameter(instr);
+  }
+
+  void visitFunctionParameter(Parameter instr);
+
+  @override
+  @nonVirtual
   void visitPhi(Phi instr) {}
+
+  @override
+  @nonVirtual
+  void visitExceptionalInput(ExceptionalInput instr) {
+    final slotLocal = gen.localAllocator.catchSlotLocal(instr.variable);
+    gen.pushValueOrDefault(instr.value, slotLocal.type);
+    b.local_set(slotLocal);
+  }
 
   @override
   @nonVirtual
@@ -377,11 +487,15 @@ abstract base class WasmInstructionLowerer<T extends CfgToWasm>
       return;
     }
     if (gen.isUndefined(instr)) {
-      // The undefined value can only be used as inputs on `Phi`s and we have a
-      // guarantee the value will not be observed. The `Phi` block's
-      // predecessors will populate it to the default value of the wasm local in
-      // `assignPhis`.
-      assert(instr.inputUses.every((u) => u.getInstruction(gen.graph) is Phi));
+      // The undefined value can only be used as inputs on instructions that
+      // populate their target with a Wasm default value (such as `Phi` and
+      // `ExceptionalInput`), and we have a guarantee the value will not be
+      // observed.
+      assert(
+        instr.inputUses.every(
+          (u) => gen.allowsUndefinedInput(u.getInstruction(gen.graph)),
+        ),
+      );
       return;
     }
     final expectedType = gen.localAllocator.wasmTypeOf(instr);
@@ -646,6 +760,37 @@ abstract base class WasmInstructionLowerer<T extends CfgToWasm>
 
     b.return_();
   }
+
+  @override
+  @nonVirtual
+  void visitThrow(Throw instr) {
+    switch (instr.kind) {
+      case ThrowKind.exception:
+        emitThrowException(instr.inputDefAt(0));
+      case ThrowKind.rethrowException:
+        final exnRefLocal = gen.localAllocator.rethrownExnRefLocal(instr);
+        if (exnRefLocal != null) {
+          b.local_get(exnRefLocal);
+          b.throw_ref();
+        } else {
+          // Fallback when rethrowing an exception/stackTrace pair that does
+          // not come directly from an enclosing catch block's `exnref`.
+          final tag = gen.dartExceptionTag;
+          final exceptionLocal = gen.getLocal(instr.inputDefAt(0));
+          b.local_get(exceptionLocal);
+          gen.convertType(exceptionLocal.type, tag.type.inputs[0]);
+          final stackTraceLocal = gen.getLocal(instr.inputDefAt(1));
+          b.local_get(stackTraceLocal);
+          gen.convertType(stackTraceLocal.type, tag.type.inputs[1]);
+          b.throw_(tag);
+        }
+      default:
+        throw UnimplementedError('Throw ${instr.kind}');
+    }
+  }
+
+  /// Emits code to throw Dart exception [operand] (with current stack trace).
+  void emitThrowException(Definition operand);
 
   @override
   @nonVirtual

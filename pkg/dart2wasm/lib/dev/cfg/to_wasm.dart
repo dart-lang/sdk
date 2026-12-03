@@ -39,7 +39,7 @@ final class DevCfgToWasm extends CfgToWasm {
   @override
   w.Local? functionParameterLocal(Parameter instr) {
     final param = wasmParameter(instr);
-    // Note: for optional parameters of type `topType`, `visitParameter`
+    // Note: for optional parameters of type `topType`, `visitFunctionParameter`
     // replaces any omitted-argument sentinel in `param` in place at function
     // entry.
     return param.type == translateType(instr.type) ? param : null;
@@ -51,6 +51,10 @@ final class DevCfgToWasm extends CfgToWasm {
   @override
   void convertType(w.ValueType from, w.ValueType to) =>
       moduleCompiler.convertType(b, from, to);
+
+  @override
+  w.Tag get dartExceptionTag =>
+      throw UnimplementedError('try/catch is not supported yet');
 }
 
 final class DevWasmInstructionLowerer
@@ -58,8 +62,7 @@ final class DevWasmInstructionLowerer
   DevWasmInstructionLowerer(super.gen);
 
   @override
-  void visitParameter(Parameter instr) {
-    assert(instr.hasUses);
+  void visitFunctionParameter(Parameter instr) {
     final function = gen.graph.function;
     final index = instr.variable.index;
     final param = gen.wasmParameter(instr);
@@ -103,6 +106,11 @@ final class DevWasmInstructionLowerer
   @override
   void instantiateConstant(Constant instr, w.ValueType expectedType) =>
       _pushConstant(instr.value, expectedType);
+
+  @override
+  void emitThrowException(Definition operand) {
+    throw UnimplementedError('throw is not supported yet');
+  }
 
   /// Pushes constant [value] as [expectedType].
   void _pushConstant(ConstantValue value, w.ValueType expectedType) {
