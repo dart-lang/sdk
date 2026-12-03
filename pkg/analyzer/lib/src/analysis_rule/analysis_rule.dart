@@ -79,8 +79,8 @@ sealed class AbstractAnalysisRule {
   /// Returns the handler for the library of [context], or `null` if this rule
   /// has nothing to do for it.
   ///
-  /// The handler implements the handler interfaces of the node kinds and
-  /// events that this rule handles.
+  /// The handler implements the handler interfaces of the node kinds,
+  /// categories, and events that this rule handles.
   @experimental
   RuleHandler? createHandler(RuleContext context) => null;
 

@@ -69,6 +69,20 @@ abstract interface class AssignedVariablePatternHandler implements RuleHandler {
   void handleAssignedVariablePattern(AssignedVariablePattern node);
 }
 
+/// The handler of every node kind that is a [AssignmentExpression2]:
+/// - [CompoundAssignment]
+/// - [DirectAssignment]
+/// - [IfNullAssignment]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class AssignmentExpression2Handler implements RuleHandler {
+  void handleAssignmentExpression2(AssignmentExpression2 node);
+}
+
 /// The handler of [AwaitExpression] nodes.
 @experimental
 abstract interface class AwaitExpressionHandler implements RuleHandler {
@@ -511,6 +525,20 @@ abstract interface class FormalParameterDefaultClauseHandler
   void handleFormalParameterDefaultClause(FormalParameterDefaultClause node);
 }
 
+/// The handler of every node kind that is a [FormalParameter]:
+/// - [FieldFormalParameter]
+/// - [RegularFormalParameter]
+/// - [SuperFormalParameter]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class FormalParameterHandler implements RuleHandler {
+  void handleFormalParameter(FormalParameter node);
+}
+
 /// The handler of [FormalParameterList] nodes.
 @experimental
 abstract interface class FormalParameterListHandler implements RuleHandler {
@@ -552,6 +580,23 @@ abstract interface class FunctionExpressionHandler implements RuleHandler {
 @experimental
 abstract interface class FunctionInstantiationHandler implements RuleHandler {
   void handleFunctionInstantiation(FunctionInstantiation node);
+}
+
+/// The handler of every node kind that is a [FunctionInvocation]:
+/// - [CallInvocation]
+/// - [CascadeMethodInvocation]
+/// - [DotShorthandMethodInvocation]
+/// - [ImportPrefixedFunctionInvocation]
+/// - [ReceiverMethodInvocation]
+/// - [UnqualifiedFunctionInvocation]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class FunctionInvocationHandler implements RuleHandler {
+  void handleFunctionInvocation(FunctionInvocation node);
 }
 
 /// The handler of [FunctionTypeAlias2] nodes.
@@ -686,6 +731,32 @@ abstract interface class IncrementOrDecrementExpressionHandler
   void handleIncrementOrDecrementExpression(
     IncrementOrDecrementExpression node,
   );
+}
+
+/// The handler of every node kind that is a [IndexAssignmentTarget]:
+/// - [CascadeIndexAssignmentTarget]
+/// - [ReceiverIndexAssignmentTarget]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class IndexAssignmentTargetHandler implements RuleHandler {
+  void handleIndexAssignmentTarget(IndexAssignmentTarget node);
+}
+
+/// The handler of every node kind that is a [IndexExpression2]:
+/// - [CascadeIndexExpression]
+/// - [ReceiverIndexExpression]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class IndexExpression2Handler implements RuleHandler {
+  void handleIndexExpression2(IndexExpression2 node);
 }
 
 /// The handler of [IntegerLiteral] nodes.
@@ -889,10 +960,57 @@ abstract interface class NamedArgumentHandler implements RuleHandler {
   void handleNamedArgument(NamedArgument node);
 }
 
+/// The handler of every node kind that is a [NamedAssignmentTarget]:
+/// - [CascadePropertyAssignmentTarget]
+/// - [ImportPrefixedAssignmentTarget]
+/// - [ReceiverPropertyAssignmentTarget]
+/// - [UnqualifiedNameAssignmentTarget]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class NamedAssignmentTargetHandler implements RuleHandler {
+  void handleNamedAssignmentTarget(NamedAssignmentTarget node);
+}
+
+/// The handler of every node kind that is a [NamedFunctionInvocation]:
+/// - [CascadeMethodInvocation]
+/// - [DotShorthandMethodInvocation]
+/// - [ImportPrefixedFunctionInvocation]
+/// - [ReceiverMethodInvocation]
+/// - [UnqualifiedFunctionInvocation]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class NamedFunctionInvocationHandler implements RuleHandler {
+  void handleNamedFunctionInvocation(NamedFunctionInvocation node);
+}
+
 /// The handler of [NamedType] nodes.
 @experimental
 abstract interface class NamedTypeHandler implements RuleHandler {
   void handleNamedType(NamedType node);
+}
+
+/// The handler of every node kind that is a [NameExpression]:
+/// - [CascadePropertyExtraction]
+/// - [DotShorthandNameExpression]
+/// - [ImportPrefixedNameExpression]
+/// - [ReceiverPropertyExtraction]
+/// - [UnqualifiedNameExpression]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class NameExpressionHandler implements RuleHandler {
+  void handleNameExpression(NameExpression node);
 }
 
 /// The handler of [NameWithTypeParameters] nodes.
@@ -1084,6 +1202,33 @@ abstract interface class PrimaryConstructorNameHandler implements RuleHandler {
   void handlePrimaryConstructorName(PrimaryConstructorName node);
 }
 
+/// The handler of every node kind that is a [PropertyAssignmentTarget]:
+/// - [CascadePropertyAssignmentTarget]
+/// - [ReceiverPropertyAssignmentTarget]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class PropertyAssignmentTargetHandler
+    implements RuleHandler {
+  void handlePropertyAssignmentTarget(PropertyAssignmentTarget node);
+}
+
+/// The handler of every node kind that is a [PropertyExtraction]:
+/// - [CascadePropertyExtraction]
+/// - [ReceiverPropertyExtraction]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class PropertyExtractionHandler implements RuleHandler {
+  void handlePropertyExtraction(PropertyExtraction node);
+}
+
 /// The handler of [ReceiverIndexAssignmentTarget] nodes.
 @experimental
 abstract interface class ReceiverIndexAssignmentTargetHandler
@@ -1256,6 +1401,19 @@ abstract interface class SimpleStringLiteralHandler implements RuleHandler {
   void handleSimpleStringLiteral(SimpleStringLiteral node);
 }
 
+/// The handler of every node kind that is a [SingleStringLiteral]:
+/// - [SimpleStringLiteral]
+/// - [StringInterpolation]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class SingleStringLiteralHandler implements RuleHandler {
+  void handleSingleStringLiteral(SingleStringLiteral node);
+}
+
 /// The handler of [SpreadElement] nodes.
 @experimental
 abstract interface class SpreadElementHandler implements RuleHandler {
@@ -1391,6 +1549,19 @@ abstract interface class TryStatementHandler implements RuleHandler {
 @experimental
 abstract interface class TypeArgumentListHandler implements RuleHandler {
   void handleTypeArgumentList(TypeArgumentList node);
+}
+
+/// The handler of every node kind that is a [TypedLiteral]:
+/// - [ListLiteral]
+/// - [SetOrMapLiteral]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// sorted by name.
+@experimental
+abstract interface class TypedLiteralHandler implements RuleHandler {
+  void handleTypedLiteral(TypedLiteral node);
 }
 
 /// The handler of [TypeLiteral] nodes.

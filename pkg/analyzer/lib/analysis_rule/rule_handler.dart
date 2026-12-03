@@ -23,7 +23,7 @@ abstract interface class LibraryEndHandler implements RuleHandler {
 /// The supertype of the handler interfaces.
 ///
 /// A rule returns its handler from [AbstractAnalysisRule.createHandler]. The
-/// handler implements the handler interfaces of the node kinds and events that
-/// the rule handles, and the runner calls their methods.
+/// handler implements the handler interfaces of the node kinds, categories,
+/// and events that the rule handles, and the runner calls their methods.
 @experimental
 sealed class RuleHandler {}

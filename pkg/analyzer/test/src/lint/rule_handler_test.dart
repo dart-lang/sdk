@@ -53,6 +53,41 @@ class RuleHandlerTest extends PubPackageResolutionTest
     return super.tearDown();
   }
 
+  test_category_leafFirst_thenMostSpecific_invocation() async {
+    await resolveWithRule(_InvocationHandler.new, r'''
+void f(Object a) {
+  a.foo();
+}
+''');
+    expect(log, [
+      'ReceiverMethodInvocation foo',
+      'NamedFunctionInvocation foo',
+      'FunctionInvocation',
+    ]);
+  }
+
+  test_category_leafFirst_thenMostSpecific_propertyExtraction() async {
+    await resolveWithRule(_PropertyExtractionHandler.new, r'''
+void f() {
+  ''.hashCode;
+}
+''');
+    expect(log, [
+      'ReceiverPropertyExtraction hashCode',
+      'PropertyExtraction hashCode',
+      'NameExpression hashCode',
+    ]);
+  }
+
+  test_category_otherLeaf() async {
+    await resolveWithRule(_InvocationHandler.new, r'''
+void f(void Function() a) {
+  a();
+}
+''');
+    expect(log, ['FunctionInvocation']);
+  }
+
   test_createHandler_null() async {
     await resolveWithRule((_) => null, r'''
 void f() {}
@@ -139,6 +174,31 @@ int f() {
   }
 }
 
+class _InvocationHandler
+    implements
+        FunctionInvocationHandler,
+        NamedFunctionInvocationHandler,
+        ReceiverMethodInvocationHandler {
+  final List<String> log;
+
+  new(this.log);
+
+  @override
+  void handleFunctionInvocation(FunctionInvocation node) {
+    log.add('FunctionInvocation');
+  }
+
+  @override
+  void handleNamedFunctionInvocation(NamedFunctionInvocation node) {
+    log.add('NamedFunctionInvocation ${node.name.lexeme}');
+  }
+
+  @override
+  void handleReceiverMethodInvocation(ReceiverMethodInvocation node) {
+    log.add('ReceiverMethodInvocation ${node.name.lexeme}');
+  }
+}
+
 class _LibraryEndHandler implements LibraryEndHandler {
   final List<String> log;
 
@@ -179,6 +239,31 @@ class _LogRule extends AnalysisRule {
     if (visitorLog case var visitorLog?) {
       registry.addReturnStatement(this, _ReturnStatementVisitor(visitorLog));
     }
+  }
+}
+
+class _PropertyExtractionHandler
+    implements
+        NameExpressionHandler,
+        PropertyExtractionHandler,
+        ReceiverPropertyExtractionHandler {
+  final List<String> log;
+
+  new(this.log);
+
+  @override
+  void handleNameExpression(NameExpression node) {
+    log.add('NameExpression ${node.name.lexeme}');
+  }
+
+  @override
+  void handlePropertyExtraction(PropertyExtraction node) {
+    log.add('PropertyExtraction ${node.name.lexeme}');
+  }
+
+  @override
+  void handleReceiverPropertyExtraction(ReceiverPropertyExtraction node) {
+    log.add('ReceiverPropertyExtraction ${node.name.lexeme}');
   }
 }
 
