@@ -12,7 +12,8 @@ import '../helpers/compiler_helper.dart';
 testUnreachableCrash() async {
   print("-- unreachable code doesn't crash the compiler --");
   // This test is a regression for Issue #24974
-  String generated = await compile("""
+  String generated = await compile(
+    """
         import 'package:js/js.dart';
 
         @JS() @anonymous
@@ -20,7 +21,10 @@ testUnreachableCrash() async {
           external factory UniqueLongNameForTesting_A();
         }
         main() {}
-    """, returnAll: true);
+    """,
+    returnAll: true,
+    deprecatedJsInterop: true,
+  );
 
   // the code should not be included in the output either.
   Expect.isFalse(generated.contains("UniqueLongNameForTesting_A"));
@@ -72,7 +76,11 @@ testTreeShakingJsInteropTypes() async {
     """;
 
   print(' - no tree-shaking by default -');
-  String generated1 = await compile(program, returnAll: true);
+  String generated1 = await compile(
+    program,
+    returnAll: true,
+    deprecatedJsInterop: true,
+  );
   Expect.isTrue(generated1.contains("UniqueLongNameForTesting_A"));
   Expect.isTrue(generated1.contains("UniqueLongNameForTesting_D"));
 
@@ -104,7 +112,11 @@ testTreeShakingNativeTypes() async {
     """;
 
   print(' - allocation effect of dynamic excludes native types -');
-  String generated1 = await compile(program, returnAll: true);
+  String generated1 = await compile(
+    program,
+    returnAll: true,
+    deprecatedJsInterop: true,
+  );
   Expect.isTrue(generated1.contains("UniqueLongNameForTesting_A"));
   // any js-interop type could be allocated by `get x`
   Expect.isTrue(generated1.contains("UniqueLongNameForTesting_B"));
@@ -126,7 +138,11 @@ testTreeShakingNativeTypes() async {
         }
     """;
 
-  String generated3 = await compile(program2, returnAll: true);
+  String generated3 = await compile(
+    program2,
+    returnAll: true,
+    deprecatedJsInterop: true,
+  );
   Expect.isTrue(generated3.contains("UniqueLongNameForTesting_A"));
   Expect.isTrue(generated3.contains("HTMLAudioElement"));
 
@@ -144,7 +160,11 @@ testTreeShakingNativeTypes() async {
         }
     """;
 
-  generated3 = await compile(program2, returnAll: true);
+  generated3 = await compile(
+    program2,
+    returnAll: true,
+    deprecatedJsInterop: true,
+  );
   Expect.isTrue(generated3.contains("UniqueLongNameForTesting_A"));
   // This extra check is to make sure that we don't include HTMLAudioElement
   // just because of the is-check. It is optimized away in this case because

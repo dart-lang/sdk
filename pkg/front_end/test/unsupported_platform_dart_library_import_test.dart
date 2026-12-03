@@ -33,6 +33,7 @@ Future<void> testUnsupportedPlatformImportWarning() async {
     )
     ..target = DevCompilerTarget(
       TargetFlags(includeUnsupportedPlatformLibraryStubs: true),
+      deprecatedJsInterop: true,
     )
     ..onDiagnostic = (CfeDiagnosticMessage message) {
       Expect.equals(CfeSeverity.warning, message.severity);
@@ -58,7 +59,7 @@ Future<void> testUnsupportedPlatformImportError() async {
     ..sdkSummary = computePlatformBinariesLocation().resolve(
       'ddc_platform.dill',
     )
-    ..target = DevCompilerTarget(TargetFlags())
+    ..target = DevCompilerTarget(TargetFlags(), deprecatedJsInterop: true)
     ..onDiagnostic = (CfeDiagnosticMessage message) {
       Expect.equals(CfeSeverity.error, message.severity);
       Expect.identical(

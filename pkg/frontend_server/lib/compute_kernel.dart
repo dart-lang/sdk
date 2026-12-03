@@ -114,7 +114,7 @@ final ArgParser summaryArgsParser = new ArgParser()
   ..addFlag('include-unsupported-platform-library-stubs', defaultsTo: false)
   ..addFlag(
     'deprecated-js-interop',
-    defaultsTo: true,
+    defaultsTo: false,
     help:
         'Allow the deprecated JS interop libraries (e.g. dart:html, dart:js).\n'
         'When disabled, conditional imports on these libraries resolve to '
@@ -643,7 +643,7 @@ class DevCompilerSummaryTarget extends DevCompilerTarget with SummaryMixin {
     this.sources,
     this.excludeNonSources,
     TargetFlags targetFlags, {
-    bool deprecatedJsInterop = true,
+    bool deprecatedJsInterop = false,
   }) : super(targetFlags, deprecatedJsInterop: deprecatedJsInterop);
 
   @override

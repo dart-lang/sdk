@@ -6,6 +6,7 @@ library jsinterop.internal_annotations_test;
 
 import 'package:expect/async_helper.dart';
 import 'package:expect/expect.dart';
+import 'package:compiler/src/commandline_options.dart';
 import 'package:compiler/src/common/elements.dart';
 import 'package:compiler/src/compiler.dart';
 import 'package:compiler/src/elements/entities.dart' show ClassEntity;
@@ -37,6 +38,7 @@ testClasses(String import1, String import2) async {
     Uri entryPoint = Uri.parse('memory:$mainFile');
     CompilationResult result = await runCompiler(
       entryPoint: entryPoint,
+      options: [Flags.deprecatedJsInterop],
       memorySourceFiles: {
         mainFile:
             """

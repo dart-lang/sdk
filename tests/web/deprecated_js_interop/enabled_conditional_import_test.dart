@@ -2,8 +2,11 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-/// Tests that by default (deprecated JS interop enabled), `dart.library.*`
-/// conditions for the deprecated JS interop libraries are `true`.
+// dart2jsOptions=--deprecated-js-interop
+// ddcOptions=--deprecated-js-interop
+
+/// Tests that with `--deprecated-js-interop`, `dart.library.*` conditions for
+/// the deprecated JS interop libraries are `true`.
 
 import 'package:expect/expect.dart';
 

@@ -229,7 +229,7 @@ class ExpressionCompilerWorker {
     Map<ExperimentalFlag, bool> explicitExperimentalFlags = const {},
     Uri? sdkRoot,
     bool trackCreationLocations = false,
-    bool deprecatedJsInterop = true,
+    bool deprecatedJsInterop = false,
     ModuleFormat moduleFormat = ModuleFormat.amd,
     bool canaryFeatures = false,
     bool enableAsserts = true,
@@ -917,7 +917,7 @@ final argParser = ArgParser()
     help:
         'Allow the deprecated JS interop libraries (e.g. dart:html, dart:js).\n'
         'Should match the value used to compile the application.',
-    defaultsTo: true,
+    defaultsTo: false,
   )
   ..addFlag('verbose', defaultsTo: false);
 

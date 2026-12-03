@@ -42,11 +42,15 @@ Future<String> compile(
   bool disableTypeInference = true,
   bool omitImplicitChecks = true,
   bool enableVariance = false,
+  bool deprecatedJsInterop = false,
   void check(String generatedEntry)?,
   bool returnAll = false,
 }) async {
   OutputCollector? outputCollector = returnAll ? OutputCollector() : null;
   List<String> options = <String>[];
+  if (deprecatedJsInterop) {
+    options.add(Flags.deprecatedJsInterop);
+  }
   if (disableTypeInference) {
     options.add(Flags.disableTypeInference);
   }

@@ -53,44 +53,41 @@ void main() {
           deprecatedJsInterop: deprecatedJsInterop,
         );
 
+    test('selects default branch of conditional import by default', () async {
+      _Result result = await compile('conditional.dart');
+      expect(result.succeeded, isTrue, reason: result.output);
+      expect(result.libraries, contains('package:hello/default.dart'));
+      expect(
+        result.libraries,
+        isNot(contains('package:hello/deprecated.dart')),
+      );
+    });
+
     test(
-      'selects deprecated branch of conditional import by default',
+      'selects deprecated branch of conditional import when enabled',
       () async {
-        _Result result = await compile('conditional.dart');
+        _Result result = await compile(
+          'conditional.dart',
+          deprecatedJsInterop: true,
+        );
         expect(result.succeeded, isTrue, reason: result.output);
         expect(result.libraries, contains('package:hello/deprecated.dart'));
         expect(result.libraries, isNot(contains('package:hello/default.dart')));
       },
     );
 
-    test(
-      'selects default branch of conditional import when disabled',
-      () async {
-        _Result result = await compile(
-          'conditional.dart',
-          deprecatedJsInterop: false,
-        );
-        expect(result.succeeded, isTrue, reason: result.output);
-        expect(result.libraries, contains('package:hello/default.dart'));
-        expect(
-          result.libraries,
-          isNot(contains('package:hello/deprecated.dart')),
-        );
-      },
-    );
-
-    test('allows unconditional deprecated import by default', () async {
+    test('rejects unconditional deprecated import by default', () async {
       _Result result = await compile('unconditional.dart');
-      expect(result.succeeded, isTrue, reason: result.output);
-    });
-
-    test('rejects unconditional deprecated import when disabled', () async {
-      _Result result = await compile(
-        'unconditional.dart',
-        deprecatedJsInterop: false,
-      );
       expect(result.succeeded, isFalse);
       expect(result.output, contains(_deprecatedHtmlImportError));
+    });
+
+    test('allows unconditional deprecated import when enabled', () async {
+      _Result result = await compile(
+        'unconditional.dart',
+        deprecatedJsInterop: true,
+      );
+      expect(result.succeeded, isTrue, reason: result.output);
     });
 
     _definePackageJsTests(compile);
@@ -117,42 +114,39 @@ void main() {
         previousState: previousState,
       );
 
+      test('selects default branch of conditional import by default', () async {
+        _Result result = await compile('conditional.dart');
+        expect(result.succeeded, isTrue, reason: result.output);
+        expect(result.libraries, contains('package:hello/default.dart'));
+        expect(
+          result.libraries,
+          isNot(contains('package:hello/deprecated.dart')),
+        );
+      });
+
       test(
-        'selects deprecated branch of conditional import by default',
+        'selects deprecated branch of conditional import when enabled',
         () async {
-          _Result result = await compile('conditional.dart');
+          _Result result = await compile(
+            'conditional.dart',
+            deprecatedJsInterop: true,
+          );
           expect(result.succeeded, isTrue, reason: result.output);
           expect(result.libraries, contains('package:hello/deprecated.dart'));
         },
       );
 
-      test(
-        'selects default branch of conditional import when disabled',
-        () async {
-          _Result result = await compile(
-            'conditional.dart',
-            deprecatedJsInterop: false,
-          );
-          expect(result.succeeded, isTrue, reason: result.output);
-          expect(result.libraries, contains('package:hello/default.dart'));
-          expect(
-            result.libraries,
-            isNot(contains('package:hello/deprecated.dart')),
-          );
-        },
-      );
-
-      test('rejects unconditional deprecated import when disabled', () async {
-        _Result result = await compile(
-          'unconditional.dart',
-          deprecatedJsInterop: false,
-        );
+      test('rejects unconditional deprecated import by default', () async {
+        _Result result = await compile('unconditional.dart');
         expect(result.succeeded, isFalse);
         expect(result.output, contains(_deprecatedHtmlImportError));
       });
 
       test('does not reuse state across different flag values', () async {
-        _Result enabled = await compile('unconditional.dart');
+        _Result enabled = await compile(
+          'unconditional.dart',
+          deprecatedJsInterop: true,
+        );
         expect(enabled.succeeded, isTrue, reason: enabled.output);
 
         _Result disabled = await compile(
@@ -169,23 +163,24 @@ void main() {
   }
 }
 
-/// Defines tests that `package:js` is allowed by default and rejected, through
-/// its re-export of `dart:js_util`, when deprecated JS interop is disabled.
+/// Defines tests that `package:js` is rejected by default (through its
+/// re-export of `dart:js_util`) and allowed when deprecated JS interop is
+/// enabled.
 void _definePackageJsTests(
   Future<_Result> Function(String library, {bool? deprecatedJsInterop}) compile,
 ) {
-  test('allows package:js by default', () async {
+  test('rejects package:js by default', () async {
     _Result result = await compile('package_js.dart');
-    expect(result.succeeded, isTrue, reason: result.output);
-  });
-
-  test('rejects package:js when disabled', () async {
-    _Result result = await compile(
-      'package_js.dart',
-      deprecatedJsInterop: false,
-    );
     expect(result.succeeded, isFalse);
     expect(result.output, contains(_deprecatedJsUtilImportError));
+  });
+
+  test('allows package:js when enabled', () async {
+    _Result result = await compile(
+      'package_js.dart',
+      deprecatedJsInterop: true,
+    );
+    expect(result.succeeded, isTrue, reason: result.output);
   });
 }
 

@@ -7,13 +7,14 @@ import 'dart:convert';
 import 'package:expect/async_helper.dart';
 import 'package:expect/expect.dart';
 import 'package:compiler/compiler_api.dart' as api;
+import 'package:compiler/src/commandline_options.dart';
 import 'package:compiler/src/util/memory_compiler.dart';
 
 void testLoadMap() async {
   var collector = OutputCollector();
   await runCompiler(
     memorySourceFiles: MEMORY_SOURCE_FILES,
-    options: ['--deferred-map=deferred_map.json'],
+    options: ['--deferred-map=deferred_map.json', Flags.deprecatedJsInterop],
     outputProvider: collector,
   );
   // Ensure a mapping file is output.
@@ -38,7 +39,10 @@ void testDumpDeferredGraph() async {
   var collector = OutputCollector();
   await runCompiler(
     memorySourceFiles: MEMORY_SOURCE_FILES,
-    options: ['--dump-deferred-graph=deferred_graph.txt'],
+    options: [
+      '--dump-deferred-graph=deferred_graph.txt',
+      Flags.deprecatedJsInterop,
+    ],
     outputProvider: collector,
   );
   var actual = collector

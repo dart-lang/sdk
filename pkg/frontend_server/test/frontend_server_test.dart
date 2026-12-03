@@ -3661,7 +3661,7 @@ e() {
         File file = new File('${tempDir.path}/foo.dart')..createSync();
         file.writeAsStringSync('''
             main() {
-              print(const bool.fromEnvironment('dart.library.html'));
+              print(const bool.fromEnvironment('dart.library.js_interop'));
             }\n''');
         File packageConfig =
             new File('${tempDir.path}/.dart_tool/package_config.json')
@@ -3723,7 +3723,8 @@ e() {
             frontendServer.accept();
 
             frontendServer.compileExpressionToJs(
-              expression: 'const bool.fromEnvironment("dart.library.html")',
+              expression:
+                  'const bool.fromEnvironment("dart.library.js_interop")',
               libraryUri: library,
               line: 2,
               column: 1,

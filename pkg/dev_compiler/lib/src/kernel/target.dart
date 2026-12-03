@@ -25,7 +25,7 @@ import 'kernel_helpers.dart';
 
 /// A kernel [Target] to configure the Dart Front End for dartdevc.
 class DevCompilerTarget extends Target {
-  DevCompilerTarget(this.flags, {this.deprecatedJsInterop = true});
+  DevCompilerTarget(this.flags, {this.deprecatedJsInterop = false});
 
   @override
   final TargetFlags flags;
@@ -368,7 +368,7 @@ class DevCompilerDartLibrarySupport extends CustomizedDartLibrarySupport {
   //
   // When [deprecatedJsInterop] is `false`, the deprecated JS interop libraries
   // are considered unsupported so that conditions on them evaluate to `false`.
-  const DevCompilerDartLibrarySupport({bool deprecatedJsInterop = true})
+  const DevCompilerDartLibrarySupport({bool deprecatedJsInterop = false})
     : super(
         supported: const {'_ddc_only'},
         unsupported: deprecatedJsInterop

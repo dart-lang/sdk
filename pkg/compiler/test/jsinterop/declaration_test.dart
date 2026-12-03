@@ -435,6 +435,7 @@ runTestInternal(Test test) async {
   List<String> options = <String>[];
   // TODO(redemption): Enable inlining.
   options.add(Flags.disableInlining);
+  options.add(Flags.deprecatedJsInterop);
   await runCompiler(
     diagnosticHandler: collector,
     options: options,

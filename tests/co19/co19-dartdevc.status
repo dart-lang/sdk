@@ -140,6 +140,9 @@ LibTest/ffi/*: SkipByDesign # dart:ffi is not supported
 LibTest/html/Window/animationFrame_A01_t01: SkipByDesign # Issue #53985: requestAnimationFrame is not executed on inactive tabs
 LibTest/io/*: SkipByDesign # dart:io not supported.
 LibTest/isolate/*: SkipByDesign # dart:isolate not supported.
+LibTest/js_interop/FutureOfJSAnyToJSPromise/toJS_A02_t01: Skip # https://github.com/dart-lang/co19/issues/4329
+LibTest/js_interop/FutureOfVoidToJSPromise/toJS_A02_t01: Skip # https://github.com/dart-lang/co19/issues/4329
+LibTest/js_interop/interop_type_A01_t10: Skip # https://github.com/dart-lang/co19/issues/4329
 LibTest/mirrors/*: SkipByDesign # dart:mirrors is not supported
 LibTest/typed_data/ByteBuffer/asInt64List_A01_t01: SkipByDesign # Int64List not supported on the web
 LibTest/typed_data/ByteBuffer/asInt64List_A02_t01: SkipByDesign # Int64List not supported on the web

@@ -6,6 +6,7 @@ library jsinterop.world_test;
 
 import 'package:expect/async_helper.dart';
 import 'package:expect/expect.dart';
+import 'package:compiler/src/commandline_options.dart';
 import 'package:compiler/src/common/elements.dart';
 import 'package:compiler/src/compiler.dart';
 import 'package:compiler/src/elements/entities.dart' show ClassEntity;
@@ -32,6 +33,7 @@ testClasses() async {
     List<String> indirectlyInstantiated = const <String>[],
   }) async {
     CompilationResult result = await runCompiler(
+      options: [Flags.deprecatedJsInterop],
       memorySourceFiles: {
         'main.dart':
             """

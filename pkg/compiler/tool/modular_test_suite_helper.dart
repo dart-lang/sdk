@@ -141,6 +141,7 @@ abstract class CFEStep extends IOModularStep {
       '$root',
       '--multi-root-scheme',
       rootScheme,
+      '--deprecated-js-interop',
       ...extraArgs,
       '--output',
       '${toUri(module, outputData)}',
@@ -276,6 +277,7 @@ class ConcatenateDillsStep extends IOModularStep {
       for (String flag in flags) '--enable-experiment=$flag',
       '${Flags.dillDependencies}=${dillDependencies.join(',')}',
       '${Flags.stage}=cfe',
+      Flags.deprecatedJsInterop,
       '--out=${toUri(module, fullDillId)}',
     ];
     var result = await runProcess(
@@ -338,6 +340,7 @@ class ComputeClosedWorldStep extends IOModularStep {
       for (String flag in flags) '--enable-experiment=$flag',
       '${Flags.closedWorldUri}=${toUri(module, closedWorldId)}',
       '${Flags.stage}=closed-world',
+      Flags.deprecatedJsInterop,
     ];
     var result = await runProcess(
       Platform.resolvedExecutable,

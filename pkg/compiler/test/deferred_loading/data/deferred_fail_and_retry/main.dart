@@ -15,13 +15,15 @@ import 'lib.dart' deferred as lib;
 import "package:expect/async_helper.dart";
 import "package:expect/expect.dart";
 
-import "dart:js" as js;
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 /*member: main:member_unit=main{}*/
 main() {
   // We patch document.body.appendChild to change the script src on first
   // invocation.
-  js.context.callMethod("eval", [
+  globalContext.callMethod(
+    'eval'.toJS,
     """
     if (self.document) {
       oldAppendChild = document.body.appendChild;
@@ -38,8 +40,9 @@ main() {
         load("non_existing.js");
       }
     }
-  """,
-  ]);
+  """
+        .toJS,
+  );
 
   asyncStart();
   lib.loadLibrary().then(

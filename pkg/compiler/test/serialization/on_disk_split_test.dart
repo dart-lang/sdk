@@ -18,6 +18,7 @@ main(List<String> args) {
     Uri outUri = dir.uri.resolve('out.js');
     var commonArgs = [
       Flags.verbose,
+      Flags.deprecatedJsInterop,
       '--libraries-spec=$sdkLibrariesSpecificationUri',
       '${Flags.closedWorldUri}=$closedWorldUri',
       '${Flags.globalInferenceUri}=$globalInferenceUri',

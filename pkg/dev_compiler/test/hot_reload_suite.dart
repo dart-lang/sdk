@@ -1256,6 +1256,7 @@ abstract class DdcStandaloneSuiteRunner
     return [
       '--modules=ddc',
       '--canary',
+      '--deprecated-js-interop',
       '--packages=${packageConfigUri.toFilePath()}',
       '--dart-sdk-summary=$ddcPlatformDillFromSdkRoot',
       '--reload-delta-kernel=$deltaKernelPath',
@@ -1511,6 +1512,7 @@ abstract class DdcFeServerSuiteRunner extends HotReloadFeServerSuiteRunner
   List<String> get platformFrontEndServerArgs => [
     '--dartdevc-module-format=ddc',
     '--dartdevc-canary',
+    '--deprecated-js-interop',
     '--platform=$ddcPlatformDillFromSdkRoot',
     '--target=dartdevc',
   ];

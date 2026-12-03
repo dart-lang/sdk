@@ -43,7 +43,11 @@ void main() {
   print("Copying '${appDir.path}' to '${tmpDir.path}'.");
   copyDirectory(appDir, tmpDir);
   try {
-    var command = dart2JsCommand(['--out=without/out.js', 'swarm.dart']);
+    var command = dart2JsCommand([
+      '--deprecated-js-interop',
+      '--out=without/out.js',
+      'swarm.dart',
+    ]);
     print('Run $command');
     var result = Process.runSync(
       Platform.resolvedExecutable,
@@ -60,6 +64,7 @@ void main() {
         .readAsStringSync();
 
     command = dart2JsCommand([
+      '--deprecated-js-interop',
       '--out=json/out.js',
       'swarm.dart',
       '--stage=dump-info-all',
@@ -86,6 +91,7 @@ void main() {
     Expect.equals(output1, output2);
 
     command = dart2JsCommand([
+      '--deprecated-js-interop',
       '--out=binary/out.js',
       'swarm.dart',
       '--dump-info=binary',
@@ -113,6 +119,7 @@ void main() {
     Expect.equals(output1, output3);
 
     command = dart2JsCommand([
+      '--deprecated-js-interop',
       '--cfe-only',
       '--out=json/cfe.dill',
       'swarm.dart',
@@ -129,6 +136,7 @@ void main() {
     print('stderr:');
     print(result.stderr);
     command = dart2JsCommand([
+      '--deprecated-js-interop',
       '--input-dill=json/cfe.dill',
       '--closed-world-data=json/world.data',
       '--out=json/world.dill',

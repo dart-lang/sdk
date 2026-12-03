@@ -18,7 +18,7 @@ class Dart2jsConstantEvaluator extends ir.TryConstantEvaluator {
     ir.TypeEnvironment typeEnvironment,
     ir.ReportErrorFunction reportError, {
     Environment? environment,
-    bool deprecatedJsInterop = true,
+    bool deprecatedJsInterop = false,
     super.supportReevaluationForTesting,
   }) : super(
          Dart2jsDartLibrarySupport(deprecatedJsInterop: deprecatedJsInterop),
