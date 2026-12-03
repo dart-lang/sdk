@@ -13005,6 +13005,57 @@ SwitchExpression
 ''');
   }
 
+  test_switchExpression_recovery_colonInsteadOfArrow_guarded() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+f(x) => switch (x) {
+  1 when true: 'one',
+//           ^
+// [diag.expectedToken] Expected to find '=>'.
+  2 when false: 'two'
+//            ^
+// [diag.expectedToken] Expected to find '=>'.
+};
+''');
+    var node = parseResult.findNode.switchExpression('switch');
+    assertParsedNodeText(node, r'''
+SwitchExpression
+  switchKeyword: switch
+  leftParenthesis: (
+  expression2: ParsedUnqualifiedName
+    name: x
+  expression(v1): SimpleIdentifier
+    token: x
+  rightParenthesis: )
+  leftBracket: {
+  cases
+    SwitchExpressionCase
+      guardedPattern: GuardedPattern
+        pattern: ConstantPattern
+          expression2: IntegerLiteral
+            literal: 1
+        whenClause: WhenClause
+          whenKeyword: when
+          expression2: BooleanLiteral
+            literal: true
+      arrow: :
+      expression2: SimpleStringLiteral
+        literal: 'one'
+    SwitchExpressionCase
+      guardedPattern: GuardedPattern
+        pattern: ConstantPattern
+          expression2: IntegerLiteral
+            literal: 2
+        whenClause: WhenClause
+          whenKeyword: when
+          expression2: BooleanLiteral
+            literal: false
+      arrow: :
+      expression2: SimpleStringLiteral
+        literal: 'two'
+  rightBracket: }
+''');
+  }
+
   test_switchExpression_recovery_defaultKeyword() {
     var parseResult = parseTestCodeWithDiagnostics('''
 f(x) => switch (x) {
