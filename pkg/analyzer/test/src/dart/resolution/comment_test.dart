@@ -68,6 +68,48 @@ CommentReference
 ''');
   }
 
+  test_beforeClass_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+class A(final int p);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::p
+''');
+  }
+
+  test_beforeClass_primaryConstructor_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+class A(int p);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <null>
+  expression: SimpleIdentifier
+    token: p
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
   test_beforeClass_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 /// [foo]
@@ -165,6 +207,52 @@ CommentReference
 ''');
   }
 
+  test_beforeEnum_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+enum E(final int p) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@getter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@getter::p
+''');
+  }
+
+  test_beforeEnum_primaryConstructor_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+enum E(int p) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <null>
+  expression: SimpleIdentifier
+    token: p
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
   test_beforeEnum_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 /// This is the [Samurai] kind.
@@ -215,6 +303,27 @@ CommentReference
     element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
     staticType: null
   element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
+''');
+  }
+
+  test_beforeExtensionType_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+extension type A(int p) {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@getter::p
 ''');
   }
 
@@ -451,6 +560,202 @@ CommentReference
     element: <testLibrary>::@class::A::@method::md::@formalParameter::p6
     staticType: null
   element: <testLibrary>::@class::A::@method::md::@formalParameter::p6
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(final int p) {
+  v(0);
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_inExtensionType_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(final int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_fieldFormalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(this.p) {
+  v(0);
+
+  final int p;
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_fieldFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(this.p) {
+  final int p;
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_formalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(int p) {
+  v(0);
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_superFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(int p);
+
+class B(super.p) extends A {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
 ''');
   }
 
@@ -8336,6 +8641,101 @@ void f() {}
 Comment
   tokens
     /// [new Missing]
+''');
+  }
+
+  test_onDeclaringFormalParameter_otherFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(
+  /// [q]
+  final int p,
+  int q,
+);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: q
+      element: <null>
+  expression: SimpleIdentifier
+    token: q
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(
+  /// [p]
+  final int p,
+) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@getter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@getter::p
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_inExtensionType_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(
+  /// [p]
+  int p,
+) {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@getter::p
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(
+  /// [p]
+  final int p,
+);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@getter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::p
 ''');
   }
 

@@ -433,6 +433,7 @@ class ScopeContext {
       () {
         node.formalParameterInitializerScope = nameScope;
         node.initializers.visitWithOverride(visitor, visitInitializers);
+        node.documentationComment?.accept2(visitor);
       },
     );
 
@@ -445,7 +446,6 @@ class ScopeContext {
             )
           : nameScope,
       () {
-        node.documentationComment?.accept2(visitor);
         node.body.accept2(visitor);
       },
     );
