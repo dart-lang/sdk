@@ -4012,6 +4012,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       node.pattern,
       node.expression2,
       isFinal: node.keyword.keyword == Keyword.FINAL,
+      variables: const {},
       beforePatternOffset: node.keyword.offset,
       beforeInitializerOffset: node.equals.offset,
       endOffset: node.end,

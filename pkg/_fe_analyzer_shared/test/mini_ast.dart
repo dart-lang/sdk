@@ -4616,6 +4616,7 @@ class PatternForIn extends Statement {
       dispatchBody: () {
         h.typeAnalyzer.dispatchStatement(body);
       },
+      variables: const {},
       beforePatternOffset: _syntheticBeforePatternOffset!,
       bodyBeginOffset: _syntheticBodyBeginOffset!,
       endOffset: _syntheticEndOffset!,
@@ -4676,6 +4677,7 @@ class PatternForInElement extends CollectionElement {
       dispatchBody: () {
         h.typeAnalyzer.dispatchCollectionElement(body, context);
       },
+      variables: const {},
       beforePatternOffset: _syntheticBeforePatternOffset!,
       bodyBeginOffset: _syntheticBodyBeginOffset!,
       endOffset: _syntheticEndOffset!,
@@ -4733,6 +4735,7 @@ class PatternVariableDeclaration extends Statement {
       pattern,
       initializer,
       isFinal: isFinal,
+      variables: const {},
       beforePatternOffset: _syntheticBeforePatternOffset!,
       beforeInitializerOffset: _syntheticBeforeInitializerOffset!,
       endOffset: _syntheticEndOffset!,
@@ -6380,7 +6383,10 @@ class VariableDeclaration extends Statement {
     _syntheticOperatorOffset = visitor.generateSyntheticOffset();
     initializer?.preVisit(visitor);
     if (isLate) {
-      visitor._assignedVariables.endNode(this);
+      visitor._assignedVariables.endNode(
+        this,
+        isClosureOrLateVariableInitializer: true,
+      );
     }
   }
 

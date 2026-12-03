@@ -3339,6 +3339,10 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       pattern: pattern,
       expression: iterable,
       dispatchBody: inferBody,
+      variables: {
+        for (InternalPatternVariable variable in pattern.patternVariables)
+          variable.name: variable,
+      },
     );
     DartType matchedValueType = result.elementType.unwrapTypeView();
     if (result.patternForInExpressionIsNotIterableError != null) {
@@ -5045,6 +5049,11 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           patternVariableDeclaration.pattern,
           patternVariableDeclaration.initializer,
           isFinal: patternVariableDeclaration.isFinal,
+          variables: {
+            for (InternalPatternVariable variable
+                in patternVariableDeclaration.pattern.patternVariables)
+              variable.name: variable,
+          },
         );
     DartType matchedValueType = analysisResult.initializerType.unwrapTypeView();
 
@@ -10799,6 +10808,11 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           node.pattern,
           node.initializer,
           isFinal: node.isFinal,
+          variables: {
+            for (InternalPatternVariable variable
+                in node.pattern.patternVariables)
+              variable.name: variable,
+          },
         );
     DartType matchedValueType = analysisResult.initializerType.unwrapTypeView();
 

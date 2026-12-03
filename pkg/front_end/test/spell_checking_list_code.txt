@@ -380,6 +380,7 @@ constraining
 construct's
 consult
 consulted
+consults
 consumers
 consumption
 container
@@ -393,6 +394,7 @@ contrary
 contribute
 conveniently
 convention
+converse
 conversely
 conversions
 converter
@@ -824,6 +826,7 @@ granted
 granularity
 graphs
 great
+group's
 grouper
 growability
 growth
@@ -1120,6 +1123,7 @@ logs
 lookahead
 loopback
 losing
+loss
 lots
 lp
 lparen
@@ -1155,6 +1159,7 @@ manipulating
 manipulation
 manipulations
 manner
+map's
 markdown
 masking
 masks
@@ -1365,6 +1370,7 @@ patterned
 patterns
 paulberry
 pause
+paused
 pay
 payload
 payloads
@@ -1472,6 +1478,7 @@ promotability
 proof
 prop
 property's
+proportional
 proposal
 propose
 proposed
@@ -1671,6 +1678,7 @@ restoring
 restriction
 restricts
 resumed
+resuming
 ret
 retrieval
 reusage
@@ -2089,6 +2097,7 @@ transitioning
 transitively
 translation
 traversal
+traversal's
 traverse
 traverses
 traversing
