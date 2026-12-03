@@ -224,7 +224,9 @@ final class ProdWasmInstructionLowerer
     // Build each non-constant type argument once and store it in a local, so
     // all users of this instruction can share it.
     final locals = <w.Local?>[];
-    final typeType = translator.types.nonNullableTypeType;
+    final typeType = gen.localAllocator.needsDefaultableLocal(instr)
+        ? translator.types.nonNullableTypeType.withNullability(true)
+        : translator.types.nonNullableTypeType;
     for (final typeArgument in instr.types) {
       if (translator.types.isTypeConstant(typeArgument)) {
         locals.add(null);
@@ -366,7 +368,16 @@ final class ProdWasmInstructionLowerer
             final local = locals[i];
             // [visitTypeArguments] stored those in locals with `null` element
             // placeholders where constant types should be pushed instead.
-            local == null ? _pushConstantType(types[i]) : b.local_get(local);
+            if (local == null) {
+              _pushConstantType(types[i]);
+            } else {
+              b.local_get(local);
+              translator.convertType(
+                b,
+                local.type,
+                translator.types.nonNullableTypeType,
+              );
+            }
           }
 
         default:

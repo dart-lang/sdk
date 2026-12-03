@@ -25,6 +25,14 @@ abstract base class CfgToWasm {
   Map<Instruction, InstructionTextPosition>? _textPositions;
 
   late final WasmLocalAllocator localAllocator;
+
+  /// Structured Wasm emission tree: children of each block indexed by
+  /// [Block.preorderNumber], sorted by ascending [Block.postorderNumber].
+  ///
+  /// Matches the dominator tree except that blocks outside a `try` that are
+  /// dominated by its body are hoisted out of the `try_table` to their nearest
+  /// dominator with the same [Block.exceptionHandler].
+  late final List<List<Block>> _emissionChildren;
   final Map<Block, w.Label> _blockLabels = {};
   final Map<Block, w.Label> _loopContinueLabels = {};
 
@@ -43,6 +51,7 @@ abstract base class CfgToWasm {
       graph.isReducible,
       'CFG should have been lowered to reducible control flow',
     );
+    _emissionChildren = _computeEmissionTree();
     localAllocator = WasmLocalAllocator(
       graph,
       b,
@@ -52,6 +61,59 @@ abstract base class CfgToWasm {
     _generateSubtree(graph.entryBlock, lowerer);
 
     b.end();
+  }
+
+  /// Computes [_emissionChildren] by hoisting blocks dominated by a try body
+  /// (but outside it, e.g. post-try continuations or non-exceptional finally
+  /// blocks) to their nearest dominator with the same [Block.exceptionHandler].
+  ///
+  /// For example, when a `catch` block always returns or throws, `B2` is
+  /// dominated by `B1` in the CFG but must be emitted outside `B1`'s
+  /// `try_table`:
+  /// ```
+  /// Dominator tree:                  Emission tree:
+  /// B0 (TryEntry, handler: null)     B0 (TryEntry, handler: null)
+  ///  ├─ B1 (tryBody, handler: B3)     ├─ B1 (tryBody, handler: B3)
+  ///  │   └─ B2 (after, handler: null) ├─ B3 (catch, returns/throws)
+  ///  └─ B3 (catch, returns/throws)    └─ B2 (after, handler: null)
+  /// ```
+  List<List<Block>> _computeEmissionTree() {
+    final children = List<List<Block>>.filled(
+      graph.postorder.length,
+      const <Block>[],
+    );
+    // Iterating in postorder keeps every child list sorted by ascending
+    // `postorderNumber`.
+    for (final block in graph.postorder) {
+      if (block == graph.entryBlock) continue;
+      var parent = block.dominator!;
+      if (parent.exceptionHandler != block.exceptionHandler) {
+        final isTryBody = switch (parent.lastInstruction) {
+          TryEntry(:final tryBody) => tryBody == block,
+          _ => false,
+        };
+        if (!isTryBody) {
+          // Try regions are only entered through `TryEntry`, so `block` has
+          // left one or more try regions enclosing `parent` and its handler
+          // is on `parent`'s handler chain.
+          do {
+            final handler = parent.exceptionHandler;
+            assert(
+              handler != null,
+              'B${block.preorderNumber} enters a try region without `TryEntry`',
+            );
+            parent = handler!.dominator!;
+          } while (parent.exceptionHandler != block.exceptionHandler);
+        }
+      }
+      final parentChildren = children[parent.preorderNumber];
+      if (parentChildren.isEmpty) {
+        children[parent.preorderNumber] = [block];
+      } else {
+        parentChildren.add(block);
+      }
+    }
+    return children;
   }
 
   void _generateSubtree(Block u, WasmInstructionLowerer lowerer) {
@@ -89,8 +151,7 @@ abstract base class CfgToWasm {
       instr.accept(lowerer);
     }
 
-    final children = u.dominatedBlocks.toList()
-      ..sort((a, b) => a.postorderNumber.compareTo(b.postorderNumber));
+    final children = _emissionChildren[u.preorderNumber];
 
     for (final v in children) {
       final label = b.block();

@@ -61,16 +61,38 @@ final class WasmLocalAllocator {
       if (paramLocal != null) return paramLocal.type;
     }
     final type = translateType(def.type);
-    if (def is Phi) {
-      // `Phi` locals must be nullable for two reasons:
-      // 1. Predecessors assign them inside nested Wasm `block`s before
-      //    branching to the join block, whereas Wasm only treats a
-      //    non-nullable local as initialized within the Wasm `block` where it
-      //    was `local.set` (not after exiting that `block`).
-      // 2. `UndefinedConstant` phi inputs are lowered as `ref.null`.
+    if (!type.defaultable && needsDefaultableLocal(def)) {
       return type.withNullability(true);
     }
     return type;
+  }
+
+  /// Whether [def]'s Wasm local must be defaultable (nullable).
+  ///
+  /// - `Phi` locals are initialized inside the target `block` and read after
+  ///   its `end` (where Wasm resets non-defaultable local initialization), and
+  ///   may receive `ref.null` for `UndefinedConstant` inputs.
+  /// - Local-variable catch `Parameter`s may hold `ref.null` for
+  ///   `UndefinedConstant` inputs.
+  /// - Any `Definition` in a try body whose uses include a block outside that
+  ///   try region is read in a block hoisted out of `def.block`'s emission
+  ///   subtree (after the enclosing `try_table` has ended).
+  bool needsDefaultableLocal(Definition def) {
+    if (def is Phi || (def is Parameter && def.hasExceptionalInputs)) {
+      return true;
+    }
+    final defHandler = def.block!.exceptionHandler;
+    if (defHandler == null) return false;
+    for (final use in def.inputUses) {
+      final user = use.getInstruction(graph);
+      final readBlock = user is Phi
+          ? user.block!.predecessors[user.getInputIndex(use)]
+          : user.block!;
+      if (!_isProtectedBy(readBlock, defHandler)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Whether [def] is the undefined constant, i.e. a placeholder for a value
@@ -263,6 +285,19 @@ final class WasmLocalAllocator {
     }
     if (def is TypeParameters || def is TypeArguments) return false;
     return true;
+  }
+
+  /// Whether [block] is inside the try region handled by [handler] (directly
+  /// or nested inside an inner try region).
+  static bool _isProtectedBy(Block block, CatchBlock handler) {
+    for (
+      CatchBlock? h = block.exceptionHandler;
+      h != null;
+      h = h.exceptionHandler
+    ) {
+      if (h == handler) return true;
+    }
+    return false;
   }
 }
 
