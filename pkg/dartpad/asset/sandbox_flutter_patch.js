@@ -130,6 +130,9 @@
     async resolvePackage() {
       return null;
     },
+    async listPackages() {
+      return [];
+    },
   };
 
   self.$dartpadRunModes = {

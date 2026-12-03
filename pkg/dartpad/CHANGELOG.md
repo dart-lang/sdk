@@ -1,4 +1,5 @@
 ## v0.2.1-wip
+ - Flutter fonts declared in packages are now loaded dynamically.
  - Flutter wrapper template now includes a `// @dart=3.7` language version
    marker so packages with older SDK constraints compile cleanly.
 
