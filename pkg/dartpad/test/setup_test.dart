@@ -129,4 +129,29 @@ void main() {
       check(inferDartChannelFromVersion('3.13.4')).equals('stable');
     });
   });
+
+  group('DartVersion', () {
+    test('parses major, minor, and patch numbers', () {
+      check(parseDartVersion('3.14.0')).equals((major: 3, minor: 14, patch: 0));
+      check(
+        parseDartVersion('3.15.0-164.0.dev'),
+      ).equals((major: 3, minor: 15, patch: 0));
+      check(
+        parseDartVersion('3.15.2-edge.6a318e4f37b'),
+      ).equals((major: 3, minor: 15, patch: 2));
+      check(() => parseDartVersion('invalid')).throws<FormatException>();
+      check(() => parseDartVersion('3.15')).throws<FormatException>();
+    });
+
+    test('compares parsed versions by major, minor, and patch', () {
+      const v3_15 = (major: 3, minor: 15, patch: 0);
+      check((major: 3, minor: 14, patch: 9) < v3_15).isTrue;
+      check((major: 3, minor: 14, patch: 9) <= v3_15).isTrue;
+      check((major: 3, minor: 15, patch: 0) < v3_15).isFalse;
+      check((major: 3, minor: 15, patch: 0) <= v3_15).isTrue;
+      check((major: 3, minor: 15, patch: 0) >= v3_15).isTrue;
+      check((major: 3, minor: 15, patch: 1) > v3_15).isTrue;
+      check((major: 4, minor: 0, patch: 0) > v3_15).isTrue;
+    });
+  });
 }
