@@ -179,6 +179,7 @@ void main() {
         external JSPromise<_Stat> stat(String path);
         external JSPromise<JSArray<_Entry>> listDirectory(String path);
         external JSPromise<_Package?> resolvePackage(String package);
+        external JSPromise<JSArray<_Package>> listPackages();
       }
 
       extension type _Stat._(JSObject _) implements JSObject {
@@ -196,6 +197,7 @@ void main() {
         external String get rootPath;
         external String get packagePath;
         external String get languageVersion;
+        external JSAny? get pubspec;
       }
 
       Future<void> main() async {
@@ -212,11 +214,16 @@ void main() {
         print('pkg=${pkg?.name}:${pkg?.rootPath}:${pkg?.packagePath}:${pkg?.languageVersion}');
         final missing = await _workspace.resolvePackage('unknown').toDart;
         print('missing=$missing');
+        final pkgs = (await _workspace.listPackages().toDart).toDart;
+        final padPkg = pkgs.firstWhere((p) => p.name == 'pad');
+        final pubspec = padPkg.pubspec?.dartify() as Map<Object?, Object?>?;
+        print('description=${pubspec?['description']}');
       }
     ''');
 
     await ctx.ws.writeFileFromText('pubspec.yaml', '''
       name: pad
+      description: 'hello'
       environment:
         sdk: ^3.11.0
     ''');
@@ -237,5 +244,6 @@ void main() {
       ),
     );
     await ctx.checkConsole(.it()..equals('missing=null'));
+    await ctx.checkConsole(.it()..equals('description=hello'));
   });
 }

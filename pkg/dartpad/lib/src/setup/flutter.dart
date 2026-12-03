@@ -166,8 +166,8 @@ final class SetupFlutterCommand extends Command<void> {
         Platform.isWindows ? 'flutter.bat' : 'flutter',
       );
 
-      // 1. Create and build dummy app to ensure Flutter cache is populated
-      //    and harvest web assets + package_config.json.
+      // 1. Create dummy app first to ensure Flutter's Dart SDK cache is
+      //    populated before inspecting the Dart version.
       final myappDir = p.join(tempDir.path, 'myapp');
       print('Creating dummy app...');
       _runSync(flutterBin, [
@@ -178,37 +178,11 @@ final class SetupFlutterCommand extends Command<void> {
         'web',
       ], tempDir.path);
 
-      print('Pruning pubspec.yaml...');
-      _runSync(flutterBin, ['pub', 'remove', 'flutter_lints'], myappDir);
-
-      for (final sdkPkg in [
-        'flutter_web_plugins',
-        'flutter_localizations',
-        'integration_test',
-      ]) {
-        print('Adding $sdkPkg dependency...');
-        _runSync(flutterBin, ['pub', 'add', sdkPkg, '--sdk=flutter'], myappDir);
-      }
-
-      print('Adding material_ui, cupertino_ui, cupertino_icons');
-      _runSync(flutterBin, [
-        'pub',
-        'add',
-        'material_ui',
-        'cupertino_ui',
-        'cupertino_icons',
-      ], myappDir);
-
-      print('Running flutter pub get...');
-      _runSync(flutterBin, ['pub', 'get'], myappDir);
-
-      print('Building dummy app for web (to harvest assets)...');
-      _runSync(flutterBin, ['build', 'web', '--debug'], myappDir);
-
       // Resolve Dart SDK and DartPad SDK for Dart (either local or downloaded
       // from gs://dart-archive matching <flutter>/bin/cache/dart-sdk/revision).
       final String dartSdkRoot;
       final String dartDartPadSdk;
+      final String dartVersion;
       if (localDartPadSdk != null) {
         if (!Directory(localDartPadSdk).existsSync()) {
           throw StateError(
@@ -222,6 +196,17 @@ final class SetupFlutterCommand extends Command<void> {
         dartSdkRoot = Directory(siblingDartSdk).existsSync()
             ? siblingDartSdk
             : p.dirname(p.dirname(Platform.resolvedExecutable));
+        final versionJsonFile = File(p.join(dartDartPadSdk, 'version.json'));
+        if (versionJsonFile.existsSync()) {
+          dartVersion = VersionInfo.fromJson(
+            jsonDecode(versionJsonFile.readAsStringSync())
+                as Map<String, Object?>,
+          ).dartVersion;
+        } else {
+          dartVersion = File(
+            p.join(dartSdkRoot, 'version'),
+          ).readAsStringSync().trim();
+        }
       } else {
         dartSdkRoot = p.join(flutterRoot, 'bin', 'cache', 'dart-sdk');
         final revisionFile = File(p.join(dartSdkRoot, 'revision'));
@@ -232,7 +217,7 @@ final class SetupFlutterCommand extends Command<void> {
           );
         }
         final dartRevision = revisionFile.readAsStringSync().trim();
-        final dartVersion = versionFile.readAsStringSync().trim();
+        dartVersion = versionFile.readAsStringSync().trim();
         final dartChannel = inferDartChannelFromVersion(dartVersion);
         final zipUrl = resolveDartPadZipUrl(
           channel: dartChannel,
@@ -245,6 +230,35 @@ final class SetupFlutterCommand extends Command<void> {
         );
         await downloadAndExtractDartPadZip(zipUrl, dartDartPadSdk);
       }
+
+      print('Pruning pubspec.yaml...');
+      _runSync(flutterBin, ['pub', 'remove', 'flutter_lints'], myappDir);
+
+      for (final sdkPkg in [
+        'flutter_web_plugins',
+        'flutter_localizations',
+        'integration_test',
+      ]) {
+        print('Adding $sdkPkg dependency...');
+        _runSync(flutterBin, ['pub', 'add', sdkPkg, '--sdk=flutter'], myappDir);
+      }
+
+      final extraPackages = [
+        'material_ui',
+        'cupertino_ui',
+        // Dart 3.15+ loads Flutter fonts dynamically via listPackages, so
+        // cupertino_icons no longer needs to be bundled.
+        if (parseDartVersion(dartVersion) < (major: 3, minor: 15, patch: 0))
+          'cupertino_icons',
+      ];
+      print('Adding ${extraPackages.join(', ')}');
+      _runSync(flutterBin, ['pub', 'add', ...extraPackages], myappDir);
+
+      print('Running flutter pub get...');
+      _runSync(flutterBin, ['pub', 'get'], myappDir);
+
+      print('Building dummy app for web (to harvest assets)...');
+      _runSync(flutterBin, ['build', 'web', '--debug'], myappDir);
 
       final dartBin = p.join(
         dartSdkRoot,
@@ -293,6 +307,40 @@ String inferDartChannelFromVersion(String version) {
   if (v.endsWith('.dev')) return 'dev';
   if (v.endsWith('.beta')) return 'beta';
   return 'stable';
+}
+
+typedef DartVersion = ({int major, int minor, int patch});
+
+/// Parses the major, minor, and patch numbers from a Dart SDK version string.
+///
+/// Throws a [FormatException] if [dartVersion] does not start with
+/// `<major>.<minor>.<patch>`.
+DartVersion parseDartVersion(String dartVersion) {
+  final match = RegExp(
+    r'^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$',
+  ).firstMatch(dartVersion.trim());
+  if (match == null) {
+    throw FormatException('Invalid Dart SDK version', dartVersion);
+  }
+  return (
+    major: int.parse(match.group(1)!),
+    minor: int.parse(match.group(2)!),
+    patch: int.parse(match.group(3)!),
+  );
+}
+
+/// Comparison operators for [DartVersion] by major, minor, and patch number.
+extension DartVersionComparison on DartVersion {
+  int compareTo(DartVersion other) {
+    if (major != other.major) return major.compareTo(other.major);
+    if (minor != other.minor) return minor.compareTo(other.minor);
+    return patch.compareTo(other.patch);
+  }
+
+  bool operator <(DartVersion other) => compareTo(other) < 0;
+  bool operator <=(DartVersion other) => compareTo(other) <= 0;
+  bool operator >(DartVersion other) => compareTo(other) > 0;
+  bool operator >=(DartVersion other) => compareTo(other) >= 0;
 }
 
 final class _BuildContext {

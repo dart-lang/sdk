@@ -103,11 +103,14 @@ class Exceptions : AllStatic {
   // otherwise returns an ErrorPtr.
   static ObjectPtr Create(ExceptionType type, const Array& arguments);
 
+  // Jumps to the frame with [frame_pointer], unwinding the frames above it.
+  // Pending lazy deoptimizations are cleared for compiled frames whose frame
+  // pointer is less than [clear_lazy_deopts_below], so 0 clears none.
   DART_NORETURN static void JumpToFrame(Thread* thread,
                                         uword program_counter,
                                         uword stack_pointer,
                                         uword frame_pointer,
-                                        bool clear_deopt_at_target);
+                                        uword clear_lazy_deopts_below);
 
  private:
   DISALLOW_COPY_AND_ASSIGN(Exceptions);

@@ -241,6 +241,10 @@
       });
       return pkg;
     },
+    async listPackages() {
+      const { packages } = await sendRequest('listPackages', {});
+      return packages;
+    },
   };
 
   function loadScript(scriptUrl) {

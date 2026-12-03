@@ -109,6 +109,7 @@ class _RecGroupBuilder {
     for (int i = 0; i < group1.length; i++) {
       final type1 = group1[i];
       final type2 = group2[i];
+      if (type1.isFinal != type2.isFinal) return false;
       if (type1 is! ir.StructType) {
         if (type2 is ir.StructType) return false;
         if (!type1.isStructuralSubtypeOf(type2) ||
@@ -377,12 +378,23 @@ class TypesBuilder {
     Iterable<ir.ValueType> inputs,
     Iterable<ir.ValueType> outputs, {
     ir.DefType? superType,
+    bool isFinal = true,
   }) {
     final List<ir.ValueType> inputList = List.unmodifiable(inputs);
     final List<ir.ValueType> outputList = List.unmodifiable(outputs);
-    final _FunctionTypeKey key = _FunctionTypeKey(inputList, outputList);
+    final _FunctionTypeKey key = _FunctionTypeKey(
+      inputList,
+      outputList,
+      superType,
+      isFinal,
+    );
     return _functionTypeMap.putIfAbsent(key, () {
-      final type = ir.FunctionType(inputList, outputList, superType: superType);
+      final type = ir.FunctionType(
+        inputList,
+        outputList,
+        superType: superType,
+        isFinal: isFinal,
+      );
       _recGroupBuilder.addDefinedType(type);
       return type;
     });
@@ -397,9 +409,15 @@ class TypesBuilder {
     Iterable<ir.FieldType>? fields,
     Map<int, String>? fieldNames,
     ir.DefType? superType,
+    bool isFinal = true,
     required bool brand,
   }) {
-    final type = ir.StructType(name, fields: fields, superType: superType);
+    final type = ir.StructType(
+      name,
+      fields: fields,
+      superType: superType,
+      isFinal: isFinal,
+    );
     if (fieldNames != null) {
       assert(
         fieldNames.keys.every(
@@ -423,11 +441,13 @@ class TypesBuilder {
     String name, {
     ir.FieldType? elementType,
     ir.DefType? superType,
+    bool isFinal = true,
   }) {
     final type = ir.ArrayType(
       name,
       elementType: elementType,
       superType: superType,
+      isFinal: isFinal,
     );
     _recGroupBuilder.addDefinedType(type);
     return type;
@@ -454,12 +474,16 @@ class TypesBuilder {
 class _FunctionTypeKey {
   final List<ir.ValueType> inputs;
   final List<ir.ValueType> outputs;
+  final ir.DefType? superType;
+  final bool isFinal;
 
-  _FunctionTypeKey(this.inputs, this.outputs);
+  _FunctionTypeKey(this.inputs, this.outputs, this.superType, this.isFinal);
 
   @override
   bool operator ==(Object other) {
     if (other is! _FunctionTypeKey) return false;
+    if (isFinal != other.isFinal) return false;
+    if (!identical(superType, other.superType)) return false;
     if (inputs.length != other.inputs.length) return false;
     if (outputs.length != other.outputs.length) return false;
     for (int i = 0; i < inputs.length; i++) {
@@ -481,7 +505,7 @@ class _FunctionTypeKey {
     for (var output in outputs) {
       outputHash = outputHash * 29 + output.hashCode;
     }
-    return (inputHash * 2 + 1) * (outputHash * 2 + 1);
+    return Object.hash(inputHash, outputHash, superType, isFinal);
   }
 }
 
@@ -502,6 +526,7 @@ class _RecursionGroupKey {
   ) {
     int hash = Object.hash(groupLength, lengthOfFirstStruct);
     for (final type in types) {
+      hash = Object.hash(hash, type.isFinal);
       if (type is! ir.StructType) continue;
       hash = Object.hash(hash, type.fields.length);
       for (final field in type.fields) {

@@ -113,6 +113,7 @@ class ModuleCompiler {
   late final w.StructType objectStruct = module.types.defineStruct(
     'Object',
     fields: [w.FieldType(w.NumType.i32, mutable: false)],
+    isFinal: false,
     brand: false,
   );
 

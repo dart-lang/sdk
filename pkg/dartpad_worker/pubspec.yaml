@@ -31,6 +31,7 @@ dependencies:
   vm_service: any
   watcher: any
   web: any
+  yaml: any
 dev_dependencies:
   checks: any
   collection: any
@@ -39,4 +40,3 @@ dev_dependencies:
   shelf: any
   shelf_static: any
   test: any
-  yaml: any

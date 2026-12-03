@@ -1,4 +1,7 @@
 ## v0.2.1-wip
+ - `cupertino_icons` is no longer bundled by `dart run dartpad setup flutter`
+   on Dart 3.15+.
+ - Flutter fonts declared in packages are now loaded dynamically.
  - Flutter wrapper template now includes a `// @dart=3.7` language version
    marker so packages with older SDK constraints compile cleanly.
 
