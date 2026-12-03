@@ -192,7 +192,11 @@ class ClassInfo {
 
   /// The Wasm struct used to represent instances of this class. A class will
   /// sometimes use the same struct as its superclass.
-  final w.StructType struct;
+  late final w.StructType struct;
+
+  /// Whether this class uses the struct of its superclass, because it adds no
+  /// fields to it.
+  final bool sharesSuperStruct;
 
   /// The superclass for this class. This will usually be the Dart superclass,
   /// but there are a few exceptions, where the Wasm type hierarchy does not
@@ -206,20 +210,17 @@ class ClassInfo {
 
   /// The Wasm type used to represent values of a Dart interface type of this
   /// class.
-  w.RefType get repr {
-    if (_repr == null) {
-      throw 'Repr not calculated for $cls ($struct)';
-    }
-    return _repr!;
-  }
+  w.RefType get repr => _reprInfo.nonNullableType;
 
-  w.RefType? _repr;
+  /// The class whose struct represents values of a Dart interface type of this
+  /// class: the closest common superclass of its concrete subclasses.
+  late final ClassInfo _reprInfo;
 
-  /// Nullabe Wasm ref type for this class.
-  final w.RefType nullableType;
+  /// Nullable Wasm ref type for this class.
+  late final w.RefType nullableType = w.RefType.def(struct, nullable: true);
 
   /// Non-nullable Wasm ref type for this class.
-  final w.RefType nonNullableType;
+  late final w.RefType nonNullableType = w.RefType.def(struct, nullable: false);
 
   /// Get Wasm ref type for this class with given nullability.
   w.RefType typeWithNullability(bool nullable) =>
@@ -229,11 +230,10 @@ class ClassInfo {
     this.cls,
     this._classId,
     this.depth,
-    this.struct,
     this.superInfo, {
     this.typeParameterMatch = const {},
-  }) : nullableType = w.RefType.def(struct, nullable: true),
-       nonNullableType = w.RefType.def(struct, nullable: false);
+    this.sharesSuperStruct = false,
+  });
 
   void _addField(
     w.FieldType fieldType, {
@@ -345,20 +345,7 @@ class ClassInfoCollector {
 
   TranslatorOptions get options => translator.options;
 
-  void _createStructForClassTop() {
-    final w.StructType struct = translator.typesBuilder.defineStruct(
-      "#Top",
-      brand: true,
-    );
-    topInfo = ClassInfo(null, 0, 0, struct, null);
-    topInfo._repr = w.RefType.def(struct, nullable: false);
-  }
-
-  void _createStructForClass(
-    Map<Class, int> classIds,
-    Class cls, {
-    bool? brand,
-  }) {
+  void _createClassInfo(Map<Class, int> classIds, Class cls) {
     ClassInfo? info = translator.classInfo[cls];
     if (info != null) return;
 
@@ -366,19 +353,14 @@ class ClassInfoCollector {
     Class? superclass = cls.superclass;
     if (superclass == null) {
       ClassInfo superInfo = topInfo;
-      final w.StructType struct = translator.typesBuilder.defineStruct(
-        cls.name,
-        superType: superInfo.struct,
-        brand: brand ?? translator.options.uniqueTypes,
-      );
-      info = ClassInfo(cls, classId, superInfo.depth + 1, struct, superInfo);
+      info = ClassInfo(cls, classId, superInfo.depth + 1, superInfo);
       // Mark Top type as implementing Object to force the representation
       // type of Object to be Top.
     } else {
       // Recursively initialize all supertypes before initializing this class.
-      _createStructForClass(classIds, superclass);
+      _createClassInfo(classIds, superclass);
       for (Supertype interface in cls.implementedTypes) {
-        _createStructForClass(classIds, interface.classNode);
+        _createClassInfo(classIds, interface.classNode);
       }
 
       // In the Wasm type hierarchy, Object, bool and num sit directly below
@@ -420,20 +402,13 @@ class ClassInfoCollector {
         cls,
       );
 
-      w.StructType struct = hasFields
-          ? translator.typesBuilder.defineStruct(
-              cls.name,
-              superType: superInfo.struct,
-              brand: brand ?? translator.options.uniqueTypes,
-            )
-          : superInfo.struct;
       info = ClassInfo(
         cls,
         classId,
         superInfo.depth + 1,
-        struct,
         superInfo,
         typeParameterMatch: typeParameterMatch,
+        sharesSuperStruct: !hasFields,
       );
     }
     translator.classesSupersFirst.add(info);
@@ -443,33 +418,44 @@ class ClassInfoCollector {
     }
   }
 
-  void _createStructForRecordClass(Map<Class, int> classIds, Class cls) {
-    final numFields = cls.fields.length;
-
-    final struct = _recordStructs.putIfAbsent(
-      numFields,
-      () => translator.typesBuilder.defineStruct(
-        'Record$numFields',
-        superType: translator.recordInfo.struct,
-        brand: translator.options.uniqueTypes,
-      ),
-    );
-
+  void _createClassInfoForRecord(Map<Class, int> classIds, Class cls) {
     final ClassInfo superInfo = translator.recordInfo;
-
     final classId = classIds[cls]!;
-    final info = ClassInfo(
-      cls,
-      classId,
-      superInfo.depth + 1,
-      struct,
-      superInfo,
-    );
+    final info = ClassInfo(cls, classId, superInfo.depth + 1, superInfo);
 
     translator.classesSupersFirst.add(info);
     translator.classes[classId] = info;
     translator.classInfo[cls] = info;
   }
+
+  w.StructType _defineStruct(ClassInfo info) {
+    final superInfo = info.superInfo;
+    if (superInfo == translator.recordInfo) {
+      // Record classes with the same number of fields share a struct.
+      final numFields = info.cls!.fields.length;
+      return _recordStructs.putIfAbsent(
+        numFields,
+        () => translator.typesBuilder.defineStruct(
+          'Record$numFields',
+          superType: superInfo!.struct,
+          brand: _isBranded(info),
+        ),
+      );
+    }
+    if (info.sharesSuperStruct) return superInfo!.struct;
+    return translator.typesBuilder.defineStruct(
+      info.cls?.name ?? '#Top',
+      superType: superInfo?.struct,
+      brand: _isBranded(info),
+    );
+  }
+
+  /// Whether the struct of [info] must stay distinct from structurally equal
+  /// structs. `#Top` and `_Closure` always have to.
+  bool _isBranded(ClassInfo info) =>
+      info.cls == null ||
+      info.cls == translator.closureClass ||
+      translator.options.uniqueTypes;
 
   void _generateFields(ClassInfo info) {
     assert(
@@ -606,10 +592,11 @@ class ClassInfoCollector {
     final classIds = translator.classIdNumbering.classIds;
     final dfsOrder = translator.classIdNumbering.dfsOrder;
 
-    _createStructForClassTop();
+    topInfo = ClassInfo(null, 0, 0, null);
+    topInfo._reprInfo = topInfo;
 
     // Class infos by class-id, will be populated by the calls to
-    // [_createStructForClass] and [_createStructForRecordClass] below.
+    // [_createClassInfo] and [_createClassInfoForRecord] below.
     translator.classes = List<ClassInfo>.filled(
       classIdNumbering.maxClassId + 1,
       topInfo,
@@ -622,26 +609,26 @@ class ClassInfoCollector {
     // Subclasses of the `_Closure` class are generated on the fly as fields
     // with function types are encountered. Therefore, `_Closure` class must be
     // early in the initialization order.
-    _createStructForClass(classIds, translator.closureClass, brand: true);
+    _createClassInfo(classIds, translator.closureClass);
 
     // Similarly `_Type` is needed for type parameter fields in classes and
     // needs to be initialized before we encounter a class with type parameters.
-    _createStructForClass(classIds, translator.typeClass);
+    _createClassInfo(classIds, translator.typeClass);
 
     // Similarly the `Record` class needs to be handled before the loop below as
-    // the [_createStructForRecordClass] needs it.
-    _createStructForClass(classIds, translator.coreTypes.recordClass);
+    // [_createClassInfoForRecord] needs it.
+    _createClassInfo(classIds, translator.coreTypes.recordClass);
 
     for (final cls in dfsOrder) {
       if (cls.superclass == translator.coreTypes.recordClass) {
-        _createStructForRecordClass(classIds, cls);
+        _createClassInfoForRecord(classIds, cls);
       } else {
-        _createStructForClass(classIds, cls);
+        _createClassInfo(classIds, cls);
       }
     }
 
-    // Create representations of the classes (i.e. Wasm representation used to
-    // represent objects of that Dart type).
+    // Compute the ClassInfo whose struct will represent values of each Dart
+    // class (the closest common superclass of its concrete subclasses).
     for (final cls in dfsOrder) {
       ClassInfo? representation;
 
@@ -662,8 +649,13 @@ class ClassInfoCollector {
       addRanges(concreteRange);
 
       final info = translator.classInfo[cls]!;
-      representation ??= info;
-      info._repr = representation!.nonNullableType;
+      info._reprInfo = representation ?? info;
+    }
+
+    // Define the Wasm structs, the struct of a superclass before the structs
+    // of its subclasses.
+    for (final info in translator.classesSupersFirst) {
+      info.struct = _defineStruct(info);
     }
 
     // Now that the representation types for all classes have been computed,
@@ -675,7 +667,7 @@ class ClassInfoCollector {
         continue;
       }
 
-      if (superInfo != null && info.struct == superInfo.struct) {
+      if (info.sharesSuperStruct) {
         // We re-use the wasm struct of the base class. That implies this class
         // has no instance fields and we can re-use (if any) type parameter
         // slots from base classes.
