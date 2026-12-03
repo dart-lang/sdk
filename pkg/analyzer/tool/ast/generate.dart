@@ -1310,7 +1310,7 @@ part of 'rule_handler.dart';
 /// A handler that also implements the handler interface of one of these node
 /// kinds, or of an overlapping category, gets every method called for the same
 /// node: first the method of the node kind, then the methods of the categories,
-/// sorted by name.
+/// each category before its super-categories.
 ''');
       _writeV2ExperimentalAnnotation(out);
       out.write('''
