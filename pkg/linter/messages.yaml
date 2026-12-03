@@ -8364,6 +8364,73 @@ LinterLintCode:
       stable: "3.0"
     categories: [effectiveDart, style]
     hasPublishedDocs: false
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when
+      an equality operator (`==` or `!=`) or
+      a logical operator (`&&`, `||`, `&`, `|`, or `^`)
+      compares or combines a boolean literal with an operand whose
+      static type is the non-nullable type `bool`.
+
+      The analyzer doesn't report this diagnostic when
+      the static type of the other operand is `bool?`
+      because the comparison produces a `bool` even when the operand is `null`.
+
+      #### Examples
+
+      The following code produces this diagnostic because
+      it compares the parameter `b`, which has the type `bool`,
+      to the literal `true`:
+
+      ```dart
+      bool f(bool b) => b == [!true!];
+      ```
+
+      The following code produces this diagnostic because
+      it compares the parameter `b`, which has the type `bool`,
+      to the literal `false`:
+
+      ```dart
+      bool f(bool b) => b == [!false!];
+      ```
+
+      The following code produces this diagnostic because
+      it uses the `||` operator to combine the parameter `b`,
+      which has the type `bool`, with the literal `true`:
+
+      ```dart
+      bool f(bool b) => b || [!true!];
+      ```
+
+      #### Common fixes
+
+      If the comparison (`b == true` in the first example),
+      or a logical operation such as `b && true`,
+      always has the same value as the non-literal operand (`b`),
+      then remove the operator and the literal:
+
+      ```dart
+      bool f(bool b) => b;
+      ```
+
+      If the comparison (`b == false` in the second example) always
+      has the opposite value of the non-literal operand (`b`),
+      then remove the operator and the literal,
+      and apply the negation operator (`!`) to that operand:
+
+      ```dart
+      bool f(bool b) => !b;
+      ```
+
+      If the logical operation (`b || true` in the third example) always
+      has the same value as the literal (`true`),
+      and it's safe to skip evaluating the non-literal operand (`b`),
+      then replace the operation with the literal:
+
+      ```dart
+      bool f(bool b) => true;
+      ```
     deprecatedDetails: |-
       From [Effective Dart](https://dart.dev/effective-dart/usage#dont-use-true-or-false-in-equality-operations):
 
