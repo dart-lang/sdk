@@ -27866,9 +27866,11 @@ WarningCode:
       #### Description
 
       The analyzer produces this diagnostic when a deprecated library is used in
-      an import configuration. The following web libraries are deprecated:
-      'dart:html', 'dart:indexed_db', 'dart:js', 'dart:js_util', 'dart:svg',
-      'dart:web_audio', 'dart:web_gl'.
+      an import or export configuration that is not preceded by a satisfied
+      `dart.library.js_interop`, `dart.library.js_interop_unsafe`, or
+      `dart.library.ui_web` configuration on the same directive. The following
+      web libraries are deprecated: 'dart:html', 'dart:indexed_db', 'dart:js',
+      'dart:js_util', 'dart:svg', 'dart:web_audio', 'dart:web_gl'.
 
       #### Example
 
