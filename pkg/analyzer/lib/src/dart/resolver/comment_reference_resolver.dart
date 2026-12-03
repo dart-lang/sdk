@@ -59,9 +59,16 @@ class CommentReferenceResolver {
     }
 
     if (container is InterfaceElement) {
+      var inheritance = _typeAnalyzer.inheritance;
       var memberName = Name(container.library.uri, name);
-      return _typeAnalyzer.inheritance.getMember(container, memberName) ??
-          _typeAnalyzer.inheritance.getMember(container, memberName.forSetter);
+      if (inheritance.getMember(container, memberName) case var member?) {
+        return member;
+      }
+      // `[foo]` can also name the setter `foo=`, and only a setter.
+      if (inheritance.getMember(container, memberName.forSetter)
+          case SetterElement setter) {
+        return setter;
+      }
     }
 
     return null;

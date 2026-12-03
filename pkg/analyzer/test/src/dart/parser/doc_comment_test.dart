@@ -528,6 +528,33 @@ Comment
 ''');
   }
 
+  test_commentReference_empty_followedByReference() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [] and [b].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: <empty> <synthetic>
+      expression: SimpleIdentifier
+        token: <empty> <synthetic>
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: b
+      expression: SimpleIdentifier
+        token: b
+  tokens
+    /// [] and [b].
+''');
+  }
+
   test_commentReference_followedByColon() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 /// Regarding [a]: it's an A.
@@ -657,6 +684,374 @@ class B {}
 Comment
   tokens
     /// [new A].
+''');
+  }
+
+  test_commentReference_operator_index_multiple() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [A.[]] and [A.+].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: A
+        CommentReferenceComponent
+          period: .
+          name: []
+      expression: PrefixedIdentifier
+        prefix: SimpleIdentifier
+          token: A
+        period: .
+        identifier: SimpleIdentifier
+          token: []
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: A
+        CommentReferenceComponent
+          period: .
+          name: +
+      expression: PrefixedIdentifier
+        prefix: SimpleIdentifier
+          token: A
+        period: .
+        identifier: SimpleIdentifier
+          token: +
+  tokens
+    /// [A.[]] and [A.+].
+''');
+  }
+
+  test_commentReference_operator_index_threeComponents() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [p.A.[]].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: p
+        CommentReferenceComponent
+          period: .
+          name: A
+        CommentReferenceComponent
+          period: .
+          name: []
+      expression: PropertyAccess
+        target: PrefixedIdentifier
+          prefix: SimpleIdentifier
+            token: p
+          period: .
+          identifier: SimpleIdentifier
+            token: A
+        operator: .
+        propertyName: SimpleIdentifier
+          token: []
+  tokens
+    /// [p.A.[]].
+''');
+  }
+
+  test_commentReference_operator_index_unterminated() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [a[]
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: a
+      expression: SimpleIdentifier
+        token: a
+  tokens
+    /// [a[]
+''');
+  }
+
+  test_commentReference_operator_index_unterminated_followedByReference() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [a[] and [b]
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  tokens
+    /// [a[] and [b]
+''');
+  }
+
+  test_commentReference_operator_index_withKeyword_notPrefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [operator []].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          operatorKeyword: operator
+          name: []
+      expression: SimpleIdentifier
+        token: []
+  tokens
+    /// [operator []].
+''');
+  }
+
+  test_commentReference_operator_index_withKeyword_prefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [A.operator []].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: A
+        CommentReferenceComponent
+          period: .
+          operatorKeyword: operator
+          name: []
+      expression: PrefixedIdentifier
+        prefix: SimpleIdentifier
+          token: A
+        period: .
+        identifier: SimpleIdentifier
+          token: []
+  tokens
+    /// [A.operator []].
+''');
+  }
+
+  test_commentReference_operator_index_withoutKeyword_notPrefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [[]].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: []
+      expression: SimpleIdentifier
+        token: []
+  tokens
+    /// [[]].
+''');
+  }
+
+  test_commentReference_operator_index_withoutKeyword_prefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [A.[]].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: A
+        CommentReferenceComponent
+          period: .
+          name: []
+      expression: PrefixedIdentifier
+        prefix: SimpleIdentifier
+          token: A
+        period: .
+        identifier: SimpleIdentifier
+          token: []
+  tokens
+    /// [A.[]].
+''');
+  }
+
+  test_commentReference_operator_indexEq_threeComponents() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [p.A.[]=].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: p
+        CommentReferenceComponent
+          period: .
+          name: A
+        CommentReferenceComponent
+          period: .
+          name: []=
+      expression: PropertyAccess
+        target: PrefixedIdentifier
+          prefix: SimpleIdentifier
+            token: p
+          period: .
+          identifier: SimpleIdentifier
+            token: A
+        operator: .
+        propertyName: SimpleIdentifier
+          token: []=
+  tokens
+    /// [p.A.[]=].
+''');
+  }
+
+  test_commentReference_operator_indexEq_withKeyword_notPrefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [operator []=].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          operatorKeyword: operator
+          name: []=
+      expression: SimpleIdentifier
+        token: []=
+  tokens
+    /// [operator []=].
+''');
+  }
+
+  test_commentReference_operator_indexEq_withKeyword_notPrefixed_noSpace() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [operator[]=].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          operatorKeyword: operator
+          name: []=
+      expression: SimpleIdentifier
+        token: []=
+  tokens
+    /// [operator[]=].
+''');
+  }
+
+  test_commentReference_operator_indexEq_withKeyword_prefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [A.operator []=].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: A
+        CommentReferenceComponent
+          period: .
+          operatorKeyword: operator
+          name: []=
+      expression: PrefixedIdentifier
+        prefix: SimpleIdentifier
+          token: A
+        period: .
+        identifier: SimpleIdentifier
+          token: []=
+  tokens
+    /// [A.operator []=].
+''');
+  }
+
+  test_commentReference_operator_indexEq_withoutKeyword_notPrefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [[]=].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: []=
+      expression: SimpleIdentifier
+        token: []=
+  tokens
+    /// [[]=].
+''');
+  }
+
+  test_commentReference_operator_indexEq_withoutKeyword_prefixed() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [A.[]=].
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: A
+        CommentReferenceComponent
+          period: .
+          name: []=
+      expression: PrefixedIdentifier
+        prefix: SimpleIdentifier
+          token: A
+        period: .
+        identifier: SimpleIdentifier
+          token: []=
+  tokens
+    /// [A.[]=].
 ''');
   }
 
@@ -852,6 +1247,27 @@ class A {}
 Comment
   tokens
     /// [this].
+''');
+  }
+
+  test_commentReference_unpairedLeftBracket_followedByReference() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+/// [a[b] and [c]
+class A {}
+''');
+
+    var node = parseResult.findNode.singleComment;
+    assertParsedNodeText(node, r'''
+Comment
+  references
+    CommentReference
+      components
+        CommentReferenceComponent
+          name: c
+      expression: SimpleIdentifier
+        token: c
+  tokens
+    /// [a[b] and [c]
 ''');
   }
 

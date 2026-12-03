@@ -86,6 +86,17 @@ class C {}
 ''');
   }
 
+  test_markdown_referenceLink_indexOperator() async {
+    // Link labels cannot contain unescaped brackets, so the last line is not
+    // a link reference definition, and does not define `A.[]`.
+    await assertDiagnosticsFromMarkup(r'''
+/// See [[!A.[]!]].
+///
+/// [A.[]]: https://example.com
+class C {}
+''');
+  }
+
   test_markdown_referenceLink_onePeriod() async {
     await assertNoDiagnostics(r'''
 /// A link to [Sha256.Sha256][rfc] hash function.
@@ -134,6 +145,13 @@ class C {}
   test_null() async {
     await assertDiagnosticsFromMarkup(r'''
 /// [[!null!]]
+class C {}
+''');
+  }
+
+  test_operator_index_prefixed_unknown() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// Text [[!C.[]!]].
 class C {}
 ''');
   }

@@ -6075,6 +6075,8 @@ void useOperator(A a, A? b) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []] and [A.operator []]
+              ^^ IS_REFERENCED_BY
+                                  ^^ IS_REFERENCED_BY qualified
 class A {
   num operator [](int i) => 0;
 }
@@ -6272,6 +6274,8 @@ void useOperator(E e) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []] and [E.operator []]
+              ^^ IS_REFERENCED_BY
+                                  ^^ IS_REFERENCED_BY qualified
 enum E {
   v;
   int operator [](int index) => 0;
@@ -6299,6 +6303,8 @@ void useOperator(E e) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []=] and [E.operator []=]
+              ^^^ IS_REFERENCED_BY
+                                   ^^^ IS_REFERENCED_BY qualified
 enum E {
   v;
   operator []=(int index, int value) {}
@@ -6381,6 +6387,8 @@ void useOperator(int e) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []] and [E.operator []]
+              ^^ IS_REFERENCED_BY
+                                  ^^ IS_REFERENCED_BY qualified
 extension E on int {
   int operator [](int index) => 0;
 }
@@ -6406,6 +6414,8 @@ void useOperator(int e) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []=] and [E.operator []=]
+              ^^^ IS_REFERENCED_BY
+                                   ^^^ IS_REFERENCED_BY qualified
 extension E on int {
   operator []=(int index, int value) {}
 }
@@ -6500,6 +6510,8 @@ void useOperator(A a) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []] and [A.operator []]
+              ^^ IS_REFERENCED_BY
+                                  ^^ IS_REFERENCED_BY qualified
 extension type A(int it) {
   int operator [](int index) => 0;
 }
@@ -6525,6 +6537,8 @@ void useOperator(A a) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []=] and [A.operator []=]
+              ^^^ IS_REFERENCED_BY
+                                   ^^^ IS_REFERENCED_BY qualified
 extension type A(int it) {
   operator []=(int index, int value) {}
 }
@@ -6619,6 +6633,8 @@ void useOperator(M m) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []] and [M.operator []]
+              ^^ IS_REFERENCED_BY
+                                  ^^ IS_REFERENCED_BY qualified
 mixin M {
   int operator [](int index) => 0;
 }
@@ -6644,6 +6660,8 @@ void useOperator(M m) {
 
     assertElementIndexText(result, element, r'''
 /// [operator []=] and [M.operator []=]
+              ^^^ IS_REFERENCED_BY
+                                   ^^^ IS_REFERENCED_BY qualified
 mixin M {
   operator []=(int index, int value) {}
 }
