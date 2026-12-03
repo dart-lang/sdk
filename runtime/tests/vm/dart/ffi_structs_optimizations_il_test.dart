@@ -101,9 +101,12 @@ void _checkNoCallsInGraph(FlowGraph graph) {
   for (var block in graph.blocks()) {
     for (var instr in block['is']) {
       final op = instr['o'] as String;
-      if (op.endsWith('Call') &&
-          instr['d'].first != 'new RangeError.range' &&
-          instr['d'].first != '_Compound._throwBoundsError') {
+      if (!op.endsWith('Call')) {
+        continue;
+      }
+      final target = instr['d'].first as String;
+      if (!graph.namesEqual('new RangeError.range', target) &&
+          !graph.namesEqual('_Compound._throwBoundsError', target)) {
         throw 'Found unexpected call: $instr';
       }
     }

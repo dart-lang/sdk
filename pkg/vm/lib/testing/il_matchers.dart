@@ -35,6 +35,28 @@ class FlowGraph {
 
   PrettyPrinter get printer => PrettyPrinter(descriptors);
 
+  /// Returns `true` if name [got] taken from the graph matches [expected]
+  /// name taking obfuscation into account.
+  ///
+  /// Each component of a dotted [expected] name (e.g. `Class.method` or
+  /// `new Class.name`) is renamed separately.
+  bool namesEqual(String expected, String got) {
+    if (expected == got) {
+      return true;
+    }
+
+    const newPrefix = 'new ';
+    if (expected.startsWith(newPrefix)) {
+      return got.startsWith(newPrefix) &&
+          namesEqual(
+            expected.substring(newPrefix.length),
+            got.substring(newPrefix.length),
+          );
+    }
+
+    return expected.split('.').map(rename).join('.') == got;
+  }
+
   List<dynamic> blocks({bool inCodegenBlockOrder = false}) {
     return inCodegenBlockOrder ? codegenBlockOrder! : _blocks;
   }
