@@ -6522,6 +6522,9 @@ mixin InternalFieldElement on InternalPropertyInducingElement
   FieldElementImpl get baseElement;
 
   @override
+  InternalFieldFormalParameterElement? get declaringFormalParameter;
+
+  @override
   FieldFragmentImpl get firstFragment;
 
   @override
@@ -6540,6 +6543,9 @@ mixin InternalFieldFormalParameterElement on InternalFormalParameterElement
   FormalParameterDeclarationForm get declarationForm {
     return FormalParameterDeclarationForm.fieldFormal;
   }
+
+  @override
+  InternalFieldFormalParameterElement substitute(MapSubstitution substitution);
 }
 
 mixin InternalFormalParameterElement on InternalVariableElement
