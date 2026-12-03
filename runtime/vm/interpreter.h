@@ -160,6 +160,9 @@ class Interpreter {
 
   ObjectPtr* volatile fp_;
   const KBCInstr* volatile pc_;
+  // Stack pointer to resume with after JumpToFrame, or null if the resumed
+  // code sets its own, such as exception handlers.
+  ObjectPtr* volatile sp_;
   DEBUG_ONLY(uint64_t icount_;)
 
   InterpreterSetjmpBuffer* last_setjmp_buffer_;
