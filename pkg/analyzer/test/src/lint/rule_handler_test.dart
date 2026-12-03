@@ -53,6 +53,60 @@ class RuleHandlerTest extends PubPackageResolutionTest
     return super.tearDown();
   }
 
+  test_category_assignmentTarget_compoundAssignment() async {
+    await resolveWithRule(_AssignmentTargetHandler.new, r'''
+void f(int x) {
+  x += 1;
+}
+''');
+    expect(log, ['AssignmentTarget x']);
+  }
+
+  test_category_assignmentTarget_directAssignment() async {
+    await resolveWithRule(_AssignmentTargetHandler.new, r'''
+void f(int x) {
+  x = 0;
+}
+''');
+    expect(log, ['AssignmentTarget x']);
+  }
+
+  test_category_assignmentTarget_forEachPartsWithIdentifier() async {
+    await resolveWithRule(_AssignmentTargetHandler.new, r'''
+void f(int x, List<int> l) {
+  for (x in l) {}
+}
+''');
+    expect(log, ['AssignmentTarget x']);
+  }
+
+  test_category_assignmentTarget_ifNullAssignment() async {
+    await resolveWithRule(_AssignmentTargetHandler.new, r'''
+void f(int? x) {
+  x ??= 0;
+}
+''');
+    expect(log, ['AssignmentTarget x']);
+  }
+
+  test_category_assignmentTarget_incrementOrDecrement() async {
+    await resolveWithRule(_AssignmentTargetHandler.new, r'''
+void f(int x) {
+  x++;
+}
+''');
+    expect(log, ['AssignmentTarget x']);
+  }
+
+  test_category_assignmentTarget_index() async {
+    await resolveWithRule(_AssignmentTargetHandler.new, r'''
+void f(List<int> a) {
+  a[0] = 0;
+}
+''');
+    expect(log, ['AssignmentTarget []']);
+  }
+
   test_category_leafFirst_thenMostSpecific_invocation() async {
     await resolveWithRule(_InvocationHandler.new, r'''
 void f(Object a) {
@@ -171,6 +225,21 @@ int f() {
 }
 ''');
     expect(log, ['CompilationUnit']);
+  }
+}
+
+class _AssignmentTargetHandler implements AssignmentTargetHandler {
+  final List<String> log;
+
+  new(this.log);
+
+  @override
+  void handleAssignmentTarget(AssignmentTarget node) {
+    var name = switch (node) {
+      NamedAssignmentTarget(:var name) => name.lexeme,
+      _ => '[]',
+    };
+    log.add('AssignmentTarget $name');
   }
 }
 

@@ -83,6 +83,27 @@ abstract interface class AssignmentExpression2Handler implements RuleHandler {
   void handleAssignmentExpression2(AssignmentExpression2 node);
 }
 
+/// The handler of every node kind that is a [AssignmentTarget]:
+/// - [CascadeIndexAssignmentTarget]
+/// - [CascadePropertyAssignmentTarget]
+/// - [ImportPrefixedAssignmentTarget]
+/// - [InvalidExpressionAssignmentTarget]
+/// - [InvalidExtensionOverrideAssignmentTarget]
+/// - [InvalidSuperAssignmentTarget]
+/// - [ParsedNameAccessAssignmentTarget]
+/// - [ReceiverIndexAssignmentTarget]
+/// - [ReceiverPropertyAssignmentTarget]
+/// - [UnqualifiedNameAssignmentTarget]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class AssignmentTargetHandler implements RuleHandler {
+  void handleAssignmentTarget(AssignmentTarget node);
+}
+
 /// The handler of [AwaitExpression] nodes.
 @experimental
 abstract interface class AwaitExpressionHandler implements RuleHandler {
