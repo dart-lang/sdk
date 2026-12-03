@@ -68,6 +68,24 @@ sealed class const CType() {
   /// Cannot be queried for extended (non-Dart) types.
   ast.DartType get dartType;
 
+  /// Dart class corresponding to this type, if any.
+  /// Cannot be queried for extended (non-Dart) types.
+  ast.Class? get dartClass {
+    ast.DartType type = dartType;
+    for (;;) {
+      switch (type) {
+        case ast.InterfaceType():
+          return type.classNode;
+        case ast.TypedefType():
+          type = type.unalias;
+        case ast.ExtensionType():
+          type = type.extensionTypeErasure;
+        default:
+          return null;
+      }
+    }
+  }
+
   /// Returns true if [this] type is a subtype of [other].
   bool isSubtypeOf(CType other) => GlobalContext.instance.typeEnvironment
       .isSubtypeOf(this.dartType, other.dartType);
@@ -110,7 +128,7 @@ sealed class const CType() {
   int get hashCode => finalizeHash(combineHash(dartType.hashCode, kind.index));
 }
 
-/// Dart `int` type.
+/// Dart `int` type, or any subtype of `int`.
 final class const IntType([final ast.DartType? _dartType]) extends CType {
   @override
   TypeKind get kind => TypeKind.intType;
@@ -141,7 +159,7 @@ final class const IntType([final ast.DartType? _dartType]) extends CType {
   String toString() => 'int';
 }
 
-/// Dart `double` type.
+/// Dart `double` type, or any subtype of `double`.
 final class const DoubleType([final ast.DartType? _dartType]) extends CType {
   @override
   TypeKind get kind => TypeKind.doubleType;
@@ -172,7 +190,7 @@ final class const DoubleType([final ast.DartType? _dartType]) extends CType {
   String toString() => 'double';
 }
 
-/// Dart `bool` type.
+/// Dart `bool` type, or any subtype of `bool`.
 final class const BoolType([final ast.DartType? _dartType]) extends CType {
   @override
   TypeKind get kind => TypeKind.boolType;
@@ -203,7 +221,7 @@ final class const BoolType([final ast.DartType? _dartType]) extends CType {
   String toString() => 'bool';
 }
 
-/// Dart `String` type.
+/// Dart `String` type, or any subtype of `String`.
 final class const StringType([final ast.DartType? _dartType]) extends CType {
   @override
   TypeKind get kind => TypeKind.stringType;
@@ -255,7 +273,7 @@ sealed class const SimdType() extends CType {
   bool get canBeFuture => false;
 }
 
-/// Dart `Float32x4` type.
+/// Dart `Float32x4` type, or any subtype of `Float32x4`.
 final class const Float32x4Type([final ast.DartType? _dartType])
     extends SimdType {
   @override
@@ -272,7 +290,7 @@ final class const Float32x4Type([final ast.DartType? _dartType])
   String toString() => 'Float32x4';
 }
 
-/// Dart `Float64x2` type.
+/// Dart `Float64x2` type, or any subtype of `Float64x2`.
 final class const Float64x2Type([final ast.DartType? _dartType])
     extends SimdType {
   @override
@@ -289,7 +307,7 @@ final class const Float64x2Type([final ast.DartType? _dartType])
   String toString() => 'Float64x2';
 }
 
-/// Dart `Int32x4` type.
+/// Dart `Int32x4` type, or any subtype of `Int32x4`.
 final class const Int32x4Type([final ast.DartType? _dartType])
     extends SimdType {
   @override

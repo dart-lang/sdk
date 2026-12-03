@@ -4,6 +4,8 @@
 
 import 'dart:math' show min;
 
+import 'package:cfg/ir/global_context.dart';
+import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:kernel/type_algebra.dart' show Substitution;
 
@@ -220,5 +222,77 @@ bool hasNonTrivialInitializer(ast.Field field) {
       ast.ConstantExpression(constant: ast.NullConstant()) => false,
       _ => true,
     };
+  }
+}
+
+/// Built-in types with specialized inline type tests / casts in codegen.
+enum SpecializedTypeCheck {
+  object,
+  nullType,
+  int,
+  smi,
+  mint,
+  double,
+  bool,
+  string,
+  oneByteString,
+  twoByteString,
+}
+
+/// Returns the specialized inline type check kind for [type], or `null` if a
+/// general type testing stub / subtype test cache should be used.
+SpecializedTypeCheck? getSpecializedTypeCheck(CType type) {
+  switch (type) {
+    case ObjectType():
+      return .object;
+    case NullType():
+      return .nullType;
+    case IntType():
+      final cls = type.dartClass;
+      if (cls == null) {
+        return null;
+      }
+      if (cls == GlobalContext.instance.coreTypes.intClass) {
+        return .int;
+      }
+      final coreLibraries = GlobalContext.instance.coreLibraries;
+      if (cls == coreLibraries.getClass('dart:core', '_Smi')) {
+        return .smi;
+      }
+      if (cls == coreLibraries.getClass('dart:core', '_Mint')) {
+        return .mint;
+      }
+      return null;
+    case DoubleType():
+      if (type.dartClass == null) {
+        return null;
+      }
+      return .double;
+    case BoolType():
+      if (type.dartClass == null) {
+        return null;
+      }
+      return .bool;
+    case StringType():
+      final cls = type.dartClass;
+      if (cls == null) {
+        return null;
+      }
+      if (cls == GlobalContext.instance.coreTypes.stringClass) {
+        return .string;
+      }
+      final coreLibraries = GlobalContext.instance.coreLibraries;
+      if (cls == coreLibraries.getClass('dart:core', '_OneByteString')) {
+        return .oneByteString;
+      }
+      if (cls == coreLibraries.getClass('dart:core', '_TwoByteString')) {
+        return .twoByteString;
+      }
+      if (cls == coreLibraries.getClass('dart:core', '_StringBase')) {
+        return .string;
+      }
+      return null;
+    default:
+      return null;
   }
 }
