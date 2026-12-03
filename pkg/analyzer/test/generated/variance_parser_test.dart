@@ -25,6 +25,54 @@ class VarianceParserTest extends ParserDiagnosticsTest {
     flags: [Feature.variance.enableString],
   );
 
+  void test_class_disabled_inBeforeExtends() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+class A<in extends Object> { }
+//      ^^
+// [diag.experimentNotEnabledOffByDefault] This requires the experimental 'variance' language feature to be enabled.
+//         ^^^^^^^
+// [diag.missingIdentifier] Expected an identifier.
+''', featureSet: _disabledFeatureSet);
+
+    var node = parseResult.findNode.singleClassDeclaration;
+    assertParsedNodeText(node, r'''
+ClassDeclaration2
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: in
+          name: <empty> <synthetic>
+          extendsKeyword: extends
+          bound: NamedType
+            name: Object
+      rightBracket: >
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ClassDeclaration
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: in
+          name: <empty> <synthetic>
+          extendsKeyword: extends
+          bound: NamedType
+            name: Object
+      rightBracket: >
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
   void test_class_disabled_multiple() {
     var parseResult = parseTestCodeWithDiagnostics(
       r'''class A<in T, inout U, out V> { }
@@ -75,6 +123,100 @@ V1: ClassDeclaration
         TypeParameter
           varianceKeyword: out
           name: V
+      rightBracket: >
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  void test_class_disabled_outAndInoutAsNames() {
+    var parseResult = parseTestCodeWithDiagnostics(
+      'class A<out, inout> { }',
+      featureSet: _disabledFeatureSet,
+    );
+
+    var node = parseResult.findNode.singleClassDeclaration;
+    assertParsedNodeText(node, r'''
+ClassDeclaration2
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          name: out
+        TypeParameter
+          name: inout
+      rightBracket: >
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ClassDeclaration
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          name: out
+        TypeParameter
+          name: inout
+      rightBracket: >
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  void test_class_disabled_outAndInoutAsNamesWithBounds() {
+    var parseResult = parseTestCodeWithDiagnostics(
+      'class A<out extends Object, inout extends num> { }',
+      featureSet: _disabledFeatureSet,
+    );
+
+    var node = parseResult.findNode.singleClassDeclaration;
+    assertParsedNodeText(node, r'''
+ClassDeclaration2
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          name: out
+          extendsKeyword: extends
+          bound: NamedType
+            name: Object
+        TypeParameter
+          name: inout
+          extendsKeyword: extends
+          bound: NamedType
+            name: num
+      rightBracket: >
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ClassDeclaration
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          name: out
+          extendsKeyword: extends
+          bound: NamedType
+            name: Object
+        TypeParameter
+          name: inout
+          extendsKeyword: extends
+          bound: NamedType
+            name: num
       rightBracket: >
   body: BlockClassBody
     leftBracket: {
@@ -304,6 +446,52 @@ V1: ClassDeclaration
 ''');
   }
 
+  void test_class_enabled_multipleVariancesBeforeNameWithBound() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+class A<out in out extends Object> { }
+//          ^^
+// [diag.multipleVarianceModifiers] Each type parameter can have at most one variance modifier.
+''', featureSet: _enabledFeatureSet);
+
+    var node = parseResult.findNode.singleClassDeclaration;
+    assertParsedNodeText(node, r'''
+ClassDeclaration2
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: out
+          name: out
+          extendsKeyword: extends
+          bound: NamedType
+            name: Object
+      rightBracket: >
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ClassDeclaration
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: out
+          name: out
+          extendsKeyword: extends
+          bound: NamedType
+            name: Object
+      rightBracket: >
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
   void test_class_enabled_outAndInoutAsNames() {
     var parseResult = parseTestCodeWithDiagnostics(
       'class A<out out, inout inout> { }',
@@ -341,6 +529,47 @@ V1: ClassDeclaration
           name: out
         TypeParameter
           varianceKeyword: inout
+          name: inout
+      rightBracket: >
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  void test_class_enabled_outAndInoutAsNamesWithoutModifiers() {
+    var parseResult = parseTestCodeWithDiagnostics(
+      'class A<out, inout> { }',
+      featureSet: _enabledFeatureSet,
+    );
+
+    var node = parseResult.findNode.singleClassDeclaration;
+    assertParsedNodeText(node, r'''
+ClassDeclaration2
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          name: out
+        TypeParameter
+          name: inout
+      rightBracket: >
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ClassDeclaration
+  classKeyword: class
+  namePart: NameWithTypeParameters
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          name: out
+        TypeParameter
           name: inout
       rightBracket: >
   body: BlockClassBody

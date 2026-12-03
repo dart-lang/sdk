@@ -1495,17 +1495,11 @@ class ComplexTypeParamOrArgInfo extends TypeParamOrArgInfo {
 
       Token variance = token.next!;
       Token? identifier = variance.next;
-      if (allowsVariance &&
-          isVariance(variance) &&
-          identifier != null &&
-          identifier.isKeywordOrIdentifier) {
+      if (allowsVariance && _isVarianceModifier(variance)) {
         variances = variances.prepend(variance);
 
         // Recovery for multiple variance modifiers
-        while (identifier != null &&
-            isVariance(identifier) &&
-            identifier.next != null &&
-            identifier.next!.isKeywordOrIdentifier) {
+        while (identifier != null && _isVarianceModifier(identifier)) {
           // Report an error and skip actual identifier
           parser.reportRecoverableError(
             identifier,
@@ -1766,6 +1760,22 @@ bool isVariance(Token token) {
   return token.isA(Keyword.IN) ||
       token.isA(Keyword.INOUT) ||
       token.isA(Keyword.OUT);
+}
+
+/// Returns `true` if [token] is a variance modifier rather than a type
+/// parameter name.
+///
+/// A variance keyword is treated as a modifier when followed by another
+/// identifier or keyword, except `extends`, which introduces a bound on a type
+/// parameter named `out` or `inout`.
+///
+/// Additionally, since `in` is a reserved word and cannot be a type parameter
+/// name, it is still treated as a modifier before `extends` for error recovery.
+bool _isVarianceModifier(Token token) {
+  if (!isVariance(token)) return false;
+  Token next = token.next!;
+  return next.isKeywordOrIdentifier &&
+      (!next.isA(Keyword.EXTENDS) || token.isA(Keyword.IN));
 }
 
 /// Return `true` if [token] is one of `>`, `>>`, `>>>`, `>=`, `>>=`, or `>>>=`.
