@@ -230,7 +230,11 @@ class LspAnalysisServer {
       if (suppressAnalytics) '--${Driver.suppressAnalyticsFlag}',
       '--${Driver.clientIdOption}=dart-$commandName',
       '--disable-server-feature-completion',
-      '--disable-server-feature-search',
+      // Disabling the search feature also disables building the search index
+      // (see `ContextManagerImpl.enableIndex`). Only `dart analyze` opts into
+      // that; it never uses the index. `dart fix` keeps the search feature so
+      // the index is available, since bulk fixes may rely on it.
+      if (commandName == 'analyze') '--disable-server-feature-search',
       '--disable-silent-analysis-exceptions',
       '--sdk',
       _sdkPath.path,

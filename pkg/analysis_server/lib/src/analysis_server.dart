@@ -389,6 +389,10 @@ abstract class AnalysisServer {
       sessionListener,
       enableBlazeWatcher: enableBlazeWatcher,
       withFineDependencies: options.withFineDependencies,
+      // The search index is only used by the search domain (and IDE-only
+      // assists). When the search feature is disabled (e.g. `dart analyze`),
+      // skip building the index entirely.
+      enableIndex: options.featureSet.search,
     );
 
     _dartFixPrompt =

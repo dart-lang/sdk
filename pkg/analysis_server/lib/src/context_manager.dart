@@ -274,6 +274,13 @@ class ContextManagerImpl implements ContextManager {
   /// Whether to enable fine-grained dependencies.
   final bool withFineDependencies;
 
+  /// Whether to build the search index for analyzed units.
+  ///
+  /// The index is only consumed by the `search` server domain (and a few
+  /// IDE-only assists). Batch clients such as `dart analyze` disable the
+  /// search feature and never query the index, so building it is wasted work.
+  final bool enableIndex;
+
   /// Information about the current/last queued context rebuild.
   ///
   /// This is used when a new build is requested to cancel any in-progress
@@ -295,6 +302,7 @@ class ContextManagerImpl implements ContextManager {
     this.callbacks = const NoopContextManagerCallbacks(),
     required bool enableBlazeWatcher,
     this.withFineDependencies = false,
+    required this.enableIndex,
   }) : pathContext = resourceProvider.pathContext {
     if (enableBlazeWatcher) {
       blazeWatcherService = BlazeFileWatcherService(
@@ -728,7 +736,7 @@ class ContextManagerImpl implements ContextManager {
           excludedPaths: excludedPaths,
           byteStore: _byteStore,
           drainStreams: false,
-          enableIndex: true,
+          enableIndex: enableIndex,
           performanceLog: _performanceLog,
           resourceProvider: resourceProvider,
           scheduler: _scheduler,
