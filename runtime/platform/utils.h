@@ -361,6 +361,20 @@ class Utils {
     return static_cast<T>(static_cast<Unsigned>(a) * static_cast<Unsigned>(b));
   }
 
+  // Multiplies two 32-bit words as signed values into a 64-bit result, as the
+  // signed long-multiply instructions do. A 32-bit by 32-bit product always
+  // fits, so this cannot overflow.
+  static inline int64_t MulSigned32To64(uint32_t a, uint32_t b) {
+    return static_cast<int64_t>(static_cast<int32_t>(a)) *
+           static_cast<int64_t>(static_cast<int32_t>(b));
+  }
+
+  // Multiplies two 32-bit words as unsigned values into a 64-bit result, as
+  // the unsigned long-multiply instructions do.
+  static inline uint64_t MulUnsigned32To64(uint32_t a, uint32_t b) {
+    return static_cast<uint64_t>(a) * static_cast<uint64_t>(b);
+  }
+
   template <typename T = int64_t>
   static inline T NegWithWrapAround(T a) {
     // Avoid undefined behavior by doing arithmetic in the unsigned type.
