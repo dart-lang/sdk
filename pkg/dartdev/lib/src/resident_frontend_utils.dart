@@ -3,28 +3,57 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:convert';
-import 'dart:io' show File, FileSystemException;
-import 'dart:vmservice_io' show getResidentCompilerInfoFileConsideringArgsImpl;
+import 'dart:io' show Directory, File, FileSystemException, Platform;
 
 import 'package:args/args.dart';
 import 'package:frontend_server/resident_frontend_server_utils.dart'
     show sendAndReceiveResponse;
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
 import 'commands/compilation_server.dart' show CompilationServerCommand;
 import 'generate_kernel.dart';
 import 'resident_frontend_constants.dart';
 
+const _dartDirectoryName = '.dart';
+const _defaultResidentCompilerInfoFileName = 'dartdev_compilation_server_info';
+const _homeEnvKey = 'HOME';
+const _windowsAppDataEnvKey = 'APPDATA';
+
 /// The Resident Frontend Compiler's shutdown command.
 final residentServerShutdownCommand = jsonEncode(<String, Object>{
   commandString: shutdownString,
 });
 
-File? getResidentCompilerInfoFileConsideringArgs(ArgResults args) =>
-    getResidentCompilerInfoFileConsideringArgsImpl(
-      args[CompilationServerCommand.residentCompilerInfoFileFlag] ??
-          args[CompilationServerCommand.legacyResidentServerInfoFileFlag],
-    );
+/// Returns the resident compiler info [File] specified by [args], or the
+/// default info file under the user's `.dart` directory if neither option was
+/// provided.
+///
+/// Returns `null` if no path was provided and the user's home directory cannot
+/// be determined or does not exist.
+File? getResidentCompilerInfoFileConsideringArgs(
+  ArgResults args, {
+  @visibleForTesting Map<String, String>? environment,
+}) {
+  final residentCompilerInfoFileArg =
+      args.option(CompilationServerCommand.residentCompilerInfoFileFlag) ??
+      args.option(CompilationServerCommand.legacyResidentServerInfoFileFlag);
+  if (residentCompilerInfoFileArg != null) {
+    try {
+      return File(Uri.parse(residentCompilerInfoFileArg).toFilePath());
+    } on Object {
+      return File(residentCompilerInfoFileArg);
+    }
+  }
+  final envKey = Platform.isWindows ? _windowsAppDataEnvKey : _homeEnvKey;
+  final homePath = (environment ?? Platform.environment)[envKey];
+  if (homePath == null || !Directory(homePath).existsSync()) {
+    return null;
+  }
+  return File(
+    p.join(homePath, _dartDirectoryName, _defaultResidentCompilerInfoFileName),
+  );
+}
 
 final String packageConfigName = p.join('.dart_tool', 'package_config.json');
 
