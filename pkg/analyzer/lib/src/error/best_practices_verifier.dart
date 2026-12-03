@@ -1009,21 +1009,33 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   void _checkDeprecatedConfigurations(NamespaceDirective node) {
+    const wasmWebLibraries = {'js_interop', 'js_interop_unsafe', 'ui_web'};
+    const deprecatedLibraries = {
+      'html',
+      'indexed_db',
+      'js',
+      'js_util',
+      'svg',
+      'web_audio',
+      'web_gl',
+    };
     for (var configuration in node.configurations) {
-      var nameComponents = [
-        for (var component in configuration.name.tokens) component.lexeme,
-      ];
-      if (nameComponents case ['dart', '.', 'library', '.', var libraryName]) {
-        const deprecatedLibraries = [
-          'html',
-          'indexed_db',
-          'js',
-          'js_util',
-          'svg',
-          'web_audio',
-          'web_gl',
-        ];
-        if (deprecatedLibraries.contains(libraryName)) {
+      if (configuration.name.tokens case [
+        Token(lexeme: 'dart'),
+        Token(lexeme: '.'),
+        Token(lexeme: 'library'),
+        Token(lexeme: '.'),
+        Token(lexeme: var libraryName),
+      ]) {
+        if (wasmWebLibraries.contains(libraryName)) {
+          var value = configuration.value;
+          if (value == null || value.stringValue == 'true') {
+            // Later configurations cannot be selected on SDKs that support
+            // this library, so trailing deprecated web fallbacks are
+            // unreachable and unaffected by their removal.
+            return;
+          }
+        } else if (deprecatedLibraries.contains(libraryName)) {
           _diagnosticReporter.atNode(
             configuration.name,
             diag.deprecatedWebConfiguration,
