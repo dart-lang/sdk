@@ -142,12 +142,15 @@ environment:
     await sandbox.run('bin/main.dart', mode: 'console');
 
     await check(iframe.resolvePackage('myapp')).completes(
-      .it()..equals((
-        name: 'myapp',
-        rootPath: ws.workspaceFolder,
-        packagePath: '${ws.workspaceFolder}/lib',
-        languageVersion: '3.11',
-      )),
+      .it()
+        ..isNotNull().which(
+          .it()
+            ..name.equals('myapp')
+            ..rootPath.equals(ws.workspaceFolder)
+            ..packagePath.equals('${ws.workspaceFolder}/lib')
+            ..languageVersion.equals('3.11')
+            ..pubspec.isNull,
+        ),
     );
 
     final fooPkg = await iframe.resolvePackage('foo');
@@ -157,6 +160,51 @@ environment:
     ).completes(.it()..contains('foo'));
 
     await check(iframe.resolvePackage('unknown_pkg')).completes(.it()..isNull);
+
+    await sandbox.close();
+    await iframe.close();
+  });
+
+  testDartWorkspace('sandbox listPackages', (ws) async {
+    final iframe = FakeSandboxedIframe();
+    final sandbox = await ws.connectSandboxedIframe(iframe.port);
+
+    // Before run(), listPackages throws InvalidSandboxStateException
+    await check(iframe.listPackages()).throws<InvalidSandboxStateException>();
+
+    await ws.writeFileFromText('pubspec.yaml', '''
+name: myapp
+publish_to: none
+dependencies:
+  foo: ^1.0.0
+environment:
+  sdk: ^3.11.0
+''');
+    await ws.writeFileFromText('bin/main.dart', 'void main() {}');
+    await ws.pub(command: 'get');
+
+    await sandbox.run('bin/main.dart', mode: 'console');
+
+    await check(iframe.listPackages()).completes(
+      .it()
+        ..['myapp'].isNotNull().which(
+          .it()
+            ..rootPath.equals(ws.workspaceFolder)
+            ..packagePath.equals('${ws.workspaceFolder}/lib')
+            ..languageVersion.equals('3.11')
+            ..pubspec.isNotNull().deepEquals({
+              'name': 'myapp',
+              'publish_to': 'none',
+              'dependencies': {'foo': '^1.0.0'},
+              'environment': {'sdk': '^3.11.0'},
+            }),
+        )
+        ..['foo'].isNotNull().pubspec.isNotNull().which(
+          .it()
+            ..['name'].equals('foo')
+            ..['version'].equals('1.0.0'),
+        ),
+    );
 
     await sandbox.close();
     await iframe.close();

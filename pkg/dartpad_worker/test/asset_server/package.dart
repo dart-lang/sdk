@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:typed_data' show Uint8List;
 
 import 'package:async/async.dart';
+import 'package:dartpad_worker/src/util/yaml.dart';
 import 'package:pub_semver/pub_semver.dart' show Version;
 import 'package:tar/tar.dart';
 import 'package:yaml/yaml.dart' show loadYaml;
@@ -49,7 +50,9 @@ final class Package {
     final stream = Stream<List<int>>.value(archive).transform(gzip.decoder);
     await TarReader.forEach(stream, (e) async {
       if (e.name == 'pubspec.yaml') {
-        ps = _yamlToJson(await utf8.decodeStream(e.contents));
+        ps =
+            yamlToJson(loadYaml(await utf8.decodeStream(e.contents)))
+                as Map<String, Object?>;
       }
     });
     final pubspec = ps;
@@ -73,20 +76,5 @@ final class Package {
       pubspec: pubspec,
       archive: archive,
     );
-  }
-}
-
-Map<String, Object?> _yamlToJson(String yamlString) {
-  final yaml = loadYaml(yamlString);
-  return _convertYamlNode(yaml) as Map<String, dynamic>;
-}
-
-Object? _convertYamlNode(Object? node) {
-  if (node is Map) {
-    return node.map((k, v) => MapEntry(k.toString(), _convertYamlNode(v)));
-  } else if (node is Iterable) {
-    return node.map(_convertYamlNode).toList();
-  } else {
-    return node;
   }
 }
