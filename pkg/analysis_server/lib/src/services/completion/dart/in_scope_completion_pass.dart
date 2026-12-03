@@ -1198,8 +1198,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitExportDirective(ExportDirective node) {
     if (offset <= node.exportKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     } else if (offset <= node.uri.offset) {
       return;
@@ -1963,8 +1961,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitImportDirective(ImportDirective node) {
     if (offset <= node.importKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     } else if (offset <= node.uri.offset) {
       return;
@@ -2110,8 +2106,12 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     if (offset >= node.end) {
       var unit = node.parent;
       if (unit is CompilationUnit) {
-        _forDirective(unit, node);
         var (before: _, :after) = unit.membersBeforeAndAfterMember(node);
+        _forDirective(
+          unit,
+          before: node,
+          after: after is Directive ? after : null,
+        );
         if (after is CompilationUnitMember?) {
           _forCompilationUnitDeclaration(unit);
         }
@@ -2518,8 +2518,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitPartDirective(PartDirective node) {
     if (offset <= node.partKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     }
   }
@@ -2527,8 +2525,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitPartOfDirective(PartOfDirective node) {
     if (offset <= node.partKeyword.end) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
       _forCompilationUnitMemberBefore(node);
     }
   }
@@ -3481,7 +3477,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     var parent = node.parent;
     if (parent is CompilationUnit) {
       var (:before, after: _) = parent.membersBeforeAndAfterMember(node);
-      if (before == null || before is Directive) {
+      if (before == null) {
+        collector.completionLocation = CompletionLocation.compilationUnitStart;
+      } else if (before is Directive) {
         collector.completionLocation =
             CompletionLocation.compilationUnitDirective;
       } else {
@@ -3976,13 +3974,18 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     CompilationUnit unit,
     ({AstNode? before, AstNode? after}) surroundingMembers,
   ) {
-    var before = surroundingMembers.before;
+    var (:before, :after) = surroundingMembers;
     if (before is Directive?) {
-      collector.completionLocation =
-          CompletionLocation.compilationUnitDirective;
-      _forDirective(unit, before);
+      collector.completionLocation = before == null
+          ? CompletionLocation.compilationUnitStart
+          : CompletionLocation.compilationUnitDirective;
+      _forDirective(
+        unit,
+        before: before,
+        after: after is Directive ? after : null,
+      );
     }
-    if (surroundingMembers.after is CompilationUnitMember?) {
+    if (after is CompilationUnitMember?) {
       collector.completionLocation ??=
           CompletionLocation.compilationUnitDeclaration;
       _forCompilationUnitDeclaration(unit);
@@ -4062,10 +4065,14 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   }
 
   /// Adds the suggestions that are appropriate when the selection is at the
-  /// beginning of a directive. The [before] directive is the directive before
-  /// the one being added.
-  void _forDirective(CompilationUnit unit, Directive? before) {
-    keywordHelper.addDirectiveKeywords(unit, before);
+  /// beginning of a directive. The [before] and [after] directives are the
+  /// directives immediately before and after the one being added.
+  void _forDirective(
+    CompilationUnit unit, {
+    required Directive? before,
+    required Directive? after,
+  }) {
+    keywordHelper.addDirectiveKeywords(unit, before: before, after: after);
   }
 
   /// Adds the suggestions that are appropriate when the selection is at the

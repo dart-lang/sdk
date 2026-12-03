@@ -1415,6 +1415,14 @@ const defaultKeywordRelevance = {
     'export': ProbabilityRange(lower: 0.015, upper: 0.037),
     'import': ProbabilityRange(lower: 0.037, upper: 1.000),
   },
+  // Temporary copy of CompilationUnit_directive until relevance tables are
+  // regenerated from a new corpus.
+  'CompilationUnit_start': {
+    'library': ProbabilityRange(lower: 0.000, upper: 0.001),
+    'part': ProbabilityRange(lower: 0.001, upper: 0.015),
+    'export': ProbabilityRange(lower: 0.015, upper: 0.037),
+    'import': ProbabilityRange(lower: 0.037, upper: 1.000),
+  },
   'ConditionalExpression_elseExpression': {
     'await': ProbabilityRange(lower: 0.000, upper: 0.001),
     'throw': ProbabilityRange(lower: 0.001, upper: 0.002),

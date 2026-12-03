@@ -1,5 +1,8 @@
 ## 0.2.20
 
+- Mark the API deprecated. This package is not supported in Dart SDK versions
+  later than 3.x.
+
 - Support the latest Dart SDK.
 
 ## 0.2.19

@@ -4013,6 +4013,15 @@ class ParserTestListener implements Listener {
   }
 
   @override
+  void handleSwitchExpressionCaseArrow(Token arrow) {
+    seen(arrow);
+    doPrint(
+      'handleSwitchExpressionCaseArrow('
+      '$arrow)',
+    );
+  }
+
+  @override
   void handleSwitchExpressionCasePattern(Token token) {
     seen(token);
     doPrint(

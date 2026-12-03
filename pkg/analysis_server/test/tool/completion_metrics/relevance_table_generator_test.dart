@@ -227,24 +227,28 @@ class GeneratedRelevanceTablesTest {
 
 @reflectiveTest
 class RelevanceDataCollectorTest extends SingleUnitTest {
-  /// CompilationUnit_directive should record directives plus the first
-  /// top-level declaration, while `CompilationUnit_declaration` records all
-  /// top-level declarations.
-  Future<void> test_compilationUnitDirective() async {
+  /// `CompilationUnit_start` should record the first directive plus the first
+  /// top-level declaration, `CompilationUnit_directive` should record
+  /// subsequent directives plus the first top-level declaration, and
+  /// `CompilationUnit_declaration` should record all top-level declarations.
+  Future<void> test_compilationUnit() async {
+    newFile('$testPackageLibPath/part.dart', "part of 'test.dart';");
     var tables = await _computeTables('''
 import 'dart:async';
+part 'part.dart';
 
 class A {}
 enum B { a }
 ''');
+    var startKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitStart];
     var directiveKeywords =
         tables.keywordRelevance[CompletionLocation.compilationUnitDirective];
     var declarationKeywords =
         tables.keywordRelevance[CompletionLocation.compilationUnitDeclaration];
 
-    // Directive keywords, plus the first declaration.
-    expect(directiveKeywords?.keys, unorderedEquals(['import', 'class']));
-    // Top-level declarations.
+    expect(startKeywords?.keys, unorderedEquals(['import', 'class']));
+    expect(directiveKeywords?.keys, unorderedEquals(['part', 'class']));
     expect(declarationKeywords?.keys, unorderedEquals(['class', 'enum']));
   }
 
