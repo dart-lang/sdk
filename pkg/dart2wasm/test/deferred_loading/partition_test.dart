@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:io' as io;
 
+import 'package:args/args.dart';
 import 'package:compiler/src/deferred_load/program_split_constraints/nodes.dart';
 import 'package:compiler/src/deferred_load/program_split_constraints/parser.dart';
 import 'package:dart2wasm/deferred_load/partition.dart';
@@ -21,11 +22,36 @@ import '../util.dart';
 
 final sdkRootUri = Uri.base;
 final sdkRoot = Directory.current.path;
-const updateExpectations = bool.fromEnvironment('updateExpectations');
 
-void main() async {
+late final bool updateExpectations;
+const String updateExpectationsFlag = 'update-expectations';
+bool anyExpectationFailed = false;
+
+void main(List<String> args) async {
+  final parser = ArgParser()
+    ..addFlag(
+      updateExpectationsFlag,
+      abbr: 'u',
+      negatable: false,
+      help: 'Updates expectation files.',
+    );
+  final result = parser.parse(args);
+  if (result.rest.isNotEmpty) {
+    print('Unknown arguments: ${result.rest.join(' ')}');
+    print('Usage:\n${parser.usage}');
+    io.exit(1);
+  }
+  updateExpectations = result.flag(updateExpectationsFlag);
+
   await runDart2wasmTests();
   await runDart2jsCustomSplitTests();
+
+  if (anyExpectationFailed) {
+    print(
+      '\nTo update all expectations, run:\n\n  '
+      '${runScriptWithFlagMessage(updateExpectationsFlag)}',
+    );
+  }
 }
 
 Future runDart2wasmTests() async {
@@ -158,6 +184,7 @@ Future testPartitionExpectation(
         expectationFile.writeAsStringSync(actual);
       } else {
         io.exitCode = 42;
+        anyExpectationFailed = true;
         if (!expectationFile.existsSync()) {
           print('Expectation file is missing.');
         } else {
@@ -244,8 +271,7 @@ String replaceDart2JsTestUris(String constraintsJsonString, String testDir) {
 
 (Component, CoreTypes) readKernel(String dillFilepath) {
   final component = createEmptyComponent();
-  BinaryBuilderWithMetadata(
-    File(dillFilepath).readAsBytesSync(),
-  ).readComponent(component);
+  BinaryBuilderWithMetadata(File(dillFilepath).readAsBytesSync())
+      .readComponent(component);
   return (component, CoreTypes(component));
 }

@@ -19,6 +19,8 @@ import 'package:wasm_builder/src/serialize/printer.dart';
 
 import 'util.dart';
 
+const String updateExpectationsFlag = 'update-expectations';
+
 void main(List<String> args) async {
   await runIrTestSuite(
     args,
@@ -35,7 +37,7 @@ Future<void> runIrTestSuite(
 }) async {
   final result = argParser.parse(args);
   final help = result.flag('help');
-  final write = result.flag('write');
+  final updateExpectations = result.flag(updateExpectationsFlag);
   final runFromSource = result.flag('src');
   final filter = result.option('filter');
 
@@ -50,6 +52,7 @@ Future<void> runIrTestSuite(
   }
 
   final filterRegExp = filter != null ? RegExp(filter) : null;
+  bool anyExpectationFailed = false;
 
   await withTempDir((String tempDir) async {
     for (final dartFilename in listTests(testDirectory)) {
@@ -66,6 +69,11 @@ Future<void> runIrTestSuite(
       void failTest() {
         print('-> test "$dartFilename" failed\n');
         io.exitCode = 254;
+      }
+
+      void failedExpectation() {
+        anyExpectationFailed = true;
+        failTest();
       }
 
       final dartCode = File(dartFilename).readAsStringSync();
@@ -128,8 +136,8 @@ Future<void> runIrTestSuite(
         if (!checkExpectationFile(
           file: cfgTxtFile,
           actual: actualCfgTxt,
-          write: write,
-          failTest: failTest,
+          updateExpectations: updateExpectations,
+          failTest: failedExpectation,
         )) {
           continue;
         }
@@ -171,12 +179,19 @@ Future<void> runIrTestSuite(
         checkExpectationFile(
           file: watFile,
           actual: wat,
-          write: write,
-          failTest: failTest,
+          updateExpectations: updateExpectations,
+          failTest: failedExpectation,
         );
       }
     }
   });
+
+  if (anyExpectationFailed) {
+    print(
+      '\nTo update all expectations, run:\n\n  '
+      '${runScriptWithFlagMessage(updateExpectationsFlag)}',
+    );
+  }
 }
 
 final argParser = ArgParser()
@@ -193,10 +208,10 @@ final argParser = ArgParser()
     help: 'Runs only tests that match the filter.',
   )
   ..addFlag(
-    'write',
-    abbr: 'w',
-    defaultsTo: false,
-    help: 'Writes new expectation files.',
+    updateExpectationsFlag,
+    abbr: 'u',
+    negatable: false,
+    help: 'Updates expectation files.',
   );
 
 Iterable<String> listTests(String testDirectory) {
@@ -293,10 +308,10 @@ Module parseModule(
 bool checkExpectationFile({
   required File file,
   required String actual,
-  required bool write,
+  required bool updateExpectations,
   required void Function() failTest,
 }) {
-  if (write) {
+  if (updateExpectations) {
     print('-> Updated expectation file: ${file.path}');
     file.writeAsStringSync(actual);
     return true;
@@ -312,7 +327,6 @@ bool checkExpectationFile({
     print('-> Expectation of ${path.basename(file.path)} mismatch: ');
     print('Expected:\n  ${expected.split('\n').join('\n  ')}');
     print('Actual:\n  ${actual.split('\n').join('\n  ')}');
-    print('-> Run with `-w` to update expectation file.');
     failTest();
     return false;
   }

@@ -17,14 +17,25 @@ final String testDir = path.join(
 final String mainDart = path.join(testDir, 'main.dart');
 final String es6GoldenPath = path.join(testDir, 'mjs_es6.mjs.golden');
 final String noEs6GoldenPath = path.join(testDir, 'mjs_no_es6.mjs.golden');
+const String updateExpectationsFlag = 'update-expectations';
 
 Future<void> main(List<String> args) async {
   if (!Platform.isLinux && !Platform.isMacOS) return;
 
   final parser = ArgParser()
-    ..addFlag('update-golden', abbr: 'g', negatable: false);
+    ..addFlag(
+      updateExpectationsFlag,
+      abbr: 'u',
+      negatable: false,
+      help: 'Updates expectation files.',
+    );
   final argsResult = parser.parse(args);
-  final bool updateGolden = argsResult.flag('update-golden');
+  if (argsResult.rest.isNotEmpty) {
+    print('Unknown arguments: ${argsResult.rest.join(' ')}');
+    print('Usage:\n${parser.usage}');
+    exit(1);
+  }
+  final bool updateExpectations = argsResult.flag(updateExpectationsFlag);
 
   await withTempDir((String tempDir) async {
     final es6WasmPath = path.join(tempDir, 'out_es6.wasm');
@@ -59,30 +70,37 @@ Future<void> main(List<String> args) async {
     final es6GoldenFile = File(es6GoldenPath);
     final noEs6GoldenFile = File(noEs6GoldenPath);
 
-    if (updateGolden) {
+    if (updateExpectations) {
       print('Updating golden files...');
       await es6GoldenFile.writeAsString(es6Mjs);
       await noEs6GoldenFile.writeAsString(noEs6Mjs);
       return;
     }
 
-    Expect.isTrue(
-      es6GoldenFile.existsSync(),
-      'Expected golden file $es6GoldenPath to exist.',
-    );
-    Expect.isTrue(
-      noEs6GoldenFile.existsSync(),
-      'Expected golden file $noEs6GoldenPath to exist.',
-    );
-
-    final expectedEs6Mjs = await es6GoldenFile.readAsString();
-    final expectedNoEs6Mjs = await noEs6GoldenFile.readAsString();
-
-    Expect.equals(expectedEs6Mjs, es6Mjs);
-    Expect.equals(expectedNoEs6Mjs, noEs6Mjs);
+    await _checkGoldenFile(es6GoldenFile, es6Mjs);
+    await _checkGoldenFile(noEs6GoldenFile, noEs6Mjs);
 
     _verifyMjsDifferences(es6Mjs, noEs6Mjs);
   });
+}
+
+Future<void> _checkGoldenFile(File goldenFile, String actual) async {
+  if (!goldenFile.existsSync()) {
+    print('Expected golden file ${goldenFile.path} to exist.');
+    print(
+      'To update all expectations, run:\n\n  '
+      '${runScriptWithFlagMessage(updateExpectationsFlag)}',
+    );
+    Expect.fail('Missing golden file: ${goldenFile.path}');
+  }
+  final expected = await goldenFile.readAsString();
+  if (expected != actual) {
+    print(
+      'To update all expectations, run:\n\n  '
+      '${runScriptWithFlagMessage(updateExpectationsFlag)}',
+    );
+    Expect.equals(expected, actual);
+  }
 }
 
 void _verifyMjsDifferences(String es6Mjs, String noEs6Mjs) {

@@ -5,12 +5,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:args/args.dart';
 import 'package:dart2wasm/util.dart';
 import 'package:path/path.dart' as path;
 import 'package:record_use/record_use.dart';
 
 import 'util.dart';
 
+const String updateExpectationsFlag = 'update-expectations';
 final Uri _pkgVmDir = Platform.script.resolve('../../vm/');
 
 const Set<String> dart2wasmNotSupported = {};
@@ -18,8 +20,9 @@ const Set<String> dart2wasmNotSupported = {};
 Future<void> runTestCase(
   Uri sourceFileUri,
   Uri sourcePackageUri,
-  Uri packagesFileUri,
-) async {
+  Uri packagesFileUri, {
+  required bool update,
+}) async {
   final bool isThrowsTest = sourceFileUri.path.contains('throws');
   await withTempDir((String tempDir) async {
     final recordedUsesFile = path.join(tempDir, 'recorded_usages.json');
@@ -57,7 +60,6 @@ Future<void> runTestCase(
       jsonDecode(File(recordedUsesFile).readAsStringSync()),
     );
     final goldenFile = File('${sourceFileUri.toFilePath()}.json.expect');
-    const update = bool.fromEnvironment('updateExpectations');
 
     bool semanticEquals = false;
     if (goldenFile.existsSync()) {
@@ -99,19 +101,32 @@ Future<void> runTestCase(
         final goldenContents = await goldenFile.readAsString();
         print('Expected:\n$goldenContents');
       }
-      print(
-        'To update expectations, run: dart -DupdateExpectations=true '
-        'pkg/dart2wasm/test/record_use_test.dart '
-        '${path.basename(sourceFileUri.toFilePath())}',
-      );
-      throw 'Expectations for $sourceFileUri do not match';
+      throw 'Expectations for $sourceFileUri do not match\n'
+          'To update all expectations, run:\n\n  '
+          '${runScriptWithFlagMessage(updateExpectationsFlag)}';
     }
   });
 }
 
 Future<void> main(List<String> args) async {
-  assert(args.isEmpty || args.length == 1);
-  final filter = args.firstOrNull;
+  final parser = ArgParser()
+    ..addFlag(
+      updateExpectationsFlag,
+      abbr: 'u',
+      negatable: false,
+      help: 'Updates expectation files.',
+    );
+  final parsedArgs = parser.parse(args);
+  if (parsedArgs.rest.length > 1) {
+    print(
+      'Expected at most one filter argument, got: '
+      '${parsedArgs.rest.join(' ')}',
+    );
+    print('Usage:\n${parser.usage}');
+    exit(1);
+  }
+  final updateExpectations = parsedArgs.flag(updateExpectationsFlag);
+  final filter = parsedArgs.rest.firstOrNull;
   final recordUseTestDir = _pkgVmDir.resolve(
     'testcases/transformations/record_use/',
   );
@@ -130,7 +145,12 @@ Future<void> main(List<String> args) async {
         continue;
       }
       final packageUri = Uri.parse('package:record_use_test/$name');
-      await runTestCase(fse.uri, packageUri, packagesFileUri);
+      await runTestCase(
+        fse.uri,
+        packageUri,
+        packagesFileUri,
+        update: updateExpectations,
+      );
     }
   }
 
