@@ -101,6 +101,10 @@ abstract class ContextResolutionTest
     expect(response, isResponseFailure(requestId, errorCode));
   }
 
+  AnalyticsManager createAnalyticsManager() {
+    return AnalyticsManager(NoOpAnalytics());
+  }
+
   void createDefaultFiles() {}
 
   Future<Response> handleRequest(Request request) async {
@@ -183,7 +187,7 @@ abstract class ContextResolutionTest
       resourceProvider,
       AnalysisServerOptions(),
       DartSdkManager(sdkRoot.path),
-      AnalyticsManager(NoOpAnalytics()),
+      createAnalyticsManager(),
       CrashReportingAttachmentsBuilder.empty,
       sessionLogger,
       dartFixPromptManager: dartFixPromptManager,
