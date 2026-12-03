@@ -273,6 +273,26 @@ class ImportLibraryShowTest extends FixProcessorForBuiltInDiagnosticTest {
   @override
   FixKind get kind => DartFixKind.importLibraryCombinator;
 
+  Future<void> test_class_notShown_importInPart() async {
+    newFile('$testPackageLibPath/lib.dart', '''
+class A {}
+class B {}
+''');
+    newFile('$testPackageLibPath/main.dart', '''
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'package:test/lib.dart' show A;
+void f(A a, B b) {}
+''');
+    await assertHasFix('''
+part of 'main.dart';
+import 'package:test/lib.dart' show A, B;
+void f(A a, B b) {}
+''');
+  }
+
   Future<void> test_extension_aliased_notShown_method() async {
     newFile('$testPackageLibPath/lib.dart', '''
 class C {}

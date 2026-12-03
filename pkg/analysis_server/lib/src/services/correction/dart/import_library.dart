@@ -196,8 +196,10 @@ class ImportLibrary extends MultiCorrectionProducer {
         ?getExportedElement(libraryElement, otherName)?.name,
     ];
     var importPrefix = import.prefix?.element;
+    var importingPath = import.libraryFragment.source.fullName;
     var importCombinator = _ImportLibraryCombinator(
       uri,
+      importingPath,
       combinators,
       name,
       removePrefix: importPrefix == null,
@@ -208,6 +210,7 @@ class ImportLibrary extends MultiCorrectionProducer {
     }
     var importCombinatorMultiple = _ImportLibraryCombinatorMultiple(
       uri,
+      importingPath,
       combinators,
       namesInThisLibrary,
       removePrefix: importPrefix == null,
@@ -930,11 +933,12 @@ enum _ImportKind {
 class _ImportLibraryCombinator extends _ImportLibraryCombinatorMultiple {
   new(
     String libraryName,
+    String importingPath,
     List<NamespaceCombinator> combinators,
     String updatedName, {
     super.removePrefix,
     required super.context,
-  }) : super(libraryName, combinators, [updatedName]);
+  }) : super(libraryName, importingPath, combinators, [updatedName]);
 
   @override
   List<String> get fixArguments => [_updatedNames.first, _libraryName];
@@ -948,6 +952,9 @@ class _ImportLibraryCombinator extends _ImportLibraryCombinatorMultiple {
 class _ImportLibraryCombinatorMultiple extends ResolvedCorrectionProducer {
   final String _libraryName;
 
+  /// The path of the file containing the import, which may be a part file.
+  final String _importingPath;
+
   final List<NamespaceCombinator> _combinators;
 
   final List<String> _updatedNames;
@@ -956,6 +963,7 @@ class _ImportLibraryCombinatorMultiple extends ResolvedCorrectionProducer {
 
   new(
     this._libraryName,
+    this._importingPath,
     this._combinators,
     this._updatedNames, {
     this._removePrefix = false,
@@ -1010,13 +1018,14 @@ class _ImportLibraryCombinatorMultiple extends ResolvedCorrectionProducer {
       if (names.isNotEmpty) {
         newCombinatorCode = ' ${keyword.lexeme} ${names.join(', ')}';
       }
-      var libraryPath = unitResult.libraryElement.firstFragment.source.fullName;
-      await builder.addDartFileEdit(libraryPath, (builder) {
+      await builder.addDartFileEdit(_importingPath, (builder) {
         builder.addSimpleReplacement(
           SourceRange(offset - 1, length + 1),
           newCombinatorCode,
         );
-        if (_removePrefix) {
+      });
+      if (_removePrefix) {
+        await builder.addDartFileEdit(unitResult.path, (builder) {
           AstNode? prefix;
           if (node case NamedType(:var importPrefix?)) {
             prefix = importPrefix;
@@ -1029,8 +1038,8 @@ class _ImportLibraryCombinatorMultiple extends ResolvedCorrectionProducer {
             return;
           }
           builder.addDeletion(range.node(prefix));
-        }
-      });
+        });
+      }
     }
   }
 }
