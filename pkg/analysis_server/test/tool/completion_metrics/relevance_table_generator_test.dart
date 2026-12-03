@@ -456,6 +456,212 @@ void f(dynamic d) {
     );
   }
 
+  Future<void>
+  test_switchExpressionCaseExpression_castPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, Object o) => switch (o) { _ as int => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_castPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(Object o) => switch (o) { var x as int => x };
+''', withPatternVariables: true);
+  }
+
+  Future<void> test_switchExpressionCaseExpression_constantPattern() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p) => switch (p) { 0 => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_declaredVariablePattern() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(Object o) => switch (o) { var x => x.hashCode };
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_listPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, List<int> list) => switch (list) { [0, ...] => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_listPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(List<int> list) => switch (list) {
+  [0, var x] => x,
+  [...var rest] => rest.length,
+};
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_logicalAndPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p) => switch (p) { > 0 && < 10 => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_logicalAndPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(Object o) => switch (o) {
+  int _ && var x => x,
+  var x && String _ => x.hashCode,
+  var other => other.hashCode,
+};
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_logicalOrPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p) => switch (p) { 0 || -1 => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_logicalOrPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f((int, int) r) => switch (r) {
+  (var x, 0) || (0, var x) => x,
+  (var x, _) => x,
+};
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_mapPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, Map<String, int> map) => switch (map) { {'a': _} => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_mapPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(Map<String, int> map) => switch (map) {
+  {'a': var x} => x,
+  var other => other.length,
+};
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_nullAssertPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, int? n) => switch (n) { _! => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_nullAssertPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int? n) => switch (n) { var x! => x };
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_nullCheckPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, int? n) => switch (n) { _? => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_nullCheckPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int? n) => switch (n) { var x? => x, var other => other ?? 0 };
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_objectPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+class A {
+  final int f = 0;
+}
+int f(int p, A a) => switch (a) { A(f: 0) => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_objectPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+class A {
+  final int f = 0;
+  final int g = 0;
+}
+int f(A a) => switch (a) { A(f: 0, g: var x) => x, A(:var f) => f };
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_parenthesizedPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, Object o) => switch (o) { (_) => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_parenthesizedPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(Object o) => switch (o) { (var x) => x.hashCode };
+''', withPatternVariables: true);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_recordPattern_withoutPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, (int, int) r) => switch (r) { (0, _) => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void>
+  test_switchExpressionCaseExpression_recordPattern_withPatternVariables() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f((int, int) r) => switch (r) { (0, var x) => x, (var x, _) => x };
+''', withPatternVariables: true);
+  }
+
+  Future<void> test_switchExpressionCaseExpression_relationalPattern() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p) => switch (p) { > 0 => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void> test_switchExpressionCaseExpression_wildcardPattern() async {
+    await _assertSwitchExpressionCaseLocation('''
+int f(int p, Object o) => switch (o) { int _ => p, _ => p };
+''', withPatternVariables: false);
+  }
+
+  Future<void> _assertSwitchExpressionCaseLocation(
+    String content, {
+    required bool withPatternVariables,
+  }) async {
+    var tables = await _computeTables(content);
+    var expectedLocation = withPatternVariables
+        ? CompletionLocation.switchExpressionCaseExpressionWithPatternVariables
+        : CompletionLocation.switchExpressionCaseExpression;
+    var otherLocation = withPatternVariables
+        ? CompletionLocation.switchExpressionCaseExpression
+        : CompletionLocation.switchExpressionCaseExpressionWithPatternVariables;
+    var expectedKey = withPatternVariables
+        ? ElementKind.LOCAL_VARIABLE
+        : ElementKind.PARAMETER;
+
+    expect(tables.elementKindRelevance[expectedLocation]?.keys, [expectedKey]);
+    expect(tables.keywordRelevance[expectedLocation], isNull);
+    expect(tables.elementKindRelevance[otherLocation], isNull);
+    expect(tables.keywordRelevance[otherLocation], isNull);
+  }
+
   Future<GeneratedRelevanceTables> _computeTables(String content) async {
     await resolveTestCode(content);
     var data = RelevanceData();

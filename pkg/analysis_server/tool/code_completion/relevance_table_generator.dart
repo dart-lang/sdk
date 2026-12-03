@@ -10,6 +10,7 @@ import 'package:analysis_server/src/protocol_server.dart' show ElementKind;
 import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
+import 'package:analysis_server/src/utilities/extensions/ast.dart';
 import 'package:analysis_server/src/utilities/extensions/file_state.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/context_root.dart';
@@ -2416,7 +2417,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
       allowedKeywords: patternKeywords,
     );
     _recordDataForNode(
-      CompletionLocation.switchExpressionCaseExpression,
+      node.guardedPattern.pattern.hasDeclaredVariable
+          ? CompletionLocation
+                .switchExpressionCaseExpressionWithPatternVariables
+          : CompletionLocation.switchExpressionCaseExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );

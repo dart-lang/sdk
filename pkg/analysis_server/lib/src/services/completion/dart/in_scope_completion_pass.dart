@@ -3277,8 +3277,14 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     var endToken = expression.endToken;
     if (endToken == expression.beginToken || endToken.isSynthetic) {
       // The user is completing in the expression.
+      // Pattern-binding cases bring pattern variables into scope in the case
+      // expression, changing the expected suggestion distribution compared to
+      // cases that do not declare any variables.
       collector.completionLocation =
-          CompletionLocation.switchExpressionCaseExpression;
+          node.guardedPattern.pattern.hasDeclaredVariable
+          ? CompletionLocation
+                .switchExpressionCaseExpressionWithPatternVariables
+          : CompletionLocation.switchExpressionCaseExpression;
       var type =
           _computeContextType(node.expression) ?? DynamicTypeImpl.instance;
       _forExpression(
