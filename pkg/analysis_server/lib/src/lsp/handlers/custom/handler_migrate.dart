@@ -165,11 +165,18 @@ class MigrateHandler
           );
         }
 
+        if (pubspec['workspace'] != null) {
+          return error(
+            ErrorCodes.InvalidParams,
+            "The directory '$path' is a pub workspace root. Migrating pub "
+            "workspaces isn't supported yet.",
+          );
+        }
         if (pubspec['resolution'] == 'workspace') {
           return error(
             ErrorCodes.InvalidParams,
-            "The directory '$path' is part of a workspace and can't be"
-            ' migrated independently.',
+            "The directory '$path' is part of a pub workspace. Migrating pub "
+            "workspaces isn't supported yet.",
           );
         }
         var resolvedPackages =
