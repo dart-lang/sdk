@@ -568,6 +568,49 @@ PartDirective
 ''');
   }
 
+  test_inLibrary_withPart_partOfUri_twoPartOf() async {
+    var b = getFile('$testPackageLibPath/b.dart');
+    var results = await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+''',
+      b: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to 'package:test/test.dart', not 'package:test/b.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+part of 'b.dart';
+// [diag.multiplePartOfDirectives][column 1][length 4] Only one part-of directive may be declared in a file.
+''',
+    });
+
+    var node1 = results[testFile]!.findNode.singlePartDirective;
+    assertResolvedNodeText(node1, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithUnit
+      uri: package:test/part.dart
+''');
+
+    var node2 = results[b]!.findNode.singlePartDirective;
+    assertResolvedNodeText(node2, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'part.dart'
+  semicolon: ;
+  partInclude: PartInclude
+    uri: DirectiveUriWithSource
+      source: package:test/part.dart
+''');
+  }
+
   test_inLibrary_withSource_notPart_library() async {
     newFile('$testPackageLibPath/a.dart', '');
 
