@@ -13974,10 +13974,9 @@ partOfNonPart = DiagnosticWithArguments(
 );
 
 /// Parameters:
-/// String libraryName: the non-matching actual library name from the "part
-///                     of" declaration
+/// String partOfName: the library name from the "part of" directive
 const DiagnosticWithArguments<
-  LocatableDiagnostic Function({required String libraryName})
+  LocatableDiagnostic Function({required String partOfName})
 >
 partOfUnnamedLibrary = DiagnosticWithArguments(
   name: 'part_of_unnamed_library',
@@ -22778,9 +22777,9 @@ LocatableDiagnostic _withArgumentsPartOfNonPart({required String uriStr}) {
 }
 
 LocatableDiagnostic _withArgumentsPartOfUnnamedLibrary({
-  required String libraryName,
+  required String partOfName,
 }) {
-  return LocatableDiagnosticImpl(diag.partOfUnnamedLibrary, [libraryName]);
+  return LocatableDiagnosticImpl(diag.partOfUnnamedLibrary, [partOfName]);
 }
 
 LocatableDiagnostic _withArgumentsPathDoesNotExist({required String path}) {
