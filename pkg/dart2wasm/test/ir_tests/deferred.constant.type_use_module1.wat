@@ -1,9 +1,12 @@
 (module $M1
   (type $#Top <...>)
-  (type $Foo (sub final $Object (struct
-    (field $#classId i32)
-    (field $#identityHash (mut i32))
-    (field $i (mut i64)))))
+  (rec
+    (type $brand0 <...>)
+    (type $Foo (sub final $Object (struct
+      (field $#classId i32)
+      (field $#identityHash (mut i32))
+      (field $i (mut i64)))))
+  )
   (type $JSExternWrapper <...>)
   (type $Object <...>)
   (type $_InterfaceType <...>)
