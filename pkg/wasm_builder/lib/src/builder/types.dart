@@ -380,7 +380,11 @@ class TypesBuilder {
   }) {
     final List<ir.ValueType> inputList = List.unmodifiable(inputs);
     final List<ir.ValueType> outputList = List.unmodifiable(outputs);
-    final _FunctionTypeKey key = _FunctionTypeKey(inputList, outputList);
+    final _FunctionTypeKey key = _FunctionTypeKey(
+      inputList,
+      outputList,
+      superType,
+    );
     return _functionTypeMap.putIfAbsent(key, () {
       final type = ir.FunctionType(inputList, outputList, superType: superType);
       _recGroupBuilder.addDefinedType(type);
@@ -454,12 +458,14 @@ class TypesBuilder {
 class _FunctionTypeKey {
   final List<ir.ValueType> inputs;
   final List<ir.ValueType> outputs;
+  final ir.DefType? superType;
 
-  _FunctionTypeKey(this.inputs, this.outputs);
+  _FunctionTypeKey(this.inputs, this.outputs, this.superType);
 
   @override
   bool operator ==(Object other) {
     if (other is! _FunctionTypeKey) return false;
+    if (!identical(superType, other.superType)) return false;
     if (inputs.length != other.inputs.length) return false;
     if (outputs.length != other.outputs.length) return false;
     for (int i = 0; i < inputs.length; i++) {
@@ -481,7 +487,7 @@ class _FunctionTypeKey {
     for (var output in outputs) {
       outputHash = outputHash * 29 + output.hashCode;
     }
-    return (inputHash * 2 + 1) * (outputHash * 2 + 1);
+    return Object.hash(inputHash, outputHash, superType);
   }
 }
 
