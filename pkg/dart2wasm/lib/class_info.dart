@@ -198,6 +198,12 @@ class ClassInfo {
   /// fields to it.
   final bool sharesSuperStruct;
 
+  /// Whether the struct of another class is a subtype of [struct].
+  ///
+  /// Only meaningful on a [_structOwner]. Set as the [ClassInfo]s of
+  /// subclasses are created, so it is complete once all of them exist.
+  bool _hasStructSubtypes = false;
+
   /// The superclass for this class. This will usually be the Dart superclass,
   /// but there are a few exceptions, where the Wasm type hierarchy does not
   /// follow the Dart class hierarchy.
@@ -233,7 +239,19 @@ class ClassInfo {
     this.superInfo, {
     this.typeParameterMatch = const {},
     this.sharesSuperStruct = false,
-  });
+  }) {
+    if (!sharesSuperStruct) superInfo?._structOwner._hasStructSubtypes = true;
+  }
+
+  /// The [ClassInfo] that owns [struct]: either `this`, or the nearest
+  /// ancestor with `!sharesSuperStruct`.
+  ClassInfo get _structOwner {
+    ClassInfo owner = this;
+    while (owner.sharesSuperStruct) {
+      owner = owner.superInfo!;
+    }
+    return owner;
+  }
 
   void _addField(
     w.FieldType fieldType, {
@@ -428,7 +446,7 @@ class ClassInfoCollector {
     translator.classInfo[cls] = info;
   }
 
-  w.StructType _defineStruct(ClassInfo info) {
+  w.StructType _defineStruct(ClassInfo info, {required bool isFinal}) {
     final superInfo = info.superInfo;
     if (superInfo == translator.recordInfo) {
       // Record classes with the same number of fields share a struct.
@@ -438,6 +456,7 @@ class ClassInfoCollector {
         () => translator.typesBuilder.defineStruct(
           'Record$numFields',
           superType: superInfo!.struct,
+          isFinal: isFinal,
           brand: _isBranded(info),
         ),
       );
@@ -446,6 +465,7 @@ class ClassInfoCollector {
     return translator.typesBuilder.defineStruct(
       info.cls?.name ?? '#Top',
       superType: superInfo?.struct,
+      isFinal: isFinal,
       brand: _isBranded(info),
     );
   }
@@ -652,10 +672,13 @@ class ClassInfoCollector {
       info._reprInfo = representation ?? info;
     }
 
+    // `#ClosureBase` subtypes `_Closure`'s struct in `ClosureLayouter`.
+    translator.closureInfo._structOwner._hasStructSubtypes = true;
+
     // Define the Wasm structs, the struct of a superclass before the structs
     // of its subclasses.
     for (final info in translator.classesSupersFirst) {
-      info.struct = _defineStruct(info);
+      info.struct = _defineStruct(info, isFinal: !info._hasStructSubtypes);
     }
 
     // Now that the representation types for all classes have been computed,

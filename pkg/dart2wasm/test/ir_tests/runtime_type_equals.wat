@@ -1,6 +1,6 @@
 (module $M
-  (type $#Top (struct
-    (field $#classId i32)))
+  (type $#Top (sub (struct
+    (field $#classId i32))))
   (type $Array<_Type> (array (field (mut (ref $#Top)))))
   (type $GenericClass (sub final $#Top (struct
     (field $#classId i32)

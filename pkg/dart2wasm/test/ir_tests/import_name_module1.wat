@@ -1,6 +1,6 @@
 (module $M1
-  (type $#Top (struct
-    (field $#classId i32)))
+  (type $#Top (sub (struct
+    (field $#classId i32))))
   (type $JSExternWrapper (sub $Object (struct
     (field $#classId i32)
     (field $#identityHash (mut i32))

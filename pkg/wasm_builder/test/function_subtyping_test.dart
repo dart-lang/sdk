@@ -12,9 +12,19 @@ void main() {
 
 void testDefineFunctionKeyIncludesSuperType() {
   final types = TypesBuilder();
-  final base = types.defineFunction(const [], const []);
-  final sub = types.defineFunction(const [], const [], superType: base);
-  final subAgain = types.defineFunction(const [], const [], superType: base);
+  final base = types.defineFunction(const [], const [], isFinal: false);
+  final sub = types.defineFunction(
+    const [],
+    const [],
+    superType: base,
+    isFinal: false,
+  );
+  final subAgain = types.defineFunction(
+    const [],
+    const [],
+    superType: base,
+    isFinal: false,
+  );
   final subSub = types.defineFunction(const [], const [], superType: sub);
 
   Expect.notIdentical(base, sub);
@@ -37,7 +47,7 @@ void testCallRefSubtyping() {
   // Accepts a proper subtype (narrower return type) and `nofunc`.
   final base = mod.types.defineFunction(const [], const [
     RefType.any(nullable: true),
-  ]);
+  ], isFinal: false);
   final sub = mod.types.defineFunction(const [], const [
     RefType.any(nullable: false),
   ], superType: base);
@@ -45,7 +55,7 @@ void testCallRefSubtyping() {
   callRef(HeapType.nofunc, base);
 
   // Rejects a structurally equal non-subtype (supertype where subtype expected).
-  final superFn = mod.types.defineFunction(const [], const []);
+  final superFn = mod.types.defineFunction(const [], const [], isFinal: false);
   final childFn = mod.types.defineFunction(
     const [],
     const [],
