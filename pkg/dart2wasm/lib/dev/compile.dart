@@ -111,7 +111,7 @@ class ModuleCompiler {
 
   // TODO(dart2wasm): Add support for class fields.
   late final w.StructType objectStruct = module.types.defineStruct(
-    'Object',
+    name: 'Object',
     fields: [w.FieldType(w.NumType.i32, mutable: false)],
     isFinal: false,
     brand: false,
@@ -430,7 +430,7 @@ class ModuleCompiler {
   /// Returns [type]'s box struct.
   w.StructType _boxStructFor(w.ValueType type) =>
       _boxStructs[type] ??= module.types.defineStruct(
-        _boxLabels[type]!.split('::').last,
+        name: _boxLabels[type]!.split('::').last,
         fields: [objectStruct.fields.single, w.FieldType(type, mutable: false)],
         superType: objectStruct,
         brand: false,

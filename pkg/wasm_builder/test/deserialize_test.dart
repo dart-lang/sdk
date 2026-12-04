@@ -32,7 +32,7 @@ void testSimdInstructionDeserialize() {
 
 void testBrOnCastRoundTrip() {
   final builder = ModuleBuilder('test', null);
-  final structType = builder.types.defineStruct('S', brand: false);
+  final structType = builder.types.defineStruct(name: 'S', brand: false);
   for (final inputNullable in [false, true]) {
     for (final targetNullable in [false, true]) {
       if (!inputNullable && targetNullable) continue;

@@ -277,6 +277,53 @@ suggestions
 ''');
   }
 
+  Future<void>
+  test_instanceCreationExpression_afterConst_beforeEnd_inPart_importsInPart() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A0 {}
+class X0 {
+  X0.fromA();
+}
+class p0 {
+  p0.fromA();
+}
+''');
+    newFile('$testPackageLibPath/b.dart', '''
+class B0 {}
+class X0 {
+  X0.fromB();
+}
+''');
+    newFile('$testPackageLibPath/lib.dart', '''
+// ignore_for_file: unused_import
+import "a.dart";
+part "test.dart";
+''');
+    await computeSuggestions('''
+part of 'lib.dart';
+// ignore_for_file: unused_import
+import "b.dart" as t0;
+void f() {
+  const ^
+}
+''');
+    assertResponse(r'''
+suggestions
+  A0
+    kind: constructorInvocation
+  X0.fromA
+    kind: constructorInvocation
+  p0.fromA
+    kind: constructorInvocation
+  t0
+    kind: prefix
+  t0.B0
+    kind: constructorInvocation
+  t0.X0.fromB
+    kind: constructorInvocation
+''');
+  }
+
   Future<void> test_instanceCreationExpression_afterNew_beforeEnd() async {
     newFile('$testPackageLibPath/a.dart', '''
 class A {
@@ -423,6 +470,165 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
+''');
+  }
+
+  Future<void>
+  test_instanceCreationExpression_afterNew_beforeEnd_inPart_importShadowsParentImport() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A0 {}
+class X0 {
+  X0.fromA();
+}
+class p0 {
+  p0.fromA();
+}
+''');
+    newFile('$testPackageLibPath/b.dart', '''
+class B0 {}
+class X0 {
+  X0.fromB();
+}
+''');
+    newFile('$testPackageLibPath/lib.dart', '''
+// ignore_for_file: unused_import
+import "a.dart";
+part "test.dart";
+''');
+    await computeSuggestions('''
+part of 'lib.dart';
+// ignore_for_file: unused_import
+import "b.dart";
+void f() {
+  new ^
+}
+''');
+    assertResponse(r'''
+suggestions
+  A0
+    kind: constructorInvocation
+  B0
+    kind: constructorInvocation
+  X0.fromB
+    kind: constructorInvocation
+  p0.fromA
+    kind: constructorInvocation
+''');
+  }
+
+  Future<void>
+  test_instanceCreationExpression_afterNew_beforeEnd_inPart_importsInPart() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {}
+class C {
+  C.bar();
+}
+''');
+    newFile('$testPackageLibPath/b.dart', '''
+part "test.dart";
+''');
+    await computeSuggestions('''
+part of 'b.dart';
+// ignore_for_file: unused_import
+import "a.dart" as t0;
+import "dart:math" as m0;
+void f() {
+  new ^
+}
+''');
+    assertResponse(r'''
+suggestions
+  m0
+    kind: prefix
+  m0.Point
+    kind: constructorInvocation
+  m0.Random
+    kind: constructorInvocation
+  t0
+    kind: prefix
+  t0.A
+    kind: constructorInvocation
+  t0.C.bar
+    kind: constructorInvocation
+''');
+  }
+
+  Future<void>
+  test_instanceCreationExpression_afterNew_beforeEnd_inPart_prefixShadowsParentImport() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A0 {}
+class X0 {
+  X0.fromA();
+}
+class p0 {
+  p0.fromA();
+}
+''');
+    newFile('$testPackageLibPath/b.dart', '''
+class B0 {}
+class X0 {
+  X0.fromB();
+}
+''');
+    newFile('$testPackageLibPath/lib.dart', '''
+// ignore_for_file: unused_import
+import "a.dart";
+part "test.dart";
+''');
+    await computeSuggestions('''
+part of 'lib.dart';
+// ignore_for_file: unused_import
+import "b.dart" as p0;
+void f() {
+  new ^
+}
+''');
+    assertResponse(r'''
+suggestions
+  A0
+    kind: constructorInvocation
+  X0.fromA
+    kind: constructorInvocation
+  p0
+    kind: prefix
+  p0.B0
+    kind: constructorInvocation
+  p0.X0.fromB
+    kind: constructorInvocation
+''');
+  }
+
+  Future<void>
+  test_instanceCreationExpression_afterNew_beforeEnd_inSubPart_importsInParentPart() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {}
+class C {
+  C.bar();
+}
+''');
+    newFile('$testPackageLibPath/lib.dart', '''
+part "b.dart";
+''');
+    newFile('$testPackageLibPath/b.dart', '''
+part of 'lib.dart';
+// ignore_for_file: unused_import
+import "a.dart" as t0;
+part "test.dart";
+''');
+    await computeSuggestions('''
+part of 'b.dart';
+void f() {
+  new ^
+}
+''');
+    assertResponse(r'''
+suggestions
+  t0
+    kind: prefix
+  t0.A
+    kind: constructorInvocation
+  t0.C.bar
+    kind: constructorInvocation
 ''');
   }
 
@@ -585,6 +791,70 @@ class Z {}
 suggestions
   g0
     kind: prefix
+''');
+  }
+
+  Future<void>
+  test_prefixedIdentifier_inPart_prefixDoesNotExtendDeferredParentPrefix() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A0 {}
+''');
+    newFile('$testPackageLibPath/b.dart', '''
+class B0 {}
+''');
+    newFile('$testPackageLibPath/lib.dart', '''
+// ignore_for_file: unused_import
+import "a.dart" deferred as p;
+part "test.dart";
+''');
+    await computeSuggestions('''
+part of 'lib.dart';
+// ignore_for_file: unused_import
+import "b.dart" as p;
+void f() {
+  p.^
+}
+''');
+    assertResponse(r'''
+suggestions
+  B0
+    kind: class
+  B0
+    kind: constructorInvocation
+''');
+  }
+
+  Future<void>
+  test_prefixedIdentifier_inPart_prefixExtendsParentPrefix() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A0 {}
+''');
+    newFile('$testPackageLibPath/b.dart', '''
+class B0 {}
+''');
+    newFile('$testPackageLibPath/lib.dart', '''
+// ignore_for_file: unused_import
+import "a.dart" as p;
+part "test.dart";
+''');
+    await computeSuggestions('''
+part of 'lib.dart';
+// ignore_for_file: unused_import
+import "b.dart" as p;
+void f() {
+  p.^
+}
+''');
+    assertResponse(r'''
+suggestions
+  A0
+    kind: class
+  A0
+    kind: constructorInvocation
+  B0
+    kind: class
+  B0
+    kind: constructorInvocation
 ''');
   }
 }

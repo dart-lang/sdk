@@ -716,6 +716,10 @@ class RecGroup {
 abstract class DefType extends HeapType {
   int? _index;
 
+  /// Optional name for this type in the Wasm `name` custom section and IR
+  /// printer.
+  String? name;
+
   /// The declared supertype of this heap type.
   final DefType? superType;
 
@@ -725,7 +729,7 @@ abstract class DefType extends HeapType {
   /// Whether this type is `final` (cannot be subtyped).
   final bool isFinal;
 
-  DefType({this.superType, this.isFinal = true})
+  DefType({this.name, this.superType, this.isFinal = true})
     : depth = superType != null ? superType.depth + 1 : 0 {
     final sup = superType;
     if (sup != null && sup.isFinal) {
@@ -898,6 +902,9 @@ abstract class DefType extends HeapType {
   }
 
   void printTypeDefToInternal(IrPrinter p);
+
+  @override
+  String toString() => name ?? '<unnamed>';
 }
 
 class UnresolvedDefType extends DefType {
@@ -1106,23 +1113,19 @@ class FunctionType extends DefType {
   }
 
   @override
-  String toString() => "(${inputs.join(", ")}) -> (${outputs.join(", ")})";
+  String toString() =>
+      name ?? "(${inputs.join(", ")}) -> (${outputs.join(", ")})";
 }
 
-/// A named deftype, i.e. `struct` or `array`.
+/// A data deftype, i.e. `struct` or `array`.
 abstract class DataType extends DefType {
-  String? name;
-
-  DataType(this.name, {super.superType, super.isFinal});
+  DataType({super.name, super.superType, super.isFinal});
 
   @override
   HeapType get topType => HeapType.any;
 
   @override
   HeapType get bottomType => HeapType.none;
-
-  @override
-  String toString() => name ?? '<unnamed>';
 }
 
 /// A custom `struct` type.
@@ -1130,8 +1133,8 @@ class StructType extends DataType {
   final List<FieldType> fields = [];
   final Map<int, String> fieldNames = {};
 
-  StructType(
-    super.name, {
+  StructType({
+    super.name,
     Iterable<FieldType>? fields,
     super.superType,
     super.isFinal,
@@ -1191,7 +1194,7 @@ class StructType extends DataType {
     bool isFinal,
   ) {
     d.readList((d) => FieldType.deserialize(d, existing));
-    return StructType(null, fields: [], superType: superType, isFinal: isFinal);
+    return StructType(fields: [], superType: superType, isFinal: isFinal);
   }
 
   @override
@@ -1231,8 +1234,8 @@ class StructType extends DataType {
 class ArrayType extends DataType {
   late final FieldType elementType;
 
-  ArrayType(
-    super.name, {
+  ArrayType({
+    super.name,
     FieldType? elementType,
     super.superType,
     super.isFinal,
@@ -1271,12 +1274,7 @@ class ArrayType extends DataType {
     bool isFinal,
   ) {
     FieldType.deserialize(d, existing);
-    return ArrayType(
-      null,
-      elementType: null,
-      superType: superType,
-      isFinal: isFinal,
-    );
+    return ArrayType(elementType: null, superType: superType, isFinal: isFinal);
   }
 
   @override

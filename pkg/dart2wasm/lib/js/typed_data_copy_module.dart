@@ -31,7 +31,6 @@ Uint8List buildTypedDataCopyHelperModule() {
   module.exports.export('memory', memory);
 
   final arrayType = module.types.defineArray(
-    '',
     elementType: w.FieldType(w.PackedType.i8, mutable: true),
   );
   final functionType = module.types.defineFunction([

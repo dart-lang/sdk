@@ -2201,14 +2201,12 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
                                  ? locs()->temp(locs()->temp_count() - 1).reg()
                                  : kNoRegister;
 
-  compiler::Label ok, fail_label;
+  compiler::Label ok;
 
-  compiler::Label* deopt = nullptr;
-  if (compiler->is_optimizing()) {
-    deopt = compiler->AddDeoptStub(deopt_id(), ICData::kDeoptGuardField);
-  }
-
-  compiler::Label* fail = (deopt != nullptr) ? deopt : &fail_label;
+  compiler::Label* deopt =
+      compiler->is_optimizing()
+          ? compiler->AddDeoptStub(deopt_id(), ICData::kDeoptGuardField)
+          : nullptr;
 
   if (emit_full_guard) {
     __ LoadObject(field_reg, Field::ZoneHandle(field().Original()));
@@ -2229,39 +2227,11 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
     } else {
       __ cmpl(field_cid_operand, compiler::Immediate(value_cid));
     }
-    __ j(EQUAL, &ok);
-
-    // Check if the tracked state of the guarded field can be initialized
-    // inline. If the field needs length check or requires type arguments and
-    // class hierarchy processing for exactness tracking then we fall through
-    // into runtime which is responsible for computing offset of the length
-    // field based on the class id.
-    const bool is_complicated_field =
-        field().needs_length_check() ||
-        field().static_type_exactness_state().IsUninitialized();
-    if (!is_complicated_field) {
-      // Uninitialized field can be handled inline. Check if the
-      // field is still unitialized.
-      __ cmpl(field_cid_operand, compiler::Immediate(kIllegalCid));
-      __ j(NOT_EQUAL, fail);
-
-      if (value_cid == kDynamicCid) {
-        __ movl(field_cid_operand, value_cid_reg);
-        __ movl(field_nullability_operand, value_cid_reg);
-      } else {
-        ASSERT(field_reg != kNoRegister);
-        __ movl(field_cid_operand, compiler::Immediate(value_cid));
-        __ movl(field_nullability_operand, compiler::Immediate(value_cid));
-      }
-
-      __ jmp(&ok);
-    }
 
     if (deopt == nullptr) {
-      __ Bind(fail);
+      __ j(EQUAL, &ok);
 
-      __ cmpl(compiler::FieldAddress(field_reg, Field::guarded_cid_offset()),
-              compiler::Immediate(kDynamicCid));
+      __ cmpl(field_cid_operand, compiler::Immediate(kDynamicCid));
       __ j(EQUAL, &ok);
 
       __ pushq(field_reg);
@@ -2270,7 +2240,7 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
       __ CallRuntime(kUpdateFieldCidRuntimeEntry, 2, /*tsan_enter_exit=*/false);
       __ Drop(2);  // Drop the field and the value.
     } else {
-      __ jmp(fail);
+      __ j(NOT_EQUAL, deopt);
     }
   } else {
     ASSERT(compiler->is_optimizing());
@@ -2282,7 +2252,7 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
       __ testq(value_reg, compiler::Immediate(kSmiTagMask));
 
       if (field_cid != kSmiCid) {
-        __ j(ZERO, fail);
+        __ j(ZERO, deopt);
         __ LoadClassId(value_cid_reg, value_reg);
         __ CompareImmediate(value_cid_reg, compiler::Immediate(field_cid));
       }
@@ -2292,14 +2262,14 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
         __ CompareObject(value_reg, Object::null_object());
       }
 
-      __ j(NOT_EQUAL, fail);
+      __ j(NOT_EQUAL, deopt);
     } else if (value_cid == field_cid) {
       // This would normally be caught by Canonicalize, but RemoveRedefinitions
       // may sometimes produce the situation after the last Canonicalize pass.
     } else {
       // Both value's and field's class id is known.
       ASSERT(value_cid != nullability);
-      __ jmp(fail);
+      __ jmp(deopt);
     }
   }
   __ Bind(&ok);

@@ -452,7 +452,7 @@ class ClosureLayouter extends RecursiveVisitor {
       fieldNames[index] = name;
     });
     return translator.typesBuilder.defineStruct(
-      name,
+      name: name,
       fields: fields,
       fieldNames: fieldNames,
       superType: superType,
@@ -634,7 +634,7 @@ class ClosureLayouter extends RecursiveVisitor {
     }
 
     final w.StructType vtableStruct = translator.typesBuilder.defineStruct(
-      vtableName,
+      name: vtableName,
       fields: vtableFields,
       fieldNames: vtableFieldNames,
       superType: parentVtableStruct,
@@ -658,7 +658,7 @@ class ClosureLayouter extends RecursiveVisitor {
       mutable: false,
     );
     final closureStruct = translator.typesBuilder.defineStruct(
-      closureName,
+      name: closureName,
       fields: closureFields,
       fieldNames: closureStructSuper.fieldNames,
       superType: closureStructSuper,
@@ -675,7 +675,7 @@ class ClosureLayouter extends RecursiveVisitor {
         ...nameTags,
       ].join("-");
       instantiationContextStruct = translator.typesBuilder.defineStruct(
-        instantiationContextName,
+        name: instantiationContextName,
         fields: [
           w.FieldType(
             w.RefType.def(closureStruct, nullable: false),
@@ -1607,7 +1607,7 @@ class Closures {
       }
 
       context.struct = translator.typesBuilder.defineStruct(
-        name,
+        name: name,
         fields: fields,
         brand: translator.options.uniqueTypes,
       );

@@ -914,18 +914,16 @@ class NameSection extends CustomSection {
     final fieldNames = Serializer();
     for (final recursionGroup in types) {
       for (final defType in recursionGroup.types) {
-        if (defType is ir.DataType) {
-          final name = defType.name;
-          if (name != null) {
-            typeNames.writeUnsigned(typeIndex);
-            typeNames.writeName(name);
-            typeNameCount++;
-            if (defType is ir.StructType && defType.fieldNames.isNotEmpty) {
-              fieldNames.writeUnsigned(typeIndex);
-              _writeNameMap(fieldNames, defType.fieldNames);
-              typesWithNamedFieldsCount++;
-            }
-          }
+        final name = defType.name;
+        if (name != null) {
+          typeNames.writeUnsigned(typeIndex);
+          typeNames.writeName(name);
+          typeNameCount++;
+        }
+        if (defType is ir.StructType && defType.fieldNames.isNotEmpty) {
+          fieldNames.writeUnsigned(typeIndex);
+          _writeNameMap(fieldNames, defType.fieldNames);
+          typesWithNamedFieldsCount++;
         }
         typeIndex++;
       }
@@ -1080,10 +1078,7 @@ class NameSection extends CustomSection {
           for (int i = 0; i < count; i++) {
             final typeIndex = subsectionDeserializer.readUnsigned();
             final typeName = subsectionDeserializer.readName();
-            final type = types[typeIndex];
-            if (type is ir.DataType) {
-              type.name = typeName;
-            }
+            types[typeIndex].name = typeName;
           }
           break;
         case 7: // Global names

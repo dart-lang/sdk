@@ -2496,8 +2496,11 @@ void Object::InitializeObject(uword address,
   // pointer fields is inclusive (the address of the last field to initialize).
   ASSERT(ptr_field_end < end);
   bool needs_init = true;
-  if (IsTypedDataBaseClassId(class_id) || class_id == kArrayCid ||
-      class_id == kOneByteStringCid || class_id == kTwoByteStringCid) {
+  // The code units of a string are not zeroed, its allocator must write all
+  // of them.
+  const bool is_string =
+      class_id == kOneByteStringCid || class_id == kTwoByteStringCid;
+  if (IsTypedDataBaseClassId(class_id) || class_id == kArrayCid || is_string) {
     // If the size is greater than both Heap::kNewAllocatableSize and
     // kAllocatablePageSize, the object must have been allocated to a new
     // large page, which must already have been zero initialized by the OS.
@@ -2552,6 +2555,16 @@ void Object::InitializeObject(uword address,
                                            kCompressedWordSize) = initial_value;
     }
 #endif
+    if (is_string) {
+#if defined(DEBUG)
+      // Make code units that are read before being written stand out.
+      initial_value = kZapUninitializedWord;
+#else
+      // Generated code that writes the code units does not unpoison them.
+      MSAN_UNPOISON(reinterpret_cast<void*>(cur), end - cur);
+      cur = end;
+#endif
+    }
     while (cur < end) {
       *reinterpret_cast<uword*>(cur) = initial_value;
       cur += kWordSize;
