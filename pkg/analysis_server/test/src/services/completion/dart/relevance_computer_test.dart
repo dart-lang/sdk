@@ -5,6 +5,7 @@
 import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
@@ -12,6 +13,7 @@ import 'package:analysis_server/src/services/completion/dart/suggestion_builder.
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_testing/src/single_unit.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -263,6 +265,70 @@ void f() {
       _enumSuggestion,
     );
     expect(relevance, greaterThan(missingTableRelevance));
+  }
+
+  /// Verify that fields declared at different inheritance distances get
+  /// distinct, correctly ordered relevances even when those relevances differ
+  /// by much less than 1.0.
+  ///
+  /// Inheritance distance only nudges the element kind feature within its
+  /// [ProbabilityRange]. That feature is then averaged with the others and
+  /// scaled by 1000, so a narrow range produces relevances that are fractions
+  /// of a point apart. Truncating to `int` (as the legacy protocol does and we
+  /// used to everywhere) collapses them into a tie, so this test checks the
+  /// [PreciseRelevance] values directly.
+  Future<void> test_inheritanceDistance_preservesPrecision() async {
+    elementKindRelevance = {
+      'TestLocation': {
+        protocol.ElementKind.FIELD: const ProbabilityRange(
+          // Use a small range so the effect of the inheritance distance effect
+          // is less than 1.
+          lower: 0.5,
+          upper: 0.51,
+        ),
+      },
+    };
+    await resolveTestCode('''
+class C {
+  int c = 0;
+}
+
+class B extends C {
+  int b = 0;
+}
+
+class A extends B {
+  int a = 0;
+
+  void m() {
+    ^
+  }
+}
+''');
+    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var classA = findElement.class_('A');
+
+    /// Helper to get the relevance of a field by name.
+    PreciseRelevance relevanceOf(String fieldName) => computer.computeRelevance(
+      FieldSuggestion.withDeclarationInfo(
+        element: findElement.field(fieldName),
+        referencingInterface: classA,
+        matcherScore: 0.0,
+        replacementRange: SourceRange.EMPTY,
+      ),
+    );
+
+    var aRelevance = relevanceOf('a');
+    var bRelevance = relevanceOf('b');
+    var cRelevance = relevanceOf('c');
+
+    // The truncated relevances would be the same.
+    expect(aRelevance.truncate(), bRelevance.truncate());
+    expect(aRelevance.truncate(), cRelevance.truncate());
+
+    // But untruncated relevances give the expected order.
+    expect(aRelevance, greaterThan(bRelevance));
+    expect(bRelevance, greaterThan(cRelevance));
   }
 
   Future<void> test_relevanceTables_nonTestFile() async {

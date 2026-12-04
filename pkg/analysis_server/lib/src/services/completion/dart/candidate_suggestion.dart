@@ -9,6 +9,7 @@ import 'package:analysis_server/src/lsp/completion_utils.dart';
 import 'package:analysis_server/src/protocol_server.dart'
     show CompletionSuggestionKind;
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analysis_server/src/services/completion/dart/utilities.dart';
 import 'package:analysis_server/src/utilities/extensions/object.dart';
@@ -35,7 +36,7 @@ sealed class CandidateSuggestion {
   ///
   /// The relevance score isn't computed until after the list of candidate
   /// suggestions has been completed.
-  int relevanceScore = -1;
+  PreciseRelevance relevanceScore = PreciseRelevance.unset;
 
   new({required this.matcherScore}) : assert(matcherScore >= 0);
 

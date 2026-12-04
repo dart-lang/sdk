@@ -14,7 +14,6 @@ import 'package:analysis_server/src/utilities/extensions/element.dart';
 import 'package:analyzer/dart/element/element.dart' as e;
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
-import 'package:analyzer_plugin/utilities/completion/relevance.dart';
 
 /// Converts a [CandidateSuggestion] into a [CompletionSuggestion] object.
 Future<CompletionSuggestion?> candidateToCompletionSuggestion(
@@ -37,6 +36,10 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
     }
   }
 
+  // Legacy protocol uses int for relevance so we have to truncate the values
+  // here.
+  var relevance = candidate.relevanceScore.truncate();
+
   switch (candidate) {
     case TypedSuggestion():
       var data = await createTypedSuggestionData(candidate, request);
@@ -57,7 +60,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
         FieldSuggestion() => _getDartCompletionSuggestion(
           candidate.element,
           candidate.completion,
-          candidate.relevanceScore,
+          relevance,
           CompletionSuggestionKind.IDENTIFIER,
           request,
           isNotImportedLibrary,
@@ -69,7 +72,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
         GetterSuggestion() => _getDartCompletionSuggestion(
           candidate.element,
           candidate.completion,
-          candidate.relevanceScore,
+          relevance,
           CompletionSuggestionKind.IDENTIFIER,
           request,
           isNotImportedLibrary,
@@ -80,7 +83,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
 
         SetStateMethodSuggestion() => DartCompletionSuggestion(
           candidate.kind,
-          candidate.relevanceScore,
+          relevance,
           candidate.completion,
           candidate.selectionOffset,
           0,
@@ -96,7 +99,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
           _getDartCompletionSuggestion(
             candidate.element,
             candidate.completion,
-            candidate.relevanceScore,
+            relevance,
             kind ?? suggestionKind,
             request,
             isNotImportedLibrary,
@@ -106,7 +109,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
           ),
         RecordFieldSuggestion() => DartCompletionSuggestion(
           CompletionSuggestionKind.IDENTIFIER,
-          candidate.relevanceScore,
+          relevance,
           candidate.completion,
           candidate.completion.length,
           0,
@@ -132,7 +135,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
     case ClosureSuggestion():
       return DartCompletionSuggestion(
         CompletionSuggestionKind.INVOCATION,
-        candidate.relevanceScore,
+        relevance,
         candidate.completion,
         candidate.selectionOffset,
         0,
@@ -144,7 +147,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -164,7 +167,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         candidate.kind,
         request,
         isNotImportedLibrary,
@@ -184,7 +187,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -194,7 +197,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
     case IdentifierSuggestion():
       return CompletionSuggestion(
         CompletionSuggestionKind.IDENTIFIER,
-        candidate.relevanceScore,
+        relevance,
         candidate.completion,
         candidate.selectionOffset,
         0,
@@ -205,7 +208,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -216,7 +219,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
     case KeywordSuggestion():
       return CompletionSuggestion(
         CompletionSuggestionKind.KEYWORD,
-        candidate.relevanceScore,
+        relevance,
         candidate.completion,
         candidate.selectionOffset,
         0,
@@ -227,7 +230,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       var completion = candidate.label.name.lexeme;
       var suggestion = CompletionSuggestion(
         CompletionSuggestionKind.IDENTIFIER,
-        candidate.relevanceScore,
+        relevance,
         completion,
         completion.length,
         0,
@@ -244,7 +247,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         candidate.kind,
         request,
         isNotImportedLibrary,
@@ -256,7 +259,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         candidate.kind,
         request,
         isNotImportedLibrary,
@@ -268,7 +271,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -290,7 +293,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       var name = candidate.completion;
       return CompletionSuggestion(
         CompletionSuggestionKind.IDENTIFIER,
-        candidate.relevanceScore,
+        relevance,
         name,
         name.length,
         0,
@@ -303,7 +306,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       var field = candidate.field;
       return CompletionSuggestion(
         CompletionSuggestionKind.NAMED_ARGUMENT,
-        Relevance.requiredNamedArgument,
+        relevance,
         candidate.completion,
         candidate.selectionOffset,
         0,
@@ -316,7 +319,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -327,7 +330,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -338,7 +341,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -349,7 +352,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         candidate.kind,
         request,
         isNotImportedLibrary,
@@ -360,7 +363,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -371,7 +374,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -382,7 +385,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -393,7 +396,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -404,7 +407,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getDartCompletionSuggestion(
         candidate.element,
         candidate.completion,
-        candidate.relevanceScore,
+        relevance,
         CompletionSuggestionKind.IDENTIFIER,
         request,
         isNotImportedLibrary,
@@ -415,7 +418,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       var uri = candidate.uriStr;
       return CompletionSuggestion(
         CompletionSuggestionKind.IMPORT,
-        candidate.relevanceScore,
+        relevance,
         uri,
         uri.length,
         0,
@@ -517,7 +520,7 @@ CompletionSuggestion? _getConstructorSuggestion(
 
   var suggestion = DartCompletionSuggestion(
     candidate.kind,
-    candidate.relevanceScore,
+    candidate.relevanceScore.truncate(),
     completion,
     completion.length /*selectionOffset*/,
     0 /*selectionLength*/,
@@ -617,7 +620,7 @@ DartCompletionSuggestion _getFunctionCallSuggestion(FunctionCall functionCall) {
   var record = createParametersCompletionData(type.formalParameters);
   return DartCompletionSuggestion(
     kind,
-    relevanceScore,
+    relevanceScore.truncate(),
     completion,
     completion.length,
     0,
@@ -650,7 +653,7 @@ CompletionSuggestion _getInterfaceSuggestion(
   var completion = candidate.completion;
   var suggestion = DartCompletionSuggestion(
     CompletionSuggestionKind.IDENTIFIER,
-    candidate.relevanceScore,
+    candidate.relevanceScore.truncate(),
     completion,
     completion.length /*selectionOffset*/,
     0 /*selectionLength*/,
@@ -679,7 +682,7 @@ CompletionSuggestion _getNamedArgumentSuggestion(
 
   var suggestion = DartCompletionSuggestion(
     CompletionSuggestionKind.NAMED_ARGUMENT,
-    candidate.relevanceScore,
+    candidate.relevanceScore.truncate(),
     candidate.completion,
     candidate.selectionOffset,
     0,
@@ -762,7 +765,7 @@ Future<CompletionSuggestion?> _getOverrideSuggestion(
 
   var suggestion = DartCompletionSuggestion(
     CompletionSuggestionKind.OVERRIDE,
-    candidate.relevanceScore,
+    candidate.relevanceScore.truncate(),
     completion,
     selectionRange.offset - offsetDelta,
     selectionRange.length,

@@ -7,6 +7,7 @@ import 'package:analysis_server/src/lsp/client_capabilities.dart' as lsp;
 import 'package:analysis_server/src/lsp/mapping.dart' as lsp;
 import 'package:analysis_server/src/lsp/source_edits.dart' as server;
 import 'package:analysis_server/src/protocol_server.dart' as server;
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart' as server;
 import 'package:test/test.dart';
@@ -110,32 +111,56 @@ class MappingTest extends AbstractLspAnalysisServerTest {
   void test_relevanceToSortText() {
     // The expected order is the same as from the highest relevance.
     var expectedOrder = [
-      999999,
       1000,
+      999,
+      998,
       100,
+      99,
       1,
       0,
-    ].map(lsp.relevanceToSortText).toList();
+    ].map(PreciseRelevance.fromInt).map(lsp.relevanceToSortText).toList();
 
-    // Test with inputs in both directions to ensure the results are actually
-    // unique and sorted.
-    var results1 = [
-      999999,
-      1000,
-      100,
-      1,
-      0,
-    ].map(lsp.relevanceToSortText).toList()..sort();
-    var results2 = [
-      0,
-      1,
-      100,
-      1000,
-      999999,
-    ].map(lsp.relevanceToSortText).toList()..sort();
+    var results =
+        [
+            999,
+            100,
+            1,
+            0,
+            99,
+            1000,
+            998,
+          ].map(PreciseRelevance.fromInt).map(lsp.relevanceToSortText).toList()
+          ..sort();
 
-    expect(results1, equals(expectedOrder));
-    expect(results2, equals(expectedOrder));
+    expect(results, equals(expectedOrder));
+  }
+
+  void test_relevanceToSortText_values() {
+    expect(
+      lsp.relevanceToSortText(PreciseRelevance.fromInt(1000)),
+      equals('8999999'),
+    );
+    expect(
+      lsp.relevanceToSortText(PreciseRelevance.maximum),
+      equals('8999999'),
+    );
+    expect(
+      lsp.relevanceToSortText(const PreciseRelevance(524.6114)),
+      equals('9475388'),
+    );
+    expect(
+      lsp.relevanceToSortText(const PreciseRelevance(524.6116)),
+      equals('9475387'),
+    );
+    expect(
+      lsp.relevanceToSortText(const PreciseRelevance(500.0)),
+      equals('9499999'),
+    );
+    expect(
+      lsp.relevanceToSortText(PreciseRelevance.fromInt(0)),
+      equals('9999999'),
+    );
+    expect(lsp.relevanceToSortText(PreciseRelevance.zero), equals('9999999'));
   }
 
   /// Verifies that [kind] maps to [expectedKind] when the client supports
