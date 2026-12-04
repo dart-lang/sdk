@@ -1,0 +1,16 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method writeBeforeClosure(core::Object x) → dynamic
+  ;
+static method writeAfterClosure(core::Object x) → dynamic
+  ;
+static method lateInitializer(core::Object x) → dynamic
+  ;
+static method awaitInClosure(core::Object x) → dynamic
+  ;
+static method awaitInClosureWriteAfter(core::Object x) → dynamic
+  ;
+static method main() → dynamic
+  ;

@@ -82,6 +82,7 @@ apis
 app
 apparently
 applicable
+approximated
 approximation
 apps
 arbiter
@@ -493,6 +494,7 @@ demands
 demangle
 demangled
 demonstrated
+demotes
 dep
 depended
 dependency's
@@ -1230,6 +1232,7 @@ nameless
 namer
 nano
 nanosecond
+narrowed
 native\$
 natively
 nativewrappers

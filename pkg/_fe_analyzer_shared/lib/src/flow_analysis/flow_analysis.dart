@@ -8214,14 +8214,17 @@ class _FlowAnalysisImpl<
     // Therefore, any variables that are read within the current local function,
     // and written to anywhere, but not declared in the current local function,
     // might potentially get written to, blowing away any promotions that are
-    // currently in effect.
+    // currently in effect. (If the `closure-creation-order` experiment is
+    // enabled, "written to anywhere" is narrowed to "might be written after
+    // the current local function is created", since the current local
+    // function can't execute before it's created.)
     //
     // Note: suspensions are *not* the only points at which enclosing functions
     // may execute, so this demotion is not sufficient for soundness. See the
     // comment in [_functionExpression_begin] for details.
     if (_enclosingFunctionExpressionInfoStack case [..., var info]) {
       Set<PromotionKey> variablesToDemote = info.read
-          .intersection(_assignedVariables.anywhere.written)
+          .intersection(_variablesWrittenAfterCreation(info))
           .difference(info.declared);
       _setCurrent(
         _current.conservativeJoin(
@@ -9064,12 +9067,15 @@ class _FlowAnalysisImpl<
     _stack.add(new _FunctionExpressionContext(current, _anonymousBlockContext));
     _anonymousBlockContext = null;
     // Inside the function expression (or late initializer), any variable that
-    // is written *anywhere* has its promotions discarded, since the write
-    // might have happened before the function expression executes. But only
-    // variables that are written inside *some* function expression or late
-    // initializer are marked as write captured (and hence made ineligible for
-    // further promotion). Variables that are written solely by enclosing
-    // functions may still be promoted inside the function expression.
+    // might be written after the function expression is created has its
+    // promotions discarded, since the write might have happened before the
+    // function expression executes. (If the `closure-creation-order`
+    // experiment is disabled, this is conservatively approximated as any
+    // variable that is written *anywhere*.) But only variables that are
+    // written inside *some* function expression or late initializer are
+    // marked as write captured (and hence made ineligible for further
+    // promotion). Variables that are written solely by enclosing functions
+    // may still be promoted inside the function expression.
     //
     // That is based on the assumption that, while the function expression is
     // executing, enclosing functions can only execute at points where the
@@ -9090,7 +9096,7 @@ class _FlowAnalysisImpl<
     _setCurrent(
       current.conservativeJoin(
         this,
-        _assignedVariables.anywhere.written,
+        _variablesWrittenAfterCreation(info),
         _assignedVariables.anywhere.captured,
       ),
       offset: offset,
@@ -9904,6 +9910,20 @@ class _FlowAnalysisImpl<
       unpromotedType: unpromotedType,
     );
   }
+
+  /// Returns the set of variables that might be written after the closure (or
+  /// late variable initializer) described by [info] is created, and hence
+  /// might have changed by the time it executes.
+  ///
+  /// If the `closure-creation-order` experiment is enabled, this is
+  /// [AssignedVariables.writtenAfter]. Otherwise, it's conservatively
+  /// approximated as every variable written anywhere in the code being
+  /// analyzed.
+  Set<PromotionKey> _variablesWrittenAfterCreation(
+    AssignedVariablesNodeInfo info,
+  ) => typeAnalyzerOptions.closureCreationOrderEnabled
+      ? _assignedVariables.writtenAfter(info)
+      : _assignedVariables.anywhere.written;
 
   /// Common logic for handling writes to variables, whether they occur as part
   /// of an ordinary assignment or a pattern assignment.

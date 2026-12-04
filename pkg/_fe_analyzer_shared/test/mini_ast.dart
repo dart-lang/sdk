@@ -1337,11 +1337,17 @@ class Conditional extends Expression {
   void preVisitInternal(PreVisitor visitor) {
     condition.preVisit(visitor);
     _syntheticAfterQuestionOffset = visitor.generateSyntheticOffset();
+    visitor._assignedVariables.beginExclusiveGroup();
+    visitor._assignedVariables.beginArm();
     visitor._assignedVariables.beginNode();
     ifTrue.preVisit(visitor);
     _syntheticAfterColonOffset = visitor.generateSyntheticOffset();
     visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endArm();
+    // Since the "else" branch is last, it doesn't need to be marked as an arm
+    // (see [AssignedVariables.beginExclusiveGroup]).
     ifFalse.preVisit(visitor);
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -1951,6 +1957,8 @@ class Harness {
 
   bool? _promotionChainIntersectionJoinEnabled;
 
+  bool? _closureCreationOrderEnabled;
+
   Type? _thisType;
 
   late final Map<String, _PropertyElement?> _members = {
@@ -1979,6 +1987,8 @@ class Harness {
   bool _fieldPromotionEnabled = true;
 
   final List<_Checkpoint> _checkpoints = [];
+
+  bool get closureCreationOrderEnabled => _closureCreationOrderEnabled ?? false;
 
   bool get inferenceUpdate3Enabled => _inferenceUpdate3Enabled ?? true;
 
@@ -2085,7 +2095,13 @@ class Harness {
         soundFlowAnalysisEnabled: soundFlowAnalysisEnabled,
         promotionChainIntersectionJoinEnabled:
             promotionChainIntersectionJoinEnabled,
+        closureCreationOrderEnabled: closureCreationOrderEnabled,
       );
+
+  void disableClosureCreationOrder() {
+    assert(!_started);
+    _closureCreationOrderEnabled = false;
+  }
 
   void disableFieldPromotion() {
     assert(!_started);
@@ -2125,6 +2141,11 @@ class Harness {
   void disableThisPromotion() {
     assert(!_started);
     _thisPromotionEnabled = false;
+  }
+
+  void enableClosureCreationOrder() {
+    assert(!_started);
+    _closureCreationOrderEnabled = true;
   }
 
   /// Attempts to look up a member named [memberName] in the given [type].  If
@@ -2340,12 +2361,18 @@ abstract class IfBase extends Statement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
+    visitor._assignedVariables.beginExclusiveGroup();
+    visitor._assignedVariables.beginArm();
     visitor._assignedVariables.beginNode();
     _syntheticThenBeginOffset = visitor.generateSyntheticOffset();
     ifTrue.preVisit(visitor);
     visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endArm();
     _syntheticElseBeginOffset = visitor.generateSyntheticOffset();
+    // Since the "else" branch is last, it doesn't need to be marked as an arm
+    // (see [AssignedVariables.beginExclusiveGroup]).
     ifFalse?.preVisit(visitor);
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -2533,12 +2560,18 @@ abstract class IfElementBase extends CollectionElement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
+    visitor._assignedVariables.beginExclusiveGroup();
+    visitor._assignedVariables.beginArm();
     visitor._assignedVariables.beginNode();
     _syntheticThenBeginOffset = visitor.generateSyntheticOffset();
     ifTrue.preVisit(visitor);
     visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endArm();
     _syntheticElseBeginOffset = visitor.generateSyntheticOffset();
+    // Since the "else" branch is last, it doesn't need to be marked as an arm
+    // (see [AssignedVariables.beginExclusiveGroup]).
     ifFalse?.preVisit(visitor);
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override

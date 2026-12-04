@@ -20,6 +20,11 @@ abstract class Feature {
   /// Feature information for class modifiers.
   static final class_modifiers = ExperimentalFeatures.class_modifiers;
 
+  /// Feature information for closure creation order.
+  @experimental
+  static final closure_creation_order =
+      ExperimentalFeatures.closure_creation_order;
+
   /// Feature information for number literal digit separators.
   static final digit_separators = ExperimentalFeatures.digit_separators;
 

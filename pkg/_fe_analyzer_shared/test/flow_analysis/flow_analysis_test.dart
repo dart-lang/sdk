@@ -15025,6 +15025,319 @@ main() {
       });
     });
   });
+
+  group('Closure creation order:', () {
+    test('write before closure: promoted when enabled', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.write(expr('Object?')),
+        x.as_('int'),
+        localFunction([checkPromoted(x, 'int')]),
+      ]);
+    });
+
+    test('write before closure: not promoted when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.write(expr('Object?')),
+        x.as_('int'),
+        localFunction([checkNotPromoted(x)]),
+      ]);
+    });
+
+    test('write after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        localFunction([checkNotPromoted(x)]),
+        x.write(expr('Object?')),
+      ]);
+    });
+
+    test('write captured by an earlier closure: not promoted', () {
+      // Write-capture is unaffected by the experiment.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        localFunction([x.write(expr('Object?'))]),
+        x.as_('int'),
+        checkNotPromoted(x),
+        localFunction([checkNotPromoted(x)]),
+      ]);
+    });
+
+    test('write before closure in an enclosing loop: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        while_(expr('bool'), [
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+        ]),
+      ]);
+    });
+
+    test('write in a loop before closure: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        while_(expr('bool'), [x.write(expr('Object?'))]),
+        x.as_('int'),
+        localFunction([checkPromoted(x, 'int')]),
+      ]);
+    });
+
+    test('write in a loop after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        localFunction([checkNotPromoted(x)]),
+        do_([x.write(expr('Object?'))], expr('bool')),
+      ]);
+    });
+
+    test('implicit write of for-in loop variable: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        forEachWithVariableSet(x, expr('List<Object?>'), [
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+        ]),
+      ]);
+    });
+
+    test('variable declared inside the loop, written before closure: '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        while_(expr('bool'), [
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('write in a later branch of an if statement: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        if_(
+          expr('bool'),
+          [
+            localFunction([checkPromoted(x, 'int')]),
+          ],
+          [x.write(expr('Object?'))],
+        ),
+      ]);
+    });
+
+    test('write in a later branch of an if statement: not promoted when '
+        'disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        if_(
+          expr('bool'),
+          [
+            localFunction([checkNotPromoted(x)]),
+          ],
+          [x.write(expr('Object?'))],
+        ),
+      ]);
+    });
+
+    test('write after an if statement containing the closure: not '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        if_(expr('bool'), [
+          localFunction([checkNotPromoted(x)]),
+        ]),
+        x.write(expr('Object?')),
+      ]);
+    });
+
+    test('write in a later branch of a conditional expression: '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.addLub('Object?', 'void Function()', 'Object?');
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        expr('bool').conditional(
+          localFunction([checkPromoted(x, 'int')]),
+          x.write(expr('Object?')),
+        ),
+      ]);
+    });
+
+    test('late initializer, write before: promoted', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.write(expr('Object?')),
+        x.as_('int'),
+        declare(
+          y,
+          isLate: true,
+          initializer: second(checkPromoted(x, 'int'), expr('int')),
+        ),
+      ]);
+    });
+
+    test('late initializer, write after: not promoted', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        declare(
+          y,
+          isLate: true,
+          initializer: second(checkNotPromoted(x), expr('int')),
+        ),
+        x.write(expr('Object?')),
+      ]);
+    });
+
+    test('nested closure, write in outer closure before inner one: '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        localFunction([
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('nested closure, write in outer closure after inner one: not '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        localFunction([
+          declare(x, initializer: expr('Object?')),
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+          x.write(expr('Object?')),
+        ]),
+      ]);
+    });
+
+    group('field promotion:', () {
+      test('write before closure: promoted when enabled', () {
+        h.addMember('C', '_field', 'Object?', promotable: true);
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'C', initializer: expr('C')),
+          x.write(expr('C')),
+          if_(x.property('_field').eq(nullLiteral), [return_()]),
+          localFunction([checkPromoted(x.property('_field'), 'Object')]),
+        ]);
+      });
+
+      test('write before closure: not promoted when disabled', () {
+        h.addMember('C', '_field', 'Object?', promotable: true);
+        var x = Var('x');
+        h.disableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'C', initializer: expr('C')),
+          x.write(expr('C')),
+          if_(x.property('_field').eq(nullLiteral), [return_()]),
+          localFunction([checkNotPromoted(x.property('_field'))]),
+        ]);
+      });
+
+      test('write after closure: not promoted', () {
+        h.addMember('C', '_field', 'Object?', promotable: true);
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'C', initializer: expr('C')),
+          if_(x.property('_field').eq(nullLiteral), [return_()]),
+          localFunction([checkNotPromoted(x.property('_field'))]),
+          x.write(expr('C')),
+        ]);
+      });
+    });
+
+    group('suspension:', () {
+      test('write before closure: not demoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          localFunction([
+            x.as_('int'),
+            await_(expr('Future<void>')),
+            checkPromoted(x, 'int'),
+          ]),
+        ]);
+      });
+
+      test('write before closure: demoted when disabled', () {
+        var x = Var('x');
+        h.disableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          localFunction([
+            x.as_('int'),
+            await_(expr('Future<void>')),
+            checkNotPromoted(x),
+          ]),
+        ]);
+      });
+
+      test('write after closure: demoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          localFunction([
+            x.as_('int'),
+            await_(expr('Future<void>')),
+            checkNotPromoted(x),
+          ]),
+          x.write(expr('Object?')),
+        ]);
+      });
+    });
+  });
 }
 
 /// Returns the appropriate matcher for expecting an assertion error to be

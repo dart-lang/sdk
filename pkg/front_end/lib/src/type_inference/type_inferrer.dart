@@ -199,6 +199,8 @@ class TypeInferrerImpl implements TypeInferrer {
             .libraryFeatures
             .promotionChainIntersectionJoin
             .isEnabled,
+        closureCreationOrderEnabled:
+            libraryBuilder.libraryFeatures.closureCreationOrder.isEnabled,
       );
 
   bool get isClosureContextLoweringEnabled =>

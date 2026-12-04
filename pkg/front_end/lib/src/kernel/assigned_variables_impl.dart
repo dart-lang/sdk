@@ -252,7 +252,6 @@ class AssignedVariablesImpl
   }
 
   @override
-  // Coverage-ignore(suite): Not run.
   Set<PromotionKey> writtenAfter(AssignedVariablesNodeInfo info) {
     return _delegate.writtenAfter(info);
   }

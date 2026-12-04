@@ -26,13 +26,13 @@ main(List<String> args) {
     args: args,
     createUriForFileName: createUriForFileName,
     onFailure: onFailure,
-    runTest: runTestFor(const _TypePromotionDataComputer(), [
+    runTest: runTestFor(const TypePromotionDataComputer(), [
       analyzerDefaultConfig,
     ]),
   );
 }
 
-class _TypePromotionDataComputer extends DataComputer<DartType> {
+class TypePromotionDataComputer extends DataComputer<DartType> {
   const new();
 
   @override
