@@ -177,6 +177,32 @@ class FlowAnalysisHelper {
     }
   }
 
+  /// Computes the [AssignedVariables] map for the given [node].
+  AssignedVariables<AstNodeImpl, PromotableElementImpl>
+  computeAssignedVariables(
+    AstNodeImpl node,
+    List<FormalParameterElementImpl>? parameters, {
+    bool retainDataForTesting = false,
+    void Function(AstVisitor2<Object?> visitor)? visit,
+  }) {
+    AssignedVariables<AstNodeImpl, PromotableElementImpl> assignedVariables =
+        retainDataForTesting
+        ? AssignedVariablesForTesting()
+        : AssignedVariables();
+    var assignedVariablesVisitor = _AssignedVariablesVisitor(
+      assignedVariables,
+      typeAnalyzerOptions: typeAnalyzerOptions,
+    );
+    assignedVariablesVisitor._declareParameters(parameters);
+    if (visit != null) {
+      visit(assignedVariablesVisitor);
+    } else {
+      node.visitChildren2(assignedVariablesVisitor);
+    }
+    assignedVariables.finish();
+    return assignedVariables;
+  }
+
   void continueStatement(ContinueStatement node) {
     var target = getLabelTarget(node, node.label?.element, isBreak: false);
     flow!.handleContinue(target, offset: node.semicolon.offset);
@@ -452,29 +478,6 @@ class FlowAnalysisHelper {
     var result = operation();
     flowAnalysisRoot_exit();
     return result;
-  }
-
-  /// Computes the [AssignedVariables] map for the given [node].
-  static AssignedVariables<AstNodeImpl, PromotableElementImpl>
-  computeAssignedVariables(
-    AstNodeImpl node,
-    List<FormalParameterElementImpl>? parameters, {
-    bool retainDataForTesting = false,
-    void Function(AstVisitor2<Object?> visitor)? visit,
-  }) {
-    AssignedVariables<AstNodeImpl, PromotableElementImpl> assignedVariables =
-        retainDataForTesting
-        ? AssignedVariablesForTesting()
-        : AssignedVariables();
-    var assignedVariablesVisitor = _AssignedVariablesVisitor(assignedVariables);
-    assignedVariablesVisitor._declareParameters(parameters);
-    if (visit != null) {
-      visit(assignedVariablesVisitor);
-    } else {
-      node.visitChildren2(assignedVariablesVisitor);
-    }
-    assignedVariables.finish();
-    return assignedVariables;
   }
 
   /// Return the target of the `break` or `continue` statement with the
@@ -1095,7 +1098,9 @@ class TypeSystemOperations
 class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   final AssignedVariables<AstNode, PromotableElementImpl> assignedVariables;
 
-  new(this.assignedVariables);
+  final TypeAnalyzerOptions typeAnalyzerOptions;
+
+  new(this.assignedVariables, {required this.typeAnalyzerOptions});
 
   @override
   void visitAnonymousMethodInvocation(AnonymousMethodInvocation node) {
@@ -1483,7 +1488,18 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
             assignedVariables.declare(loopVariable);
           case ForEachPartsWithPatternImpl():
             forLoopParts.metadata.accept2(this);
-            forLoopParts.pattern.accept2(this);
+            if (!typeAnalyzerOptions.closureCreationOrderEnabled) {
+              // Without the "closure-creation-order" feature, the pattern's
+              // variables are declared outside the loop node, so the pattern
+              // is visited outside it too.
+              forLoopParts.pattern.accept2(this);
+            }
+            // The pattern's variables are declared here. With the
+            // "closure-creation-order" feature, they're then moved into the
+            // loop node (see below). This way, if the metadata refers to one
+            // of them (an error, but [ScopeAnalyzer] resolves it to the
+            // pattern variable anyway), the reference is moved into the loop
+            // node too.
             for (var variable in forLoopParts.variables) {
               assignedVariables.declare(variable);
             }
@@ -1493,6 +1509,16 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
           // The loop variable is declared inside the loop node, since each
           // iteration gets a fresh copy of it.
           assignedVariables.moveDeclarationIntoCurrentNode(loopVariable);
+        }
+        if (typeAnalyzerOptions.closureCreationOrderEnabled &&
+            forLoopParts is ForEachPartsWithPatternImpl) {
+          // With the "closure-creation-order" feature, the pattern's variables
+          // are declared inside the loop node, since each iteration gets fresh
+          // copies of them.
+          for (var variable in forLoopParts.variables) {
+            assignedVariables.moveDeclarationIntoCurrentNode(variable);
+          }
+          forLoopParts.pattern.accept2(this);
         }
         body.accept2(this);
         assignedVariables.endNode(node, isLoop: true);

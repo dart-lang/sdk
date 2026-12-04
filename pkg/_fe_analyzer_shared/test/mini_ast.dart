@@ -2234,7 +2234,10 @@ class Harness {
   }) {
     try {
       _started = true;
-      var visitor = PreVisitor(typeAnalyzer.errors);
+      var visitor = PreVisitor(
+        typeAnalyzer.errors,
+        closureCreationOrderEnabled: closureCreationOrderEnabled,
+      );
       var b = Block._(statements, location: computeLocation());
       b.preVisit(visitor);
       flow = FlowAnalysis<Node, Statement, Expression, Var>(
@@ -4643,12 +4646,20 @@ class PatternForIn extends Statement {
     var variableBinder = _VariableBinder(visitor);
     variableBinder.casePatternStart();
     pattern.preVisit(visitor, variableBinder, isInAssignment: false);
-    variableBinder.casePatternFinish();
+    var variables = variableBinder.casePatternFinish();
     variableBinder.finish();
     _syntheticBeforeExpressionOffset = visitor.generateSyntheticOffset();
     expression.preVisit(visitor);
 
     visitor._assignedVariables.beginNode();
+    if (visitor.closureCreationOrderEnabled) {
+      // As in both front ends, with the "closure-creation-order" feature, the
+      // pattern's variables are considered to be declared inside the loop,
+      // since each iteration gets fresh copies of them.
+      for (var variable in variables.values) {
+        visitor._assignedVariables.moveDeclarationIntoCurrentNode(variable);
+      }
+    }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(this, isLoop: true);
@@ -4709,12 +4720,20 @@ class PatternForInElement extends CollectionElement {
     var variableBinder = _VariableBinder(visitor);
     variableBinder.casePatternStart();
     pattern.preVisit(visitor, variableBinder, isInAssignment: false);
-    variableBinder.casePatternFinish();
+    var variables = variableBinder.casePatternFinish();
     variableBinder.finish();
     _syntheticBeforeExpressionOffset = visitor.generateSyntheticOffset();
     expression.preVisit(visitor);
 
     visitor._assignedVariables.beginNode();
+    if (visitor.closureCreationOrderEnabled) {
+      // As in both front ends, with the "closure-creation-order" feature, the
+      // pattern's variables are considered to be declared inside the loop,
+      // since each iteration gets fresh copies of them.
+      for (var variable in variables.values) {
+        visitor._assignedVariables.moveDeclarationIntoCurrentNode(variable);
+      }
+    }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(this, isLoop: true);
@@ -5013,7 +5032,10 @@ class PreVisitor {
   /// side has been pre-visited, since that's when they are executed.
   List<Var>? _pendingPatternAssignmentWrites;
 
-  new(this.errors);
+  /// Whether the "closure-creation-order" feature is enabled.
+  final bool closureCreationOrderEnabled;
+
+  new(this.errors, {required this.closureCreationOrderEnabled});
 
   int generateSyntheticOffset() => _nextSyntheticOffset++;
 }

@@ -204,6 +204,67 @@ void forInLoopVariable_writeAfter(List<Object> list) {
   }
 }
 
+// Each iteration of a pattern for-in loop gets fresh copies of the pattern's
+// variables (see https://github.com/dart-lang/language/issues/4821).
+
+void patternForInVariable_writeBefore(List<List<Object>> list) {
+  for (var [x] in list) {
+    x = 'a';
+    if (x is int) {
+      () {
+        /*int*/
+        x;
+      };
+    }
+  }
+}
+
+void patternForInVariable_writeAfter(List<List<Object>> list) {
+  for (var [x] in list) {
+    if (x is int) {
+      () {
+        x;
+      };
+    }
+    x = 'a';
+  }
+}
+
+void patternForInVariable_laterWriteCapture(List<List<Object>> list) {
+  for (var [x] in list) {
+    if (x is int) {
+      /*int*/
+      x;
+    }
+    () {
+      x = 'a';
+    };
+  }
+}
+
+void patternForInVariable_earlierWriteCapture(List<List<Object>> list) {
+  for (var [x] in list) {
+    () {
+      x = 'a';
+    };
+    if (x is int) {
+      x;
+    }
+  }
+}
+
+void patternForInElementVariable_laterWriteCapture(List<List<Object>> list) {
+  [
+    for (var [x] in list)
+      [
+        if (x is int) /*int*/ x,
+        () {
+          x = 'a';
+        },
+      ],
+  ];
+}
+
 void labeledSwitchCase(Object x, int i) {
   switch (i) {
     L:

@@ -12,5 +12,9 @@ static method awaitInClosure(core::Object x) → dynamic
   ;
 static method awaitInClosureWriteAfter(core::Object x) → dynamic
   ;
+static method patternForInLaterWriteCapture(core::List<core::List<core::Object>> list) → dynamic
+  ;
+static method patternForInElementLaterWriteCapture(core::List<core::List<core::Object>> list) → dynamic
+  ;
 static method main() → dynamic
   ;

@@ -7195,6 +7195,15 @@ class BodyBuilderImpl extends StackListenerImpl
       // its declaration into the loop node, since each iteration gets a fresh
       // copy of it.
       assignedVariables.moveDeclarationIntoCurrentNode(declaration.variable);
+    } else if (pattern is InternalPattern &&
+        libraryFeatures.closureCreationOrder.isEnabled) {
+      // Similarly, the pattern's variables were declared before the iterable
+      // was parsed. With the "closure-creation-order" feature, they're
+      // considered to be declared inside the loop, since each iteration gets
+      // fresh copies of them.
+      for (InternalPatternVariable variable in pattern.patternVariables) {
+        assignedVariables.moveDeclarationIntoCurrentNode(variable);
+      }
     }
   }
 

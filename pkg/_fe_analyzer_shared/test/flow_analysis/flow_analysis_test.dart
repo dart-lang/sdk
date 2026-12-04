@@ -14882,6 +14882,96 @@ main() {
       ]);
     });
 
+    test('pattern for-in with variable, enabled', () {
+      // With the "closure-creation-order" feature, the pattern's variables are
+      // declared inside the loop, so a write to one of them before the closure
+      // in the same iteration isn't in the closure's `writtenAfter` set.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          localFunction([]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in with variable, disabled', () {
+      // Without the "closure-creation-order" feature, the pattern's variables
+      // are declared outside the loop, so a write to one of them anywhere in
+      // the loop is in the closure's `writtenAfter` set.
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          localFunction([]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in element with variable, enabled', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        listLiteral(elementType: 'dynamic', [
+          patternForInElement(
+            x.pattern(),
+            expr('List<Object?>'),
+            second(x.write(expr('Object?')), localFunction([])),
+          ),
+        ]),
+      ]);
+    });
+
+    group(
+      'pattern for-in with variable used later in the pattern, enabled:',
+      () {
+        // This is invalid code, since a refutable pattern can't be used in an
+        // irrefutable context. Since mini_ast's pre-pass (like the CFE's)
+        // visits the pattern before the loop node begins, the uses of `x` are
+        // initially recorded outside the loop node. They need to be moved into
+        // the loop node along with the declaration of `x`; otherwise the
+        // pre-pass's sanity checks fail.
+        for (var (description, makeOperand)
+            in <(String, ProtoExpression Function(Var))>[
+              ('read', (x) => x),
+              ('write', (x) => x.write(intLiteral(0))),
+              ('read captured', (x) => localFunction([x])),
+              (
+                'write captured',
+                (x) => localFunction([x.write(intLiteral(0))]),
+              ),
+            ]) {
+          test(description, () {
+            var x = Var('x');
+            h.enableClosureCreationOrder();
+            h.run(
+              [
+                patternForIn(
+                  x
+                      .pattern(type: 'int')
+                      .and(
+                        relationalPattern(
+                          '==',
+                          makeOperand(x),
+                          errorId: 'PATTERN',
+                        ),
+                      ),
+                  expr('List<int>'),
+                  [],
+                )..errorId = 'CONTEXT',
+              ],
+              expectedErrors: {
+                'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                    'context: CONTEXT)',
+              },
+            );
+          });
+        }
+      },
+    );
+
     test('for each with variable set', () {
       // The implicit write to `x` happens at the start of each loop
       // iteration, so it's after the closure is created.
@@ -15303,6 +15393,160 @@ main() {
       h.enableClosureCreationOrder();
       h.run([
         forEachWithVariableDecl(x, expr('List<Object?>'), [
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+          x.write(expr('Object?')),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured later in the body: '
+        'promoted when enabled', () {
+      // Each iteration gets fresh copies of the pattern's variables, so the
+      // loop's conservative join isn't applied to them (see
+      // https://github.com/dart-lang/language/issues/4821).
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.as_('int'),
+          checkPromoted(x, 'int'),
+          localFunction([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured later in the body: '
+        'not promoted when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.as_('int'),
+          checkNotPromoted(x),
+          localFunction([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written later in the body: promotion from '
+        'matching kept when enabled', () {
+      // Matching `int? x` against `int` promotes `x` to `int`. Since the
+      // loop's conservative join isn't applied to `x`, the promotion is kept
+      // until `x` is written (see
+      // https://github.com/dart-lang/language/issues/4821).
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(type: 'int?'), expr('List<int>'), [
+          checkPromoted(x, 'int'),
+          x.write(nullLiteral),
+          checkNotPromoted(x),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written later in the body: promotion from '
+        'matching discarded when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(type: 'int?'), expr('List<int>'), [
+          checkNotPromoted(x),
+          x.write(nullLiteral),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in element variable, write captured later: promoted '
+        'when enabled', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        listLiteral(elementType: 'dynamic', [
+          patternForInElement(
+            x.pattern(),
+            expr('List<Object?>'),
+            second(
+              x.as_('int'),
+              second(
+                x.readAndCheckPromotedType((t) => expect(t?.type, 'int')),
+                localFunction([x.write(expr('Object?'))]),
+              ),
+            ),
+          ),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in element variable, write captured later: not '
+        'promoted when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        listLiteral(elementType: 'dynamic', [
+          patternForInElement(
+            x.pattern(),
+            expr('List<Object?>'),
+            second(
+              x.as_('int'),
+              second(
+                x.readAndCheckPromotedType((t) => expect(t, isNull)),
+                localFunction([x.write(expr('Object?'))]),
+              ),
+            ),
+          ),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured earlier in the body: not '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          localFunction([x.write(expr('Object?'))]),
+          x.as_('int'),
+          checkNotPromoted(x),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured in a nested loop: not '
+        'promoted', () {
+      // A closure created in an earlier iteration of the inner loop writes the
+      // same copy of `x`.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          while_(expr('bool'), [
+            x.as_('int'),
+            checkNotPromoted(x),
+            localFunction([x.write(expr('Object?'))]),
+          ]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written before closure: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
           x.as_('int'),
           localFunction([checkNotPromoted(x)]),
           x.write(expr('Object?')),

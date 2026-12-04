@@ -56,10 +56,40 @@ awaitInClosureWriteAfter(Object x) {
   return f;
 }
 
+patternForInLaterWriteCapture(List<List<Object>> list) {
+  for (var [x] in list) {
+    if (x is int) {
+      x.isEven;
+    }
+    () {
+      x = 'a';
+    };
+  }
+}
+
+patternForInElementLaterWriteCapture(List<List<Object>> list) {
+  return [
+    for (var [x] in list) ...[
+      if (x is int) x.isEven,
+      () {
+        x = 'a';
+      },
+    ],
+  ];
+}
+
 main() {
   writeBeforeClosure(0);
   writeAfterClosure(0);
   lateInitializer(0);
   awaitInClosure(0);
   awaitInClosureWriteAfter(0);
+  patternForInLaterWriteCapture([
+    [0],
+    ['a'],
+  ]);
+  patternForInElementLaterWriteCapture([
+    [0],
+    ['a'],
+  ]);
 }

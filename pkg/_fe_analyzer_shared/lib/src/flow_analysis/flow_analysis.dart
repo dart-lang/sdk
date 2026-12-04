@@ -7883,10 +7883,17 @@ class _FlowAnalysisImpl<
     // The loop's "before" state is recorded before the pattern is matched,
     // since if the iterable is empty, the pattern is never matched. So if
     // matching the pattern makes flow unreachable, the code after the loop is
-    // still reachable. The pre-pass checker is told about the loop in
-    // [patternForIn_bodyBegin], after the pattern's variables are declared,
-    // since the pre-traversal declares them outside the loop node.
+    // still reachable.
     _forEach_bodyBegin(node, offset: offset);
+    if (typeAnalyzerOptions.closureCreationOrderEnabled) {
+      // Each loop iteration gets fresh copies of the pattern's variables, so
+      // the pre-traversals declare them inside the loop node. So the
+      // pre-pass checker is told about the loop before they're declared.
+      // (Otherwise, it's told in [patternForIn_bodyBegin], after they're
+      // declared, since the pre-traversals declare them outside the loop
+      // node.)
+      _prePassChecker?.potentialLoopBegin(isLoop: true);
+    }
     _irrefutablePatternDepth++;
     _pushPattern(
       _pushScrutinee(
@@ -7910,19 +7917,27 @@ class _FlowAnalysisImpl<
     // [patternForIn_beforePattern]), so it has to be popped first.
     _popPattern(null, offset: offset);
     _popScrutinee();
-    // Apply the loop's conservative join again, now that the pattern's
-    // variables have been declared, so that a pattern variable that's written
-    // in the loop body has its promotions discarded (and is write captured, if
-    // it's written in a closure) on entry to the body. (This is not necessary
-    // for soundness; it is here to replicate demotions that existed in
-    // previously shipped versions of Dart, so that user migration cost is
-    // lower.)
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
-    _setCurrent(
-      _current.conservativeJoin(this, info.written, info.captured),
-      offset: offset,
-    );
-    _prePassChecker?.potentialLoopBegin(isLoop: true);
+    if (!typeAnalyzerOptions.closureCreationOrderEnabled) {
+      // Apply the loop's conservative join again, now that the pattern's
+      // variables have been declared, so that a pattern variable that's
+      // written in the loop body has its promotions discarded (and is write
+      // captured, if it's written in a closure) on entry to the body. (This is
+      // not necessary for soundness; it is here to replicate demotions that
+      // existed in previously shipped versions of Dart, so that user migration
+      // cost is lower.) With the "closure-creation-order" feature, this isn't
+      // done, since each loop iteration gets fresh copies of the pattern's
+      // variables. (With that feature, the pre-pass declares the pattern's
+      // variables inside the loop node, so they're not in `info.written` or
+      // `info.captured`, and in valid code, the join would be a no-op anyway.
+      // The main difference is that the pre-pass checker is told about the
+      // loop in [patternForIn_beforePattern] instead of here.)
+      AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+      _setCurrent(
+        _current.conservativeJoin(this, info.written, info.captured),
+        offset: offset,
+      );
+      _prePassChecker?.potentialLoopBegin(isLoop: true);
+    }
   }
 
   @override

@@ -62,10 +62,41 @@ void writeInLaterArgument(int? x) {
   }, x = 0);
 }
 
+void patternForInLaterWriteCapture(List<List<Object>> list) {
+  for (var [x] in list) {
+    if (x is int) {
+      // Without the feature, a pattern for-in variable that a closure later in
+      // the body writes can't be promoted anywhere in the body (see
+      // https://github.com/dart-lang/language/issues/4821).
+      x.expectStaticType<Exactly<Object>>();
+    }
+    () {
+      x = 'a';
+    };
+  }
+}
+
+void patternForInLaterWrite(List<List<int>> list) {
+  for (var [int? x] in list) {
+    // Without the feature, a pattern for-in variable that is written in the
+    // body loses the promotion it gets from matching the pattern on entry to
+    // the body (see https://github.com/dart-lang/language/issues/4821).
+    x.expectStaticType<Exactly<int?>>();
+    x = null;
+  }
+}
+
 main() {
   writeBeforeClosure(0);
   writeBeforeClosure_await(0);
   writeInElseBranch(0);
   writeInElseBranch_late(false);
   writeInLaterArgument(null);
+  patternForInLaterWriteCapture([
+    [0],
+    ['a'],
+  ]);
+  patternForInLaterWrite([
+    [0],
+  ]);
 }

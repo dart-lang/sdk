@@ -184,9 +184,10 @@ patternForInWriteBeforeClosure(List<List<Object?>> xs) {
   /*read={x}, readCaptured={x}, assigned={x}*/
   for (var [x] in xs) {
     x = null;
-    // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-    // of `x` (as in `forInStatementDeclaredVariableWriteBeforeClosure`), so
-    // the write can't happen after the closure is created.
+    // This test runs without the "closure-creation-order" feature, so the
+    // pattern's variables are declared outside the loop. With the feature,
+    // they're declared inside the loop, since each iteration gets fresh copies
+    // of them (see https://github.com/dart-lang/language/issues/4821).
     /*read={x}, writtenAfter={x}*/
     () => x;
   }

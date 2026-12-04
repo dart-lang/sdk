@@ -388,7 +388,8 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   /// Any reads, writes, and captures of [variable] that were recorded in the
   /// enclosing node (since it was declared) are moved too. These could happen
   /// due to invalid code (e.g. `for (@C(x) var x in xs)`, where the analyzer
-  /// resolves `x` in the annotation to the loop variable).
+  /// resolves `x` in the annotation to the loop variable, or
+  /// `for (var (int x && == x) in xs)`).
   void moveDeclarationIntoCurrentNode(Variable variable) {
     assert(!_isFinished);
     assert(_stack.length >= 2);
@@ -630,16 +631,16 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
       }
     }
     // TODO(paulberry): this is conservative for variables declared in the
-    // header of a C-style `for` loop, or by the pattern of a pattern for-in
-    // loop. The language spec gives each loop iteration a fresh copy of such
-    // variables, so writes to them in later iterations (or, for a C-style
-    // `for` loop, in the updaters) can't affect a closure created in the
+    // header of a C-style `for` loop. The language spec gives each loop
+    // iteration a fresh copy of such variables, so writes to them in later
+    // iterations, or in the updaters, can't affect a closure created in the
     // initializer, condition, or body. We could record a loop's header
     // variables and skip them here (and exclude writes to them in the
-    // updaters), except for closures in the updaters of a C-style `for` loop,
-    // since those capture the copy for the next iteration. (The loop variable
-    // of a non-pattern for-in loop doesn't need this, since clients declare
-    // it inside the loop node.)
+    // updaters), except for closures in the updaters, since those capture the
+    // copy for the next iteration. (The variables of a for-in loop don't need
+    // this, since clients declare them inside the loop node; for a pattern
+    // for-in loop, only when the "closure-creation-order" feature is enabled,
+    // since otherwise `writtenAfter` isn't used.)
     for (
       AssignedVariablesNodeInfo? ancestor = info._parent;
       ancestor != null;

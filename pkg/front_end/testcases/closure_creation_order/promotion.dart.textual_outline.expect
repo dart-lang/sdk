@@ -8,4 +8,8 @@ awaitInClosure(Object x) {}
 
 awaitInClosureWriteAfter(Object x) {}
 
+patternForInLaterWriteCapture(List<List<Object>> list) {}
+
+patternForInElementLaterWriteCapture(List<List<Object>> list) {}
+
 main() {}
