@@ -27,4 +27,30 @@ int Function(Object) asFunctionHandle(
   Pointer<NativeFunction<Int64 Function(Handle)>> ptr,
 ) => ptr.asFunction();
 
+@Packed(1)
+final class PackedStruct extends Struct {
+  @Int8()
+  external int a;
+
+  @Float()
+  external double f;
+
+  @Double()
+  external double d;
+}
+
+int loadAbiSpecificInt(Pointer<Int> p) => p.value;
+
+void storeAbiSpecificInt(Pointer<Int> p, int v) {
+  p.value = v;
+}
+
+int loadAbiSpecificIntAtIndex(Pointer<IntPtr> p, int i) => p[i];
+
+void storeAbiSpecificIntAtIndex(Pointer<IntPtr> p, int i, int v) {
+  p[i] = v;
+}
+
+int loadCharAtIndex(Pointer<Char> p, int i) => p[i];
+
 void main() {}

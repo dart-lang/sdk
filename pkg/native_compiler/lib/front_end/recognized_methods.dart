@@ -662,6 +662,105 @@ void buildPointerFromAddress(
   buildAllocatePointer(builder, objectLayout, pointerClass);
 }
 
+ArrayKind _pointerByteDataArrayKind(ObjectLayout objectLayout) =>
+    switch (objectLayout.wordSize) {
+      4 => ArrayKind.uint32ByteData,
+      8 => ArrayKind.uint64ByteData,
+      _ => throw 'Unexpected wordSize ${objectLayout.wordSize}',
+    };
+
+/// Build IR for dart:ffi::_loadPointer.
+void buildFfiLoadPointer(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class pointerClass,
+) {
+  final offsetInBytes = builder.pop();
+  final typedDataBase = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  builder.push(typedDataBase);
+  builder.push(offsetInBytes);
+  builder.addLoadArrayElement(
+    _pointerByteDataArrayKind(objectLayout),
+    const IntType(),
+  );
+  buildAllocatePointer(builder, objectLayout, pointerClass);
+}
+
+/// Build IR for dart:ffi::_storePointer.
+void buildFfiStorePointer(FlowGraphBuilder builder, ObjectLayout objectLayout) {
+  final value = builder.pop();
+  final offsetInBytes = builder.pop();
+  final typedDataBase = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  builder.push(typedDataBase);
+  builder.push(offsetInBytes);
+  builder.push(value);
+  builder.addLoadInstanceField(objectLayout.PointerBase_data);
+  builder.addStoreArrayElement(_pointerByteDataArrayKind(objectLayout));
+  builder.addNullConstant();
+}
+
+/// Build IR for dart:ffi::_loadAbiSpecificInt, _loadAbiSpecificIntAtIndex,
+/// _storeAbiSpecificInt and _storeAbiSpecificIntAtIndex.
+///
+/// These methods should be expanded at call sites as they require
+/// a constant AbiSpecificInteger type argument.
+void buildFfiLoadStoreAbiSpecificInt(
+  FlowGraphBuilder builder,
+  FfiUtils ffiUtils,
+  ffi_abi.Abi targetAbi, {
+  required bool isStore,
+  required bool atIndex,
+}) {
+  final value = isStore ? builder.pop() : null;
+  final index = atIndex ? builder.pop() : null;
+  final offsetInBytes = builder.pop();
+  final typedDataBase = builder.pop();
+  final typeArgs = builder.pop();
+
+  final typeArg = switch (typeArgs) {
+    Constant(
+      value: ConstantValue(constant: TypeArgumentsConstant(:var types)),
+    ) =>
+      types.single,
+    _ =>
+      throw 'Expected constant type argument for AbiSpecificInteger load/store, got $typeArgs',
+  };
+  if (typeArg is! ast.InterfaceType) {
+    throw 'Unexpected AbiSpecificInteger type argument ${typeArg.runtimeType} $typeArg';
+  }
+  final ffiType = ffiUtils.getFfiType(typeArg.classNode, targetAbi);
+  final arrayKind = switch (ffiType) {
+    .int8 => ArrayKind.int8ByteData,
+    .uint8 => ArrayKind.uint8ByteData,
+    .int16 => ArrayKind.int16ByteData,
+    .uint16 => ArrayKind.uint16ByteData,
+    .int32 => ArrayKind.int32ByteData,
+    .uint32 => ArrayKind.uint32ByteData,
+    .int64 => ArrayKind.int64ByteData,
+    .uint64 => ArrayKind.uint64ByteData,
+    _ =>
+      throw "AbiSpecificInteger '${typeArg.classNode.name}' is missing mapping for '$targetAbi'.",
+  };
+
+  builder.push(typedDataBase);
+  builder.push(offsetInBytes);
+  if (atIndex) {
+    builder.push(index!);
+    builder.addIntConstant(arrayKind.elementSize);
+    builder.addBinaryIntOp(.mul);
+    builder.addBinaryIntOp(.add);
+  }
+  if (isStore) {
+    builder.push(value!);
+    builder.addStoreArrayElement(arrayKind);
+    builder.addNullConstant();
+  } else {
+    builder.addLoadArrayElement(arrayKind, const IntType());
+  }
+}
+
 /// Build IR for dart:ffi::Native._addressOf.
 ///
 /// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/use_sites.dart)
@@ -991,12 +1090,12 @@ extension on ArrayKind {
     .twoByteString => throw 'ArrayKind.elementType is not defined for $this',
   };
   int get elementSize => switch (this) {
-    .uint8List => 1,
-    .uint16List => 2,
-    .uint32List => 4,
-    .uint64List => 8,
+    .uint8List || .int8ByteData || .uint8ByteData => 1,
+    .uint16List || .int16ByteData || .uint16ByteData => 2,
+    .uint32List || .int32ByteData || .uint32ByteData => 4,
+    .uint64List || .int64ByteData || .uint64ByteData => 8,
     .int32x4List => 16,
-    _ => throw 'ArrayKind.elementSizeInBytes is not defined for $this',
+    _ => throw 'ArrayKind.elementSize is not defined for $this',
   };
 }
 
@@ -1109,6 +1208,54 @@ final class VmRecognizedMethods(
         ffiUtils,
         _targetAbi,
         _ffiPointerClass,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_loadAbiSpecificInt',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: false,
+        atIndex: false,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_loadAbiSpecificIntAtIndex',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: false,
+        atIndex: true,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_storeAbiSpecificInt',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: true,
+        atIndex: false,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_storeAbiSpecificIntAtIndex',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: true,
+        atIndex: true,
       );
     }),
   };
@@ -2414,19 +2561,23 @@ final class VmRecognizedMethods(
     ): (FlowGraphBuilder builder) {
       buildInstanceSetter(builder, objectLayout.NativeFinalizer_callback);
     },
-    for (ArrayKind arrayKind in [
-      .int8ByteData,
-      .uint8ByteData,
-      .int16ByteData,
-      .uint16ByteData,
-      .int32ByteData,
-      .uint32ByteData,
-      .int64ByteData,
-      .uint64ByteData,
-    ])
+    for (final (name, arrayKind) in const [
+      ('Int8', ArrayKind.int8ByteData),
+      ('Uint8', ArrayKind.uint8ByteData),
+      ('Int16', ArrayKind.int16ByteData),
+      ('Uint16', ArrayKind.uint16ByteData),
+      ('Int32', ArrayKind.int32ByteData),
+      ('Uint32', ArrayKind.uint32ByteData),
+      ('Int64', ArrayKind.int64ByteData),
+      ('Uint64', ArrayKind.uint64ByteData),
+      ('Float', ArrayKind.float32ByteData),
+      ('FloatUnaligned', ArrayKind.float32ByteData),
+      ('Double', ArrayKind.float64ByteData),
+      ('DoubleUnaligned', ArrayKind.float64ByteData),
+    ]) ...{
       index.getTopLevelProcedure(
         'dart:ffi',
-        '_load${arrayKind.elementName}',
+        '_load$name',
       ): (FlowGraphBuilder builder) {
         buildArrayElementGetter(
           builder,
@@ -2436,22 +2587,25 @@ final class VmRecognizedMethods(
           checkIndex: false,
         );
       },
-    for (ArrayKind arrayKind in [
-      .int8ByteData,
-      .uint8ByteData,
-      .int16ByteData,
-      .uint16ByteData,
-      .int32ByteData,
-      .uint32ByteData,
-      .int64ByteData,
-      .uint64ByteData,
-    ])
       index.getTopLevelProcedure(
         'dart:ffi',
-        '_store${arrayKind.elementName}',
+        '_store$name',
       ): (FlowGraphBuilder builder) {
         buildArrayElementSetter(builder, arrayKind, null, checkIndex: false);
       },
+    },
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_loadPointer',
+    ): (FlowGraphBuilder builder) {
+      buildFfiLoadPointer(builder, objectLayout, _ffiPointerClass);
+    },
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_storePointer',
+    ): (FlowGraphBuilder builder) {
+      buildFfiStorePointer(builder, objectLayout);
+    },
 
     // dart:_vm
     index.getProcedure(
