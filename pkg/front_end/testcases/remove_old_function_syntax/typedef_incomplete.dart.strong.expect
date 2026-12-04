@@ -1,0 +1,117 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:5:9: Error: A typedef needs to specify the type that it aliases.
+// Try using the form 'typedef Name = Type;'.
+// typedef T1
+//         ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:6:1: Error: Can't create typedef from non-type.
+// void f1() {}
+// ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:8:9: Error: A typedef needs to specify the type that it aliases.
+// Try using the form 'typedef Name = Type;'.
+// typedef T2<U>
+//         ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:9:1: Error: Can't create typedef from non-type.
+// sealed class C2 {}
+// ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:11:9: Error: Expected an identifier, but got 'T3'.
+// Try inserting an identifier before 'T3'.
+// typedef T3?
+//         ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:14:9: Error: Expected an identifier, but got 'a'.
+// Try inserting an identifier before 'a'.
+// typedef a.B;
+//         ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:16:9: Error: Expected an identifier, but got 'void'.
+// Try inserting an identifier before 'void'.
+// typedef void
+//         ^^^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:19:13: Error: A typedef needs to specify the type that it aliases.
+// Try using the form 'typedef Name = Type;'.
+// typedef int F6;
+//             ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:21:9: Error: A typedef needs to specify the type that it aliases.
+// Try using the form 'typedef Name = Type;'.
+// typedef T7;
+//         ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:21:11: Error: Can't create typedef from non-type.
+// typedef T7;
+//           ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:24:1: Error: Expected an identifier, but got 'abstract'.
+// Try inserting an identifier before 'abstract'.
+// abstract class C8 {}
+// ^^^^^^^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:27:1: Error: Expected an identifier, but got '@'.
+// Try inserting an identifier before '@'.
+// @deprecated
+// ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:30:9: Error: A typedef needs to specify the type that it aliases.
+// Try using the form 'typedef Name = Type;'.
+// typedef T10
+//         ^^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:31:1: Error: Can't create typedef from non-type.
+// (int, int) f10() => (0, 0);
+// ^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:11:9: Error: Type 'T3' not found.
+// typedef T3?
+//         ^^
+//
+// pkg/front_end/testcases/remove_old_function_syntax/typedef_incomplete.dart:14:9: Error: 'a.B' can't be used as a type because 'a' doesn't refer to an import prefix.
+// typedef a.B;
+//         ^^^
+//
+import self as self;
+import "dart:core" as core;
+
+typedef T1 = invalid-type;
+typedef T2<unrelated U extends core::Object? = dynamic> = invalid-type;
+typedef F6 = () → core::int;
+typedef T7 = invalid-type;
+typedef T10 = invalid-type;
+abstract sealed class C2 extends core::Object {
+  synthetic constructor •() → self::C2
+    : super core::Object::•()
+    ;
+}
+abstract class C8 extends core::Object {
+  synthetic constructor •() → self::C8
+    : super core::Object::•()
+    ;
+}
+@#C5
+class C9 extends core::Object {
+  synthetic constructor •() → self::C9
+    : super core::Object::•()
+    ;
+}
+static field core::int v3 = 0;
+static method f1() → void {}
+static get g5() → core::int
+  return 0;
+static method f10() → (core::int, core::int)
+  return (0, 0);
+static method main() → dynamic {}
+
+constants  {
+  #C1 = "next release"
+  #C2 = 0
+  #C3 = "use"
+  #C4 = core::_DeprecationKind {index:#C2, _name:#C3}
+  #C5 = core::Deprecated {message:#C1, _kind:#C4}
+}

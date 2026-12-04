@@ -1847,10 +1847,10 @@ int x = E(^);
     await assertOpType();
   }
 
-  Future<void> test_functionTypeAlias_name() async {
-    // SimpleIdentifier  FunctionTypeAlias  CompilationUnit
+  Future<void> test_genericTypeAlias_name() async {
+    // SimpleIdentifier  GenericTypeAlias  CompilationUnit
     addTestSource('typedef n^ ;');
-    await assertOpType(typeNames: true);
+    await assertOpType();
   }
 
   Future<void> test_hideCombinator() async {
