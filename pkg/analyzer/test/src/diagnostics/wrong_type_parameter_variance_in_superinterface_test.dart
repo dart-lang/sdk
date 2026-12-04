@@ -36,6 +36,15 @@ class B<X> extends A<F2<X>> {}
 ''');
   }
 
+  test_class_extends_function_parameterType_record() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<X> {}
+class B<X> extends A<void Function((X, int))> {}
+//      ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'X' can't be used contravariantly or invariantly in 'A<void Function((X, int))>'.
+''');
+  }
+
   test_class_extends_function_parameterType_returnType() async {
     await resolveTestCodeWithDiagnostics(r'''
 typedef F1<X> = X Function();
@@ -63,6 +72,22 @@ class A<X> {}
 class B<X> extends A<F2<X>> {}
 //      ^
 // [diag.wrongTypeParameterVarianceInSuperinterface] 'X' can't be used contravariantly or invariantly in 'A<F2<X>>'.
+''');
+  }
+
+  test_class_extends_record() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<X> {}
+class B<X> extends A<(X, int)> {}
+''');
+  }
+
+  test_class_extends_record_function_parameterType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<X> {}
+class B<X> extends A<(void Function(X), int)> {}
+//      ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'X' can't be used contravariantly or invariantly in 'A<(void Function(X), int)>'.
 ''');
   }
 

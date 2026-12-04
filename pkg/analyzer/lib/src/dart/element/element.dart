@@ -33,6 +33,7 @@ import 'package:analyzer/src/dart/constant/value.dart';
 import 'package:analyzer/src/dart/element/annotation_target.dart';
 import 'package:analyzer/src/dart/element/class_hierarchy.dart';
 import 'package:analyzer/src/dart/element/display_string_builder.dart';
+import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/field_name_non_promotability_info.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/element/member.dart';
@@ -11763,6 +11764,12 @@ class TypeParameterElementImpl extends ElementImpl
             computeVarianceInType(formalParameter.type),
           ),
         );
+      }
+      return result;
+    } else if (type is RecordTypeImpl) {
+      var result = shared.Variance.unrelated;
+      for (var field in type.fields) {
+        result = result.meet(computeVarianceInType(field.type));
       }
       return result;
     }
