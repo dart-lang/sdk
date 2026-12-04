@@ -399,6 +399,38 @@ Warm profile:
 
 The time improves more than the instructions, probably because the removed ones were slow: the reads were calls, and allocated objects for values that do not fit into a Smi.
 
+#### Count only analyzed files as immediate in context structure analytics
+
+When analysis completes, `AnalysisServer.reportAnalysisAnalytics` computes statistics for the `contextStructure` event, with analytics enabled or not. It counted every known file under the root of a context as immediate, and computed the library cycle of each of their libraries. In this repository the root is the repository itself, and analysis knows many files under it without computing their cycles: doc imports of libraries that are not analyzed, and URIs of conditional imports that are not selected. So this read the files that their imports reach: in warm `analyzer` 933 files, of which 669 come from one `@docImport` of `package:compiler` in `utf8_bytes_scanner.dart` of `_fe_analyzer_shared`, and 222 from the `dart.library.js_interop` import of `package:http`. Now immediate files are the files that the driver analyzes, whose cycles analysis has already computed.
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 16492, 16301 → 15651, 15646 ms (−4.6%) | 161.29, 161.59 → 154.64, 153.26 G (−4.6%) | 1433, 1449 → 1427, 1505 MiB |
+| analyzer | warm | 1582 → 1408 ms (−11.0% ± 0.7) | 16.05 → 14.24 G (−11.3% ± 0.2) | 495 → 464 MiB |
+| several_packages | cold | 27284, 27467 → 27075, 27646 ms (−0.1%) | 259.13, 260.35 → 258.52, 257.42 G (−0.7%) | 2541, 2446 → 2456, 2557 MiB |
+| several_packages | warm | 2379 → 2342 ms (−1.6% ± 1.0) | 24.42 → 24.01 G (−1.6% ± 0.5) | 655 → 645 MiB |
+
+Warm profile:
+
+| | Before | After | Change |
+|---|---:|---:|---:|
+| All instructions | 16.01G | 14.23G | −11.2% |
+| `AnalysisServer.reportAnalysisAnalytics`, with callees | 1.37G (8.5%) | 0.016G (0.1%) | −99% |
+| `LibraryCycleComputer.compute`, with callees | 5.03G (31.4%) | 3.64G (25.6%) | −28% |
+| `FileSystemState._newFile`, with callees | 6.40G (40.0%) | 5.23G (36.8%) | −18% |
+| Garbage collection marking (`MarkingVisitor`), with callees | 1.82G (11.4%) | 1.40G (9.8%) | −23% |
+
+`reportAnalysisAnalytics` itself, with callees: time from builds with a `Stopwatch` around it (cold: 1 run, warm: mean of 5 runs), instructions from profiles (`analyzer` warm: mean of 3 runs, cold after: mean of 2 runs, others: 1 run):
+
+| Scenario | Mode | Time | Instructions |
+|---|---|---:|---:|
+| analyzer | cold | 761 → 2.9 ms | 6.93G (4.3%) → 0.016G (0.01%) |
+| analyzer | warm | 170 → 2.6 ms | 1.37G (8.5%) → 0.016G (0.1%) |
+| several_packages | cold | 168 → 3.8 ms | 1.67G (0.6%) → 0.029G (0.01%) |
+| several_packages | warm | 42 → 3.4 ms | 0.46G (1.9%) → 0.029G (0.1%) |
+
+What remains are the loops over the known files; nothing under them reads or parses files, or computes library cycles. The time saved in `reportAnalysisAnalytics` is close to the change of the whole `analyzer` runs above: warm 167 ms against 174 ms, cold 758 ms against 748 ms. The benchmark runs `dart analyze` with `--suppress-analytics`, but the statistics are computed in the same way with analytics enabled, so the change is the same. Cold saves more time, because without a cache the new file states parse their files. In `several_packages` the change is small, because `utf8_bytes_scanner.dart` is analyzed there, and the key of its diagnostics includes the library cycles of its doc-imported libraries, so analysis itself reads the files of `package:compiler`; the analytics read 244 files, reached through conditional imports.
+
 ### Limitations
 
 - It measures peak memory, not how much memory the analysis server retains, which is what matters in an IDE. `dart analyze` uses the product AOT runtime, which has no VM service, so it cannot run a full garbage collection and report the live heap.

@@ -389,6 +389,10 @@ abstract class AnalysisServer {
       sessionListener,
       enableBlazeWatcher: enableBlazeWatcher,
       withFineDependencies: options.withFineDependencies,
+      // The search index is only used by the search domain (and IDE-only
+      // assists). When the search feature is disabled (e.g. `dart analyze`),
+      // skip building the index entirely.
+      enableIndex: options.featureSet.search,
     );
 
     _dartFixPrompt =
@@ -1141,11 +1145,16 @@ abstract class AnalysisServer {
         }
       }
       var fileSystemState = driver.fsState;
-      // Capture the known files before the loop to prevent a concurrent
-      // modification exception. The reason for the exception is unknown.
+      // Computing a library cycle can create file states; not expected for
+      // immediate files, but capture the known files to be safe.
       var knownFiles = fileSystemState.knownFiles.toList();
+      // Immediate files are the files added to the driver. Analysis has
+      // computed the library cycles of their libraries. Other known files,
+      // for example doc imports, might have no library cycle yet, and
+      // computing one would read the files that it imports.
+      var addedFiles = driver.addedFiles;
       for (var fileState in knownFiles) {
-        var isImmediate = fileState.path.startsWith(rootPath);
+        var isImmediate = addedFiles.contains(fileState.path);
         if (isImmediate) {
           immediateFileCount++;
           immediateFileLineCount += fileState.lineInfo.lineCount;

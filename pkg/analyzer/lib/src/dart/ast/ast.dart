@@ -2452,6 +2452,7 @@ abstract final class AssignmentExpression
 /// [AssignmentExpression] during the AST migration.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class AssignmentExpression2 implements Expression {
   /// The assignment operator.
   Token get operator;
@@ -23901,6 +23902,7 @@ sealed class ForLoopPartsImpl extends AstNodeImpl implements ForLoopParts {
 ///       | [FieldFormalParameter]
 ///       | [SuperFormalParameter]
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class FormalParameter implements AnnotatedNode, FragmentDeclaringNode {
   /// The token representing either the `const`, `final` or `var` keyword, or
   /// `null` if no keyword was used.
@@ -27293,6 +27295,7 @@ final class FunctionInterfaceInvocationResolutionImpl
 /// An expression that applies an argument list to a function or method.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class FunctionInvocation implements Expression {
   /// The arguments applied by this invocation.
   ArgumentList get argumentList;
@@ -33212,6 +33215,7 @@ enum IncrementOrDecrementPosition { prefix, postfix }
 /// An indexed location used as an assignment destination.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class IndexAssignmentTarget implements AssignmentTarget {
   /// The expression used to compute the index.
   Expression get index;
@@ -33396,6 +33400,7 @@ abstract final class IndexExpression implements MethodReferenceExpression {
 /// A value produced by invoking `operator []`.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class IndexExpression2 implements Expression {
   /// The expression used to compute the index.
   Expression get index;
@@ -42042,6 +42047,7 @@ final class NamedArgumentImpl extends AstNodeImpl
 /// A named destination of an assignment.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class NamedAssignmentTarget implements AssignmentTarget {
   /// The written name.
   Token get name;
@@ -42056,6 +42062,7 @@ abstract final class NamedAssignmentTarget implements AssignmentTarget {
 /// A direct invocation through a written function or method name.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class NamedFunctionInvocation implements FunctionInvocation {
   /// The written function or method name.
   Token get name;
@@ -42531,6 +42538,7 @@ sealed class NamedWriteResolutionWithElementImpl
 /// if any, is evaluated. The resolution describes the selected read operation.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class NameExpression implements Expression {
   /// The written name.
   Token get name;
@@ -49800,6 +49808,7 @@ final class PropertyAccessImpl extends CommentReferableExpressionImpl
 /// A property used as an assignment destination.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class PropertyAssignmentTarget
     implements NamedAssignmentTarget {}
 
@@ -49822,6 +49831,7 @@ sealed class PropertyAssignmentTargetImpl extends AssignmentTargetImpl
 /// A property value selected from a receiver.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class PropertyExtraction implements NameExpression {}
 
 @GenerateNodeImpl(api: AstNodeApi.v2, childEntitiesOrder: [])
@@ -53461,6 +53471,14 @@ final class ReturnStatementImpl extends StatementImpl
   }
 }
 
+/// Marks an AST node interface as a category of rule handlers.
+///
+/// The generator emits a handler interface for the category, and the rule
+/// runner calls it for every concrete node kind that implements the category.
+class RuleHandlerCategory {
+  const new();
+}
+
 /// A script tag that can optionally occur at the beginning of a compilation
 /// unit.
 ///
@@ -55030,6 +55048,7 @@ final class SimpleStringLiteralImpl extends SingleStringLiteralImpl
 ///         [SimpleStringLiteral]
 ///       | [StringInterpolation]
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class SingleStringLiteral implements StringLiteral {
   /// The offset of the after-last contents character.
   int get contentsEnd;
@@ -60641,6 +60660,7 @@ final class TypeArgumentListImpl extends AstNodeImpl
 ///         [ListLiteral]
 ///       | [SetOrMapLiteral]
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class TypedLiteral implements Literal {
   /// The token representing the `const` keyword, or `null` if the literal isn't
   /// a constant.

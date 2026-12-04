@@ -115,6 +115,7 @@ class ForResolver {
       pattern: forLoopParts.pattern,
       expression: forLoopParts.iterable2,
       dispatchBody: dispatchBody,
+      variables: const {},
       beforePatternOffset: forLoopParts.keyword.offset,
       beforeExpressionOffset: forLoopParts.inKeyword.offset,
       bodyBeginOffset: rightParenthesisOffset,

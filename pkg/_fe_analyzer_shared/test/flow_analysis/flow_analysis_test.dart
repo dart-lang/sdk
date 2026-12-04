@@ -14781,6 +14781,250 @@ main() {
       ]);
     });
   });
+
+  group('writtenAfter matches the visit order:', () {
+    // These tests don't check anything explicitly. Instead, they rely on the
+    // `FlowAnalysisPrePassChecker` (which is active when assertions are
+    // enabled) to verify that the `writtenAfter` sets computed by mini_ast's
+    // pre-pass are consistent with the order in which flow analysis visits the
+    // code.
+
+    group('write before closure in loop:', () {
+      test('do', () {
+        var x = Var('x');
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          do_([x.write(expr('int?')), localFunction([])], expr('bool')),
+        ]);
+      });
+
+      test('for', () {
+        var x = Var('x');
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          for_(null, expr('bool'), null, [
+            x.write(expr('int?')),
+            localFunction([]),
+          ]),
+        ]);
+      });
+
+      test('for each', () {
+        var x = Var('x');
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          forEachWithNonVariable(expr('List<int>'), [
+            x.write(expr('int?')),
+            localFunction([]),
+          ]),
+        ]);
+      });
+
+      test('pattern for-in', () {
+        var x = Var('x');
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          patternForIn(wildcard(type: 'int'), expr('List<int>'), [
+            x.write(expr('int?')),
+            localFunction([]),
+          ]),
+        ]);
+      });
+
+      test('pattern for-in element', () {
+        var x = Var('x');
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          listLiteral(elementType: 'dynamic', [
+            patternForInElement(
+              wildcard(type: 'int'),
+              expr('List<int>'),
+              second(x.write(expr('int?')), localFunction([])),
+            ),
+          ]),
+        ]);
+      });
+
+      test('switch with labels', () {
+        var x = Var('x');
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          switch_(expr('int'), [
+            switchStatementMember(
+              [intLiteral(0).pattern],
+              [x.write(expr('int?')), localFunction([])],
+              hasLabels: true,
+            ),
+          ]),
+        ]);
+      });
+
+      test('while', () {
+        var x = Var('x');
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          while_(expr('bool'), [x.write(expr('int?')), localFunction([])]),
+        ]);
+      });
+    });
+
+    test('for each with variable declaration', () {
+      // The loop variable is declared before the loop body begins, so writes
+      // to it inside the loop body are in the closure's `writtenAfter` set.
+      var x = Var('x');
+      h.run([
+        forEachWithVariableDecl(x, expr('List<int?>'), [
+          x.write(expr('int?')),
+          localFunction([]),
+        ]),
+      ]);
+    });
+
+    test('for each with variable set', () {
+      // The implicit write to `x` happens at the start of each loop
+      // iteration, so it's after the closure is created.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        forEachWithVariableSet(x, expr('List<int?>'), [localFunction([])]),
+      ]);
+    });
+
+    test('pattern assignment', () {
+      // The pattern's write to `x` happens after the right hand side is
+      // evaluated, so it's after the closure is created.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        x.pattern().assign(localFunction([])),
+      ]);
+    });
+
+    group('write or closure inside an irrefutable pattern:', () {
+      // The only expressions allowed inside an irrefutable pattern are
+      // constants, so a write or a closure there is a compile-time error.
+      // Since mini_ast's pre-pass (like the CFE's) visits the pattern before
+      // the initializer, right hand side, or iterable, it disagrees with the
+      // visit order of flow analysis. So the check is turned off.
+
+      test('pattern variable declaration, write in pattern', () {
+        var y = Var('y');
+        h.run(
+          [
+            declare(y, type: 'int', initializer: expr('int')),
+            patternVariableDeclaration(
+              relationalPattern('==', y.write(expr('int')), errorId: 'PATTERN'),
+              localFunction([]),
+            )..errorId = 'CONTEXT',
+          ],
+          expectedErrors: {
+            'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                'context: CONTEXT)',
+          },
+        );
+      });
+
+      test('pattern variable declaration, closure in pattern', () {
+        var y = Var('y');
+        h.run(
+          [
+            declare(y, type: 'int', initializer: expr('int')),
+            patternVariableDeclaration(
+              relationalPattern('==', localFunction([]), errorId: 'PATTERN'),
+              y.write(expr('int')),
+            )..errorId = 'CONTEXT',
+          ],
+          expectedErrors: {
+            'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                'context: CONTEXT)',
+          },
+        );
+      });
+
+      test('pattern assignment, write in pattern', () {
+        var y = Var('y');
+        h.run(
+          [
+            declare(y, type: 'int', initializer: expr('int')),
+            relationalPattern(
+              '==',
+              y.write(expr('int')),
+              errorId: 'PATTERN',
+            ).assign(localFunction([]))..errorId = 'CONTEXT',
+          ],
+          expectedErrors: {
+            'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                'context: CONTEXT)',
+          },
+        );
+      });
+
+      test('pattern assignment nested in a pattern variable declaration', () {
+        // The write performed by the inner pattern assignment's pattern is
+        // inside two irrefutable patterns.
+        var x = Var('x');
+        h.run(
+          [
+            declare(x, type: 'int', initializer: expr('int')),
+            patternVariableDeclaration(
+              relationalPattern(
+                '==',
+                x.pattern().assign(expr('int')),
+                errorId: 'PATTERN',
+              ),
+              localFunction([]),
+            )..errorId = 'CONTEXT',
+          ],
+          expectedErrors: {
+            'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                'context: CONTEXT)',
+          },
+        );
+      });
+
+      test('pattern for-in, write in pattern', () {
+        var y = Var('y');
+        h.run(
+          [
+            declare(y, type: 'int', initializer: expr('int')),
+            patternForIn(
+              relationalPattern('==', y.write(expr('int')), errorId: 'PATTERN'),
+              second(localFunction([]), expr('List<int>')),
+              [],
+            )..errorId = 'CONTEXT',
+          ],
+          expectedErrors: {
+            'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                'context: CONTEXT)',
+          },
+        );
+      });
+
+      test('pattern for-in element, write in pattern', () {
+        var y = Var('y');
+        h.run(
+          [
+            declare(y, type: 'int', initializer: expr('int')),
+            listLiteral(elementType: 'dynamic', [
+              patternForInElement(
+                relationalPattern(
+                  '==',
+                  y.write(expr('int')),
+                  errorId: 'PATTERN',
+                ),
+                second(localFunction([]), expr('List<int>')),
+                intLiteral(0),
+              )..errorId = 'CONTEXT',
+            ]),
+          ],
+          expectedErrors: {
+            'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                'context: CONTEXT)',
+          },
+        );
+      });
+    });
+  });
 }
 
 /// Returns the appropriate matcher for expecting an assertion error to be

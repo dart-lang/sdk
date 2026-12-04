@@ -2,8 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// dart2jsOptions=--interop-null-assertions
-// ddcOptions=--interop-null-assertions
+// dart2jsOptions=--interop-null-assertions --deprecated-js-interop
+// ddcOptions=--interop-null-assertions --deprecated-js-interop
 
 /// When using non-static JavaScript interop via package:js, values flowing
 /// through APIs defined to be non-nullable should be checked for null when

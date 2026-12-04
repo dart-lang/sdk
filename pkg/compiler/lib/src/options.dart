@@ -545,8 +545,8 @@ class CompilerOptions implements DiagnosticOptions {
   ///
   /// When `false`, `dart.library.<name>` conditions for these libraries are
   /// considered `false` and importing any of them is a compile-time error.
-  bool deprecatedJsInterop = true;
-  bool _explicitDeprecatedJsInterop = false;
+  bool deprecatedJsInterop = false;
+  bool _noDeprecatedJsInterop = false;
 
   /// Whether to generate a source-map file together with the output program.
   bool generateSourceMap = true;
@@ -916,10 +916,10 @@ class CompilerOptions implements DiagnosticOptions {
         options,
         Flags.noInteropNullAssertions,
       )
-      ..deprecatedJsInterop = !_hasOption(options, Flags.noDeprecatedJsInterop)
-      .._explicitDeprecatedJsInterop = _hasOption(
+      ..deprecatedJsInterop = _hasOption(options, Flags.deprecatedJsInterop)
+      .._noDeprecatedJsInterop = _hasOption(
         options,
-        Flags.deprecatedJsInterop,
+        Flags.noDeprecatedJsInterop,
       )
       ..experimentalTrackAllocations = _hasOption(
         options,
@@ -1083,7 +1083,7 @@ class CompilerOptions implements DiagnosticOptions {
         "'${Flags.noInteropNullAssertions}'",
       );
     }
-    if (!deprecatedJsInterop && _explicitDeprecatedJsInterop) {
+    if (deprecatedJsInterop && _noDeprecatedJsInterop) {
       throw ArgumentError(
         "'${Flags.deprecatedJsInterop}' is incompatible with "
         "'${Flags.noDeprecatedJsInterop}'",

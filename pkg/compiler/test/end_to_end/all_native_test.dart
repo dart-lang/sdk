@@ -33,7 +33,7 @@ test(List<String> options) async {
         ''',
     },
     diagnosticHandler: collector,
-    options: [Flags.verbose]..addAll(options),
+    options: [Flags.verbose, Flags.deprecatedJsInterop]..addAll(options),
   );
   int allNativeUsedCount = collector.verboseInfos.where((
     CollectedMessage message,

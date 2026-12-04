@@ -8,6 +8,7 @@ import 'package:cfg/ir/constant_value.dart';
 import 'package:cfg/ir/flow_graph.dart';
 import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/liveness_analysis.dart';
+import 'package:cfg/ir/local_variable.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:cfg/utils/bit_vector.dart';
 import 'package:wasm_builder/wasm_builder.dart' as w;
@@ -23,6 +24,14 @@ final class WasmLocalAllocator {
   /// Maps [Instruction.id] to its local index in [b.locals], or `-1` if no
   /// local was allocated.
   late final Int32List _localIndices;
+
+  /// Dedicated per-variable locals synced by `ExceptionalInput` and read by
+  /// `CatchBlock` `Parameter`s (kept out of the reusable local pool).
+  final Map<LocalVariable, w.Local> _catchSlotLocals = {};
+
+  /// Locals holding the `exnref` of the caught exception for catch blocks
+  /// whose exception parameter is rethrown (keyed by the exception parameter).
+  final Map<Parameter, w.Local> _catchExnRefLocals = {};
 
   WasmLocalAllocator(
     this.graph,
@@ -45,6 +54,44 @@ final class WasmLocalAllocator {
     return b.locals[index];
   }
 
+  /// Returns the Wasm local allocated for [def], or `null` if none was
+  /// allocated.
+  w.Local? localOrNull(Definition def) {
+    final index = _localIndices[def.id];
+    return index >= 0 ? b.locals[index] : null;
+  }
+
+  /// Returns the dedicated catch-slot Wasm local for [variable].
+  w.Local catchSlotLocal(LocalVariable variable) {
+    // Catch slot locals are written inside `try_table` blocks and read after
+    // their `end` in catch blocks, and may receive `ref.null` for
+    // `UndefinedConstant` inputs.
+    return _catchSlotLocals[variable] ??= b.addLocal(
+      translateType(variable.type).withNullability(true),
+    );
+  }
+
+  /// Returns the `exnref` Wasm local to `throw_ref` if [instr] rethrows a
+  /// caught exception unchanged, or `null` if it has to throw its exception
+  /// and stack trace inputs instead.
+  w.Local? rethrownExnRefLocal(Throw instr) => _rethrowsCaughtException(instr)
+      ? catchExnRefLocal(instr.inputDefAt(0) as Parameter)
+      : null;
+
+  /// Returns the `exnref` Wasm local for the catch exception parameter
+  /// [exceptionParam] if it is rethrown via `throw_ref`, or `null` otherwise.
+  w.Local? catchExnRefLocal(Parameter exceptionParam) {
+    assert(_isCatchExceptionParam(exceptionParam));
+    final existing = _catchExnRefLocals[exceptionParam];
+    if (existing != null) return existing;
+    if (!_isRethrown(exceptionParam)) return null;
+    // Nullable for simplicity: `throw_ref` accepts a nullable `exnref`, so the
+    // local needs no Wasm initialization tracking.
+    return _catchExnRefLocals[exceptionParam] = b.addLocal(
+      const w.RefType.exn(nullable: true),
+    );
+  }
+
   /// Whether copying [inputDef] into [phi] is a no-op because both share the
   /// same Wasm local.
   bool isPhiMoveNoOp(Phi phi, Definition inputDef) {
@@ -61,16 +108,38 @@ final class WasmLocalAllocator {
       if (paramLocal != null) return paramLocal.type;
     }
     final type = translateType(def.type);
-    if (def is Phi) {
-      // `Phi` locals must be nullable for two reasons:
-      // 1. Predecessors assign them inside nested Wasm `block`s before
-      //    branching to the join block, whereas Wasm only treats a
-      //    non-nullable local as initialized within the Wasm `block` where it
-      //    was `local.set` (not after exiting that `block`).
-      // 2. `UndefinedConstant` phi inputs are lowered as `ref.null`.
+    if (!type.defaultable && needsDefaultableLocal(def)) {
       return type.withNullability(true);
     }
     return type;
+  }
+
+  /// Whether [def]'s Wasm local must be defaultable (nullable).
+  ///
+  /// - `Phi` locals are initialized inside the target `block` and read after
+  ///   its `end` (where Wasm resets non-defaultable local initialization), and
+  ///   may receive `ref.null` for `UndefinedConstant` inputs.
+  /// - Local-variable catch `Parameter`s may hold `ref.null` for
+  ///   `UndefinedConstant` inputs.
+  /// - Any `Definition` in a try body whose uses include a block outside that
+  ///   try region is read in a block hoisted out of `def.block`'s emission
+  ///   subtree (after the enclosing `try_table` has ended).
+  bool needsDefaultableLocal(Definition def) {
+    if (def is Phi || (def is Parameter && def.hasExceptionalInputs)) {
+      return true;
+    }
+    final defHandler = def.block!.exceptionHandler;
+    if (defHandler == null) return false;
+    for (final use in def.inputUses) {
+      final user = use.getInstruction(graph);
+      final readBlock = user is Phi
+          ? user.block!.predecessors[user.getInputIndex(use)]
+          : user.block!;
+      if (!_isProtectedBy(readBlock, defHandler)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Whether [def] is the undefined constant, i.e. a placeholder for a value
@@ -262,7 +331,68 @@ final class WasmLocalAllocator {
       return false;
     }
     if (def is TypeParameters || def is TypeArguments) return false;
+    // Catch exception/stack-trace parameters that are only rethrown via
+    // `throw_ref` do not need an SSA Wasm local.
+    if (def is Parameter && def.isCatchParameter && !def.hasExceptionalInputs) {
+      return _isUsedOutsideRethrow(def);
+    }
     return true;
+  }
+
+  /// Whether [exceptionParam] is rethrown via `throw_ref`.
+  bool _isRethrown(Parameter exceptionParam) {
+    for (final use in exceptionParam.inputUses) {
+      final user = use.getInstruction(graph);
+      if (user is Throw &&
+          _rethrowsCaughtException(user) &&
+          user.inputDefAt(0) == exceptionParam) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Whether [def] is used by an instruction other than a `throw_ref`-lowered
+  /// [ThrowKind.rethrowException].
+  bool _isUsedOutsideRethrow(Definition def) {
+    for (final use in def.inputUses) {
+      final user = use.getInstruction(graph);
+      if (user is! Throw || !_rethrowsCaughtException(user)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Whether [instr] rethrows the exception of a catch block together with
+  /// that same block's stack trace, so it can be lowered to `throw_ref` on the
+  /// block's `exnref` without reading either [Parameter].
+  static bool _rethrowsCaughtException(Throw instr) {
+    if (instr.kind != ThrowKind.rethrowException) return false;
+    final exception = instr.inputDefAt(0);
+    final stackTrace = instr.inputDefAt(1);
+    return _isCatchExceptionParam(exception) &&
+        stackTrace is Parameter &&
+        stackTrace.block == exception.block &&
+        stackTrace.variable.isStackTraceVariable;
+  }
+
+  static bool _isCatchExceptionParam(Definition def) =>
+      def is Parameter &&
+      def.isCatchParameter &&
+      def.variable.isExceptionVariable;
+
+  /// Whether [block] is inside the try region handled by [handler] (directly
+  /// or nested inside an inner try region).
+  static bool _isProtectedBy(Block block, CatchBlock handler) {
+    for (
+      CatchBlock? h = block.exceptionHandler;
+      h != null;
+      h = h.exceptionHandler
+    ) {
+      if (h == handler) return true;
+    }
+    return false;
   }
 }
 

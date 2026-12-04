@@ -1655,6 +1655,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var functionInvocationEntries = _registry._forFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < functionInvocationEntries.length; i++) {
+      var entry = functionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -1703,6 +1720,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var indexAssignmentTargetEntries =
+        _registry._forIndexAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < indexAssignmentTargetEntries.length; i++) {
+      var entry = indexAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleIndexAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -1728,6 +1763,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var indexExpression2Entries = _registry._forIndexExpression2Handler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < indexExpression2Entries.length; i++) {
+      var entry = indexExpression2Entries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleIndexExpression2(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -1744,6 +1796,41 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleCascadeMethodInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var namedFunctionInvocationEntries =
+        _registry._forNamedFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedFunctionInvocationEntries.length; i++) {
+      var entry = namedFunctionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var functionInvocationEntries = _registry._forFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < functionInvocationEntries.length; i++) {
+      var entry = functionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFunctionInvocation(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -1780,6 +1867,42 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var propertyAssignmentTargetEntries =
+        _registry._forPropertyAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < propertyAssignmentTargetEntries.length; i++) {
+      var entry = propertyAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handlePropertyAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var namedAssignmentTargetEntries =
+        _registry._forNamedAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedAssignmentTargetEntries.length; i++) {
+      var entry = namedAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -1796,6 +1919,40 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleCascadePropertyExtraction(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var propertyExtractionEntries = _registry._forPropertyExtractionHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < propertyExtractionEntries.length; i++) {
+      var entry = propertyExtractionEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handlePropertyExtraction(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var nameExpressionEntries = _registry._forNameExpressionHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < nameExpressionEntries.length; i++) {
+      var entry = nameExpressionEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNameExpression(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -2102,6 +2259,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleCompoundAssignment(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var assignmentExpression2Entries =
+        _registry._forAssignmentExpression2Handler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < assignmentExpression2Entries.length; i++) {
+      var entry = assignmentExpression2Entries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleAssignmentExpression2(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -2471,6 +2646,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var assignmentExpression2Entries =
+        _registry._forAssignmentExpression2Handler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < assignmentExpression2Entries.length; i++) {
+      var entry = assignmentExpression2Entries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleAssignmentExpression2(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -2546,6 +2739,41 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var namedFunctionInvocationEntries =
+        _registry._forNamedFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedFunctionInvocationEntries.length; i++) {
+      var entry = namedFunctionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var functionInvocationEntries = _registry._forFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < functionInvocationEntries.length; i++) {
+      var entry = functionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -2562,6 +2790,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleDotShorthandNameExpression(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var nameExpressionEntries = _registry._forNameExpressionHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < nameExpressionEntries.length; i++) {
+      var entry = nameExpressionEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNameExpression(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -2964,6 +3209,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleFieldFormalParameter(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var formalParameterEntries = _registry._forFormalParameterHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < formalParameterEntries.length; i++) {
+      var entry = formalParameterEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFormalParameter(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -3519,6 +3781,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var assignmentExpression2Entries =
+        _registry._forAssignmentExpression2Handler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < assignmentExpression2Entries.length; i++) {
+      var entry = assignmentExpression2Entries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleAssignmentExpression2(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -3664,6 +3944,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var namedAssignmentTargetEntries =
+        _registry._forNamedAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedAssignmentTargetEntries.length; i++) {
+      var entry = namedAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -3691,6 +3989,41 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var namedFunctionInvocationEntries =
+        _registry._forNamedFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedFunctionInvocationEntries.length; i++) {
+      var entry = namedFunctionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var functionInvocationEntries = _registry._forFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < functionInvocationEntries.length; i++) {
+      var entry = functionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -3707,6 +4040,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleImportPrefixedNameExpression(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var nameExpressionEntries = _registry._forNameExpressionHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < nameExpressionEntries.length; i++) {
+      var entry = nameExpressionEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNameExpression(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -4104,6 +4454,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleListLiteral(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var typedLiteralEntries = _registry._forTypedLiteralHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < typedLiteralEntries.length; i++) {
+      var entry = typedLiteralEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleTypedLiteral(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -5287,6 +5654,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var indexAssignmentTargetEntries =
+        _registry._forIndexAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < indexAssignmentTargetEntries.length; i++) {
+      var entry = indexAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleIndexAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -5312,6 +5697,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var indexExpression2Entries = _registry._forIndexExpression2Handler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < indexExpression2Entries.length; i++) {
+      var entry = indexExpression2Entries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleIndexExpression2(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -5328,6 +5730,41 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleReceiverMethodInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var namedFunctionInvocationEntries =
+        _registry._forNamedFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedFunctionInvocationEntries.length; i++) {
+      var entry = namedFunctionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var functionInvocationEntries = _registry._forFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < functionInvocationEntries.length; i++) {
+      var entry = functionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFunctionInvocation(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -5364,6 +5801,42 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var propertyAssignmentTargetEntries =
+        _registry._forPropertyAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < propertyAssignmentTargetEntries.length; i++) {
+      var entry = propertyAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handlePropertyAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var namedAssignmentTargetEntries =
+        _registry._forNamedAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedAssignmentTargetEntries.length; i++) {
+      var entry = namedAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -5380,6 +5853,40 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleReceiverPropertyExtraction(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var propertyExtractionEntries = _registry._forPropertyExtractionHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < propertyExtractionEntries.length; i++) {
+      var entry = propertyExtractionEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handlePropertyExtraction(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var nameExpressionEntries = _registry._forNameExpressionHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < nameExpressionEntries.length; i++) {
+      var entry = nameExpressionEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNameExpression(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -5614,6 +6121,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var formalParameterEntries = _registry._forFormalParameterHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < formalParameterEntries.length; i++) {
+      var entry = formalParameterEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFormalParameter(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -5804,6 +6328,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var typedLiteralEntries = _registry._forTypedLiteralHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < typedLiteralEntries.length; i++) {
+      var entry = typedLiteralEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleTypedLiteral(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -5865,6 +6406,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleSimpleStringLiteral(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var singleStringLiteralEntries = _registry._forSingleStringLiteralHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < singleStringLiteralEntries.length; i++) {
+      var entry = singleStringLiteralEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleSingleStringLiteral(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -5944,6 +6502,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var singleStringLiteralEntries = _registry._forSingleStringLiteralHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < singleStringLiteralEntries.length; i++) {
+      var entry = singleStringLiteralEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleSingleStringLiteral(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -5982,6 +6557,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleSuperFormalParameter(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var formalParameterEntries = _registry._forFormalParameterHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < formalParameterEntries.length; i++) {
+      var entry = formalParameterEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFormalParameter(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -6511,6 +7103,41 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var namedFunctionInvocationEntries =
+        _registry._forNamedFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedFunctionInvocationEntries.length; i++) {
+      var entry = namedFunctionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var functionInvocationEntries = _registry._forFunctionInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < functionInvocationEntries.length; i++) {
+      var entry = functionInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleFunctionInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -6538,6 +7165,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var namedAssignmentTargetEntries =
+        _registry._forNamedAssignmentTargetHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < namedAssignmentTargetEntries.length; i++) {
+      var entry = namedAssignmentTargetEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNamedAssignmentTarget(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -6554,6 +7199,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleUnqualifiedNameExpression(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var nameExpressionEntries = _registry._forNameExpressionHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < nameExpressionEntries.length; i++) {
+      var entry = nameExpressionEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNameExpression(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -9697,10 +10359,34 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   final List<_HandlerEntry<YieldStatementHandler>> _forYieldStatementHandler =
       [];
 
+  final List<_HandlerEntry<AssignmentExpression2Handler>>
+  _forAssignmentExpression2Handler = [];
+
+  final List<_HandlerEntry<FormalParameterHandler>> _forFormalParameterHandler =
+      [];
+
+  final List<_HandlerEntry<FunctionInvocationHandler>>
+  _forFunctionInvocationHandler = [];
+
+  final List<_HandlerEntry<IndexAssignmentTargetHandler>>
+  _forIndexAssignmentTargetHandler = [];
+  final List<_HandlerEntry<IndexExpression2Handler>>
+  _forIndexExpression2Handler = [];
+  final List<_HandlerEntry<NameExpressionHandler>> _forNameExpressionHandler =
+      [];
+  final List<_HandlerEntry<NamedAssignmentTargetHandler>>
+  _forNamedAssignmentTargetHandler = [];
+  final List<_HandlerEntry<NamedFunctionInvocationHandler>>
+  _forNamedFunctionInvocationHandler = [];
+  final List<_HandlerEntry<PropertyAssignmentTargetHandler>>
+  _forPropertyAssignmentTargetHandler = [];
+  final List<_HandlerEntry<PropertyExtractionHandler>>
+  _forPropertyExtractionHandler = [];
+  final List<_HandlerEntry<SingleStringLiteralHandler>>
+  _forSingleStringLiteralHandler = [];
+  final List<_HandlerEntry<TypedLiteralHandler>> _forTypedLiteralHandler = [];
   new({required this._enableTiming});
-
   bool get hasNodeProcessors => _hasNodeProcessors;
-
   @override
   void addAdjacentStrings(AbstractAnalysisRule rule, AstVisitor2 visitor) {
     _hasNodeProcessors = true;
@@ -11901,6 +12587,74 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
             _HandlerEntry(rule, timer, handler as YieldStatementHandler),
           );
         case 228:
+          _hasNodeProcessors = true;
+          _forAssignmentExpression2Handler.add(
+            _HandlerEntry(rule, timer, handler as AssignmentExpression2Handler),
+          );
+        case 229:
+          _hasNodeProcessors = true;
+          _forFormalParameterHandler.add(
+            _HandlerEntry(rule, timer, handler as FormalParameterHandler),
+          );
+        case 230:
+          _hasNodeProcessors = true;
+          _forFunctionInvocationHandler.add(
+            _HandlerEntry(rule, timer, handler as FunctionInvocationHandler),
+          );
+        case 231:
+          _hasNodeProcessors = true;
+          _forIndexAssignmentTargetHandler.add(
+            _HandlerEntry(rule, timer, handler as IndexAssignmentTargetHandler),
+          );
+        case 232:
+          _hasNodeProcessors = true;
+          _forIndexExpression2Handler.add(
+            _HandlerEntry(rule, timer, handler as IndexExpression2Handler),
+          );
+        case 233:
+          _hasNodeProcessors = true;
+          _forNameExpressionHandler.add(
+            _HandlerEntry(rule, timer, handler as NameExpressionHandler),
+          );
+        case 234:
+          _hasNodeProcessors = true;
+          _forNamedAssignmentTargetHandler.add(
+            _HandlerEntry(rule, timer, handler as NamedAssignmentTargetHandler),
+          );
+        case 235:
+          _hasNodeProcessors = true;
+          _forNamedFunctionInvocationHandler.add(
+            _HandlerEntry(
+              rule,
+              timer,
+              handler as NamedFunctionInvocationHandler,
+            ),
+          );
+        case 236:
+          _hasNodeProcessors = true;
+          _forPropertyAssignmentTargetHandler.add(
+            _HandlerEntry(
+              rule,
+              timer,
+              handler as PropertyAssignmentTargetHandler,
+            ),
+          );
+        case 237:
+          _hasNodeProcessors = true;
+          _forPropertyExtractionHandler.add(
+            _HandlerEntry(rule, timer, handler as PropertyExtractionHandler),
+          );
+        case 238:
+          _hasNodeProcessors = true;
+          _forSingleStringLiteralHandler.add(
+            _HandlerEntry(rule, timer, handler as SingleStringLiteralHandler),
+          );
+        case 239:
+          _hasNodeProcessors = true;
+          _forTypedLiteralHandler.add(
+            _HandlerEntry(rule, timer, handler as TypedLiteralHandler),
+          );
+        case 240:
           _afterLibrary.add(
             _AfterLibrarySubscription(
               rule,
@@ -13226,6 +13980,18 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
     if (handler is WildcardPatternHandler) 225,
     if (handler is WithClauseHandler) 226,
     if (handler is YieldStatementHandler) 227,
-    if (handler is LibraryEndHandler) 228,
+    if (handler is AssignmentExpression2Handler) 228,
+    if (handler is FormalParameterHandler) 229,
+    if (handler is FunctionInvocationHandler) 230,
+    if (handler is IndexAssignmentTargetHandler) 231,
+    if (handler is IndexExpression2Handler) 232,
+    if (handler is NameExpressionHandler) 233,
+    if (handler is NamedAssignmentTargetHandler) 234,
+    if (handler is NamedFunctionInvocationHandler) 235,
+    if (handler is PropertyAssignmentTargetHandler) 236,
+    if (handler is PropertyExtractionHandler) 237,
+    if (handler is SingleStringLiteralHandler) 238,
+    if (handler is TypedLiteralHandler) 239,
+    if (handler is LibraryEndHandler) 240,
   ];
 }

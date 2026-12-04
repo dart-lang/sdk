@@ -240,6 +240,44 @@ class FunctionTypeImplTest extends AbstractTypeSystemTest {
 
 @reflectiveTest
 class InterfaceTypeImplTest extends PubPackageResolutionTest {
+  test_constructors_implicitDefault_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+class B extends A<int> {}
+''');
+
+    var type = result.findElement.class_('B').supertype!;
+    _assertExecutablesText(type.constructors, r'''
+new
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: int}
+  type: A<int> Function()
+  nonSynthetic: <testLibrary>::@class::A
+''');
+  }
+
+  test_constructors_implicitDefault_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T> {
+  v<int>();
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertExecutablesText(type.constructors, r'''
+new
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@enum::E::@constructor::new
+    substitution: {T: String}
+  type: E<String> Function()
+  nonSynthetic: <testLibrary>::@enum::E
+''');
+  }
+
   test_fields_class() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<T> {
@@ -249,13 +287,15 @@ class A<T> {
   static int staticField = 0;
   T get getterOnly => throw 0;
   set setterOnly(T value) {}
+  bool get differentGetterSetterTypes => false;
+  set differentGetterSetterTypes(T value) {}
 }
 
 class B extends A<int> {}
 ''');
 
     var type = result.findElement.class_('B').supertype!;
-    _assertFieldsText(type, r'''
+    _assertFieldsText(type.fields, r'''
 instanceField
   element: SubstitutedFieldElementImpl
     baseElement: <testLibrary>::@class::A::@field::instanceField
@@ -267,6 +307,7 @@ instanceField
   setter: SubstitutedSetterElementImpl
     baseElement: <testLibrary>::@class::A::@setter::instanceField
     substitution: {T: int}
+  nonSynthetic: <testLibrary>::@class::A::@field::instanceField
 finalField
   element: SubstitutedFieldElementImpl
     baseElement: <testLibrary>::@class::A::@field::finalField
@@ -276,16 +317,19 @@ finalField
     baseElement: <testLibrary>::@class::A::@getter::finalField
     substitution: {T: int}
   setter: <null>
+  nonSynthetic: <testLibrary>::@class::A::@field::finalField
 notGenericField
   element: <testLibrary>::@class::A::@field::notGenericField
   type: int
   getter: <testLibrary>::@class::A::@getter::notGenericField
   setter: <testLibrary>::@class::A::@setter::notGenericField
+  nonSynthetic: <testLibrary>::@class::A::@field::notGenericField
 staticField
   element: <testLibrary>::@class::A::@field::staticField
   type: int
   getter: <testLibrary>::@class::A::@getter::staticField
   setter: <testLibrary>::@class::A::@setter::staticField
+  nonSynthetic: <testLibrary>::@class::A::@field::staticField
 getterOnly
   element: SubstitutedFieldElementImpl
     baseElement: <testLibrary>::@class::A::@field::getterOnly
@@ -295,6 +339,7 @@ getterOnly
     baseElement: <testLibrary>::@class::A::@getter::getterOnly
     substitution: {T: int}
   setter: <null>
+  nonSynthetic: <testLibrary>::@class::A::@getter::getterOnly
 setterOnly
   element: SubstitutedFieldElementImpl
     baseElement: <testLibrary>::@class::A::@field::setterOnly
@@ -304,7 +349,120 @@ setterOnly
   setter: SubstitutedSetterElementImpl
     baseElement: <testLibrary>::@class::A::@setter::setterOnly
     substitution: {T: int}
+  nonSynthetic: <testLibrary>::@class::A::@setter::setterOnly
+differentGetterSetterTypes
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@class::A::@field::differentGetterSetterTypes
+    substitution: {T: int}
+  type: bool
+  getter: <testLibrary>::@class::A::@getter::differentGetterSetterTypes
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@class::A::@setter::differentGetterSetterTypes
+    substitution: {T: int}
+  nonSynthetic: <testLibrary>::@class::A::@getter::differentGetterSetterTypes
 ''');
+  }
+
+  test_fields_class_declaringFormalParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T>(var T a, final int b);
+
+class B extends A<int> {
+  B() : super(0, 0);
+}
+''');
+
+    var type = result.findElement.class_('B').supertype!;
+    _assertFieldsText(type.fields, r'''
+a
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@class::A::@field::a
+    substitution: {T: int}
+  type: int
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@class::A::@getter::a
+    substitution: {T: int}
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@class::A::@setter::a
+    substitution: {T: int}
+  declaringFormalParameter: SubstitutedFieldFormalParameterElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new::@formalParameter::a
+    substitution: {T: int}
+    type: int
+  nonSynthetic: <testLibrary>::@class::A::@constructor::new::@formalParameter::a
+b
+  element: <testLibrary>::@class::A::@field::b
+  type: int
+  getter: <testLibrary>::@class::A::@getter::b
+  setter: <null>
+  declaringFormalParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+    type: int
+  nonSynthetic: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+''');
+  }
+
+  test_fields_class_notInherited() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  T? inheritedField;
+}
+
+class B extends A<int> {
+  int declaredField = 0;
+}
+''');
+
+    var type = result.findElement.class_('B').thisType;
+    _assertFieldsText(type.fields, r'''
+declaredField
+  element: <testLibrary>::@class::B::@field::declaredField
+  type: int
+  getter: <testLibrary>::@class::B::@getter::declaredField
+  setter: <testLibrary>::@class::B::@setter::declaredField
+  nonSynthetic: <testLibrary>::@class::B::@field::declaredField
+''');
+  }
+
+  test_fields_combined_declaringFormalParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T>(final (T, dynamic, Object?) a);
+
+abstract class B<T> {
+  (T, Object?, dynamic) get a;
+}
+
+abstract class C<U> implements A<U>, B<U> {}
+
+void f(C<int> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    var getter = type.interfaceMembers.values
+        .whereType<GetterElement>()
+        .singleWhere((getter) => getter.name == 'a');
+    _assertFieldsText(
+      [getter.variable as FieldElement],
+      r'''
+a
+  element: CombinedFieldElementImpl
+    baseElement: <testLibrary>::@class::A::@field::a
+    accessor: CombinedGetterElementImpl
+      baseElement: <testLibrary>::@class::A::@getter::a
+      owner: <testLibrary>::@class::C
+      substitution: {U: int}
+  type: (int, Object?, Object?)
+  getter: CombinedGetterElementImpl
+    baseElement: <testLibrary>::@class::A::@getter::a
+    owner: <testLibrary>::@class::C
+    substitution: {U: int}
+  setter: <null>
+  declaringFormalParameter: SubstitutedFieldFormalParameterElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new::@formalParameter::a
+    substitution: {T: int}
+    type: (int, dynamic, Object?)
+  nonSynthetic: <testLibrary>::@class::A::@constructor::new::@formalParameter::a
+''',
+    );
   }
 
   test_fields_enum() async {
@@ -312,44 +470,102 @@ setterOnly
 enum E<T> {
   v<int>();
   final T? instanceField = null;
+  bool get differentGetterSetterTypes => false;
+  set differentGetterSetterTypes(T value) {}
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertFieldsText(type.fields, r'''
+v
+  element: <testLibrary>::@enum::E::@field::v
+  type: E<int>
+  getter: <testLibrary>::@enum::E::@getter::v
+  setter: <null>
+  nonSynthetic: <testLibrary>::@enum::E::@field::v
+values
+  element: <testLibrary>::@enum::E::@field::values
+  type: List<E<dynamic>>
+  getter: <testLibrary>::@enum::E::@getter::values
+  setter: <null>
+  nonSynthetic: <testLibrary>::@enum::E
+instanceField
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@enum::E::@field::instanceField
+    substitution: {T: String}
+  type: String?
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@enum::E::@getter::instanceField
+    substitution: {T: String}
+  setter: <null>
+  nonSynthetic: <testLibrary>::@enum::E::@field::instanceField
+differentGetterSetterTypes
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@enum::E::@field::differentGetterSetterTypes
+    substitution: {T: String}
+  type: bool
+  getter: <testLibrary>::@enum::E::@getter::differentGetterSetterTypes
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@enum::E::@setter::differentGetterSetterTypes
+    substitution: {T: String}
+  nonSynthetic: <testLibrary>::@enum::E::@getter::differentGetterSetterTypes
+''');
+  }
+
+  test_fields_enum_declaringFormalParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T>(final T a) {
+  v<int>(0);
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertFieldsText(type.fields, r'''
+v
+  element: <testLibrary>::@enum::E::@field::v
+  type: E<int>
+  getter: <testLibrary>::@enum::E::@getter::v
+  setter: <null>
+  nonSynthetic: <testLibrary>::@enum::E::@field::v
+values
+  element: <testLibrary>::@enum::E::@field::values
+  type: List<E<dynamic>>
+  getter: <testLibrary>::@enum::E::@getter::values
+  setter: <null>
+  nonSynthetic: <testLibrary>::@enum::E
+a
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@enum::E::@field::a
+    substitution: {T: String}
+  type: String
+  getter: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@enum::E::@getter::a
+    substitution: {T: String}
+  setter: <null>
+  declaringFormalParameter: SubstitutedFieldFormalParameterElementImpl
+    baseElement: <testLibrary>::@enum::E::@constructor::new::@formalParameter::a
+    substitution: {T: String}
+    type: String
+  nonSynthetic: <testLibrary>::@enum::E::@constructor::new::@formalParameter::a
+''');
+  }
+
+  test_fields_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type E<T>(List<T> it) {
+  bool get differentGetterSetterTypes => false;
+  set differentGetterSetterTypes(T value) {}
 }
 
 void f(E<int> x) {}
 ''');
 
     var type = result.findElement.parameter('x').type as InterfaceType;
-    _assertFieldsText(type, r'''
-v
-  element: <testLibrary>::@enum::E::@field::v
-  type: E<int>
-  getter: <testLibrary>::@enum::E::@getter::v
-  setter: <null>
-values
-  element: <testLibrary>::@enum::E::@field::values
-  type: List<E<dynamic>>
-  getter: <testLibrary>::@enum::E::@getter::values
-  setter: <null>
-instanceField
-  element: SubstitutedFieldElementImpl
-    baseElement: <testLibrary>::@enum::E::@field::instanceField
-    substitution: {T: int}
-  type: int?
-  getter: SubstitutedGetterElementImpl
-    baseElement: <testLibrary>::@enum::E::@getter::instanceField
-    substitution: {T: int}
-  setter: <null>
-''');
-  }
-
-  test_fields_extensionType() async {
-    var result = await resolveTestCodeWithDiagnostics(r'''
-extension type E<T>(List<T> it) {}
-
-void f(E<int> x) {}
-''');
-
-    var type = result.findElement.parameter('x').type as InterfaceType;
-    _assertFieldsText(type, r'''
+    _assertFieldsText(type.fields, r'''
 it
   element: SubstitutedFieldElementImpl
     baseElement: <testLibrary>::@extensionType::E::@field::it
@@ -359,6 +575,21 @@ it
     baseElement: <testLibrary>::@extensionType::E::@getter::it
     substitution: {T: int}
   setter: <null>
+  declaringFormalParameter: SubstitutedFieldFormalParameterElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@constructor::new::@formalParameter::it
+    substitution: {T: int}
+    type: List<int>
+  nonSynthetic: <testLibrary>::@extensionType::E::@constructor::new::@formalParameter::it
+differentGetterSetterTypes
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@field::differentGetterSetterTypes
+    substitution: {T: int}
+  type: bool
+  getter: <testLibrary>::@extensionType::E::@getter::differentGetterSetterTypes
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@setter::differentGetterSetterTypes
+    substitution: {T: int}
+  nonSynthetic: <testLibrary>::@extensionType::E::@getter::differentGetterSetterTypes
 ''');
   }
 
@@ -366,13 +597,15 @@ it
     var result = await resolveTestCodeWithDiagnostics(r'''
 mixin M<T> {
   T? instanceField;
+  bool get differentGetterSetterTypes => false;
+  set differentGetterSetterTypes(T value) {}
 }
 
 class B with M<int> {}
 ''');
 
     var type = result.findElement.class_('B').mixins.single;
-    _assertFieldsText(type, r'''
+    _assertFieldsText(type.fields, r'''
 instanceField
   element: SubstitutedFieldElementImpl
     baseElement: <testLibrary>::@mixin::M::@field::instanceField
@@ -384,6 +617,17 @@ instanceField
   setter: SubstitutedSetterElementImpl
     baseElement: <testLibrary>::@mixin::M::@setter::instanceField
     substitution: {T: int}
+  nonSynthetic: <testLibrary>::@mixin::M::@field::instanceField
+differentGetterSetterTypes
+  element: SubstitutedFieldElementImpl
+    baseElement: <testLibrary>::@mixin::M::@field::differentGetterSetterTypes
+    substitution: {T: int}
+  type: bool
+  getter: <testLibrary>::@mixin::M::@getter::differentGetterSetterTypes
+  setter: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@mixin::M::@setter::differentGetterSetterTypes
+    substitution: {T: int}
+  nonSynthetic: <testLibrary>::@mixin::M::@getter::differentGetterSetterTypes
 ''');
   }
 
@@ -395,16 +639,288 @@ class A {
 ''');
 
     var type = result.findElement.class_('A').thisType;
-    _assertFieldsText(type, r'''
+    _assertFieldsText(type.fields, r'''
 instanceField
   element: <testLibrary>::@class::A::@field::instanceField
   type: int
   getter: <testLibrary>::@class::A::@getter::instanceField
   setter: <testLibrary>::@class::A::@setter::instanceField
+  nonSynthetic: <testLibrary>::@class::A::@field::instanceField
 ''');
   }
 
-  void _assertFieldsText(InterfaceType type, String expected) {
+  test_getters_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+class B extends A<int> {}
+''');
+
+    var type = result.findElement.class_('B').supertype!;
+    _assertExecutablesText(type.getters, r'''
+g
+  element: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@class::A::@getter::g
+    substitution: {T: int}
+  type: int Function()
+  nonSynthetic: <testLibrary>::@class::A::@getter::g
+''');
+  }
+
+  test_getters_declaringFormalParameter_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T>(final T a);
+
+class B extends A<int> {
+  B() : super(0);
+}
+''');
+
+    var type = result.findElement.class_('B').supertype!;
+    _assertExecutablesText(type.getters, r'''
+a
+  element: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@class::A::@getter::a
+    substitution: {T: int}
+  type: int Function()
+  nonSynthetic: <testLibrary>::@class::A::@constructor::new::@formalParameter::a
+''');
+  }
+
+  test_getters_declaringFormalParameter_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T>(final T a) {
+  v<int>(0);
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertExecutablesText(type.getters, r'''
+v
+  element: <testLibrary>::@enum::E::@getter::v
+  type: E<int> Function()
+  nonSynthetic: <testLibrary>::@enum::E::@field::v
+values
+  element: <testLibrary>::@enum::E::@getter::values
+  type: List<E<dynamic>> Function()
+  nonSynthetic: <testLibrary>::@enum::E
+a
+  element: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@enum::E::@getter::a
+    substitution: {T: String}
+  type: String Function()
+  nonSynthetic: <testLibrary>::@enum::E::@constructor::new::@formalParameter::a
+''');
+  }
+
+  test_getters_declaringFormalParameter_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type E<T>(T a) {}
+
+void f(E<int> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertExecutablesText(type.getters, r'''
+a
+  element: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@getter::a
+    substitution: {T: int}
+  type: int Function()
+  nonSynthetic: <testLibrary>::@extensionType::E::@constructor::new::@formalParameter::a
+''');
+  }
+
+  test_getters_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T> {
+  v<int>();
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertExecutablesText(type.getters, r'''
+v
+  element: <testLibrary>::@enum::E::@getter::v
+  type: E<int> Function()
+  nonSynthetic: <testLibrary>::@enum::E::@field::v
+values
+  element: <testLibrary>::@enum::E::@getter::values
+  type: List<E<dynamic>> Function()
+  nonSynthetic: <testLibrary>::@enum::E
+g
+  element: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@enum::E::@getter::g
+    substitution: {T: String}
+  type: String Function()
+  nonSynthetic: <testLibrary>::@enum::E::@getter::g
+''');
+  }
+
+  test_getters_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type E<T>(int it) {
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertExecutablesText(type.getters, r'''
+it
+  element: <testLibrary>::@extensionType::E::@getter::it
+  type: int Function()
+  nonSynthetic: <testLibrary>::@extensionType::E::@constructor::new::@formalParameter::it
+g
+  element: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@getter::g
+    substitution: {T: String}
+  type: String Function()
+  nonSynthetic: <testLibrary>::@extensionType::E::@getter::g
+''');
+  }
+
+  test_getters_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+mixin M<T> {
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+class B with M<int> {}
+''');
+
+    var type = result.findElement.class_('B').mixins.single;
+    _assertExecutablesText(type.getters, r'''
+g
+  element: SubstitutedGetterElementImpl
+    baseElement: <testLibrary>::@mixin::M::@getter::g
+    substitution: {T: int}
+  type: int Function()
+  nonSynthetic: <testLibrary>::@mixin::M::@getter::g
+''');
+  }
+
+  test_setters_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+class B extends A<int> {}
+''');
+
+    var type = result.findElement.class_('B').supertype!;
+    _assertExecutablesText(type.setters, r'''
+s
+  element: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@class::A::@setter::s
+    substitution: {T: int}
+  type: void Function(int)
+  nonSynthetic: <testLibrary>::@class::A::@setter::s
+''');
+  }
+
+  test_setters_declaringFormalParameter_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T>(var T a);
+
+class B extends A<int> {
+  B() : super(0);
+}
+''');
+
+    var type = result.findElement.class_('B').supertype!;
+    _assertExecutablesText(type.setters, r'''
+a
+  element: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@class::A::@setter::a
+    substitution: {T: int}
+  type: void Function(int)
+  nonSynthetic: <testLibrary>::@class::A::@constructor::new::@formalParameter::a
+''');
+  }
+
+  test_setters_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T> {
+  v<int>();
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertExecutablesText(type.setters, r'''
+s
+  element: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@enum::E::@setter::s
+    substitution: {T: String}
+  type: void Function(String)
+  nonSynthetic: <testLibrary>::@enum::E::@setter::s
+''');
+  }
+
+  test_setters_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type E<T>(int it) {
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+void f(E<String> x) {}
+''');
+
+    var type = result.findElement.parameter('x').type as InterfaceType;
+    _assertExecutablesText(type.setters, r'''
+s
+  element: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@extensionType::E::@setter::s
+    substitution: {T: String}
+  type: void Function(String)
+  nonSynthetic: <testLibrary>::@extensionType::E::@setter::s
+''');
+  }
+
+  test_setters_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+mixin M<T> {
+  T get g => throw 0;
+  set s(T value) {}
+}
+
+class B with M<int> {}
+''');
+
+    var type = result.findElement.class_('B').mixins.single;
+    _assertExecutablesText(type.setters, r'''
+s
+  element: SubstitutedSetterElementImpl
+    baseElement: <testLibrary>::@mixin::M::@setter::s
+    substitution: {T: int}
+  type: void Function(int)
+  nonSynthetic: <testLibrary>::@mixin::M::@setter::s
+''');
+  }
+
+  void _assertExecutablesText(
+    List<ExecutableElement> executables,
+    String expected,
+  ) {
     var buffer = StringBuffer();
     var sink = TreeStringSink(sink: buffer, indent: '');
     var elementPrinter = ElementPrinter(
@@ -412,13 +928,53 @@ instanceField
       configuration: ElementPrinterConfiguration(),
     );
 
-    for (var field in type.fields) {
+    for (var executable in executables) {
+      sink.writelnWithIndent(executable.name!);
+      sink.withIndent(() {
+        elementPrinter.writeNamedElement2('element', executable);
+        elementPrinter.writeNamedType('type', executable.type);
+        elementPrinter.writeNamedElement2(
+          'nonSynthetic',
+          executable.nonSynthetic,
+        );
+      });
+    }
+
+    var actual = buffer.toString();
+    if (actual != expected) {
+      NodeTextExpectationsCollector.add(actual);
+      if (NodeTextExpectationsCollector.shouldPrintFailureDetails) {
+        printPrettyDiff(expected, actual);
+      }
+      fail('See the difference above.');
+    }
+  }
+
+  void _assertFieldsText(List<FieldElement> fields, String expected) {
+    var buffer = StringBuffer();
+    var sink = TreeStringSink(sink: buffer, indent: '');
+    var elementPrinter = ElementPrinter(
+      sink: sink,
+      configuration: ElementPrinterConfiguration(),
+    );
+
+    for (var field in fields) {
       sink.writelnWithIndent(field.name!);
       sink.withIndent(() {
         elementPrinter.writeNamedElement2('element', field);
         elementPrinter.writeNamedType('type', field.type);
         elementPrinter.writeNamedElement2('getter', field.getter);
         elementPrinter.writeNamedElement2('setter', field.setter);
+        if (field.declaringFormalParameter case var formalParameter?) {
+          elementPrinter.writeNamedElement2(
+            'declaringFormalParameter',
+            formalParameter,
+          );
+          sink.withIndent(() {
+            elementPrinter.writeNamedType('type', formalParameter.type);
+          });
+        }
+        elementPrinter.writeNamedElement2('nonSynthetic', field.nonSynthetic);
       });
     }
 

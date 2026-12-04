@@ -1,9 +1,17 @@
 name: dart_internal
+
+# This package is no longer support externally. DO NOT publish.
+#
+# See: go/removing-dart-internal
+publish_to: none
+
 version: 0.2.20
+
 description: >-
   This package is not intended for wide use. It provides a temporary API to
   solve the problem: "Given an object some generic type A, how do I construct an
   instance of generic type B with the same type argument(s)?"
+
 repository: https://github.com/dart-lang/sdk/tree/main/pkg/dart_internal
 
 environment:

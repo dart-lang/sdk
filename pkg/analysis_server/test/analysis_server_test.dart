@@ -8,6 +8,7 @@ import 'package:analysis_server/protocol/protocol_generated.dart';
 import 'package:analysis_server/src/analytics/analytics_manager.dart';
 import 'package:analysis_server/src/legacy_analysis_server.dart';
 import 'package:analysis_server/src/server/crash_reporting_attachments.dart';
+import 'package:analysis_server/src/server/features.dart';
 import 'package:analysis_server/src/session_logger/forwarding_session_listener.dart';
 import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analysis_server/src/session_logger/session_logger.dart';
@@ -183,6 +184,35 @@ class X extends A with M {}
       }
       await pumpEventQueue(times: 5000);
     }
+  }
+
+  /// With the search feature disabled (as `dart analyze` runs the server), the
+  /// search index is never queried, so the drivers should not build it.
+  Future<void> test_enableIndex_falseWhenSearchDisabled() async {
+    var searchDisabledServer = _createServerWithOptions(
+      AnalysisServerOptions()..featureSet = FeatureSet(search: false),
+    );
+    var lib = convertPath('/lib');
+    newFile('/lib/a.dart', 'var x = 0;');
+    await searchDisabledServer.setAnalysisRoots('0', [lib], []);
+    await searchDisabledServer.onAnalysisComplete;
+
+    var drivers = searchDisabledServer.contextManager.driverMap.values;
+    expect(drivers, isNotEmpty);
+    expect(drivers.every((driver) => !driver.enableIndex), isTrue);
+  }
+
+  /// With the search feature enabled (the default), the drivers build the
+  /// search index so that search requests can be served.
+  Future<void> test_enableIndex_trueWhenSearchEnabled() async {
+    var lib = convertPath('/lib');
+    newFile('/lib/a.dart', 'var x = 0;');
+    await server.setAnalysisRoots('0', [lib], []);
+    await server.onAnalysisComplete;
+
+    var drivers = server.contextManager.driverMap.values;
+    expect(drivers, isNotEmpty);
+    expect(drivers.every((driver) => driver.enableIndex), isTrue);
   }
 
   Future<void> test_errorNotification_errorNotifier() async {
@@ -369,5 +399,30 @@ analyzer:
     var packagePath = '/packages/$name';
     var file = newFile('$packagePath/lib/$name.dart', content);
     return file.parent;
+  }
+
+  /// Creates a second server (reusing the mock SDK and byte store from [setUp])
+  /// configured with the given [options].
+  LegacyAnalysisServer _createServerWithOptions(AnalysisServerOptions options) {
+    var serverChannel = MockServerChannel(
+      printMessages: debugPrintCommunication,
+    );
+    var notifyingListener = UserNotifyingSessionListener();
+    var listener = ForwardingSessionListener([
+      SessionLogger(),
+      notifyingListener,
+    ]);
+    var newServer = LegacyAnalysisServer(
+      serverChannel,
+      resourceProvider,
+      options,
+      DartSdkManager(convertPath('/sdk')),
+      AnalyticsManager(NoOpAnalytics()),
+      CrashReportingAttachmentsBuilder.empty,
+      listener,
+      providedByteStore: byteStore,
+    );
+    notifyingListener.server = newServer;
+    return newServer;
   }
 }

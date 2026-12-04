@@ -265,6 +265,18 @@ class ModulePrinter {
       }
     }
 
+    // With a type filter, a recursion group that has a type matching the
+    // filter is printed as a whole. Members that do not match the filter (e.g.
+    // brand types) are printed without their constituents.
+    if (settings.typeFilters.isNotEmpty) {
+      for (final group in _module.types.groups) {
+        final hasMatch = typeNamer
+            .filter(group.types, settings.printTypeConstituents)
+            .isNotEmpty;
+        if (hasMatch) group.types.forEach(enqueueType);
+      }
+    }
+
     final mp = IndentPrinter();
     mp.writeln('(module \$${_module.moduleName}');
     mp.withIndent(() {

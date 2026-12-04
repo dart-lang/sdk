@@ -369,7 +369,7 @@ void runExpressionCompilationTests(ExpressionCompilerWorkerTestDriver driver) {
 
         driver.requestController.add({
           'command': 'CompileExpression',
-          'expression': 'const bool.fromEnvironment("dart.library.html")',
+          'expression': 'const bool.fromEnvironment("dart.library.js_interop")',
           'line': 5,
           'column': 1,
           'jsModules': {},

@@ -211,6 +211,20 @@ void functionToJSTest<
   (({int n = 0, JSArray? a}) => n).toJSCaptureThis;
   //                               ^
   // [web] Functions converted via 'toJSCaptureThis' cannot declare named parameters.
+
+  Future<void> asyncVoid() async {}
+  asyncVoid.toJS;
+  //        ^
+  // [web] Function converted via 'toJS' contains invalid types in its function signature: '*Future<void>* Function()'.
+  asyncVoid.toJSCaptureThis;
+  //        ^
+  // [web] Function converted via 'toJSCaptureThis' contains invalid types in its function signature: '*Future<void>* Function()'.
+  (() async => JSObject()).toJS;
+  //                       ^
+  // [web] Function converted via 'toJS' contains invalid types in its function signature: '*Future<JSObject>* Function()'.
+  (() async => JSObject()).toJSCaptureThis;
+  //                       ^
+  // [web] Function converted via 'toJSCaptureThis' contains invalid types in its function signature: '*Future<JSObject>* Function()'.
 }
 
 void main() {}

@@ -23,6 +23,7 @@ import 'package:meta/meta.dart';
 import '../type_inference/assigned_variables.dart';
 import '../type_inference/promotion_key_store.dart';
 import 'flow_analysis_operations.dart';
+import 'flow_analysis_pre_pass_checker.dart';
 import 'flow_link.dart';
 
 /// Safely downcasts [expressionInfo] to a [_Reference].
@@ -6572,6 +6573,24 @@ class _FlowAnalysisImpl<
 
   final FlowAnalysisLogBuilder? _logBuilder;
 
+  /// Debugging aid that checks the pre-traversal's computation of
+  /// [AssignedVariables.writtenAfter] against the order in which flow analysis
+  /// visits the code.
+  ///
+  /// Only created if assertions are enabled, or if
+  /// [forceFlowAnalysisPrePassCheck] is `true`; otherwise `null`. Since this
+  /// field is only assigned a non-null value in those circumstances, AOT
+  /// compilation (with assertions disabled) can prove that calls through it are
+  /// never executed, and remove them.
+  FlowAnalysisPrePassChecker<AssignedVariablesNodeInfo>? _prePassChecker;
+
+  /// The number of irrefutable patterns (of pattern variable declarations,
+  /// pattern assignments, and pattern for-in loops) enclosing the code
+  /// currently being visited.
+  ///
+  /// Used by [_disablePrePassCheckerInIrrefutablePattern].
+  int _irrefutablePatternDepth = 0;
+
   new(
     this.operations,
     this._assignedVariables, {
@@ -6582,6 +6601,13 @@ class _FlowAnalysisImpl<
     if (!_assignedVariables.isFinished) {
       _assignedVariables.finish();
     }
+    if (forceFlowAnalysisPrePassCheck) {
+      _prePassChecker = new FlowAnalysisPrePassChecker();
+    }
+    assert(() {
+      _prePassChecker = new FlowAnalysisPrePassChecker();
+      return true;
+    }());
   }
 
   @override
@@ -6703,6 +6729,7 @@ class _FlowAnalysisImpl<
     int offset = 0,
   }) {
     _PatternContext context = _stack.last as _PatternContext;
+    _disablePrePassCheckerInIrrefutablePattern(allowedDepth: 1);
     _write(
       node,
       variable,
@@ -6719,6 +6746,9 @@ class _FlowAnalysisImpl<
     int offset = 0,
   }) {
     PromotionKey mergedKey = promotionKeyStore.keyForVariable(variable);
+    // Pattern variables are never passed to `declare`, so tell the checker
+    // about them here. This is where flow analysis visits the declaration.
+    _prePassChecker?.declare(mergedKey);
     PromotionModel info =
         _current.promotionInfo?.get(this, promotionKey) ??
         new PromotionModel.fresh(version: new ValueVersion());
@@ -6827,6 +6857,9 @@ class _FlowAnalysisImpl<
     SharedTypeView thenType, {
     int offset = 0,
   }) {
+    // No `armBegin` call is needed for the "else" branch: since it's the last
+    // arm of the group, there are no later writes in the group to exclude.
+    _prePassChecker?.armEnd();
     _ConditionalContext context = _stack.last as _ConditionalContext;
     context._thenInfo =
         thenExpressionInfo ?? _makeTrivialExpressionInfo(thenType);
@@ -6841,6 +6874,7 @@ class _FlowAnalysisImpl<
     SharedTypeView elseType, {
     int offset = 0,
   }) {
+    _prePassChecker?.groupEnd();
     _ConditionalContext context = _stack.removeLast() as _ConditionalContext;
     ExpressionInfo thenInfo = context._thenInfo!;
     FlowModel thenModel = context._thenModel!;
@@ -6863,6 +6897,8 @@ class _FlowAnalysisImpl<
     conditionInfo ??= _makeTrivialExpressionInfo(boolType);
     _stack.add(new _ConditionalContext(conditionInfo.ifFalse));
     _setCurrent(conditionInfo.ifTrue, offset: offset);
+    _prePassChecker?.groupBegin();
+    _prePassChecker?.armBegin();
   }
 
   @override
@@ -6936,6 +6972,7 @@ class _FlowAnalysisImpl<
       ),
       offset: offset,
     );
+    _prePassChecker?.declare(promotionKeyStore.keyForVariable(variable));
   }
 
   @override
@@ -6977,6 +7014,7 @@ class _FlowAnalysisImpl<
       offset: offset,
     );
     _statementToContext[doStatement] = context;
+    _prePassChecker?.potentialLoopBegin(isLoop: true);
   }
 
   @override
@@ -6987,6 +7025,7 @@ class _FlowAnalysisImpl<
 
   @override
   void doStatement_end(ExpressionInfo? conditionInfo, {int offset = 0}) {
+    _prePassChecker?.potentialLoopEnd();
     _BranchTargetContext context = _stack.removeLast() as _BranchTargetContext;
     _setCurrent(
       _join(
@@ -7075,6 +7114,26 @@ class _FlowAnalysisImpl<
     assert(_correspondingScrutineeReference == null);
     assert(_enclosingFunctionExpressionInfoStack.isEmpty);
     assert(_outOfOrderPatternEndOffsets.isEmpty);
+    assert(_irrefutablePatternDepth == 0);
+    if (_prePassChecker case var prePassChecker?) {
+      List<WrittenAfterMismatch<AssignedVariablesNodeInfo>> mismatches =
+          prePassChecker.check(
+            _assignedVariables.writtenAfter,
+            requireEquality: false,
+          );
+      if (mismatches.isNotEmpty) {
+        throw new StateError(
+          mismatches
+              .map(
+                (mismatch) => mismatch.describe(
+                  describeVariable: (variableKey) =>
+                      '${promotionKeyStore.variableForKey(variableKey)}',
+                ),
+              )
+              .join('\n'),
+        );
+      }
+    }
   }
 
   @override
@@ -7102,10 +7161,12 @@ class _FlowAnalysisImpl<
       _current.split().conservativeJoin(this, info.written, info.captured),
       offset: offset,
     );
+    _prePassChecker?.potentialLoopBegin(isLoop: true);
   }
 
   @override
   void for_end({int offset = 0}) {
+    _prePassChecker?.potentialLoopEnd();
     _WhileContext context = _stack.removeLast() as _WhileContext;
     // The updaters were visited out of order (see [for_updaterBegin]), so the
     // region covering them needs to be closed before anything else is recorded.
@@ -7134,20 +7195,13 @@ class _FlowAnalysisImpl<
 
   @override
   void forEach_bodyBegin(Node node, {int offset = 0}) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
-    _setCurrent(
-      _current.split().conservativeJoin(this, info.written, info.captured),
-      offset: offset,
-    );
-    _SimpleStatementContext context = new _SimpleStatementContext(
-      _current.reachable.parent!,
-      _current,
-    );
-    _stack.add(context);
+    _forEach_bodyBegin(node, offset: offset);
+    _prePassChecker?.potentialLoopBegin(isLoop: true);
   }
 
   @override
   void forEach_end({int offset = 0}) {
+    _prePassChecker?.potentialLoopEnd();
     _SimpleStatementContext context =
         _stack.removeLast() as _SimpleStatementContext;
     _setCurrent(_join(_current, context._previous).unsplit(), offset: offset);
@@ -7260,6 +7314,8 @@ class _FlowAnalysisImpl<
     FlowModel branchModel = _popPattern(guardInfo, offset: offset);
     _popScrutinee();
     _stack.add(new _IfContext(branchModel));
+    _prePassChecker?.groupBegin();
+    _prePassChecker?.armBegin();
   }
 
   @override
@@ -7304,6 +7360,9 @@ class _FlowAnalysisImpl<
 
   @override
   void ifStatement_elseBegin({int offset = 0}) {
+    // No `armBegin` call is needed for the "else" branch: since it's the last
+    // arm of the group, there are no later writes in the group to exclude.
+    _prePassChecker?.armEnd();
     _IfContext context = _stack.last as _IfContext;
     context._afterThen = _current;
     _setCurrent(context._branchModel, offset: offset);
@@ -7311,6 +7370,8 @@ class _FlowAnalysisImpl<
 
   @override
   void ifStatement_end(bool hasElse, {int offset = 0}) {
+    if (!hasElse) _prePassChecker?.armEnd();
+    _prePassChecker?.groupEnd();
     _IfContext context = _stack.removeLast() as _IfContext;
     FlowModel afterThen;
     FlowModel afterElse;
@@ -7333,6 +7394,8 @@ class _FlowAnalysisImpl<
     conditionInfo ??= _makeTrivialExpressionInfo(boolType);
     _stack.add(new _IfContext(conditionInfo.ifFalse));
     _setCurrent(conditionInfo.ifTrue, offset: offset);
+    _prePassChecker?.groupBegin();
+    _prePassChecker?.armBegin();
   }
 
   @override
@@ -7731,6 +7794,7 @@ class _FlowAnalysisImpl<
     // analysis after. So the pattern is recorded as an out of order region,
     // which is closed by [patternAssignment_end].
     _outOfOrderVisit_begin(offset: offset);
+    _irrefutablePatternDepth++;
     _pushPattern(
       _pushScrutinee(
         rhsInfo,
@@ -7754,6 +7818,7 @@ class _FlowAnalysisImpl<
 
   @override
   void patternAssignment_end({int offset = 0}) {
+    _irrefutablePatternDepth--;
     _outOfOrderVisit_end(offset: _outOfOrderPatternEndOffsets.removeLast());
     _popPattern(null, offset: offset);
     _popScrutinee();
@@ -7783,8 +7848,11 @@ class _FlowAnalysisImpl<
     // The loop's "before" state is recorded before the pattern is matched,
     // since if the iterable is empty, the pattern is never matched. So if
     // matching the pattern makes flow unreachable, the code after the loop is
-    // still reachable.
-    forEach_bodyBegin(node, offset: offset);
+    // still reachable. The pre-pass checker is told about the loop in
+    // [patternForIn_bodyBegin], after the pattern's variables are declared,
+    // since the pre-traversal declares them outside the loop node.
+    _forEach_bodyBegin(node, offset: offset);
+    _irrefutablePatternDepth++;
     _pushPattern(
       _pushScrutinee(
         null,
@@ -7801,6 +7869,7 @@ class _FlowAnalysisImpl<
     // The pattern was visited out of order (see [patternForIn_beforePattern]),
     // so the region covering it needs to be closed before anything else is
     // recorded.
+    _irrefutablePatternDepth--;
     _outOfOrderVisit_end(offset: _outOfOrderPatternEndOffsets.removeLast());
     // The pattern's context is inside the loop's (see
     // [patternForIn_beforePattern]), so it has to be popped first.
@@ -7818,6 +7887,7 @@ class _FlowAnalysisImpl<
       _current.conservativeJoin(this, info.written, info.captured),
       offset: offset,
     );
+    _prePassChecker?.potentialLoopBegin(isLoop: true);
   }
 
   @override
@@ -7848,6 +7918,7 @@ class _FlowAnalysisImpl<
     // flow analysis after. So the pattern is recorded as an out of order
     // region, which is closed by [patternVariableDeclaration_end].
     _outOfOrderVisit_begin(offset: offset);
+    _irrefutablePatternDepth++;
     _pushPattern(
       _pushScrutinee(
         initializerInfo,
@@ -7861,6 +7932,7 @@ class _FlowAnalysisImpl<
 
   @override
   void patternVariableDeclaration_end({int offset = 0}) {
+    _irrefutablePatternDepth--;
     _outOfOrderVisit_end(offset: _outOfOrderPatternEndOffsets.removeLast());
     _popPattern(null, offset: offset);
     _popScrutinee();
@@ -7886,6 +7958,7 @@ class _FlowAnalysisImpl<
     SharedTypeView writtenType, {
     int offset = 0,
   }) {
+    _disablePrePassCheckerInIrrefutablePattern();
     _write(
       node,
       variable,
@@ -8171,6 +8244,7 @@ class _FlowAnalysisImpl<
 
   @override
   bool switch_afterCase({int offset = 0}) {
+    _prePassChecker?.armEnd();
     _SwitchContext context = _stack.last as _SwitchContext;
     bool isLocallyReachable = _current.reachable.locallyReachable;
     _setCurrent(_current.unsplit(), offset: offset);
@@ -8196,6 +8270,9 @@ class _FlowAnalysisImpl<
 
   @override
   bool switch_end(bool isExhaustive, {int offset = 0}) {
+    // Matches the `potentialLoopBegin` call in [switch_scrutineeEnd].
+    _prePassChecker?.potentialLoopEnd();
+    _prePassChecker?.groupEnd();
     _SwitchContext context = _stack.removeLast() as _SwitchContext;
     bool isProvenExhaustive = !context._unmatched.reachable.locallyReachable;
     FlowModel? breakState = context._breakModel;
@@ -8295,6 +8372,8 @@ class _FlowAnalysisImpl<
     // able to tell whether the end of the case body was reachable from its
     // start.
     _setCurrent(_current.split(), offset: offset);
+    if (hasLabels) _prePassChecker?.markLoop();
+    _prePassChecker?.armBegin();
     return alternativesContext._patternVariableInfo;
   }
 
@@ -8321,6 +8400,10 @@ class _FlowAnalysisImpl<
     if (switchStatement != null) {
       _statementToContext[switchStatement] = context;
     }
+    _prePassChecker?.groupBegin();
+    // Whether the switch statement is a loop isn't known until its cases are
+    // visited (see [switch_endAlternatives]).
+    _prePassChecker?.potentialLoopBegin(isLoop: false);
   }
 
   @override
@@ -8376,6 +8459,7 @@ class _FlowAnalysisImpl<
   void tryCatchStatement_bodyBegin({int offset = 0}) {
     _setCurrent(_current.split(), offset: offset);
     _stack.add(new _TryContext(_current));
+    _prePassChecker?.groupBegin();
   }
 
   @override
@@ -8404,16 +8488,19 @@ class _FlowAnalysisImpl<
   }) {
     _TryContext context = _stack.last as _TryContext;
     FlowModel current = context._beforeCatch!;
+    _prePassChecker?.armBegin();
     if (exceptionVariable != null) {
       PromotionKey exceptionVariableKey = promotionKeyStore.keyForVariable(
         exceptionVariable,
       );
+      _prePassChecker?.declare(exceptionVariableKey);
       current = current.declare(this, exceptionVariableKey, true);
     }
     if (stackTraceVariable != null) {
       PromotionKey stackTraceVariableKey = promotionKeyStore.keyForVariable(
         stackTraceVariable,
       );
+      _prePassChecker?.declare(stackTraceVariableKey);
       current = current.declare(this, stackTraceVariableKey, true);
     }
     _setCurrent(current, offset: offset);
@@ -8421,6 +8508,7 @@ class _FlowAnalysisImpl<
 
   @override
   void tryCatchStatement_catchEnd() {
+    _prePassChecker?.armEnd();
     _TryContext context = _stack.last as _TryContext;
     context._afterBodyAndCatches = _join(
       context._afterBodyAndCatches,
@@ -8430,6 +8518,7 @@ class _FlowAnalysisImpl<
 
   @override
   void tryCatchStatement_end({int offset = 0}) {
+    _prePassChecker?.groupEnd();
     _TryContext context = _stack.removeLast() as _TryContext;
     _setCurrent(context._afterBodyAndCatches!.unsplit(), offset: offset);
   }
@@ -8564,10 +8653,12 @@ class _FlowAnalysisImpl<
       _current.split().conservativeJoin(this, info.written, info.captured),
       offset: offset,
     );
+    _prePassChecker?.potentialLoopBegin(isLoop: true);
   }
 
   @override
   void whileStatement_end({int offset = 0}) {
+    _prePassChecker?.potentialLoopEnd();
     _WhileContext context = _stack.removeLast() as _WhileContext;
     _setCurrent(
       _join(
@@ -8619,6 +8710,7 @@ class _FlowAnalysisImpl<
     ExpressionInfo? writtenExpressionInfo, {
     int offset = 0,
   }) {
+    _disablePrePassCheckerInIrrefutablePattern();
     return _write(
       node,
       variable,
@@ -8866,6 +8958,31 @@ class _FlowAnalysisImpl<
         _current,
       );
 
+  /// Turns off [_prePassChecker] for the rest of the function if the
+  /// code currently being visited is nested inside more than [allowedDepth]
+  /// irrefutable patterns.
+  ///
+  /// This should be called when visiting a write or a function expression
+  /// (the events whose order matters to [_prePassChecker]). The only
+  /// expressions allowed inside an irrefutable pattern are constants, so if
+  /// such an event occurs there, the code has a compile-time error (for
+  /// example, a refutable pattern like `== (y = 1)`, or a non-constant map
+  /// pattern key). In that case, the pre-traversal may not visit the code in
+  /// the same order as flow analysis does. For example, the CFE's
+  /// pre-traversal happens during parsing, so it visits the pattern of a
+  /// pattern variable declaration before the initializer, whereas flow
+  /// analysis visits the initializer first. Since the code has an error
+  /// anyway, there's no point checking it.
+  ///
+  /// [allowedDepth] is 1 for the writes performed by assigned variable
+  /// patterns, since those are expected to appear inside the pattern of a
+  /// pattern assignment.
+  void _disablePrePassCheckerInIrrefutablePattern({int allowedDepth = 0}) {
+    if (_irrefutablePatternDepth > allowedDepth) {
+      _prePassChecker = null;
+    }
+  }
+
   @override
   void _dumpState() {
     print('  current: $_current');
@@ -8921,6 +9038,25 @@ class _FlowAnalysisImpl<
     }
   }
 
+  /// The part of [forEach_bodyBegin] that updates the flow state: applies the
+  /// loop's conservative join, and pushes a context whose "previous" state is
+  /// the state if the loop body never executes.
+  ///
+  /// The caller is responsible for notifying [_prePassChecker] that the
+  /// loop has begun.
+  void _forEach_bodyBegin(Node node, {required int offset}) {
+    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+    _setCurrent(
+      _current.split().conservativeJoin(this, info.written, info.captured),
+      offset: offset,
+    );
+    _SimpleStatementContext context = new _SimpleStatementContext(
+      _current.reachable.parent!,
+      _current,
+    );
+    _stack.add(context);
+  }
+
   void _functionExpression_begin(Node node, {required int offset}) {
     AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
     _enclosingFunctionExpressionInfoStack.add(info);
@@ -8959,6 +9095,8 @@ class _FlowAnalysisImpl<
       ),
       offset: offset,
     );
+    _prePassChecker?.closureBegin(info, description: node, offset: offset);
+    _disablePrePassCheckerInIrrefutablePattern();
   }
 
   void _functionExpression_end({required int offset}) {
@@ -8967,6 +9105,7 @@ class _FlowAnalysisImpl<
     _enclosingFunctionExpressionInfoStack.removeLast();
     _setCurrent(context._previous, offset: offset);
     _anonymousBlockContext = context._previousAnonymousBlockContext;
+    _prePassChecker?.closureEnd();
   }
 
   /// Gets the matched value type that should be used to type check the pattern
@@ -9781,6 +9920,7 @@ class _FlowAnalysisImpl<
   }) {
     SharedTypeView unpromotedType = operations.variableType(variable);
     PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
+    _prePassChecker?.write(variableKey, offset: offset);
     ValueVersion newVersion = new ValueVersion(
       conditionVariableState:
           expressionInfo != null && expressionInfo.isNonTrivial

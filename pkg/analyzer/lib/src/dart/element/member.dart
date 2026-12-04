@@ -96,10 +96,6 @@ sealed class CombinedExecutableElementImpl
     return _formalParameters!;
   }
 
-  /// For an implicit getter or setter, this is its field.
-  @override
-  Element get nonSynthetic => baseElement.nonSynthetic;
-
   @override
   TypeImpl get returnType => type.returnType;
 
@@ -166,6 +162,15 @@ class CombinedFieldElementImpl extends DelegatingFieldElementImpl {
   final CombinedPropertyAccessorElementImpl accessor;
 
   new({required this.accessor, required super.baseElement});
+
+  /// The declaring formal parameter of the candidate's field, so its type is
+  /// from the candidate, not from the combined member signature.
+  @override
+  InternalFieldFormalParameterElement? get declaringFormalParameter {
+    var candidateField = accessor._candidate.variable as InternalFieldElement;
+    var formalParameter = candidateField.declaringFormalParameter;
+    return formalParameter?.substitute(accessor.substitution);
+  }
 
   @override
   InternalGetterElement? get getter {
@@ -482,7 +487,7 @@ sealed class DelegatingElementImpl implements Element {
   String? get name => baseElement.name;
 
   @override
-  Element get nonSynthetic => baseElement;
+  Element get nonSynthetic => baseElement.nonSynthetic;
 
   @override
   AnalysisSession? get session => baseElement.session;
@@ -612,10 +617,11 @@ sealed class DelegatingFieldElementImpl extends DelegatingVariableElementImpl
   @override
   List<Element> get children => const [];
 
+  /// Abstract, because the declaring formal parameter of the declaration has
+  /// its type parameters, and each view must substitute them as it does for
+  /// the type of the field.
   @override
-  FieldFormalParameterElementImpl? get declaringFormalParameter {
-    return baseElement.declaringFormalParameter;
-  }
+  InternalFieldFormalParameterElement? get declaringFormalParameter;
 
   @override
   String? get documentationComment => baseElement.documentationComment;
@@ -1047,6 +1053,12 @@ class SubstitutedFieldElementImpl extends DelegatingFieldElementImpl
   new({required super.baseElement, required this.substitution});
 
   @override
+  InternalFieldFormalParameterElement? get declaringFormalParameter {
+    var baseFormalParameter = baseElement.declaringFormalParameter;
+    return baseFormalParameter?.substitute(substitution);
+  }
+
+  @override
   InternalGetterElement? get getter {
     var baseGetter = baseElement.getter;
     return baseGetter?.substitute(substitution);
@@ -1172,15 +1184,6 @@ class SubstitutedGetterElementImpl
   @override
   List<GetterFragmentImpl> get fragments {
     return baseElement.fragments;
-  }
-
-  @override
-  Element get nonSynthetic {
-    if (isOriginVariable) {
-      return variable.nonSynthetic;
-    } else {
-      return this;
-    }
   }
 
   @override
@@ -1338,15 +1341,6 @@ class SubstitutedSetterElementImpl
   @override
   List<SetterFragmentImpl> get fragments {
     return baseElement.fragments;
-  }
-
-  @override
-  Element get nonSynthetic {
-    if (isOriginVariable) {
-      return variable.nonSynthetic;
-    } else {
-      return this;
-    }
   }
 
   @override

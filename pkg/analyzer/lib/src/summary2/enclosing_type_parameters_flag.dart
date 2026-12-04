@@ -53,11 +53,6 @@ class EnclosingTypeParameterReferenceFlag {
               return visitor.result;
             }
 
-            for (var field in instanceElement.fields) {
-              var result = hasTypeParameterReference(field.type);
-              field.hasEnclosingTypeParameterReference = result;
-            }
-
             var executables = [
               if (instanceElement is InterfaceElementImpl)
                 ...instanceElement.constructors,
@@ -68,6 +63,18 @@ class EnclosingTypeParameterReferenceFlag {
             for (var executable in executables) {
               var result = hasTypeParameterReference(executable.type);
               executable.hasEnclosingTypeParameterReference = result;
+            }
+
+            // The flag decides whether `substitute` wraps the field, and the
+            // wrapper also substitutes its getter and setter. So check them
+            // too: the type of a synthetic field is the return type of its
+            // getter, so its setter can reference a type parameter that the
+            // field type does not.
+            for (var field in instanceElement.fields) {
+              field.hasEnclosingTypeParameterReference =
+                  hasTypeParameterReference(field.type) ||
+                  (field.getter?.hasEnclosingTypeParameterReference ?? false) ||
+                  (field.setter?.hasEnclosingTypeParameterReference ?? false);
             }
           case PropertyAccessorElementImpl():
             // Top-level accessors don't have enclosing type parameters.

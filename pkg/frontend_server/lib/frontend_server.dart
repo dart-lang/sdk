@@ -283,7 +283,7 @@ ArgParser argParser = new ArgParser(allowTrailingOptions: true)
         'When disabled, conditional imports on these libraries resolve to '
         'false and importing them is an error. Only affects the dartdevc '
         'target.',
-    defaultsTo: true,
+    defaultsTo: false,
   )
   ..addMultiOption(
     'delete-tostring-package-uri',

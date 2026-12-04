@@ -1084,6 +1084,9 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       out.writeln('  void visit$name($name node) {');
       out.writeln('    _runSubscriptions(node, _registry._for$name);');
       _writeRunHandlers(name);
+      for (var category in handlers.categoriesOf(node)) {
+        _writeRunHandlers(category.name!);
+      }
       out.writeln('    node.visitChildren2(this);');
       out.writeln('  }');
       out.writeln();
@@ -1198,7 +1201,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   }
 
   /// Writes the loop that runs the handlers of the handler interface for
-  /// [name], a node kind, for the visited `node`.
+  /// [name], a node kind or a category, for the visited `node`.
   void _writeRunHandlers(String name) {
     // A visit method may have several such loops, each needs its own variable.
     var entries = '${name[0].toLowerCase()}${name.substring(1)}Entries';
@@ -1296,6 +1299,27 @@ part of 'rule_handler.dart';
       out.writeln('}');
     }
 
+    for (var category in handlers.categories) {
+      var name = category.name!;
+      out.writeln();
+      out.writeln('/// The handler of every node kind that is a [$name]:');
+      for (var leaf in handlers.leavesOf(category)) {
+        out.writeln('/// - [${leaf.apiElementName}]');
+      }
+      out.write('''///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+''');
+      _writeV2ExperimentalAnnotation(out);
+      out.write('''
+abstract interface class ${name}Handler implements RuleHandler {
+  void handle$name($name node);
+}
+''');
+    }
+
     var resultPath = normalize(
       join(_analyzerPath, 'lib', 'analysis_rule', 'rule_handler.g.dart'),
     );
@@ -1303,7 +1327,8 @@ part of 'rule_handler.dart';
   }
 }
 
-/// The handler interfaces: one for each concrete V2 node kind.
+/// The handler interfaces: one for each concrete V2 node kind, and one for each
+/// category.
 ///
 /// The index of an interface in [names] is its subscription index, and
 /// [libraryEndIndex] follows them.
@@ -1311,16 +1336,62 @@ class _RuleHandlers {
   /// The concrete V2 node kinds.
   final List<_Node> leaves;
 
+  /// The node interfaces annotated with `@RuleHandlerCategory()`, sorted by
+  /// name.
+  final List<ClassElement> categories;
+
   new(LibraryElement astLibrary)
     : leaves = astLibrary.nodes
           .where((node) => node.isConcrete && node.isV2ViewNode)
-          .toList();
+          .toList(),
+      categories =
+          astLibrary.classes
+              .where((element) => element.isRuleHandlerCategory)
+              .toList()
+            ..sort((a, b) => a.name!.compareTo(b.name!));
 
   /// The index of the interface `LibraryEndHandler`.
-  int get libraryEndIndex => leaves.length;
+  int get libraryEndIndex => leaves.length + categories.length;
 
-  /// The names of the node kinds.
-  List<String> get names => [for (var leaf in leaves) leaf.apiElementName];
+  /// The names of the node kinds, then of the categories.
+  List<String> get names => [
+    for (var leaf in leaves) leaf.apiElementName,
+    for (var category in categories) category.name!,
+  ];
+
+  /// The categories that contain [leaf], each before its super-categories.
+  List<ClassElement> categoriesOf(_Node leaf) {
+    // A category has more super-categories than any of its super-categories,
+    // so sorting by that number, descending, puts subtypes first. The name
+    // makes the order of the rest deterministic.
+    int superCategoryCount(ClassElement category) => category.allSupertypes
+        .where((type) => categories.contains(type.element))
+        .length;
+
+    return [
+      for (var category in categories)
+        if (leaf.isIn(category)) category,
+    ]..sort((a, b) {
+      var bySpecificity = superCategoryCount(b)
+          .compareTo(superCategoryCount(a));
+      if (bySpecificity != 0) {
+        return bySpecificity;
+      }
+      return a.name!.compareTo(b.name!);
+    });
+  }
+
+  /// The node kinds of [category].
+  List<_Node> leavesOf(ClassElement category) {
+    var result = [
+      for (var leaf in leaves)
+        if (leaf.isIn(category)) leaf,
+    ];
+    if (result.isEmpty) {
+      throw StateError('The category ${category.name} has no node kinds.');
+    }
+    return result;
+  }
 }
 
 class _RuleVisitorGenerator {
@@ -1417,6 +1488,14 @@ void add$name(AbstractAnalysisRule rule, AstVisitor2 visitor);
   }
 }
 
+extension on _Node {
+  /// Whether this node kind is a [category].
+  bool isIn(ClassElement category) {
+    return apiElement == category ||
+        apiElement.allSupertypes.any((type) => type.element == category);
+  }
+}
+
 extension on InterfaceElement {
   /// Whether the class is [AstNodeImpl].
   bool get isAstNodeImplExactly => name == 'AstNodeImpl';
@@ -1460,6 +1539,14 @@ extension on ClassElement {
       return false;
     }
     return allSupertypes.any((type) => type.element.isAstNodeImplExactly);
+  }
+
+  /// Whether the class is annotated with `@RuleHandlerCategory()`.
+  bool get isRuleHandlerCategory {
+    return metadata.annotations.any((annotation) {
+      var value = annotation.computeConstantValue();
+      return value?.type?.element?.name == 'RuleHandlerCategory';
+    });
   }
 }
 

@@ -2,12 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// dart2jsOptions=--no-deprecated-js-interop
-// ddcOptions=--no-deprecated-js-interop
-
-/// Tests that with `--no-deprecated-js-interop`, `dart.library.*` conditions
-/// for the deprecated JS interop libraries are `false`, while conditions for
-/// other web libraries are unaffected.
+/// Tests that by default (deprecated JS interop disabled), `dart.library.*`
+/// conditions for the deprecated JS interop libraries are `false`, while
+/// conditions for other web libraries are unaffected.
 ///
 /// The deprecated branch of the conditional imports below imports every
 /// deprecated JS interop library itself. Since that branch is never selected,

@@ -410,6 +410,12 @@ class Dart2jsCompilerConfiguration extends CompilerConfiguration {
       ...testFile.sharedOptions,
       ..._configuration.sharedOptions,
       ..._experimentsArgument(_configuration, testFile),
+      ..._deprecatedJsInteropArguments(testFile, [
+        ...testFile.sharedOptions,
+        ..._configuration.sharedOptions,
+        ...testFile.dart2jsOptions,
+        ..._configuration.dart2jsOptions,
+      ]),
       ...testFile.dart2jsOptions,
       ...args,
     ];
@@ -636,6 +642,12 @@ class DevCompilerConfiguration extends CompilerConfiguration {
       ..._configuration.sharedOptions,
       ..._configuration.ddcOptions,
       ..._experimentsArgument(_configuration, testFile),
+      ..._deprecatedJsInteropArguments(testFile, [
+        ...testFile.sharedOptions,
+        ...testFile.ddcOptions,
+        ..._configuration.sharedOptions,
+        ..._configuration.ddcOptions,
+      ]),
       // The file being compiled is the last argument.
       args.last,
     ];
@@ -2124,4 +2136,23 @@ class ModularAotCompilerConfiguration extends CompilerConfiguration {
       ...testFile.dartOptions,
     ];
   }
+}
+
+/// Returns `--deprecated-js-interop` for legacy web test directories
+/// (`tests/lib/html/`, `tests/lib/js/`, and `tests/co19/src/LibTest/html/`)
+/// unless the test or configuration already specifies
+/// `--deprecated-js-interop` or `--no-deprecated-js-interop`.
+List<String> _deprecatedJsInteropArguments(
+  TestFile testFile,
+  List<String> existingOptions,
+) {
+  if (existingOptions.contains('--deprecated-js-interop') ||
+      existingOptions.contains('--no-deprecated-js-interop')) {
+    return const [];
+  }
+  return switch (testFile.name.split('/')) {
+    ['html' || 'js', _, ...] ||
+    ['LibTest', 'html', _, ...] => const ['--deprecated-js-interop'],
+    _ => const [],
+  };
 }

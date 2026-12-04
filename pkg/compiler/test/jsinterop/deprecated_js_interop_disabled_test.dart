@@ -2,9 +2,10 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-/// Tests that `--no-deprecated-js-interop` makes imports of the deprecated JS
-/// interop libraries an error, and that dart2js reports the shortest import
-/// paths through which each such import is reached from the entrypoint.
+/// Tests that deprecated JS interop libraries are disallowed by default (and
+/// allowed with `--deprecated-js-interop`), and that dart2js reports the
+/// shortest import paths through which each such import is reached from the
+/// entrypoint.
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -179,7 +180,7 @@ Future<DiagnosticCollector> _compile(
 }
 
 Future<void> _testDeprecatedJsInteropEnabled() async {
-  final collector = await _compile([]);
+  final collector = await _compile([Flags.deprecatedJsInterop]);
   Expect.isTrue(collector.errors.isEmpty, '${collector.errors}');
   Expect.isTrue(_importPathInfos(collector).isEmpty, '${collector.infos}');
 }
@@ -195,7 +196,7 @@ const List<String> _sourcesTreeLines = [
 ];
 
 Future<void> _testDeprecatedJsInteropDisabled() async {
-  final collector = await _compile([Flags.noDeprecatedJsInterop]);
+  final collector = await _compile([]);
 
   _expectDeprecatedImportErrors({'dart:html', 'dart:js_util'}, collector);
   _expectImportPathInfo(_sourcesTreeLines, collector);
@@ -204,9 +205,7 @@ Future<void> _testDeprecatedJsInteropDisabled() async {
 /// Checks that an import back to the entrypoint doesn't crash the compiler
 /// and isn't shown as part of the tree.
 Future<void> _testCycleThroughEntrypoint() async {
-  final collector = await _compile([
-    Flags.noDeprecatedJsInterop,
-  ], sources: _cycleThroughEntrypointSources);
+  final collector = await _compile([], sources: _cycleThroughEntrypointSources);
 
   _expectDeprecatedImportErrors({'dart:html'}, collector);
   _expectImportPathInfo([
@@ -226,10 +225,7 @@ Future<void> _testDeprecatedJsInteropDisabledFromDill() async {
     entryPoint: Uri.parse('memory:main.dart'),
     memorySourceFiles: {dillName: dill},
     diagnosticHandler: collector,
-    options: [
-      '${Flags.inputDill}=memory:$dillName',
-      Flags.noDeprecatedJsInterop,
-    ],
+    options: ['${Flags.inputDill}=memory:$dillName'],
   );
 
   Expect.isFalse(result.isSuccess);
@@ -250,7 +246,11 @@ Future<Uint8List> _compileToDill(
     entryPoint: Uri.parse('memory:main.dart'),
     memorySourceFiles: sources,
     outputProvider: output,
-    options: ['${Flags.stage}=cfe', '--out=$dillName'],
+    options: [
+      '${Flags.stage}=cfe',
+      '--out=$dillName',
+      Flags.deprecatedJsInterop,
+    ],
   );
   Expect.isTrue(result.isSuccess);
   return Uint8List.fromList(output.binaryOutputMap.values.first.list);
@@ -258,7 +258,7 @@ Future<Uint8List> _compileToDill(
 
 Future<void> _testPackagesGrouped() async {
   final collector = await _compile(
-    [Flags.noDeprecatedJsInterop],
+    [],
     entryPoint: Uri.parse('memory:/app/web/main.dart'),
     sources: _packageSources,
     packageConfig: Uri.parse('memory:/.dart_tool/package_config.json'),
@@ -288,9 +288,7 @@ Future<void> _testPackagesGrouped() async {
 /// Checks that the tree grows linearly with the size of the import graph, even
 /// when the number of shortest paths grows exponentially.
 Future<void> _testRepeatedSubtreesShownOnce({int layerCount = 20}) async {
-  final collector = await _compile([
-    Flags.noDeprecatedJsInterop,
-  ], sources: _ladderSources(layerCount));
+  final collector = await _compile([], sources: _ladderSources(layerCount));
 
   _expectDeprecatedImportErrors({'dart:html'}, collector);
   final lines = _importPathInfos(collector).single.split('\n');
@@ -311,15 +309,15 @@ const Map<String, String> _packageJsSources = {
   'main.dart': "import 'package:js/js.dart';\n\nvoid main() {}\n",
 };
 
-/// Checks that `package:js` is allowed by default and disallowed by
-/// `--no-deprecated-js-interop` through its re-export of `dart:js_util`.
+/// Checks that `package:js` is disallowed by default (through its re-export of
+/// `dart:js_util`) and allowed with `--deprecated-js-interop`.
 Future<void> _testPackageJs() async {
-  final enabledCollector = await _compile([], sources: _packageJsSources);
+  final enabledCollector = await _compile([
+    Flags.deprecatedJsInterop,
+  ], sources: _packageJsSources);
   Expect.isTrue(enabledCollector.errors.isEmpty, '${enabledCollector.errors}');
 
-  final collector = await _compile([
-    Flags.noDeprecatedJsInterop,
-  ], sources: _packageJsSources);
+  final collector = await _compile([], sources: _packageJsSources);
   _expectDeprecatedImportErrors({'dart:js_util'}, collector);
   _expectImportPathInfo([
     'main library',

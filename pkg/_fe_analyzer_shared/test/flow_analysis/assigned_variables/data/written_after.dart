@@ -117,6 +117,73 @@ forInStatementDeclaredVariableWriteBeforeClosure(List<Object?> xs) {
   }
 }
 
+// Variables declared by patterns inside a loop: each iteration gets a fresh
+// copy, so a write before the closure in the same iteration can't happen after
+// the closure is created.
+
+/*member: patternVariableDeclarationInLoop:declared={b}, read={b, x}, readCaptured={x}, assigned={x}*/
+patternVariableDeclarationInLoop(bool b) {
+  /*declared={x}, read={b}*/
+  while (b) {
+    var [x] = [0];
+    x = 1;
+    /*read={x}*/
+    () => x;
+  }
+}
+
+/*member: ifCaseInLoop:declared={b, o}, read={b, o, x}, readCaptured={x}, assigned={x}*/
+ifCaseInLoop(bool b, Object? o) {
+  /*cfe.declared={x}, read={b, o}*/
+  /*analyzer.read={b, o}*/
+  while (b) {
+    if (o case var x) {
+      x = null;
+      /*read={x}*/
+      () => x;
+    }
+  }
+}
+
+/*member: logicalOrPatternInLoop:declared={b, o}, read={b, o, x}, readCaptured={x}, assigned={x}*/
+logicalOrPatternInLoop(bool b, Object? o) {
+  /*read={b, o}*/
+  while (b) {
+    switch (o) {
+      case int x || [int x]:
+        x = 0;
+        /*read={x}*/
+        () => x;
+    }
+  }
+}
+
+/*member: sharedCaseVariablesInLoop:declared={b, o}, read={b, o, x}, readCaptured={x}, assigned={x}*/
+sharedCaseVariablesInLoop(bool b, Object? o) {
+  /*read={b, o}*/
+  while (b) {
+    switch (o) {
+      case (int x, _):
+      case (_, int x):
+        x = 0;
+        /*read={x}*/
+        () => x;
+    }
+  }
+}
+
+/*member: patternForInWriteBeforeClosure:declared={x, xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
+patternForInWriteBeforeClosure(List<List<Object?>> xs) {
+  /*read={x}, readCaptured={x}, assigned={x}*/
+  for (var [x] in xs) {
+    x = null;
+    // TODO(paulberry): this is conservative, for the same reason as in
+    // `forInStatementDeclaredVariableWriteBeforeClosure`.
+    /*read={x}, writtenAfter={x}*/
+    () => x;
+  }
+}
+
 /*member: forInAwait:declared={x, xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
 forInAwait(Object? x, Stream<Object?> xs) async {
   /*read={x}, readCaptured={x}*/

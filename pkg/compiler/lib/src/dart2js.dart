@@ -1138,12 +1138,12 @@ Usage: dart compile js [arguments] <dart entry point>
     Add assertions to web library APIs to ensure that non-nullable APIs do not
     return null. This is set to true by default unless -O3 or higher is passed.
 
-  --no-deprecated-js-interop
-    Disallow the deprecated JS interop libraries (dart:html, dart:html_common,
+  --deprecated-js-interop
+    Allow the deprecated JS interop libraries (dart:html, dart:html_common,
     dart:indexed_db, dart:js, dart:js_util, dart:svg, dart:web_audio and
-    dart:web_gl). Conditional imports on these libraries resolve to false, and
-    importing any of them is an error. The import paths through which they are
-    reached are reported as a tree.
+    dart:web_gl). By default, conditional imports on these libraries resolve to
+    false, and importing any of them is an error whose import paths are
+    reported as a tree.
 
   -O<0,1,2,3,4>
     Controls optimizations that can help reduce code-size and improve

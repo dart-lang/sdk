@@ -100,6 +100,9 @@ final class ProdCfgToWasm extends CfgToWasm {
   void convertType(w.ValueType from, w.ValueType to) {
     translator.convertType(b, from, to);
   }
+
+  @override
+  w.Tag get dartExceptionTag => translator.getDartExceptionTag(b.moduleBuilder);
 }
 
 final class ProdWasmInstructionLowerer
@@ -114,11 +117,15 @@ final class ProdWasmInstructionLowerer
       EntryBlock() => true,
       TargetBlock() => true,
       JoinBlock() => true,
+      CatchBlock() => true,
       Parameter() => true,
       Phi() => true,
+      ExceptionalInput() => true,
       Constant() =>
         !gen.isUndefined(instr) ||
-            instr.inputUses.every((u) => u.getInstruction(gen.graph) is Phi),
+            instr.inputUses.every(
+              (u) => gen.allowsUndefinedInput(u.getInstruction(gen.graph)),
+            ),
       // TODO(dart2wasm): Support class type parameters.
       TypeParameters(:final kind) =>
         kind == TypeParametersKind.functionTypeParameters,
@@ -127,6 +134,9 @@ final class ProdWasmInstructionLowerer
       Unreachable() => true,
       Branch() => true,
       Goto() => true,
+      TryEntry() => true,
+      Throw(:final kind) =>
+        kind == ThrowKind.exception || kind == ThrowKind.rethrowException,
       TypeTest() => true,
       Comparison(:final op) => switch (op) {
         ComparisonOpcode.intEqual ||
@@ -193,9 +203,7 @@ final class ProdWasmInstructionLowerer
   }
 
   @override
-  void visitParameter(Parameter instr) {
-    assert(instr.isFunctionParameter);
-    assert(instr.hasUses);
+  void visitFunctionParameter(Parameter instr) {
     // The CFG passes all function type arguments in a single parameter, but
     // the wasm function has a separate `_Type` parameter for each of them.
     // Uses of the type parameters load them directly from those wasm
@@ -224,7 +232,9 @@ final class ProdWasmInstructionLowerer
     // Build each non-constant type argument once and store it in a local, so
     // all users of this instruction can share it.
     final locals = <w.Local?>[];
-    final typeType = translator.types.nonNullableTypeType;
+    final typeType = gen.localAllocator.needsDefaultableLocal(instr)
+        ? translator.types.nonNullableTypeType.withNullability(true)
+        : translator.types.nonNullableTypeType;
     for (final typeArgument in instr.types) {
       if (translator.types.isTypeConstant(typeArgument)) {
         locals.add(null);
@@ -248,6 +258,18 @@ final class ProdWasmInstructionLowerer
     b.local_get(local);
     translator.convertType(b, local.type, translator.types.nonNullableTypeType);
     return translator.types.nonNullableTypeType;
+  }
+
+  @override
+  void emitThrowException(Definition operand) {
+    final operandLocal = gen.getLocal(operand);
+    b.local_get(operandLocal);
+    translator.convertType(b, operandLocal.type, translator.topTypeNonNullable);
+    translator.callReference(
+      translator.errorThrowWithCurrentStackTrace.reference,
+      b,
+    );
+    b.unreachable();
   }
 
   @override
@@ -366,7 +388,16 @@ final class ProdWasmInstructionLowerer
             final local = locals[i];
             // [visitTypeArguments] stored those in locals with `null` element
             // placeholders where constant types should be pushed instead.
-            local == null ? _pushConstantType(types[i]) : b.local_get(local);
+            if (local == null) {
+              _pushConstantType(types[i]);
+            } else {
+              b.local_get(local);
+              translator.convertType(
+                b,
+                local.type,
+                translator.types.nonNullableTypeType,
+              );
+            }
           }
 
         default:

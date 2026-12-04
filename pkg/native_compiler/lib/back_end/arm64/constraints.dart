@@ -12,6 +12,7 @@ import 'package:native_compiler/back_end/constraints.dart';
 import 'package:native_compiler/back_end/locations.dart';
 import 'package:native_compiler/back_end/safepoint.dart';
 import 'package:native_compiler/back_end/stack_frame.dart';
+import 'package:native_compiler/runtime/type_utils.dart';
 
 /// Defines arm64 register allocation contraints for
 /// inputs/outputs/temporaries of the IR instructions.
@@ -431,16 +432,7 @@ final class Arm64Constraints extends Constraints {
   @override
   InstructionConstraints? visitTypeCast(TypeCast instr) {
     final callsTypeTestingStub =
-        instr.isChecked &&
-        switch (instr.testedType) {
-          ObjectType() ||
-          NullType() ||
-          IntType() ||
-          DoubleType() ||
-          BoolType() ||
-          StringType() => false,
-          _ => true,
-        };
+        instr.isChecked && getSpecializedTypeCheck(instr.testedType) == null;
     if (callsTypeTestingStub) {
       final inputs = [
         TypeTestingStub.instanceReg,
@@ -474,15 +466,8 @@ final class Arm64Constraints extends Constraints {
 
   @override
   InstructionConstraints? visitTypeTest(TypeTest instr) {
-    final callsSubtypeTestCacheStub = switch (instr.testedType) {
-      ObjectType() ||
-      NullType() ||
-      IntType() ||
-      DoubleType() ||
-      BoolType() ||
-      StringType() => false,
-      _ => true,
-    };
+    final callsSubtypeTestCacheStub =
+        getSpecializedTypeCheck(instr.testedType) == null;
     if (callsSubtypeTestCacheStub) {
       final inputs = [
         SubtypeTestCacheStub.instanceReg,

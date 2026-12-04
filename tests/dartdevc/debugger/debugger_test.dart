@@ -4,6 +4,9 @@
 ///
 /// Currently only DDC supports debugging objects with custom formatters
 /// but it is reasonable to add support to Dart2JS in the future.
+
+// ddcOptions=--deprecated-js-interop
+
 @JS()
 library debugger_test;
 

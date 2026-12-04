@@ -7,15 +7,13 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:dart_runtime_service/dart_runtime_service.dart'
-    hide LoggingRepository;
+import 'package:dart_runtime_service/dart_runtime_service.dart';
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:vm_service/vm_service.dart';
 
 import '../../shared.dart';
 import '../sandbox_client.dart';
 import 'isolate_manager.dart';
-import 'logging_repository.dart';
 import 'runner_client.dart';
 import 'stream_event.dart';
 
@@ -36,10 +34,7 @@ Future<DartRuntimeService> createDartPadVmService({
   required Future<void> Function() onHotRestart,
   required Future<void> Function() onHotReload,
 }) => DartRuntimeService.initialize(
-  config: const DartRuntimeServiceOptions(
-    autoStart: false,
-    disableAuthCodes: true,
-  ),
+  config: const DartRuntimeServiceOptions(disableAuthCodes: true),
   backendBuilder: (frontend) => _DartPadVmServiceBackend(
     frontend: frontend,
     client: client,
@@ -64,7 +59,14 @@ final class _DartPadVmServiceBackend
   @override
   late final IsolateManager isolateManager;
 
-  final _loggingRepository = LoggingRepository();
+  @override
+  Set<String> get historyStreams => const <String>{
+    EventStreams.kStdout,
+    EventStreams.kStderr,
+    EventStreams.kLogging,
+    EventStreams.kExtension,
+  };
+
   final _subscriptions = <StreamSubscription<Object?>>[];
   final int _vmStartTimeMillis = DateTime.now().millisecondsSinceEpoch;
 
@@ -106,33 +108,12 @@ final class _DartPadVmServiceBackend
   }
 
   @override
-  Future<void> onServiceReady(DartRuntimeService service) async {}
-
-  @override
-  Future<void> onServerStarted() async {}
-
-  @override
-  Future<void> onServerShutdown() async {}
-
-  @override
-  Future<void> clearState() async {}
-
-  @override
   Future<void> shutdown() async {
     for (final sub in _subscriptions) {
       await sub.cancel();
     }
     _subscriptions.clear();
     await isolateManager.shutdown();
-  }
-
-  @override
-  Future<void> onClientSubscribe(
-    Client client,
-    String streamId, {
-    Map<String, Object?> params = const <String, Object?>{},
-  }) async {
-    _loggingRepository.sendHistoricalEvents(client, streamId);
   }
 
   @override
@@ -207,7 +188,7 @@ final class _DartPadVmServiceBackend
   Future<RpcResponse> _sendToIsolate(json_rpc.Parameters params) =>
       isolateManager.sendToIsolate(
         method: params.method,
-        params: params.asMap.cast<String, Object?>(),
+        params: params.asMapOrEmpty,
       );
 
   /// Fallback handler for dynamic `ext.*` service extension RPCs registered in
@@ -219,18 +200,18 @@ final class _DartPadVmServiceBackend
         details: 'Method $method is not supported in DartPad.',
       );
     }
-    final rawMap = params.value is Map
-        ? params.asMap.cast<String, Object?>()
-        : const <String, Object?>{};
-    return isolateManager.sendToIsolate(method: method, params: rawMap);
+    return isolateManager.sendToIsolate(
+      method: method,
+      params: params.asMapOrEmpty,
+    );
   }
 
   int _now() => DateTime.now().millisecondsSinceEpoch;
 
   void _emitEvent(String streamId, Event event) {
-    final streamEvent = createStreamEvent(streamId: streamId, event: event);
-    _loggingRepository.add(streamEvent);
-    frontend.sendEvent(event: streamEvent);
+    frontend.sendEvent(
+      event: createStreamEvent(streamId: streamId, event: event),
+    );
   }
 
   void _handleConsoleEvent(({String level, String message}) event) {
@@ -296,4 +277,50 @@ Map<String, Object?>? _buildFlutterVersion(VersionInfo version) {
     'engineRevisionShort': ?shortRev(engineRevision),
     'dartSdkVersion': version.dartVersion,
   };
+}
+
+final _dartCoreLib = LibraryRef(
+  id: 'libraries/dart:core',
+  name: 'dart:core',
+  uri: 'dart:core',
+);
+
+final _stringClassRef = ClassRef(
+  id: 'classes/String',
+  name: 'String',
+  library: _dartCoreLib,
+);
+
+final _nullInstance = InstanceRef(
+  id: 'objects/null',
+  kind: InstanceKind.kNull,
+  classRef: ClassRef(id: 'classes/Null', name: 'Null', library: _dartCoreLib),
+  valueAsString: 'null',
+);
+
+InstanceRef _stringOrNullInstance(String? value) {
+  if (value == null) return _nullInstance;
+  return InstanceRef(
+    id: 'objects/string',
+    kind: InstanceKind.kString,
+    classRef: _stringClassRef,
+    valueAsString: value,
+    valueAsStringIsTruncated: false,
+    length: value.length,
+  );
+}
+
+extension SandboxLogRecordExt on SandboxLogRecord {
+  /// Converts a [SandboxLogRecord] emitted by `sandbox.js` into a VM Service
+  /// [LogRecord].
+  LogRecord toLogRecord() => LogRecord(
+    message: _stringOrNullInstance(message),
+    time: time,
+    level: level,
+    sequenceNumber: sequenceNumber,
+    loggerName: _stringOrNullInstance(name),
+    zone: _nullInstance,
+    error: _stringOrNullInstance(error),
+    stackTrace: _stringOrNullInstance(stackTrace),
+  );
 }

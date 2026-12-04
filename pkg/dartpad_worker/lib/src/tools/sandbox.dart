@@ -94,7 +94,7 @@ final class Sandbox {
 
   /// Connects a VM Service Protocol client on [port].
   void connectServiceProtocol(MessagePort port) {
-    _vmService.addArtificialClient(
+    _vmService.addClient(
       connection: port.vmServiceChannel().transform(
         StreamChannelTransformer<String, Object?>(
           StreamTransformer<Object?, String>.fromHandlers(

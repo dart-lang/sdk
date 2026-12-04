@@ -16,6 +16,9 @@ void main() {
   testElfKeepsSaveDebuggingInfo();
   testCoffRemovesObjectFile();
   testCoffLinkTargetRequiresX64();
+  testDeprecatedJsInteropInjectionForDart2js();
+  testDeprecatedJsInteropInjectionForDdc();
+  testDeprecatedJsInteropNotInjectedForDart2wasm();
 }
 
 void testCoffFiltersSaveDebuggingInfo() {
@@ -154,4 +157,159 @@ ProcessCommand _coffLinkCommandFor(String architecture) {
       configuration.compilerConfiguration as PrecompilerCompilerConfiguration;
   return compilerConfiguration.computeCoffLinkCommand('/tmp/out', {})
       as ProcessCommand;
+}
+
+void testDeprecatedJsInteropInjectionForDart2js() {
+  final configuration = makeConfiguration([
+    '--compiler=dart2js',
+    '--runtime=d8',
+  ], 'lib');
+  final compilerConfiguration = configuration.compilerConfiguration;
+
+  for (final path in ['html/foo_test.dart', 'js/bar_test.dart']) {
+    final testFile = createTestFile(source: '', suite: 'lib', path: path);
+    final args = compilerConfiguration.computeCompilerArguments(testFile, [], [
+      testFile.path.toNativePath(),
+    ]);
+    Expect.isTrue(args.contains('--deprecated-js-interop'), '$path: $args');
+  }
+
+  for (final path in [
+    'js_interop/foo_test.dart',
+    'js_interop_unsafe/bar_test.dart',
+  ]) {
+    final testFile = createTestFile(source: '', suite: 'lib', path: path);
+    final args = compilerConfiguration.computeCompilerArguments(testFile, [], [
+      testFile.path.toNativePath(),
+    ]);
+    Expect.isFalse(args.contains('--deprecated-js-interop'), '$path: $args');
+  }
+
+  final co19HtmlTest = createTestFile(
+    source: '',
+    suite: 'co19',
+    path: 'LibTest/html/Document/foo_t01.dart',
+  );
+  final co19HtmlArgs = compilerConfiguration.computeCompilerArguments(
+    co19HtmlTest,
+    [],
+    [co19HtmlTest.path.toNativePath()],
+  );
+  Expect.isTrue(
+    co19HtmlArgs.contains('--deprecated-js-interop'),
+    '$co19HtmlArgs',
+  );
+
+  final co19JsInteropTest = createTestFile(
+    source: '',
+    suite: 'co19',
+    path: 'LibTest/js_interop/foo_t01.dart',
+  );
+  final co19JsInteropArgs = compilerConfiguration.computeCompilerArguments(
+    co19JsInteropTest,
+    [],
+    [co19JsInteropTest.path.toNativePath()],
+  );
+  Expect.isFalse(
+    co19JsInteropArgs.contains('--deprecated-js-interop'),
+    '$co19JsInteropArgs',
+  );
+
+  // Respects explicit --no-deprecated-js-interop without duplicating.
+  final optOutTest = createTestFile(
+    source: '// dart2jsOptions=--no-deprecated-js-interop\n',
+    suite: 'lib',
+    path: 'html/opt_out_test.dart',
+  );
+  final optOutArgs = compilerConfiguration.computeCompilerArguments(
+    optOutTest,
+    [],
+    [optOutTest.path.toNativePath()],
+  );
+  Expect.isFalse(optOutArgs.contains('--deprecated-js-interop'), '$optOutArgs');
+  Expect.isTrue(
+    optOutArgs.contains('--no-deprecated-js-interop'),
+    '$optOutArgs',
+  );
+
+  // Does not duplicate explicit --deprecated-js-interop.
+  final optInTest = createTestFile(
+    source: '// dart2jsOptions=--deprecated-js-interop\n',
+    suite: 'lib',
+    path: 'html/opt_in_test.dart',
+  );
+  final optInArgs = compilerConfiguration.computeCompilerArguments(
+    optInTest,
+    [],
+    [optInTest.path.toNativePath()],
+  );
+  Expect.equals(
+    1,
+    optInArgs.where((a) => a == '--deprecated-js-interop').length,
+    '$optInArgs',
+  );
+}
+
+void testDeprecatedJsInteropInjectionForDdc() {
+  final configuration = makeConfiguration([
+    '--compiler=ddc',
+    '--runtime=d8',
+  ], 'lib');
+  final compilerConfiguration = configuration.compilerConfiguration;
+
+  for (final path in ['html/foo_test.dart', 'js/bar_test.dart']) {
+    final testFile = createTestFile(source: '', suite: 'lib', path: path);
+    final args = compilerConfiguration.computeCompilerArguments(testFile, [], [
+      testFile.path.toNativePath(),
+    ]);
+    Expect.isTrue(args.contains('--deprecated-js-interop'), '$path: $args');
+  }
+
+  final jsInteropTest = createTestFile(
+    source: '',
+    suite: 'lib',
+    path: 'js_interop/foo_test.dart',
+  );
+  final jsInteropArgs = compilerConfiguration.computeCompilerArguments(
+    jsInteropTest,
+    [],
+    [jsInteropTest.path.toNativePath()],
+  );
+  Expect.isFalse(
+    jsInteropArgs.contains('--deprecated-js-interop'),
+    '$jsInteropArgs',
+  );
+
+  final optOutTest = createTestFile(
+    source: '// ddcOptions=--no-deprecated-js-interop\n',
+    suite: 'lib',
+    path: 'js/opt_out_test.dart',
+  );
+  final optOutArgs = compilerConfiguration.computeCompilerArguments(
+    optOutTest,
+    [],
+    [optOutTest.path.toNativePath()],
+  );
+  Expect.isFalse(optOutArgs.contains('--deprecated-js-interop'), '$optOutArgs');
+  Expect.isTrue(
+    optOutArgs.contains('--no-deprecated-js-interop'),
+    '$optOutArgs',
+  );
+}
+
+void testDeprecatedJsInteropNotInjectedForDart2wasm() {
+  final configuration = makeConfiguration([
+    '--compiler=dart2wasm',
+    '--runtime=d8',
+  ], 'lib');
+  final compilerConfiguration = configuration.compilerConfiguration;
+  final testFile = createTestFile(
+    source: '',
+    suite: 'lib',
+    path: 'js/foo_test.dart',
+  );
+  final args = compilerConfiguration.computeCompilerArguments(testFile, [], [
+    testFile.path.toNativePath(),
+  ]);
+  Expect.isFalse(args.contains('--deprecated-js-interop'), '$args');
 }

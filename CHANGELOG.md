@@ -181,7 +181,14 @@ of 3.15 or greater. For more details, see
   `FutureOfJSAnyToJSPromise.toJS` and `FutureOfVoidToJSPromise.toJS` when they
   wrap a Dart error.
 
+- **Breaking change:** `Function.toJS` and `Function.toJSCaptureThis` no longer
+  support Dart functions returning a `Future`, reverting the support added in
+  3.14. Functions returning a `Future` must convert the returned `Future` to a
+  `JSPromise` explicitly via `Future.toJS`.
+  For more details, see SDK issue [#64996][].
+
 [#64558]: https://github.com/dart-lang/sdk/issues/64558
+[#64996]: https://github.com/dart-lang/sdk/issues/64996
 
 #### `dart:io`
 
@@ -226,14 +233,34 @@ of 3.15 or greater. For more details, see
 - `dart build cli` now supports a `--define` option. Run
   `dart build cli --help` for more details.
 
+#### dart2js
+
+- **Breaking change:** `dart compile js` now rejects deprecated JS interop
+  libraries (`dart:html`, `dart:html_common`, `dart:indexed_db`, `dart:js`,
+  `dart:js_util`, `dart:svg`, `dart:web_audio`, `dart:web_gl`, and
+  `package:js`) by default, and resolves their `dart.library.*` environment
+  conditions to `false`. Pass `--deprecated-js-interop` to temporarily opt back
+  in while migrating to `package:web` and `dart:js_interop`; this flag will be
+  removed in Dart 4.0.0.
+  For more details, see SDK issue [#64523][].
+
 #### Dart Development Compiler (dartdevc)
 
+- **Breaking change:** `dartdevc` now rejects deprecated JS interop libraries
+  (`dart:html`, `dart:html_common`, `dart:indexed_db`, `dart:js`,
+  `dart:js_util`, `dart:svg`, `dart:web_audio`, `dart:web_gl`, and
+  `package:js`) by default, and resolves their `dart.library.*` environment
+  conditions to `false`. Pass `--deprecated-js-interop` to temporarily opt back
+  in while migrating to `package:web` and `dart:js_interop`; this flag will be
+  removed in Dart 4.0.0.
+  For more details, see SDK issue [#64523][].
 - Fixed a bug where a type parameter from an enclosing scope could be
   incorrectly captured by a generic function type with a type parameter of the
   same name, producing the wrong runtime type.
   For more details, see SDK issue [#64517][].
 
 [#64517]: https://github.com/dart-lang/sdk/issues/64517
+[#64523]: https://github.com/dart-lang/sdk/issues/64523
 
 #### dart2js
 

@@ -2203,35 +2203,44 @@ final class Arm64CodeGenerator extends CodeGenerator {
     });
 
     // Handle a few built-in types, use TTS for other types.
-    switch (type) {
-      case ObjectType():
+    switch (getSpecializedTypeCheck(type)) {
+      case .object:
         _asm.cmp(resultReg, nullReg);
         _asm.b(slowPath, .equal);
-      case NullType():
+      case .nullType:
         _asm.cmp(resultReg, nullReg);
         _asm.b(slowPath, .notEqual);
-      case IntType():
+      case .int:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(resultReg, done);
         }
         _asm.loadClassId(tempReg, resultReg, canBeSmi: false);
         _asm.cmpImmediate(tempReg, ClassId.MintCid.index);
         _asm.b(slowPath, .notEqual);
-      case DoubleType():
+      case .smi:
+        _asm.branchIfNotSmi(resultReg, slowPath);
+      case .mint:
+        if (_canBeSmi(instr.operand)) {
+          _asm.branchIfSmi(resultReg, slowPath);
+        }
+        _asm.loadClassId(tempReg, resultReg, canBeSmi: false);
+        _asm.cmpImmediate(tempReg, ClassId.MintCid.index);
+        _asm.b(slowPath, .notEqual);
+      case .double:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(resultReg, slowPath);
         }
         _asm.loadClassId(tempReg, resultReg, canBeSmi: false);
         _asm.cmpImmediate(tempReg, ClassId.DoubleCid.index);
         _asm.b(slowPath, .notEqual);
-      case BoolType():
+      case .bool:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(resultReg, slowPath);
         }
         _asm.loadClassId(tempReg, resultReg, canBeSmi: false);
         _asm.cmpImmediate(tempReg, ClassId.BoolCid.index);
         _asm.b(slowPath, .notEqual);
-      case StringType():
+      case .string:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(resultReg, slowPath);
         }
@@ -2240,7 +2249,21 @@ final class Arm64CodeGenerator extends CodeGenerator {
         _asm.b(done, .equal);
         _asm.cmpImmediate(tempReg, ClassId.TwoByteStringCid.index);
         _asm.b(slowPath, .notEqual);
-      default:
+      case .oneByteString:
+        if (_canBeSmi(instr.operand)) {
+          _asm.branchIfSmi(resultReg, slowPath);
+        }
+        _asm.loadClassId(tempReg, resultReg, canBeSmi: false);
+        _asm.cmpImmediate(tempReg, ClassId.OneByteStringCid.index);
+        _asm.b(slowPath, .notEqual);
+      case .twoByteString:
+        if (_canBeSmi(instr.operand)) {
+          _asm.branchIfSmi(resultReg, slowPath);
+        }
+        _asm.loadClassId(tempReg, resultReg, canBeSmi: false);
+        _asm.cmpImmediate(tempReg, ClassId.TwoByteStringCid.index);
+        _asm.b(slowPath, .notEqual);
+      case null:
         if (_canBeSmi(instr.operand)) {
           if (const IntType().isSubtypeOf(type)) {
             _asm.branchIfSmi(resultReg, done);
@@ -2320,35 +2343,44 @@ final class Arm64CodeGenerator extends CodeGenerator {
 
     // Handle a few built-in types, use STC for other types.
     final type = instr.testedType;
-    switch (type) {
-      case ObjectType():
+    switch (getSpecializedTypeCheck(type)) {
+      case .object:
         _asm.cmp(operandReg, nullReg);
         _asm.b(doneTrue, .notEqual);
-      case NullType():
+      case .nullType:
         _asm.cmp(operandReg, nullReg);
         _asm.b(doneTrue, .equal);
-      case IntType():
+      case .int:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(operandReg, doneTrue);
         }
         _asm.loadClassId(tempReg, operandReg, canBeSmi: false);
         _asm.cmpImmediate(tempReg, ClassId.MintCid.index);
         _asm.b(doneTrue, .equal);
-      case DoubleType():
+      case .smi:
+        _asm.branchIfSmi(operandReg, doneTrue);
+      case .mint:
+        if (_canBeSmi(instr.operand)) {
+          _asm.branchIfSmi(operandReg, doneFalse);
+        }
+        _asm.loadClassId(tempReg, operandReg, canBeSmi: false);
+        _asm.cmpImmediate(tempReg, ClassId.MintCid.index);
+        _asm.b(doneTrue, .equal);
+      case .double:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(operandReg, doneFalse);
         }
         _asm.loadClassId(tempReg, operandReg, canBeSmi: false);
         _asm.cmpImmediate(tempReg, ClassId.DoubleCid.index);
         _asm.b(doneTrue, .equal);
-      case BoolType():
+      case .bool:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(operandReg, doneFalse);
         }
         _asm.loadClassId(tempReg, operandReg, canBeSmi: false);
         _asm.cmpImmediate(tempReg, ClassId.BoolCid.index);
         _asm.b(doneTrue, .equal);
-      case StringType():
+      case .string:
         if (_canBeSmi(instr.operand)) {
           _asm.branchIfSmi(operandReg, doneFalse);
         }
@@ -2357,7 +2389,21 @@ final class Arm64CodeGenerator extends CodeGenerator {
         _asm.b(doneTrue, .equal);
         _asm.cmpImmediate(tempReg, ClassId.TwoByteStringCid.index);
         _asm.b(doneTrue, .equal);
-      default:
+      case .oneByteString:
+        if (_canBeSmi(instr.operand)) {
+          _asm.branchIfSmi(operandReg, doneFalse);
+        }
+        _asm.loadClassId(tempReg, operandReg, canBeSmi: false);
+        _asm.cmpImmediate(tempReg, ClassId.OneByteStringCid.index);
+        _asm.b(doneTrue, .equal);
+      case .twoByteString:
+        if (_canBeSmi(instr.operand)) {
+          _asm.branchIfSmi(operandReg, doneFalse);
+        }
+        _asm.loadClassId(tempReg, operandReg, canBeSmi: false);
+        _asm.cmpImmediate(tempReg, ClassId.TwoByteStringCid.index);
+        _asm.b(doneTrue, .equal);
+      case null:
         if (_canBeSmi(instr.operand)) {
           if (const IntType().isSubtypeOf(type)) {
             _asm.branchIfSmi(operandReg, doneTrue);

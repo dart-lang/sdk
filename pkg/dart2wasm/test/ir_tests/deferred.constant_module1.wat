@@ -10,10 +10,13 @@
   (type $Array<_NamedParameter> <...>)
   (type $Array<_Type> <...>)
   (type $BoxedInt <...>)
-  (type $H0 (sub final $Object (struct
-    (field $#classId i32)
-    (field $#identityHash (mut i32))
-    (field $fun (ref $#Closure-0-1)))))
+  (rec
+    (type $brand0_26 <...>)
+    (type $H0 (sub final $Object (struct
+      (field $#classId i32)
+      (field $#identityHash (mut i32))
+      (field $fun (ref $#Closure-0-1)))))
+  )
   (type $H1 (sub final $Object (struct
     (field $#classId i32)
     (field $#identityHash (mut i32))

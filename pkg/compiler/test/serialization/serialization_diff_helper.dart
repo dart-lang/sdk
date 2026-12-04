@@ -156,7 +156,7 @@ Future runTests(List<String> args, int shard) async {
     if (i++ % numShards != shard) continue;
 
     String name = testFile.uri.pathSegments.last;
-    List<String> testOptions = [Flags.dumpInfo];
+    List<String> testOptions = [Flags.dumpInfo, Flags.deprecatedJsInterop];
     print('----------------------------------------------------------------');
     print('Test file: ${testFile.uri}');
     String mainCode = await File.fromUri(testFile.uri).readAsString();

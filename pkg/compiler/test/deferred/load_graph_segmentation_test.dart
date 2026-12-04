@@ -6,6 +6,7 @@
 // to determine which elements can be deferred and which libraries
 // much be included in the initial download (loaded eagerly).
 
+import 'package:compiler/src/commandline_options.dart';
 import 'package:compiler/src/compiler.dart';
 import 'package:compiler/src/deferred_load/output_unit.dart' show OutputUnit;
 import 'package:compiler/src/js_emitter/startup_emitter/fragment_merger.dart';
@@ -27,6 +28,7 @@ void main() {
   asyncTest(() async {
     CompilationResult result = await runCompiler(
       memorySourceFiles: MEMORY_SOURCE_FILES,
+      options: [Flags.deprecatedJsInterop],
     );
     Compiler compiler = result.compiler!;
 

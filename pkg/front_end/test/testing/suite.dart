@@ -2344,12 +2344,15 @@ Target createTarget(FolderOptions folderOptions, FastaContext context) {
       target = new TestTargetWrapper(new NoneTarget(targetFlags), targetFlags);
       break;
     case "dart2js":
+      final defines = folderOptions.defines?.values.toList() ?? [];
       target = new TestDart2jsTarget(
         'dart2js',
         targetFlags,
-        options: dart2jsOptions.CompilerOptions.parse(
-          folderOptions.defines?.values.toList() ?? [],
-        ),
+        options: dart2jsOptions.CompilerOptions.parse([
+          if (!defines.contains('--no-deprecated-js-interop'))
+            '--deprecated-js-interop',
+          ...defines,
+        ]),
       );
       break;
     case "dartdevc":
@@ -2785,7 +2788,7 @@ class TestDevCompilerTarget extends DevCompilerTarget
   @override
   final TestTargetFlags flags;
 
-  new(this.flags) : super(flags);
+  new(this.flags) : super(flags, deprecatedJsInterop: true);
 }
 
 class _LibraryFinder extends RecursiveVisitor {

@@ -23,7 +23,8 @@ Future<Object?> load(
   String moduleName, {
   Uint8List Function(Uint8List)? transformBytes,
 }) {
-  if (const bool.fromEnvironment('dart.library.html')) {
+  if (const bool.fromEnvironment('dart.library.js_interop') &&
+      !const bool.fromEnvironment('dart.tool.dart2wasm')) {
     // DDC implementation
     return loadModuleFromUri(Uri(scheme: '', path: moduleName));
   }

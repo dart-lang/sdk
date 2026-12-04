@@ -15,4 +15,11 @@ application_snapshot("generate_dartanalyzer_snapshot") {
   main_dart = "../../pkg/analyzer_cli/bin/analyzer.dart"
   training_args = [ "--help" ]
   name = "dartanalyzer"
+
+  # This snapshot is only used for testing (by `tools/test.py`), so enable
+  # flow analysis's check that the `writtenAfter` sets computed by the
+  # pre-traversal agree with the order in which flow analysis visits the
+  # code. The check is normally only enabled when assertions are, and this
+  # snapshot doesn't run with assertions enabled.
+  gen_kernel_args = [ "-Dfe_analyzer_shared.checkFlowAnalysisPrePass=true" ]
 }
