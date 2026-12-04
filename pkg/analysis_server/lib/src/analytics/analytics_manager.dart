@@ -332,6 +332,35 @@ class AnalyticsManager {
     );
   }
 
+  /// Sends an [Event.migrateRun] event for a `dart migrate` request.
+  void sendMigrationRun({
+    required String? fromSdkVersion,
+    required String? toSdkVersion,
+    required bool targetSdk,
+    required bool prepare,
+    required bool bump,
+    required bool cleanup,
+    required bool apply,
+    required int durationMs,
+    required int? cleanupCheckDurationMs,
+    required int migrateSessionId,
+  }) {
+    analytics.send(
+      Event.migrateRun(
+        fromSdkVersion: fromSdkVersion,
+        toSdkVersion: toSdkVersion,
+        targetSdk: targetSdk,
+        prepare: prepare,
+        bump: bump,
+        cleanup: cleanup,
+        apply: apply,
+        durationMs: durationMs,
+        cleanupCheckDurationMs: cleanupCheckDurationMs,
+        migrateSessionId: migrateSessionId,
+      ),
+    );
+  }
+
   @visibleForTesting
   Future<void> sendPeriodicData() => _sendPeriodicData();
 
