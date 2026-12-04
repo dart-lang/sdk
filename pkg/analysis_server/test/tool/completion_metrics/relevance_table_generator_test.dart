@@ -223,6 +223,33 @@ class GeneratedRelevanceTablesTest {
       'testOnly': {'mixin': keywordRange},
     });
   }
+
+  void test_roundTrip_keywordSequence() {
+    var data = RelevanceData()
+      ..recordKeywordSequence('CompilationUnit_directive', [.PART, .OF]);
+
+    var map = data.toMap();
+    expect(map, {
+      'CompilationUnit_directive': {'kpart of': '1'},
+    });
+
+    var roundTripped = RelevanceData.fromMap(map);
+    var tables = GeneratedRelevanceTables.compute(
+      data: roundTripped,
+      testData: RelevanceData(),
+      minimumSampleCount: 1,
+    );
+
+    expect(tables.keywordRelevance['CompilationUnit_directive'], {
+      'part of': ProbabilityRange(lower: 0.0, upper: 1.0),
+    });
+    expect(
+      () => RelevanceData.fromMap({
+        'CompilationUnit_directive': {'kpart invalid': '1'},
+      }),
+      throwsStateError,
+    );
+  }
 }
 
 @reflectiveTest
@@ -250,6 +277,39 @@ enum B { a }
     expect(startKeywords?.keys, unorderedEquals(['import', 'class']));
     expect(directiveKeywords?.keys, unorderedEquals(['part', 'class']));
     expect(declarationKeywords?.keys, unorderedEquals(['class', 'enum']));
+  }
+
+  Future<void> test_compilationUnitDirective_part() async {
+    newFile('$testPackageLibPath/part.dart', "part of 'test.dart';");
+    var tables = await _computeTables('''
+import 'dart:async';
+part 'part.dart';
+
+class A {}
+''');
+    var startKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitStart];
+    var directiveKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitDirective];
+
+    expect(startKeywords?.keys, unorderedEquals(['import', 'class']));
+    expect(directiveKeywords?.keys, unorderedEquals(['part', 'class']));
+  }
+
+  Future<void> test_compilationUnitStart_partOf() async {
+    newFile('$testPackageLibPath/lib.dart', "part 'test.dart';");
+    var tables = await _computeTables('''
+part of 'lib.dart';
+
+class A {}
+''');
+    var startKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitStart];
+    var directiveKeywords =
+        tables.keywordRelevance[CompletionLocation.compilationUnitDirective];
+
+    expect(startKeywords?.keys, unorderedEquals(['part of', 'class']));
+    expect(directiveKeywords?.keys, unorderedEquals(['class']));
   }
 
   /// `dynamic` in type positions should be recorded as the keyword `dynamic`,

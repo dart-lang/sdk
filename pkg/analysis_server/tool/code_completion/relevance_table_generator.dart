@@ -333,7 +333,7 @@ class GeneratedRelevanceTables {
           if (kind is _ElementKind) {
             elementKindLocationTable[kind.elementKind] = range;
           } else if (kind is _Keyword) {
-            keywordLocationTable[kind.keyword.lexeme] = range;
+            keywordLocationTable[kind.lexeme] = range;
           }
           lowerBound = upperBound;
         }
@@ -393,7 +393,11 @@ class RelevanceData {
         if (key.startsWith('e')) {
           kind = _ElementKind(ElementKind.values.byName(key.substring(1)));
         } else if (key.startsWith('k')) {
-          kind = _Keyword(Keyword.keywords[key.substring(1)]!);
+          var lexeme = key.substring(1);
+          if (!lexeme.split(' ').every(Keyword.keywords.containsKey)) {
+            throw StateError('Invalid keyword in unique key "$key"');
+          }
+          kind = _Keyword(lexeme);
         } else {
           throw StateError('Invalid initial character in unique key "$key"');
         }
@@ -425,7 +429,15 @@ class RelevanceData {
   /// Record that the given [keyword] was found in the given [context].
   void recordKeyword(String context, Keyword keyword) {
     var contextMap = _byKind.putIfAbsent(context, () => {});
-    var key = _Keyword(keyword);
+    var key = _Keyword(keyword.lexeme);
+    contextMap[key] = (contextMap[key] ?? 0) + 1;
+  }
+
+  /// Record that the given sequence of [keywords] was found in the given
+  /// [context].
+  void recordKeywordSequence(String context, List<Keyword> keywords) {
+    var contextMap = _byKind.putIfAbsent(context, () => {});
+    var key = _Keyword(keywords.map((keyword) => keyword.lexeme).join(' '));
     contextMap[key] = (contextMap[key] ?? 0) + 1;
   }
 
@@ -577,6 +589,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     //  that's not the case we should understand why.
     data.recordKeyword(context, keyword.keyword!);
     _identifiersAndKeywords.remove(keyword);
+  }
+
+  void recordKeywordSequence(String context, List<Token> keywords) {
+    data.recordKeywordSequence(context, [
+      for (var token in keywords) token.keyword!,
+    ]);
+    _identifiersAndKeywords.removeAll(keywords);
   }
 
   @override
@@ -904,18 +923,24 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     typeSystem = enclosingLibrary.typeSystem;
     featureComputer = FeatureComputer(typeSystem, typeProvider);
 
+    void recordDirective(String location, Directive directive) {
+      if (directive is PartOfDirective) {
+        // Record `part of` separately from `part` so `part` and `part of` do
+        // not share a key in `CompilationUnit_start` /
+        // `CompilationUnit_directive`.
+        recordKeywordSequence(location, [
+          directive.partKeyword,
+          directive.ofKeyword,
+        ]);
+      } else {
+        _recordKeyword(location, directive, allowedKeywords: directiveKeywords);
+      }
+    }
+
     if (node.directives case [var firstDirective, ...var restDirectives]) {
-      _recordKeyword(
-        CompletionLocation.compilationUnitStart,
-        firstDirective,
-        allowedKeywords: directiveKeywords,
-      );
+      recordDirective(CompletionLocation.compilationUnitStart, firstDirective);
       for (var directive in restDirectives) {
-        _recordKeyword(
-          CompletionLocation.compilationUnitDirective,
-          directive,
-          allowedKeywords: directiveKeywords,
-        );
+        recordDirective(CompletionLocation.compilationUnitDirective, directive);
       }
     }
     // InScopeCompletionPass uses `CompilationUnit_start` before any directives
@@ -2034,8 +2059,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitPartOfDirective(PartOfDirective node) {
-    // No other completions are valid here.
-    _unrecorded(node.ofKeyword);
+    // Both `part` and `of` are recorded together in `visitCompilationUnit`.
     super.visitPartOfDirective(node);
   }
 
@@ -3208,17 +3232,17 @@ class _ElementKind extends _Kind {
 /// A wrapper for a keyword to allow keywords and element kinds to be used as
 /// keys in a single table.
 class _Keyword extends _Kind {
-  static final Map<Keyword, _Keyword> instances = {};
+  static final Map<String, _Keyword> instances = {};
 
-  final Keyword keyword;
+  final String lexeme;
 
-  factory(Keyword keyword) =>
-      instances.putIfAbsent(keyword, () => _Keyword._(keyword));
+  factory(String lexeme) =>
+      instances.putIfAbsent(lexeme, () => _Keyword._(lexeme));
 
-  new _(this.keyword);
+  new _(this.lexeme);
 
   @override
-  String get uniqueKey => 'k${keyword.lexeme}';
+  String get uniqueKey => 'k$lexeme';
 }
 
 /// A superclass for [_ElementKind] and [_Keyword] to allow keywords and element
