@@ -761,17 +761,7 @@ void GCMarker::Prologue() {
   new_marking_stack_.PushAll(wbe_deferred_marking_stack_.PopAll());
 
 #if defined(DART_DYNAMIC_MODULES)
-  isolate_group_->ForEachIsolate(
-      [&](Isolate* isolate) {
-        Thread* mutator_thread = isolate->mutator_thread();
-        if (mutator_thread != nullptr) {
-          Interpreter* interpreter = mutator_thread->interpreter();
-          if (interpreter != nullptr) {
-            interpreter->ClearLookupCache();
-          }
-        }
-      },
-      /*at_safepoint=*/true);
+  Interpreter::ClearLookupCaches(isolate_group_);
 #endif  // defined(DART_DYNAMIC_MODULES)
 }
 

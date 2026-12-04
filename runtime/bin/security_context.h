@@ -8,9 +8,17 @@
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
 
+#include <memory>
+#include <utility>
+
 #include "bin/lockers.h"
 #include "bin/reference_counting.h"
 #include "bin/socket.h"
+
+#if defined(DART_HOST_OS_MACOS) ||                                             \
+    (defined(DART_HOST_OS_WINDOWS) && !defined(DART_TARGET_OS_WINDOWS_UWP))
+#define DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION 1
+#endif
 
 namespace dart {
 namespace bin {
@@ -20,6 +28,23 @@ class SSLFilter;
 
 typedef void (*TrustEvaluateHandlerFunc)(Dart_Port dest_port_id,
                                          Dart_CObject* message);
+
+#if defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
+// Platform-specific trust evaluation work executed off the Dart isolate thread
+// on the concurrent `SSLCertContextTrustEvaluate` worker pool. Implementations
+// must not access `SSL*` or `SSLFilter*`, which may be destroyed on the isolate
+// thread while trust evaluation is in flight.
+class TrustEvaluateTask {
+ public:
+  TrustEvaluateTask() = default;
+  virtual ~TrustEvaluateTask() = default;
+  virtual intptr_t ApproximateSize() const = 0;
+  virtual bool Evaluate() = 0;
+
+ private:
+  DISALLOW_COPY_AND_ASSIGN(TrustEvaluateTask);
+};
+#endif  // defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
 
 class SSLCertContext : public ReferenceCounted<SSLCertContext> {
  public:
@@ -92,6 +117,18 @@ class SSLCertContext : public ReferenceCounted<SSLCertContext> {
 
   void RegisterCallbacks(SSL* ssl);
   static TrustEvaluateHandlerFunc GetTrustEvaluateHandler();
+
+#if defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
+  // Prepares platform-specific trust evaluation state on the isolate thread.
+  // Returns `{ssl_verify_ok, nullptr}` or `{ssl_verify_invalid, nullptr}` if
+  // verification can be resolved synchronously, or `{ssl_verify_retry, task}`
+  // (with non-null `task`) to offload evaluation to `TrustEvaluateHandler`.
+  std::pair<ssl_verify_result_t, std::unique_ptr<TrustEvaluateTask>>
+  PrepareTrustEvaluate(SSL* ssl,
+                       SSLFilter* filter,
+                       STACK_OF(X509) * chain,
+                       X509* leaf_cert);
+#endif  // defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
 
   static bool long_ssl_cert_evaluation() { return long_ssl_cert_evaluation_; }
   static void set_long_ssl_cert_evaluation(bool long_ssl_cert_evaluation) {

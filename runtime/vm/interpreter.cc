@@ -251,6 +251,25 @@ void LookupCache::Clear() {
   }
 }
 
+bool LookupCache::IsEmpty() const {
+  for (intptr_t i = 0; i < kNumEntries; i++) {
+    if (entries_[i].receiver_cid != kIllegalCid) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void Interpreter::ClearLookupCaches(IsolateGroup* isolate_group) {
+  // Includes the mutators running without an isolate, such as for isolate
+  // group bound callbacks.
+  isolate_group->ForEachMutatorAtASafepoint([&](Thread* thread) {
+    if (Interpreter* interpreter = thread->interpreter()) {
+      interpreter->ClearLookupCache();
+    }
+  });
+}
+
 bool LookupCache::Lookup(intptr_t receiver_cid,
                          StringPtr function_name,
                          ArrayPtr arguments_descriptor,
@@ -988,7 +1007,6 @@ DART_FORCE_INLINE bool Interpreter::InstanceCall(Thread* thread,
       if (!handle.is_dynamically_callable() &&
           !handle.is_declared_in_bytecode()) {
         target = Function::null();
-        top[4] = null_value;
       }
     }
 
@@ -1005,9 +1023,13 @@ DART_FORCE_INLINE bool Interpreter::InstanceCall(Thread* thread,
   // When a target is found, we may still reach this point in either AOT or JIT
   // if the member is not dynamically-callable.
 
-  // The receiver, name, and argument descriptor are already in the appropriate
-  // places on the stack from the previous call.
-  ASSERT(top[4] == null_value);
+  // Sets up the receiver, name, and argument descriptor again, as the target
+  // may have come from the lookup cache without calling the miss handler.
+  top[0] = null_value;
+  top[1] = call_base[receiver_idx];
+  top[2] = target_name;
+  top[3] = argdesc_;
+  top[4] = null_value;  // Result slot.
 
   // Allocate array of arguments.
   {

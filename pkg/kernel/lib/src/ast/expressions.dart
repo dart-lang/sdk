@@ -2926,6 +2926,9 @@ class AbstractSuperMethodInvocation extends InvocationExpression {
 
   @override
   DartType getStaticTypeInternal(StaticTypeContext context) {
+    if (name == Name.equalsName) {
+      return context.typeEnvironment.coreTypes.boolRawType(context.nonNullable);
+    }
     Class superclass = interfaceTarget.enclosingClass!;
     DartTypeList? receiverTypeArguments = context.typeEnvironment
         .getTypeArgumentsAsInstanceOf(context.thisType!, superclass);
@@ -3030,6 +3033,9 @@ class SuperMethodInvocation extends InvocationExpression {
 
   @override
   DartType getStaticTypeInternal(StaticTypeContext context) {
+    if (name == Name.equalsName) {
+      return context.typeEnvironment.coreTypes.boolRawType(context.nonNullable);
+    }
     Class superclass = interfaceTarget.enclosingClass!;
     DartTypeList? receiverTypeArguments = context.typeEnvironment
         .getTypeArgumentsAsInstanceOf(context.thisType!, superclass);

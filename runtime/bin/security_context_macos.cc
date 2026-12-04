@@ -78,8 +78,6 @@ typedef ScopedCFType<SecPolicyRef> ScopedSecPolicyRef;
 typedef ScopedCFType<SecCertificateRef> ScopedSecCertificateRef;
 typedef ScopedCFType<SecTrustRef> ScopedSecTrustRef;
 
-const int kNumTrustEvaluateRequestParams = 5;
-
 static SecCertificateRef CreateSecCertificateFromX509(X509* cert) {
   if (cert == nullptr) {
     return nullptr;
@@ -88,9 +86,7 @@ static SecCertificateRef CreateSecCertificateFromX509(X509* cert) {
   if (length < 0) {
     return nullptr;
   }
-  // This can be `std::make_unique<unsigned char[]>(length)` in C++14
-  // But the Mac toolchain is still using C++11.
-  auto deb_cert = std::unique_ptr<unsigned char[]>(new unsigned char[length]);
+  auto deb_cert = std::make_unique<unsigned char[]>(length);
   unsigned char* temp = deb_cert.get();
   if (i2d_X509(cert, &temp) != length) {
     return nullptr;
@@ -103,35 +99,45 @@ static SecCertificateRef CreateSecCertificateFromX509(X509* cert) {
   return SecCertificateCreateWithData(nullptr, cert_buf.get());
 }
 
-static ssl_verify_result_t CertificateVerificationCallback(SSL* ssl,
-                                                           uint8_t* out_alert) {
-  SSLFilter* filter = static_cast<SSLFilter*>(
-      SSL_get_ex_data(ssl, SSLFilter::filter_ssl_index));
-  SSLCertContext* context = static_cast<SSLCertContext*>(
-      SSL_get_ex_data(ssl, SSLFilter::ssl_cert_context_index));
+class MacOSTrustEvaluateTask : public TrustEvaluateTask {
+ public:
+  MacOSTrustEvaluateTask(SecTrustRef trust,
+                         CFMutableArrayRef cert_chain,
+                         CFMutableArrayRef trusted_certs)
+      : trust_(trust), cert_chain_(cert_chain), trusted_certs_(trusted_certs) {}
 
-  const X509TrustState* certificate_trust_state =
-      filter->certificate_trust_state();
+  intptr_t ApproximateSize() const override { return sizeof(*this); }
 
-  STACK_OF(X509)* chain = SSL_get_peer_full_cert_chain(ssl);
-  const intptr_t chain_length = sk_X509_num(chain);
-  X509* leaf_cert = chain_length == 0 ? nullptr : sk_X509_value(chain, 0);
-  if (certificate_trust_state != nullptr) {
-    // Callback have been previously called to explicitly evaluate leaf_cert.
-    if (certificate_trust_state->x509() == leaf_cert) {
-      return certificate_trust_state->is_trusted() ? ssl_verify_ok
-                                                   : ssl_verify_invalid;
-    }
+  bool Evaluate() override {
+    SecTrustResultType trust_result;
+    OSStatus status = SecTrustGetTrustResult(trust_.get(), &trust_result);
+    return status == noErr && (trust_result == kSecTrustResultProceed ||
+                               trust_result == kSecTrustResultUnspecified);
   }
 
+ private:
+  ScopedSecTrustRef trust_;
+  ScopedCFMutableArrayRef cert_chain_;
+  ScopedCFMutableArrayRef trusted_certs_;
+
+  DISALLOW_COPY_AND_ASSIGN(MacOSTrustEvaluateTask);
+};
+
+std::pair<ssl_verify_result_t, std::unique_ptr<TrustEvaluateTask>>
+SSLCertContext::PrepareTrustEvaluate(SSL* ssl,
+                                     SSLFilter* filter,
+                                     STACK_OF(X509) * chain,
+                                     X509* leaf_cert) {
+  const intptr_t chain_length = sk_X509_num(chain);
+
   // Convert BoringSSL formatted certificates to SecCertificate certificates.
-  ScopedCFMutableArrayRef cert_chain(nullptr);
-  cert_chain.set(CFArrayCreateMutable(nullptr, chain_length, nullptr));
+  ScopedCFMutableArrayRef cert_chain(
+      CFArrayCreateMutable(nullptr, chain_length, nullptr));
   for (intptr_t i = 0; i < chain_length; i++) {
     auto cert = sk_X509_value(chain, i);
     ScopedSecCertificateRef sec_cert(CreateSecCertificateFromX509(cert));
     if (sec_cert == nullptr) {
-      return ssl_verify_invalid;
+      return {ssl_verify_invalid, nullptr};
     }
     CFArrayAppendValue(cert_chain.get(), sec_cert.release());
   }
@@ -145,13 +151,18 @@ static ssl_verify_result_t CertificateVerificationCallback(SSL* ssl,
   ASSERT(store != nullptr);
 
   bssl::UniquePtr<STACK_OF(X509_OBJECT)> objs(X509_STORE_get1_objects(store));
-  for (const X509_OBJECT* obj : objs.get()) {
-    X509* ca = X509_OBJECT_get0_X509(obj);
-    ScopedSecCertificateRef cert(CreateSecCertificateFromX509(ca));
-    if (cert == nullptr) {
-      return ssl_verify_invalid;
+  if (objs != nullptr) {
+    for (const X509_OBJECT* obj : objs.get()) {
+      X509* ca = X509_OBJECT_get0_X509(obj);
+      if (ca == nullptr) {
+        continue;
+      }
+      ScopedSecCertificateRef cert(CreateSecCertificateFromX509(ca));
+      if (cert == nullptr) {
+        return {ssl_verify_invalid, nullptr};
+      }
+      CFArrayAppendValue(trusted_certs.get(), cert.release());
     }
-    CFArrayAppendValue(trusted_certs.get(), cert.release());
   }
 
   // Generate a policy for validating chains for SSL.
@@ -169,135 +180,25 @@ static ssl_verify_result_t CertificateVerificationCallback(SSL* ssl,
   OSStatus status = SecTrustCreateWithCertificates(cert_chain.get(),
                                                    policy.get(), trust.ptr());
   if (status != noErr) {
-    return ssl_verify_invalid;
+    return {ssl_verify_invalid, nullptr};
   }
 
   // Add CA certificates provided by the user (or empty array if none provided).
   status = SecTrustSetAnchorCertificates(trust.get(), trusted_certs.get());
   if (status != noErr) {
-    return ssl_verify_invalid;
+    return {ssl_verify_invalid, nullptr};
   }
 
   // Specify whether or not to use the built-in CA certificates for
   // verification.
-  status =
-      SecTrustSetAnchorCertificatesOnly(trust.get(), !context->trust_builtin());
+  status = SecTrustSetAnchorCertificatesOnly(trust.get(), !trust_builtin());
   if (status != noErr) {
-    return ssl_verify_invalid;
+    return {ssl_verify_invalid, nullptr};
   }
 
-  // TrustEvaluateHandler should release all handles.
-  Dart_CObject dart_cobject_trust;
-  dart_cobject_trust.type = Dart_CObject_kInt64;
-  dart_cobject_trust.value.as_int64 =
-      reinterpret_cast<intptr_t>(trust.release());
-
-  Dart_CObject dart_cobject_cert_chain;
-  dart_cobject_cert_chain.type = Dart_CObject_kInt64;
-  dart_cobject_cert_chain.value.as_int64 =
-      reinterpret_cast<intptr_t>(cert_chain.release());
-
-  Dart_CObject dart_cobject_trusted_certs;
-  dart_cobject_trusted_certs.type = Dart_CObject_kInt64;
-  dart_cobject_trusted_certs.value.as_int64 =
-      reinterpret_cast<intptr_t>(trusted_certs.release());
-
-  if (leaf_cert != nullptr) {
-    X509_up_ref(leaf_cert);
-  }
-  Dart_CObject dart_cobject_leaf_cert;
-  dart_cobject_leaf_cert.type = Dart_CObject_kInt64;
-  dart_cobject_leaf_cert.value.as_int64 = reinterpret_cast<intptr_t>(leaf_cert);
-
-  Dart_CObject reply_send_port;
-  reply_send_port.type = Dart_CObject_kSendPort;
-  reply_send_port.value.as_send_port.id = filter->reply_port();
-
-  Dart_CObject array;
-  array.type = Dart_CObject_kArray;
-  array.value.as_array.length = kNumTrustEvaluateRequestParams;
-  Dart_CObject* values[] = {&dart_cobject_trust, &dart_cobject_cert_chain,
-                            &dart_cobject_trusted_certs,
-                            &dart_cobject_leaf_cert, &reply_send_port};
-  array.value.as_array.values = values;
-
-  Dart_PostCObject(SSLFilter::TrustEvaluateReplyPort(), &array);
-  return ssl_verify_retry;
-}
-
-static void postReply(Dart_Port reply_port_id,
-                      bool success,
-                      X509* certificate = nullptr) {
-  Dart_CObject dart_cobject_success;
-  dart_cobject_success.type = Dart_CObject_kBool;
-  dart_cobject_success.value.as_bool = success;
-
-  Dart_CObject dart_cobject_certificate;
-  dart_cobject_certificate.type = Dart_CObject_kInt64;
-  dart_cobject_certificate.value.as_int64 =
-      reinterpret_cast<intptr_t>(certificate);
-
-  Dart_CObject array;
-  array.type = Dart_CObject_kArray;
-  array.value.as_array.length = 2;
-  Dart_CObject* values[] = {&dart_cobject_success, &dart_cobject_certificate};
-  array.value.as_array.values = values;
-
-  Dart_PostCObject(reply_port_id, &array);
-}
-
-static void TrustEvaluateHandler(Dart_Port dest_port_id,
-                                 Dart_CObject* message) {
-  // This is used for testing to confirm that trust evaluation doesn't block
-  // dart isolate.
-  // First sleep exposes problem where ssl data structures are released/freed
-  // by main isolate before this handler had a chance to access them.
-  // Second sleep(below) is there to maintain same long delay of certificate
-  // verification.
-  if (SSLCertContext::long_ssl_cert_evaluation()) {
-    usleep(2000 * 1000 /* 2 s*/);
-  }
-
-  CObjectArray request(message);
-  if (request.Length() != kNumTrustEvaluateRequestParams) {
-    FATAL("Malformed trust evaluate message: got %" Pd
-          " parameters "
-          "expected %d\n",
-          request.Length(), kNumTrustEvaluateRequestParams);
-  }
-  CObjectIntptr trust_cobject(request[0]);
-  ScopedSecTrustRef trust(reinterpret_cast<SecTrustRef>(trust_cobject.Value()));
-  CObjectIntptr cert_chain_cobject(request[1]);
-  ScopedCFMutableArrayRef cert_chain(
-      reinterpret_cast<CFMutableArrayRef>(cert_chain_cobject.Value()));
-  CObjectIntptr trusted_certs_cobject(request[2]);
-  ScopedCFMutableArrayRef trusted_certs(
-      reinterpret_cast<CFMutableArrayRef>(trusted_certs_cobject.Value()));
-  CObjectIntptr leaf_cert_cobject(request[3]);
-  X509* leaf_cert = reinterpret_cast<X509*>(leaf_cert_cobject.Value());
-  CObjectSendPort reply_port(request[4]);
-  Dart_Port reply_port_id = reply_port.Value();
-
-  SecTrustResultType trust_result;
-  if (SSLCertContext::long_ssl_cert_evaluation()) {
-    usleep(3000 * 1000 /* 3 s*/);
-  }
-
-  // Perform the certificate verification.
-  OSStatus status = SecTrustGetTrustResult(trust.get(), &trust_result);
-
-  postReply(reply_port_id,
-            status == noErr && (trust_result == kSecTrustResultProceed ||
-                                trust_result == kSecTrustResultUnspecified),
-            leaf_cert);
-}
-
-void SSLCertContext::RegisterCallbacks(SSL* ssl) {
-  SSL_set_custom_verify(ssl, SSL_VERIFY_PEER, CertificateVerificationCallback);
-}
-
-TrustEvaluateHandlerFunc SSLCertContext::GetTrustEvaluateHandler() {
-  return &TrustEvaluateHandler;
+  return {ssl_verify_retry,
+          std::make_unique<MacOSTrustEvaluateTask>(
+              trust.release(), cert_chain.release(), trusted_certs.release())};
 }
 
 void SSLCertContext::TrustBuiltinRoots() {

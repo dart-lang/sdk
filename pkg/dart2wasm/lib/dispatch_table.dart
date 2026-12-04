@@ -252,6 +252,15 @@ class SelectorInfo {
       // create a dummy signature with top types.
       return translator.topType;
     }
+    // Drop bottom types unless there is only one of them.
+    //
+    // Otherwise {I32, Never} would skip the unboxed path below. Also, since
+    // HeapType.none is not a w.DefType, it doesn't get added to heapTypes, which
+    // means {WasmAnyRef, Never} will produce *two* abstract heap types, which
+    // would then cause a crash in abstractHeapTypes.single.
+    const bottom = w.RefType.none(nullable: false);
+    types.removeWhere((type) => type == bottom);
+    if (types.isEmpty) return bottom;
     if (!ensureBoxed && types.length == 1 && types.single.isPrimitive) {
       // Unboxed primitive.
       return types.single;
@@ -270,10 +279,10 @@ class SelectorInfo {
         .toSet();
     if (heapTypes.isEmpty) {
       // Only abstract heap types.
-      Set<w.HeapType> heapTypes = types
+      Set<w.HeapType> abstractHeapTypes = types
           .map((type) => (type as w.RefType).heapType)
           .toSet();
-      return w.RefType(heapTypes.single, nullable: nullable);
+      return w.RefType(abstractHeapTypes.single, nullable: nullable);
     }
     int targetDepth = minDepth;
     while (heapTypes.length > 1) {

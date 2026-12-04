@@ -88,6 +88,28 @@ class StaticTypeDataExtractor extends CfeDataExtractor<String> {
     _staticTypeContext = null;
   }
 
+  void _visitSuperInvocation(Expression node, Name name) {
+    if (name.text == '[]') {
+      computeForNode(node, computeDefaultNodeId(node));
+    } else if (name.text == '[]=') {
+      computeForNode(node, createUpdateId(node));
+    } else if (node.fileOffset != TreeNode.noOffset) {
+      computeForNode(node, createInvokeId(node));
+    }
+  }
+
+  @override
+  void visitSuperMethodInvocation(SuperMethodInvocation node) {
+    _visitSuperInvocation(node, node.name);
+    super.visitSuperMethodInvocation(node);
+  }
+
+  @override
+  void visitAbstractSuperMethodInvocation(AbstractSuperMethodInvocation node) {
+    _visitSuperInvocation(node, node.name);
+    super.visitAbstractSuperMethodInvocation(node);
+  }
+
   @override
   String? computeMemberValue(Id id, Member node) {
     if (node is Procedure && node.function.emittedValueType != null) {

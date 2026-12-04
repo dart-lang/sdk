@@ -156,6 +156,35 @@ of 3.15 or greater. For more details, see
   `double.minSafeInteger` (`-9007199254740991`, `-(2^53 - 1)`).
   For more details, see SDK issue [#64491][].
 
+#### `dart:io`
+
+- **Breaking change** [#64806][]: On Windows, `SecurityContext.defaultContext`
+  and `SecurityContext(withTrustedRoots: true)` now verify certificate chains
+  with the Windows certificate verifier (CryptoAPI) instead of copying
+  certificates from the Windows certificate stores into BoringSSL:
+  - Certificates in the "Untrusted Certificates" (`Disallowed`) store, and
+    Extended Key Usage restrictions that Windows keeps as certificate
+    properties, are now respected.
+  - Roots that Windows downloads on demand (Automatic Root Certificates
+    Update) now work ([#52266][]).
+  - Certificates that are only in the "Intermediate Certification
+    Authorities" (`CA`), "Enterprise Trust" (`TRUST`), or "Personal" (`MY`)
+    stores are no longer trust anchors. Windows still uses them as
+    intermediates.
+  - Windows may download missing intermediate certificates (AIA) during the
+    handshake.
+- On Windows, for every `SecurityContext`, `badCertificateCallback` is now
+  called at most once per handshake, after certificate verification has
+  finished (as on macOS and iOS). Rejected certificates are reported as
+  `CERTIFICATE_VERIFY_FAILED: application verification failure` instead of a
+  specific reason such as `unable to get local issuer certificate`.
+- A validation check is added to `domain` of class `Cookie`. Setting it to a
+  string containing characters other than ASCII letters, digits, `-` and `.`,
+  or to a string ending with `.`, now throws a `FormatException`.
+
+[#52266]: https://github.com/dart-lang/sdk/issues/52266
+[#64806]: https://github.com/dart-lang/sdk/issues/64806
+
 #### `dart:math`
 
 - Added `imul32(int a, int b)` for 32-bit signed wrapping multiplication.
@@ -189,12 +218,6 @@ of 3.15 or greater. For more details, see
 
 [#64558]: https://github.com/dart-lang/sdk/issues/64558
 [#64996]: https://github.com/dart-lang/sdk/issues/64996
-
-#### `dart:io`
-
-- A validation check is added to `domain` of class `Cookie`. Setting it to a
-  string containing characters other than ASCII letters, digits, `-` and `.`,
-  or to a string ending with `.`, now throws a `FormatException`.
 
 #### `dart:typed_data`
 

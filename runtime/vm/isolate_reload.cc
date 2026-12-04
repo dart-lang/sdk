@@ -2210,10 +2210,7 @@ ErrorPtr ProgramReloadContext::RunInvalidationVisitors() {
   Zone* zone = stack_zone.GetZone();
 
 #if defined(DART_DYNAMIC_MODULES)
-  Interpreter* interpreter = thread->interpreter();
-  if (interpreter != nullptr) {
-    interpreter->ClearLookupCache();
-  }
+  Interpreter::ClearLookupCaches(thread->isolate_group());
 #endif  // defined(DART_DYNAMIC_MODULES)
 
   GrowableArray<const Function*> functions(4 * KB);

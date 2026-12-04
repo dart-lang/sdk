@@ -2,8 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// Verifies that the GC can scan the stack at each single step while stepping
-// from a throw into the catch clause of a caller.
+// Verifies that the GC can scan the stack and the breakpoints at each single
+// step while stepping from a breakpoint at a throw into the catch clause of a
+// caller.
 
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
@@ -55,11 +56,22 @@ Future<void> checkReturnAddressParity(
   );
 }
 
+// Removes the breakpoints, which uses the bytecode they were set in after the
+// GC may have moved it.
+Future<void> removeBreakpoints(VmService service, IsolateRef isolateRef) async {
+  final isolateId = isolateRef.id!;
+  final isolate = await service.getIsolate(isolateId);
+  for (final breakpoint in isolate.breakpoints!) {
+    await service.removeBreakpoint(isolateId, breakpoint.id!);
+  }
+}
+
 void main([args = const <String>[]]) => IsolateTestHarness(
       'step_out_to_catch_with_gc_lib.dart',
       args,
     )
         .hasPausedAtStart()
+        .setBreakpointAtLine('LINE_A')
         .resumeIsolate()
         .hasStoppedAtBreakpoint()
         .stoppedAtLine('LINE_A')
@@ -71,6 +83,7 @@ void main([args = const <String>[]]) => IsolateTestHarness(
         .stoppedAtLine('LINE_A')
         .stepOut()
         .stoppedAtLine('LINE_C')
+        .addCustomTest(removeBreakpoints)
         .resumeIsolate()
         .run(
       testeeMain: testee_lib.main,

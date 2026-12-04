@@ -37,25 +37,10 @@ final SecurityContext clientSecurityContext = () {
   return context;
 }();
 
-void main(List<String> args) async {
-  if (args.length >= 1 && args[0] == 'server') {
-    final server = await SecureServerSocket.bind(
-      'localhost',
-      0,
-      serverSecurityContext,
-    );
-    print('ok ${server.port}');
-    server.listen((socket) {
-      print('server: got connection');
-      socket.close();
-    });
-    await Future.delayed(Duration(seconds: 2));
-    print('server: exiting');
-    exit(1);
-  }
-
-  asyncStart();
-
+Future<void> testClosedDuringHandshake(
+  SecurityContext context, {
+  bool Function(X509Certificate)? onBadCertificate,
+}) async {
   final serverProcess = await Process.start(Platform.executable, [
     ...Platform.executableArguments,
     Platform.script.toFilePath(),
@@ -84,7 +69,8 @@ void main(List<String> args) async {
       var socket = await SecureSocket.connect(
         'localhost',
         port,
-        context: clientSecurityContext,
+        context: context,
+        onBadCertificate: onBadCertificate,
       );
       socket.write(<int>[1, 2, 3]);
     },
@@ -98,6 +84,35 @@ void main(List<String> args) async {
   );
   Expect.isTrue((await errorCompleter.future) is SocketException);
   await serverProcess.kill();
+}
+
+void main(List<String> args) async {
+  if (args.length >= 1 && args[0] == 'server') {
+    final server = await SecureServerSocket.bind(
+      'localhost',
+      0,
+      serverSecurityContext,
+    );
+    print('ok ${server.port}');
+    server.listen((socket) {
+      print('server: got connection');
+      socket.close();
+    });
+    await Future.delayed(Duration(seconds: 2));
+    print('server: exiting');
+    exit(1);
+  }
+
+  asyncStart();
+
+  await testClosedDuringHandshake(clientSecurityContext);
+  // Also connect without setTrustedCertificatesBytes so Windows exercises the
+  // full OS certificate chain evaluation path (CreateCertContextWithChain +
+  // VerifyCertificateChain) while the peer disconnects mid-handshake.
+  await testClosedDuringHandshake(
+    SecurityContext(withTrustedRoots: true),
+    onBadCertificate: (_) => true,
+  );
 
   asyncEnd();
 }

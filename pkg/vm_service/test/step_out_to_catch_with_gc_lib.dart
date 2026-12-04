@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:developer';
-
 import 'common/test_helper.dart';
 
 @pragma('vm:never-inline')
@@ -11,10 +9,7 @@ void thrower(int n) {
   // Keeps heap objects in the frame, which the GC moves.
   final list = List<Object>.filled(n + 1, Object());
   final message = 'Hello, world $n';
-  // Pauses without a breakpoint, as the test only checks the GC while
-  // stepping.
-  debugger(); // LINE_A
-  throw '$message ${list.length}';
+  throw '$message ${list.length}'; // LINE_A
 }
 
 void code() {
