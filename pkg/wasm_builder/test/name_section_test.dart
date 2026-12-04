@@ -16,7 +16,7 @@ void main() {
 void testNameMapsAreSorted() {
   final builder = ModuleBuilder('test', null);
   final structType = builder.types.defineStruct(
-    'S',
+    name: 'S',
     fields: [
       FieldType(NumType.i32),
       FieldType(NumType.i32),

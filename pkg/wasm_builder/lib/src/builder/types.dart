@@ -53,7 +53,7 @@ ir.StructType _getBrandType(int index) {
     );
     index = index ~/ (numDigits * 2);
   }
-  return ir.StructType(brandName, fields: fields);
+  return ir.StructType(name: brandName, fields: fields);
 }
 
 /// Creates minimally sized rec groups given the types added to the builder.
@@ -404,8 +404,8 @@ class TypesBuilder {
   ///
   /// Fields can be added later, by adding to the [fields] list. This enables
   /// struct types to be recursive.
-  ir.StructType defineStruct(
-    String name, {
+  ir.StructType defineStruct({
+    String? name,
     Iterable<ir.FieldType>? fields,
     Map<int, String>? fieldNames,
     ir.DefType? superType,
@@ -413,7 +413,7 @@ class TypesBuilder {
     required bool brand,
   }) {
     final type = ir.StructType(
-      name,
+      name: name,
       fields: fields,
       superType: superType,
       isFinal: isFinal,
@@ -437,14 +437,14 @@ class TypesBuilder {
   ///
   /// The element type can be specified later. This enables array types to be
   /// recursive.
-  ir.ArrayType defineArray(
-    String name, {
+  ir.ArrayType defineArray({
+    String? name,
     ir.FieldType? elementType,
     ir.DefType? superType,
     bool isFinal = true,
   }) {
     final type = ir.ArrayType(
-      name,
+      name: name,
       elementType: elementType,
       superType: superType,
       isFinal: isFinal,

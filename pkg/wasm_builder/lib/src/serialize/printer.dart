@@ -941,12 +941,7 @@ class TypeNamer extends Namer<ir.DefType> {
 
   @override
   String name(ir.DefType type, {bool activateOnReferenceCallback = true}) {
-    return super._name(
-      type,
-      type is ir.DataType ? type.name : null,
-      'type',
-      activateOnReferenceCallback,
-    );
+    return super._name(type, type.name, 'type', activateOnReferenceCallback);
   }
 }
 

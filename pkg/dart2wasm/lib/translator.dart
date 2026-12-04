@@ -1232,7 +1232,7 @@ class Translator with KernelNodes {
     return cache.putIfAbsent(
       type,
       () => typesBuilder.defineArray(
-        "${mutable ? '' : 'Immutable'}Array<$name>",
+        name: "${mutable ? '' : 'Immutable'}Array<$name>",
         elementType: w.FieldType(type, mutable: mutable),
       ),
     );
@@ -2773,7 +2773,7 @@ class Translator with KernelNodes {
   ) {
     if (type == w.HeapType.struct) {
       final structType = typesBuilder.defineStruct(
-        name,
+        name: name,
         brand: options.uniqueTypes,
       );
       b.struct_new(structType);

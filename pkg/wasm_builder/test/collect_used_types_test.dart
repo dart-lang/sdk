@@ -14,7 +14,7 @@ void main() {
 
 void testRefTestCollectsTargetType() {
   final builder = ModuleBuilder('test', null);
-  final s = builder.types.defineStruct('S', brand: false);
+  final s = builder.types.defineStruct(name: 'S', brand: false);
   final fnType = builder.types.defineFunction(
     const [RefType.any(nullable: true)],
     const [NumType.i32],
@@ -33,7 +33,7 @@ void testRefTestCollectsTargetType() {
 
 void testActiveExpressionElementSegmentCollectsTypes() {
   final builder = ModuleBuilder('test', null);
-  final s = builder.types.defineStruct('S', brand: false);
+  final s = builder.types.defineStruct(name: 'S', brand: false);
   final table = builder.tables.define(const RefType.any(nullable: true), 1);
   final initExpr =
       InstructionsBuilder(builder, const [], const [

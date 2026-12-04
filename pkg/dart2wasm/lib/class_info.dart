@@ -454,7 +454,7 @@ class ClassInfoCollector {
       return _recordStructs.putIfAbsent(
         numFields,
         () => translator.typesBuilder.defineStruct(
-          'Record$numFields',
+          name: 'Record$numFields',
           superType: superInfo!.struct,
           isFinal: isFinal,
           brand: _isBranded(info),
@@ -463,7 +463,7 @@ class ClassInfoCollector {
     }
     if (info.sharesSuperStruct) return superInfo!.struct;
     return translator.typesBuilder.defineStruct(
-      info.cls?.name ?? '#Top',
+      name: info.cls?.name ?? '#Top',
       superType: superInfo?.struct,
       isFinal: isFinal,
       brand: _isBranded(info),

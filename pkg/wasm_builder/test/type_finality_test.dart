@@ -13,9 +13,9 @@ void main() {
 void testDefaultFinalAndRejectsSubtyping() {
   final types = TypesBuilder();
   final finalFn = types.defineFunction(const [], const []);
-  final finalStruct = types.defineStruct('FinalStruct', brand: false);
+  final finalStruct = types.defineStruct(name: 'FinalStruct', brand: false);
   final finalArray = types.defineArray(
-    'FinalArray',
+    name: 'FinalArray',
     elementType: FieldType(NumType.i32),
   );
 
@@ -27,11 +27,11 @@ void testDefaultFinalAndRejectsSubtyping() {
     () => types.defineFunction(const [], const [], superType: finalFn),
   );
   Expect.throws<StateError>(
-    () => types.defineStruct('Sub', superType: finalStruct, brand: false),
+    () => types.defineStruct(name: 'Sub', superType: finalStruct, brand: false),
   );
   Expect.throws<StateError>(
     () => types.defineArray(
-      'SubArray',
+      name: 'SubArray',
       elementType: FieldType(NumType.i32),
       superType: finalArray,
     ),
