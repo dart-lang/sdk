@@ -5,7 +5,7 @@
 
 # Official Flutter apps and samples
 https://github.com/flutter/devtools@b5d49e4efde5657fca4aa107553d361350b70089
-https://github.com/flutter/samples@c6e58ab16342017bafed959d45a03e5180b21ed6
+https://github.com/flutter/samples@a5bccd247163b1017d2eb9320cf3b94a95ccfb5e
 https://github.com/flutter/genui@27f5846441693fba6da224e3770453f269a7121c
 https://github.com/flutter/games@86079a3992cbc9264a0304298fd159636711631b
 
@@ -25,6 +25,6 @@ https://github.com/gokadzev/Musify@52bd36828763b2d2be6e404b1ad3e867b22fcea7
 https://github.com/X-Wei/flutter_catalog@194564165ff45a1f56c922f859466a34d71d26c5
 https://github.com/edde746/plezy@54f135fe46f1aed4edc36a04241152fc9cac7bf5
 https://github.com/pounat/absorb@c887df5c60a4562870069fbd21d841c066f53ecc
-https://github.com/bostrot/wslmanager@4f14964555277d8c5606fc38b92e690d9ada9bd0
+https://github.com/bostrot/wslmanager@cce48ba7613f42257b72d5d53cbbed496420eecd
 https://github.com/nank1ro/flutter-shadcn-ui@548324d212834fae8955bcef16fb889bc0a66b63
 https://github.com/imaNNeo/fl_chart@74a95c3725633311ca669e189ce70b971c89a8c2
