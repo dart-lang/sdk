@@ -11,7 +11,10 @@ import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
 import 'package:front_end/src/codes/diagnostic.dart' as diag;
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart'
-    show ClassHierarchyBase, ClassHierarchyMembers;
+    show
+        ClassHierarchyBase,
+        ClassHierarchyBaseDartTypeExtension,
+        ClassHierarchyMembers;
 import 'package:kernel/core_types.dart' show CoreTypes;
 import 'package:kernel/names.dart';
 import 'package:kernel/src/bounds_checks.dart'
@@ -1628,14 +1631,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   }
 
   DartType? getDerivedTypeArgumentOf(DartType type, Class class_) {
-    if (type is TypeDeclarationType) {
-      List<DartType>? typeArgumentsAsInstanceOfClass = hierarchyBuilder
-          .getTypeArgumentsAsInstanceOf(type, class_);
-      if (typeArgumentsAsInstanceOfClass != null) {
-        return typeArgumentsAsInstanceOfClass[0];
-      }
-    }
-    return null;
+    return hierarchyBuilder.typeArgumentsAsInstanceOf(type, class_)?[0];
   }
 
   DartType getTypeArgumentOf(DartType type, Class class_) {

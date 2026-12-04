@@ -32,7 +32,6 @@ Future<void> statement_async_potentiallyNullable<T extends Stream<int>?>(
   await for (var (y) in x) {}
   //                    ^
   // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-  // [cfe] The type 'T' used in the 'for' loop must implement 'Iterable<dynamic>'.
   // [cfe] The type 'T' used in the 'for' loop must implement 'Stream<dynamic>'.
 }
 
@@ -59,7 +58,6 @@ Future<List<int>> listElement_async_potentiallyNullable<T extends Stream<int>?>(
 ) async => [await for (var (y) in x) y];
 //                                ^
 // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-// [cfe] The type 'T' used in the 'for' loop must implement 'Iterable<dynamic>'.
 // [cfe] The type 'T' used in the 'for' loop must implement 'Stream<dynamic>'.
 
 Set<int> setElement_sync_nullable(Iterable<int>? x) => {for (var (y) in x) y};
@@ -86,7 +84,6 @@ Future<Set<int>> setElement_async_potentiallyNullable<T extends Stream<int>?>(
 ) async => {await for (var (y) in x) y};
 //                                ^
 // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-// [cfe] The type 'T' used in the 'for' loop must implement 'Iterable<dynamic>'.
 // [cfe] The type 'T' used in the 'for' loop must implement 'Stream<dynamic>'.
 
 Map<int, int> mapElement_sync_nullable(Iterable<int>? x) => {
@@ -115,7 +112,6 @@ Future<Map<int, int>> mapElement_async_potentiallyNullable<
 >(T x) async => {await for (var (y) in x) y: y};
 //                                     ^
 // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-// [cfe] The type 'T' used in the 'for' loop must implement 'Iterable<dynamic>'.
 // [cfe] The type 'T' used in the 'for' loop must implement 'Stream<dynamic>'.
 
 main() {}

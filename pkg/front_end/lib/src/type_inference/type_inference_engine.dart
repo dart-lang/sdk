@@ -10,7 +10,10 @@ import 'package:_fe_analyzer_shared/src/type_inference/type_constraint.dart'
 import 'package:_fe_analyzer_shared/src/types/shared_type.dart' hide Variance;
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart'
-    show ClassHierarchy, ClassHierarchyBase;
+    show
+        ClassHierarchy,
+        ClassHierarchyBase,
+        ClassHierarchyBaseDartTypeExtension;
 import 'package:kernel/core_types.dart' show CoreTypes;
 import 'package:kernel/src/norm.dart';
 import 'package:kernel/type_algebra.dart';
@@ -846,64 +849,40 @@ class OperationsCfe
 
   @override
   SharedTypeView? matchListType(SharedTypeView type) {
-    DartType unwrappedType = type.unwrapTypeView();
-    if (unwrappedType is TypeDeclarationType) {
-      List<DartType>? typeArguments = typeEnvironment
-          .getTypeArgumentsAsInstanceOf(
-            unwrappedType,
-            typeEnvironment.coreTypes.listClass,
-          );
-      if (typeArguments == null || typeArguments.length != 1) {
-        return null;
-      } else {
-        return new SharedTypeView(typeArguments.single);
-      }
-    } else {
-      return null;
-    }
+    DartTypeList? typeArguments = typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type.unwrapTypeView(),
+          typeEnvironment.coreTypes.listClass,
+        );
+    if (typeArguments == null) return null;
+    return new SharedTypeView(typeArguments.single);
   }
 
   @override
   ({SharedTypeView keyType, SharedTypeView valueType})? matchMapType(
     SharedTypeView type,
   ) {
-    DartType unwrappedType = type.unwrapTypeView();
-    if (unwrappedType is! TypeDeclarationType) {
-      return null;
-    } else {
-      TypeDeclarationType? mapType = typeEnvironment.getTypeAsInstanceOf(
-        unwrappedType,
-        typeEnvironment.coreTypes.mapClass,
-        typeEnvironment.coreTypes,
-      );
-      if (mapType == null) {
-        return null;
-      } else {
-        return (
-          keyType: new SharedTypeView(mapType.typeArguments[0]),
-          valueType: new SharedTypeView(mapType.typeArguments[1]),
+    DartTypeList? typeArguments = typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type.unwrapTypeView(),
+          typeEnvironment.coreTypes.mapClass,
         );
-      }
-    }
+    if (typeArguments == null) return null;
+    return (
+      keyType: new SharedTypeView(typeArguments[0]),
+      valueType: new SharedTypeView(typeArguments[1]),
+    );
   }
 
   @override
   SharedTypeView? matchStreamType(SharedTypeView type) {
-    DartType unwrappedType = type.unwrapTypeView();
-    if (unwrappedType is TypeDeclarationType) {
-      List<DartType>? typeArguments = typeEnvironment
-          .getTypeArgumentsAsInstanceOf(
-            unwrappedType,
-            typeEnvironment.coreTypes.streamClass,
-          );
-      if (typeArguments == null || typeArguments.length != 1) {
-        return null;
-      } else {
-        return new SharedTypeView(typeArguments.single);
-      }
-    } else {
-      return null;
-    }
+    DartTypeList? typeArguments = typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type.unwrapTypeView(),
+          typeEnvironment.coreTypes.streamClass,
+        );
+    if (typeArguments == null) return null;
+    return new SharedTypeView(typeArguments.single);
   }
 
   @override
@@ -915,20 +894,12 @@ class OperationsCfe
 
   @override
   DartType? matchIterableTypeInternal(DartType type) {
-    if (type is! TypeDeclarationType) {
-      return null;
-    } else {
-      TypeDeclarationType? interfaceType = typeEnvironment.getTypeAsInstanceOf(
-        type,
-        typeEnvironment.coreTypes.iterableClass,
-        typeEnvironment.coreTypes,
-      );
-      if (interfaceType == null) {
-        return null;
-      } else {
-        return interfaceType.typeArguments.single;
-      }
-    }
+    return typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type,
+          typeEnvironment.coreTypes.iterableClass,
+        )
+        ?.single;
   }
 
   @override

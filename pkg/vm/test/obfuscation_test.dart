@@ -46,6 +46,9 @@ void alsoVerySecretFoo() {
         secretfilename2.toString(),
         // This contains @pragma('vm:entry-point') and the name should not change.
         "verySecretFoo",
+        // "new" must be protected so it is never generated as an obfuscated
+        // name (https://github.com/dart-lang/sdk/issues/65132).
+        "new",
       },
       {
         // This is not special and should have been obfuscated.
