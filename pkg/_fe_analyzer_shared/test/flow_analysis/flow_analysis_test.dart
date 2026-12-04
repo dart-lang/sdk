@@ -15099,6 +15099,81 @@ main() {
           ? false
           : 'The writtenAfter checker is inactive',
     );
+
+    test(
+      'checker reports a missing variable',
+      () {
+        // This test deliberately misuses flow analysis, to check that the
+        // checker reports an unsound `writtenAfter` set. The write precedes
+        // the function literal in the argument list, but it's visited after
+        // the function literal. So the pre-traversal considers the write to be
+        // before the closure, but in the visit order, it's after the closure.
+        var x = Var('x');
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+        h.enableClosureCreationOrder();
+        expect(
+          () => h.run([
+            declare(x, type: 'int?', initializer: expr('int?')),
+            expr('C').invokeMethod(
+              'f',
+              [x.write(expr('int')), localFunction([])],
+              argumentVisitOrder: [1, 0],
+            ),
+          ]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('missing (unsound)'),
+            ),
+          ),
+        );
+      },
+      skip: _isPrePassCheckerActive
+          ? false
+          : 'The writtenAfter checker is inactive',
+    );
+
+    test(
+      'checker reports a missing variable after irrefutable patterns',
+      () {
+        // Like the test above, but the misuse is preceded by valid code
+        // containing irrefutable patterns. This checks that the checker is
+        // only turned off by writes and closures inside an irrefutable
+        // pattern if they're invalid; in particular, the writes performed by
+        // a pattern assignment's own pattern don't turn it off.
+        var x = Var('x');
+        var y = Var('y');
+        var z = Var('z');
+        var w = Var('w');
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+        h.enableClosureCreationOrder();
+        expect(
+          () => h.run([
+            declare(x, type: 'int?', initializer: expr('int?')),
+            declare(y, type: 'int?', initializer: expr('int?')),
+            y.pattern().assign(expr('int?')),
+            patternVariableDeclaration(z.pattern(), expr('int')),
+            patternForIn(w.pattern(), expr('List<int>'), []),
+            expr('C').invokeMethod(
+              'f',
+              [x.write(expr('int')), localFunction([])],
+              argumentVisitOrder: [1, 0],
+            ),
+          ]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('missing (unsound)'),
+            ),
+          ),
+        );
+      },
+      skip: _isPrePassCheckerActive
+          ? false
+          : 'The writtenAfter checker is inactive',
+    );
   });
 
   group('Closure creation order:', () {
