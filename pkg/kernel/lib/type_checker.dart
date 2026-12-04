@@ -1170,13 +1170,12 @@ class TypeCheckingVisitor
   }
 
   DartType getStreamElementType(DartType stream) {
-    if (stream is TypeDeclarationType) {
-      List<DartType>? asStreamArguments = hierarchy
-          .getTypeArgumentsAsInstanceOf(stream, coreTypes.streamClass);
-      if (asStreamArguments == null) return const DynamicType();
-      return asStreamArguments.single;
-    }
-    return const DynamicType();
+    List<DartType>? asStreamArguments = hierarchy.typeArgumentsAsInstanceOf(
+      stream,
+      coreTypes.streamClass,
+    );
+    if (asStreamArguments == null) return const DynamicType();
+    return asStreamArguments.single;
   }
 
   @override
@@ -1293,9 +1292,8 @@ class TypeCheckingVisitor
           ? coreTypes.streamClass
           : coreTypes.iterableClass;
       DartType type = visitExpression(node.expression);
-      List<DartType>? asContainerArguments = type is TypeDeclarationType
-          ? hierarchy.getTypeArgumentsAsInstanceOf(type, container)
-          : null;
+      List<DartType>? asContainerArguments = hierarchy
+          .typeArgumentsAsInstanceOf(type, container);
       if (asContainerArguments != null) {
         checkAssignable(
           node.expression,

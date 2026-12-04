@@ -3,6 +3,8 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:kernel/ast.dart';
+import 'package:kernel/class_hierarchy.dart'
+    show ClassHierarchyBaseDartTypeExtension;
 import 'package:kernel/core_types.dart';
 import 'package:kernel/type_algebra.dart';
 
@@ -377,25 +379,21 @@ class InferredMapOrSetElementInferenceContext extends ElementInferenceContext {
 
     SpreadContext spreadContext;
 
-    DartType? unfuturedTypeContext = visitor.typeSchemaEnvironment.flatten(
+    DartType unfuturedTypeContext = visitor.typeSchemaEnvironment.flatten(
       typeContext,
     );
 
     // Ambiguous set/map literal
-    List<DartType>? typeArgumentsAsMap;
-    List<DartType>? typeArgumentsAsIterable;
+    List<DartType>? typeArgumentsAsMap = visitor.hierarchyBuilder
+        .typeArgumentsAsInstanceOf(unfuturedTypeContext, mapClass);
+    List<DartType>? typeArgumentsAsIterable = visitor.hierarchyBuilder
+        .typeArgumentsAsInstanceOf(
+          unfuturedTypeContext,
+          visitor.coreTypes.iterableClass,
+        );
     bool typeContextIsMap = false;
     bool typeContextIsIterable = false;
 
-    if (unfuturedTypeContext is TypeDeclarationType) {
-      typeArgumentsAsMap = visitor.hierarchyBuilder
-          .getTypeArgumentsAsInstanceOf(unfuturedTypeContext, mapClass);
-      typeArgumentsAsIterable = visitor.hierarchyBuilder
-          .getTypeArgumentsAsInstanceOf(
-            unfuturedTypeContext,
-            visitor.coreTypes.iterableClass,
-          );
-    }
     if (typeArgumentsAsMap != null) {
       DartType keyType = typeArgumentsAsMap[0];
       DartType valueType = typeArgumentsAsMap[1];
