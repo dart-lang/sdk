@@ -58,17 +58,17 @@ abstract final class SecurityContext {
   /// should be used.
   external factory SecurityContext({bool withTrustedRoots = false});
 
-  /// The default security context used by most operation requiring one.
+  /// The default security context used by most operations requiring one.
   ///
   /// Secure networking classes with an optional `context` parameter
   /// use the [defaultContext] object if the parameter is omitted.
   /// This object can also be accessed, and modified, directly.
   /// Each isolate has a different [defaultContext] object.
   /// The [defaultContext] object uses a list of well-known trusted
-  /// certificate authorities as its trusted roots. On Linux and Windows, this
-  /// list is taken from Mozilla, who maintains it as part of Firefox. On,
-  /// MacOS, iOS, and Android, this list comes from the trusted certificates
-  /// stores built into the platforms.
+  /// certificate authorities as its trusted roots. On Linux and Android, this
+  /// list is taken from the platform's standard certificate locations. On
+  /// macOS, iOS, and Windows, the peer's certificate chain is verified by the
+  /// platform's certificate verifier, using the platform's trust settings.
   external static SecurityContext get defaultContext;
 
   /// Sets the private key for a server certificate or client certificate.

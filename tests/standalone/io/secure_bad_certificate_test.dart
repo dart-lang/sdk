@@ -72,20 +72,22 @@ main() async {
   SecurityContext badContext = new SecurityContext();
   SecurityContext defaultContext = SecurityContext.defaultContext;
 
-  await runClient(server.port, goodContext, true, 'pass');
-  await runClient(server.port, goodContext, false, 'pass');
-  await runClient(server.port, goodContext, 'fisk', 'pass');
-  await runClient(server.port, goodContext, 'exception', 'pass');
-  await runClient(server.port, badContext, true, 'pass');
-  await runClient(server.port, badContext, false, 'fail');
-  await runClient(server.port, badContext, 'fisk', 'fail');
-  await runClient(server.port, badContext, 'exception', 'throw');
-  await runClient(server.port, defaultContext, true, 'pass');
-  await runClient(server.port, defaultContext, false, 'fail');
-  await runClient(server.port, defaultContext, 'fisk', 'fail');
-  await runClient(server.port, defaultContext, 'exception', 'throw');
+  await runClient(server.port, goodContext, true, 'pass', 0);
+  await runClient(server.port, goodContext, false, 'pass', 0);
+  await runClient(server.port, goodContext, 'fisk', 'pass', 0);
+  await runClient(server.port, goodContext, 'exception', 'pass', 0);
+  await runClient(server.port, badContext, true, 'pass', 1);
+  await runClient(server.port, badContext, false, 'fail', 1);
+  await runClient(server.port, badContext, 'fisk', 'fail', 1);
+  await runClient(server.port, badContext, 'exception', 'throw', 1);
+  await runClient(server.port, defaultContext, true, 'pass', 1);
+  await runClient(server.port, defaultContext, false, 'fail', 1);
+  await runClient(server.port, defaultContext, 'fisk', 'fail', 1);
+  await runClient(server.port, defaultContext, 'exception', 'throw', 1);
 
-  await runClient(badServer.port, goodContext, false, 'fail');
+  await runClient(badServer.port, goodContext, false, 'fail', 1);
+  await runClient(badServer.port, defaultContext, true, 'pass', 1);
+  await runClient(badServer.port, defaultContext, false, 'fail', 1);
 
   server.close();
   badServer.close();
@@ -96,8 +98,11 @@ Future runClient(
   SecurityContext context,
   callbackReturns,
   result,
+  int expectedCallbackCount,
 ) async {
+  int callbackCount = 0;
   bool badCertificateCallback(X509Certificate certificate) {
+    callbackCount++;
     Expect.isNotNull(certificate.subject);
     Expect.isNotNull(certificate.issuer);
     // Throw exception if one is requested.
@@ -126,5 +131,11 @@ Future runClient(
     } else {
       Expect.fail('Unknown expectation $result');
     }
+  }
+  if (expectedCallbackCount == 0 || Platform.isMacOS || Platform.isWindows) {
+    // Platform verifiers invoke badCertificateCallback once whenever the chain
+    // fails verification, even on multi-certificate chains with multiple
+    // errors.
+    Expect.equals(expectedCallbackCount, callbackCount);
   }
 }

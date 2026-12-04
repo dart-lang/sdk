@@ -1470,7 +1470,22 @@ class NativePointerMessageDeserializationCluster
     }
   }
 
-  void ReadNodesApi(ApiMessageDeserializer* d) { UNREACHABLE(); }
+  void ReadNodesApi(ApiMessageDeserializer* d) {
+    const intptr_t count = d->ReadUnsigned();
+    for (intptr_t i = 0; i < count; i++) {
+      FinalizableData finalizable_data = d->finalizable_data()->Take();
+      intptr_t ptr = reinterpret_cast<intptr_t>(finalizable_data.data);
+      Dart_CObject* obj;
+      if ((kMinInt32 <= ptr) && (ptr <= kMaxInt32)) {
+        obj = d->Allocate(Dart_CObject_kInt32);
+        obj->value.as_int32 = static_cast<int32_t>(ptr);
+      } else {
+        obj = d->Allocate(Dart_CObject_kInt64);
+        obj->value.as_int64 = ptr;
+      }
+      d->AssignRef(obj);
+    }
+  }
 
  private:
   const intptr_t cid_;

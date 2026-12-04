@@ -8648,6 +8648,65 @@ TEST_CASE(DartAPI_PostOrDropCObject_Success) {
   EXPECT(strcmp(original_str, my_str) == 0);  // Should still be valid.
 }
 
+struct NativePointerNativePortState {
+  Monitor monitor;
+  bool received = false;
+  intptr_t received_ptr = 0;
+  int finalizer_calls = 0;
+};
+
+static void NativePointerNativePortHandler(Dart_Port dest_port_id,
+                                           Dart_CObject* message) {
+  intptr_t value = 0;
+  if (message->type == Dart_CObject_kInt32) {
+    value = message->value.as_int32;
+  } else if (message->type == Dart_CObject_kInt64) {
+    value = static_cast<intptr_t>(message->value.as_int64);
+  } else {
+    FATAL("Unexpected Dart_CObject type: %d", message->type);
+  }
+  auto* state = reinterpret_cast<NativePointerNativePortState*>(value);
+  MonitorLocker ml(&state->monitor);
+  state->received = true;
+  state->received_ptr = value;
+  ml.Notify();
+}
+
+static void NativePointerStateFinalizer(void* isolate_callback_data,
+                                        void* peer) {
+  auto* state = reinterpret_cast<NativePointerNativePortState*>(peer);
+  state->finalizer_calls++;
+}
+
+TEST_CASE(DartAPI_PostOrDropCObject_NativePortNativePointer) {
+  NativePointerNativePortState state;
+  Dart_Port port = Dart_NewNativePort("NativePointerNativePortTest",
+                                      NativePointerNativePortHandler, true);
+  EXPECT_NE(ILLEGAL_PORT, port);
+
+  Dart_CObject native_ptr;
+  native_ptr.type = Dart_CObject_kNativePointer;
+  native_ptr.value.as_native_pointer.ptr = reinterpret_cast<intptr_t>(&state);
+  native_ptr.value.as_native_pointer.size = sizeof(state);
+  native_ptr.value.as_native_pointer.callback = NativePointerStateFinalizer;
+
+  EXPECT(Dart_PostOrDropCObject(port, &native_ptr));
+  {
+    MonitorLocker ml(&state.monitor);
+    while (!state.received) {
+      ml.Wait();
+    }
+  }
+  EXPECT_EQ(reinterpret_cast<intptr_t>(&state), state.received_ptr);
+  // Delivered messages must disarm the finalizer.
+  EXPECT_EQ(0, state.finalizer_calls);
+
+  EXPECT(Dart_CloseNativePort(port));
+  // Posting to a closed native port fails and runs the finalizer immediately.
+  EXPECT(!Dart_PostOrDropCObject(port, &native_ptr));
+  EXPECT_EQ(1, state.finalizer_calls);
+}
+
 VM_UNIT_TEST_CASE(DartAPI_NewNativePort) {
   // Create a port with a bogus handler.
   Dart_Port error_port = Dart_NewNativePort("Foo", nullptr, true);
