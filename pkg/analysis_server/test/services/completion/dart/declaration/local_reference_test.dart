@@ -336,6 +336,8 @@ void f0() {
 ''');
     assertResponse(r'''
 suggestions
+  b1
+    kind: functionInvocation
   A0
     kind: constructorInvocation
   B0
@@ -345,8 +347,6 @@ suggestions
   B0
     kind: class
   b0
-    kind: functionInvocation
-  b1
     kind: functionInvocation
   h0
     kind: functionInvocation
@@ -376,6 +376,8 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
+  b1
+    kind: functionInvocation
   A0
     kind: constructorInvocation
   B0
@@ -385,8 +387,6 @@ suggestions
   B0
     kind: class
   b0
-    kind: functionInvocation
-  b1
     kind: functionInvocation
   h0
     kind: functionInvocation
@@ -974,6 +974,8 @@ class Z0 {}
 ''');
     assertResponse(r'''
 suggestions
+  l0
+    kind: functionInvocation
   f0
     kind: localVariable
   b1
@@ -993,8 +995,6 @@ suggestions
   g0.G0
     kind: class
   D0
-    kind: functionInvocation
-  l0
     kind: functionInvocation
   a0
     kind: methodInvocation

@@ -7124,14 +7124,14 @@ class Q{f(){xy() {^};xy();}}
 ''');
     assertResponse(r'''
 suggestions
+  xy
+    kind: functionInvocation
   return
     kind: keyword
   if
     kind: keyword
   final
     kind: keyword
-  xy
-    kind: functionInvocation
   f
     kind: methodInvocation
   var
@@ -7240,6 +7240,10 @@ class Q {
 ''');
     assertResponse(r'''
 suggestions
+  xyb
+    kind: functionInvocation
+  xya
+    kind: functionInvocation
   return
     kind: keyword
   if
@@ -7248,10 +7252,6 @@ suggestions
     kind: keyword
   Q
     kind: class
-  xya
-    kind: functionInvocation
-  xyb
-    kind: functionInvocation
   fqe
     kind: methodInvocation
   fqi
@@ -7319,6 +7319,10 @@ class Q {
 ''');
     assertResponse(r'''
 suggestions
+  xza
+    kind: functionInvocation
+  xya
+    kind: functionInvocation
   return
     kind: keyword
   if
@@ -7327,10 +7331,6 @@ suggestions
     kind: keyword
   Q
     kind: class
-  xya
-    kind: functionInvocation
-  xza
-    kind: functionInvocation
   fqe
     kind: methodInvocation
   fqi
@@ -7398,6 +7398,10 @@ class Q {
 ''');
     assertResponse(r'''
 suggestions
+  xyb
+    kind: functionInvocation
+  xya
+    kind: functionInvocation
   return
     kind: keyword
   if
@@ -7406,10 +7410,6 @@ suggestions
     kind: keyword
   Q
     kind: class
-  xya
-    kind: functionInvocation
-  xyb
-    kind: functionInvocation
   fqe
     kind: methodInvocation
   fqi
@@ -7477,6 +7477,10 @@ class Q {
 ''');
     assertResponse(r'''
 suggestions
+  xza
+    kind: functionInvocation
+  xya
+    kind: functionInvocation
   return
     kind: keyword
   if
@@ -7485,10 +7489,6 @@ suggestions
     kind: keyword
   Q
     kind: class
-  xya
-    kind: functionInvocation
-  xza
-    kind: functionInvocation
   fqe
     kind: methodInvocation
   fqi

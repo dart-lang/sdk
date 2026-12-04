@@ -2446,10 +2446,12 @@ class DeclarationHelper {
       if (_isWildcard(element.name)) return;
       var matcherScore = state.matcher.score(element.displayName);
       if (matcherScore != -1) {
+        var distance = _variableDistance++;
         if (_matchesContextType(element) && !preferNonInvocation) {
           var suggestion = LocalFunctionSuggestion(
             kind: .IDENTIFIER,
             element: element,
+            distance: distance,
             matcherScore: matcherScore,
           );
           collector.addSuggestion(suggestion);
@@ -2457,6 +2459,7 @@ class DeclarationHelper {
         var suggestion = LocalFunctionSuggestion(
           kind: _executableSuggestionKind,
           element: element,
+          distance: distance,
           matcherScore: matcherScore,
         );
         collector.addSuggestion(suggestion);

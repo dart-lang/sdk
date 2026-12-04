@@ -252,11 +252,7 @@ class RelevanceComputer {
       case LoadLibraryFunctionSuggestion():
         return PreciseRelevance.fromInt(Relevance.loadLibrary);
       case LocalFunctionSuggestion():
-        return computeTopLevelRelevance(
-          suggestion.element,
-          elementType: suggestion.element.returnType,
-          isNotImportedLibrary: suggestion.isNotImported,
-        );
+        return _computeLocalFunctionRelevance(suggestion);
       case LocalVariableSuggestion():
         return _computeLocalVariableRelevance(suggestion);
       case MixinSuggestion():
@@ -584,6 +580,35 @@ class RelevanceComputer {
       completionLocation,
     );
     return computeScore(contextType: contextType, keyword: keywordFeature);
+  }
+
+  /// Compute the relevance for [LocalFunctionSuggestion].
+  PreciseRelevance _computeLocalFunctionRelevance(
+    LocalFunctionSuggestion suggestion,
+  ) {
+    var element = suggestion.element;
+    var contextType = featureComputer.contextTypeFeature(
+      request.contextType,
+      element.returnType,
+    );
+    var localVariableDistance = featureComputer.distanceToPercent(
+      suggestion.distance,
+    );
+    var elementKind = _computeElementKind(
+      element,
+      distance: localVariableDistance,
+    );
+    var hasDeprecated = featureComputer.hasDeprecatedFeature(element);
+    var isConstant = preferConstants
+        ? featureComputer.isConstantFeature(element)
+        : 0.0;
+    return computeScore(
+      contextType: contextType,
+      elementKind: elementKind,
+      hasDeprecated: hasDeprecated,
+      isConstant: isConstant,
+      localVariableDistance: localVariableDistance,
+    );
   }
 
   /// Compute the relevance for [LocalVariableSuggestion].

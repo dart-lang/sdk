@@ -331,6 +331,55 @@ class A extends B {
     expect(bRelevance, greaterThan(cRelevance));
   }
 
+  Future<void> test_localFunction_distance() async {
+    elementKindRelevance = {
+      'TestLocation': {
+        protocol.ElementKind.FUNCTION: const ProbabilityRange(
+          lower: 0.1,
+          upper: 0.2,
+        ),
+      },
+    };
+    await resolveTestCode('''
+void topLevel() {}
+
+void outer() {
+  void first() {}
+  void second() {}
+  ^
+}
+''');
+    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+
+    var closerRelevance = computer.computeRelevance(
+      LocalFunctionSuggestion(
+        kind: protocol.CompletionSuggestionKind.INVOCATION,
+        element: findElement.localFunction('second'),
+        distance: 0,
+        matcherScore: 0.0,
+      ),
+    );
+    var fartherRelevance = computer.computeRelevance(
+      LocalFunctionSuggestion(
+        kind: protocol.CompletionSuggestionKind.INVOCATION,
+        element: findElement.localFunction('first'),
+        distance: 1,
+        matcherScore: 0.0,
+      ),
+    );
+    var topLevelRelevance = computer.computeRelevance(
+      TopLevelFunctionSuggestion(
+        kind: protocol.CompletionSuggestionKind.INVOCATION,
+        importData: null,
+        element: findElement.topFunction('topLevel'),
+        matcherScore: 0.0,
+      ),
+    );
+
+    expect(closerRelevance, greaterThan(fartherRelevance));
+    expect(fartherRelevance, greaterThan(topLevelRelevance));
+  }
+
   Future<void> test_relevanceTables_nonTestFile() async {
     await resolveTestCode('''
 enum E { a }

@@ -791,9 +791,17 @@ final class LocalFunctionSuggestion extends ExecutableSuggestion
   @override
   final LocalFunctionElement element;
 
+  /// The number of local declarations between the completion location and the
+  /// declaration of this function.
+  final int distance;
+
   /// Initialize a newly created candidate suggestion to suggest the [element].
-  new({required super.kind, required this.element, required super.matcherScore})
-    : super(importData: null);
+  new({
+    required super.kind,
+    required this.element,
+    required this.distance,
+    required super.matcherScore,
+  }) : super(importData: null);
 
   @override
   String get completion => element.displayName;
