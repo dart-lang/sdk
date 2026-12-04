@@ -17,6 +17,7 @@
 #include "vm/globals.h"
 #include "vm/heap/become.h"
 #include "vm/heap/heap.h"
+#include "vm/interpreter.h"
 #include "vm/message_handler.h"
 #include "vm/message_snapshot.h"
 #include "vm/object_graph.h"
@@ -1648,5 +1649,44 @@ TEST_CASE_WITH_EXPECTATION(CompressedHeapGuardHigh, "Crash") {
   *reinterpret_cast<volatile uint8_t*>(highest_reach) = 0;
 }
 #endif  // defined(DART_COMPRESSED_POINTERS)
+
+#if defined(DART_DYNAMIC_MODULES)
+// The GC clears the lookup cache of the interpreter of a thread running in the
+// isolate group without an isolate, such as for an isolate group bound
+// callback, as it may move the cached objects.
+TEST_CASE(Heap_ClearsLookupCacheOfIsolateGroupMutator) {
+  Isolate* isolate = thread->isolate();
+  IsolateGroup* isolate_group = thread->isolate_group();
+  thread->ExitSafepointFromNative();
+  thread->set_execution_state(Thread::kThreadInVM);
+  Thread::ExitIsolate(/*isolate_shutdown=*/false);
+  Thread::EnterIsolateGroupAsMutator(isolate_group, /*bypass_safepoint=*/false);
+  {
+    Thread* mutator = Thread::Current();
+    EXPECT(mutator->isolate() == nullptr);
+    StackZone zone(mutator);
+    HANDLESCOPE(mutator);
+    const auto& object_class =
+        Class::Handle(isolate_group->object_store()->object_class());
+    const auto& function = Function::Handle(
+        object_class.LookupFunctionAllowPrivate(Symbols::EqualOperator()));
+    EXPECT(!function.IsNull());
+    const auto& arguments_descriptor =
+        Array::Handle(ArgumentsDescriptor::NewBoxed(0, 1));
+    LookupCache* lookup_cache = Interpreter::Current()->lookup_cache();
+    lookup_cache->Insert(kInstanceCid, Symbols::EqualOperator().ptr(),
+                         arguments_descriptor.ptr(), function.ptr());
+    EXPECT(!lookup_cache->IsEmpty());
+    isolate_group->heap()->CollectAllGarbage(GCReason::kDebugging,
+                                             /*compact=*/true);
+    EXPECT(lookup_cache->IsEmpty());
+  }
+  Thread::ExitIsolateGroupAsMutator(/*bypass_safepoint=*/false);
+  Thread::EnterIsolate(isolate);
+  thread = Thread::Current();
+  thread->set_execution_state(Thread::kThreadInNative);
+  thread->EnterSafepoint();
+}
+#endif  // defined(DART_DYNAMIC_MODULES)
 
 }  // namespace dart

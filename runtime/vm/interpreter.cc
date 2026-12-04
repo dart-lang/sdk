@@ -251,6 +251,25 @@ void LookupCache::Clear() {
   }
 }
 
+bool LookupCache::IsEmpty() const {
+  for (intptr_t i = 0; i < kNumEntries; i++) {
+    if (entries_[i].receiver_cid != kIllegalCid) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void Interpreter::ClearLookupCaches(IsolateGroup* isolate_group) {
+  // Includes the mutators running without an isolate, such as for isolate
+  // group bound callbacks.
+  isolate_group->ForEachMutatorAtASafepoint([&](Thread* thread) {
+    if (Interpreter* interpreter = thread->interpreter()) {
+      interpreter->ClearLookupCache();
+    }
+  });
+}
+
 bool LookupCache::Lookup(intptr_t receiver_cid,
                          StringPtr function_name,
                          ArrayPtr arguments_descriptor,
