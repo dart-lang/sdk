@@ -596,8 +596,6 @@ typedef ^n
 replacement
   right: 1
 suggestions
-  TestFn2
-    kind: typeAlias
 ''');
   }
 
@@ -612,8 +610,6 @@ typedef n^
 replacement
   left: 1
 suggestions
-  num
-    kind: class
 ''');
   }
 
@@ -4702,8 +4698,6 @@ typedef n^ ;
 replacement
   left: 1
 suggestions
-  num
-    kind: class
 ''');
   }
 
@@ -8198,8 +8192,8 @@ suggestions
  * [int]
  * [Function]
  */
-typedef FunctionA(aaa, bbb) {}
-typedef FunctionB() {}
+typedef FunctionA(aaa, bbb);
+typedef FunctionB();
 ''');
     assertResponse(r'''
 replacement
@@ -8221,8 +8215,8 @@ suggestions
  * [int^]
  * [Function]
  */
-typedef FunctionA(aaa, bbb) {}
-typedef FunctionB() {}
+typedef FunctionA(aaa, bbb);
+typedef FunctionB();
 ''');
     assertResponse(r'''
 replacement
@@ -8244,8 +8238,8 @@ suggestions
  * [int]
  * [Function^]
  */
-typedef FunctionA(aaa, bbb) {}
-typedef FunctionB() {}
+typedef FunctionA(aaa, bbb);
+typedef FunctionB();
 ''');
     assertResponse(r'''
 replacement

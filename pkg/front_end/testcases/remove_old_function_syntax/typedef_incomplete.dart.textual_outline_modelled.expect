@@ -1,0 +1,36 @@
+(int, int) f10() => (0, 0);
+
+abstract class C8 {}
+
+@deprecated
+class C9 {}
+
+int get g5 => 0;
+
+int v3 = 0;
+
+main() {}
+
+sealed class C2 {}
+
+typedef =;
+
+typedef =;
+
+typedef =T3? ;
+
+typedef =a.B;
+
+typedef =void ;
+
+typedef T1 =;
+
+typedef T10 =;
+
+typedef T2<U> =;
+
+typedef T7=;
+
+typedef int F6();
+
+void f1() {}

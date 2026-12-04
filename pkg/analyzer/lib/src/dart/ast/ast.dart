@@ -2842,6 +2842,7 @@ final class AssignmentExpressionImpl extends ExpressionImpl
 /// value report [hasRead] as `true` and describe the resolved read in [read].
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class AssignmentTarget implements AstNode {
   /// Whether the enclosing operation reads the target's current value before
   /// writing a new value.

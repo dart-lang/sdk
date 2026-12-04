@@ -2287,10 +2287,8 @@ var Function(var arg);
   void test_invalidTypedef() {
     parseTestCodeWithDiagnostics(r'''
 typedef var Function(var arg);
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 // [diag.varReturnType] The return type can't be 'var'.
 //                   ^^^
 // [diag.extraneousModifier] Can't have modifier 'var' here.
@@ -3211,7 +3209,7 @@ void f(a, [b = 0) {}
   void test_missingTypedefParameters_nonVoid() {
     parseTestCodeWithDiagnostics(r'''
 typedef int F;
-//           ^
+//          ^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
@@ -3219,7 +3217,7 @@ typedef int F;
   void test_missingTypedefParameters_typeParameters() {
     parseTestCodeWithDiagnostics(r'''
 typedef F<E>;
-//          ^
+//      ^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
@@ -3227,7 +3225,7 @@ typedef F<E>;
   void test_missingTypedefParameters_void() {
     parseTestCodeWithDiagnostics(r'''
 typedef void F;
-//            ^
+//           ^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }

@@ -605,21 +605,19 @@ CompilationUnit
   void test_typedef_keyword_class() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef class A {}
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     ClassDeclaration2
       classKeyword: class
@@ -629,12 +627,12 @@ CompilationUnit
         leftBracket: {
         rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     ClassDeclaration
       classKeyword: class
@@ -649,21 +647,19 @@ CompilationUnit
   void test_typedef_keyword_const() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef const a = 0;
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariablesDeclaration
       constFinalOrVarKeyword: const
@@ -675,12 +671,12 @@ CompilationUnit
             literal: 0
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariableDeclaration
       variables: VariableDeclarationList
@@ -698,21 +694,19 @@ CompilationUnit
   void test_typedef_keyword_enum() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef enum E { v }
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     EnumDeclaration2
       enumKeyword: enum
@@ -725,12 +719,12 @@ CompilationUnit
             name: v
         rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     EnumDeclaration
       enumKeyword: enum
@@ -748,29 +742,27 @@ CompilationUnit
   void test_typedef_keyword_eof() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //     ^
 // [diag.missingIdentifier][column 8][length 0] Expected an identifier.
-// [diag.missingTypedefParameters][column 8][length 0] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
 ''');
   }
@@ -778,21 +770,19 @@ CompilationUnit
   void test_typedef_keyword_final() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef final a = 0;
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariablesDeclaration
       constFinalOrVarKeyword: final
@@ -804,12 +794,12 @@ CompilationUnit
             literal: 0
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariableDeclaration
       variables: VariableDeclarationList
@@ -826,71 +816,95 @@ CompilationUnit
 
   void test_typedef_keyword_functionNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
 typedef int f() {}
-//            ^
-// [diag.expectedToken] Expected to find ';'.
-//              ^
-// [diag.expectedExecutable] Expected a method, getter, setter or operator declaration.
+//      ^^^
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
-      returnType: NamedType
-        name: int
+      name: int
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
+      semicolon: ; <synthetic>
+    TopLevelFunctionDeclaration
       name: f
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
-      semicolon: ; <synthetic>
+      body: BlockFunctionBody
+        block: Block
+          leftBracket: {
+          rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
-      returnType: NamedType
-        name: int
-      name: f
-      parameters: FormalParameterList
-        leftParenthesis: (
-        rightParenthesis: )
+      name: int
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
+    FunctionDeclaration
+      name: f
+      functionExpression: FunctionExpression
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
 ''');
   }
 
   void test_typedef_keyword_functionVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
 typedef void f() {}
-//             ^
-// [diag.expectedToken] Expected to find ';'.
-//               ^
-// [diag.expectedExecutable] Expected a method, getter, setter or operator declaration.
+//      ^^^^
+// [diag.missingIdentifier] Expected an identifier.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
-      returnType: NamedType
+      name: <empty> <synthetic>
+      equals: = <synthetic>
+      type: NamedType
         name: void
+      semicolon: ; <synthetic>
+    TopLevelFunctionDeclaration
       name: f
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
-      semicolon: ; <synthetic>
+      body: BlockFunctionBody
+        block: Block
+          leftBracket: {
+          rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
-      returnType: NamedType
+      name: <empty> <synthetic>
+      equals: = <synthetic>
+      type: NamedType
         name: void
-      name: f
-      parameters: FormalParameterList
-        leftParenthesis: (
-        rightParenthesis: )
       semicolon: ; <synthetic>
+    FunctionDeclaration
+      name: f
+      functionExpression: FunctionExpression
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
 ''');
   }
 
@@ -898,23 +912,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef int get a => 0;
 //      ^^^
-// [diag.expectedToken] Expected to find ';'.
-//          ^^^
-// [diag.missingIdentifier] Expected an identifier.
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
-      returnType: NamedType
-        name: int
-      name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: int
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelGetterDeclaration
       getKeyword: get
@@ -925,14 +934,12 @@ CompilationUnit
           literal: 0
         semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
-      returnType: NamedType
-        name: int
-      name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: int
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     FunctionDeclaration
       propertyKeyword: get
@@ -949,21 +956,19 @@ CompilationUnit
   void test_typedef_keyword_mixin() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef mixin M {}
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     MixinDeclaration2
       mixinKeyword: mixin
@@ -972,12 +977,12 @@ CompilationUnit
         leftBracket: {
         rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     MixinDeclaration
       mixinKeyword: mixin
@@ -991,21 +996,19 @@ CompilationUnit
   void test_typedef_keyword_setter() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef set a(b) {}
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelSetterDeclaration
       setKeyword: set
@@ -1021,12 +1024,12 @@ CompilationUnit
           leftBracket: {
           rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     FunctionDeclaration
       propertyKeyword: set
@@ -1047,21 +1050,19 @@ CompilationUnit
   void test_typedef_keyword_typedef() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef typedef A = B Function(C, D);
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^^^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     GenericTypeAlias2
       typedefKeyword: typedef
@@ -1092,12 +1093,12 @@ CompilationUnit
           rightParenthesis: )
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     GenericTypeAlias
       typedefKeyword: typedef
@@ -1123,21 +1124,19 @@ CompilationUnit
   void test_typedef_keyword_var() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef var a;
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariablesDeclaration
       constFinalOrVarKeyword: var
@@ -1146,12 +1145,12 @@ CompilationUnit
           name: a
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariableDeclaration
       variables: VariableDeclarationList
@@ -1769,20 +1768,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T class A {}
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^^^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     ClassDeclaration2
       classKeyword: class
@@ -1792,12 +1789,12 @@ CompilationUnit
         leftBracket: {
         rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     ClassDeclaration
       classKeyword: class
@@ -1813,20 +1810,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T const a = 0;
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^^^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariablesDeclaration
       constFinalOrVarKeyword: const
@@ -1838,12 +1833,12 @@ CompilationUnit
             literal: 0
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariableDeclaration
       variables: VariableDeclarationList
@@ -1862,20 +1857,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T enum E { v }
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     EnumDeclaration2
       enumKeyword: enum
@@ -1888,12 +1881,12 @@ CompilationUnit
             name: v
         rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     EnumDeclaration
       enumKeyword: enum
@@ -1912,28 +1905,26 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//       ^
-// [diag.missingTypedefParameters][column 10][length 0] Typedefs must specify the type that they alias.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
 ''');
   }
@@ -1942,20 +1933,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T final a = 0;
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^^^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariablesDeclaration
       constFinalOrVarKeyword: final
@@ -1967,12 +1956,12 @@ CompilationUnit
             literal: 0
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariableDeclaration
       variables: VariableDeclarationList
@@ -1990,25 +1979,23 @@ CompilationUnit
   void test_typedef_name_functionNonVoid() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T int f() {}
-//        ^^^
-// [diag.expectedToken] Expected to find ';'.
-//            ^
+//      ^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: int
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelFunctionDeclaration
+      returnType: NamedType
+        name: int
       name: f
       formalParameters: FormalParameterList
         leftParenthesis: (
@@ -2018,16 +2005,16 @@ CompilationUnit
           leftBracket: {
           rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: int
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     FunctionDeclaration
+      returnType: NamedType
+        name: int
       name: f
       functionExpression: FunctionExpression
         parameters: FormalParameterList
@@ -2044,20 +2031,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T void f() {}
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelFunctionDeclaration
       returnType: NamedType
@@ -2071,12 +2056,12 @@ CompilationUnit
           leftBracket: {
           rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     FunctionDeclaration
       returnType: NamedType
@@ -2096,25 +2081,23 @@ CompilationUnit
   void test_typedef_name_getter() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T int get a => 0;
-//        ^^^
-// [diag.expectedToken] Expected to find ';'.
-//            ^^^
+//      ^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: int
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelGetterDeclaration
+      returnType: NamedType
+        name: int
       getKeyword: get
       name: a
       body: ExpressionFunctionBody
@@ -2123,16 +2106,16 @@ CompilationUnit
           literal: 0
         semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: int
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     FunctionDeclaration
+      returnType: NamedType
+        name: int
       propertyKeyword: get
       name: a
       functionExpression: FunctionExpression
@@ -2148,23 +2131,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T mixin M {}
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^^^
-// [diag.missingIdentifier] Expected an identifier.
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     MixinDeclaration2
       mixinKeyword: mixin
@@ -2173,14 +2151,12 @@ CompilationUnit
         leftBracket: {
         rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     MixinDeclaration
       mixinKeyword: mixin
@@ -2195,23 +2171,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T set a(b) {}
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^
-// [diag.missingIdentifier] Expected an identifier.
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelSetterDeclaration
       setKeyword: set
@@ -2227,14 +2198,12 @@ CompilationUnit
           leftBracket: {
           rightBracket: }
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: <empty> <synthetic>
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      name: T
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     FunctionDeclaration
       propertyKeyword: set
@@ -2256,20 +2225,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T typedef A = B Function(C, D);
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^^^^^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     GenericTypeAlias2
       typedefKeyword: typedef
@@ -2300,12 +2267,12 @@ CompilationUnit
           rightParenthesis: )
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     GenericTypeAlias
       typedefKeyword: typedef
@@ -2332,20 +2299,18 @@ CompilationUnit
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T var a;
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//        ^^^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariablesDeclaration
       constFinalOrVarKeyword: var
@@ -2354,12 +2319,12 @@ CompilationUnit
           name: a
       semicolon: ;
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
     TopLevelVariableDeclaration
       variables: VariableDeclarationList
