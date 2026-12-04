@@ -6601,6 +6601,10 @@ class _FlowAnalysisImpl<
   /// [AssignedVariables.writtenAfter] against the order in which flow analysis
   /// visits the code.
   ///
+  /// The two must match exactly: a variable missing from the pre-traversal's
+  /// result is a soundness bug, and an extra variable is a precision bug (see
+  /// [WrittenAfterMismatch]).
+  ///
   /// Only created if assertions are enabled, or if
   /// [forceFlowAnalysisPrePassCheck] is `true`; otherwise `null`. Since this
   /// field is only assigned a non-null value in those circumstances, AOT
@@ -7150,7 +7154,7 @@ class _FlowAnalysisImpl<
       List<WrittenAfterMismatch<AssignedVariablesNodeInfo>> mismatches =
           prePassChecker.check(
             _assignedVariables.writtenAfter,
-            requireEquality: false,
+            requireEquality: true,
           );
       if (mismatches.isNotEmpty) {
         throw new StateError(

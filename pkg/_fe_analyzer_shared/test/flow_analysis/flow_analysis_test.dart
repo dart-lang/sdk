@@ -7,6 +7,7 @@ import 'dart:core';
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_operations.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass_checker.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_link.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
@@ -15064,6 +15065,40 @@ main() {
             .catch_(type: 'dynamic', body: [x.write(expr('Object?'))]),
       ]);
     });
+
+    test(
+      'checker reports an extra variable',
+      () {
+        // This test deliberately misuses flow analysis, to check that the
+        // checker reports an imprecise `writtenAfter` set. The function
+        // literal is visited after the write, but flow analysis isn't told
+        // that it's deferred. So the pre-traversal considers the write to be
+        // after the closure, but in the visit order, it's before the closure.
+        var x = Var('x');
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+        h.enableClosureCreationOrder();
+        expect(
+          () => h.run([
+            declare(x, type: 'int?', initializer: expr('int?')),
+            expr('C').invokeMethod(
+              'f',
+              [localFunction([]), x.write(expr('int'))],
+              argumentVisitOrder: [1, 0],
+            ),
+          ]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('extra (imprecise)'),
+            ),
+          ),
+        );
+      },
+      skip: _isPrePassCheckerActive
+          ? false
+          : 'The writtenAfter checker is inactive',
+    );
   });
 
   group('Closure creation order:', () {
@@ -15570,25 +15605,6 @@ main() {
         ]);
       });
 
-      test('write later in argument list: not promoted if not deferred', () {
-        // The function literal is visited after the write, but flow analysis
-        // isn't told that it's deferred, so the write is considered to be
-        // after the closure.
-        var x = Var('x');
-        h.enableClosureCreationOrder();
-        h.run([
-          declare(x, type: 'int?', initializer: expr('int?')),
-          expr('C').invokeMethod(
-            'f',
-            [
-              localFunction([checkNotPromoted(x)]),
-              x.write(expr('int')),
-            ],
-            argumentVisitOrder: [1, 0],
-          ),
-        ]);
-      });
-
       test('write after the invocation: not promoted', () {
         var x = Var('x');
         h.enableClosureCreationOrder();
@@ -15664,6 +15680,14 @@ Matcher get _asserts {
     matcher = isNot(matcher);
   }
   return matcher;
+}
+
+/// Whether flow analysis checks `writtenAfter` against the visit order (see
+/// [FlowAnalysisPrePassChecker]).
+bool get _isPrePassCheckerActive {
+  bool assertionsEnabled = false;
+  assert(assertionsEnabled = true);
+  return assertionsEnabled || forceFlowAnalysisPrePassCheck;
 }
 
 String _describeMatcher(Matcher matcher) {

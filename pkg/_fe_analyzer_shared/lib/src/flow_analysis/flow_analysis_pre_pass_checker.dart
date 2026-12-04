@@ -55,7 +55,13 @@ const bool forceFlowAnalysisPrePassCheck = const bool.fromEnvironment(
 /// the pre-traversal's results; unit tests can use something simpler.
 ///
 /// The checker is created by flow analysis when assertions are enabled, or
-/// when [forceFlowAnalysisPrePassCheck] is `true`.
+/// when [forceFlowAnalysisPrePassCheck] is `true`. Flow analysis requires the
+/// two sets to be equal (see the `requireEquality` parameter of [check]).
+/// This is deliberate: an extra variable (a precision bug) causes an
+/// exception just like a missing one (a soundness bug), even when the
+/// `closure-creation-order` experiment is disabled (and so `writtenAfter` is
+/// unused), so that regressions in the pre-traversal are caught by the
+/// SDK's tests, most of which run with the experiment disabled.
 class FlowAnalysisPrePassChecker<Info extends Object> {
   /// Every closure whose visit has ended, in the order in which their visits
   /// ended.

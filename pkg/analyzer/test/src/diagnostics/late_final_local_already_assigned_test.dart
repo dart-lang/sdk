@@ -43,6 +43,24 @@ void f(bool b) {
 ''');
   }
 
+  test_assignmentExpression_compound_never_thenAssign() async {
+    await resolveTestCodeWithDiagnostics('''
+void f(Never x) {
+  late final Never v;
+//                 ^
+// [diag.unusedLocalVariable] The value of the local variable 'v' isn't used.
+  v += 1;
+//^
+// [diag.definitelyUnassignedLateLocalVariable] The late local variable 'v' is definitely unassigned at this point.
+  v = x;
+//^
+// [diag.lateFinalLocalAlreadyAssigned] The late final local variable is already assigned.
+//^^^^^^
+// [diag.deadCode] Dead code.
+}
+''');
+  }
+
   test_assignmentExpression_ifNull_assignedInValue() async {
     await resolveTestCodeWithDiagnostics('''
 void f(bool b) {
@@ -153,6 +171,25 @@ void f(Never x) {
 ''');
   }
 
+  test_postfixExpression_inc_never_thenAssign() async {
+    await resolveTestCodeWithDiagnostics('''
+void f(Never x) {
+  late final Never v;
+//                 ^
+// [diag.unusedLocalVariable] The value of the local variable 'v' isn't used.
+  v++;
+//^
+// [diag.definitelyUnassignedLateLocalVariable] The late local variable 'v' is definitely unassigned at this point.
+// [diag.receiverOfTypeNever] The receiver is of type 'Never', and will never complete with a value.
+  v = x;
+//^
+// [diag.lateFinalLocalAlreadyAssigned] The late final local variable is already assigned.
+//^^^^^^
+// [diag.deadCode] Dead code.
+}
+''');
+  }
+
   test_postfixExpression_nullCheck() async {
     await resolveTestCodeWithDiagnostics('''
 main() {
@@ -187,6 +224,25 @@ void f(Never x) {
 //  ^
 // [diag.receiverOfTypeNever] The receiver is of type 'Never', and will never complete with a value.
 // [diag.lateFinalLocalAlreadyAssigned] The late final local variable is already assigned.
+}
+''');
+  }
+
+  test_prefixExpression_inc_never_thenAssign() async {
+    await resolveTestCodeWithDiagnostics('''
+void f(Never x) {
+  late final Never v;
+//                 ^
+// [diag.unusedLocalVariable] The value of the local variable 'v' isn't used.
+  ++v;
+//  ^
+// [diag.definitelyUnassignedLateLocalVariable] The late local variable 'v' is definitely unassigned at this point.
+// [diag.receiverOfTypeNever] The receiver is of type 'Never', and will never complete with a value.
+  v = x;
+//^
+// [diag.lateFinalLocalAlreadyAssigned] The late final local variable is already assigned.
+//^^^^^^
+// [diag.deadCode] Dead code.
 }
 ''');
   }
