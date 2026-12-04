@@ -7677,9 +7677,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     );
     inferredRight = rightResult.expression;
 
-    FunctionType functionType = equalsTarget
-        .getFunctionType(this)
-        .equalsFunctionType;
+    FunctionType functionType = _getEqualsFunctionType(equalsTarget);
     equals = new EqualsCall(
       left,
       inferredRight,
@@ -7700,12 +7698,27 @@ class InferenceVisitorImpl extends InferenceVisitorBase
         notEqual: isNot,
       ),
     );
-    return new ExpressionInferenceResult(
-      equalsTarget.isNever
-          ? const NeverType.nonNullable()
-          : coreTypes.boolRawType(Nullability.nonNullable),
-      equals,
-    );
+    return new ExpressionInferenceResult(functionType.returnType, equals);
+  }
+
+  FunctionType _getEqualsFunctionType(ObjectAccessTarget equalsTarget) {
+    FunctionType functionType = equalsTarget
+        .getFunctionType(this)
+        .equalsFunctionType;
+    if (!equalsTarget.isNever) {
+      DartType boolType = coreTypes.boolRawType(Nullability.nonNullable);
+      if (functionType.returnType != boolType) {
+        functionType = new FunctionType(
+          functionType.positionalParameters,
+          boolType,
+          functionType.declaredNullability,
+          namedParameters: functionType.namedParameters,
+          typeParameters: functionType.typeParameters,
+          requiredParameterCount: functionType.requiredParameterCount,
+        );
+      }
+    }
+    return functionType;
   }
 
   /// Creates a binary expression of the binary operator with [binaryName] using
@@ -12252,9 +12265,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     );
 
     Procedure equalsTarget = equalsInvokeTarget.classMember as Procedure;
-    FunctionType equalsType = equalsInvokeTarget
-        .getFunctionType(this)
-        .equalsFunctionType;
+    FunctionType equalsType = _getEqualsFunctionType(equalsInvokeTarget);
 
     assert(
       checkStack(node, stackBase, [/* expression = */ ValueKinds.Expression]),
@@ -12677,9 +12688,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       assert(equalsInvokeTarget.isInstanceMember);
 
       lengthCheckTarget = equalsInvokeTarget.classMember as Procedure;
-      lengthCheckType = equalsInvokeTarget
-          .getFunctionType(this)
-          .equalsFunctionType;
+      lengthCheckType = _getEqualsFunctionType(equalsInvokeTarget);
     }
 
     pushRewrite(
@@ -13034,7 +13043,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
               invokeTarget.isNever,
         );
 
-        functionType = invokeTarget.getFunctionType(this).equalsFunctionType;
+        functionType = _getEqualsFunctionType(invokeTarget);
         accessKind = RelationalAccessKind.Instance;
         target = invokeTarget.classMember as Procedure;
         break;

@@ -60,7 +60,8 @@ class A5 {
 
 class B5 extends A5 {
   test5() {
-    var s = (super[ /*int!*/ 0] /*String!*/ ??= /*String!*/ "bar");
+    var s = (super /*String?*/ /*update: void*/ [ /*int!*/ 0] /*String!*/ ??= /*String!*/
+        "bar");
     /*String!*/
     s;
   }
