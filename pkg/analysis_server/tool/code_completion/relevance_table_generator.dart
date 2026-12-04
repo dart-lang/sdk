@@ -2736,10 +2736,21 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   /// Return the element associated with the left-most identifier that is a
   /// child of the [node], or `null` if the left-most token is not an
   /// identifier reference (for example, a keyword, literal, or declared name).
-  /// Comments and annotations are ignored for this purpose.
+  ///
+  /// Comments and annotations are ignored, and a leading `new` or `const`
+  /// keyword on an [InstanceCreationExpression] is stepped past so that the
+  /// constructor (or import prefix) is still returned.
   Element? _leftMostElement(AstNode node) {
     AstNode? currentNode = node;
     while (currentNode != null) {
+      // For `new Foo()` or `const Foo()`, step past the leading keyword into
+      // `constructorName` so the constructor (or import prefix) is still
+      // recorded in outer expression locations.
+      if (currentNode is InstanceCreationExpression) {
+        currentNode = currentNode.constructorName;
+        continue;
+      }
+
       // For an unqualified `ConstructorName` in an
       // `InstanceCreationExpression`, return the constructor rather than
       // descending to `NamedType` (which resolves to the class).
@@ -2824,7 +2835,14 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
     if (_recordElementKind(context, node)) {
       // Exit if we recorded an element so we won't also record a keyword if the
-      // identifier is something like `await` or `late`.
+      // identifier is something like `await` or `late`. However, if the
+      // expression starts with `const` (such as `const Foo()`), still record
+      // `const` alongside the constructor/prefix because completion suggests
+      // `const` as a keyword in non-const expression locations (and requires it
+      // in locations like parameter defaults).
+      if (token?.keyword == Keyword.CONST) {
+        _recordKeywordToken(context, token, allowedKeywords: allowedKeywords);
+      }
       return;
     }
 

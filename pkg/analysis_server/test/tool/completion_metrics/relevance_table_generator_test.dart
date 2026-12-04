@@ -312,6 +312,30 @@ class A {}
     expect(directiveKeywords?.keys, unorderedEquals(['class']));
   }
 
+  /// `const A()` in a pattern is parsed as a `ConstantPattern` whose
+  /// `constKeyword` belongs to the pattern, so the pattern location records
+  /// only `const` while `ConstantPattern_expression` records `CONSTRUCTOR`.
+  Future<void> test_constantPattern_constConstructor() async {
+    var tables = await _computeTables('''
+class A {
+  const A();
+}
+
+void f(Object x) {
+  if (x case const A()) {}
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.caseClausePattern], isNull);
+    expect(keywords[CompletionLocation.caseClausePattern]?.keys, ['const']);
+    expect(elements[CompletionLocation.constantPatternExpression]?.keys, [
+      ElementKind.CONSTRUCTOR,
+    ]);
+    expect(keywords[CompletionLocation.constantPatternExpression], isNull);
+  }
+
   /// `dynamic` in type positions should be recorded as the keyword `dynamic`,
   /// not as `ElementKind.UNKNOWN` because completion suggests it as a keyword.
   Future<void> test_dynamic_typePositions() async {
@@ -481,9 +505,101 @@ void f(bool b) {
     );
   }
 
+  /// Unqualified `const` constructor calls should record both
+  /// `ElementKind.CONSTRUCTOR` and the `const` keyword in outer expression
+  /// locations (such as variable initializers and default parameter values), as
+  /// well as `CONSTRUCTOR` in the fallback `Expression` table.
+  Future<void> test_instanceCreationExpression_const() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {
+  const A();
+  const A.named();
+}
+''');
+    var tables = await _computeTables('''
+import 'a.dart';
+
+void f({A a = const A()}) {
+  var v1 = const A();
+  var v2 = const A.named();
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      ElementKind.CONSTRUCTOR,
+    ]);
+    expect(keywords[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      'const',
+    ]);
+    expect(
+      elements[CompletionLocation.defaultFormalParameterDefaultValue]?.keys,
+      [ElementKind.CONSTRUCTOR],
+    );
+    expect(
+      keywords[CompletionLocation.defaultFormalParameterDefaultValue]?.keys,
+      ['const'],
+    );
+    expect(elements['Expression']?.keys, [ElementKind.CONSTRUCTOR]);
+  }
+
+  /// Prefixed `const` constructor calls should record both `ElementKind.PREFIX`
+  /// and the `const` keyword in outer expression locations.
+  Future<void> test_instanceCreationExpression_const_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {
+  const A();
+}
+''');
+    var tables = await _computeTables('''
+import 'a.dart' as p;
+
+void f() {
+  var v = const p.A();
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      ElementKind.PREFIX,
+    ]);
+    expect(keywords[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      'const',
+    ]);
+    expect(elements['Expression']?.keys, [ElementKind.PREFIX]);
+  }
+
+  /// Property accesses on `const` constructor calls (such as `const A().f`)
+  /// should record both `ElementKind.CONSTRUCTOR` and the `const` keyword in
+  /// outer expression locations.
+  Future<void> test_instanceCreationExpression_const_propertyAccess() async {
+    var tables = await _computeTables('''
+class A {
+  final int f = 0;
+  const A();
+}
+
+void f() {
+  var v = const A().f;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      ElementKind.CONSTRUCTOR,
+    ]);
+    expect(keywords[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      'const',
+    ]);
+    expect(elements['Expression']?.keys, contains(ElementKind.CONSTRUCTOR));
+  }
+
   /// Prefixed constructor calls in `InstanceCreationExpression` should record
-  /// `ElementKind.PREFIX` for `InstanceCreationExpression_constructorName`, not
-  /// `CLASS` or `CONSTRUCTOR`.
+  /// `ElementKind.PREFIX` for both `InstanceCreationExpression_constructorName`
+  /// and outer expressions, plus `const` when prefixed with `const`.
   Future<void>
   test_instanceCreationExpression_constructorName_prefixed() async {
     newFile('$testPackageLibPath/a.dart', '''
@@ -513,18 +629,20 @@ Object f() {
       keywords[CompletionLocation.instanceCreationExpressionConstructorName],
       isNull,
     );
-    expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
-      ElementKind.PREFIX,
-    ]);
-    expect(keywords[CompletionLocation.variableDeclarationInitializer]?.keys, [
-      'const',
-    ]);
+    // All 3 initializers (`p.A()`, `new p.A()`, `const p.A()`) record
+    // `PREFIX`, and `const p.A()` also records `const`, giving 4 total
+    // observations (1/4 = 0.25 for `const`, 3/4 = 0.75 for `PREFIX`).
+    expect(elements[CompletionLocation.variableDeclarationInitializer], {
+      ElementKind.PREFIX: ProbabilityRange(lower: 0.25, upper: 1.0),
+    });
+    expect(keywords[CompletionLocation.variableDeclarationInitializer], {
+      'const': ProbabilityRange(lower: 0.0, upper: 0.25),
+    });
   }
 
   /// Unqualified constructor calls (including `new` and `const`) should record
   /// `ElementKind.CONSTRUCTOR` for `InstanceCreationExpression_constructorName`
-  /// rather than `ElementKind.CLASS`, while outer expressions still only record
-  /// `CONSTRUCTOR` when there is no leading `new` or `const` keyword.
+  /// and outer expressions (plus `const` when prefixed with `const`).
   Future<void>
   test_instanceCreationExpression_constructorName_unqualified() async {
     var tables = await _computeTables('''
@@ -553,12 +671,67 @@ Object f() {
       keywords[CompletionLocation.instanceCreationExpressionConstructorName],
       isNull,
     );
+    // All 4 initializers (`A()`, `A.named()`, `new A()`, `const A.named()`)
+    // record `CONSTRUCTOR`, and `const A.named()` also records `const`, giving
+    // 5 total observations (1/5 = 0.2 for `const`, 4/5 = 0.8 for `CONSTRUCTOR`).
+    expect(elements[CompletionLocation.variableDeclarationInitializer], {
+      ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.2, upper: 1.0),
+    });
+    expect(keywords[CompletionLocation.variableDeclarationInitializer], {
+      'const': ProbabilityRange(lower: 0.0, upper: 0.2),
+    });
+  }
+
+  /// Unqualified `new` constructor calls should record `ElementKind.CONSTRUCTOR`
+  /// in outer expression locations without recording the `new` keyword.
+  Future<void> test_instanceCreationExpression_new() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {
+  A();
+  A.named();
+}
+''');
+    var tables = await _computeTables('''
+import 'a.dart';
+
+void f() {
+  var v1 = new A();
+  var v2 = new A.named();
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
     expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
       ElementKind.CONSTRUCTOR,
     ]);
-    expect(keywords[CompletionLocation.variableDeclarationInitializer]?.keys, [
-      'const',
+    expect(keywords[CompletionLocation.variableDeclarationInitializer], isNull);
+    expect(elements['Expression']?.keys, [ElementKind.CONSTRUCTOR]);
+  }
+
+  /// Prefixed `new` constructor calls should record `ElementKind.PREFIX` in
+  /// outer expression locations without recording the `new` keyword.
+  Future<void> test_instanceCreationExpression_new_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {
+  A();
+}
+''');
+    var tables = await _computeTables('''
+import 'a.dart' as p;
+
+void f() {
+  var v = new p.A();
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      ElementKind.PREFIX,
     ]);
+    expect(keywords[CompletionLocation.variableDeclarationInitializer], isNull);
+    expect(elements['Expression']?.keys, [ElementKind.PREFIX]);
   }
 
   /// `Never` in type positions should not be recorded as `ElementKind.UNKNOWN`
