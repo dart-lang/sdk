@@ -1872,8 +1872,42 @@ resolution: workspace
       isResponseError(
         ErrorCodes.InvalidParams,
         message: contains(
-          "The directory '$projectFolderPath' is part of a workspace and can't "
-          'be migrated independently.',
+          "The directory '$projectFolderPath' is part of a pub workspace. "
+          "Migrating pub workspaces isn't supported yet.",
+        ),
+      ),
+    );
+  }
+
+  Future<void> test_error_workspaceRoot() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+workspace:
+  - pkg_a
+''');
+    newFile(join(projectFolderPath, 'pkg_a', 'pubspec.yaml'), '''
+name: pkg_a
+environment:
+  sdk: '^3.12.0'
+resolution: workspace
+''');
+    await initialize();
+
+    var request = makeRequest(
+      CustomMethods.migrate,
+      DartMigrateParams(uris: [projectFolderUri], apply: true),
+    );
+    var response = await sendRequestToServer(request);
+
+    expect(
+      response.error,
+      isResponseError(
+        ErrorCodes.InvalidParams,
+        message: contains(
+          "The directory '$projectFolderPath' is a pub workspace root. "
+          "Migrating pub workspaces isn't supported yet.",
         ),
       ),
     );

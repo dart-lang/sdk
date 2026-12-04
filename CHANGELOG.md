@@ -1,3 +1,13 @@
+## 3.14.3
+
+This is a patch release that:
+
+- Updates `dart migrate` to reject pub workspace roots instead of editing
+  workspace member files without bumping member SDK constraints. (issue
+  [#65165])
+
+[#65165]: https://github.com/dart-lang/sdk/issues/65165
+
 ## 3.14.2
 
 **Released on:** 2026-12-01
