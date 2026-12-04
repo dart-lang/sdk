@@ -7189,6 +7189,13 @@ class BodyBuilderImpl extends StackListenerImpl
     // This is matched by the call to [deferNode] in [endForIn] or
     // [endForInControlFlow].
     assignedVariables.beginNode();
+    if (pattern case InternalVariableStatement(:var declaration)) {
+      // The loop variable was declared (by [pushNewLocalVariable]) before the
+      // iterable was parsed, so it was declared outside the loop node. Move
+      // its declaration into the loop node, since each iteration gets a fresh
+      // copy of it.
+      assignedVariables.moveDeclarationIntoCurrentNode(declaration.variable);
+    }
   }
 
   @override

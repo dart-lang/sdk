@@ -1461,6 +1461,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
         iterable.accept2(this);
 
         PromotableElementImpl? implicitlyWrittenElement;
+        PromotableElementImpl? loopVariable;
         switch (forLoopParts) {
           case ForEachPartsWithIdentifierImpl():
             // Assigned-variable collection runs before expression resolution
@@ -1473,8 +1474,13 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
             }
           case ForEachPartsWithDeclarationImpl():
             forLoopParts.loopVariable.accept2(this);
-            var variable = forLoopParts.loopVariable.declaredFragment!.element;
-            assignedVariables.declare(variable);
+            loopVariable = forLoopParts.loopVariable.declaredFragment!.element;
+            // The loop variable is declared here, and then moved into the loop
+            // node (see below). This way, if the loop variable's metadata
+            // refers to the loop variable (an error, but [ScopeAnalyzer]
+            // resolves it to the loop variable anyway), the reference is
+            // moved into the loop node too.
+            assignedVariables.declare(loopVariable);
           case ForEachPartsWithPatternImpl():
             forLoopParts.metadata.accept2(this);
             forLoopParts.pattern.accept2(this);
@@ -1483,6 +1489,11 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
             }
         }
         assignedVariables.beginNode();
+        if (loopVariable != null) {
+          // The loop variable is declared inside the loop node, since each
+          // iteration gets a fresh copy of it.
+          assignedVariables.moveDeclarationIntoCurrentNode(loopVariable);
+        }
         body.accept2(this);
         assignedVariables.endNode(node, isLoop: true);
         if (implicitlyWrittenElement != null) {

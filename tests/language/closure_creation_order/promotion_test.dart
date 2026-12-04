@@ -116,6 +116,56 @@ void variableDeclaredInLoop(int n) {
   }
 }
 
+void forInLoopVariableWriteBeforeClosure(List<Object> list) {
+  for (var x in list) {
+    // Each iteration gets a fresh `x`.
+    x = 0;
+    if (x is int) {
+      () {
+        x.expectStaticType<Exactly<int>>();
+      };
+    }
+  }
+}
+
+void forInLoopVariableWriteAfterClosure(List<Object> list) {
+  for (var x in list) {
+    if (x is int) {
+      () {
+        x.expectStaticType<Exactly<Object>>();
+      };
+    }
+    x = 'a';
+  }
+}
+
+void forInElementLoopVariableWriteBeforeClosure(List<Object> list) {
+  [
+    for (var x in list) ...[
+      // Each iteration gets a fresh `x`.
+      x = 0,
+      if (x is int)
+        () {
+          x.expectStaticType<Exactly<int>>();
+        },
+    ],
+  ];
+}
+
+Future<void> awaitForLoopVariableWriteBeforeClosure(
+  Stream<Object> stream,
+) async {
+  await for (var x in stream) {
+    // Each iteration gets a fresh `x`.
+    x = 0;
+    if (x is int) {
+      () {
+        x.expectStaticType<Exactly<int>>();
+      };
+    }
+  }
+}
+
 void writeInElseBranch(Object x) {
   if (x is int) {
     () {
@@ -274,6 +324,10 @@ main() {
   writeBeforeLoop(0, 2);
   forInLoopWithImplicitWrite(0, [0, 'a']);
   variableDeclaredInLoop(2);
+  forInLoopVariableWriteBeforeClosure([0, 'a']);
+  forInLoopVariableWriteAfterClosure([0, 'a']);
+  forInElementLoopVariableWriteBeforeClosure([0, 'a']);
+  awaitForLoopVariableWriteBeforeClosure(Stream.fromIterable([0, 'a']));
   writeInElseBranch(0);
   writeInThenBranch(0, false);
   writeAfterIfStatement(0);

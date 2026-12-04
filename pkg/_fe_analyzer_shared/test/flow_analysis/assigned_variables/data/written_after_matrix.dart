@@ -344,9 +344,9 @@ patternForLoop(Object? x, bool b) {
   }
 }
 
-/*member: forInLoop:declared={e, es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
+/*member: forInLoop:declared={es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
 forInLoop(Object? x, List<Object?> es) {
-  /*read={x}, readCaptured={x}, assigned={x}*/
+  /*declared={e}, read={x}, readCaptured={x}, assigned={x}*/
   for (var e in es) {
     x = null;
     /*read={x}, writtenAfter={x}*/
@@ -364,9 +364,9 @@ patternForInLoop(Object? x, List<List<Object?>> es) {
   }
 }
 
-/*member: awaitForLoop:declared={e, s, x}, read={s, x}, readCaptured={x}, assigned={x}*/
+/*member: awaitForLoop:declared={s, x}, read={s, x}, readCaptured={x}, assigned={x}*/
 awaitForLoop(Object? x, Stream<Object?> s) async {
-  /*read={x}, readCaptured={x}, assigned={x}*/
+  /*declared={e}, read={x}, readCaptured={x}, assigned={x}*/
   await for (var e in s) {
     x = null;
     /*read={x}, writtenAfter={x}*/
@@ -382,10 +382,10 @@ collectionForLoop(Object? x, bool b) {
   ];
 }
 
-/*member: collectionForInLoop:declared={e, es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
+/*member: collectionForInLoop:declared={es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
 collectionForInLoop(Object? x, List<Object?> es) {
   [
-    /*read={x}, readCaptured={x}, assigned={x}*/ for (var e in es)
+    /*declared={e}, read={x}, readCaptured={x}, assigned={x}*/ for (var e in es)
       [x = null, /*read={x}, writtenAfter={x}*/ () => x],
   ];
 }
@@ -406,10 +406,11 @@ collectionPatternForInLoop(Object? x, List<List<Object?>> es) {
   ];
 }
 
-/*member: collectionAwaitForLoop:declared={e, s, x}, read={s, x}, readCaptured={x}, assigned={x}*/
+/*member: collectionAwaitForLoop:declared={s, x}, read={s, x}, readCaptured={x}, assigned={x}*/
 collectionAwaitForLoop(Object? x, Stream<Object?> s) async {
   [
-    /*read={x}, readCaptured={x}, assigned={x}*/ await for (var e in s)
+    /*declared={e}, read={x}, readCaptured={x}, assigned={x}*/ await for (var e
+        in s)
       [x = null, /*read={x}, writtenAfter={x}*/ () => x],
   ];
 }
@@ -564,9 +565,9 @@ closureBody(Object? x) {
 
 // The iterable of a for-in loop is evaluated once, before the loop, so it
 // isn't part of the loop.
-/*member: forInIterable:declared={e, x}, read={x}, readCaptured={x}, assigned={x}*/
+/*member: forInIterable:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
 forInIterable(Object? x) {
-  /*none*/
+  /*declared={e}*/
   for (var e in [x = null, /*read={x}*/ () => x]) {}
 }
 

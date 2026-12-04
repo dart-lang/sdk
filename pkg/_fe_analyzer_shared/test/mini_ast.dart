@@ -1843,14 +1843,15 @@ class ForEach extends Statement {
   @override
   void preVisitInternal(PreVisitor visitor) {
     iterable.preVisit(visitor);
-    if (variable != null) {
-      if (declaresVariable) {
-        visitor._assignedVariables.declare(variable!);
-      } else {
-        visitor._assignedVariables.write(variable!);
-      }
+    if (variable != null && !declaresVariable) {
+      visitor._assignedVariables.write(variable!);
     }
     visitor._assignedVariables.beginNode();
+    if (variable != null && declaresVariable) {
+      // As in both front ends, the loop variable is declared inside the loop
+      // node, since each iteration gets a fresh copy of it.
+      visitor._assignedVariables.declare(variable!);
+    }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(this, isLoop: true);

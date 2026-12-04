@@ -592,6 +592,108 @@ main() {
     ]);
   });
 
+  test('moveDeclarationIntoCurrentNode moves a declaration from the '
+      'enclosing node', () {
+    var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+    var v1 = _Variable('v1');
+    var v2 = _Variable('v2');
+    var outerNode = _Node();
+    var innerNode = _Node();
+    assignedVariables.beginNode();
+    assignedVariables.declare(v1);
+    assignedVariables.declare(v2);
+    assignedVariables.beginNode();
+    assignedVariables.moveDeclarationIntoCurrentNode(v1);
+    assignedVariables.write(v1);
+    assignedVariables.endNode(innerNode);
+    assignedVariables.endNode(outerNode);
+    assignedVariables.finish();
+    expect(assignedVariables.declaredInNode(innerNode), [
+      assignedVariables.keyForVariable(v1),
+    ]);
+    expect(assignedVariables.writtenInNode(innerNode), isEmpty);
+    expect(assignedVariables.declaredInNode(outerNode), [
+      assignedVariables.keyForVariable(v2),
+    ]);
+    expect(assignedVariables.writtenInNode(outerNode), isEmpty);
+  });
+
+  test('moveDeclarationIntoCurrentNode moves reads, writes, and captures '
+      'from the enclosing node', () {
+    var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+    var v1 = _Variable('v1');
+    var outerNode = _Node();
+    var innerNode = _Node();
+    assignedVariables.beginNode();
+    assignedVariables.declare(v1);
+    assignedVariables.read(v1);
+    assignedVariables.write(v1);
+    assignedVariables.beginNode();
+    assignedVariables.read(v1);
+    assignedVariables.endNode(
+      _Node(),
+      isClosureOrLateVariableInitializer: true,
+    );
+    assignedVariables.beginNode();
+    assignedVariables.write(v1);
+    assignedVariables.endNode(
+      _Node(),
+      isClosureOrLateVariableInitializer: true,
+    );
+    assignedVariables.beginNode();
+    assignedVariables.moveDeclarationIntoCurrentNode(v1);
+    assignedVariables.endNode(innerNode);
+    assignedVariables.endNode(outerNode);
+    // If the reads, writes, and captures weren't moved, they would be
+    // reported in `outerNode` (and `finish` would complain that `v1` is read
+    // but not declared).
+    assignedVariables.finish();
+    expect(assignedVariables.declaredInNode(innerNode), [
+      assignedVariables.keyForVariable(v1),
+    ]);
+    expect(assignedVariables.declaredInNode(outerNode), isEmpty);
+    expect(assignedVariables.readInNode(outerNode), isEmpty);
+    expect(assignedVariables.writtenInNode(outerNode), isEmpty);
+    expect(assignedVariables.readCapturedInNode(outerNode), isEmpty);
+    expect(assignedVariables.capturedInNode(outerNode), isEmpty);
+  });
+
+  test('discardNode restores the reads, writes, and captures moved by '
+      'moveDeclarationIntoCurrentNode', () {
+    var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+    var v1 = _Variable('v1');
+    var outerNode = _Node();
+    var enclosingNode = _Node();
+    assignedVariables.beginNode();
+    assignedVariables.beginNode();
+    assignedVariables.declare(v1);
+    assignedVariables.read(v1);
+    assignedVariables.write(v1);
+    assignedVariables.beginNode();
+    assignedVariables.read(v1);
+    assignedVariables.write(v1);
+    assignedVariables.endNode(
+      _Node(),
+      isClosureOrLateVariableInitializer: true,
+    );
+    assignedVariables.beginNode();
+    assignedVariables.moveDeclarationIntoCurrentNode(v1);
+    assignedVariables.discardNode();
+    assignedVariables.endNode(outerNode);
+    assignedVariables.endNode(enclosingNode);
+    assignedVariables.finish();
+    expect(assignedVariables.declaredInNode(outerNode), [
+      assignedVariables.keyForVariable(v1),
+    ]);
+    // Since `v1` is declared in `outerNode` again, its reads, writes, and
+    // captures aren't reported in `enclosingNode` (and `finish` doesn't
+    // complain that `v1` is read but not declared).
+    expect(assignedVariables.readInNode(enclosingNode), isEmpty);
+    expect(assignedVariables.writtenInNode(enclosingNode), isEmpty);
+    expect(assignedVariables.readCapturedInNode(enclosingNode), isEmpty);
+    expect(assignedVariables.capturedInNode(enclosingNode), isEmpty);
+  });
+
   group('writtenAfter:', () {
     late AssignedVariablesForTesting<_Node, _Variable> assignedVariables;
     late _Variable v;
@@ -696,6 +798,19 @@ main() {
       assignedVariables.endNode(_Node(), isLoop: true);
       assignedVariables.finish();
       expect(writtenAfter(node), {v2});
+    });
+
+    test('ignores earlier writes to variables whose declaration was moved '
+        'into the loop', () {
+      var v2 = _Variable('v2');
+      assignedVariables.declare(v2);
+      assignedVariables.beginNode();
+      assignedVariables.moveDeclarationIntoCurrentNode(v2);
+      assignedVariables.write(v2);
+      var node = closure();
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
     });
 
     test('includes writes in a loop after the closure', () {

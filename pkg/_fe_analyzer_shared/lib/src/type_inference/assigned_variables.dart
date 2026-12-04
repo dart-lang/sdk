@@ -373,6 +373,41 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
         ));
   }
 
+  /// This method may be called during pre-traversal, right after a call to
+  /// [beginNode], to move the declaration of [variable] (see [declare]) from
+  /// the enclosing node into the node that was just begun.
+  ///
+  /// This is for clients whose pre-traversal visits a variable declaration
+  /// before beginning the node that should contain it. For example, the CFE
+  /// parses the loop variable of `for (var x in xs)` before the iterable
+  /// `xs`, but the loop node has to begin after `xs`, since `xs` is only
+  /// evaluated once. Declaring the loop variable inside the loop node
+  /// reflects the fact that each loop iteration gets a fresh copy of it (see
+  /// [writtenAfter]).
+  ///
+  /// Any reads, writes, and captures of [variable] that were recorded in the
+  /// enclosing node (since it was declared) are moved too. These could happen
+  /// due to invalid code (e.g. `for (@C(x) var x in xs)`, where the analyzer
+  /// resolves `x` in the annotation to the loop variable).
+  void moveDeclarationIntoCurrentNode(Variable variable) {
+    assert(!_isFinished);
+    assert(_stack.length >= 2);
+    PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
+    AssignedVariablesNodeInfo enclosing = _stack[_stack.length - 2];
+    AssignedVariablesNodeInfo current = _stack.last;
+    bool wasDeclared = enclosing.declared.remove(variableKey);
+    assert(wasDeclared, 'Variable not declared in the enclosing node');
+    current.declared.add(variableKey);
+    if (enclosing.read.remove(variableKey)) current.read.add(variableKey);
+    if (enclosing.written.remove(variableKey)) current.written.add(variableKey);
+    if (enclosing.readCaptured.remove(variableKey)) {
+      current.readCaptured.add(variableKey);
+    }
+    if (enclosing.captured.remove(variableKey)) {
+      current.captured.add(variableKey);
+    }
+  }
+
   /// Call this method between calls to [beginNode] and [endNode]/[deferNode],
   /// if it is necessary to temporarily process some code outside the current
   /// node.  Returns a data structure that should be passed to [pushNode].
@@ -595,13 +630,16 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
       }
     }
     // TODO(paulberry): this is conservative for variables declared in the
-    // header of a `for` or for-in loop. The language spec gives each loop
-    // iteration a fresh copy of such variables, so writes to them in later
-    // iterations (or, for a C-style `for` loop, in the updaters) can't affect
-    // a closure created in the initializer, condition, or body. We could
-    // record a loop's header variables and skip them here (and exclude writes
-    // to them in the updaters), except for closures in the updaters of a
-    // C-style `for` loop, since those capture the copy for the next iteration.
+    // header of a C-style `for` loop, or by the pattern of a pattern for-in
+    // loop. The language spec gives each loop iteration a fresh copy of such
+    // variables, so writes to them in later iterations (or, for a C-style
+    // `for` loop, in the updaters) can't affect a closure created in the
+    // initializer, condition, or body. We could record a loop's header
+    // variables and skip them here (and exclude writes to them in the
+    // updaters), except for closures in the updaters of a C-style `for` loop,
+    // since those capture the copy for the next iteration. (The loop variable
+    // of a non-pattern for-in loop doesn't need this, since clients declare
+    // it inside the loop node.)
     for (
       AssignedVariablesNodeInfo? ancestor = info._parent;
       ancestor != null;

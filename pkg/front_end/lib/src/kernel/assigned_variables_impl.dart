@@ -182,6 +182,13 @@ class AssignedVariablesImpl
   }
 
   @override
+  void moveDeclarationIntoCurrentNode(InternalVariable variable) {
+    _delegate.moveDeclarationIntoCurrentNode(variable);
+    _insideAsserts?.moveDeclarationIntoCurrentNode(variable);
+    _outsideAsserts?.moveDeclarationIntoCurrentNode(variable);
+  }
+
+  @override
   AssignedVariablesNodeInfo popNode() {
     _insideAsserts?.popNode();
     _outsideAsserts?.popNode();

@@ -96,25 +96,32 @@ forInStatementClosureBefore(Object? x, List<Object?> xs) {
   for (x in xs) {}
 }
 
-/*member: forInStatementDeclaredVariable:declared={x, xs}, read={x, xs}, readCaptured={x}*/
+/*member: forInStatementDeclaredVariable:declared={xs}, read={x, xs}, readCaptured={x}*/
 forInStatementDeclaredVariable(List<Object?> xs) {
-  /*read={x}, readCaptured={x}*/
+  /*declared={x}*/
   for (var x in xs) {
     /*read={x}*/
     () => x;
   }
 }
 
-/*member: forInStatementDeclaredVariableWriteBeforeClosure:declared={x, xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
+/*member: forInStatementDeclaredVariableWriteBeforeClosure:declared={xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
 forInStatementDeclaredVariableWriteBeforeClosure(List<Object?> xs) {
-  /*read={x}, readCaptured={x}, assigned={x}*/
+  /*declared={x}*/
   for (var x in xs) {
     x = null;
-    // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-    // of `x`, so the write can't happen after the closure is created.
-    /*read={x}, writtenAfter={x}*/
+    // Each iteration gets a fresh copy of `x`, so the write can't happen after
+    // the closure is created.
+    /*read={x}*/
     () => x;
   }
+}
+
+/*member: forInElementDeclaredVariableWriteBeforeClosure:declared={xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
+forInElementDeclaredVariableWriteBeforeClosure(List<Object?> xs) {
+  [
+    /*declared={x}*/ for (var x in xs) [x = null, /*read={x}*/ () => x],
+  ];
 }
 
 // Variables declared by patterns inside a loop: each iteration gets a fresh
@@ -177,8 +184,9 @@ patternForInWriteBeforeClosure(List<List<Object?>> xs) {
   /*read={x}, readCaptured={x}, assigned={x}*/
   for (var [x] in xs) {
     x = null;
-    // TODO(paulberry): this is conservative, for the same reason as in
-    // `forInStatementDeclaredVariableWriteBeforeClosure`.
+    // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
+    // of `x` (as in `forInStatementDeclaredVariableWriteBeforeClosure`), so
+    // the write can't happen after the closure is created.
     /*read={x}, writtenAfter={x}*/
     () => x;
   }
@@ -392,10 +400,10 @@ collectionForWriteInUpdater(Object? x, bool b) {
   ];
 }
 
-/*member: collectionForWriteInLaterElement:declared={e, es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
+/*member: collectionForWriteInLaterElement:declared={es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
 collectionForWriteInLaterElement(Object? x, List<Object?> es) {
   [
-    /*read={x}, readCaptured={x}*/ for (var e
+    /*declared={e}, read={x}, readCaptured={x}*/ for (var e
         in es) /*read={x}, writtenAfter={x}*/
       () => x,
     x = null,

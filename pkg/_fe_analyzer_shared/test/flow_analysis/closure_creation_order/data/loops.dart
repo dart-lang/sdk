@@ -180,12 +180,13 @@ void forLoopVariable_writeInCondition() {
 }
 
 void forInLoopVariable_writeBefore(List<Object> list) {
-  // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-  // of `x`, so the write can't happen after the closure is created.
+  // Each iteration gets a fresh copy of `x`, so the write can't happen after
+  // the closure is created.
   for (var x in list) {
     x = 'a';
     if (x is int) {
       () {
+        /*int*/
         x;
       };
     }

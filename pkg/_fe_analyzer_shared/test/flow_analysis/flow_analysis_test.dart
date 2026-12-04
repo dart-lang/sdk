@@ -14869,8 +14869,9 @@ main() {
     });
 
     test('for each with variable declaration', () {
-      // The loop variable is declared before the loop body begins, so writes
-      // to it inside the loop body are in the closure's `writtenAfter` set.
+      // The loop variable is declared inside the loop (each iteration gets a
+      // fresh copy of it), so a write to it before the closure in the same
+      // iteration isn't in the closure's `writtenAfter` set.
       var x = Var('x');
       h.run([
         forEachWithVariableDecl(x, expr('List<int?>'), [
@@ -15169,6 +15170,32 @@ main() {
           x.write(expr('Object?')),
           x.as_('int'),
           localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('for-in loop variable, written before closure: promoted', () {
+      // Each iteration gets a fresh copy of `x`, so the write can't happen
+      // after the closure is created.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        forEachWithVariableDecl(x, expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('for-in loop variable, written after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        forEachWithVariableDecl(x, expr('List<Object?>'), [
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+          x.write(expr('Object?')),
         ]),
       ]);
     });

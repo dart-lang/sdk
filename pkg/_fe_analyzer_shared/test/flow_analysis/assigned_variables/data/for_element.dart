@@ -36,16 +36,16 @@ forEach_unparenthesized(int a, int b, int c) {
   ];
 }
 
-/*member: forEachWithDeclaration:declared={a, b, c}, assigned={a, b}*/
+/*member: forEachWithDeclaration:declared={a, b}, assigned={a, b}*/
 forEachWithDeclaration(int a, int b) {
   [
-    /*assigned={b}*/ for (var c in [a = 0]) (b = 0),
+    /*declared={c}, assigned={b}*/ for (var c in [a = 0]) (b = 0),
   ];
 }
 
-/*member: forEachWithDeclaration_unparenthesized:declared={a, b, c}, assigned={a, b}*/
+/*member: forEachWithDeclaration_unparenthesized:declared={a, b}, assigned={a, b}*/
 forEachWithDeclaration_unparenthesized(int a, int b) {
   [
-    /*assigned={b}*/ for (var c in [a = 0]) b = 0,
+    /*declared={c}, assigned={b}*/ for (var c in [a = 0]) b = 0,
   ];
 }
