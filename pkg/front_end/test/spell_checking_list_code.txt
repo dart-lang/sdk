@@ -364,6 +364,7 @@ condensed
 config
 configs
 configured
+confirm
 confuses
 confusing
 connecting
@@ -1233,6 +1234,7 @@ namer
 nano
 nanosecond
 narrowed
+narrows
 native\$
 natively
 nativewrappers

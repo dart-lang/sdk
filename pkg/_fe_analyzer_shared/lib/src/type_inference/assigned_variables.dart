@@ -153,6 +153,32 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     _stack.add(new AssignedVariablesNodeInfo().._parent = _stack.last);
   }
 
+  /// This method should be called after [finish], to record that the function
+  /// literal argument described by [info] (previously passed to
+  /// [recordFunctionLiteralArgument]) has been deferred by type inference
+  /// (i.e., it is type inferred after the other arguments in its argument
+  /// list).
+  ///
+  /// A deferred function literal is created after the other arguments are
+  /// evaluated, so writes in the remainder of the argument list are excluded
+  /// from [writtenAfter], both for the function literal and for any closures,
+  /// local functions, or late variable initializers inside it.
+  ///
+  /// Must be called before [writtenAfter] is queried for [info] or for
+  /// anything nested inside it.
+  void confirmDeferredFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    assert(_isFinished);
+    assert(
+      info._writeCountAtArgumentListEnd != null,
+      'recordFunctionLiteralArgument was not called',
+    );
+    assert(
+      info._isDeferredFunctionLiteralArgument || info._writtenAfter == null,
+      'writtenAfter was already queried',
+    );
+    info._isDeferredFunctionLiteralArgument = true;
+  }
+
   /// This method should be called during pre-traversal, to indicate that the
   /// declaration of a variable has been found.
   ///
@@ -372,6 +398,22 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     anywhere.read.add(variableKey);
   }
 
+  /// This method should be called during pre-traversal, at the end of an
+  /// argument list, for each argument in the list that is a function literal
+  /// (possibly parenthesized and/or named). [info] is the info for the
+  /// function literal.
+  ///
+  /// If type inference later defers the function literal, it should call
+  /// [confirmDeferredFunctionLiteralArgument].
+  void recordFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    assert(!_isFinished);
+    assert(
+      info._writeCountAtEnd != null,
+      'Function literal must be ended as a closure',
+    );
+    info._writeCountAtArgumentListEnd = _writeCount;
+  }
+
   /// This method should be called during pre-traversal, to record that
   /// [variable] is implicitly written at the start of each iteration of the
   /// loop described by [loopInfo], as happens with the loop variable `x` in
@@ -473,9 +515,13 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   ///
   /// This consists of:
   /// - variables written after the end of the node, in the order of the
-  ///   pre-traversal, except for writes that occur later in an exclusive group
-  ///   than an arm that encloses the node (see [beginExclusiveGroup]), since
-  ///   those writes can't execute if the node's arm executed, and
+  ///   pre-traversal, except for:
+  ///   - writes that occur later in an exclusive group than an arm that
+  ///     encloses the node (see [beginExclusiveGroup]), since those writes
+  ///     can't execute if the node's arm executed, and
+  ///   - writes later in the argument list of a deferred function literal
+  ///     that is (or encloses) the node (see
+  ///     [confirmDeferredFunctionLiteralArgument]); and
   /// - variables written anywhere in a loop that encloses the node (including
   ///   implicit writes recorded by [recordImplicitLoopWrite]), since a loop
   ///   can execute its contents again after the node is created.
@@ -505,6 +551,23 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     List<(int, int)> excludedRanges = [
       for (_Arm? arm = info._enclosingArm; arm != null; arm = arm.parent)
         if ((arm.end, arm.group.end) case (var start?, var end?)) (start, end),
+      // Also gather the ranges of write counts corresponding to writes in the
+      // remainder of the argument list of each deferred function literal
+      // argument containing the node (or the node itself, if it's a deferred
+      // function literal argument), since those writes execute before the
+      // function literal is created (see
+      // [confirmDeferredFunctionLiteralArgument]).
+      for (
+        AssignedVariablesNodeInfo? node = info;
+        node != null;
+        node = node._parent
+      )
+        if (node._isDeferredFunctionLiteralArgument)
+          if ((node._writeCountAtEnd, node._writeCountAtArgumentListEnd) case (
+            var start?,
+            var end?,
+          ))
+            (start, end),
     ];
     bool isExcluded(int writeCount) {
       for (var (start, end) in excludedRanges) {
@@ -652,6 +715,16 @@ class AssignedVariablesNodeInfo {
   /// switch case guard, and the switch is in the "then" branch of an if
   /// statement, this is the arm for the "then" branch).
   _Arm? _enclosingArm;
+
+  /// Whether this node is a function literal argument that has been deferred
+  /// by type inference. See
+  /// [AssignedVariables.confirmDeferredFunctionLiteralArgument].
+  bool _isDeferredFunctionLiteralArgument = false;
+
+  /// If this node is a function literal argument, the number of writes that
+  /// had been recorded at the end of the enclosing argument list. See
+  /// [AssignedVariables.recordFunctionLiteralArgument].
+  int? _writeCountAtArgumentListEnd;
 
   /// If this node is a closure, local function, or late variable initializer,
   /// the number of writes that had been recorded at the end of it.

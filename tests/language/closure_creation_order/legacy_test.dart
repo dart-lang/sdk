@@ -51,9 +51,21 @@ void writeInElseBranch_late(bool b) {
   }
 }
 
+void f(Object? a, Object? b) {}
+
+void writeInLaterArgument(int? x) {
+  // Without the feature, a write in a later argument discards promotions
+  // inside a deferred function literal argument, even though flow analysis
+  // visits the write first.
+  f(() {
+    x.expectStaticType<Exactly<int?>>();
+  }, x = 0);
+}
+
 main() {
   writeBeforeClosure(0);
   writeBeforeClosure_await(0);
   writeInElseBranch(0);
   writeInElseBranch_late(false);
+  writeInLaterArgument(null);
 }

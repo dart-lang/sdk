@@ -654,6 +654,22 @@ abstract class FlowAnalysis<
     int offset = 0,
   });
 
+  /// Call this method when type inference defers a function literal argument
+  /// (i.e., infers it after the other arguments in its argument list), before
+  /// visiting the function literal.
+  ///
+  /// [node] should be the same node that was passed to
+  /// [AssignedVariables.endNode] for the function literal, and its info must
+  /// have been passed to [AssignedVariables.recordFunctionLiteralArgument].
+  ///
+  /// This narrows the set of variables considered to be written after the
+  /// function literal (and any closures nested within it) is created; see
+  /// [AssignedVariables.confirmDeferredFunctionLiteralArgument]. That set only
+  /// affects flow analysis if the `closure-creation-order` experiment is
+  /// enabled, but it's narrowed regardless, so that it can be checked either
+  /// way.
+  void deferredFunctionLiteralArgument(Node node);
+
   /// Call this method before visiting the body of a "do-while" statement.
   ///
   /// [doStatement] should be the same node that was passed to
@@ -2459,6 +2475,14 @@ class FlowAnalysisDebug<
       ),
       isQuery: true,
       isPure: false,
+    );
+  }
+
+  @override
+  void deferredFunctionLiteralArgument(Node node) {
+    _wrap(
+      'deferredFunctionLiteralArgument($node)',
+      () => _wrapped.deferredFunctionLiteralArgument(node),
     );
   }
 
@@ -7000,6 +7024,13 @@ class _FlowAnalysisImpl<
       offset: offset,
     );
     return promotionKey;
+  }
+
+  @override
+  void deferredFunctionLiteralArgument(Node node) {
+    _assignedVariables.confirmDeferredFunctionLiteralArgument(
+      _assignedVariables.getInfoForNode(node),
+    );
   }
 
   @override

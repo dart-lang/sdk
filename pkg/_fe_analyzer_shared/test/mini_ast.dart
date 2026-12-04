@@ -2772,6 +2772,10 @@ class InvokeMethod extends Expression {
 
   final List<int> argumentVisitOrder;
 
+  /// Whether arguments that are [LocalFunction]s are deferred, in the manner
+  /// of horizontal inference (see [Expression.invokeMethod]).
+  final bool deferFunctionLiterals;
+
   int? _syntheticAfterOperatorOffset;
 
   List<int>? _syntheticBetweenArgumentOffsets;
@@ -2782,6 +2786,7 @@ class InvokeMethod extends Expression {
     this.arguments, {
     required this.isNullAware,
     required this.argumentVisitOrder,
+    required this.deferFunctionLiterals,
     required super.location,
   });
 
@@ -2795,6 +2800,15 @@ class InvokeMethod extends Expression {
     for (var argument in arguments) {
       argument.preVisit(visitor);
       syntheticBetweenArgumentOffsets.add(visitor.generateSyntheticOffset());
+    }
+    if (deferFunctionLiterals) {
+      for (var argument in arguments) {
+        if (argument is LocalFunction) {
+          visitor._assignedVariables.recordFunctionLiteralArgument(
+            visitor._assignedVariables.getInfoForNode(argument),
+          );
+        }
+      }
     }
   }
 
@@ -2816,6 +2830,7 @@ class InvokeMethod extends Expression {
       afterOperatorOffset: _syntheticAfterOperatorOffset!,
       argumentVisitOrder: argumentVisitOrder,
       betweenArgumentOffsets: _syntheticBetweenArgumentOffsets!,
+      deferFunctionLiterals: deferFunctionLiterals,
     );
   }
 }
@@ -5386,28 +5401,46 @@ mixin ProtoExpression
   /// should be visited by flow analysis. This allows the flow analysis effects
   /// of horizontal inference to be tested without having to add a lot of test
   /// boilerplace code.
+  ///
+  /// If [deferFunctionLiterals] is `true`, arguments that are local functions
+  /// (see [localFunction]) are treated as deferred function literal arguments,
+  /// as with horizontal inference: they are visited after the other arguments,
+  /// and flow analysis is informed of the deferral (see
+  /// [FlowAnalysis.deferredFunctionLiteralArgument]). In this case,
+  /// [argumentVisitOrder] may not be given.
   Expression invokeMethod(
     String name,
     List<ProtoExpression> arguments, {
     bool isNullAware = false,
     List<int>? argumentVisitOrder,
+    bool deferFunctionLiterals = false,
   }) {
+    var location = computeLocation();
+    var argumentExpressions = [
+      for (var argument in arguments) argument.asExpression(location: location),
+    ];
+    if (deferFunctionLiterals) {
+      assert(argumentVisitOrder == null);
+      argumentVisitOrder = [
+        for (var i = 0; i < arguments.length; i++)
+          if (argumentExpressions[i] is! LocalFunction) i,
+        for (var i = 0; i < arguments.length; i++)
+          if (argumentExpressions[i] is LocalFunction) i,
+      ];
+    }
     argumentVisitOrder ??= [for (var i = 0; i < arguments.length; i++) i];
     assert(
       argumentVisitOrder.isPermutation(arguments.length),
       'arguentVisitOrder ($argumentVisitOrder) is not a permutation of the '
       'numbers from 0 to ${arguments.length - 1})',
     );
-    var location = computeLocation();
     return new InvokeMethod._(
       asExpression(location: location),
       name,
-      [
-        for (var argument in arguments)
-          argument.asExpression(location: location),
-      ],
+      argumentExpressions,
       isNullAware: isNullAware,
       argumentVisitOrder: argumentVisitOrder,
+      deferFunctionLiterals: deferFunctionLiterals,
       location: location,
     );
   }
@@ -7570,6 +7603,7 @@ class _MiniAstTypeAnalyzer
     required int afterOperatorOffset,
     required List<int> argumentVisitOrder,
     required List<int> betweenArgumentOffsets,
+    bool deferFunctionLiterals = false,
   }) {
     // Analyze the target, generate its IR, and look up the method's type.
     var methodType = _handlePropertyTargetAndMemberLookup(
@@ -7616,8 +7650,12 @@ class _MiniAstTypeAnalyzer
           offset: betweenArgumentOffsets[j],
         );
       }
+      var argument = arguments[j];
+      if (deferFunctionLiterals && argument is LocalFunction) {
+        flow.deferredFunctionLiteralArgument(argument);
+      }
       analyzeExpression(
-        arguments[j],
+        argument,
         methodType is FunctionType && !methodType.isQuestionType
             ? operations.typeToSchema(
                 SharedTypeView(methodType.positionalParameters[j]),

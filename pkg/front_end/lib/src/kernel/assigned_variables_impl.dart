@@ -82,6 +82,12 @@ class AssignedVariablesImpl
   }
 
   @override
+  void confirmDeferredFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.confirmDeferredFunctionLiteralArgument(info);
+  }
+
+  @override
   void declare(InternalVariable variable, {bool ignoreDuplicates = false}) {
     _delegate.declare(variable, ignoreDuplicates: ignoreDuplicates);
     _insideAsserts?.declare(variable, ignoreDuplicates: ignoreDuplicates);
@@ -202,6 +208,12 @@ class AssignedVariablesImpl
     } else {
       _outsideAsserts?.read(variable);
     }
+  }
+
+  @override
+  void recordFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.recordFunctionLiteralArgument(info);
   }
 
   @override

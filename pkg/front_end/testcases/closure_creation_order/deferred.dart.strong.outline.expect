@@ -1,0 +1,14 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method f(core::Object? a, core::Object? b) → dynamic
+  ;
+static method deferredLiteral(core::int? x) → dynamic
+  ;
+static method nestedClosure(core::int? x) → dynamic
+  ;
+static method parenthesizedArgument(core::int? x) → dynamic
+  ;
+static method main() → dynamic
+  ;

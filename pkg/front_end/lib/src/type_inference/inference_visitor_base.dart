@@ -2017,6 +2017,14 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
         }
         for (int j = 0; j < stage.length; j++) {
           _DeferredArgumentInfo deferredArgument = stage[j];
+          if (actualArguments.isSyntacticArgumentList) {
+            // Synthesized argument lists (e.g., for an operator invoked on
+            // `super`) aren't recorded by the pre-traversal, so `writtenAfter`
+            // isn't adjusted for them. This is conservative.
+            flowAnalysis.deferredFunctionLiteralArgument(
+              deferredArgument.unparenthesizedExpression,
+            );
+          }
           ExpressionInferenceResult result = inferArgument(deferredArgument);
           DartType inferredType = result.inferredType;
           Expression expression = result.expression;

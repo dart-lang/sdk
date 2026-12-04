@@ -1114,6 +1114,19 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitArgumentList(ArgumentList node) {
+    super.visitArgumentList(node);
+    for (var argument in node.arguments2) {
+      var value = argument.argumentExpression2.unParenthesized2;
+      if (value is FunctionExpression) {
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(value),
+        );
+      }
+    }
+  }
+
+  @override
   void visitAssignedVariablePattern(AssignedVariablePattern node) {
     var element = node.element;
     if (element is PromotableElementImpl) {

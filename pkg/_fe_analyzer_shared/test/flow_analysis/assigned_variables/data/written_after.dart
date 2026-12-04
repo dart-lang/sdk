@@ -944,3 +944,76 @@ listElementCompoundAssignmentThenClosure(int x) {
 listElementIfNullAssignmentThenClosure(int? x) {
   [x ??= 0, /*read={x}*/ () => x];
 }
+
+// Deferred function literal arguments: horizontal inference defers a function
+// literal argument until after the other arguments, so writes in later
+// arguments happen before the function literal is created.
+
+/*member: twoArgs:declared={a, b}*/
+void twoArgs(Object? a, Object? b) {}
+
+/*member: twoNamedArgs:declared={a, b}*/
+void twoNamedArgs({Object? a, Object? b}) {}
+
+/*member: deferredLiteralWriteInLaterArgument:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+deferredLiteralWriteInLaterArgument(Object? x) {
+  twoArgs(/*read={x}*/ () => x, x = null);
+}
+
+/*member: deferredLiteralWriteInLaterNamedArgument:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+deferredLiteralWriteInLaterNamedArgument(Object? x) {
+  twoNamedArgs(a: /*read={x}*/ () => x, b: x = null);
+}
+
+/*member: deferredLiteralWriteAfterCall:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+deferredLiteralWriteAfterCall(Object? x) {
+  twoArgs(/*read={x}, writtenAfter={x}*/ () => x, x = null);
+  x = null;
+}
+
+/*member: nestedInDeferredLiteral:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+nestedInDeferredLiteral(Object? x) {
+  twoArgs(/*read={x}, readCaptured={x}*/ () {
+    /*read={x}*/
+    () => x;
+  }, x = null);
+}
+
+// The write to `x` later in the argument list is excluded, but the write to
+// `y` is still included, because of the loop.
+/*member: nestedInLoopInDeferredLiteral:declared={b, x, y}, read={b, x, y}, readCaptured={b, x, y}, assigned={x, y}, captured={y}*/
+nestedInLoopInDeferredLiteral(Object? x, Object? y, bool b) {
+  twoArgs(/*read={b, x, y}, readCaptured={x, y}, assigned={y}*/ () {
+    /*read={b, x, y}, readCaptured={x, y}, assigned={y}*/
+    while (b) {
+      y = null;
+      /*read={x, y}, writtenAfter={y}*/
+      () => x == y;
+    }
+  }, x = null);
+}
+
+/*member: deferredLiteralInLoop:declared={b, x}, read={b, x}, readCaptured={x}, assigned={x}*/
+deferredLiteralInLoop(Object? x, bool b) {
+  /*read={b, x}, readCaptured={x}, assigned={x}*/
+  while (b) {
+    twoArgs(/*read={x}, writtenAfter={x}*/ () => x, x = null);
+  }
+}
+
+// In `super[i] = v`, the index is visited before the value (see
+// https://github.com/dart-lang/sdk/issues/64510), so a write in the value is
+// after a closure in the index. (The analyzer's ID data extractor doesn't
+// visit methods, so only the CFE has annotations here.)
+
+class SuperIndexSetBase {
+  /*cfe.member: SuperIndexSetBase.[]=:declared={i, v}*/
+  void operator []=(Object? i, Object? v) {}
+}
+
+class SuperIndexSet extends SuperIndexSetBase {
+  /*cfe.member: SuperIndexSet.superIndexSet:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+  superIndexSet(Object? x) {
+    super[ /*cfe.read={x}, writtenAfter={x}*/ () => x] = x = null;
+  }
+}

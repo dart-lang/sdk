@@ -15337,6 +15337,117 @@ main() {
         ]);
       });
     });
+
+    group('Deferred function literal arguments:', () {
+      setUp(() {
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+      });
+
+      test('write later in argument list: promoted when enabled', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([checkPromoted(x, 'int')]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('write later in argument list: not promoted when disabled', () {
+        var x = Var('x');
+        h.disableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([checkNotPromoted(x)]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('write later in argument list: not promoted if not deferred', () {
+        // The function literal is visited after the write, but flow analysis
+        // isn't told that it's deferred, so the write is considered to be
+        // after the closure.
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod(
+            'f',
+            [
+              localFunction([checkNotPromoted(x)]),
+              x.write(expr('int')),
+            ],
+            argumentVisitOrder: [1, 0],
+          ),
+        ]);
+      });
+
+      test('write after the invocation: not promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([checkNotPromoted(x)]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+          x.write(expr('int?')),
+        ]);
+      });
+
+      test('nested closure, write later in argument list: promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([
+              localFunction([checkPromoted(x, 'int')]),
+            ]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('nested closure, write inside the deferred literal after it: '
+          'not promoted', () {
+        var y = Var('y');
+        h.enableClosureCreationOrder();
+        h.run([
+          expr('C').invokeMethod('f', [
+            localFunction([
+              declare(y, type: 'int?', initializer: expr('int?')),
+              y.write(expr('int')),
+              checkPromoted(y, 'int'),
+              localFunction([checkNotPromoted(y)]),
+              y.write(expr('int?')),
+            ]),
+            expr('Object?'),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('suspension in deferred literal, write later in argument list: '
+          'promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          expr('C').invokeMethod('f', [
+            localFunction([
+              x.as_('int'),
+              await_(expr('Future<void>')),
+              checkPromoted(x, 'int'),
+            ]),
+            x.write(expr('Object?')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+    });
   });
 }
 
