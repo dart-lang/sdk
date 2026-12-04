@@ -19,6 +19,8 @@ import 'package:_fe_analyzer_shared/src/util/null_value.dart';
 import 'package:_fe_analyzer_shared/src/util/stack_checker.dart';
 import 'package:_fe_analyzer_shared/src/util/value_kind.dart';
 import 'package:kernel/ast.dart';
+import 'package:kernel/class_hierarchy.dart'
+    show ClassHierarchyBaseDartTypeExtension;
 import 'package:kernel/names.dart';
 import 'package:kernel/src/non_null.dart';
 import 'package:kernel/type_algebra.dart';
@@ -3254,14 +3256,12 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       assignedNode: iterable,
     );
     DartType inferredType = const DynamicType();
-    if (inferredExpressionType is TypeDeclarationType) {
-      // TODO(johnniwinther): Should we use the type of
-      //  `iterable.iterator.current` instead?
-      List<DartType>? supertypeArguments = hierarchyBuilder
-          .getTypeArgumentsAsInstanceOf(inferredExpressionType, iterableClass);
-      if (supertypeArguments != null) {
-        inferredType = supertypeArguments[0];
-      }
+    // TODO(johnniwinther): Should we use the type of
+    //  `iterable.iterator.current` instead?
+    List<DartType>? supertypeArguments = hierarchyBuilder
+        .typeArgumentsAsInstanceOf(inferredExpressionType, iterableClass);
+    if (supertypeArguments != null) {
+      inferredType = supertypeArguments[0];
     }
     return new ExpressionInferenceResult(inferredType, inferredIterable);
   }
@@ -4620,19 +4620,10 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     bool isNull = coreTypes.isNull(spreadTypeBound);
     bool isDynamic = spreadType is DynamicType;
     bool isNever = coreTypes.isBottom(spreadType);
-    List<DartType>? iterableTypeArguments;
-    List<DartType>? mapTypeArguments;
-    if (spreadTypeBound is TypeDeclarationType) {
-      iterableTypeArguments = typeSchemaEnvironment
-          .getTypeArgumentsAsInstanceOf(
-            spreadTypeBound,
-            coreTypes.iterableClass,
-          );
-      mapTypeArguments = typeSchemaEnvironment.getTypeArgumentsAsInstanceOf(
-        spreadTypeBound,
-        coreTypes.mapClass,
-      );
-    }
+    List<DartType>? iterableTypeArguments = typeSchemaEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(spreadTypeBound, coreTypes.iterableClass);
+    List<DartType>? mapTypeArguments = typeSchemaEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(spreadTypeBound, coreTypes.mapClass);
     bool isMap = mapTypeArguments != null;
     bool isIterable = iterableTypeArguments != null;
 

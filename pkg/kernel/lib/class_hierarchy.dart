@@ -129,6 +129,43 @@ abstract class ClassHierarchyBase {
   );
 }
 
+/// Supertype queries on [ClassHierarchyBase] that accept an arbitrary
+/// [DartType].
+///
+/// Unlike [ClassHierarchyBase.getTypeAsInstanceOf] and
+/// [ClassHierarchyBase.getTypeArgumentsAsInstanceOf], these methods look
+/// through type parameter bounds and intersection types (using
+/// [DartType.nonTypeParameterBound]), so that, for example, the element type
+/// of a type parameter `T extends Iterable<int>` can be found. This matches
+/// how the analyzer's `asInstanceOf` looks through type parameter bounds and
+/// intersection types.
+extension ClassHierarchyBaseDartTypeExtension on ClassHierarchyBase {
+  /// Returns the instantiation of [typeDeclaration] that is implemented by
+  /// [type] (or, if [type] is a type parameter type or intersection type, by
+  /// its bound), or `null` if it does not implement [typeDeclaration] at all.
+  TypeDeclarationType? asInstanceOf(
+    DartType type,
+    TypeDeclaration typeDeclaration,
+  ) {
+    DartType resolvedType = type.nonTypeParameterBound;
+    if (resolvedType is! TypeDeclarationType) return null;
+    return getTypeAsInstanceOf(resolvedType, typeDeclaration);
+  }
+
+  /// Returns the type arguments of the instantiation of [typeDeclaration] that
+  /// is implemented by [type] (or, if [type] is a type parameter type or
+  /// intersection type, by its bound), or `null` if it does not implement
+  /// [typeDeclaration] at all.
+  DartTypeList? typeArgumentsAsInstanceOf(
+    DartType type,
+    TypeDeclaration typeDeclaration,
+  ) {
+    DartType resolvedType = type.nonTypeParameterBound;
+    if (resolvedType is! TypeDeclarationType) return null;
+    return getTypeArgumentsAsInstanceOf(resolvedType, typeDeclaration);
+  }
+}
+
 mixin ClassHierarchyExtensionTypeMixin implements ClassHierarchyBase {
   @override
   TypeDeclarationType? getTypeAsInstanceOf(
