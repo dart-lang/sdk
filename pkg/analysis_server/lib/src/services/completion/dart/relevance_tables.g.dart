@@ -760,6 +760,23 @@ const defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.059),
     ElementKind.CLASS: ProbabilityRange(lower: 0.059, upper: 1.000),
   },
+  // Temporary copy of ListLiteral_element until relevance tables are
+  // regenerated from a new corpus.
+  'IfElement_afterThen': {
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.004, upper: 0.008),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.008,
+      upper: 0.011,
+    ),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.017, upper: 0.023),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.023, upper: 0.033),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.033, upper: 0.047),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.047, upper: 0.063),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.082, upper: 0.107),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.107, upper: 0.147),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.147, upper: 1.000),
+  },
   'IfElement_condition': {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.000,
@@ -783,6 +800,29 @@ const defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.063, upper: 0.082),
     ElementKind.METHOD: ProbabilityRange(lower: 0.082, upper: 0.115),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.115, upper: 1.000),
+  },
+  // Temporary copy of Block_statement until relevance tables are
+  // regenerated from a new corpus.
+  'IfStatement_afterThen': {
+    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
+    ElementKind.FUNCTION_TYPE_ALIAS: ProbabilityRange(
+      lower: 0.000,
+      upper: 0.000,
+    ),
+    ElementKind.UNKNOWN: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.001, upper: 0.001),
+    ElementKind.MIXIN: ProbabilityRange(lower: 0.002, upper: 0.003),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.005, upper: 0.006),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.062,
+      upper: 0.077,
+    ),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.093, upper: 0.116),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.171, upper: 0.221),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.221, upper: 0.282),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.282, upper: 0.364),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.364, upper: 0.453),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.661, upper: 0.802),
   },
   'IfStatement_condition': {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1107,6 +1147,29 @@ const defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.004, upper: 0.010),
     ElementKind.CLASS: ProbabilityRange(lower: 0.010, upper: 0.022),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.022, upper: 1.000),
+  },
+  // Temporary copy of Block_statement until relevance tables are
+  // regenerated from a new corpus.
+  'TryStatement_catch': {
+    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
+    ElementKind.FUNCTION_TYPE_ALIAS: ProbabilityRange(
+      lower: 0.000,
+      upper: 0.000,
+    ),
+    ElementKind.UNKNOWN: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.001, upper: 0.001),
+    ElementKind.MIXIN: ProbabilityRange(lower: 0.002, upper: 0.003),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.005, upper: 0.006),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.062,
+      upper: 0.077,
+    ),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.093, upper: 0.116),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.171, upper: 0.221),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.221, upper: 0.282),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.282, upper: 0.364),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.364, upper: 0.453),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.661, upper: 0.802),
   },
   'TypeArgumentList_argument': {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1526,6 +1589,19 @@ const defaultKeywordRelevance = {
     'Function': ProbabilityRange(lower: 0.090, upper: 0.140),
     'void': ProbabilityRange(lower: 0.480, upper: 1.000),
   },
+  // Temporary copy of ListLiteral_element until relevance tables are
+  // regenerated from a new corpus.
+  'IfElement_afterThen': {
+    'super': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'null': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'await': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'this': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'false': ProbabilityRange(lower: 0.001, upper: 0.002),
+    'true': ProbabilityRange(lower: 0.002, upper: 0.003),
+    'for': ProbabilityRange(lower: 0.003, upper: 0.004),
+    'if': ProbabilityRange(lower: 0.011, upper: 0.017),
+    'const': ProbabilityRange(lower: 0.063, upper: 0.082),
+  },
   'IfElement_condition': {'this': ProbabilityRange(lower: 0.005, upper: 0.011)},
   'IfElement_elseElement': {
     'for': ProbabilityRange(lower: 0.000, upper: 0.043),
@@ -1534,6 +1610,30 @@ const defaultKeywordRelevance = {
   'IfElement_thenElement': {
     'for': ProbabilityRange(lower: 0.011, upper: 0.022),
     'const': ProbabilityRange(lower: 0.047, upper: 0.063),
+  },
+  // Temporary copy of Block_statement until relevance tables are
+  // regenerated from a new corpus.
+  'IfStatement_afterThen': {
+    'do': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'void': ProbabilityRange(lower: 0.001, upper: 0.001),
+    'break': ProbabilityRange(lower: 0.001, upper: 0.002),
+    'continue': ProbabilityRange(lower: 0.003, upper: 0.004),
+    'rethrow': ProbabilityRange(lower: 0.004, upper: 0.005),
+    'while': ProbabilityRange(lower: 0.006, upper: 0.008),
+    'yield': ProbabilityRange(lower: 0.008, upper: 0.010),
+    'assert': ProbabilityRange(lower: 0.010, upper: 0.014),
+    'const': ProbabilityRange(lower: 0.014, upper: 0.017),
+    'switch': ProbabilityRange(lower: 0.017, upper: 0.024),
+    'try': ProbabilityRange(lower: 0.024, upper: 0.032),
+    'for': ProbabilityRange(lower: 0.032, upper: 0.041),
+    'this': ProbabilityRange(lower: 0.041, upper: 0.050),
+    'throw': ProbabilityRange(lower: 0.050, upper: 0.062),
+    'super': ProbabilityRange(lower: 0.077, upper: 0.093),
+    'await': ProbabilityRange(lower: 0.116, upper: 0.141),
+    'var': ProbabilityRange(lower: 0.141, upper: 0.171),
+    'final': ProbabilityRange(lower: 0.453, upper: 0.548),
+    'if': ProbabilityRange(lower: 0.548, upper: 0.661),
+    'return': ProbabilityRange(lower: 0.802, upper: 1.000),
   },
   'IfStatement_condition': {
     'const': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1681,10 +1781,29 @@ const defaultKeywordRelevance = {
   'ThrowExpression_expression': {
     'const': ProbabilityRange(lower: 0.000, upper: 0.001),
   },
+  // Temporary copy of Block_statement until relevance tables are
+  // regenerated from a new corpus.
   'TryStatement_catch': {
-    'catch': ProbabilityRange(lower: 0.000, upper: 0.238),
-    'finally': ProbabilityRange(lower: 0.238, upper: 0.595),
-    'on': ProbabilityRange(lower: 0.595, upper: 1.000),
+    'do': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'void': ProbabilityRange(lower: 0.001, upper: 0.001),
+    'break': ProbabilityRange(lower: 0.001, upper: 0.002),
+    'continue': ProbabilityRange(lower: 0.003, upper: 0.004),
+    'rethrow': ProbabilityRange(lower: 0.004, upper: 0.005),
+    'while': ProbabilityRange(lower: 0.006, upper: 0.008),
+    'yield': ProbabilityRange(lower: 0.008, upper: 0.010),
+    'assert': ProbabilityRange(lower: 0.010, upper: 0.014),
+    'const': ProbabilityRange(lower: 0.014, upper: 0.017),
+    'switch': ProbabilityRange(lower: 0.017, upper: 0.024),
+    'try': ProbabilityRange(lower: 0.024, upper: 0.032),
+    'for': ProbabilityRange(lower: 0.032, upper: 0.041),
+    'this': ProbabilityRange(lower: 0.041, upper: 0.050),
+    'throw': ProbabilityRange(lower: 0.050, upper: 0.062),
+    'super': ProbabilityRange(lower: 0.077, upper: 0.093),
+    'await': ProbabilityRange(lower: 0.116, upper: 0.141),
+    'var': ProbabilityRange(lower: 0.141, upper: 0.171),
+    'final': ProbabilityRange(lower: 0.453, upper: 0.548),
+    'if': ProbabilityRange(lower: 0.548, upper: 0.661),
+    'return': ProbabilityRange(lower: 0.802, upper: 1.000),
   },
   'TryStatement_try': {
     'finally': ProbabilityRange(lower: 0.000, upper: 0.022),

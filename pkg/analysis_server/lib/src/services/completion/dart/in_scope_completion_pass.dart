@@ -575,6 +575,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     var previousStatement = node.statements.elementBefore(offset);
     if (previousStatement is TryStatement) {
       if (previousStatement.finallyBlock == null) {
+        collector.completionLocation = previousStatement.catchClauses.isEmpty
+            ? CompletionLocation.tryStatementTry
+            : CompletionLocation.tryStatementCatch;
         // TODO(brianwilkerson): Consider adding `on ^ {}`, `catch (e) {^}`, and
         //  `finally {^}`.
         keywordHelper.addKeyword(Keyword.ON);
@@ -586,8 +589,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
           return;
         }
       }
-    } else if (previousStatement is IfStatement &&
-        previousStatement.elseKeyword == null) {
+    } else if (previousStatement != null &&
+        previousStatement.canHaveTrailingElse) {
+      collector.completionLocation = CompletionLocation.ifStatementAfterThen;
       keywordHelper.addKeyword(Keyword.ELSE);
     }
     _forStatement(node);
@@ -1125,6 +1129,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
         var previousStatement = statements[index - 1];
         if (previousStatement is TryStatement &&
             previousStatement.finallyBlock == null) {
+          collector.completionLocation = previousStatement.catchClauses.isEmpty
+              ? CompletionLocation.tryStatementTry
+              : CompletionLocation.tryStatementCatch;
           keywordHelper.addTryClauseKeywords(canHaveFinally: true);
           if (previousStatement.catchClauses.isEmpty) {
             // Don't suggest a new statement because the `try` statement is
@@ -3503,8 +3510,13 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       _forStatement(node);
     } else if (offset >= node.body.end) {
       var finallyKeyword = node.finallyKeyword;
+      var catchClauses = node.catchClauses;
+      var isBeforeFirstCatch =
+          catchClauses.isEmpty || offset <= catchClauses.first.offset;
       if (finallyKeyword == null) {
-        var catchClauses = node.catchClauses;
+        collector.completionLocation = isBeforeFirstCatch
+            ? CompletionLocation.tryStatementTry
+            : CompletionLocation.tryStatementCatch;
         var lastClause = catchClauses.lastOrNull;
         if (lastClause == null) {
           keywordHelper.addTryClauseKeywords(canHaveFinally: true);
@@ -3514,6 +3526,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
           );
         }
       } else if (offset < finallyKeyword.offset) {
+        collector.completionLocation = isBeforeFirstCatch
+            ? CompletionLocation.tryStatementTry
+            : CompletionLocation.tryStatementCatch;
         keywordHelper.addTryClauseKeywords(canHaveFinally: false);
       }
     }
@@ -3923,13 +3938,17 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     TypedLiteral literal,
     NodeList<CollectionElement> elements,
   ) {
+    var canHaveTrailingElse = elements.canHaveTrailingElseAt(offset);
+    if (canHaveTrailingElse) {
+      collector.completionLocation = CompletionLocation.ifElementAfterThen;
+    }
     var mustBeStatic = literal.inStaticContext;
     var mustBeConst = literal.inConstantContext;
     // TODO(FMorschel): Consider the type of the collection to further
     //  constrain the suggestions (like `null`).
     keywordHelper.addCollectionElementKeywords(
       literal,
-      elements,
+      canHaveTrailingElse: canHaveTrailingElse,
       mustBeConst: mustBeConst,
       mustBeStatic: mustBeStatic,
     );
@@ -4201,11 +4220,11 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       // inserted synthetic tokens, preventing that from working.
       switch (precedingStatement) {
         // TODO(brianwilkerson): Add support for other kinds of declarations.
-        case IfStatement declaration:
-          if (declaration.elseKeyword == null) {
-            keywordHelper.addKeyword(Keyword.ELSE);
-            return false;
-          }
+        case Statement(canHaveTrailingElse: true):
+          collector.completionLocation =
+              CompletionLocation.ifStatementAfterThen;
+          keywordHelper.addKeyword(Keyword.ELSE);
+          return false;
         case TryStatement declaration:
           if (declaration.finallyBlock == null) {
             visitTryStatement(declaration);

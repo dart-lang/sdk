@@ -577,10 +577,13 @@ suggestions
   }
 
   Future<void> test_afterThen_beforeEnd_partial() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() { if (true) {} e^ }
 ''');
     assertResponse(r'''
+location: IfStatement_afterThen
+locationOpType: Block_statement
 replacement
   left: 1
 suggestions
@@ -635,6 +638,163 @@ suggestions
   const
     kind: keyword
   switch
+    kind: keyword
+''');
+  }
+
+  /// A complete `if`/`else` returns the next statement to `Block_statement`.
+  Future<void> test_location_afterElse() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f(bool b) {
+  if (b) {} else {} ^
+}
+''');
+    assertResponse(r'''
+location: Block_statement
+locationOpType: Block_statement
+suggestions
+  return
+    kind: keyword
+  if
+    kind: keyword
+  final
+    kind: keyword
+  var
+    kind: keyword
+  throw
+    kind: keyword
+  for
+    kind: keyword
+  switch
+    kind: keyword
+  try
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
+    kind: keyword
+''');
+  }
+
+  /// An `else if` without a final `else` still uses `IfStatement_afterThen`
+  /// because it's valid to have `else`.
+  Future<void> test_location_afterElseIf() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f(bool a, bool b) {
+  if (a) {} else if (b) {} ^
+}
+''');
+    assertResponse(r'''
+location: IfStatement_afterThen
+locationOpType: Block_statement
+suggestions
+  return
+    kind: keyword
+  if
+    kind: keyword
+  final
+    kind: keyword
+  var
+    kind: keyword
+  throw
+    kind: keyword
+  for
+    kind: keyword
+  switch
+    kind: keyword
+  try
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  else
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterThen() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f(bool b) {
+  if (b) {} ^
+}
+''');
+    assertResponse(r'''
+location: IfStatement_afterThen
+locationOpType: Block_statement
+suggestions
+  return
+    kind: keyword
+  if
+    kind: keyword
+  final
+    kind: keyword
+  var
+    kind: keyword
+  throw
+    kind: keyword
+  for
+    kind: keyword
+  switch
+    kind: keyword
+  try
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  else
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
     kind: keyword
 ''');
   }

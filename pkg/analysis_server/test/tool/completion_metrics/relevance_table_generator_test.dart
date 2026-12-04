@@ -331,6 +331,96 @@ void f() {
     expect(keywords[CompletionLocation.expressionStatementExpression], isNull);
   }
 
+  /// An `else` keyword in an `IfElement` is recorded under
+  /// `IfElement_afterThen`.
+  Future<void> test_ifElement_afterThen() async {
+    var tables = await _computeTables('''
+int foo() => 0;
+int bar() => 1;
+
+Object f(bool b) {
+  var list = [if (b) 1 else 2, if (b) 3, foo()];
+  var set = {if (b) 1 else 2, bar()};
+  return (list, set);
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.ifElementAfterThen], isNull);
+    expect(keywords[CompletionLocation.ifElementAfterThen]?.keys, ['else']);
+
+    expect(elements[CompletionLocation.listLiteralElement]?.keys, [
+      ElementKind.FUNCTION,
+    ]);
+    expect(keywords[CompletionLocation.listLiteralElement]?.keys, ['if']);
+
+    expect(elements[CompletionLocation.setOrMapLiteralElement]?.keys, [
+      ElementKind.FUNCTION,
+    ]);
+    expect(keywords[CompletionLocation.setOrMapLiteralElement]?.keys, ['if']);
+  }
+
+  /// Statements immediately following an `else if` without a trailing `else`
+  /// should be recorded under `IfStatement_afterThen`, while statements
+  /// following an `else if` with a trailing `else` remain in `Block_statement`.
+  Future<void> test_ifStatement_afterElseIf() async {
+    var tables = await _computeTables('''
+void foo() {}
+
+void f(bool a, bool b) {
+  if (a) {} else if (b) {} else {}
+  if (a) {} else if (b) {}
+  foo();
+  return;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.ifStatementAfterThen]?.keys, [
+      ElementKind.FUNCTION,
+    ]);
+    expect(keywords[CompletionLocation.ifStatementAfterThen]?.keys, ['else']);
+
+    expect(elements[CompletionLocation.blockStatement], isNull);
+    expect(
+      keywords[CompletionLocation.blockStatement]?.keys,
+      unorderedEquals(['if', 'return']),
+    );
+  }
+
+  /// An `else` keyword and any statement immediately following an `if`
+  /// statement without an `else` clause should both be recorded under
+  /// `IfStatement_afterThen` (without duplicating into `Block_statement`),
+  /// while statements following an `if` with an `else` remain in
+  /// `Block_statement`.
+  Future<void> test_ifStatement_afterThen() async {
+    var tables = await _computeTables('''
+void foo() {}
+
+void f(bool b) {
+  if (b) {} else {}
+  if (b) {}
+  foo();
+  return;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.ifStatementAfterThen]?.keys, [
+      ElementKind.FUNCTION,
+    ]);
+    expect(keywords[CompletionLocation.ifStatementAfterThen]?.keys, ['else']);
+
+    expect(elements[CompletionLocation.blockStatement], isNull);
+    expect(
+      keywords[CompletionLocation.blockStatement]?.keys,
+      unorderedEquals(['if', 'return']),
+    );
+  }
+
   /// Prefixed constructor calls in `InstanceCreationExpression` should record
   /// `ElementKind.PREFIX` for `InstanceCreationExpression_constructorName`, not
   /// `CLASS` or `CONSTRUCTOR`.
@@ -719,6 +809,45 @@ int f(int p) => switch (p) { > 0 => p, _ => p };
     await _assertSwitchExpressionCaseLocation('''
 int f(int p, Object o) => switch (o) { int _ => p, _ => p };
 ''', withPatternVariables: false);
+  }
+
+  /// Statements immediately following a `try` with at least one `catch`/`on`
+  /// clause and no `finally` clause should be recorded under
+  /// `TryStatement_catch` (without duplicating into `Block_statement`), while
+  /// statements following a `try` with a `finally` remain in `Block_statement`.
+  Future<void> test_tryStatement_afterCatch() async {
+    var tables = await _computeTables('''
+void foo() {}
+
+void f() {
+  try {} catch (e) {}
+  foo();
+  try {} on int {} catch (e) {} finally {}
+  return;
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(elements[CompletionLocation.tryStatementTry], isNull);
+    expect(
+      keywords[CompletionLocation.tryStatementTry]?.keys,
+      unorderedEquals(['catch', 'on']),
+    );
+
+    expect(elements[CompletionLocation.tryStatementCatch]?.keys, [
+      ElementKind.FUNCTION,
+    ]);
+    expect(
+      keywords[CompletionLocation.tryStatementCatch]?.keys,
+      unorderedEquals(['catch', 'finally']),
+    );
+
+    expect(elements[CompletionLocation.blockStatement], isNull);
+    expect(
+      keywords[CompletionLocation.blockStatement]?.keys,
+      unorderedEquals(['try', 'return']),
+    );
   }
 
   Future<void> _assertSwitchExpressionCaseLocation(

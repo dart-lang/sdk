@@ -18,10 +18,13 @@ class TryStatementTest extends AbstractCompletionDriverTest
 
 mixin TryStatementTestCases on AbstractCompletionDriverTest {
   Future<void> test_afterCatchClause_beforeEnd_partial() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} catch (e) {} c^}
 ''');
     assertResponse(r'''
+location: TryStatement_catch
+locationOpType: Block_statement
 replacement
   left: 1
 suggestions
@@ -107,10 +110,13 @@ suggestions
   }
 
   Future<void> test_afterCatchClause_beforeEnd_withoutOn() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} catch (e) {} ^}
 ''');
     assertResponse(r'''
+location: TryStatement_catch
+locationOpType: Block_statement
 suggestions
   return
     kind: keyword
@@ -402,16 +408,19 @@ suggestions
   }
 
   Future<void> test_afterTryBlock_beforeEnd() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} ^}
 ''');
     assertResponse(r'''
+location: TryStatement_try
+locationOpType: Block_statement
 suggestions
   catch
     kind: keyword
-  finally
-    kind: keyword
   on
+    kind: keyword
+  finally
     kind: keyword
 ''');
   }
@@ -443,10 +452,12 @@ suggestions
   }
 
   Future<void> test_afterTryBlock_beforeFinallyClause() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} ^ finally {}}
 ''');
     assertResponse(r'''
+location: TryStatement_try
 suggestions
   catch
     kind: keyword
@@ -481,9 +492,9 @@ void f() {try {} ^;}
 suggestions
   catch
     kind: keyword
-  finally
-    kind: keyword
   on
+    kind: keyword
+  finally
     kind: keyword
 ''');
   }
@@ -496,9 +507,73 @@ void f() {try {} ^ Foo foo;}
 suggestions
   catch
     kind: keyword
+  on
+    kind: keyword
   finally
     kind: keyword
+''');
+  }
+
+  /// Between `catch` and `finally`, only another `catch`/`on` is valid.
+  Future<void> test_location_afterCatchClause_beforeFinallyClause() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {try {} catch (e) {} ^ finally {}}
+''');
+    assertResponse(r'''
+location: TryStatement_catch
+suggestions
+  catch
+    kind: keyword
   on
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterFinallyClause() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {try {} catch (e) {} finally {} ^}
+''');
+    assertResponse(r'''
+location: Block_statement
+locationOpType: Block_statement
+suggestions
+  return
+    kind: keyword
+  if
+    kind: keyword
+  final
+    kind: keyword
+  var
+    kind: keyword
+  throw
+    kind: keyword
+  for
+    kind: keyword
+  switch
+    kind: keyword
+  try
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
     kind: keyword
 ''');
   }

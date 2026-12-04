@@ -709,15 +709,31 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitBlock(Block node) {
+    Statement? previousStatement;
     for (var statement in node.statements) {
       // Function declaration statements that have no return type begin with an
       // identifier but don't have an element kind associated with the
       // identifier.
+      //
+      // Statements immediately following an incomplete `if` (no `else`) or
+      // `try` (with catch/on clauses and no `finally`) are recorded under
+      // their clause continuation locations so `else`, `catch`, `on`, and
+      // `finally` compete directly with the next statement without
+      // double-counting in `Block_statement`.
+      var context = switch (previousStatement) {
+        Statement(canHaveTrailingElse: true) =>
+          CompletionLocation.ifStatementAfterThen,
+        TryStatement(:var catchClauses, finallyBlock: null)
+            when catchClauses.isNotEmpty =>
+          CompletionLocation.tryStatementCatch,
+        _ => CompletionLocation.blockStatement,
+      };
       _recordDataForNode(
-        CompletionLocation.blockStatement,
+        context,
         statement,
         allowedKeywords: statementKeywords,
       );
+      previousStatement = statement;
     }
     super.visitBlock(node);
   }
@@ -1576,8 +1592,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitIfElement(IfElement node) {
-    // This is handled by locations where an expression is expected.
-    if (node.elseKeyword case var keyword?) _unrecorded(keyword);
+    if (node.elseKeyword case var keyword?) {
+      recordKeyword(CompletionLocation.ifElementAfterThen, keyword);
+    }
 
     _recordDataForNode(
       CompletionLocation.ifElementCondition,
@@ -1599,8 +1616,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitIfStatement(IfStatement node) {
-    // This is handled by locations where a statement is expected.
-    if (node.elseKeyword case var keyword?) _unrecorded(keyword);
+    if (node.elseKeyword case var keyword?) {
+      recordKeyword(CompletionLocation.ifStatementAfterThen, keyword);
+    }
 
     _recordDataForNode(
       CompletionLocation.ifStatementCondition,
