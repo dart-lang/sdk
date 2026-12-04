@@ -331,6 +331,86 @@ void f() {
     expect(keywords[CompletionLocation.expressionStatementExpression], isNull);
   }
 
+  /// Prefixed constructor calls in `InstanceCreationExpression` should record
+  /// `ElementKind.PREFIX` for `InstanceCreationExpression_constructorName`, not
+  /// `CLASS` or `CONSTRUCTOR`.
+  Future<void>
+  test_instanceCreationExpression_constructorName_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {
+  const A();
+}
+''');
+    var tables = await _computeTables('''
+import 'a.dart' as p;
+
+Object f() {
+  var v1 = p.A();
+  var v2 = new p.A();
+  var v3 = const p.A();
+  return (v1, v2, v3);
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(
+      elements[CompletionLocation.instanceCreationExpressionConstructorName]
+          ?.keys,
+      [ElementKind.PREFIX],
+    );
+    expect(
+      keywords[CompletionLocation.instanceCreationExpressionConstructorName],
+      isNull,
+    );
+    expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      ElementKind.PREFIX,
+    ]);
+    expect(keywords[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      'const',
+    ]);
+  }
+
+  /// Unqualified constructor calls (including `new` and `const`) should record
+  /// `ElementKind.CONSTRUCTOR` for `InstanceCreationExpression_constructorName`
+  /// rather than `ElementKind.CLASS`, while outer expressions still only record
+  /// `CONSTRUCTOR` when there is no leading `new` or `const` keyword.
+  Future<void>
+  test_instanceCreationExpression_constructorName_unqualified() async {
+    var tables = await _computeTables('''
+class A {
+  const A();
+  const A.named();
+}
+
+Object f() {
+  var v1 = A();
+  var v2 = A.named();
+  var v3 = new A();
+  var v4 = const A.named();
+  return (v1, v2, v3, v4);
+}
+''');
+    var elements = tables.elementKindRelevance;
+    var keywords = tables.keywordRelevance;
+
+    expect(
+      elements[CompletionLocation.instanceCreationExpressionConstructorName]
+          ?.keys,
+      [ElementKind.CONSTRUCTOR],
+    );
+    expect(
+      keywords[CompletionLocation.instanceCreationExpressionConstructorName],
+      isNull,
+    );
+    expect(elements[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      ElementKind.CONSTRUCTOR,
+    ]);
+    expect(keywords[CompletionLocation.variableDeclarationInitializer]?.keys, [
+      'const',
+    ]);
+  }
+
   /// `Never` in type positions should not be recorded as `ElementKind.UNKNOWN`
   /// (it is suggested as a `NameSuggestion`), but a `typedef` to `Never` should
   /// still be recorded as `TYPE_ALIAS`.

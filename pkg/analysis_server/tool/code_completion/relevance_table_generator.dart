@@ -2698,12 +2698,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   Element? _leftMostElement(AstNode node) {
     AstNode? currentNode = node;
     while (currentNode != null) {
-      // For unqualified `Foo()` return the constructor rather than descending
-      // to `NamedType` (which resolves to the class).
-      if (currentNode is InstanceCreationExpression &&
-          currentNode.keyword == null &&
-          currentNode.constructorName.type.importPrefix == null) {
-        return currentNode.constructorName.element;
+      // For an unqualified `ConstructorName` in an
+      // `InstanceCreationExpression`, return the constructor rather than
+      // descending to `NamedType` (which resolves to the class).
+      if (currentNode is ConstructorName &&
+          currentNode.parent is InstanceCreationExpression &&
+          currentNode.type.importPrefix == null) {
+        return currentNode.element;
       }
 
       var firstChild = _firstChild(currentNode);
