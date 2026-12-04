@@ -4975,6 +4975,36 @@ Message _withArgumentsForInLoopTypeNotIterable({
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+  Message Function({
+    required DartType actualType,
+    required DartType expectedType,
+  })
+>
+forInLoopTypeNotIterableNullability = const Template(
+  "ForInLoopTypeNotIterableNullability",
+  withArguments: _withArgumentsForInLoopTypeNotIterableNullability,
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsForInLoopTypeNotIterableNullability({
+  required DartType actualType,
+  required DartType expectedType,
+}) {
+  TypeLabeler labeler = new TypeLabeler();
+  var actualType_0 = labeler.labelType(actualType);
+  var expectedType_0 = labeler.labelType(expectedType);
+  return new Message(
+    forInLoopTypeNotIterableNullability,
+    problemMessage:
+        """The type '${actualType_0}' used in the 'for' loop must implement '${expectedType_0}', but it can be 'null'.""" +
+        labeler.originMessages,
+    correctionMessage: """Try checking that the value isn't 'null' before using it in the 'for' loop.""",
+    arguments: {'actualType': actualType, 'expectedType': expectedType},
+  );
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode forInLoopWithConstVariable = const MessageCode(
   "ForInLoopWithConstVariable",
   problemMessage: """A for-in loop-variable can't be 'const'.""",

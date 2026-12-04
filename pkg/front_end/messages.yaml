@@ -4266,6 +4266,17 @@ forInLoopTypeNotIterable:
       for (int i in list) {}
     }
 
+forInLoopTypeNotIterableNullability:
+  parameters:
+    Type actualType: The type of the iterable, which can be null.
+    Type expectedType: The type that was required.
+  problemMessage: "The type '#actualType' used in the 'for' loop must implement '#expectedType', but it can be 'null'."
+  correctionMessage: "Try checking that the value isn't 'null' before using it in the 'for' loop."
+  script: |
+    method(List<int>? list) {
+      for (int i in list) {}
+    }
+
 initializingFormalTypeMismatch:
   parameters:
     Name parameterName: The name of the parameter with a type mismatch.

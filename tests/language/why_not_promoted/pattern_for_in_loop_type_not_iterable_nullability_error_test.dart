@@ -19,7 +19,7 @@ void forStatement(List<(int,)>? x) {
     for (var (a,) in x) {
       //             ^
       // [analyzer 1] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-      // [cfe 2] The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+      // [cfe 2] The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
       if (x == null) return;
       if (x is MyList) {}
     }
@@ -36,7 +36,7 @@ List<int> forElement(List<(int,)>? x) {
       for (var (a,) in x)
         //             ^
         // [analyzer 3] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-        // [cfe 4] The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+        // [cfe 4] The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
         if (x != null)
           if (x is MyList) 1 else 2
         else
@@ -55,7 +55,7 @@ Future<void> awaitForStatement(Stream<(int,)>? x) async {
     await for (var (a,) in x) {
       //                   ^
       // [analyzer 5] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-      // [cfe 6] The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+      // [cfe 6] The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
       if (x == null) return;
       if (x is MyStream) {}
     }

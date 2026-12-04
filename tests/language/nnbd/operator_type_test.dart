@@ -98,7 +98,7 @@ dynamic nonNullable() {
   for (var v in iq) {}
   //            ^^
   // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-  // [cfe] The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+  // [cfe] The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
 
   x = [...iq];
   //      ^^
@@ -110,7 +110,7 @@ dynamic nonNullable() {
     await for (var v in sq) {}
     //                  ^^
     // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-    // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+    // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
 
     yield* sq;
     //     ^^
@@ -210,7 +210,7 @@ dynamic potentiallyNonNullable<BQ extends bool?>() {
   for (var v in iq) {}
   //            ^^
   // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-  // [cfe] The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+  // [cfe] The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
 
   x = [...iq];
   //      ^^
@@ -223,7 +223,7 @@ dynamic potentiallyNonNullable<BQ extends bool?>() {
     //                  ^^
     // [analyzer] COMPILE_TIME_ERROR.FOR_IN_OF_INVALID_TYPE
     // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-    // [cfe] The type 'Stream<Object?>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+    // [cfe] The type 'Stream<Object?>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
 
     yield* sq;
     //     ^^

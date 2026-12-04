@@ -1,0 +1,9 @@
+library;
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+static method test<T extends core::Iterable<core::int>?, S extends core::Iterable<core::int>, U extends asy::Stream<core::int>?, N extends Null>(self::test::T% t, self::test::S? s, self::test::U% u, Null n, self::test::N% nt, Never? nq, core::Object? o, core::int? i, dynamic d) → dynamic async 
+  ;
+static method main() → dynamic
+  ;
