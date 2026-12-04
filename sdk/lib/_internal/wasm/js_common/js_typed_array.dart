@@ -2790,8 +2790,13 @@ WasmExternRef _dataViewBuffer(WasmExternRef dataViewRef) =>
 int _dataViewByteOffset(WasmExternRef dataViewRef) =>
     js.JS<WasmI32>('o => o.byteOffset', dataViewRef).toIntSigned();
 
+// NOTE: All `DataView.prototype.*` imports below must take `null ref extern`
+//
+// Those methods are special cased in some wasm engines and will fail to be
+// inlined if we don't use `externref` (aka `null ref extern`).
+
 @pragma("wasm:prefer-inline")
-int _dataViewByteLength(WasmExternRef ref) => js
+int _dataViewByteLength(WasmExternRef? ref) => js
     .JS<WasmF64>(
       "Function.prototype.call.bind(Object.getOwnPropertyDescriptor(DataView.prototype, 'byteLength').get)",
       ref,
@@ -2818,7 +2823,7 @@ WasmExternRef _newDataViewFromArrayBufferOrSharedArrayBuffer(
       );
 
 @pragma("wasm:prefer-inline")
-int _getUint8(WasmExternRef ref, int byteOffset) => js
+int _getUint8(WasmExternRef? ref, int byteOffset) => js
     .JS<WasmI32>(
       'Function.prototype.call.bind(DataView.prototype.getUint8)',
       ref,
@@ -2827,15 +2832,16 @@ int _getUint8(WasmExternRef ref, int byteOffset) => js
     .toIntUnsigned();
 
 @pragma("wasm:prefer-inline")
-void _setUint8(WasmExternRef ref, int byteOffset, int value) => js.JS<WasmVoid>(
-  'Function.prototype.call.bind(DataView.prototype.setUint8)',
-  ref,
-  WasmI32.fromInt(byteOffset),
-  WasmI32.fromInt(value),
-);
+void _setUint8(WasmExternRef? ref, int byteOffset, int value) =>
+    js.JS<WasmVoid>(
+      'Function.prototype.call.bind(DataView.prototype.setUint8)',
+      ref,
+      WasmI32.fromInt(byteOffset),
+      WasmI32.fromInt(value),
+    );
 
 @pragma("wasm:prefer-inline")
-int _getInt8(WasmExternRef ref, int byteOffset) => js
+int _getInt8(WasmExternRef? ref, int byteOffset) => js
     .JS<WasmI32>(
       'Function.prototype.call.bind(DataView.prototype.getInt8)',
       ref,
@@ -2844,7 +2850,7 @@ int _getInt8(WasmExternRef ref, int byteOffset) => js
     .toIntSigned();
 
 @pragma("wasm:prefer-inline")
-void _setInt8(WasmExternRef ref, int byteOffset, int value) => js.JS<WasmVoid>(
+void _setInt8(WasmExternRef? ref, int byteOffset, int value) => js.JS<WasmVoid>(
   'Function.prototype.call.bind(DataView.prototype.setInt8)',
   ref,
   WasmI32.fromInt(byteOffset),
@@ -2852,7 +2858,7 @@ void _setInt8(WasmExternRef ref, int byteOffset, int value) => js.JS<WasmVoid>(
 );
 
 @pragma("wasm:prefer-inline")
-int _getUint16(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+int _getUint16(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmI32>(
       'Function.prototype.call.bind(DataView.prototype.getUint16)',
       ref,
@@ -2863,7 +2869,7 @@ int _getUint16(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setUint16(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   int value,
   bool littleEndian,
@@ -2876,7 +2882,7 @@ void _setUint16(
 );
 
 @pragma("wasm:prefer-inline")
-int _getInt16(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+int _getInt16(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmI32>(
       'Function.prototype.call.bind(DataView.prototype.getInt16)',
       ref,
@@ -2887,7 +2893,7 @@ int _getInt16(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setInt16(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   int value,
   bool littleEndian,
@@ -2900,7 +2906,7 @@ void _setInt16(
 );
 
 @pragma("wasm:prefer-inline")
-int _getUint32(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+int _getUint32(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmI32>(
       'Function.prototype.call.bind(DataView.prototype.getUint32)',
       ref,
@@ -2911,7 +2917,7 @@ int _getUint32(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setUint32(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   int value,
   bool littleEndian,
@@ -2924,7 +2930,7 @@ void _setUint32(
 );
 
 @pragma("wasm:prefer-inline")
-int _getInt32(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+int _getInt32(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmI32>(
       'Function.prototype.call.bind(DataView.prototype.getInt32)',
       ref,
@@ -2935,7 +2941,7 @@ int _getInt32(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setInt32(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   int value,
   bool littleEndian,
@@ -2948,7 +2954,7 @@ void _setInt32(
 );
 
 @pragma("wasm:prefer-inline")
-int _getBigUint64(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+int _getBigUint64(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmI64>(
       'Function.prototype.call.bind(DataView.prototype.getBigUint64)',
       ref,
@@ -2959,7 +2965,7 @@ int _getBigUint64(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setBigUint64(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   int value,
   bool littleEndian,
@@ -2972,7 +2978,7 @@ void _setBigUint64(
 );
 
 @pragma("wasm:prefer-inline")
-int _getBigInt64(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+int _getBigInt64(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmI64>(
       'Function.prototype.call.bind(DataView.prototype.getBigInt64)',
       ref,
@@ -2983,7 +2989,7 @@ int _getBigInt64(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setBigInt64(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   int value,
   bool littleEndian,
@@ -2996,7 +3002,7 @@ void _setBigInt64(
 );
 
 @pragma("wasm:prefer-inline")
-double _getFloat32(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+double _getFloat32(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmF32>(
       'Function.prototype.call.bind(DataView.prototype.getFloat32)',
       ref,
@@ -3007,7 +3013,7 @@ double _getFloat32(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setFloat32(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   num value,
   bool littleEndian,
@@ -3020,7 +3026,7 @@ void _setFloat32(
 );
 
 @pragma("wasm:prefer-inline")
-double _getFloat64(WasmExternRef ref, int byteOffset, bool littleEndian) => js
+double _getFloat64(WasmExternRef? ref, int byteOffset, bool littleEndian) => js
     .JS<WasmF64>(
       'Function.prototype.call.bind(DataView.prototype.getFloat64)',
       ref,
@@ -3031,7 +3037,7 @@ double _getFloat64(WasmExternRef ref, int byteOffset, bool littleEndian) => js
 
 @pragma("wasm:prefer-inline")
 void _setFloat64(
-  WasmExternRef ref,
+  WasmExternRef? ref,
   int byteOffset,
   num value,
   bool littleEndian,

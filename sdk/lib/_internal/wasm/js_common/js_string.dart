@@ -714,13 +714,15 @@ String _jsStringReplace(
   ),
 );
 
-WasmExternRef _jsStringToLowerCase(WasmExternRef string) =>
+WasmExternRef _jsStringToLowerCase(WasmExternRef? string) =>
     // Note: Special cased in V8 to be fast as `F.p.c.b`.
     // Do not change to `s => s.toLowerCase()`!
-    js.JS<WasmExternRef>(
+    // Do not change the `WasmExternRef?` (aka `ref null extern`, aka
+    // `externref`) type
+    js.JS<WasmExternRef?>(
       'Function.prototype.call.bind(String.prototype.toLowerCase)',
       string,
-    );
+    )!;
 
 WasmExternRef _jsStringToUpperCase(WasmExternRef string) =>
     js.JS<WasmExternRef>('s => s.toUpperCase()', string);
@@ -744,12 +746,14 @@ WasmExternRef _jsStringRepeat(WasmExternRef string, int times) =>
 
 @pragma("wasm:prefer-inline")
 int _jsStringIndexOf(
-  WasmExternRef string,
-  WasmExternRef pattern,
+  WasmExternRef? string,
+  WasmExternRef? pattern,
   int startIndex,
 ) =>
     // Note: Special cased in V8 to be fast as `F.p.c.b`.
     // Do not change to `(s, p, i) => s.indexOf(p, i)`!
+    // Do not change the `WasmExternRef?` (aka `ref null extern`, aka
+    // `externref`) type
     js
         .JS<WasmI32>(
           'Function.prototype.call.bind(String.prototype.indexOf)',
