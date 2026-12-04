@@ -1639,7 +1639,11 @@ class ExpressionCase extends Node {
         .generateSyntheticOffset();
     guardedPattern.guard?.preVisit(visitor);
     _syntheticEndAlternativeOffset = visitor.generateSyntheticOffset();
+    // The guard is not part of the arm, since it may execute before later
+    // cases.
+    visitor._assignedVariables.beginArm();
     expression.preVisit(visitor);
+    visitor._assignedVariables.endArm();
     _syntheticEndOffset = visitor.generateSyntheticOffset();
   }
 }
@@ -5807,9 +5811,13 @@ class SwitchExpression extends Expression {
   void preVisitInternal(PreVisitor visitor) {
     scrutinee.preVisit(visitor);
     _syntheticScrutineeEndOffset = visitor.generateSyntheticOffset();
+    // The case bodies are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]).
+    visitor._assignedVariables.beginExclusiveGroup();
     for (var case_ in cases) {
       case_._preVisit(visitor);
     }
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -5908,9 +5916,13 @@ class SwitchStatement extends Statement {
     scrutinee.preVisit(visitor);
     _syntheticScrutineeEndOffset = visitor.generateSyntheticOffset();
     visitor._assignedVariables.beginNode();
+    // The bodies of the cases are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]).
+    visitor._assignedVariables.beginExclusiveGroup();
     for (var case_ in cases) {
       case_._preVisit(visitor);
     }
+    visitor._assignedVariables.endExclusiveGroup();
     visitor._assignedVariables.endNode(
       this,
       isLoop: cases.any((case_) => case_.hasLabels),
@@ -6031,7 +6043,11 @@ class SwitchStatementMember extends Node {
     _candidateVariables = variableBinder.switchStatementSharedCaseScopeFinish(
       this,
     );
+    // The case heads and guards are not part of the arm, since they may
+    // execute before later cases.
+    visitor._assignedVariables.beginArm();
     body.preVisit(visitor);
+    visitor._assignedVariables.endArm();
     _syntheticEndOffset = visitor.generateSyntheticOffset();
   }
 }
@@ -6242,6 +6258,12 @@ class TryStatementImpl extends TryStatement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
+    if (catches.isNotEmpty) {
+      // The catch clauses are mutually exclusive (see
+      // [AssignedVariables.beginExclusiveGroup]). The try body is not an arm,
+      // since a catch clause may execute after it.
+      visitor._assignedVariables.beginExclusiveGroup();
+    }
     if (finallyStatement != null) {
       visitor._assignedVariables.beginNode();
     }
@@ -6251,14 +6273,21 @@ class TryStatementImpl extends TryStatement {
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(body);
     for (var catch_ in catches) {
+      visitor._assignedVariables.beginArm();
       catch_._preVisit(visitor);
+      visitor._assignedVariables.endArm();
     }
     _syntheticAfterCatchesOffset = visitor.generateSyntheticOffset();
     _syntheticAfterFinallyKeywordOffset = visitor.generateSyntheticOffset();
+    if (finallyStatement != null && catches.isNotEmpty) {
+      visitor._assignedVariables.endNode(this);
+    }
+    if (catches.isNotEmpty) {
+      // The finally block is not part of the group, since it may execute after
+      // any of the catch clauses.
+      visitor._assignedVariables.endExclusiveGroup();
+    }
     if (finallyStatement != null) {
-      if (catches.isNotEmpty) {
-        visitor._assignedVariables.endNode(this);
-      }
       finallyStatement!.preVisit(visitor);
     }
   }

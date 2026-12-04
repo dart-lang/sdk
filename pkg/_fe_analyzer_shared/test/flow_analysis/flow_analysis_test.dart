@@ -15024,6 +15024,45 @@ main() {
         );
       });
     });
+
+    test('switch expression arms', () {
+      // A write in a later arm is excluded from the closure's `writtenAfter`
+      // set.
+      var x = Var('x');
+      h.addLub('Object?', 'void Function()', 'Object?');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        switchExpr(expr('int'), [
+          intLiteral(0).pattern.thenExpr(localFunction([])),
+          wildcard().thenExpr(x.write(expr('Object?'))),
+        ]),
+      ]);
+    });
+
+    test('switch statement arms', () {
+      // A write in a later arm is excluded from the closure's `writtenAfter`
+      // set.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        switch_(expr('int'), [
+          intLiteral(0).pattern.then([localFunction([])]),
+          intLiteral(1).pattern.then([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('try statement catch clauses', () {
+      // A write in a later catch clause is excluded from the closure's
+      // `writtenAfter` set.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        try_([])
+            .catch_(type: 'dynamic', body: [localFunction([])])
+            .catch_(type: 'dynamic', body: [x.write(expr('Object?'))]),
+      ]);
+    });
   });
 
   group('Closure creation order:', () {
@@ -15193,6 +15232,143 @@ main() {
           localFunction([checkPromoted(x, 'int')]),
           x.write(expr('Object?')),
         ),
+      ]);
+    });
+
+    test('write in a later case of a switch statement: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switch_(expr('int'), [
+          intLiteral(0).pattern.then([
+            localFunction([checkPromoted(x, 'int')]),
+          ]),
+          intLiteral(1).pattern.then([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('write in the guard of a later case of a switch statement: '
+        'promoted', () {
+      // Once a case's body has executed, no later case's guard can execute.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switch_(expr('int'), [
+          intLiteral(0).pattern.then([
+            localFunction([checkPromoted(x, 'int')]),
+          ]),
+          intLiteral(1).pattern
+              .when(second(x.write(expr('Object?')), expr('bool')))
+              .then([]),
+        ]),
+      ]);
+    });
+
+    test('write in a later case of a switch statement, closure in an earlier '
+        'guard: not promoted', () {
+      // A guard isn't part of its case's arm, since later cases may execute
+      // after it.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switch_(expr('int'), [
+          intLiteral(0).pattern
+              .when(second(localFunction([checkNotPromoted(x)]), expr('bool')))
+              .then([break_()]),
+          intLiteral(1).pattern.then([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('write in a later case of a switch expression: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.addLub('Object?', 'void Function()', 'Object?');
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switchExpr(expr('int'), [
+          intLiteral(0).pattern
+              .thenExpr(localFunction([checkPromoted(x, 'int')])),
+          wildcard().thenExpr(x.write(expr('Object?'))),
+        ]),
+      ]);
+    });
+
+    test('write in a later case of a switch expression, closure in an '
+        'earlier guard: not promoted', () {
+      // A guard isn't part of its case's arm, since later cases may execute
+      // after it.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switchExpr(expr('int'), [
+          intLiteral(0).pattern
+              .when(second(localFunction([checkNotPromoted(x)]), expr('bool')))
+              .thenExpr(expr('Object?')),
+          wildcard().thenExpr(x.write(expr('Object?'))),
+        ]),
+      ]);
+    });
+
+    test('write in a later catch clause: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        try_([])
+            .catch_(
+              type: 'dynamic',
+              body: [
+                localFunction([checkPromoted(x, 'int')]),
+              ],
+            )
+            .catch_(type: 'dynamic', body: [x.write(expr('Object?'))]),
+      ]);
+    });
+
+    test('write in a catch clause, closure in the try block: not '
+        'promoted', () {
+      // The try block isn't mutually exclusive with the catch clauses, since a
+      // catch clause can run after part of the try block has executed.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        try_([
+          localFunction([checkNotPromoted(x)]),
+        ]).catch_(type: 'dynamic', body: [x.write(expr('Object?'))]),
+      ]);
+    });
+
+    test('write in a finally block, closure in a catch clause: not '
+        'promoted', () {
+      // The finally block isn't part of the group formed by the catch
+      // clauses, since it can run after a catch clause has executed.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        try_([])
+            .catch_(
+              type: 'dynamic',
+              body: [
+                localFunction([checkNotPromoted(x)]),
+              ],
+            )
+            .finally_([x.write(expr('Object?'))]),
       ]);
     });
 
