@@ -83,7 +83,7 @@ vars = {
   "gcloud_version": "version:3@584.0.0.chromium.4",
 
   # https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/clang
-  "clang_version": "git_revision:32e6b5082d000a0da4a5af148d63f30d29e95a18",
+  "clang_version": "git_revision:8817a66ccf36c5585c36b424ee3eaf3f2bad6848",
 
   # https://chrome-infra-packages.appspot.com/p/gn/gn
   "gn_version": "git_revision:f6065658b2e06b07853a90b9503013357eb2288e",
