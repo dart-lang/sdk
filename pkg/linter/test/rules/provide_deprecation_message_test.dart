@@ -24,9 +24,25 @@ class C {}
 ''');
   }
 
+  test_withMessage_prefixed() async {
+    await assertNoDiagnostics(r'''
+import 'dart:core' as core;
+@core.Deprecated("Text.")
+class C {}
+''');
+  }
+
   test_withoutMessage() async {
     await assertDiagnosticsFromMarkup(r'''
 [!@deprecated!]
+class C {}
+''');
+  }
+
+  test_withoutMessage_prefixed() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:core' as core;
+[!@core.deprecated!]
 class C {}
 ''');
   }

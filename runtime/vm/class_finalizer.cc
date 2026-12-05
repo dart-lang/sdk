@@ -9,6 +9,7 @@
 
 #include "vm/bytecode_reader.h"
 #include "vm/canonical_tables.h"
+#include "vm/class_id.h"
 #include "vm/closure_functions_cache.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/flags.h"
@@ -18,6 +19,7 @@
 #include "vm/kernel_loader.h"
 #include "vm/log.h"
 #include "vm/longjump.h"
+#include "vm/object.h"
 #include "vm/object_store.h"
 #include "vm/program_visitor.h"
 #include "vm/runtime_entry.h"
@@ -598,6 +600,7 @@ void ClassFinalizer::FinalizeTypesInClass(const Class& cls) {
     MarkClassCanBeFuture(zone, cls);
   }
   ClassHiearchyUpdater(zone).Register(cls);
+  EnsureClassSuperTablesUpdated(thread, cls);
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 #else
@@ -772,9 +775,121 @@ void ClassFinalizer::FinalizeClass(const Class& cls) {
   }
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
 #endif  // defined(DART_PRECOMPILED_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
+
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  EnsureClassSuperTablesUpdated(thread, cls);
+#endif
 }
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
+// Populate class hierarchy tables used by modular AOT type-testing stubs.
+void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
+                                                   const Class& cls) {
+  IsolateGroup* isolate_group = thread->isolate_group();
+  ASSERT(isolate_group->program_lock()->IsCurrentThreadWriter());
+  if (isolate_group->class_table() != isolate_group->heap_walk_class_table()) {
+    // Class table is cloned during hot reload; super tables will be rebuilt
+    // in ProgramReloadContext::RestoreClassHierarchyInvariants once reload
+    // finishes.
+    return;
+  }
+  Zone* zone = thread->zone();
+  if (cls.IsTopLevel()) {
+    // These tables are only needed for real classes, as top-level classes don't
+    // participate in types or type tests (and their class ids are outside the
+    // regular cid range).
+    return;
+  }
+
+  ClassTable* class_table = isolate_group->class_table();
+  if (class_table->GetBases(cls.id()) != nullptr) {
+    return;  // Already populated.
+  }
+
+  const Class& super = Class::Handle(zone, cls.SuperClass());
+  classid_t bases_length = 1;
+  if (!super.IsNull()) {
+    EnsureClassSuperTablesUpdated(thread, super);
+    const classid_t* super_bases = class_table->GetBases(super.id());
+    ASSERT(super_bases != nullptr);
+    bases_length = super_bases[ClassTable::kBasesLengthIndex] + 1;
+  }
+
+  // Allocate and populate bases_ta before allocating C-heap memory for bases,
+  // so a LongJump during Dart heap allocation cannot leak bases.
+  const Array& bases_ta =
+      Array::Handle(zone, Array::New(bases_length, Heap::kOld));
+  TypeArguments& bases_ta_i = TypeArguments::Handle(zone);
+  AbstractType& t = AbstractType::Handle(zone);
+  const TypeArguments& cls_ta =
+      TypeArguments::Handle(zone, cls.GetDeclarationInstanceTypeArguments());
+  // For each super class `cur_super` at index `i`:
+  //   bases_ta[i] =
+  //     cls_ta[(cur_super.NumTypeArguments() - cur_super.NumTypeParameters())..
+  //            cur_super.NumTypeArguments()]
+  Class& cur_super = Class::Handle(zone, super.ptr());
+  for (intptr_t i = bases_length - 2; i >= 0;
+       i--, cur_super = cur_super.SuperClass()) {
+    ASSERT(!cur_super.IsNull());
+    const intptr_t num_type_params = cur_super.NumTypeParameters(thread);
+    if (num_type_params == 0 || cls_ta.IsNull()) {
+      bases_ta.SetAt(i, Object::null_object());
+    } else {
+      const intptr_t offset = cur_super.NumTypeArguments() - num_type_params;
+      ASSERT(cls_ta.Length() >= cur_super.NumTypeArguments());
+      if (offset == 0 && cls_ta.Length() == num_type_params) {
+        ASSERT(cls_ta.IsCanonical());
+        bases_ta.SetAt(i, cls_ta);
+      } else {
+        bases_ta_i = TypeArguments::New(num_type_params, Heap::kOld);
+        for (intptr_t j = 0; j < num_type_params; j++) {
+          t = cls_ta.TypeAt(offset + j);
+          bases_ta_i.SetTypeAt(j, t);
+        }
+        bases_ta_i = bases_ta_i.Canonicalize(thread);
+        bases_ta.SetAt(i, bases_ta_i);
+      }
+    }
+  }
+  ASSERT(cur_super.IsNull());
+  bases_ta.SetAt(bases_length - 1, Object::sentinel());
+
+  // Create our bases by appending our id to super bases.
+  classid_t* bases = static_cast<classid_t*>(
+      malloc((ClassTable::kBasesFirstElementIndex + bases_length) *
+             sizeof(classid_t)));
+  bases[ClassTable::kBasesLengthIndex] = bases_length;
+  if (!super.IsNull()) {
+    const classid_t* super_bases = class_table->GetBases(super.id());
+    ASSERT(super_bases != nullptr);
+    const classid_t super_bases_length =
+        super_bases[ClassTable::kBasesLengthIndex];
+    ASSERT(super_bases_length + 1 == bases_length);
+    memmove(&bases[ClassTable::kBasesFirstElementIndex],
+            &super_bases[ClassTable::kBasesFirstElementIndex],
+            super_bases_length * sizeof(classid_t));
+  }
+  bases[ClassTable::kBasesFirstElementIndex + bases_length - 1] = cls.id();
+
+  class_table->SetBasesTA(cls.id(), bases_ta);
+  class_table->SetBases(cls.id(), bases);
+  // TODO(aam): Populate interfaces, interfaces type arguments.
+}
+
+void ClassFinalizer::EnsureAllClassSuperTablesUpdated(Thread* thread) {
+  ASSERT(thread->isolate_group()->program_lock()->IsCurrentThreadWriter());
+  ClassTable* class_table = thread->isolate_group()->class_table();
+  Class& cls = Class::Handle(thread->zone());
+  for (intptr_t i = kInstanceCid; i < class_table->NumCids(); i++) {
+    if (class_table->HasValidClassAt(i)) {
+      cls = class_table->At(i);
+      if (cls.is_type_finalized()) {
+        HANDLESCOPE(thread);
+        EnsureClassSuperTablesUpdated(thread, cls);
+      }
+    }
+  }
+}
 
 ErrorPtr ClassFinalizer::AllocateFinalizeClass(const Class& cls) {
   ASSERT(IsolateGroup::Current()->program_lock()->IsCurrentThreadWriter());
@@ -824,6 +939,7 @@ ErrorPtr ClassFinalizer::AllocateFinalizeClass(const Class& cls) {
   }
 
   cls.set_is_allocate_finalized();
+
   return Error::null();
 }
 

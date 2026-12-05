@@ -42,6 +42,18 @@ class C {
 ''');
   }
 
+  test_classicSyntax_superFormal() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
+class A {
+  A(void Function() f);
+}
+class B extends A {
+  B([!void super.f()!]);
+}
+''');
+  }
+
   test_functionTypeSyntax() async {
     await assertNoDiagnostics(r'''
 void f2(bool Function(int e) f) {}

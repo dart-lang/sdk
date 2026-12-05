@@ -308,6 +308,228 @@ f() {
 ''');
   }
 
+  test_nonObviousType_constructor_rawGeneric() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {}
+void f() {
+  [!var x = A()!];
+  x;
+}
+''');
+  }
+
+  test_nonObviousType_hashCode_importPrefix() async {
+    // Known false negative: any `x.hashCode` is treated as obvious by name,
+    // so a top-level getter `hashCode` read through an import prefix is not
+    // reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    newFile('$testPackageLibPath/a.dart', r'''
+int get hashCode => 1;
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as a;
+
+void f() {
+  var x = a.hashCode;
+  x;
+}
+''');
+  }
+
+  test_nonObviousType_negativeVariable() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(int a) {
+  [!var x = -a!];
+  x;
+}
+''');
+  }
+
+  test_nonObviousType_recordNamedField() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  [!var x = (a: 1)!];
+  x;
+}
+''');
+  }
+
+  test_nonObviousType_toString_importPrefix() async {
+    // Known false negative: any `x.toString()` is treated as obvious by name,
+    // so a top-level function `toString` invoked through an import prefix is
+    // not reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    newFile('$testPackageLibPath/a.dart', r'''
+String toString() => '';
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as a;
+
+void f() {
+  var x = a.toString();
+  x;
+}
+''');
+  }
+
+  test_obviousType_conditional() async {
+    await assertNoDiagnostics(r'''
+void f(bool b) {
+  var x = b ? 1 : 2;
+  x;
+}
+''');
+  }
+
+  test_obviousType_constructor_nonGeneric() async {
+    await assertNoDiagnostics(r'''
+class A {}
+void f() {
+  var x = A();
+  x;
+}
+''');
+  }
+
+  test_obviousType_constructor_typeArguments() async {
+    await assertNoDiagnostics(r'''
+class A<T> {}
+void f() {
+  var x = A<int>();
+  x;
+}
+''');
+  }
+
+  test_obviousType_equality() async {
+    await assertNoDiagnostics(r'''
+void f(int a) {
+  var x = a == 1;
+  x;
+}
+''');
+  }
+
+  test_obviousType_hashCode_receiver() async {
+    await assertNoDiagnostics(r'''
+void f(int a) {
+  var x = a.hashCode;
+  x;
+}
+''');
+  }
+
+  test_obviousType_inequality() async {
+    await assertNoDiagnostics(r'''
+void f(int a) {
+  var x = a != 1;
+  x;
+}
+''');
+  }
+
+  test_obviousType_list_ifElement() async {
+    await assertNoDiagnostics(r'''
+void f(bool b) {
+  var x = [if (b) 1];
+  x;
+}
+''');
+  }
+
+  test_obviousType_list_spread() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  var x = [...[1]];
+  x;
+}
+''');
+  }
+
+  test_obviousType_map() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  var x = {1: 2};
+  x;
+}
+''');
+  }
+
+  test_obviousType_negativeDouble() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  var x = -1.0;
+  x;
+}
+''');
+  }
+
+  test_obviousType_negativeInt() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  var x = -1;
+  x;
+}
+''');
+  }
+
+  test_obviousType_parameter() async {
+    await assertNoDiagnostics(r'''
+void f(int a) {
+  var x = a;
+  x;
+}
+''');
+  }
+
+  test_obviousType_toString_receiver() async {
+    await assertNoDiagnostics(r'''
+void f(int a) {
+  var x = a.toString();
+  x;
+}
+''');
+  }
+
+  test_obviousType_toString_unqualified() async {
+    await assertNoDiagnostics(r'''
+class A {
+  void m() {
+    var x = toString();
+    x;
+  }
+}
+''');
+  }
+
+  test_pattern_caseInIfStatementInSwitchBody() async {
+    // Reported only because the switch statement case visitor descends into
+    // the case body; see `test_pattern_ifCase` for the same `if-case` outside
+    // of a switch.
+    await assertDiagnosticsFromMarkup(r'''
+void f(Object o) {
+  switch (o) {
+    case int():
+      if (o case [!var a!]) {
+        a;
+      }
+  }
+}
+''');
+  }
+
+  test_pattern_ifCase() async {
+    // Known false negative: `if-case` statements are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+void f(Object o) {
+  if (o case var a) {
+    a;
+  }
+}
+''');
+  }
+
   test_pattern_list_destructured() async {
     await assertNoDiagnostics(r'''
 f() {
@@ -341,6 +563,34 @@ f() {
 f(Object o) {
   switch (o) {
     case (int x, String s):
+  }
+}
+''');
+  }
+
+  test_pattern_recordDeclaration() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f((int, int) r) {
+  var ([!a!], int b) = r;
+  a + b;
+}
+''');
+  }
+
+  test_pattern_switchExpression() async {
+    await assertDiagnosticsFromMarkup(r'''
+int f(Object o) => switch (o) {
+  [!var a!] => a.hashCode,
+};
+''');
+  }
+
+  test_pattern_switchStatement() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(Object o) {
+  switch (o) {
+    case [!var a!]:
+      a;
   }
 }
 ''');

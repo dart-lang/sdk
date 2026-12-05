@@ -151,6 +151,18 @@ extension type N(Null _) implements B<Never> {}
 ''');
   }
 
+  test_functionTypeParameter_null_named() async {
+    await assertNoDiagnostics(r'''
+void f(void Function({Null x}) g) {}
+''');
+  }
+
+  test_functionTypeParameter_null_optionalPositional() async {
+    await assertNoDiagnostics(r'''
+void f(void Function([Null]) g) {}
+''');
+  }
+
   test_instanceField_futureOfNull() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -331,6 +343,18 @@ class D<T> implements C<T> {
     await assertNoDiagnostics(r'''
 class C {
   void m() {}
+}
+''');
+  }
+
+  test_operatorReturnType_overrideChangingType() async {
+    await assertNoDiagnostics(r'''
+class A {
+  Object? operator +(int other) => null;
+}
+class B extends A {
+  @override
+  Null operator +(int other) => null;
 }
 ''');
   }

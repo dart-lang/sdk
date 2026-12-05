@@ -149,9 +149,32 @@ class C {}
 ''');
   }
 
+  test_operator_defined() async {
+    await assertNoDiagnostics(r'''
+class C {
+  /// [operator +]
+  int operator +(int other) => 0;
+}
+''');
+  }
+
   test_operator_index_prefixed_unknown() async {
     await assertDiagnosticsFromMarkup(r'''
 /// Text [[!C.[]!]].
+class C {}
+''');
+  }
+
+  test_operator_prefixed_undefined() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// [[!C.operator +!]]
+class C {}
+''');
+  }
+
+  test_operator_undefined() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// [operator [!+!]]
 class C {}
 ''');
   }

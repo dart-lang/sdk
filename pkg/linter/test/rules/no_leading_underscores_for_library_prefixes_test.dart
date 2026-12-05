@@ -45,6 +45,17 @@ class C {
 ''', code: diag.noLeadingUnderscoresForLibraryPrefixes);
   }
 
+  test_notShadow_field_namedType() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:math' as [!_foo!];
+
+class C {
+  int? foo;
+  void f(_foo.Random r) {}
+}
+''', code: diag.noLeadingUnderscoresForLibraryPrefixes);
+  }
+
   test_notShadow_noConflict() async {
     await assertDiagnosticsFromMarkup('''
 import 'dart:math' as [!_foo!];
@@ -73,6 +84,68 @@ class C {
   void f() {
     print(foo);
     _foo.pi;
+  }
+}
+''', code: diag.noLeadingUnderscoresForLibraryPrefixesShadowed);
+  }
+
+  test_shadow_field_annotation() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as [!_foo!];
+
+class C {
+  int? foo;
+
+  @_foo.A()
+  void f() {}
+}
+''', code: diag.noLeadingUnderscoresForLibraryPrefixesShadowed);
+  }
+
+  test_shadow_field_assignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:io' as [!_foo!];
+
+class C {
+  int? foo;
+  void f() {
+    _foo.exitCode = 0;
+  }
+}
+''', code: diag.noLeadingUnderscoresForLibraryPrefixesShadowed);
+  }
+
+  test_shadow_field_invocation() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:math' as [!_foo!];
+
+class C {
+  int? foo;
+  void f() {
+    _foo.sqrt(1);
+  }
+}
+''', code: diag.noLeadingUnderscoresForLibraryPrefixesShadowed);
+  }
+
+  test_shadow_field_staticQualifier() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  static int x = 0;
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as [!_foo!];
+
+class C {
+  int? foo;
+  void f() {
+    _foo.A.x;
   }
 }
 ''', code: diag.noLeadingUnderscoresForLibraryPrefixesShadowed);

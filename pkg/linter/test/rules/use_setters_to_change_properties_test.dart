@@ -103,6 +103,19 @@ class A {
 ''');
   }
 
+  test_operator() async {
+    // Known false positive: an operator cannot be replaced with a setter.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int x = 0;
+  void operator [!-!](int value) {
+    x = value;
+  }
+}
+''');
+  }
+
   test_setterLike_blockBody() async {
     await assertDiagnosticsFromMarkup(r'''
 abstract class A {

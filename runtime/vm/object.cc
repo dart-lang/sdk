@@ -3269,6 +3269,12 @@ void Class::set_library(const Library& value) const {
 void Class::set_type_parameters(const TypeParameters& value) const {
   ASSERT((num_type_arguments() == kUnknownNumTypeArguments) ||
          is_declared_in_bytecode() || is_prefinalized());
+  if (!value.IsNull() && (declaration_type() != Type::null()) &&
+      (Type::Handle(declaration_type()).arguments() == TypeArguments::null())) {
+    // An unfinalized non-generic class may have had its non-generic
+    // declaration_type_ copied during reload before becoming generic.
+    untag()->set_declaration_type<std::memory_order_release>(Type::null());
+  }
   untag()->set_type_parameters(value.ptr());
 }
 
@@ -3298,6 +3304,14 @@ void Class::set_declaration_instance_type_arguments(
          (declaration_instance_type_arguments() == value.ptr()));
   untag()->set_declaration_instance_type_arguments<std::memory_order_release>(
       value.ptr());
+}
+
+void Class::ClearDeclarationInstanceTypeArguments() const {
+  ASSERT(IsolateGroup::Current()->program_lock()->IsCurrentThreadWriter());
+  if (declaration_instance_type_arguments() != TypeArguments::null()) {
+    untag()->set_declaration_instance_type_arguments<std::memory_order_release>(
+        TypeArguments::null());
+  }
 }
 
 TypeArgumentsPtr Class::GetDeclarationInstanceTypeArguments() const {

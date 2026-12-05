@@ -376,6 +376,31 @@ class A {}
 ''');
   }
 
+  test_late_instance_range() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  [!late var a = f()!];
+}
+int f() => 1;
+''');
+  }
+
+  test_late_static_range() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  static [!late final a = f()!];
+}
+int f() => 1;
+''');
+  }
+
+  test_late_topLevel_range() async {
+    await assertDiagnosticsFromMarkup(r'''
+[!late var a = f()!];
+int f() => 1;
+''');
+  }
+
   test_literal_bool_instance() async {
     await assertNoDiagnostics(r'''
 class A {

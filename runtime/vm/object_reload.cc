@@ -244,6 +244,14 @@ void Class::CopyDeclarationType(const Class& old_cls) const {
   if (old_declaration_type.IsNull()) {
     return;
   }
+  // Only non-generic declaration types rely on Class::declaration_type_ for
+  // canonicalization (see Type::IsDeclarationTypeOf). Generic declaration types
+  // are canonicalized via ObjectStore::canonical_types(), and copying them
+  // would leave stale type arguments if an unfinalized class changes its type
+  // parameters on reload.
+  if (old_declaration_type.arguments() != TypeArguments::null()) {
+    return;
+  }
   set_declaration_type(old_declaration_type);
 }
 
@@ -601,6 +609,44 @@ void Class::CheckReload(const Class& replacement,
   ASSERT(is_enum_class() == replacement.is_enum_class());
   ASSERT(num_native_fields() == replacement.num_native_fields());
 
+  if (is_type_finalized() &&
+      ((NumTypeParameters() != replacement.NumTypeParameters()) ||
+       (NumTypeArguments() != replacement.NumTypeArguments()))) {
+    auto* group_context = context->group_reload_context();
+    bool reject = is_finalized();
+    if (!reject) {
+      // Unfinalized classes are allowed to change type parameters when no
+      // instances exist (see IsolateReload_ChangeInstanceFormat7), unless a
+      // non-reloaded subclass would be left behind pointing to `replacement`.
+      // Direct subclasses suffice: any reloaded subclass runs its own
+      // CheckReload for its subclasses.
+      const GrowableObjectArray& subclasses =
+          GrowableObjectArray::Handle(direct_subclasses_unsafe());
+      if (!subclasses.IsNull()) {
+        auto* class_table = group_context->isolate_group()->class_table();
+        Class& sub = Class::Handle();
+        for (intptr_t i = 0; i < subclasses.Length(); i++) {
+          sub ^= subclasses.At(i);
+          // Reject if `sub` already cached type info (is_type_finalized) and
+          // was not replaced by a reloaded class in the new class table
+          // (unchanged library or removed), since its cached
+          // num_type_arguments_ / super_type would no longer match
+          // `replacement`.
+          if (sub.is_type_finalized() &&
+              (class_table->At(sub.id()) == sub.ptr())) {
+            reject = true;
+            break;
+          }
+        }
+      }
+    }
+    if (reject) {
+      group_context->AddReasonForCancelling(
+          new (context->zone())
+              TypeParametersChanged(context->zone(), *this, replacement));
+      return;
+    }
+  }
   if (is_finalized()) {
     if (!CanReloadFinalized(replacement, context)) return;
   }
@@ -698,16 +744,8 @@ bool Class::RequiresInstanceMorphing(ClassTable* class_table,
 
 bool Class::CanReloadFinalized(const Class& replacement,
                                ProgramReloadContext* context) const {
-  // Make sure the declaration types argument count matches for the two classes.
-  // ex. class A<int,B> {} cannot be replace with class A<B> {}.
   auto group_context = context->group_reload_context();
   auto class_table = group_context->isolate_group()->class_table();
-  if (NumTypeArguments() != replacement.NumTypeArguments()) {
-    group_context->AddReasonForCancelling(
-        new (context->zone())
-            TypeParametersChanged(context->zone(), *this, replacement));
-    return false;
-  }
   if (RequiresInstanceMorphing(class_table, replacement)) {
     ASSERT(id() == replacement.id());
     const classid_t cid = id();

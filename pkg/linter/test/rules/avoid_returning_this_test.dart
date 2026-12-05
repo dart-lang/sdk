@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -156,6 +157,20 @@ class A {
 ''');
   }
 
+  test_methodReturnsThis_containsLocalFunctionWithBlockBody() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A m() {
+    int f() {
+      return 1;
+    }
+    f();
+    return [!this!];
+  }
+}
+''');
+  }
+
   test_methodReturnsThis_inEnum() async {
     await assertDiagnosticsFromMarkup(r'''
 enum A {
@@ -208,5 +223,16 @@ class A {
   }
 }
 ''');
+  }
+
+  test_setterReturnsThis_arrow() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  A set s(int _) => this;
+}
+''',
+      [error(diag.nonVoidReturnForSetter, 12, 1), lint(18, 1)],
+    );
   }
 }

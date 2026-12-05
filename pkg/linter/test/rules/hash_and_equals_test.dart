@@ -115,11 +115,30 @@ extension type E(Object o) {
     );
   }
 
+  test_hashCode_method() async {
+    await assertDiagnostics(
+      r'''
+class C {
+  int hashCode() => 1;
+}
+''',
+      [error(diag.conflictingMethodAndField, 16, 8), lint(16, 8)],
+    );
+  }
+
   test_hashCode_noEqualsEquals() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
   @override
   int get [!hashCode!] => 7;
+}
+''');
+  }
+
+  test_hashCode_setter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  set [!hashCode!](int value) {}
 }
 ''');
   }

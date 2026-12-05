@@ -1435,6 +1435,9 @@ void ProgramReloadContext::RegisterClass(const Class& new_cls) {
   VTIR_Print("Registering class: %s\n", new_cls.ToCString());
   new_cls.set_id(old_cls.id());
   IG->class_table()->SetAt(old_cls.id(), new_cls.ptr());
+  ASSERT(old_cls.IsTopLevel() ||
+         ((IG->class_table()->GetBases(old_cls.id()) == nullptr) &&
+          (IG->class_table()->GetBasesTA(old_cls.id()) == Array::null())));
   new_cls.CopyCanonicalConstants(old_cls);
   new_cls.CopyDeclarationType(old_cls);
   AddBecomeMapping(old_cls, new_cls);
@@ -1581,6 +1584,7 @@ void ProgramReloadContext::CheckpointClasses() {
   RELEASE_ASSERT(IG->class_table() != IG->heap_walk_class_table());
 
   ClassTable* class_table = IG->class_table();
+  class_table->ClearSuperTables();
 
   // For efficiency, we build a set of classes before the reload. This set
   // is used to pair new classes with old classes.
@@ -2904,6 +2908,7 @@ void ProgramReloadContext::AddBecomeMapping(const Object& old,
 
 void ProgramReloadContext::RestoreClassHierarchyInvariants() {
   ClassTable* class_table = IG->class_table();
+  class_table->ClearSuperTables();
   intptr_t num_cids = class_table->NumCids();
 
   // Clear the direct subclasses for all classes.
@@ -2929,6 +2934,7 @@ void ProgramReloadContext::RestoreClassHierarchyInvariants() {
       if (cls.implementor_cid() != kIllegalCid) {
         cls.ClearImplementor();
       }
+      cls.ClearDeclarationInstanceTypeArguments();
     }
   }
 
@@ -2944,6 +2950,7 @@ void ProgramReloadContext::RestoreClassHierarchyInvariants() {
       class_hieararchy_updater.Register(cls);
     }
   }
+  ClassFinalizer::EnsureAllClassSuperTablesUpdated(Thread::Current());
 }
 
 #endif  // !defined(PRODUCT) && !defined(DART_PRECOMPILED_RUNTIME)

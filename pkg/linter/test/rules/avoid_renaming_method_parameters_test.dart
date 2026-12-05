@@ -113,6 +113,17 @@ class D extends C {
 ''');
   }
 
+  test_operator_renamed() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int operator +(int p) => 0;
+}
+class B extends A {
+  int operator +(int [!q!]) => 0;
+}
+''');
+  }
+
   test_optionalPositional_renamed() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {
@@ -205,6 +216,20 @@ class A {
 class B extends A {
   @override
   void m(int _) {}
+}
+''');
+  }
+
+  test_setter_renamed() async {
+    // Known false negative: the overridden member is looked up by the getter
+    // name `s`, so the overridden setter `s=` is not found.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  set s(int p) {}
+}
+class B extends A {
+  set s(int q) {}
 }
 ''');
   }

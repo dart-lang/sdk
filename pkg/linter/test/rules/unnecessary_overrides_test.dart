@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -71,6 +72,21 @@ enum A {
 ''');
   }
 
+  test_getter_blockBody_superCall() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int get x => 0;
+}
+
+class B extends A {
+  @override
+  int get [!x!] {
+    return super.x;
+  }
+}
+''');
+  }
+
   test_getter_expressionFunctionBody_otherTarget() async {
     await assertNoDiagnostics(r'''
 class A {
@@ -104,6 +120,36 @@ class A {
 class C extends A {
   @override
   int get g => super.g as int;
+}
+''');
+  }
+
+  test_getter_static() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  int get x => 0;
+}
+
+class B extends A {
+  static int get x => super.x;
+}
+''',
+      [
+        error(diag.conflictingStaticAndInstance, 68, 1),
+        error(diag.superInInvalidContext, 73, 5),
+      ],
+    );
+  }
+
+  test_getter_static_bothStatic() async {
+    await assertNoDiagnostics(r'''
+class A {
+  static int get x => 0;
+}
+
+class B extends A {
+  static int get x => A.x;
 }
 ''');
   }
@@ -405,6 +451,38 @@ class C extends A {
 ''');
   }
 
+  test_method_static() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  void m() {}
+}
+
+class B extends A {
+  static void m() {
+    super.m();
+  }
+}
+''',
+      [
+        error(diag.conflictingStaticAndInstance, 61, 1),
+        error(diag.superInInvalidContext, 71, 5),
+      ],
+    );
+  }
+
+  test_method_static_unrelatedClass() async {
+    await assertNoDiagnostics(r'''
+class A {
+  void m() {}
+}
+
+class B {
+  static void m() {}
+}
+''');
+  }
+
   test_noSuchMethod() async {
     await assertNoDiagnostics(r'''
 class A {}
@@ -453,6 +531,42 @@ class C extends A {
 ''');
   }
 
+  test_setter_compoundAssignment() async {
+    // Known false positive: the assignment operator is not checked, so
+    // `super.x += value` is treated like forwarding `super.x = value`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnostics(
+      r'''
+class A {
+  int x = 0;
+}
+
+class B extends A {
+  @override
+  set x(int value) {
+    super.x += value;
+  }
+}
+''',
+      [lint(64, 1)],
+    );
+  }
+
+  test_setter_compoundAssignment_parameterRenamed() async {
+    await assertNoDiagnostics(r'''
+class A {
+  int x = 0;
+}
+
+class B extends A {
+  @override
+  set x(int v) {
+    super.x += v;
+  }
+}
+''');
+  }
+
   test_setter_expressionFunctionBody_otherTarget() async {
     await assertNoDiagnostics(r'''
 class A {
@@ -462,6 +576,42 @@ class C extends A {
   final a = A();
   @override
   set x(int value) => a.x = value;
+}
+''');
+  }
+
+  test_setter_ifNullAssignment() async {
+    // Known false positive: the assignment operator is not checked, so
+    // `super.x ??= value` is treated like forwarding `super.x = value`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnostics(
+      r'''
+class A {
+  int? x;
+}
+
+class B extends A {
+  @override
+  set x(int? value) {
+    super.x ??= value;
+  }
+}
+''',
+      [lint(61, 1)],
+    );
+  }
+
+  test_setter_ifNullAssignment_parameterRenamed() async {
+    await assertNoDiagnostics(r'''
+class A {
+  int? x;
+}
+
+class B extends A {
+  @override
+  set x(int? v) {
+    super.x ??= v;
+  }
 }
 ''');
   }
@@ -486,6 +636,20 @@ class A {
 class C extends A {
   @override
   set s(num v) => super.s = v as int;
+}
+''');
+  }
+
+  test_setter_static() async {
+    await assertNoDiagnostics(r'''
+class A {
+  static set x(int v) {}
+}
+
+class B extends A {
+  static set x(int v) {
+    A.x = v;
+  }
 }
 ''');
   }

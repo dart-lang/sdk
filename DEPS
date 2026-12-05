@@ -83,7 +83,7 @@ vars = {
   "gcloud_version": "version:3@584.0.0.chromium.4",
 
   # https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/clang
-  "clang_version": "git_revision:32e6b5082d000a0da4a5af148d63f30d29e95a18",
+  "clang_version": "git_revision:8817a66ccf36c5585c36b424ee3eaf3f2bad6848",
 
   # https://chrome-infra-packages.appspot.com/p/gn/gn
   "gn_version": "git_revision:f6065658b2e06b07853a90b9503013357eb2288e",
@@ -134,23 +134,23 @@ vars = {
   # 'tools/rev_sdk_deps.dart' will rev pkg dependencies to their latest; put an
   # EOL comment after a dependency to instead pin at the current revision.
   "core_rev": "fbb4f2b65905d1d1787d0b9357b96e8e63d07d22",
-  "dartdoc_rev": "4c55e91c953474dc6651f375d8eefff24dc0f307",
-  "ecosystem_rev": "089511113298a25fed9c0b9d05bda0e8a0bb18bf",
+  "dartdoc_rev": "9711249d2a1e2044a4ef06bca830e6c141fd4541",
+  "ecosystem_rev": "d339c861545b493978e3f1710085e8edb603ab0d",
   "flute_rev": "b84119fba67016a80c3eb80765762bcc4d0d0b8d",
   "http_rev": "a4d1d41a07be04f29799e8f81b8188f8925ab160",
   "i18n_rev": "bde721fe67be7cab4054227db858aac220bec305",
   "leak_tracker_rev": "f5620600a5ce1c44f65ddaa02001e200b096e14c", # rolled manually
   "material_color_utilities_rev": "799b6ba2f3f1c28c67cc7e0b4f18e0c7d7f3c03e",
-  "native_rev": "2c63bb68a06658c8116510834f7dde38454522ec",
+  "native_rev": "f4073fdd93daa2ca0c8e6222ca77d5af38ca1f24",
   "protobuf_rev": "19191c8c5881d4a63db804bbed26fa1dcdd17ed0",
   "pub_rev": "9df389a76385f82c1165c7cf93b78807b5ea8890", # rolled manually
   "shelf_rev": "ec6548800a39a09755ef2834a2bbb008840b9a4d",
-  "sync_http_rev": "6666fff944221891182e1f80bf56569338164d72",
+  "sync_http_rev": "6d0b77ff981ae4a570fe70d26afb866f29181471",
   "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",
-  "test_rev": "96d87a1b229f794fee050ef2e2ef688963d0bd3a",
-  "tools_rev": "b4eaf6e10f4ac9744c1646b97ea0b7a6050e2526",
+  "test_rev": "4697f3491ab7582d12a3978def49ef0707112393",
+  "tools_rev": "1ccf1008f67adcb2d602af0d06b6ad2fa59a08cd",
   "vector_math_rev": "cf3b5db7340d317dd3489e5a35434b408020a852",
-  "web_rev": "7a31fbcee73fed29846f544ce4d592017b88078e",
+  "web_rev": "c68b6276c05e77af3e5598b4aaac89c864e75c9d",
   "webdriver_rev": "8e5c611ea242efdc9f597a8a37c38a9c586120ee",
   "webkit_inspection_protocol_rev": "2c255f2a153239d009385774f12eb57e1c3056eb",
 

@@ -425,6 +425,20 @@ class A {
 ''');
   }
 
+  test_public_instancePublic_operator_noAnnotation() async {
+    await assertDiagnostics(
+      r'''
+import 'package:analyzer/src/fine/annotations.dart';
+
+@elementClass
+class A {
+  int operator +(int other) => 0;
+}
+''',
+      [lint(93, 1, name: 'analyzer_element_model_tracking_zero')],
+    );
+  }
+
   test_public_staticPrivate_field_trackedIncludedInId() async {
     await assertDiagnostics(
       r'''

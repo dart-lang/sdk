@@ -42,6 +42,18 @@ void f([!C!] c) {}
 ''');
   }
 
+  test_deprecatedClass_usedInAnnotation() async {
+    await assertDiagnosticsFromMarkup(r'''
+@deprecated
+class A {
+  const A();
+}
+
+@[!A!]()
+void f() {}
+''');
+  }
+
   test_deprecatedClass_usedInClassTypeAlias() async {
     await assertDiagnosticsFromMarkup(r'''
 @deprecated
@@ -293,6 +305,44 @@ import 'lib.dart' show C;
     );
   }
 
+  test_deprecatedConstructor_usedInAnnotation_named() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  const A.named();
+}
+
+@A.[!named!]()
+void f() {}
+''');
+  }
+
+  test_deprecatedConstructor_usedInAnnotation_unnamed() async {
+    // Known false negative: in `@A()` only the class name `A` is checked, not
+    // the unnamed constructor that the annotation invokes.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  @deprecated
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
+  test_deprecatedConstructor_usedInDotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  A.named();
+}
+
+A f() => .[!named!]();
+''');
+  }
+
   test_deprecatedConstructor_usedInRedirectingConstructorInitializer() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {
@@ -324,6 +374,17 @@ class A {
 class B extends A {
   [!B();!]
 }
+''');
+  }
+
+  test_deprecatedConstructor_usedInTearOff() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  A.named();
+}
+
+var f = [!A.named!];
 ''');
   }
 
@@ -470,6 +531,29 @@ void f(A a) {
 ''');
   }
 
+  test_deprecatedField_usedInCascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  int f = 0;
+}
+
+void g(A a) {
+  a..[!f!];
+}
+''');
+  }
+
+  test_deprecatedField_usedInConstructorInitializer() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  int f;
+  A() : [!f!] = 0;
+}
+''');
+  }
+
   test_deprecatedField_usedInDeprecatedClass() async {
     await assertNoDiagnostics(r'''
 class A {
@@ -498,6 +582,29 @@ class A {
 void f(A a) {
   a.f;
   a.f = 1;
+}
+''');
+  }
+
+  test_deprecatedField_usedInDotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  static A f = A();
+}
+
+A g() => .[!f!];
+''');
+  }
+
+  test_deprecatedField_usedInForEach() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  int f = 0;
+  void g() {
+    for ([!f!] in [0]) {}
+  }
 }
 ''');
   }
@@ -580,6 +687,48 @@ void f(C c) {
 ''');
   }
 
+  test_deprecatedIndexOperator_usedInCascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  int operator [](int i) => 0;
+}
+
+void f(A a) {
+  a[!..[0]!];
+}
+''');
+  }
+
+  test_deprecatedIndexOperator_usedInCascade_chain() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  @deprecated
+  A operator [](int i) => this;
+}
+
+void f(A a) {
+  a..[0][0];
+}
+''',
+      [lint(76, 5), lint(76, 8)],
+    );
+  }
+
+  test_deprecatedIndexOperator_usedInCascadeAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  void operator []=(int i, int v) {}
+}
+
+void f(A a) {
+  a[!..[0]!] = 1;
+}
+''');
+  }
+
   test_deprecatedLibrary_export() async {
     newFile('$testPackageLibPath/lib.dart', r'''
 @deprecated
@@ -635,6 +784,16 @@ import 'lib.dart';
     );
   }
 
+  test_deprecatedLocalVariable_usedInForEach() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  @deprecated
+  var a = 0;
+  for ([!a!] in [0]) {}
+}
+''');
+  }
+
   test_deprecatedMethod() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {
@@ -645,6 +804,18 @@ class A {
     [!m!]();
   }
 }
+''');
+  }
+
+  test_deprecatedMethod_usedInCommentReference() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  void m() {}
+}
+
+/// [A.[!m!]]
+void f() {}
 ''');
   }
 
@@ -674,6 +845,17 @@ class B extends A {
     m();
   }
 }
+''');
+  }
+
+  test_deprecatedMethod_usedInDotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  static A m() => A();
+}
+
+A f() => .[!m!]();
 ''');
   }
 
@@ -712,6 +894,23 @@ class C {
 
 var x = [!C.named!]();
 ''');
+  }
+
+  test_deprecatedNamedConstructor_usedInRedirectingConstructorInitializer() async {
+    // Known false positive: `this.a()` is reported twice, once for the whole
+    // invocation, and once for the constructor name `a`, which is not skipped
+    // as it is in `super.a()`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnostics(
+      r'''
+class A {
+  @deprecated
+  A.a();
+  A.b() : this.a();
+}
+''',
+      [lint(43, 8), lint(48, 1)],
+    );
   }
 
   test_deprecatedNamedConstructor_usedInSuperConstructorCall() async {
@@ -758,6 +957,46 @@ class C {
 }
 void f(C c) {
   [!c + 1!];
+}
+''');
+  }
+
+  test_deprecatedOperator_binary() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  A operator +(A other) => this;
+}
+
+void f(A a) {
+  [!a + a!];
+}
+''');
+  }
+
+  test_deprecatedOperator_unary() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  A operator -() => this;
+}
+
+void f(A a) {
+  [!-a!];
+}
+''');
+  }
+
+  test_deprecatedOperator_usedInCascadeCompoundAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A f = A();
+  @deprecated
+  A operator +(int other) => this;
+}
+
+void f(A a) {
+  a[!..f += 1!];
 }
 ''');
   }

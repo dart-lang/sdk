@@ -308,6 +308,10 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
     : class_table_(nullptr),
       cached_class_table_table_(nullptr),
       object_store_(object_store),
+#if !defined(DART_PRECOMPILED_RUNTIME)
+      cached_class_table_bases_(nullptr),
+      cached_class_table_bases_ta_(nullptr),
+#endif
       class_table_allocator_(),
       embedder_data_(embedder_data),
       thread_pool_(),
@@ -382,6 +386,10 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
   heap_walk_class_table_ = class_table_ =
       new ClassTable(&class_table_allocator_);
   cached_class_table_table_.store(class_table_->table());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  cached_class_table_bases_.store(class_table_->bases());
+  cached_class_table_bases_ta_.store(class_table_->bases_ta());
+#endif
   memset(&native_assets_api_, 0, sizeof(NativeAssetsApi));
 
   Roots::SetCurrent(roots());
@@ -3962,6 +3970,10 @@ void IsolateGroup::CloneClassTableForReload() {
   RELEASE_ASSERT(class_table_ == heap_walk_class_table_);
   class_table_ = class_table_->Clone();
   set_cached_class_table_table(nullptr);
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  set_cached_class_table_bases(nullptr);
+  set_cached_class_table_bases_ta(nullptr);
+#endif
 }
 
 void IsolateGroup::RestoreOriginalClassTable() {
@@ -3969,6 +3981,10 @@ void IsolateGroup::RestoreOriginalClassTable() {
   class_table_allocator_.Free(class_table_);
   class_table_ = heap_walk_class_table_;
   set_cached_class_table_table(class_table_->table());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  set_cached_class_table_bases(class_table_->bases());
+  set_cached_class_table_bases_ta(class_table_->bases_ta());
+#endif
 }
 
 void IsolateGroup::DropOriginalClassTable() {
@@ -3976,6 +3992,10 @@ void IsolateGroup::DropOriginalClassTable() {
   class_table_allocator_.Free(heap_walk_class_table_);
   heap_walk_class_table_ = class_table_;
   set_cached_class_table_table(class_table_->table());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  set_cached_class_table_bases(class_table_->bases());
+  set_cached_class_table_bases_ta(class_table_->bases_ta());
+#endif
 }
 #endif
 

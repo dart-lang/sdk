@@ -130,6 +130,25 @@ augment class A {
 ''');
   }
 
+  test_mutableClass_hashCodeMethod() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  void hashCode() {}
+}
+''',
+      [lint(12, 4), error(diag.conflictingMethodAndField, 17, 8)],
+    );
+  }
+
+  test_mutableClass_hashCodeSetter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  [!set!] hashCode(int value) {}
+}
+''');
+  }
+
   test_subtypeOfImmutableClass() async {
     await assertNoDiagnostics(r'''
 import 'package:meta/meta.dart';

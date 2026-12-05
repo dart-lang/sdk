@@ -93,6 +93,16 @@ final future = Future<Future<int>>.value(Future<int>.value(1));
 ''');
   }
 
+  test_asyncBlock_awaited_getter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  Future<int> get g async {
+    return [!await!] Future.value(1);
+  }
+}
+''');
+  }
+
   test_asyncBlock_awaited_instanceMethod() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {
@@ -129,6 +139,50 @@ class A {
   }
 }
 final future = Future.value(1);
+''');
+  }
+
+  test_asyncBlock_awaited_localFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  Future<int> g() async {
+    return [!await!] Future.value(1);
+  }
+
+  g();
+}
+''');
+  }
+
+  test_asyncBlock_awaited_localFunction_inTry() async {
+    await assertDiagnosticsFromMarkup(r'''
+Future<void> f() async {
+  try {
+    Future<int> g() async {
+      return [!await!] Future.value(1);
+    }
+
+    g();
+  } finally {}
+}
+''');
+  }
+
+  test_asyncBlock_awaited_operator() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  Future<int> operator +(int other) async {
+    return [!await!] Future.value(1);
+  }
+}
+''');
+  }
+
+  test_asyncBlock_awaited_topLevelGetter() async {
+    await assertDiagnosticsFromMarkup(r'''
+Future<int> get g async {
+  return [!await!] Future.value(1);
+}
 ''');
   }
 

@@ -382,6 +382,17 @@ f(int b) {
 ''');
   }
 
+  test_operator_assignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int operator +(int other) {
+    [!other = 5!];
+    return other;
+  }
+}
+''');
+  }
+
   test_postfixOperation() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(int p) {
@@ -430,6 +441,14 @@ void f(String? p) {
     int p = 2;
     p = 3;
   }
+}
+''');
+  }
+
+  test_topLevelSetter_assignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+set x(int value) {
+  [!value = 5!];
 }
 ''');
   }

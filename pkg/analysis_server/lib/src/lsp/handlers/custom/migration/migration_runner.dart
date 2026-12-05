@@ -56,7 +56,17 @@ class MigrationRunner({
   final ProgressReporter _progressReporter =
       progressReporter ?? ProgressReporter.noop;
 
+  /// The time this migration started, in milliseconds since the epoch, which
+  /// is sent with each of its analytics events to group them.
+  final int _migrateSessionId = DateTime.now().millisecondsSinceEpoch;
+
   this : super(server);
+
+  /// Whether any package was last raised to an SDK version that has clean up
+  /// fixes to look for.
+  bool get _hasCleanUpToCheck => _lastBumpRounds.values.any(
+    (round) => cleanUpLintsRegistry[round.toSdkVersion]?.isNotEmpty ?? false,
+  );
 
   /// Runs the migration runner.
   ///
@@ -273,6 +283,7 @@ class MigrationRunner({
   Future<ErrorOr<List<SourceFileEdit>>> _computeMigrationEdits(
     List<MigrationStep> steps,
   ) async {
+    var stopwatch = Stopwatch()..start();
     var schedule = MigrationSchedule.plan(
       pubspecs: pubspecTargets,
       summaryBuilder: summaryBuilder,
@@ -280,6 +291,7 @@ class MigrationRunner({
       steps: steps,
     );
 
+    int? cleanupCheckDurationMs;
     try {
       for (
         var round = schedule.nextRound();
@@ -289,14 +301,24 @@ class MigrationRunner({
         await _runRound(schedule, round, steps);
         schedule.completeRound(round);
       }
-      if (!steps.runCleanup) {
+      // Without any clean up fixes to look for, there's no check to run, so no
+      // duration is sent rather than one of 0.
+      if (!steps.runCleanup && _hasCleanUpToCheck) {
+        var cleanupCheckStopwatch = Stopwatch()..start();
         await _recordAvailableCleanUp();
+        cleanupCheckDurationMs = cleanupCheckStopwatch.elapsedMilliseconds;
       }
     } finally {
       // Revert all temporary overlays back to their original state.
       await revertOverlays();
     }
 
+    _sendRunMetrics(
+      schedule,
+      steps,
+      durationMs: stopwatch.elapsedMilliseconds,
+      cleanupCheckDurationMs: cleanupCheckDurationMs,
+    );
     return success(_fileEdits);
   }
 
@@ -482,6 +504,49 @@ class MigrationRunner({
     }
   }
 
+  /// Sends one run event for this migration, which runs [steps] as planned by
+  /// [schedule].
+  ///
+  /// [durationMs] is the time from when the migration started, after any
+  /// analysis in progress finished, until the edits are computed and the
+  /// temporary overlays are reverted.
+  ///
+  /// [cleanupCheckDurationMs] is the time spent looking for the clean up fixes
+  /// that the summary lists without applying them. It's `null` when the user
+  /// opted in to the clean up step, which applies them instead, or when there
+  /// were no clean up fixes to look for.
+  void _sendRunMetrics(
+    MigrationSchedule schedule,
+    List<MigrationStep> steps, {
+    required int durationMs,
+    required int? cleanupCheckDurationMs,
+  }) {
+    // The event is sent even when every package is skipped, so a request with
+    // nothing to migrate is still counted. The versions come from the plan
+    // rather than from a round, since no round runs in that case.
+    var fromSdkVersion = schedule.lowestSupportedSdkVersion;
+    var toSdkVersion = targetSdk;
+    if (toSdkVersion == null && fromSdkVersion != null) {
+      // Without the prepare or bump step, packages stay at the version they're
+      // on.
+      toSdkVersion = steps.runPrepare || steps.runBump
+          ? nextSdkVersion(fromSdkVersion)
+          : fromSdkVersion;
+    }
+    server.analyticsManager.sendMigrationRun(
+      fromSdkVersion: fromSdkVersion?.majorMinor,
+      toSdkVersion: toSdkVersion?.majorMinor,
+      targetSdk: targetSdk != null,
+      prepare: steps.runPrepare,
+      bump: steps.runBump,
+      cleanup: steps.runCleanup,
+      apply: summaryBuilder.apply,
+      durationMs: durationMs,
+      cleanupCheckDurationMs: cleanupCheckDurationMs,
+      migrateSessionId: _migrateSessionId,
+    );
+  }
+
   /// Checks everything that can stop [package] from reaching [round]'s SDK
   /// version, before anything has been changed.
   ///
@@ -550,3 +615,9 @@ class _ValidatedPackage({
   /// The edit that raises the package's SDK constraint to the round's version.
   required final PubspecEdit bumpEdit,
 });
+
+extension on Version {
+  /// The major and minor parts of this version, such as `3.11`, which is how
+  /// analytics reports SDK versions.
+  String get majorMinor => '$major.$minor';
+}

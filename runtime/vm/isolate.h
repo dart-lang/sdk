@@ -455,6 +455,32 @@ class IsolateGroup : public IntrusiveDListEntry<IsolateGroup> {
     return OFFSET_OF(IsolateGroup, cached_class_table_table_);
   }
 
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  classid_t** cached_class_table_bases() {
+    return cached_class_table_bases_.load();
+  }
+  void set_cached_class_table_bases(classid_t** cached_class_table_bases) {
+    cached_class_table_bases_.store(cached_class_table_bases);
+  }
+  static intptr_t cached_class_table_bases_offset() {
+    COMPILE_ASSERT(sizeof(IsolateGroup::cached_class_table_bases_) ==
+                   kWordSize);
+    return OFFSET_OF(IsolateGroup, cached_class_table_bases_);
+  }
+
+  ArrayPtr* cached_class_table_bases_ta() {
+    return cached_class_table_bases_ta_.load();
+  }
+  void set_cached_class_table_bases_ta(ArrayPtr* cached_class_table_bases_ta) {
+    cached_class_table_bases_ta_.store(cached_class_table_bases_ta);
+  }
+  static intptr_t cached_class_table_bases_ta_offset() {
+    COMPILE_ASSERT(sizeof(IsolateGroup::cached_class_table_bases_ta_) ==
+                   kWordSize);
+    return OFFSET_OF(IsolateGroup, cached_class_table_bases_ta_);
+  }
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+
   void set_object_store(ObjectStore* object_store);
   static intptr_t object_store_offset() {
     COMPILE_ASSERT(sizeof(IsolateGroup::object_store_) == kWordSize);
@@ -908,6 +934,10 @@ class IsolateGroup : public IntrusiveDListEntry<IsolateGroup> {
   ClassTable* class_table_;
   AcqRelAtomic<ClassPtr*> cached_class_table_table_;
   std::unique_ptr<ObjectStore> object_store_;
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  AcqRelAtomic<classid_t**> cached_class_table_bases_;
+  AcqRelAtomic<ArrayPtr*> cached_class_table_bases_ta_;
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
   // End accessed from generated code.
 
   ClassTableAllocator class_table_allocator_;
