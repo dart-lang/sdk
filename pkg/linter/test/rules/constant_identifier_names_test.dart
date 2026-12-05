@@ -156,6 +156,23 @@ enum Foo {
 ''');
   }
 
+  test_localConstant() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  const [!DEBUG!] = 1;
+  DEBUG;
+}
+''');
+  }
+
+  test_localConstant_forParts() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  for (const [!DEBUG!] = 1; DEBUG > 2;) {}
+}
+''');
+  }
+
   test_recordFieldDestructured() async {
     await assertDiagnosticsFromMarkup(r'''
 f(Object o) {

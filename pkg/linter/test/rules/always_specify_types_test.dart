@@ -294,6 +294,22 @@ class C {
 ''');
   }
 
+  test_constructorTearoff_implicitInstantiation() async {
+    // Known false negative: the type arguments of a constructor tear-off that
+    // are inferred from the context are not reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C<T> {
+  C();
+  C.named();
+}
+void f() {
+  C<int> Function() g = C.new;
+  C<int> Function() h = C.named;
+}
+''');
+  }
+
   test_constructorTearoff_keptGeneric() async {
     await assertNoDiagnostics(r'''
 void f() {
@@ -1035,6 +1051,18 @@ f() {
   switch ((1, 2)) {
     case (int a, int b):
   }
+}
+''');
+  }
+
+  test_redirectingFactory_implicitTypeArgument() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {
+  A.a();
+  factory A() = [!B!];
+}
+class B<T> extends A<T> {
+  B() : super.a();
 }
 ''');
   }

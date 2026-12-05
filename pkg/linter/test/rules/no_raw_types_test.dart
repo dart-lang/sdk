@@ -151,7 +151,7 @@ void f(dynamic x) {
   test_localVariable_extensionType_missingTypeArg() async {
     await assertDiagnosticsFromMarkup(r'''
 extension type E<T>(int i) {}
-    
+
 void f() {
   [!E!] e = E(1);
 }
@@ -161,7 +161,7 @@ void f() {
   test_localVariable_extensionType_withTypeArg() async {
     await assertNoDiagnostics(r'''
 extension type E<T>(int i) {}
-    
+
 void f() {
   E<int> e = E<int>(1);
 }
@@ -282,6 +282,48 @@ abstract class C {
 class D extends C {
   D([!List!] super.a);
 }
+''');
+  }
+
+  test_redirectingFactoryConstructor_missingTypeArg() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A();
+  factory A.b() = [!B!];
+}
+class B<T> implements A {}
+''');
+  }
+
+  test_redirectingFactoryConstructor_typeAlias_fullyInstantiated() async {
+    await assertNoDiagnostics(r'''
+class A {
+  A();
+  factory A.b() = G;
+}
+class B<T> implements A {}
+typedef G = B<dynamic>;
+''');
+  }
+
+  test_redirectingFactoryConstructor_typeAlias_missingTypeArg() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A();
+  factory A.b() = [!E!];
+}
+class B<T> implements A {}
+typedef E<T> = B<T>;
+''');
+  }
+
+  test_redirectingFactoryConstructor_withTypeArg() async {
+    await assertNoDiagnostics(r'''
+class A {
+  A();
+  factory A.b() = B<int>;
+}
+class B<T> implements A {}
 ''');
   }
 

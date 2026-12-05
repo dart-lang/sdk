@@ -18,6 +18,16 @@ class UnnecessaryNullableForFinalVariableDeclarationsTest extends LintRuleTest {
   String get lintRule =>
       LintNames.unnecessary_nullable_for_final_variable_declarations;
 
+  test_forLoopVariable_nullableType() async {
+    // Known false negative: `for` loop variable declarations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+void f() {
+  for (final int? a = 1; a != 2;) {}
+}
+''');
+  }
+
   test_list() async {
     await assertDiagnosticsFromMarkup(r'''
 f() {

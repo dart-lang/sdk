@@ -17,6 +17,16 @@ class NoWildcardVariableUsesTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.no_wildcard_variable_uses;
 
+  test_commentReference_param() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.4
+// (pre wildcard-variables)
+
+/// [[!_!]].
+void f(int _) {}
+''');
+  }
+
   test_constructor() async {
     await assertNoDiagnostics(r'''
 // @dart = 3.4
@@ -113,6 +123,72 @@ class C {
 
 f(int __) {
   print([!__!]);
+}
+''');
+  }
+
+  test_param_assignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.4
+// (pre wildcard-variables)
+
+void f(int _) {
+  [!_!] = 1;
+}
+''');
+  }
+
+  test_param_call() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.4
+// (pre wildcard-variables)
+
+void f(void Function() _) {
+  [!_!]();
+}
+''');
+  }
+
+  test_param_compoundAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.4
+// (pre wildcard-variables)
+
+void f(int _) {
+  [!_!] += 1;
+}
+''');
+  }
+
+  test_param_forIn() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.4
+// (pre wildcard-variables)
+
+void f(int _) {
+  for ([!_!] in [1]) {}
+}
+''');
+  }
+
+  test_param_increment() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.4
+// (pre wildcard-variables)
+
+void f(int _) {
+  [!_!]++;
+}
+''');
+  }
+
+  test_param_receiver() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.4
+// (pre wildcard-variables)
+
+void f(int _) {
+  [!_!].isEven;
 }
 ''');
   }

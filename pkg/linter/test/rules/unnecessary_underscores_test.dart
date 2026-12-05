@@ -17,6 +17,22 @@ class UnnecessaryUnderscoresTest extends LintRuleTest {
   @override
   String get lintRule => 'unnecessary_underscores';
 
+  test_closure_parameter_unused() async {
+    await assertDiagnosticsFromMarkup(r'''
+var f = (int [!__!]) {};
+''');
+  }
+
+  test_closure_parameter_used() async {
+    // Known false positive: closure bodies are not searched for references.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+var f = (int [!__!]) {
+  print(__);
+};
+''');
+  }
+
   test_commentReferenceFunction() async {
     await assertNoDiagnostics('''
 /// This is a reference to [__].
@@ -42,6 +58,24 @@ class C(int __) {
 ''');
   }
 
+  test_constructor_parameter_unused() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  C(int [!__!]);
+}
+''');
+  }
+
+  test_constructor_parameter_used() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C(int __) {
+    print(__);
+  }
+}
+''');
+  }
+
   test_enum_field_unused() async {
     await assertNoDiagnostics(r'''
 enum E {
@@ -61,6 +95,15 @@ class C(final int __);
     await assertNoDiagnostics(r'''
 class C {
   int __ = 0;
+}
+''');
+  }
+
+  test_forIn_target_used() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  int __ = 0;
+  for (__ in [1]) {}
 }
 ''');
   }
@@ -99,6 +142,21 @@ void f(int _, int __) {}
     await assertNoDiagnostics(r'''
 void f(int _, int __) {
   print(__);
+}
+''');
+  }
+
+  test_functionType_parameter() async {
+    await assertDiagnosticsFromMarkup(r'''
+typedef F = void Function(int [!__!]);
+''');
+  }
+
+  test_local_assigned() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  int __ = 0;
+  __ = 1;
 }
 ''');
   }
@@ -146,10 +204,36 @@ f() {
 ''');
   }
 
+  test_method_parameter_used() async {
+    await assertNoDiagnostics(r'''
+class C {
+  void m(int __) {
+    print(__);
+  }
+}
+''');
+  }
+
   test_method_unused() async {
     await assertNoDiagnostics(r'''
 class A {
   __() {}
+}
+''');
+  }
+
+  test_operator_parameter_unused() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  int operator +(int [!__!]) => 0;
+}
+''');
+  }
+
+  test_operator_parameter_used() async {
+    await assertNoDiagnostics(r'''
+class C {
+  int operator +(int __) => __;
 }
 ''');
   }
@@ -161,9 +245,51 @@ class C(final int _, final int __);
 ''');
   }
 
+  test_primaryConstructor_parameter_used() async {
+    await assertNoDiagnostics(r'''
+class C(int __) {
+  this {
+    print(__);
+  }
+}
+''');
+  }
+
+  test_setter_parameter_unused() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  set s(int [!__!]) {}
+}
+''');
+  }
+
+  test_setter_parameter_used() async {
+    await assertNoDiagnostics(r'''
+class C {
+  set s(int __) {
+    print(__);
+  }
+}
+''');
+  }
+
   test_topLevelFunction_unused() async {
     await assertNoDiagnostics(r'''
 __() {}
+''');
+  }
+
+  test_topLevelSetter_parameter_unused() async {
+    await assertDiagnosticsFromMarkup(r'''
+set s(int [!__!]) {}
+''');
+  }
+
+  test_topLevelSetter_parameter_used() async {
+    await assertNoDiagnostics(r'''
+set s(int __) {
+  print(__);
+}
 ''');
   }
 

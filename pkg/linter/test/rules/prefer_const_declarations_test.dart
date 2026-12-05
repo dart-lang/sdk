@@ -54,6 +54,16 @@ class C<T> {}
 ''');
   }
 
+  test_forLoopVariable_final_intLiteral() async {
+    // Known false negative: `for` loop variable declarations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+void f() {
+  for (final a = 1; a < 2;) {}
+}
+''');
+  }
+
   test_instanceField_final_listLiteral_const() async {
     await assertNoDiagnostics(r'''
 class C {
@@ -66,6 +76,15 @@ class C {
     await assertNoDiagnostics(r'''
 void f() {
   const x = const [];
+}
+''');
+  }
+
+  test_localVariable_final_annotated() async {
+    await assertDiagnosticsFromMarkup(r'''
+const a = 0;
+void f() {
+  [!@a final b = 1!];
 }
 ''');
   }
@@ -185,6 +204,14 @@ void f() {
 ''');
   }
 
+  test_localVariable_late_final() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  [!late final a = 1!];
+}
+''');
+  }
+
   test_localVariable_listLiteral_final_typed() async {
     await assertNoDiagnostics(r'''
 void f() {
@@ -271,6 +298,16 @@ class C {
 ''');
   }
 
+  test_staticField_final_annotated_multiple() async {
+    await assertDiagnosticsFromMarkup(r'''
+const a = 0;
+class C {
+  @a
+  static [!final b = 1, c = 2!];
+}
+''');
+  }
+
   test_staticField_final_listLiteral() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -291,6 +328,14 @@ class C {
     await assertDiagnosticsFromMarkup(r'''
 class C {
   static [!final x = null!];
+}
+''');
+  }
+
+  test_staticField_late_final() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  static [!late final a = 1!];
 }
 ''');
   }
@@ -351,6 +396,14 @@ const record = (number: 123, name: "Main", type: "Street");
 ''');
   }
 
+  test_topLevelVariable_final_annotated_multiple() async {
+    await assertDiagnosticsFromMarkup(r'''
+const a = 0;
+@a
+[!final b = 1, c = 2!];
+''');
+  }
+
   test_topLevelVariable_final_doubleLiteral() async {
     await assertDiagnosticsFromMarkup(r'''
 [!final x = 1.3!];
@@ -391,6 +444,12 @@ final o9 = {};
     await assertDiagnosticsFromMarkup(r'''
 const x = const [];
 [!final y = x!];
+''');
+  }
+
+  test_topLevelVariable_late_final() async {
+    await assertDiagnosticsFromMarkup(r'''
+[!late final a = 1!];
 ''');
   }
 

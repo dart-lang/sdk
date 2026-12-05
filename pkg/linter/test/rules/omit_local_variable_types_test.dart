@@ -225,6 +225,20 @@ String f() {
   }
 
   /// https://github.com/dart-lang/linter/issues/3016
+  test_typeNeededForInference_importPrefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+T f<T>() => throw 0;
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as a;
+void g() {
+  int x = a.f();
+  x;
+}
+''');
+  }
+
+  /// https://github.com/dart-lang/linter/issues/3016
   test_typeParamProvided() async {
     await assertDiagnosticsFromMarkup(r'''
 T bar<T>(dynamic d) => d;

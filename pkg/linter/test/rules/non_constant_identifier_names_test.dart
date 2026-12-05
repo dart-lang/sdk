@@ -646,6 +646,31 @@ C<int>;
     );
   }
 
+  test_instanceGetter_upper() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int get [!Foo!] => 0;
+}
+''');
+  }
+
+  test_instanceSetter_upper() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  set [!Foo!](int _) {}
+}
+''');
+  }
+
+  test_localFunction_upper() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  void [!Foo!]() {}
+  Foo();
+}
+''');
+  }
+
   test_localVariable_const_allCaps() async {
     await assertNoDiagnostics(r'''
 void f() {
@@ -767,6 +792,18 @@ void _fun() {} //OK
   test_topLevelFunction_private_snakeCase() async {
     await assertDiagnosticsFromMarkup(r'''
 void [!_fun_bar!]() {}
+''');
+  }
+
+  test_topLevelGetter_upper() async {
+    await assertDiagnosticsFromMarkup(r'''
+int get [!Foo!] => 0;
+''');
+  }
+
+  test_topLevelSetter_upper() async {
+    await assertDiagnosticsFromMarkup(r'''
+set [!Foo!](int _) {}
 ''');
   }
 

@@ -159,6 +159,29 @@ void f(int p) {
 ''');
   }
 
+  test_localFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart=3.12
+void f() {
+  void g([!int a!]) {}
+  g(1);
+}
+''');
+  }
+
+  test_localFunction_reassigned() async {
+    await assertNoDiagnostics(r'''
+// @dart=3.12
+void f() {
+  void g(int a) {
+    a++;
+  }
+
+  g(1);
+}
+''');
+  }
+
   test_method() async {
     await assertDiagnosticsFromMarkup(r'''
 // @dart=3.12
@@ -413,6 +436,13 @@ void f([String? _]) { }
     await assertNoDiagnostics(r'''
 // @dart=3.12
 void f(int _){ }
+''');
+  }
+
+  test_topLevelSetter() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart=3.12
+set s([!int v!]) {}
 ''');
   }
 }
