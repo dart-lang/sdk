@@ -617,6 +617,139 @@ V1: ClassDeclaration
 ''');
   }
 
+  void test_extensionType_disabled_single() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+extension type A<out T>(Object? it) { }
+//               ^^^
+// [diag.experimentNotEnabledOffByDefault] This requires the experimental 'variance' language feature to be enabled.
+''', featureSet: _disabledFeatureSet);
+
+    var node = parseResult.findNode.singleExtensionTypeDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionTypeDeclaration2
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: out
+          name: T
+      rightBracket: >
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      requiredPositionalFormalParameters
+        RegularFormalParameter
+          type: NamedType
+            name: Object
+            question: ?
+          name: it
+      rightParenthesis: )
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionTypeDeclaration
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: out
+          name: T
+      rightBracket: >
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      parameter: RegularFormalParameter
+        type: NamedType
+          name: Object
+          question: ?
+        name: it
+      rightParenthesis: )
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  void test_extensionType_enabled_multiple() {
+    var parseResult = parseTestCodeWithDiagnostics(
+      'extension type A<in T, inout U, out V, W>(Object? it) { }',
+      featureSet: _enabledFeatureSet,
+    );
+
+    var node = parseResult.findNode.singleExtensionTypeDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionTypeDeclaration2
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: in
+          name: T
+        TypeParameter
+          varianceKeyword: inout
+          name: U
+        TypeParameter
+          varianceKeyword: out
+          name: V
+        TypeParameter
+          name: W
+      rightBracket: >
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      requiredPositionalFormalParameters
+        RegularFormalParameter
+          type: NamedType
+            name: Object
+            question: ?
+          name: it
+      rightParenthesis: )
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionTypeDeclaration
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    typeParameters: TypeParameterList
+      leftBracket: <
+      typeParameters
+        TypeParameter
+          varianceKeyword: in
+          name: T
+        TypeParameter
+          varianceKeyword: inout
+          name: U
+        TypeParameter
+          varianceKeyword: out
+          name: V
+        TypeParameter
+          name: W
+      rightBracket: >
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      parameter: RegularFormalParameter
+        type: NamedType
+          name: Object
+          question: ?
+        name: it
+      rightParenthesis: )
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
   void test_function_disabled() {
     var parseResult = parseTestCodeWithDiagnostics(
       r'''void A(in int value) {}
