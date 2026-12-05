@@ -193,6 +193,39 @@ extension /*[0*/E/*0]*/ on Object {
 ''');
   }
 
+  test_field_docOnDeclaration_ok() async {
+    await assertNoDiagnostics(r'''
+/// Doc.
+class C {
+  /// Doc.
+  int x = 0, y = 1;
+}
+''');
+  }
+
+  test_getterAndSetter_getterDoc_ok() async {
+    await assertNoDiagnostics(r'''
+/// Doc.
+class C {
+  /// Doc.
+  int get x => 0;
+
+  set x(int value) {}
+}
+''');
+  }
+
+  test_getterAndSetter_noDoc() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// Doc.
+class C {
+  int get /*[0*/x/*0]*/ => 0;
+
+  set /*[1*/x/*1]*/(int value) {}
+}
+''');
+  }
+
   /// https://github.com/dart-lang/linter/issues/4521
   test_internalClass() async {
     await assertDiagnostics(
@@ -302,6 +335,15 @@ var f = 1;
 ''');
   }
 
+  test_method_inClass() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// Doc.
+class C {
+  void [!m!]() {}
+}
+''');
+  }
+
   test_mixin_method() async {
     await assertDiagnosticsFromMarkup(r'''
 /// A mixin M.
@@ -317,6 +359,15 @@ mixin M {
   @override
   String toString() => '';
 }''');
+  }
+
+  test_operator() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// Doc.
+class C {
+  int operator [!+!](int other) => 0;
+}
+''');
   }
 
   test_partFile() async {
@@ -544,6 +595,47 @@ final class /*[1*/A/*1]*/ extends S {}
 ''');
   }
 
+  test_setter_noGetter() async {
+    // Known false negative: a setter is checked only together with an
+    // undocumented getter with the same name.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+/// Doc.
+class C {
+  set x(int value) {}
+}
+''');
+  }
+
+  test_topLevelFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+void [!f!]() {}
+''');
+  }
+
+  test_topLevelFunction_main_ok() async {
+    await assertNoDiagnostics(r'''
+void main() {}
+''');
+  }
+
+  test_topLevelGetterAndSetter_getterDoc_ok() async {
+    await assertNoDiagnostics(r'''
+/// Doc.
+int get x => 0;
+
+set x(int value) {}
+''');
+  }
+
+  test_topLevelGetterAndSetter_noDoc() async {
+    await assertDiagnosticsFromMarkup(r'''
+int get /*[0*/x/*0]*/ => 0;
+
+set /*[1*/x/*1]*/(int value) {}
+''');
+  }
+
   test_topLevelMembers() async {
     await assertDiagnosticsFromMarkup(r'''
 int /*[0*/g/*0]*/ = 1;
@@ -557,6 +649,22 @@ int get /*[2*/z/*2]*/ => 0;
 int _h = 1;
 typedef _T = void Function();
 int get _z => 0;
+''');
+  }
+
+  test_topLevelSetter_noGetter() async {
+    // Known false negative: a setter is checked only together with an
+    // undocumented getter with the same name.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+set x(int value) {}
+''');
+  }
+
+  test_topLevelVariable_docOnDeclaration_ok() async {
+    await assertNoDiagnostics(r'''
+/// Doc.
+int x = 0, y = 1;
 ''');
   }
 }

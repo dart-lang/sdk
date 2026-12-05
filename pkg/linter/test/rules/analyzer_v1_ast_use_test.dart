@@ -105,6 +105,23 @@ void foo() {}
 ''');
   }
 
+  test_constructor_annotation_unnamed() async {
+    // Known false negative: in `@A()` only the class name `A` is checked, not
+    // the unnamed constructor that the annotation invokes.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+import 'v1_ast.dart';
+
+class A {
+  @V1Ast()
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
   test_exportDirective_show() async {
     newFile('$testPackageLibPath/a.dart', r'''
 import 'v1_ast.dart';
@@ -144,6 +161,22 @@ class A {
   @V1Ast()
   int baz() => foo;
 }
+''');
+  }
+
+  test_importDirective_hide() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'v1_ast.dart';
+
+@V1Ast('The V2 counterpart is B.')
+class A {}
+
+class B {}
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' hide A;
+
+void foo(B b) {}
 ''');
   }
 

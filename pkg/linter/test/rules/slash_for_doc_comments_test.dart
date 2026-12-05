@@ -60,11 +60,29 @@ extension on int {}
 ''');
   }
 
+  test_extensionType() async {
+    // Known false negative: extension type declarations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+/** A. */
+extension type A(int it) {}
+''');
+  }
+
   test_field() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
   [!/** x */!]
   var x;
+}
+''');
+  }
+
+  test_getter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  [!/** g */!]
+  int get g => 0;
 }
 ''');
   }
@@ -131,11 +149,29 @@ mixin M {}
 ''');
   }
 
+  test_operator() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  [!/** + */!]
+  A operator +(A other) => this;
+}
+''');
+  }
+
   test_primaryConstructorBody() async {
     await assertDiagnosticsFromMarkup(r'''
 class C() {
   [!/** C */!]
   this;
+}
+''');
+  }
+
+  test_setter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  [!/** s */!]
+  set s(int value) {}
 }
 ''');
   }
@@ -151,6 +187,20 @@ class C {}
     await assertDiagnosticsFromMarkup(r'''
 [!/** f */!]
 void f() {}
+''');
+  }
+
+  test_topLevelGetter() async {
+    await assertDiagnosticsFromMarkup(r'''
+[!/** g */!]
+int get g => 0;
+''');
+  }
+
+  test_topLevelSetter() async {
+    await assertDiagnosticsFromMarkup(r'''
+[!/** s */!]
+set s(int value) {}
 ''');
   }
 

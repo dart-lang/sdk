@@ -59,6 +59,17 @@ class C extends A {
 ''');
   }
 
+  test_assignedInBody_compound() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  int a = 0;
+  C(int a) {
+    [!this.a += a!];
+  }
+}
+''');
+  }
+
   test_assignedInBody_justSetters() async {
     await assertNoDiagnostics(r'''
 class C {
@@ -253,6 +264,30 @@ class C {
   C({num? x, num y = 1})
       : /*[0*/this.x = x/*0]*/,
         /*[1*/this.y = y/*1]*/;
+}
+''');
+  }
+
+  test_assignedInInitializer_parameterAssigned() async {
+    await assertNoDiagnostics(r'''
+class C {
+  int a;
+  C(int a) : a = a {
+    a = 2;
+  }
+}
+''');
+  }
+
+  test_assignedInInitializer_parameterInLocalFunctionDocComment() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  int a;
+  C(int a) : [!a = a!] {
+    /// [a].
+    void g() {}
+    g();
+  }
 }
 ''');
   }

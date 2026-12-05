@@ -190,6 +190,16 @@ enum E(final p) {
 ''');
   }
 
+  test_instanceConstructor_fieldFormalParameter_nestedParameterMissingType() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
+class A {
+  void Function(int) f;
+  A(void this.f([!x!]));
+}
+''');
+  }
+
   test_instanceConstructor_namedParameterHasType() async {
     await assertNoDiagnostics(r'''
 class A {

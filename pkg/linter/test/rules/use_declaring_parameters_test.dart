@@ -17,6 +17,28 @@ class UseDeclaringParametersTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.use_declaring_parameters;
 
+  test_assignedInBody_compound() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C(int [!a!]) {
+  int a = 0;
+  this {
+    this.a += a;
+  }
+}
+''');
+  }
+
+  test_assignedInBody_ifNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C(int? [!a!]) {
+  int? a;
+  this {
+    this.a ??= a;
+  }
+}
+''');
+  }
+
   test_assignedInBody_requiredPositional() async {
     await assertDiagnosticsFromMarkup(r'''
 class C(int [!i!]) {
