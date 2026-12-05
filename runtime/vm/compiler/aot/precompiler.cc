@@ -3755,7 +3755,7 @@ Obfuscator::~Obfuscator() {
 
 void Obfuscator::InitializeRenamingMap() {
 // Prevent renaming of all overloadable operators.
-#define PREVENT_RENAMING(name, value, priority, attr)                          \
+#define PREVENT_RENAMING(name, value)                                          \
   do {                                                                         \
     if (Token::CanBeOverloaded(Token::name)) {                                 \
       PreventRenaming(value);                                                  \

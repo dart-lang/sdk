@@ -15,202 +15,143 @@ namespace dart {
 // There is code that depends on the values within a block to be
 // contiguous, and on the order of values.
 #define DART_TOKEN_LIST(TOK)                                                   \
-  TOK(kEOS, "", 0, kNoAttribute)                                               \
+  TOK(kEOS, "")                                                                \
                                                                                \
-  TOK(kLPAREN, "(", 0, kNoAttribute)                                           \
-  TOK(kRPAREN, ")", 0, kNoAttribute)                                           \
-  TOK(kLBRACK, "[", 0, kNoAttribute)                                           \
-  TOK(kRBRACK, "]", 0, kNoAttribute)                                           \
-  TOK(kLBRACE, "{", 0, kNoAttribute)                                           \
-  TOK(kRBRACE, "}", 0, kNoAttribute)                                           \
-  TOK(kARROW, "=>", 0, kNoAttribute)                                           \
-  TOK(kCOLON, ":", 0, kNoAttribute)                                            \
-  TOK(kSEMICOLON, ";", 0, kNoAttribute)                                        \
-  TOK(kPERIOD, ".", 0, kNoAttribute)                                           \
-  TOK(kQM_PERIOD, "?.", 0, kNoAttribute)                                       \
-  TOK(kINCR, "++", 0, kNoAttribute)                                            \
-  TOK(kDECR, "--", 0, kNoAttribute)                                            \
+  TOK(kLPAREN, "(")                                                            \
+  TOK(kRPAREN, ")")                                                            \
+  TOK(kLBRACK, "[")                                                            \
+  TOK(kRBRACK, "]")                                                            \
+  TOK(kLBRACE, "{")                                                            \
+  TOK(kRBRACE, "}")                                                            \
+  TOK(kARROW, "=>")                                                            \
+  TOK(kCOLON, ":")                                                             \
+  TOK(kSEMICOLON, ";")                                                         \
+  TOK(kPERIOD, ".")                                                            \
+  TOK(kQM_PERIOD, "?.")                                                        \
+  TOK(kINCR, "++")                                                             \
+  TOK(kDECR, "--")                                                             \
                                                                                \
   /* Assignment operators.                            */                       \
   /* Please update IsAssignmentOperator() if you make */                       \
   /* any changes to this block.                       */                       \
-  TOK(kASSIGN, "=", 2, kNoAttribute)                                           \
-  TOK(kASSIGN_OR, "|=", 2, kNoAttribute)                                       \
-  TOK(kASSIGN_XOR, "^=", 2, kNoAttribute)                                      \
-  TOK(kASSIGN_AND, "&=", 2, kNoAttribute)                                      \
-  TOK(kASSIGN_SHL, "<<=", 2, kNoAttribute)                                     \
-  TOK(kASSIGN_SHR, ">>=", 2, kNoAttribute)                                     \
-  TOK(kASSIGN_USHR, ">>>=", 2, kNoAttribute)                                   \
-  TOK(kASSIGN_ADD, "+=", 2, kNoAttribute)                                      \
-  TOK(kASSIGN_SUB, "-=", 2, kNoAttribute)                                      \
-  TOK(kASSIGN_MUL, "*=", 2, kNoAttribute)                                      \
-  TOK(kASSIGN_TRUNCDIV, "~/=", 2, kNoAttribute)                                \
-  TOK(kASSIGN_DIV, "/=", 2, kNoAttribute)                                      \
-  TOK(kASSIGN_MOD, "%=", 2, kNoAttribute)                                      \
+  TOK(kASSIGN, "=")                                                            \
+  TOK(kASSIGN_OR, "|=")                                                        \
+  TOK(kASSIGN_XOR, "^=")                                                       \
+  TOK(kASSIGN_AND, "&=")                                                       \
+  TOK(kASSIGN_SHL, "<<=")                                                      \
+  TOK(kASSIGN_SHR, ">>=")                                                      \
+  TOK(kASSIGN_USHR, ">>>=")                                                    \
+  TOK(kASSIGN_ADD, "+=")                                                       \
+  TOK(kASSIGN_SUB, "-=")                                                       \
+  TOK(kASSIGN_MUL, "*=")                                                       \
+  TOK(kASSIGN_TRUNCDIV, "~/=")                                                 \
+  TOK(kASSIGN_DIV, "/=")                                                       \
+  TOK(kASSIGN_MOD, "%=")                                                       \
   /* Avoid trigraph ??= below. */                                              \
-  TOK(kASSIGN_COND, "?\?=", 2, kNoAttribute)                                   \
+  TOK(kASSIGN_COND, "?\?=")                                                    \
                                                                                \
-  TOK(kCASCADE, "..", 2, kNoAttribute)                                         \
+  TOK(kCASCADE, "..")                                                          \
                                                                                \
-  TOK(kCOMMA, ",", 1, kNoAttribute)                                            \
-  TOK(kOR, "||", 5, kNoAttribute)                                              \
-  TOK(kAND, "&&", 6, kNoAttribute)                                             \
-  TOK(kBIT_OR, "|", 9, kNoAttribute)                                           \
-  TOK(kBIT_XOR, "^", 10, kNoAttribute)                                         \
-  TOK(kBIT_AND, "&", 11, kNoAttribute)                                         \
-  TOK(kBIT_NOT, "~", 0, kNoAttribute)                                          \
+  TOK(kCOMMA, ",")                                                             \
+  TOK(kOR, "||")                                                               \
+  TOK(kAND, "&&")                                                              \
+  TOK(kBIT_OR, "|")                                                            \
+  TOK(kBIT_XOR, "^")                                                           \
+  TOK(kBIT_AND, "&")                                                           \
+  TOK(kBIT_NOT, "~")                                                           \
                                                                                \
   /* Bit-counting. */                                                          \
-  TOK(kPOPCNT, "@popcnt", 0, kNoAttribute)                                     \
-  TOK(kCTZ, "@ctz", 0, kNoAttribute)                                           \
+  TOK(kPOPCNT, "@popcnt")                                                      \
+  TOK(kCTZ, "@ctz")                                                            \
                                                                                \
   /* Shift operators. */                                                       \
-  TOK(kSHL, "<<", 12, kNoAttribute)                                            \
-  TOK(kSHR, ">>", 12, kNoAttribute)                                            \
-  TOK(kUSHR, ">>>", 12, kNoAttribute)                                          \
+  TOK(kSHL, "<<")                                                              \
+  TOK(kSHR, ">>")                                                              \
+  TOK(kUSHR, ">>>")                                                            \
                                                                                \
   /* Additive operators. */                                                    \
-  TOK(kADD, "+", 13, kNoAttribute)                                             \
-  TOK(kSUB, "-", 13, kNoAttribute)                                             \
+  TOK(kADD, "+")                                                               \
+  TOK(kSUB, "-")                                                               \
                                                                                \
   /* Multiplicative operators */                                               \
-  TOK(kMUL, "*", 14, kNoAttribute)                                             \
-  TOK(kDIV, "/", 14, kNoAttribute)                                             \
-  TOK(kTRUNCDIV, "~/", 14, kNoAttribute)                                       \
-  TOK(kMOD, "%", 14, kNoAttribute)                                             \
+  TOK(kMUL, "*")                                                               \
+  TOK(kDIV, "/")                                                               \
+  TOK(kTRUNCDIV, "~/")                                                         \
+  TOK(kMOD, "%")                                                               \
                                                                                \
-  TOK(kNOT, "!", 0, kNoAttribute)                                              \
-  TOK(kCONDITIONAL, "?", 3, kNoAttribute)                                      \
-  TOK(kIFnullptr, "??", 4, kNoAttribute)                                       \
+  TOK(kNOT, "!")                                                               \
+  TOK(kCONDITIONAL, "?")                                                       \
+  TOK(kIFnullptr, "??")                                                        \
                                                                                \
   /* Equality operators.                             */                        \
   /* Please update IsEqualityOperator() if you make  */                        \
   /* any changes to this block.                      */                        \
-  TOK(kEQ, "==", 7, kNoAttribute)                                              \
-  TOK(kNE, "!=", 7, kNoAttribute)                                              \
-  TOK(kEQ_STRICT, "===", 7, kNoAttribute)                                      \
-  TOK(kNE_STRICT, "!==", 7, kNoAttribute)                                      \
+  TOK(kEQ, "==")                                                               \
+  TOK(kNE, "!=")                                                               \
+  TOK(kEQ_STRICT, "===")                                                       \
+  TOK(kNE_STRICT, "!==")                                                       \
                                                                                \
   /* Relational operators.                             */                      \
   /* Please update IsRelationalOperator() if you make  */                      \
   /* any changes to this block.                        */                      \
-  TOK(kLT, "<", 8, kNoAttribute)                                               \
-  TOK(kGT, ">", 8, kNoAttribute)                                               \
-  TOK(kLTE, "<=", 8, kNoAttribute)                                             \
-  TOK(kGTE, ">=", 8, kNoAttribute)                                             \
+  TOK(kLT, "<")                                                                \
+  TOK(kGT, ">")                                                                \
+  TOK(kLTE, "<=")                                                              \
+  TOK(kGTE, ">=")                                                              \
                                                                                \
+  /* Type test and cast operators. */                                          \
+  TOK(kIS, "is")                                                               \
   /* Internal token for !(expr is Type) negative type test operator */         \
-  TOK(kISNOT, "", 11, kNoAttribute)                                            \
+  TOK(kISNOT, "")                                                              \
+  TOK(kAS, "as")                                                               \
                                                                                \
-  TOK(kINDEX, "[]", 0, kNoAttribute)                                           \
-  TOK(kASSIGN_INDEX, "[]=", 0, kNoAttribute)                                   \
-  TOK(kNEGATE, "unary-", 0, kNoAttribute)                                      \
+  TOK(kINDEX, "[]")                                                            \
+  TOK(kASSIGN_INDEX, "[]=")                                                    \
+  TOK(kNEGATE, "unary-")                                                       \
                                                                                \
-  TOK(kIDENT, "", 0, kNoAttribute)                                             \
-  TOK(kSTRING, "", 0, kNoAttribute)                                            \
-  TOK(kINTEGER, "", 0, kNoAttribute)                                           \
-  TOK(kDOUBLE, "", 0, kNoAttribute)                                            \
+  TOK(kGET, "get")                                                             \
+  TOK(kSET, "set")                                                             \
                                                                                \
-  TOK(kINTERPOL_VAR, "$", 0, kNoAttribute)                                     \
-  TOK(kINTERPOL_START, "${", 0, kNoAttribute)                                  \
-  TOK(kINTERPOL_END, "}", 0, kNoAttribute)                                     \
+  TOK(kIDENT, "")                                                              \
+  TOK(kSTRING, "")                                                             \
+  TOK(kINTEGER, "")                                                            \
+  TOK(kDOUBLE, "")                                                             \
                                                                                \
-  TOK(kAT, "@", 0, kNoAttribute)                                               \
-  TOK(kHASH, "#", 0, kNoAttribute)                                             \
+  TOK(kINTERPOL_VAR, "$")                                                      \
+  TOK(kINTERPOL_START, "${")                                                   \
+  TOK(kINTERPOL_END, "}")                                                      \
                                                                                \
-  TOK(kNEWLINE, "\n", 0, kNoAttribute)                                         \
-  TOK(kWHITESP, "", 0, kNoAttribute)                                           \
-  TOK(kERROR, "", 0, kNoAttribute)                                             \
-  TOK(kILLEGAL, "", 0, kNoAttribute)                                           \
+  TOK(kAT, "@")                                                                \
+  TOK(kHASH, "#")                                                              \
+                                                                               \
+  TOK(kNEWLINE, "\n")                                                          \
+  TOK(kWHITESP, "")                                                            \
+  TOK(kERROR, "")                                                              \
+  TOK(kILLEGAL, "")                                                            \
                                                                                \
   /* Support for Dart scripts. */                                              \
-  TOK(kSCRIPTTAG, "#!", 0, kNoAttribute)                                       \
+  TOK(kSCRIPTTAG, "#!")                                                        \
                                                                                \
   /* Support for optimized code */                                             \
-  TOK(kREM, "rem", 0, kNoAttribute)                                            \
-  TOK(kABS, "abs", 0, kNoAttribute)                                            \
-  TOK(kSQRT, "sqrt", 0, kNoAttribute)                                          \
-  TOK(kMIN, "min", 0, kNoAttribute)                                            \
-  TOK(kMAX, "max", 0, kNoAttribute)                                            \
-  TOK(kRECIPROCAL, "reciprocal", 0, kNoAttribute)                              \
-  TOK(kRECIPROCAL_SQRT, "reciprocal-sqrt", 0, kNoAttribute)                    \
-  TOK(kSQUARE, "square", 0, kNoAttribute)                                      \
-  TOK(kTRUNCATE, "truncate", 0, kNoAttribute)                                  \
-  TOK(kFLOOR, "floor", 0, kNoAttribute)                                        \
-  TOK(kCEILING, "ceiling", 0, kNoAttribute)
-
-// List of keywords. The list must be alphabetically ordered. The
-// keyword recognition code depends on the ordering.
-// If you add a keyword at the beginning or end of this list, make sure
-// to update kFirstKeyword and kLastKeyword below.
-#define DART_KEYWORD_LIST(KW)                                                  \
-  KW(kABSTRACT, "abstract", 0, kPseudoKeyword) /* == kFirstKeyword */          \
-  KW(kAS, "as", 11, kPseudoKeyword)                                            \
-  KW(kASSERT, "assert", 0, kKeyword)                                           \
-  KW(kBREAK, "break", 0, kKeyword)                                             \
-  KW(kCASE, "case", 0, kKeyword)                                               \
-  KW(kCATCH, "catch", 0, kKeyword)                                             \
-  KW(kCLASS, "class", 0, kKeyword)                                             \
-  KW(kCONST, "const", 0, kKeyword)                                             \
-  KW(kCONTINUE, "continue", 0, kKeyword)                                       \
-  KW(kCOVARIANT, "covariant", 0, kPseudoKeyword)                               \
-  KW(kDEFAULT, "default", 0, kKeyword)                                         \
-  KW(kDEFERRED, "deferred", 0, kPseudoKeyword)                                 \
-  KW(kDO, "do", 0, kKeyword)                                                   \
-  KW(kELSE, "else", 0, kKeyword)                                               \
-  KW(kENUM, "enum", 0, kKeyword)                                               \
-  KW(kEXPORT, "export", 0, kPseudoKeyword)                                     \
-  KW(kEXTENDS, "extends", 0, kKeyword)                                         \
-  KW(kEXTERNAL, "external", 0, kPseudoKeyword)                                 \
-  KW(kFACTORY, "factory", 0, kPseudoKeyword)                                   \
-  KW(kFALSE, "false", 0, kKeyword)                                             \
-  KW(kFINAL, "final", 0, kKeyword)                                             \
-  KW(kFINALLY, "finally", 0, kKeyword)                                         \
-  KW(kFOR, "for", 0, kKeyword)                                                 \
-  KW(kGET, "get", 0, kPseudoKeyword)                                           \
-  KW(kIF, "if", 0, kKeyword)                                                   \
-  KW(kIMPLEMENTS, "implements", 0, kPseudoKeyword)                             \
-  KW(kIMPORT, "import", 0, kPseudoKeyword)                                     \
-  KW(kIN, "in", 0, kKeyword)                                                   \
-  KW(kIS, "is", 11, kKeyword)                                                  \
-  KW(kLIBRARY, "library", 0, kPseudoKeyword)                                   \
-  KW(kNEW, "new", 0, kKeyword)                                                 \
-  KW(knullptr, "null", 0, kKeyword)                                            \
-  KW(kOPERATOR, "operator", 0, kPseudoKeyword)                                 \
-  KW(kPART, "part", 0, kPseudoKeyword)                                         \
-  KW(kRETHROW, "rethrow", 0, kKeyword)                                         \
-  KW(kRETURN, "return", 0, kKeyword)                                           \
-  KW(kSET, "set", 0, kPseudoKeyword)                                           \
-  KW(kSTATIC, "static", 0, kPseudoKeyword)                                     \
-  KW(kSUPER, "super", 0, kKeyword)                                             \
-  KW(kSWITCH, "switch", 0, kKeyword)                                           \
-  KW(kTHIS, "this", 0, kKeyword)                                               \
-  KW(kTHROW, "throw", 0, kKeyword)                                             \
-  KW(kTRUE, "true", 0, kKeyword)                                               \
-  KW(kTRY, "try", 0, kKeyword)                                                 \
-  KW(kTYPEDEF, "typedef", 0, kPseudoKeyword)                                   \
-  KW(kVAR, "var", 0, kKeyword)                                                 \
-  KW(kVOID, "void", 0, kKeyword)                                               \
-  KW(kWHILE, "while", 0, kKeyword)                                             \
-  KW(kWITH, "with", 0, kKeyword) /* == kLastKeyword */
+  TOK(kREM, "rem")                                                             \
+  TOK(kABS, "abs")                                                             \
+  TOK(kSQRT, "sqrt")                                                           \
+  TOK(kMIN, "min")                                                             \
+  TOK(kMAX, "max")                                                             \
+  TOK(kRECIPROCAL, "reciprocal")                                               \
+  TOK(kRECIPROCAL_SQRT, "reciprocal-sqrt")                                     \
+  TOK(kSQUARE, "square")                                                       \
+  TOK(kTRUNCATE, "truncate")                                                   \
+  TOK(kFLOOR, "floor")                                                         \
+  TOK(kCEILING, "ceiling")
 
 class String;
 
 class Token {
  public:
-#define T(t, s, p, a) t,
-  enum Kind { DART_TOKEN_LIST(T) DART_KEYWORD_LIST(T) kNumTokens };
+#define T(t, s) t,
+  enum Kind { DART_TOKEN_LIST(T) kNumTokens };
 #undef T
-
-  enum Attribute {
-    kNoAttribute = 0,
-    kKeyword = 1 << 0,
-    kPseudoKeyword = 1 << 1,
-  };
-
-  static const Kind kFirstKeyword = kABSTRACT;
-  static const Kind kLastKeyword = kWITH;
-  static constexpr int kNumKeywords = kLastKeyword - kFirstKeyword + 1;
 
   static bool IsCommutativeOp(Kind op) {
     switch (op) {
@@ -255,16 +196,6 @@ class Token {
     return tok == kINDEX || tok == kASSIGN_INDEX;
   }
 
-  static bool IsPseudoKeyword(Kind tok) {
-    return (Attributes(tok) & kPseudoKeyword) != 0;
-  }
-
-  static bool IsKeyword(Kind tok) { return (Attributes(tok) & kKeyword) != 0; }
-
-  static bool IsIdentifier(Kind tok) {
-    return (tok == kIDENT) || IsPseudoKeyword(tok);
-  }
-
   static const char* Name(Kind tok) {
     ASSERT(tok < kNumTokens);
     return name_[tok];
@@ -277,20 +208,14 @@ class Token {
 
   static bool FromStr(const char* str, Kind* out) {
     ASSERT(str != nullptr && out != nullptr);
-#define TOK_CASE(t, s, p, a)                                                   \
+#define TOK_CASE(t, s)                                                         \
   if (strcmp(str, tok_str_[(t)]) == 0) {                                       \
     *out = (t);                                                                \
     return true;                                                               \
   }
     DART_TOKEN_LIST(TOK_CASE)
-    DART_KEYWORD_LIST(TOK_CASE)
 #undef TOK_CASE
     return false;
-  }
-
-  static Attribute Attributes(Kind tok) {
-    ASSERT(tok < kNumTokens);
-    return attributes_[tok];
   }
 
   static bool CanBeOverloaded(Kind tok) {
@@ -375,7 +300,6 @@ class Token {
  private:
   static const char* const name_[];
   static const char* const tok_str_[];
-  static const Attribute attributes_[];
 };
 
 }  // namespace dart
