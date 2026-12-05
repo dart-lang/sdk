@@ -256,6 +256,12 @@ class Deserializer : public ThreadStackResource {
   DeserializationCluster* ReadCluster();
   bool ReadRoots();
 
+  void set_classes_range(intptr_t start_index, intptr_t stop_index) {
+    ASSERT(classes_start_index_ == 0 && classes_stop_index_ == 0);
+    classes_start_index_ = start_index;
+    classes_stop_index_ = stop_index;
+  }
+
   uword instructions() const {
     return reinterpret_cast<uword>(instructions_buffer_);
   }
@@ -315,6 +321,8 @@ class Deserializer : public ThreadStackResource {
   Array& refs_array_;
   ArrayPtr refs_;
   intptr_t next_ref_index_ = kFirstReference;
+  intptr_t classes_start_index_ = 0;
+  intptr_t classes_stop_index_ = 0;
   DeserializationCluster** clusters_ = nullptr;
 };
 
@@ -634,6 +642,7 @@ class ClassDeserializationCluster : public DeserializationCluster {
     auto& function = Function::Handle(d->zone());
     auto& field = Field::Handle(d->zone());
     auto& name = String::Handle(d->zone());
+    d->set_classes_range(start_index_, stop_index_);
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
       cls ^= refs.At(id);
       array = cls.functions();
@@ -2497,6 +2506,14 @@ void Deserializer::Deserialize() {
   bool is_platform = ReadRoots();
   if (is_platform) {
     heap_->old_space()->EvaluateAfterLoading();
+    ClassFinalizer::EnsureAllClassSuperTablesUpdated(thread());
+  } else {
+    Class& cls = Class::Handle(zone_);
+    for (intptr_t i = classes_start_index_; i < classes_stop_index_; i++) {
+      HANDLESCOPE(thread());
+      cls ^= refs_array_.At(i);
+      ClassFinalizer::EnsureClassSuperTablesUpdated(thread(), cls);
+    }
   }
 
   if (isolate_group->snapshot_is_dontneed_safe()) {

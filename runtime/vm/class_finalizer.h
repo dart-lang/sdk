@@ -63,6 +63,10 @@ class ClassFinalizer : public AllStatic {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   // Makes class instantiatable and usable by generated code.
   static ErrorPtr AllocateFinalizeClass(const Class& cls);
+  // Populate helper class tables that are used by modaot type testing stubs.
+  static void EnsureClassSuperTablesUpdated(Thread* thread, const Class& cls);
+  static void EnsureAllClassSuperTablesUpdated(Thread* thread);
+
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 #if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)

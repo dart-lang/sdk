@@ -1360,6 +1360,9 @@ class Class : public Object {
   // type parameters of this class.
   TypeArgumentsPtr GetDeclarationInstanceTypeArguments() const;
 
+  // Clears cached declaration instance type arguments (if non-null).
+  void ClearDeclarationInstanceTypeArguments() const;
+
   // Returns flattened instance type arguments vector for
   // instance of this type, parameterized with given type arguments.
   //

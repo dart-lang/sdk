@@ -22,6 +22,7 @@
 
 namespace dart {
 
+class Array;
 class Class;
 class ClassTable;
 class Isolate;
@@ -246,6 +247,26 @@ class CidIndexedTable {
     return GetColumn<kColumnIndex>()[index];
   }
 
+  template <
+      intptr_t kColumnIndex,
+      typename T = std::tuple_element_t<kColumnIndex, std::tuple<Columns...>>>
+  T LoadAt(intptr_t index,
+           std::memory_order order = std::memory_order_acquire) const {
+    ASSERT(IsValidIndex(index));
+    return std::atomic_ref(std::get<kColumnIndex>(columns_).load()[index])
+        .load(order);
+  }
+
+  template <
+      intptr_t kColumnIndex,
+      typename T = std::tuple_element_t<kColumnIndex, std::tuple<Columns...>>>
+  void StoreAt(intptr_t index,
+               T value,
+               std::memory_order order = std::memory_order_release) {
+    ASSERT(IsValidIndex(index));
+    std::atomic_ref(GetColumn<kColumnIndex>()[index]).store(value, order);
+  }
+
   intptr_t num_cids() const { return num_cids_; }
   intptr_t capacity() const { return capacity_; }
 
@@ -395,6 +416,26 @@ class ClassTable : public MallocAllocated {
     classes_.At<kUnboxedFieldBitmapIndex>(cid) = map;
   }
 
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  // Layout of each `bases` array (Cohen's display):
+  //   bases[kBasesLengthIndex] holds the length (inheritance depth), followed
+  //   by the superclass cids starting at kBasesFirstElementIndex (from Object
+  //   through the class itself).
+  static constexpr intptr_t kBasesLengthIndex = 0;
+  static constexpr intptr_t kBasesFirstElementIndex = 1;
+
+  // Cohen's display: list of superclasses for a given class.
+  // Returns nullptr if not yet populated.
+  classid_t* GetBases(intptr_t cid) const;
+  void SetBases(intptr_t cid, classid_t* bases);
+  // List of superclass type arguments for a given class.
+  // Returns Array::null() if not yet populated.
+  ArrayPtr GetBasesTA(intptr_t cid) const;
+  void SetBasesTA(intptr_t cid, const Array& bases_ta);
+  // Clears cached superclass displays and type argument arrays for all classes.
+  void ClearSuperTables();
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+
 #if !defined(PRODUCT)
   bool ShouldTraceAllocationFor(intptr_t cid) {
     return !IsTopLevelCid(cid) &&
@@ -521,18 +562,33 @@ class ClassTable : public MallocAllocated {
         top_level_classes_(original.allocator_) {
     classes_.CopyFrom(original.classes_);
 
-#if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
+#if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER) ||      \
+    !defined(DART_PRECOMPILED_RUNTIME)
     // Copying classes_ doesn't perform a deep copy. Ensure we duplicate
-    // the class names to avoid double free crashes at shutdown.
+    // the class names and bases to avoid double free crashes at shutdown.
     for (intptr_t cid = 1; cid < classes_.num_cids(); ++cid) {
       if (classes_.IsValidIndex(cid)) {
+#if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
         const char* cls_name = classes_.At<kClassNameIndex>(cid);
         if (cls_name != nullptr) {
           classes_.At<kClassNameIndex>(cid) = Utils::StrDup(cls_name);
         }
+#endif  // !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
+#if !defined(DART_PRECOMPILED_RUNTIME)
+        classid_t* bases = classes_.At<kBasesIndex>(cid);
+        if (bases != nullptr) {
+          const intptr_t bases_size =
+              (kBasesFirstElementIndex + bases[kBasesLengthIndex]) *
+              sizeof(classid_t);
+          classes_.At<kBasesIndex>(cid) =
+              static_cast<classid_t*>(malloc(bases_size));
+          memmove(classes_.At<kBasesIndex>(cid), bases, bases_size);
+        }
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
       }
     }
-#endif  // !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
+#endif  // !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER) ||
+        // !defined(DART_PRECOMPILED_RUNTIME)
 
     top_level_classes_.CopyFrom(original.top_level_classes_);
     UpdateCachedAllocationTracingStateTablePointer();
@@ -541,6 +597,10 @@ class ClassTable : public MallocAllocated {
   void AllocateTopLevelIndex(intptr_t index);
 
   ClassPtr* table() { return classes_.GetColumn<kClassIndex>(); }
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  classid_t** bases() { return classes_.GetColumn<kBasesIndex>(); }
+  ArrayPtr* bases_ta() { return classes_.GetColumn<kBasesTAIndex>(); }
+#endif
 
   // Used to drop recently added classes.
   void SetNumCids(intptr_t num_cids, intptr_t num_tlc_cids) {
@@ -559,6 +619,11 @@ class ClassTable : public MallocAllocated {
     kClassIndex = 0,
     kSizeIndex,
     kUnboxedFieldBitmapIndex,
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    // for modular-aot
+    kBasesIndex,
+    kBasesTAIndex,
+#endif
 #if !defined(PRODUCT)
     kAllocationTracingStateIndex,
 #endif
@@ -572,6 +637,10 @@ class ClassTable : public MallocAllocated {
                   ClassPtr,
                   uint32_t,
                   UnboxedFieldBitmap,
+#if !defined(DART_PRECOMPILED_RUNTIME)
+                  classid_t*,
+                  ArrayPtr,
+#endif
                   uint8_t,
                   const char*>
       classes_;
@@ -580,10 +649,23 @@ class ClassTable : public MallocAllocated {
                   ClassPtr,
                   uint32_t,
                   UnboxedFieldBitmap,
+#if !defined(DART_PRECOMPILED_RUNTIME)
+                  classid_t*,
+                  ArrayPtr,
+#endif
                   const char*>
       classes_;
 #else
-  CidIndexedTable<ClassIdTagType, ClassPtr, uint32_t, UnboxedFieldBitmap>
+  CidIndexedTable<ClassIdTagType,
+                  ClassPtr,
+                  uint32_t,
+                  UnboxedFieldBitmap
+#if !defined(DART_PRECOMPILED_RUNTIME)
+                  ,
+                  classid_t*,
+                  ArrayPtr
+#endif
+                  >
       classes_;
 #endif
 
