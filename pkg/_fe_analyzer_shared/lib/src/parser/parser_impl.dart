@@ -4236,6 +4236,7 @@ class Parser {
     token = computeTypeParamOrArg(
       token,
       /* inDeclaration = */ true,
+      /* allowsVariance = */ true,
     ).parseVariables(token, this);
     listener.beginExtensionTypeDeclaration(
       augmentToken,
