@@ -746,6 +746,8 @@ class Z0 {}
 ''');
     assertResponse(r'''
 suggestions
+  l0
+    kind: functionInvocation
   f0
     kind: localVariable
   b1
@@ -765,8 +767,6 @@ suggestions
   g0.G0
     kind: class
   D0
-    kind: functionInvocation
-  l0
     kind: functionInvocation
   a0
     kind: methodInvocation

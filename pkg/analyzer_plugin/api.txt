@@ -1954,6 +1954,7 @@ package:analyzer_plugin/utilities/completion/relevance.dart:
     loadLibrary (static const getter: int = 200)
     namedArgument (static const getter: int = 900)
     namedConstructor (static const getter: int = 1000)
+    neutral (static const getter: int = 500)
     override (static const getter: int = 750)
     requiredNamedArgument (static const getter: int = 950)
     superFormalParameter (static const getter: int = 1000)

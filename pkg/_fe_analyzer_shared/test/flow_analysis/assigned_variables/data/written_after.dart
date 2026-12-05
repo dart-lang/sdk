@@ -96,25 +96,32 @@ forInStatementClosureBefore(Object? x, List<Object?> xs) {
   for (x in xs) {}
 }
 
-/*member: forInStatementDeclaredVariable:declared={x, xs}, read={x, xs}, readCaptured={x}*/
+/*member: forInStatementDeclaredVariable:declared={xs}, read={x, xs}, readCaptured={x}*/
 forInStatementDeclaredVariable(List<Object?> xs) {
-  /*read={x}, readCaptured={x}*/
+  /*declared={x}*/
   for (var x in xs) {
     /*read={x}*/
     () => x;
   }
 }
 
-/*member: forInStatementDeclaredVariableWriteBeforeClosure:declared={x, xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
+/*member: forInStatementDeclaredVariableWriteBeforeClosure:declared={xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
 forInStatementDeclaredVariableWriteBeforeClosure(List<Object?> xs) {
-  /*read={x}, readCaptured={x}, assigned={x}*/
+  /*declared={x}*/
   for (var x in xs) {
     x = null;
-    // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-    // of `x`, so the write can't happen after the closure is created.
-    /*read={x}, writtenAfter={x}*/
+    // Each iteration gets a fresh copy of `x`, so the write can't happen after
+    // the closure is created.
+    /*read={x}*/
     () => x;
   }
+}
+
+/*member: forInElementDeclaredVariableWriteBeforeClosure:declared={xs}, read={x, xs}, readCaptured={x}, assigned={x}*/
+forInElementDeclaredVariableWriteBeforeClosure(List<Object?> xs) {
+  [
+    /*declared={x}*/ for (var x in xs) [x = null, /*read={x}*/ () => x],
+  ];
 }
 
 // Variables declared by patterns inside a loop: each iteration gets a fresh
@@ -177,8 +184,10 @@ patternForInWriteBeforeClosure(List<List<Object?>> xs) {
   /*read={x}, readCaptured={x}, assigned={x}*/
   for (var [x] in xs) {
     x = null;
-    // TODO(paulberry): this is conservative, for the same reason as in
-    // `forInStatementDeclaredVariableWriteBeforeClosure`.
+    // This test runs without the "closure-creation-order" feature, so the
+    // pattern's variables are declared outside the loop. With the feature,
+    // they're declared inside the loop, since each iteration gets fresh copies
+    // of them (see https://github.com/dart-lang/language/issues/4821).
     /*read={x}, writtenAfter={x}*/
     () => x;
   }
@@ -392,10 +401,10 @@ collectionForWriteInUpdater(Object? x, bool b) {
   ];
 }
 
-/*member: collectionForWriteInLaterElement:declared={e, es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
+/*member: collectionForWriteInLaterElement:declared={es, x}, read={es, x}, readCaptured={x}, assigned={x}*/
 collectionForWriteInLaterElement(Object? x, List<Object?> es) {
   [
-    /*read={x}, readCaptured={x}*/ for (var e
+    /*declared={e}, read={x}, readCaptured={x}*/ for (var e
         in es) /*read={x}, writtenAfter={x}*/
       () => x,
     x = null,
@@ -943,4 +952,77 @@ listElementCompoundAssignmentThenClosure(int x) {
 /*member: listElementIfNullAssignmentThenClosure:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
 listElementIfNullAssignmentThenClosure(int? x) {
   [x ??= 0, /*read={x}*/ () => x];
+}
+
+// Deferred function literal arguments: horizontal inference defers a function
+// literal argument until after the other arguments, so writes in later
+// arguments happen before the function literal is created.
+
+/*member: twoArgs:declared={a, b}*/
+void twoArgs(Object? a, Object? b) {}
+
+/*member: twoNamedArgs:declared={a, b}*/
+void twoNamedArgs({Object? a, Object? b}) {}
+
+/*member: deferredLiteralWriteInLaterArgument:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+deferredLiteralWriteInLaterArgument(Object? x) {
+  twoArgs(/*read={x}*/ () => x, x = null);
+}
+
+/*member: deferredLiteralWriteInLaterNamedArgument:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+deferredLiteralWriteInLaterNamedArgument(Object? x) {
+  twoNamedArgs(a: /*read={x}*/ () => x, b: x = null);
+}
+
+/*member: deferredLiteralWriteAfterCall:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+deferredLiteralWriteAfterCall(Object? x) {
+  twoArgs(/*read={x}, writtenAfter={x}*/ () => x, x = null);
+  x = null;
+}
+
+/*member: nestedInDeferredLiteral:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+nestedInDeferredLiteral(Object? x) {
+  twoArgs(/*read={x}, readCaptured={x}*/ () {
+    /*read={x}*/
+    () => x;
+  }, x = null);
+}
+
+// The write to `x` later in the argument list is excluded, but the write to
+// `y` is still included, because of the loop.
+/*member: nestedInLoopInDeferredLiteral:declared={b, x, y}, read={b, x, y}, readCaptured={b, x, y}, assigned={x, y}, captured={y}*/
+nestedInLoopInDeferredLiteral(Object? x, Object? y, bool b) {
+  twoArgs(/*read={b, x, y}, readCaptured={x, y}, assigned={y}*/ () {
+    /*read={b, x, y}, readCaptured={x, y}, assigned={y}*/
+    while (b) {
+      y = null;
+      /*read={x, y}, writtenAfter={y}*/
+      () => x == y;
+    }
+  }, x = null);
+}
+
+/*member: deferredLiteralInLoop:declared={b, x}, read={b, x}, readCaptured={x}, assigned={x}*/
+deferredLiteralInLoop(Object? x, bool b) {
+  /*read={b, x}, readCaptured={x}, assigned={x}*/
+  while (b) {
+    twoArgs(/*read={x}, writtenAfter={x}*/ () => x, x = null);
+  }
+}
+
+// In `super[i] = v`, the index is visited before the value (see
+// https://github.com/dart-lang/sdk/issues/64510), so a write in the value is
+// after a closure in the index. (The analyzer's ID data extractor doesn't
+// visit methods, so only the CFE has annotations here.)
+
+class SuperIndexSetBase {
+  /*cfe.member: SuperIndexSetBase.[]=:declared={i, v}*/
+  void operator []=(Object? i, Object? v) {}
+}
+
+class SuperIndexSet extends SuperIndexSetBase {
+  /*cfe.member: SuperIndexSet.superIndexSet:declared={x}, read={x}, readCaptured={x}, assigned={x}*/
+  superIndexSet(Object? x) {
+    super[ /*cfe.read={x}, writtenAfter={x}*/ () => x] = x = null;
+  }
 }

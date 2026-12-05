@@ -29,10 +29,6 @@ import 'package:analyzer_plugin/utilities/range_factory.dart';
 
 const List<String> intNames = ['i', 'j', 'index', 'length'];
 const List<String> listNames = ['list', 'items'];
-
-/// The maximum relevance score a completion can have.
-const int maximumRelevance = 1000;
-
 const List<String> numNames = ['height', 'width'];
 
 const List<String> stringNames = [
@@ -50,13 +46,6 @@ bool useRelevanceScores = true;
 
 /// Whether to use the generated relevance tables when computing relevance.
 bool useRelevanceTables = true;
-
-/// Convert a relevance score (assumed to be between `0.0` and `1.0` inclusive)
-/// to a relevance value between `0` and `1000` ([maximumRelevance]).
-int toRelevance(double score) {
-  assert(score.between(0.0, 1.0));
-  return (score * maximumRelevance).truncate();
-}
 
 /// Return the weighted average of the given values, applying some constant and
 /// predetermined weights.
@@ -169,6 +158,14 @@ class FeatureComputer {
     1.00, // superMatches
     1.00, // localVariableDistance
   ];
+
+  /// Matches the first character that is not part of a space-separated keyword
+  /// sequence (such as `'part of'` in `"part of '^';"`).
+  static final RegExp _nonKeywordOrSpaceRegExp = RegExp('[^a-z ]');
+
+  /// Matches the first character that is not part of a single keyword (such as
+  /// `'async'` in `'async*'`).
+  static final RegExp _nonKeywordRegExp = RegExp('[^a-z]');
 
   /// The type system used to perform operations on types.
   final TypeSystem typeSystem;
@@ -498,12 +495,18 @@ class FeatureComputer {
     var range = locationTable[keyword];
     if (range == null) {
       // We sometimes suggest multiple tokens where a keyword is allowed, such
-      // as 'async*'. In those cases a valid keyword is always first followed by
-      // a non-alphabetic character. Try stripping off everything after the
-      // keyword and indexing into the table again.
-      var index = keyword.indexOf(RegExp('[^a-z]'));
-      if (index > 0) {
-        range = locationTable[keyword.substring(0, index)];
+      // as 'async*' or "part of '^';". First try matching the leading keyword
+      // sequence (e.g. 'part of'), then fall back to the first keyword alone
+      // (e.g. 'part' or 'async').
+      var multiWordIndex = keyword.indexOf(_nonKeywordOrSpaceRegExp);
+      if (multiWordIndex > 0) {
+        range = locationTable[keyword.substring(0, multiWordIndex).trimRight()];
+      }
+      if (range == null) {
+        var index = keyword.indexOf(_nonKeywordRegExp);
+        if (index > 0) {
+          range = locationTable[keyword.substring(0, index)];
+        }
       }
     }
     if (range == null) {

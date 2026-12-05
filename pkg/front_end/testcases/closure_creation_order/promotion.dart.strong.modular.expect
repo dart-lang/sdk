@@ -1,0 +1,101 @@
+library;
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+static method writeBeforeClosure(core::Object x) → dynamic {
+  x = 0;
+  if(x is core::int) {
+    return () → core::bool => x{core::int}.{core::int::isEven}{core::bool};
+  }
+  return null;
+}
+static method writeAfterClosure(core::Object x) → dynamic {
+  core::Function? f;
+  if(x is core::int) {
+    f = () → core::Object => x;
+  }
+  x = "a";
+  return f;
+}
+static method lateInitializer(core::Object x) → dynamic {
+  x = 0;
+  if(x is core::int) {
+    late core::bool y = x{core::int}.{core::int::isEven}{core::bool};
+    return y;
+  }
+  return null;
+}
+static method awaitInClosure(core::Object x) → dynamic {
+  x = 0;
+  return () → asy::Future<core::bool?> async /* emittedValueType= core::bool? */ {
+    if(x is core::int) {
+      await null /* runtimeCheckType= asy::Future<Null> */ ;
+      return x{core::int}.{core::int::isEven}{core::bool};
+    }
+    return null;
+  };
+}
+static method awaitInClosureWriteAfter(core::Object x) → dynamic {
+  () → asy::Future<core::Object?> f = () → asy::Future<core::Object?> async /* emittedValueType= core::Object? */ {
+    if(x is core::int) {
+      await null /* runtimeCheckType= asy::Future<Null> */ ;
+      return x;
+    }
+    return null;
+  };
+  x = "a";
+  return f;
+}
+static method patternForInLaterWriteCapture(core::List<core::List<core::Object>> list) → dynamic {
+  for (final core::List<core::Object> #t1 in list) {
+    hoisted core::Object x;
+    {
+      final synthesized core::List<core::Object> #0#0 = #t1;
+      final const synthesized core::int #0#2 = #C1;
+      if(!(#0#0.{core::List::length}{core::int} =={core::num::==}{(core::Object) → core::bool} #C1 && (let final dynamic #t2 = x = #0#0.{core::List::[]}(0){(core::int) → core::Object} in true)))
+        throw{for-error-handling} new core::StateError::•("Pattern matching error");
+    }
+    if(x is core::int) {
+      x{core::int}.{core::int::isEven}{core::bool};
+    }
+    () → Null {
+      x = "a";
+    };
+  }
+}
+static method patternForInElementLaterWriteCapture(core::List<core::List<core::Object>> list) → dynamic {
+  return block {
+    final core::List<core::Object> #t3 = <core::Object>[];
+    for (final core::List<core::Object> #t4 in list) {
+      hoisted core::Object x;
+      {
+        final synthesized core::List<core::Object> #0#0 = #t4;
+        final const synthesized core::int #0#2 = #C1;
+        if(!(#0#0.{core::List::length}{core::int} =={core::num::==}{(core::Object) → core::bool} #C1 && (let final dynamic #t5 = x = #0#0.{core::List::[]}(0){(core::int) → core::Object} in true)))
+          throw{for-error-handling} new core::StateError::•("Pattern matching error");
+      }
+      #t3.{core::List::addAll}{Invariant}( block {
+        final core::List<core::Object> #t6 = <core::Object>[];
+        if(x is core::int)
+          #t6.{core::List::add}{Invariant}(x{core::int}.{core::int::isEven}{core::bool}){(core::Object) → void};
+        #t6.{core::List::add}{Invariant}(() → Null {
+          x = "a";
+        }){(core::Object) → void};
+      } =>#t6){(core::Iterable<core::Object>) → void};
+    }
+  } =>#t3;
+}
+static method main() → dynamic {
+  self::writeBeforeClosure(0);
+  self::writeAfterClosure(0);
+  self::lateInitializer(0);
+  self::awaitInClosure(0);
+  self::awaitInClosureWriteAfter(0);
+  self::patternForInLaterWriteCapture(<core::List<core::Object>>[<core::Object>[0], <core::Object>["a"]]);
+  self::patternForInElementLaterWriteCapture(<core::List<core::Object>>[<core::Object>[0], <core::Object>["a"]]);
+}
+
+constants  {
+  #C1 = 1
+}

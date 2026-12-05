@@ -26,9 +26,9 @@ forEach(int a, int b, int c) {
   }
 }
 
-/*member: forEachWithDeclaration:declared={a, b, c}, assigned={a, b}*/
+/*member: forEachWithDeclaration:declared={a, b}, assigned={a, b}*/
 forEachWithDeclaration(int a, int b) {
-  /*assigned={b}*/
+  /*declared={c}, assigned={b}*/
   for (var c in [a = 0]) {
     b = 0;
   }

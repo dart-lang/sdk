@@ -333,7 +333,7 @@ class GeneratedRelevanceTables {
           if (kind is _ElementKind) {
             elementKindLocationTable[kind.elementKind] = range;
           } else if (kind is _Keyword) {
-            keywordLocationTable[kind.keyword.lexeme] = range;
+            keywordLocationTable[kind.lexeme] = range;
           }
           lowerBound = upperBound;
         }
@@ -393,7 +393,11 @@ class RelevanceData {
         if (key.startsWith('e')) {
           kind = _ElementKind(ElementKind.values.byName(key.substring(1)));
         } else if (key.startsWith('k')) {
-          kind = _Keyword(Keyword.keywords[key.substring(1)]!);
+          var lexeme = key.substring(1);
+          if (!lexeme.split(' ').every(Keyword.keywords.containsKey)) {
+            throw StateError('Invalid keyword in unique key "$key"');
+          }
+          kind = _Keyword(lexeme);
         } else {
           throw StateError('Invalid initial character in unique key "$key"');
         }
@@ -425,7 +429,15 @@ class RelevanceData {
   /// Record that the given [keyword] was found in the given [context].
   void recordKeyword(String context, Keyword keyword) {
     var contextMap = _byKind.putIfAbsent(context, () => {});
-    var key = _Keyword(keyword);
+    var key = _Keyword(keyword.lexeme);
+    contextMap[key] = (contextMap[key] ?? 0) + 1;
+  }
+
+  /// Record that the given sequence of [keywords] was found in the given
+  /// [context].
+  void recordKeywordSequence(String context, List<Keyword> keywords) {
+    var contextMap = _byKind.putIfAbsent(context, () => {});
+    var key = _Keyword(keywords.map((keyword) => keyword.lexeme).join(' '));
     contextMap[key] = (contextMap[key] ?? 0) + 1;
   }
 
@@ -579,6 +591,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     _identifiersAndKeywords.remove(keyword);
   }
 
+  void recordKeywordSequence(String context, List<Token> keywords) {
+    data.recordKeywordSequence(context, [
+      for (var token in keywords) token.keyword!,
+    ]);
+    _identifiersAndKeywords.removeAll(keywords);
+  }
+
   @override
   void visitAdjacentStrings(AdjacentStrings node) {
     // There are no completions.
@@ -709,15 +728,31 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitBlock(Block node) {
+    Statement? previousStatement;
     for (var statement in node.statements) {
       // Function declaration statements that have no return type begin with an
       // identifier but don't have an element kind associated with the
       // identifier.
+      //
+      // Statements immediately following an incomplete `if` (no `else`) or
+      // `try` (with catch/on clauses and no `finally`) are recorded under
+      // their clause continuation locations so `else`, `catch`, `on`, and
+      // `finally` compete directly with the next statement without
+      // double-counting in `Block_statement`.
+      var context = switch (previousStatement) {
+        Statement(canHaveTrailingElse: true) =>
+          CompletionLocation.ifStatementAfterThen,
+        TryStatement(:var catchClauses, finallyBlock: null)
+            when catchClauses.isNotEmpty =>
+          CompletionLocation.tryStatementCatch,
+        _ => CompletionLocation.blockStatement,
+      };
       _recordDataForNode(
-        CompletionLocation.blockStatement,
+        context,
         statement,
         allowedKeywords: statementKeywords,
       );
+      previousStatement = statement;
     }
     super.visitBlock(node);
   }
@@ -888,18 +923,24 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     typeSystem = enclosingLibrary.typeSystem;
     featureComputer = FeatureComputer(typeSystem, typeProvider);
 
+    void recordDirective(String location, Directive directive) {
+      if (directive is PartOfDirective) {
+        // Record `part of` separately from `part` so `part` and `part of` do
+        // not share a key in `CompilationUnit_start` /
+        // `CompilationUnit_directive`.
+        recordKeywordSequence(location, [
+          directive.partKeyword,
+          directive.ofKeyword,
+        ]);
+      } else {
+        _recordKeyword(location, directive, allowedKeywords: directiveKeywords);
+      }
+    }
+
     if (node.directives case [var firstDirective, ...var restDirectives]) {
-      _recordKeyword(
-        CompletionLocation.compilationUnitStart,
-        firstDirective,
-        allowedKeywords: directiveKeywords,
-      );
+      recordDirective(CompletionLocation.compilationUnitStart, firstDirective);
       for (var directive in restDirectives) {
-        _recordKeyword(
-          CompletionLocation.compilationUnitDirective,
-          directive,
-          allowedKeywords: directiveKeywords,
-        );
+        recordDirective(CompletionLocation.compilationUnitDirective, directive);
       }
     }
     // InScopeCompletionPass uses `CompilationUnit_start` before any directives
@@ -1576,8 +1617,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitIfElement(IfElement node) {
-    // This is handled by locations where an expression is expected.
-    if (node.elseKeyword case var keyword?) _unrecorded(keyword);
+    if (node.elseKeyword case var keyword?) {
+      recordKeyword(CompletionLocation.ifElementAfterThen, keyword);
+    }
 
     _recordDataForNode(
       CompletionLocation.ifElementCondition,
@@ -1599,8 +1641,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitIfStatement(IfStatement node) {
-    // This is handled by locations where a statement is expected.
-    if (node.elseKeyword case var keyword?) _unrecorded(keyword);
+    if (node.elseKeyword case var keyword?) {
+      recordKeyword(CompletionLocation.ifStatementAfterThen, keyword);
+    }
 
     _recordDataForNode(
       CompletionLocation.ifStatementCondition,
@@ -2016,8 +2059,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitPartOfDirective(PartOfDirective node) {
-    // No other completions are valid here.
-    _unrecorded(node.ofKeyword);
+    // Both `part` and `of` are recorded together in `visitCompilationUnit`.
     super.visitPartOfDirective(node);
   }
 
@@ -2694,16 +2736,28 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   /// Return the element associated with the left-most identifier that is a
   /// child of the [node], or `null` if the left-most token is not an
   /// identifier reference (for example, a keyword, literal, or declared name).
-  /// Comments and annotations are ignored for this purpose.
+  ///
+  /// Comments and annotations are ignored, and a leading `new` or `const`
+  /// keyword on an [InstanceCreationExpression] is stepped past so that the
+  /// constructor (or import prefix) is still returned.
   Element? _leftMostElement(AstNode node) {
     AstNode? currentNode = node;
     while (currentNode != null) {
-      // For unqualified `Foo()` return the constructor rather than descending
-      // to `NamedType` (which resolves to the class).
-      if (currentNode is InstanceCreationExpression &&
-          currentNode.keyword == null &&
-          currentNode.constructorName.type.importPrefix == null) {
-        return currentNode.constructorName.element;
+      // For `new Foo()` or `const Foo()`, step past the leading keyword into
+      // `constructorName` so the constructor (or import prefix) is still
+      // recorded in outer expression locations.
+      if (currentNode is InstanceCreationExpression) {
+        currentNode = currentNode.constructorName;
+        continue;
+      }
+
+      // For an unqualified `ConstructorName` in an
+      // `InstanceCreationExpression`, return the constructor rather than
+      // descending to `NamedType` (which resolves to the class).
+      if (currentNode is ConstructorName &&
+          currentNode.parent is InstanceCreationExpression &&
+          currentNode.type.importPrefix == null) {
+        return currentNode.element;
       }
 
       var firstChild = _firstChild(currentNode);
@@ -2781,7 +2835,14 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
     if (_recordElementKind(context, node)) {
       // Exit if we recorded an element so we won't also record a keyword if the
-      // identifier is something like `await` or `late`.
+      // identifier is something like `await` or `late`. However, if the
+      // expression starts with `const` (such as `const Foo()`), still record
+      // `const` alongside the constructor/prefix because completion suggests
+      // `const` as a keyword in non-const expression locations (and requires it
+      // in locations like parameter defaults).
+      if (token?.keyword == Keyword.CONST) {
+        _recordKeywordToken(context, token, allowedKeywords: allowedKeywords);
+      }
       return;
     }
 
@@ -3189,17 +3250,17 @@ class _ElementKind extends _Kind {
 /// A wrapper for a keyword to allow keywords and element kinds to be used as
 /// keys in a single table.
 class _Keyword extends _Kind {
-  static final Map<Keyword, _Keyword> instances = {};
+  static final Map<String, _Keyword> instances = {};
 
-  final Keyword keyword;
+  final String lexeme;
 
-  factory(Keyword keyword) =>
-      instances.putIfAbsent(keyword, () => _Keyword._(keyword));
+  factory(String lexeme) =>
+      instances.putIfAbsent(lexeme, () => _Keyword._(lexeme));
 
-  new _(this.keyword);
+  new _(this.lexeme);
 
   @override
-  String get uniqueKey => 'k${keyword.lexeme}';
+  String get uniqueKey => 'k$lexeme';
 }
 
 /// A superclass for [_ElementKind] and [_Keyword] to allow keywords and element

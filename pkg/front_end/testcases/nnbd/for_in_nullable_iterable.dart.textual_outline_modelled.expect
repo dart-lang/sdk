@@ -1,0 +1,18 @@
+main() {}
+
+test<
+  T extends Iterable<int>?,
+  S extends Iterable<int>,
+  U extends Stream<int>?,
+  N extends Null
+>(
+  T t,
+  S? s,
+  U u,
+  Null n,
+  N nt,
+  Never? nq,
+  Object? o,
+  int? i,
+  dynamic d,
+) async {}

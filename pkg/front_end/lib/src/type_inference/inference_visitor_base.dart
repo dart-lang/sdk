@@ -387,6 +387,10 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   ///
   /// [assignedNode] is the internal node for the expression that is being
   /// checked for assignability.
+  ///
+  /// If [nullabilityErrorTemplate] is provided, it's used instead of
+  /// [errorTemplate] when the expression would be assignable if
+  /// [expectedType] were nullable (see [reportAssignabilityErrors]).
   Expression ensureAssignable(
     DartType expectedType,
     DartType expressionType,
@@ -403,6 +407,13 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       })
     >?
     errorTemplate,
+    Template<
+      Message Function({
+        required DartType actualType,
+        required DartType expectedType,
+      })
+    >?
+    nullabilityErrorTemplate,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
@@ -415,6 +426,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       isVoidAllowed: isVoidAllowed,
       coerceExpression: coerceExpression,
       errorTemplate: errorTemplate,
+      nullabilityErrorTemplate: nullabilityErrorTemplate,
       whyNotPromoted: whyNotPromoted,
       assignedNode: assignedNode,
     ).expression;
@@ -519,6 +531,11 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   ///
   /// [assignedNode] is the internal node for the expression that is being
   /// checked for assignability.
+  ///
+  /// If [nullabilityErrorTemplate] is provided, it's used instead of
+  /// [errorTemplate] when the expression would be assignable if
+  /// [contextType] were nullable, unless the expression's type is
+  /// `Null` (or `Never?`, or a type parameter type bounded by one of these).
   ExpressionInferenceResult reportAssignabilityErrors(
     DartType contextType,
     ExpressionInferenceResult inferenceResult, {
@@ -534,6 +551,13 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       })
     >?
     errorTemplate,
+    Template<
+      Message Function({
+        required DartType actualType,
+        required DartType expectedType,
+      })
+    >?
+    nullabilityErrorTemplate,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
@@ -607,6 +631,21 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
         result = _wrapTearoffErrorExpression(expression, contextType);
         break;
       case AssignabilityKind.unassignableNullability:
+        // If the expression can only be `null` (`Null`, `Never?`, or a type
+        // parameter bounded by one of these), the problem isn't that a
+        // non-null value might be `null`, so a nullability-specific message
+        // would be misleading; use [errorTemplate] instead.
+        Template<
+          Message Function({
+            required DartType actualType,
+            required DartType expectedType,
+          })
+        >
+        template =
+            nullabilityErrorTemplate != null &&
+                !coreTypes.isNull(expressionType.nonTypeParameterBound)
+            ? nullabilityErrorTemplate
+            : errorTemplate;
         if (expressionType == assignabilityResult.subtype &&
             contextType == assignabilityResult.supertype &&
             expression is! NullLiteral &&
@@ -618,7 +657,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
             expression: expression,
             expressionType: expressionType,
             contextType: contextType,
-            message: errorTemplate.withArguments(
+            message: template.withArguments(
               actualType: expressionType,
               expectedType: declaredContextType ?? contextType,
             ),
@@ -635,7 +674,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
             expression: expression,
             expressionType: expressionType,
             contextType: contextType,
-            message: errorTemplate.withArguments(
+            message: template.withArguments(
               actualType: expressionType,
               expectedType: declaredContextType ?? contextType,
             ),
@@ -659,6 +698,8 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   ///
   /// [assignedNode] is the internal node for the expression that is being
   /// checked for assignability.
+  ///
+  /// See [ensureAssignable] for the meaning of [nullabilityErrorTemplate].
   ExpressionInferenceResult ensureAssignableResult(
     DartType contextType,
     ExpressionInferenceResult inferenceResult, {
@@ -674,6 +715,13 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       })
     >?
     errorTemplate,
+    Template<
+      Message Function({
+        required DartType actualType,
+        required DartType expectedType,
+      })
+    >?
+    nullabilityErrorTemplate,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
@@ -702,6 +750,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       isVoidAllowed: isVoidAllowed,
       isCoercionAllowed: coerceExpression,
       errorTemplate: errorTemplate,
+      nullabilityErrorTemplate: nullabilityErrorTemplate,
       whyNotPromoted: whyNotPromoted,
       assignedNode: assignedNode,
     );
@@ -1968,6 +2017,14 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
         }
         for (int j = 0; j < stage.length; j++) {
           _DeferredArgumentInfo deferredArgument = stage[j];
+          if (actualArguments.isSyntacticArgumentList) {
+            // Synthesized argument lists (e.g., for an operator invoked on
+            // `super`) aren't recorded by the pre-traversal, so `writtenAfter`
+            // isn't adjusted for them. This is conservative.
+            flowAnalysis.deferredFunctionLiteralArgument(
+              deferredArgument.unparenthesizedExpression,
+            );
+          }
           ExpressionInferenceResult result = inferArgument(deferredArgument);
           DartType inferredType = result.inferredType;
           Expression expression = result.expression;

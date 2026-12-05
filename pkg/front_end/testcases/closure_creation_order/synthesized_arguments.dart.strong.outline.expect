@@ -1,0 +1,31 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class A extends core::Object {
+  synthetic constructor •() → self::A
+    ;
+  operator [](core::Object? o) → core::int
+    ;
+  operator +(core::Object? o) → core::int
+    ;
+}
+class B extends self::A {
+  synthetic constructor •() → self::B
+    ;
+  method superIndex(core::int? x) → dynamic
+    ;
+  method superEquals(core::int? x) → dynamic
+    ;
+  method superPlus(core::int? x) → dynamic
+    ;
+}
+extension Ext on core::int {
+  operator + = self::Ext|+;
+}
+static extension-member method Ext|+(lowered final core::int #this, core::Object? o) → core::int
+  ;
+static method explicitExtensionOperator(core::int i, core::int? x) → dynamic
+  ;
+static method main() → dynamic
+  ;

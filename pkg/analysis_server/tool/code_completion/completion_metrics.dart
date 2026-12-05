@@ -15,6 +15,7 @@ import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
@@ -1010,7 +1011,7 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
           MetricsSuggestionListener.noFeatures;
       var actualSuggestion = SuggestionData(suggestion, features);
       List<SuggestionData>? topSuggestions;
-      Map<int, int>? precedingRelevanceCounts;
+      Map<PreciseRelevance, int>? precedingRelevanceCounts;
       if (options.printWorstResults) {
         var features =
             listener.featureMap[suggestion] ??
@@ -1019,7 +1020,7 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
             .sublist(0, math.min(10, suggestions.length))
             .map((suggestion) => SuggestionData(suggestion, features))
             .toList();
-        precedingRelevanceCounts = <int, int>{};
+        precedingRelevanceCounts = <PreciseRelevance, int>{};
         for (var i = 0; i < rank - 1; i++) {
           var relevance = suggestions[i].relevanceScore;
           precedingRelevanceCounts[relevance] =
@@ -1648,7 +1649,7 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
 
       var preceding = result.precedingRelevanceCounts!;
       var precedingRelevances = preceding.keys.toList();
-      precedingRelevances.sort();
+      precedingRelevances.sort((a, b) => a.compareTo(b));
 
       var suggestionsTable = [
         ['Rank', 'Relevance', 'Completion', 'Kind'],
@@ -1735,7 +1736,7 @@ class CompletionResult {
 
   final int elapsedMS;
 
-  final Map<int, int>? precedingRelevanceCounts;
+  final Map<PreciseRelevance, int>? precedingRelevanceCounts;
 
   new(
     this.place,
@@ -1759,7 +1760,7 @@ class CompletionResult {
         .toList();
     var precedingRelevanceCounts =
         (map['precedingRelevanceCounts'] as Map<String, dynamic>).map(
-          (key, value) => MapEntry(int.parse(key), value as int),
+          (key, value) => MapEntry(PreciseRelevance.parse(key), value as int),
         );
     var expectedCompletion = ExpectedCompletion.fromJson(
       map['expectedCompletion'] as Map<String, dynamic>,

@@ -82,6 +82,7 @@ apis
 app
 apparently
 applicable
+approximated
 approximation
 apps
 arbiter
@@ -363,6 +364,7 @@ condensed
 config
 configs
 configured
+confirm
 confuses
 confusing
 connecting
@@ -493,6 +495,7 @@ demands
 demangle
 demangled
 demonstrated
+demotes
 dep
 depended
 dependency's
@@ -1230,6 +1233,8 @@ nameless
 namer
 nano
 nanosecond
+narrowed
+narrows
 native\$
 natively
 nativewrappers
@@ -1618,6 +1623,7 @@ regenerations
 region's
 regis
 registering
+regressions
 rehash
 reified
 reindexed
@@ -2098,6 +2104,7 @@ transitively
 translation
 traversal
 traversal's
+traversals
 traverse
 traverses
 traversing

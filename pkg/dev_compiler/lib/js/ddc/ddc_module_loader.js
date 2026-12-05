@@ -1106,7 +1106,7 @@ if (!self.dart_library) {
       if (this.scriptsActivelyBeingLoaded()) {
         if (this.numFailed == 0) {
           this.loadOneMore();
-        } else if (this.attemptCount > this.maxAttempts) {
+        } else if (this.attemptCount > this.loadConfig.maxAttempts) {
           // Some scripts have failed to load. Continue loading the rest.
           this.loadOneMore();
         } else {

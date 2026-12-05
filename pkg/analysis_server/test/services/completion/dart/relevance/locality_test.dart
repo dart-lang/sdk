@@ -367,6 +367,59 @@ suggestions
 ''');
   }
 
+  Future<void> test_localFunction_higherThan_topLevelFunction() async {
+    await computeSuggestions('''
+void f01() {}
+
+void outer() {
+  void f02() {}
+  f0^
+}
+''');
+
+    // `f02`, as a local function, is closer to the completion location than
+    // the top-level function `f01`.
+    assertResponse(r'''
+replacement
+  left: 2
+suggestions
+  f02
+    kind: functionInvocation
+    relevance: 571
+  f01
+    kind: functionInvocation
+    relevance: 513
+''');
+  }
+
+  Future<void> test_localFunctions_distance() async {
+    await computeSuggestions('''
+void outer() {
+  void f00() {}
+  void f01() {}
+  void f02() {}
+  f0^
+}
+''');
+
+    // Local functions are ordered by distance from the completion location,
+    // with the closest first.
+    assertResponse(r'''
+replacement
+  left: 2
+suggestions
+  f02
+    kind: functionInvocation
+    relevance: 571
+  f01
+    kind: functionInvocation
+    relevance: 565
+  f00
+    kind: functionInvocation
+    relevance: 560
+''');
+  }
+
   Future<void> test_localVariable_higherThan_formalParameter() async {
     await computeSuggestions('''
 void f(int v01) {

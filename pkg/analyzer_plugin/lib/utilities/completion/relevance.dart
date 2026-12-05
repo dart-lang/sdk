@@ -45,6 +45,9 @@ abstract class Relevance {
   /// named parameter that is not required.
   static const int namedArgument = 900;
 
+  /// A neutral relevance used for things like identifiers/names.
+  static const int neutral = 500;
+
   /// The relevance used when suggesting a named constructor.
   static const int namedConstructor = 1000;
 

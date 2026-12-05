@@ -7,6 +7,7 @@ import 'package:analysis_server/src/protocol_server.dart'
     show ElementKind;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analysis_server/src/services/completion/dart/utilities.dart';
 import 'package:analyzer/dart/element/element.dart';
@@ -74,7 +75,7 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for [FieldElement] suggestion.
-  int computeFieldElementRelevance(
+  PreciseRelevance computeFieldElementRelevance(
     FieldElement element,
     double inheritanceDistance,
   ) {
@@ -109,18 +110,18 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for the given [CandidateSuggestion].
-  int computeRelevance(CandidateSuggestion suggestion) {
+  PreciseRelevance computeRelevance(CandidateSuggestion suggestion) {
     if (!useRelevanceScores) {
-      return 0;
+      return PreciseRelevance.zero;
     }
     // See https://github.com/dart-lang/sdk/issues/61679
     // We have two checks to distinguish prefix `str` or `STR` when
     // candidates are also `str` or `STR`. We want to prefer the same case.
     if (_isExactPrefixMatch(suggestion)) {
-      return maximumRelevance;
+      return PreciseRelevance.maximum;
     }
     if (_isExactPrefixMatchToLower(suggestion)) {
-      return maximumRelevance - 1;
+      return PreciseRelevance.exactCaseInsensitiveMatch;
     }
 
     var neverType = request.libraryElement.typeProvider.neverType;
@@ -132,7 +133,7 @@ class RelevanceComputer {
             neverType,
             suggestion.isNotImported,
           ),
-          FunctionCall() => Relevance.callFunction,
+          FunctionCall() => PreciseRelevance.fromInt(Relevance.callFunction),
           MethodSuggestion() => _computeMethodRelevance(
             suggestion.element,
             suggestion.inheritanceDistance(featureComputer),
@@ -184,7 +185,7 @@ class RelevanceComputer {
           isNotImportedLibrary: suggestion.isNotImported,
         );
       case ClosureSuggestion():
-        return Relevance.closure;
+        return PreciseRelevance.fromInt(Relevance.closure);
       case EnumConstantSuggestion():
         return _computeEnumConstRelevance(
           suggestion,
@@ -236,7 +237,7 @@ class RelevanceComputer {
       case FormalParameterSuggestion():
         return _computeFormalParameterRelevance(suggestion);
       case IdentifierSuggestion():
-        return 500;
+        return PreciseRelevance.fromInt(Relevance.neutral);
       case ImportPrefixSuggestion():
         return computeScore(
           elementKind: _computeElementKind(
@@ -247,15 +248,11 @@ class RelevanceComputer {
       case KeywordSuggestion():
         return _computeKeywordRelevance(suggestion);
       case LabelSuggestion():
-        return Relevance.label;
+        return PreciseRelevance.fromInt(Relevance.label);
       case LoadLibraryFunctionSuggestion():
-        return Relevance.loadLibrary;
+        return PreciseRelevance.fromInt(Relevance.loadLibrary);
       case LocalFunctionSuggestion():
-        return computeTopLevelRelevance(
-          suggestion.element,
-          elementType: suggestion.element.returnType,
-          isNotImportedLibrary: suggestion.isNotImported,
-        );
+        return _computeLocalFunctionRelevance(suggestion);
       case LocalVariableSuggestion():
         return _computeLocalVariableRelevance(suggestion);
       case MixinSuggestion():
@@ -270,14 +267,14 @@ class RelevanceComputer {
       case NamedArgumentSuggestion():
         var parameter = suggestion.parameter;
         if (parameter.isRequiredNamed || parameter.metadata.hasRequired) {
-          return Relevance.requiredNamedArgument;
+          return PreciseRelevance.fromInt(Relevance.requiredNamedArgument);
         } else {
-          return Relevance.namedArgument;
+          return PreciseRelevance.fromInt(Relevance.namedArgument);
         }
       case NameSuggestion():
-        return 500;
+        return PreciseRelevance.fromInt(Relevance.neutral);
       case OverrideSuggestion():
-        return Relevance.override;
+        return PreciseRelevance.fromInt(Relevance.override);
       case SetterSuggestion():
         return _computePropertyAccessorRelevance(
           suggestion.element,
@@ -285,7 +282,7 @@ class RelevanceComputer {
           suggestion.isNotImported,
         );
       case RecordLiteralNamedFieldSuggestion():
-        return Relevance.requiredNamedArgument;
+        return PreciseRelevance.fromInt(Relevance.requiredNamedArgument);
       case StaticFieldSuggestion():
         return _computeStaticFieldRelevance(
           suggestion.element,
@@ -293,7 +290,7 @@ class RelevanceComputer {
           suggestion.isNotImported,
         );
       case SuperParameterSuggestion():
-        return Relevance.superFormalParameter;
+        return PreciseRelevance.fromInt(Relevance.superFormalParameter);
       case TopLevelFunctionSuggestion():
         var function = suggestion.element;
         return computeTopLevelRelevance(
@@ -329,14 +326,14 @@ class RelevanceComputer {
         return _computeTypeParameterRelevance(suggestion.element);
       case UriSuggestion():
         return suggestion.uriStr == 'dart:core'
-            ? Relevance.importDartCore
-            : Relevance.import;
+            ? PreciseRelevance.fromInt(Relevance.importDartCore)
+            : PreciseRelevance.fromInt(Relevance.import);
     }
   }
 
   /// Compute the relevance based on the given feature values and pass those
   /// feature values to the listener if there is one.
-  int computeScore({
+  PreciseRelevance computeScore({
     double contextType = 0.0,
     double elementKind = 0.0,
     double hasDeprecated = 0.0,
@@ -362,7 +359,7 @@ class RelevanceComputer {
       superMatches: superMatches,
       localVariableDistance: localVariableDistance,
     );
-    var relevance = toRelevance(score);
+    var relevance = PreciseRelevance.fromScore(score);
     listener?.computedFeatures(
       contextType: contextType,
       elementKind: elementKind,
@@ -381,7 +378,7 @@ class RelevanceComputer {
   }
 
   /// Return the relevance score for a top-level [element].
-  int computeTopLevelRelevance(
+  PreciseRelevance computeTopLevelRelevance(
     Element element, {
     required DartType elementType,
     required bool isNotImportedLibrary,
@@ -409,7 +406,7 @@ class RelevanceComputer {
   }
 
   /// Return the relevance score for a top-level [element].
-  int computeTopLevelRelevance2(
+  PreciseRelevance computeTopLevelRelevance2(
     Element element, {
     required DartType elementType,
     required bool isNotImportedLibrary,
@@ -437,7 +434,7 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for an [accessor].
-  int _computeAccessorRelevance(
+  PreciseRelevance _computeAccessorRelevance(
     DartType? type,
     Element accessor,
     bool isNotImportedLibrary, {
@@ -466,7 +463,7 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for [ConstructorElement].
-  int _computeConstructorRelevance(
+  PreciseRelevance _computeConstructorRelevance(
     ConstructorElement element,
     NeverType neverType,
     bool isNotImportedLibrary,
@@ -520,7 +517,7 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for [EnumConstantSuggestion].
-  int _computeEnumConstRelevance(
+  PreciseRelevance _computeEnumConstRelevance(
     EnumConstantSuggestion suggestion,
     bool isNotImportedLibrary,
     double inheritanceDistance,
@@ -538,7 +535,9 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for [FormalParameterSuggestion].
-  int _computeFormalParameterRelevance(FormalParameterSuggestion suggestion) {
+  PreciseRelevance _computeFormalParameterRelevance(
+    FormalParameterSuggestion suggestion,
+  ) {
     var element = suggestion.element;
     var variableType = element.type;
     var contextType = request.featureComputer.contextTypeFeature(
@@ -564,7 +563,7 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for [KeywordSuggestion].
-  int _computeKeywordRelevance(KeywordSuggestion suggestion) {
+  PreciseRelevance _computeKeywordRelevance(KeywordSuggestion suggestion) {
     DartType? elementType;
     var keyword = suggestion.completion;
     if (keyword == 'null') {
@@ -583,8 +582,39 @@ class RelevanceComputer {
     return computeScore(contextType: contextType, keyword: keywordFeature);
   }
 
+  /// Compute the relevance for [LocalFunctionSuggestion].
+  PreciseRelevance _computeLocalFunctionRelevance(
+    LocalFunctionSuggestion suggestion,
+  ) {
+    var element = suggestion.element;
+    var contextType = featureComputer.contextTypeFeature(
+      request.contextType,
+      element.returnType,
+    );
+    var localVariableDistance = featureComputer.distanceToPercent(
+      suggestion.distance,
+    );
+    var elementKind = _computeElementKind(
+      element,
+      distance: localVariableDistance,
+    );
+    var hasDeprecated = featureComputer.hasDeprecatedFeature(element);
+    var isConstant = preferConstants
+        ? featureComputer.isConstantFeature(element)
+        : 0.0;
+    return computeScore(
+      contextType: contextType,
+      elementKind: elementKind,
+      hasDeprecated: hasDeprecated,
+      isConstant: isConstant,
+      localVariableDistance: localVariableDistance,
+    );
+  }
+
   /// Compute the relevance for [LocalVariableSuggestion].
-  int _computeLocalVariableRelevance(LocalVariableSuggestion suggestion) {
+  PreciseRelevance _computeLocalVariableRelevance(
+    LocalVariableSuggestion suggestion,
+  ) {
     var element = suggestion.element;
     var variableType = element.type;
     var contextType = request.featureComputer.contextTypeFeature(
@@ -610,7 +640,7 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for [MethodElement].
-  int _computeMethodRelevance(
+  PreciseRelevance _computeMethodRelevance(
     MethodElement method,
     double inheritanceDistance,
     bool isNotImportedLibrary,
@@ -652,7 +682,7 @@ class RelevanceComputer {
   }
 
   /// Compute the relevance for [PropertyAccessorElement].
-  int _computePropertyAccessorRelevance(
+  PreciseRelevance _computePropertyAccessorRelevance(
     PropertyAccessorElement accessor,
     double inheritanceDistance,
     bool isNotImportedLibrary,
@@ -682,11 +712,11 @@ class RelevanceComputer {
         startsWithDollar: startsWithDollar,
       );
     }
-    return 0;
+    return PreciseRelevance.zero;
   }
 
   /// Compute the relevance for a static [FieldElement].
-  int _computeStaticFieldRelevance(
+  PreciseRelevance _computeStaticFieldRelevance(
     FieldElement element,
     double inheritanceDistance,
     bool isNotImportedLibrary,
@@ -706,11 +736,11 @@ class RelevanceComputer {
         isNotImportedLibrary: isNotImportedLibrary,
       );
     }
-    return 0;
+    return PreciseRelevance.zero;
   }
 
   /// Compute the relevance for top level [PropertyAccessorElement].
-  int _computeTopLevelPropertyAccessorRelevance(
+  PreciseRelevance _computeTopLevelPropertyAccessorRelevance(
     PropertyAccessorElement accessor,
     bool isNotImportedLibrary,
   ) {
@@ -737,11 +767,13 @@ class RelevanceComputer {
         startsWithDollar: startsWithDollar,
       );
     }
-    return 0;
+    return PreciseRelevance.zero;
   }
 
   /// Compute the relevance for [TypeParameterElement].
-  int _computeTypeParameterRelevance(TypeParameterElement parameter) {
+  PreciseRelevance _computeTypeParameterRelevance(
+    TypeParameterElement parameter,
+  ) {
     var elementKind = _computeElementKind(parameter, distance: null);
     var isConstant = preferConstants
         ? featureComputer.isConstantFeature(parameter)

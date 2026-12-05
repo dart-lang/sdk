@@ -1,0 +1,18 @@
+extension Ext on int {
+  int operator +(Object? o) => 0;
+}
+
+class A {
+  int operator [](Object? o) => 0;
+  int operator +(Object? o) => 0;
+}
+
+class B extends A {
+  superIndex(int? x) {}
+  superEquals(int? x) {}
+  superPlus(int? x) {}
+}
+
+explicitExtensionOperator(int i, int? x) {}
+
+main() {}

@@ -2,9 +2,10 @@ library;
 //
 // Problems in library:
 //
-// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:9:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:9:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
 //  - 'List' is from 'dart:core'.
 //  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
 //   for (var (a,) in x) {
 //                    ^
 //
@@ -13,9 +14,10 @@ library;
 //     a.undefinedMethod();
 //       ^^^^^^^^^^^^^^^
 //
-// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
 //  - 'List' is from 'dart:core'.
 //  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
 //   for (var (a,) in x) a.undefinedGetter,
 //                    ^
 //
@@ -24,8 +26,9 @@ library;
 //   for (var (a,) in x) a.undefinedGetter,
 //                         ^^^^^^^^^^^^^^^
 //
-// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:19:26: Error: The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:19:26: Error: The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
 //  - 'Stream' is from 'dart:async'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
 //   await for (var (a,) in x) {
 //                          ^
 //
@@ -39,9 +42,10 @@ import "dart:core" as core;
 import "dart:async" as asy;
 
 static method forStatement(core::List<(core::int)>? x) → void {
-  for (final(core::int) #t1 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:9:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+  for (final(core::int) #t1 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:9:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
  - 'List' is from 'dart:core'.
  - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
   for (var (a,) in x) {
                    ^" in x as{TypeError} core::Iterable<dynamic>) {
     hoisted core::int a;
@@ -58,9 +62,10 @@ Try correcting the name to the name of an existing method, or defining a method 
 static method forElement(core::List<(core::int)>? x) → core::List<core::int>
   return block {
     final core::List<core::int> #t2 = <core::int>[];
-    for (final(core::int) #t3 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+    for (final(core::int) #t3 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
  - 'List' is from 'dart:core'.
  - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
   for (var (a,) in x) a.undefinedGetter,
                    ^" in x as{TypeError} core::Iterable<dynamic>) {
       hoisted core::int a;
@@ -75,8 +80,9 @@ Try correcting the name to the name of an existing getter, or defining a getter 
     }
   } =>#t2;
 static method awaitForStatement(asy::Stream<(core::int)>? x) → asy::Future<void> async /* emittedValueType= void */ {
-  await for (final(core::int) #t4 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:19:26: Error: The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+  await for (final(core::int) #t4 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:19:26: Error: The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
  - 'Stream' is from 'dart:async'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
   await for (var (a,) in x) {
                          ^" in x as{TypeError} asy::Stream<dynamic>) {
     hoisted core::int a;

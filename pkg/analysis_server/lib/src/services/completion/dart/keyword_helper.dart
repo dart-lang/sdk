@@ -122,8 +122,8 @@ class KeywordHelper {
   /// Add the keywords that are appropriate when the selection is at the
   /// beginning of an element in a collection [literal].
   void addCollectionElementKeywords(
-    TypedLiteral literal,
-    NodeList<CollectionElement> elements, {
+    TypedLiteral literal, {
+    bool canHaveTrailingElse = false,
     bool mustBeConst = false,
     bool mustBeStatic = false,
   }) {
@@ -135,19 +135,8 @@ class KeywordHelper {
     // following lines:
     // addKeywordFromText(Keyword.FOR, ' (^)');
     // addKeywordFromText(Keyword.IF, ' (^)');
-    var preceedingElement = elements.elementBefore(offset);
-    if (preceedingElement != null) {
-      var nextToken = preceedingElement.endToken.next!;
-      if (nextToken.isSynthetic || offset <= nextToken.offset) {
-        if (preceedingElement.couldHaveTrailingElse) {
-          addKeyword(Keyword.ELSE);
-        } else {
-          var index = elements.indexOf(preceedingElement);
-          if (index > 0 && elements[index - 1].couldHaveTrailingElse) {
-            addKeyword(Keyword.ELSE);
-          }
-        }
-      }
+    if (canHaveTrailingElse) {
+      addKeyword(Keyword.ELSE);
     }
     addExpressionKeywords(
       literal,
@@ -747,26 +736,6 @@ class KeywordHelper {
   /// [token].
   bool _isAbsentOrIn(Token? token) {
     return token == null || (token.offset <= offset && offset <= token.end);
-  }
-}
-
-extension on CollectionElement? {
-  bool get couldHaveTrailingElse {
-    var finalElement = this;
-    while (finalElement is IfElement || finalElement is ForElement) {
-      if (finalElement is IfElement) {
-        var elseElement = finalElement.elseElement;
-        if (elseElement == null) {
-          break;
-        }
-        finalElement = elseElement;
-      } else if (finalElement is ForElement) {
-        finalElement = finalElement.body;
-      }
-    }
-    return finalElement is IfElement &&
-        finalElement.elseKeyword == null &&
-        !finalElement.thenElement.isSynthetic;
   }
 }
 

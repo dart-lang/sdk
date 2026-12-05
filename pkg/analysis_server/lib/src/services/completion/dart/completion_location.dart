@@ -119,9 +119,20 @@ abstract final class CompletionLocation {
       'FunctionDeclaration_returnType';
   static const String genericTypeAliasType = 'GenericTypeAlias_type';
   static const String hideCombinatorHiddenName = 'HideCombinator_hiddenName';
+
+  /// The location immediately after the `then` element of an `if` element
+  /// that does not yet have an `else` clause (`[if (c) a ^]`).
+  static const String ifElementAfterThen = 'IfElement_afterThen';
+
   static const String ifElementCondition = 'IfElement_condition';
   static const String ifElementElseElement = 'IfElement_elseElement';
   static const String ifElementThenElement = 'IfElement_thenElement';
+
+  /// The location immediately after the `then` statement of an `if` statement
+  /// that does not yet have an `else` clause (`if (c) {} ^`), where either
+  /// `else` or the next statement can appear.
+  static const String ifStatementAfterThen = 'IfStatement_afterThen';
+
   static const String ifStatementCondition = 'IfStatement_condition';
   static const String ifStatementElseStatement = 'IfStatement_elseStatement';
   static const String ifStatementThenStatement = 'IfStatement_thenStatement';
@@ -213,9 +224,14 @@ abstract final class CompletionLocation {
   static const String switchPatternCasePattern = 'SwitchPatternCase_pattern';
   static const String switchStatementExpression = 'SwitchStatement_expression';
   static const String throwExpressionExpression = 'ThrowExpression_expression';
-  // TODO(dantup): This is only used in the table generator.
+
+  /// The location after at least one `on` or `catch` clause of a `try`
+  /// statement (before any `finally` clause, e.g. `try {} catch (e) {} ^`),
+  /// where another `on`/`catch`, `finally`, or the next statement can appear.
   static const String tryStatementCatch = 'TryStatement_catch';
-  // TODO(dantup): This is only used in the table generator.
+
+  /// The location immediately after the `try` block before any `on`, `catch`,
+  /// or `finally` clause (`try {} ^`), where a clause keyword is required.
   static const String tryStatementTry = 'TryStatement_try';
   static const String typeArgumentListArgument = 'TypeArgumentList_argument';
   static const String typeParameterBound = 'TypeParameter_bound';

@@ -1337,11 +1337,17 @@ class Conditional extends Expression {
   void preVisitInternal(PreVisitor visitor) {
     condition.preVisit(visitor);
     _syntheticAfterQuestionOffset = visitor.generateSyntheticOffset();
+    visitor._assignedVariables.beginExclusiveGroup();
+    visitor._assignedVariables.beginArm();
     visitor._assignedVariables.beginNode();
     ifTrue.preVisit(visitor);
     _syntheticAfterColonOffset = visitor.generateSyntheticOffset();
     visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endArm();
+    // Since the "else" branch is last, it doesn't need to be marked as an arm
+    // (see [AssignedVariables.beginExclusiveGroup]).
     ifFalse.preVisit(visitor);
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -1633,7 +1639,11 @@ class ExpressionCase extends Node {
         .generateSyntheticOffset();
     guardedPattern.guard?.preVisit(visitor);
     _syntheticEndAlternativeOffset = visitor.generateSyntheticOffset();
+    // The guard is not part of the arm, since it may execute before later
+    // cases.
+    visitor._assignedVariables.beginArm();
     expression.preVisit(visitor);
+    visitor._assignedVariables.endArm();
     _syntheticEndOffset = visitor.generateSyntheticOffset();
   }
 }
@@ -1833,14 +1843,15 @@ class ForEach extends Statement {
   @override
   void preVisitInternal(PreVisitor visitor) {
     iterable.preVisit(visitor);
-    if (variable != null) {
-      if (declaresVariable) {
-        visitor._assignedVariables.declare(variable!);
-      } else {
-        visitor._assignedVariables.write(variable!);
-      }
+    if (variable != null && !declaresVariable) {
+      visitor._assignedVariables.write(variable!);
     }
     visitor._assignedVariables.beginNode();
+    if (variable != null && declaresVariable) {
+      // As in both front ends, the loop variable is declared inside the loop
+      // node, since each iteration gets a fresh copy of it.
+      visitor._assignedVariables.declare(variable!);
+    }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(this, isLoop: true);
@@ -1951,6 +1962,8 @@ class Harness {
 
   bool? _promotionChainIntersectionJoinEnabled;
 
+  bool? _closureCreationOrderEnabled;
+
   Type? _thisType;
 
   late final Map<String, _PropertyElement?> _members = {
@@ -1979,6 +1992,8 @@ class Harness {
   bool _fieldPromotionEnabled = true;
 
   final List<_Checkpoint> _checkpoints = [];
+
+  bool get closureCreationOrderEnabled => _closureCreationOrderEnabled ?? false;
 
   bool get inferenceUpdate3Enabled => _inferenceUpdate3Enabled ?? true;
 
@@ -2085,7 +2100,13 @@ class Harness {
         soundFlowAnalysisEnabled: soundFlowAnalysisEnabled,
         promotionChainIntersectionJoinEnabled:
             promotionChainIntersectionJoinEnabled,
+        closureCreationOrderEnabled: closureCreationOrderEnabled,
       );
+
+  void disableClosureCreationOrder() {
+    assert(!_started);
+    _closureCreationOrderEnabled = false;
+  }
 
   void disableFieldPromotion() {
     assert(!_started);
@@ -2125,6 +2146,11 @@ class Harness {
   void disableThisPromotion() {
     assert(!_started);
     _thisPromotionEnabled = false;
+  }
+
+  void enableClosureCreationOrder() {
+    assert(!_started);
+    _closureCreationOrderEnabled = true;
   }
 
   /// Attempts to look up a member named [memberName] in the given [type].  If
@@ -2208,7 +2234,10 @@ class Harness {
   }) {
     try {
       _started = true;
-      var visitor = PreVisitor(typeAnalyzer.errors);
+      var visitor = PreVisitor(
+        typeAnalyzer.errors,
+        closureCreationOrderEnabled: closureCreationOrderEnabled,
+      );
       var b = Block._(statements, location: computeLocation());
       b.preVisit(visitor);
       flow = FlowAnalysis<Node, Statement, Expression, Var>(
@@ -2340,12 +2369,18 @@ abstract class IfBase extends Statement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
+    visitor._assignedVariables.beginExclusiveGroup();
+    visitor._assignedVariables.beginArm();
     visitor._assignedVariables.beginNode();
     _syntheticThenBeginOffset = visitor.generateSyntheticOffset();
     ifTrue.preVisit(visitor);
     visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endArm();
     _syntheticElseBeginOffset = visitor.generateSyntheticOffset();
+    // Since the "else" branch is last, it doesn't need to be marked as an arm
+    // (see [AssignedVariables.beginExclusiveGroup]).
     ifFalse?.preVisit(visitor);
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -2533,12 +2568,18 @@ abstract class IfElementBase extends CollectionElement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
+    visitor._assignedVariables.beginExclusiveGroup();
+    visitor._assignedVariables.beginArm();
     visitor._assignedVariables.beginNode();
     _syntheticThenBeginOffset = visitor.generateSyntheticOffset();
     ifTrue.preVisit(visitor);
     visitor._assignedVariables.endNode(this);
+    visitor._assignedVariables.endArm();
     _syntheticElseBeginOffset = visitor.generateSyntheticOffset();
+    // Since the "else" branch is last, it doesn't need to be marked as an arm
+    // (see [AssignedVariables.beginExclusiveGroup]).
     ifFalse?.preVisit(visitor);
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -2739,6 +2780,10 @@ class InvokeMethod extends Expression {
 
   final List<int> argumentVisitOrder;
 
+  /// Whether arguments that are [LocalFunction]s are deferred, in the manner
+  /// of horizontal inference (see [Expression.invokeMethod]).
+  final bool deferFunctionLiterals;
+
   int? _syntheticAfterOperatorOffset;
 
   List<int>? _syntheticBetweenArgumentOffsets;
@@ -2749,6 +2794,7 @@ class InvokeMethod extends Expression {
     this.arguments, {
     required this.isNullAware,
     required this.argumentVisitOrder,
+    required this.deferFunctionLiterals,
     required super.location,
   });
 
@@ -2762,6 +2808,15 @@ class InvokeMethod extends Expression {
     for (var argument in arguments) {
       argument.preVisit(visitor);
       syntheticBetweenArgumentOffsets.add(visitor.generateSyntheticOffset());
+    }
+    if (deferFunctionLiterals) {
+      for (var argument in arguments) {
+        if (argument is LocalFunction) {
+          visitor._assignedVariables.recordFunctionLiteralArgument(
+            visitor._assignedVariables.getInfoForNode(argument),
+          );
+        }
+      }
     }
   }
 
@@ -2783,6 +2838,7 @@ class InvokeMethod extends Expression {
       afterOperatorOffset: _syntheticAfterOperatorOffset!,
       argumentVisitOrder: argumentVisitOrder,
       betweenArgumentOffsets: _syntheticBetweenArgumentOffsets!,
+      deferFunctionLiterals: deferFunctionLiterals,
     );
   }
 }
@@ -4590,12 +4646,20 @@ class PatternForIn extends Statement {
     var variableBinder = _VariableBinder(visitor);
     variableBinder.casePatternStart();
     pattern.preVisit(visitor, variableBinder, isInAssignment: false);
-    variableBinder.casePatternFinish();
+    var variables = variableBinder.casePatternFinish();
     variableBinder.finish();
     _syntheticBeforeExpressionOffset = visitor.generateSyntheticOffset();
     expression.preVisit(visitor);
 
     visitor._assignedVariables.beginNode();
+    if (visitor.closureCreationOrderEnabled) {
+      // As in both front ends, with the "closure-creation-order" feature, the
+      // pattern's variables are considered to be declared inside the loop,
+      // since each iteration gets fresh copies of them.
+      for (var variable in variables.values) {
+        visitor._assignedVariables.moveDeclarationIntoCurrentNode(variable);
+      }
+    }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(this, isLoop: true);
@@ -4656,12 +4720,20 @@ class PatternForInElement extends CollectionElement {
     var variableBinder = _VariableBinder(visitor);
     variableBinder.casePatternStart();
     pattern.preVisit(visitor, variableBinder, isInAssignment: false);
-    variableBinder.casePatternFinish();
+    var variables = variableBinder.casePatternFinish();
     variableBinder.finish();
     _syntheticBeforeExpressionOffset = visitor.generateSyntheticOffset();
     expression.preVisit(visitor);
 
     visitor._assignedVariables.beginNode();
+    if (visitor.closureCreationOrderEnabled) {
+      // As in both front ends, with the "closure-creation-order" feature, the
+      // pattern's variables are considered to be declared inside the loop,
+      // since each iteration gets fresh copies of them.
+      for (var variable in variables.values) {
+        visitor._assignedVariables.moveDeclarationIntoCurrentNode(variable);
+      }
+    }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(this, isLoop: true);
@@ -4960,7 +5032,10 @@ class PreVisitor {
   /// side has been pre-visited, since that's when they are executed.
   List<Var>? _pendingPatternAssignmentWrites;
 
-  new(this.errors);
+  /// Whether the "closure-creation-order" feature is enabled.
+  final bool closureCreationOrderEnabled;
+
+  new(this.errors, {required this.closureCreationOrderEnabled});
 
   int generateSyntheticOffset() => _nextSyntheticOffset++;
 }
@@ -5353,28 +5428,46 @@ mixin ProtoExpression
   /// should be visited by flow analysis. This allows the flow analysis effects
   /// of horizontal inference to be tested without having to add a lot of test
   /// boilerplace code.
+  ///
+  /// If [deferFunctionLiterals] is `true`, arguments that are local functions
+  /// (see [localFunction]) are treated as deferred function literal arguments,
+  /// as with horizontal inference: they are visited after the other arguments,
+  /// and flow analysis is informed of the deferral (see
+  /// [FlowAnalysis.deferredFunctionLiteralArgument]). In this case,
+  /// [argumentVisitOrder] may not be given.
   Expression invokeMethod(
     String name,
     List<ProtoExpression> arguments, {
     bool isNullAware = false,
     List<int>? argumentVisitOrder,
+    bool deferFunctionLiterals = false,
   }) {
+    var location = computeLocation();
+    var argumentExpressions = [
+      for (var argument in arguments) argument.asExpression(location: location),
+    ];
+    if (deferFunctionLiterals) {
+      assert(argumentVisitOrder == null);
+      argumentVisitOrder = [
+        for (var i = 0; i < arguments.length; i++)
+          if (argumentExpressions[i] is! LocalFunction) i,
+        for (var i = 0; i < arguments.length; i++)
+          if (argumentExpressions[i] is LocalFunction) i,
+      ];
+    }
     argumentVisitOrder ??= [for (var i = 0; i < arguments.length; i++) i];
     assert(
       argumentVisitOrder.isPermutation(arguments.length),
       'arguentVisitOrder ($argumentVisitOrder) is not a permutation of the '
       'numbers from 0 to ${arguments.length - 1})',
     );
-    var location = computeLocation();
     return new InvokeMethod._(
       asExpression(location: location),
       name,
-      [
-        for (var argument in arguments)
-          argument.asExpression(location: location),
-      ],
+      argumentExpressions,
       isNullAware: isNullAware,
       argumentVisitOrder: argumentVisitOrder,
+      deferFunctionLiterals: deferFunctionLiterals,
       location: location,
     );
   }
@@ -5741,9 +5834,13 @@ class SwitchExpression extends Expression {
   void preVisitInternal(PreVisitor visitor) {
     scrutinee.preVisit(visitor);
     _syntheticScrutineeEndOffset = visitor.generateSyntheticOffset();
+    // The case bodies are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]).
+    visitor._assignedVariables.beginExclusiveGroup();
     for (var case_ in cases) {
       case_._preVisit(visitor);
     }
+    visitor._assignedVariables.endExclusiveGroup();
   }
 
   @override
@@ -5842,9 +5939,13 @@ class SwitchStatement extends Statement {
     scrutinee.preVisit(visitor);
     _syntheticScrutineeEndOffset = visitor.generateSyntheticOffset();
     visitor._assignedVariables.beginNode();
+    // The bodies of the cases are mutually exclusive (see
+    // [AssignedVariables.beginExclusiveGroup]).
+    visitor._assignedVariables.beginExclusiveGroup();
     for (var case_ in cases) {
       case_._preVisit(visitor);
     }
+    visitor._assignedVariables.endExclusiveGroup();
     visitor._assignedVariables.endNode(
       this,
       isLoop: cases.any((case_) => case_.hasLabels),
@@ -5965,7 +6066,11 @@ class SwitchStatementMember extends Node {
     _candidateVariables = variableBinder.switchStatementSharedCaseScopeFinish(
       this,
     );
+    // The case heads and guards are not part of the arm, since they may
+    // execute before later cases.
+    visitor._assignedVariables.beginArm();
     body.preVisit(visitor);
+    visitor._assignedVariables.endArm();
     _syntheticEndOffset = visitor.generateSyntheticOffset();
   }
 }
@@ -6176,6 +6281,12 @@ class TryStatementImpl extends TryStatement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
+    if (catches.isNotEmpty) {
+      // The catch clauses are mutually exclusive (see
+      // [AssignedVariables.beginExclusiveGroup]). The try body is not an arm,
+      // since a catch clause may execute after it.
+      visitor._assignedVariables.beginExclusiveGroup();
+    }
     if (finallyStatement != null) {
       visitor._assignedVariables.beginNode();
     }
@@ -6185,14 +6296,21 @@ class TryStatementImpl extends TryStatement {
     body.preVisit(visitor);
     visitor._assignedVariables.endNode(body);
     for (var catch_ in catches) {
+      visitor._assignedVariables.beginArm();
       catch_._preVisit(visitor);
+      visitor._assignedVariables.endArm();
     }
     _syntheticAfterCatchesOffset = visitor.generateSyntheticOffset();
     _syntheticAfterFinallyKeywordOffset = visitor.generateSyntheticOffset();
+    if (finallyStatement != null && catches.isNotEmpty) {
+      visitor._assignedVariables.endNode(this);
+    }
+    if (catches.isNotEmpty) {
+      // The finally block is not part of the group, since it may execute after
+      // any of the catch clauses.
+      visitor._assignedVariables.endExclusiveGroup();
+    }
     if (finallyStatement != null) {
-      if (catches.isNotEmpty) {
-        visitor._assignedVariables.endNode(this);
-      }
       finallyStatement!.preVisit(visitor);
     }
   }
@@ -7537,6 +7655,7 @@ class _MiniAstTypeAnalyzer
     required int afterOperatorOffset,
     required List<int> argumentVisitOrder,
     required List<int> betweenArgumentOffsets,
+    bool deferFunctionLiterals = false,
   }) {
     // Analyze the target, generate its IR, and look up the method's type.
     var methodType = _handlePropertyTargetAndMemberLookup(
@@ -7583,8 +7702,12 @@ class _MiniAstTypeAnalyzer
           offset: betweenArgumentOffsets[j],
         );
       }
+      var argument = arguments[j];
+      if (deferFunctionLiterals && argument is LocalFunction) {
+        flow.deferredFunctionLiteralArgument(argument);
+      }
       analyzeExpression(
-        arguments[j],
+        argument,
         methodType is FunctionType && !methodType.isQuestionType
             ? operations.typeToSchema(
                 SharedTypeView(methodType.positionalParameters[j]),

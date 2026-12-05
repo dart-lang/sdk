@@ -153,6 +153,32 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     _stack.add(new AssignedVariablesNodeInfo().._parent = _stack.last);
   }
 
+  /// This method should be called after [finish], to record that the function
+  /// literal argument described by [info] (previously passed to
+  /// [recordFunctionLiteralArgument]) has been deferred by type inference
+  /// (i.e., it is type inferred after the other arguments in its argument
+  /// list).
+  ///
+  /// A deferred function literal is created after the other arguments are
+  /// evaluated, so writes in the remainder of the argument list are excluded
+  /// from [writtenAfter], both for the function literal and for any closures,
+  /// local functions, or late variable initializers inside it.
+  ///
+  /// Must be called before [writtenAfter] is queried for [info] or for
+  /// anything nested inside it.
+  void confirmDeferredFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    assert(_isFinished);
+    assert(
+      info._writeCountAtArgumentListEnd != null,
+      'recordFunctionLiteralArgument was not called',
+    );
+    assert(
+      info._isDeferredFunctionLiteralArgument || info._writtenAfter == null,
+      'writtenAfter was already queried',
+    );
+    info._isDeferredFunctionLiteralArgument = true;
+  }
+
   /// This method should be called during pre-traversal, to indicate that the
   /// declaration of a variable has been found.
   ///
@@ -347,6 +373,42 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
         ));
   }
 
+  /// This method may be called during pre-traversal, right after a call to
+  /// [beginNode], to move the declaration of [variable] (see [declare]) from
+  /// the enclosing node into the node that was just begun.
+  ///
+  /// This is for clients whose pre-traversal visits a variable declaration
+  /// before beginning the node that should contain it. For example, the CFE
+  /// parses the loop variable of `for (var x in xs)` before the iterable
+  /// `xs`, but the loop node has to begin after `xs`, since `xs` is only
+  /// evaluated once. Declaring the loop variable inside the loop node
+  /// reflects the fact that each loop iteration gets a fresh copy of it (see
+  /// [writtenAfter]).
+  ///
+  /// Any reads, writes, and captures of [variable] that were recorded in the
+  /// enclosing node (since it was declared) are moved too. These could happen
+  /// due to invalid code (e.g. `for (@C(x) var x in xs)`, where the analyzer
+  /// resolves `x` in the annotation to the loop variable, or
+  /// `for (var (int x && == x) in xs)`).
+  void moveDeclarationIntoCurrentNode(Variable variable) {
+    assert(!_isFinished);
+    assert(_stack.length >= 2);
+    PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
+    AssignedVariablesNodeInfo enclosing = _stack[_stack.length - 2];
+    AssignedVariablesNodeInfo current = _stack.last;
+    bool wasDeclared = enclosing.declared.remove(variableKey);
+    assert(wasDeclared, 'Variable not declared in the enclosing node');
+    current.declared.add(variableKey);
+    if (enclosing.read.remove(variableKey)) current.read.add(variableKey);
+    if (enclosing.written.remove(variableKey)) current.written.add(variableKey);
+    if (enclosing.readCaptured.remove(variableKey)) {
+      current.readCaptured.add(variableKey);
+    }
+    if (enclosing.captured.remove(variableKey)) {
+      current.captured.add(variableKey);
+    }
+  }
+
   /// Call this method between calls to [beginNode] and [endNode]/[deferNode],
   /// if it is necessary to temporarily process some code outside the current
   /// node.  Returns a data structure that should be passed to [pushNode].
@@ -370,6 +432,22 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
     _stack.last.read.add(variableKey);
     anywhere.read.add(variableKey);
+  }
+
+  /// This method should be called during pre-traversal, at the end of an
+  /// argument list, for each argument in the list that is a function literal
+  /// (possibly parenthesized and/or named). [info] is the info for the
+  /// function literal.
+  ///
+  /// If type inference later defers the function literal, it should call
+  /// [confirmDeferredFunctionLiteralArgument].
+  void recordFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    assert(!_isFinished);
+    assert(
+      info._writeCountAtEnd != null,
+      'Function literal must be ended as a closure',
+    );
+    info._writeCountAtArgumentListEnd = _writeCount;
   }
 
   /// This method should be called during pre-traversal, to record that
@@ -473,9 +551,13 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   ///
   /// This consists of:
   /// - variables written after the end of the node, in the order of the
-  ///   pre-traversal, except for writes that occur later in an exclusive group
-  ///   than an arm that encloses the node (see [beginExclusiveGroup]), since
-  ///   those writes can't execute if the node's arm executed, and
+  ///   pre-traversal, except for:
+  ///   - writes that occur later in an exclusive group than an arm that
+  ///     encloses the node (see [beginExclusiveGroup]), since those writes
+  ///     can't execute if the node's arm executed, and
+  ///   - writes later in the argument list of a deferred function literal
+  ///     that is (or encloses) the node (see
+  ///     [confirmDeferredFunctionLiteralArgument]); and
   /// - variables written anywhere in a loop that encloses the node (including
   ///   implicit writes recorded by [recordImplicitLoopWrite]), since a loop
   ///   can execute its contents again after the node is created.
@@ -505,6 +587,23 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     List<(int, int)> excludedRanges = [
       for (_Arm? arm = info._enclosingArm; arm != null; arm = arm.parent)
         if ((arm.end, arm.group.end) case (var start?, var end?)) (start, end),
+      // Also gather the ranges of write counts corresponding to writes in the
+      // remainder of the argument list of each deferred function literal
+      // argument containing the node (or the node itself, if it's a deferred
+      // function literal argument), since those writes execute before the
+      // function literal is created (see
+      // [confirmDeferredFunctionLiteralArgument]).
+      for (
+        AssignedVariablesNodeInfo? node = info;
+        node != null;
+        node = node._parent
+      )
+        if (node._isDeferredFunctionLiteralArgument)
+          if ((node._writeCountAtEnd, node._writeCountAtArgumentListEnd) case (
+            var start?,
+            var end?,
+          ))
+            (start, end),
     ];
     bool isExcluded(int writeCount) {
       for (var (start, end) in excludedRanges) {
@@ -532,13 +631,16 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
       }
     }
     // TODO(paulberry): this is conservative for variables declared in the
-    // header of a `for` or for-in loop. The language spec gives each loop
+    // header of a C-style `for` loop. The language spec gives each loop
     // iteration a fresh copy of such variables, so writes to them in later
-    // iterations (or, for a C-style `for` loop, in the updaters) can't affect
-    // a closure created in the initializer, condition, or body. We could
-    // record a loop's header variables and skip them here (and exclude writes
-    // to them in the updaters), except for closures in the updaters of a
-    // C-style `for` loop, since those capture the copy for the next iteration.
+    // iterations, or in the updaters, can't affect a closure created in the
+    // initializer, condition, or body. We could record a loop's header
+    // variables and skip them here (and exclude writes to them in the
+    // updaters), except for closures in the updaters, since those capture the
+    // copy for the next iteration. (The variables of a for-in loop don't need
+    // this, since clients declare them inside the loop node; for a pattern
+    // for-in loop, only when the "closure-creation-order" feature is enabled,
+    // since otherwise `writtenAfter` isn't used.)
     for (
       AssignedVariablesNodeInfo? ancestor = info._parent;
       ancestor != null;
@@ -652,6 +754,16 @@ class AssignedVariablesNodeInfo {
   /// switch case guard, and the switch is in the "then" branch of an if
   /// statement, this is the arm for the "then" branch).
   _Arm? _enclosingArm;
+
+  /// Whether this node is a function literal argument that has been deferred
+  /// by type inference. See
+  /// [AssignedVariables.confirmDeferredFunctionLiteralArgument].
+  bool _isDeferredFunctionLiteralArgument = false;
+
+  /// If this node is a function literal argument, the number of writes that
+  /// had been recorded at the end of the enclosing argument list. See
+  /// [AssignedVariables.recordFunctionLiteralArgument].
+  int? _writeCountAtArgumentListEnd;
 
   /// If this node is a closure, local function, or late variable initializer,
   /// the number of writes that had been recorded at the end of it.

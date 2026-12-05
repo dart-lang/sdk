@@ -1671,14 +1671,14 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
+  f2
+    kind: functionInvocation
   return
     kind: keyword
   if
     kind: keyword
   final
     kind: keyword
-  f2
-    kind: functionInvocation
   var
     kind: keyword
   super
@@ -1728,14 +1728,14 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
+  f2
+    kind: functionInvocation
   return
     kind: keyword
   if
     kind: keyword
   final
     kind: keyword
-  f2
-    kind: functionInvocation
   var
     kind: keyword
   await
@@ -1788,14 +1788,14 @@ suggestions
 ''');
     assertResponse(r'''
 suggestions
+  f2
+    kind: functionInvocation
   return
     kind: keyword
   if
     kind: keyword
   final
     kind: keyword
-  f2
-    kind: functionInvocation
   var
     kind: keyword
   await

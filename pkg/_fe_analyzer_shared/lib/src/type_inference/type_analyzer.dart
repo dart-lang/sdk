@@ -3626,6 +3626,15 @@ class TypeAnalyzerOptions {
 
   final bool promotionChainIntersectionJoinEnabled;
 
+  /// Indicates whether the `closure-creation-order` experiment is enabled
+  /// (https://github.com/dart-lang/language/issues/1536). When enabled, entry
+  /// to a closure, local function, or late variable initializer only demotes
+  /// variables that might be written after it is created, rather than all
+  /// variables written anywhere in the enclosing function. The same applies
+  /// at suspension points (`await` or `yield`) inside a closure or local
+  /// function.
+  final bool closureCreationOrderEnabled;
+
   new({
     required this.patternsEnabled,
     required this.inferenceUpdate3Enabled,
@@ -3635,5 +3644,6 @@ class TypeAnalyzerOptions {
     required this.thisPromotionEnabled,
     required this.soundFlowAnalysisEnabled,
     required this.promotionChainIntersectionJoinEnabled,
+    required this.closureCreationOrderEnabled,
   });
 }

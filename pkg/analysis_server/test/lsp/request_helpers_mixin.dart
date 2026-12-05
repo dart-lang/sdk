@@ -9,7 +9,6 @@ import 'package:analysis_server/src/lsp/client_capabilities.dart';
 import 'package:analysis_server/src/lsp/constants.dart';
 import 'package:analysis_server/src/lsp/extensions/positions.dart';
 import 'package:analysis_server/src/lsp/mapping.dart';
-import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer_plugin/src/utilities/client_uri_converter.dart';
 import 'package:collection/collection.dart';
@@ -1155,17 +1154,18 @@ mixin LspRequestHelpersMixin {
 
     // We convert numeric relevance scores into text because LSP uses text
     // for sorting. We never need to use more digits in the sortText than there
-    // are in the maximum relevance for this.
+    // are in sortTextMaxValue.
     //
     // Only do this for sort texts that are numeric because we also use zzz
     // prefixes with text for snippets.
     if (sortText != null && int.tryParse(sortText) != null) {
+      var maxLength = sortTextMaxValue.toString().length;
       expect(
         sortText.length,
-        lessThanOrEqualTo(maximumRelevance.toString().length),
+        lessThanOrEqualTo(maxLength),
         reason:
             'sortText never needs to have more characters '
-            'than "$maximumRelevance" (${maximumRelevance.bitLength})',
+            'than "$sortTextMaxValue" ($maxLength)',
       );
     }
   }

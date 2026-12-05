@@ -82,6 +82,12 @@ class AssignedVariablesImpl
   }
 
   @override
+  void confirmDeferredFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.confirmDeferredFunctionLiteralArgument(info);
+  }
+
+  @override
   void declare(InternalVariable variable, {bool ignoreDuplicates = false}) {
     _delegate.declare(variable, ignoreDuplicates: ignoreDuplicates);
     _insideAsserts?.declare(variable, ignoreDuplicates: ignoreDuplicates);
@@ -176,6 +182,13 @@ class AssignedVariablesImpl
   }
 
   @override
+  void moveDeclarationIntoCurrentNode(InternalVariable variable) {
+    _delegate.moveDeclarationIntoCurrentNode(variable);
+    _insideAsserts?.moveDeclarationIntoCurrentNode(variable);
+    _outsideAsserts?.moveDeclarationIntoCurrentNode(variable);
+  }
+
+  @override
   AssignedVariablesNodeInfo popNode() {
     _insideAsserts?.popNode();
     _outsideAsserts?.popNode();
@@ -202,6 +215,12 @@ class AssignedVariablesImpl
     } else {
       _outsideAsserts?.read(variable);
     }
+  }
+
+  @override
+  void recordFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.recordFunctionLiteralArgument(info);
   }
 
   @override
@@ -252,7 +271,6 @@ class AssignedVariablesImpl
   }
 
   @override
-  // Coverage-ignore(suite): Not run.
   Set<PromotionKey> writtenAfter(AssignedVariablesNodeInfo info) {
     return _delegate.writtenAfter(info);
   }

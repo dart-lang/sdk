@@ -1,0 +1,222 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:17:17: Error: The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+//  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   for (var x in t) {}
+//                 ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:18:17: Error: The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+//  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   for (var x in s) {}
+//                 ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:19:19: Error: The type 'T' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+//  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   for (var (x) in t) {}
+//                   ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:20:19: Error: The type 'S?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+//  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   for (var (x) in s) {}
+//                   ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:21:23: Error: The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
+//  - 'Stream' is from 'dart:async'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   await for (var x in u) {}
+//                       ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:22:25: Error: The type 'U' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
+//  - 'Stream' is from 'dart:async'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   await for (var (x) in u) {}
+//                         ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:25:17: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var x in null) {}
+//                 ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:26:17: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var x in n) {}
+//                 ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:27:17: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var x in nt) {}
+//                 ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:28:17: Error: The type 'Never?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var x in nq) {}
+//                 ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:29:19: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var (x) in null) {}
+//                   ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:30:19: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var (x) in n) {}
+//                   ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:31:19: Error: The type 'N' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var (x) in nt) {}
+//                   ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:32:19: Error: The type 'Never?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var (x) in nq) {}
+//                   ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:35:17: Error: The type 'Object?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Object' is from 'dart:core'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var x in o) {}
+//                 ^
+//
+// pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:36:17: Error: The type 'int?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+//  - 'Iterable' is from 'dart:core'.
+//   for (var x in i) {}
+//                 ^
+//
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+static method test<T extends core::Iterable<core::int>?, S extends core::Iterable<core::int>, U extends asy::Stream<core::int>?, N extends Null>(self::test::T% t, self::test::S? s, self::test::U% u, Null n, self::test::N% nt, Never? nq, core::Object? o, core::int? i, dynamic d) → dynamic async /* emittedValueType= dynamic */ {
+  for (core::int x in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:17:17: Error: The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+ - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  for (var x in t) {}
+                ^" in t as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (core::int x##1 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:18:17: Error: The type 'Iterable<int>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+ - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  for (var x in s) {}
+                ^" in s as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (final core::int #t1 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:19:19: Error: The type 'T' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+ - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  for (var (x) in t) {}
+                  ^" in t as{TypeError} core::Iterable<dynamic>) {
+    hoisted core::int x##2;
+    {
+      final synthesized core::int #0#0 = #t1;
+      x##2 = #0#0;
+    }
+  }
+  for (final core::int #t2 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:20:19: Error: The type 'S?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+ - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  for (var (x) in s) {}
+                  ^" in s as{TypeError} core::Iterable<dynamic>) {
+    hoisted core::int x##3;
+    {
+      final synthesized core::int #1#0 = #t2;
+      x##3 = #1#0;
+    }
+  }
+  await for (core::int x##4 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:21:23: Error: The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
+ - 'Stream' is from 'dart:async'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  await for (var x in u) {}
+                      ^" in u as{TypeError} asy::Stream<dynamic>) {
+  }
+  await for (final core::int #t3 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:22:25: Error: The type 'U' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
+ - 'Stream' is from 'dart:async'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  await for (var (x) in u) {}
+                        ^" in u as{TypeError} asy::Stream<dynamic>) {
+    hoisted core::int x##5;
+    {
+      final synthesized core::int #2#0 = #t3;
+      x##5 = #2#0;
+    }
+  }
+  for (dynamic x##6 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:25:17: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var x in null) {}
+                ^" in null as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (dynamic x##7 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:26:17: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var x in n) {}
+                ^" in n as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (dynamic x##8 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:27:17: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var x in nt) {}
+                ^" in nt as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (dynamic x##9 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:28:17: Error: The type 'Never?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var x in nq) {}
+                ^" in nq as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (final invalid-type #t4 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:29:19: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var (x) in null) {}
+                  ^" in null as{TypeError} core::Iterable<dynamic>) {
+    hoisted invalid-type x##10;
+    {
+      final synthesized invalid-type #3#0 = #t4;
+      x##10 = #3#0;
+    }
+  }
+  for (final invalid-type #t5 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:30:19: Error: The type 'Null' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var (x) in n) {}
+                  ^" in n as{TypeError} core::Iterable<dynamic>) {
+    hoisted invalid-type x##11;
+    {
+      final synthesized invalid-type #4#0 = #t5;
+      x##11 = #4#0;
+    }
+  }
+  for (final invalid-type #t6 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:31:19: Error: The type 'N' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var (x) in nt) {}
+                  ^" in nt as{TypeError} core::Iterable<dynamic>) {
+    hoisted invalid-type x##12;
+    {
+      final synthesized invalid-type #5#0 = #t6;
+      x##12 = #5#0;
+    }
+  }
+  for (final invalid-type #t7 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:32:19: Error: The type 'Never?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var (x) in nq) {}
+                  ^" in nq as{TypeError} core::Iterable<dynamic>) {
+    hoisted invalid-type x##13;
+    {
+      final synthesized invalid-type #6#0 = #t7;
+      x##13 = #6#0;
+    }
+  }
+  for (dynamic x##14 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:35:17: Error: The type 'Object?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Object' is from 'dart:core'.
+ - 'Iterable' is from 'dart:core'.
+  for (var x in o) {}
+                ^" in o as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (dynamic x##15 in invalid-expression "pkg/front_end/testcases/nnbd/for_in_nullable_iterable.dart:36:17: Error: The type 'int?' used in the 'for' loop must implement 'Iterable<dynamic>'.
+ - 'Iterable' is from 'dart:core'.
+  for (var x in i) {}
+                ^" in i as{TypeError} core::Iterable<dynamic>) {
+  }
+  for (dynamic x##16 in d as{TypeError,ForDynamic} core::Iterable<dynamic>) {
+  }
+}
+static method main() → dynamic {}

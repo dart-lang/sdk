@@ -476,6 +476,15 @@ class SuperNamedArgument extends NamedArgument {
 class ActualArguments extends InternalNode {
   final List<Argument> argumentList;
 
+  /// Whether these arguments come from a syntactic argument list (`(...)`),
+  /// as opposed to being synthesized by the front end (for example, for the
+  /// operand of an operator invoked on `super`).
+  ///
+  /// Only function literals in a syntactic argument list are recorded by
+  /// [AssignedVariables.recordFunctionLiteralArgument], so only they may be
+  /// passed to [FlowAnalysis.deferredFunctionLiteralArgument].
+  final bool isSyntacticArgumentList;
+
   bool _hasNamedBeforePositional;
   int _positionalCount;
 
@@ -484,6 +493,7 @@ class ActualArguments extends InternalNode {
     required bool hasNamedBeforePositional,
     required int positionalCount,
     required super.fileOffset,
+    this.isSyntacticArgumentList = false,
   }) : _hasNamedBeforePositional = hasNamedBeforePositional,
        _positionalCount = positionalCount;
 

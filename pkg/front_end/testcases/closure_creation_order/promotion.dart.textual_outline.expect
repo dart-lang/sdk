@@ -1,0 +1,15 @@
+writeBeforeClosure(Object x) {}
+
+writeAfterClosure(Object x) {}
+
+lateInitializer(Object x) {}
+
+awaitInClosure(Object x) {}
+
+awaitInClosureWriteAfter(Object x) {}
+
+patternForInLaterWriteCapture(List<List<Object>> list) {}
+
+patternForInElementLaterWriteCapture(List<List<Object>> list) {}
+
+main() {}

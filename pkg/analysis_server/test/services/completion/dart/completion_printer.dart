@@ -44,6 +44,11 @@ class CompletionResponsePrinter {
       case Sorting.completionThenKind:
         return completionThenKind();
       case Sorting.relevanceThenCompletionThenKind:
+        // TODO(dantup): This sorts by truncated relevance which loses the
+        //  additional precision from switching to double. We should migrate
+        //  these tests off the legacy protocol classes to allow sorting by
+        //  the full precision values (which might chance rankings in these
+        //  tests where they were previously tied on truncated ints).
         var relevanceDiff = a.relevance - b.relevance;
         if (relevanceDiff != 0) {
           return -relevanceDiff;

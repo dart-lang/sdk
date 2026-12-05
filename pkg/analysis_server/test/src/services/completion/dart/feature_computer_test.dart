@@ -4,6 +4,8 @@
 
 import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
+import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analyzer_plugin/src/utilities/completion/completion_target.dart';
 import 'package:analyzer_testing/src/single_unit.dart';
 import 'package:test/test.dart';
@@ -15,6 +17,7 @@ void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(ContextTypeTest);
     defineReflectiveTests(ElementKindTest);
+    defineReflectiveTests(KeywordFeatureTest);
   });
 }
 
@@ -1503,5 +1506,57 @@ abstract class FeatureComputerTest extends SingleUnitTest {
     await resolveTestCode(content);
     cursorIndex = parsedTestCode.position.offset;
     completionTarget = CompletionTarget.forOffset(testUnit, cursorIndex);
+  }
+}
+
+@reflectiveTest
+class KeywordFeatureTest extends FeatureComputerTest {
+  @override
+  Future<void> tearDown() async {
+    keywordRelevance = defaultKeywordRelevance;
+    await super.tearDown();
+  }
+
+  Future<void> test_multiWordKeyword() async {
+    keywordRelevance = {
+      'CompilationUnit_start': {
+        'part of': const ProbabilityRange(lower: 0.0, upper: 0.2),
+      },
+      'CompilationUnit_directive': {
+        'part': const ProbabilityRange(lower: 0.2, upper: 0.6),
+        'part of': const ProbabilityRange(lower: 0.0, upper: 0.2),
+      },
+    };
+    await resolveTestCode('');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+    var keywordFeature = computer.keywordFeature;
+
+    expect(keywordFeature("part '^';", 'CompilationUnit_start'), 0.0);
+    expect(keywordFeature("part of '^';", 'CompilationUnit_start'), 0.2);
+    expect(keywordFeature("part '^';", 'CompilationUnit_directive'), 0.6);
+    expect(keywordFeature("part of '^';", 'CompilationUnit_directive'), 0.2);
+  }
+
+  Future<void> test_multiWordKeyword_fallbackToFirstWord() async {
+    keywordRelevance = {
+      'TestLocation': {
+        'part': const ProbabilityRange(lower: 0.1, upper: 0.5),
+        'async': const ProbabilityRange(lower: 0.2, upper: 0.7),
+        'deferred': const ProbabilityRange(lower: 0.0, upper: 0.3),
+      },
+    };
+    await resolveTestCode('');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+    var keywordFeature = computer.keywordFeature;
+
+    expect(keywordFeature("part of '^';", 'TestLocation'), 0.5);
+    expect(keywordFeature('async*', 'TestLocation'), 0.7);
+    expect(keywordFeature('deferred as', 'TestLocation'), 0.3);
   }
 }

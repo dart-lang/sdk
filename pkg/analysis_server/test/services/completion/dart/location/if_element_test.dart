@@ -149,12 +149,14 @@ suggestions
   }
 
   Future<void> test_afterThen_beforeEnd() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f(int i) {
   [if (true) i ^];
 }
 ''');
     assertResponse(r'''
+location: IfElement_afterThen
 suggestions
   false
     kind: keyword
@@ -256,13 +258,117 @@ suggestions
 ''');
   }
 
+  Future<void> test_location_afterComma() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [if (true) 1, ^];
+}
+''');
+    assertResponse(r'''
+location: ListLiteral_element
+suggestions
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  const
+    kind: keyword
+  for
+    kind: keyword
+  if
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
+  /// Typing `e` after a comma is a new element, not a partial `else`.
+  Future<void> test_location_afterComma_partial() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [if (true) 1, e^];
+}
+''');
+    assertResponse(r'''
+location: ListLiteral_element
+locationOpType: ListLiteral_element
+replacement
+  left: 1
+suggestions
+  false
+    kind: keyword
+  true
+    kind: keyword
+''');
+  }
+
+  /// A missing comma should not leak `IfElement_afterThen` into the next `if`.
+  Future<void> test_location_inFollowingIfElement_missingComma() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [
+    if (true) 1
+    if (false) ^
+  ];
+}
+''');
+    assertResponse(r'''
+location: IfElement_thenElement
+locationOpType: IfElement_thenElement
+suggestions
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  const
+    kind: keyword
+  for
+    kind: keyword
+  if
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
+  /// Typing at the end of `then` (no space) stays in `IfElement_thenElement`.
+  Future<void> test_location_inThen_partial() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [if (true) e^];
+}
+''');
+    assertResponse(r'''
+location: IfElement_thenElement
+locationOpType: IfElement_thenElement
+replacement
+  left: 1
+suggestions
+  false
+    kind: keyword
+  true
+    kind: keyword
+''');
+  }
+
   Future<void> test_test_afterThen_beforeEnd_partial() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {
   [if (true) 1 e^];
 }
 ''');
     assertResponse(r'''
+location: IfElement_afterThen
+locationOpType: ListLiteral_element
 replacement
   left: 1
 suggestions
@@ -296,6 +402,35 @@ suggestions
   true
     kind: keyword
   else
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterThen() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  <int, int>{if (true) 1: 2 ^};
+}
+''');
+    assertResponse(r'''
+location: IfElement_afterThen
+suggestions
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  const
+    kind: keyword
+  else
+    kind: keyword
+  for
+    kind: keyword
+  if
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }

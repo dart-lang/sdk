@@ -2994,6 +2994,17 @@ class BodyBuilderImpl extends StackListenerImpl
       push(new ParserRecovery(beginToken.charOffset));
       return;
     }
+    for (Argument argument in arguments) {
+      InternalExpression unparenthesizedExpression = argument.expression;
+      while (unparenthesizedExpression is ParenthesizedExpression) {
+        unparenthesizedExpression = unparenthesizedExpression.expression;
+      }
+      if (unparenthesizedExpression is InternalFunctionExpression) {
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(unparenthesizedExpression),
+        );
+      }
+    }
     List<Argument> argumentsOriginalOrder = new List.of(arguments);
     int firstNamedArgumentIndex = arguments.length;
     int positionalCount = 0;
@@ -3026,6 +3037,7 @@ class BodyBuilderImpl extends StackListenerImpl
           arguments: argumentsOriginalOrder,
           hasNamedBeforePositional: hasNamedBeforePositional,
           positionalCount: positionalCount,
+          isSyntacticArgumentList: true,
         ),
       );
     } else {
@@ -3039,6 +3051,7 @@ class BodyBuilderImpl extends StackListenerImpl
           arguments: argumentsOriginalOrder,
           hasNamedBeforePositional: hasNamedBeforePositional,
           positionalCount: argumentsOriginalOrder.length,
+          isSyntacticArgumentList: true,
         ),
       );
     }
@@ -7176,6 +7189,22 @@ class BodyBuilderImpl extends StackListenerImpl
     // This is matched by the call to [deferNode] in [endForIn] or
     // [endForInControlFlow].
     assignedVariables.beginNode();
+    if (pattern case InternalVariableStatement(:var declaration)) {
+      // The loop variable was declared (by [pushNewLocalVariable]) before the
+      // iterable was parsed, so it was declared outside the loop node. Move
+      // its declaration into the loop node, since each iteration gets a fresh
+      // copy of it.
+      assignedVariables.moveDeclarationIntoCurrentNode(declaration.variable);
+    } else if (pattern is InternalPattern &&
+        libraryFeatures.closureCreationOrder.isEnabled) {
+      // Similarly, the pattern's variables were declared before the iterable
+      // was parsed. With the "closure-creation-order" feature, they're
+      // considered to be declared inside the loop, since each iteration gets
+      // fresh copies of them.
+      for (InternalPatternVariable variable in pattern.patternVariables) {
+        assignedVariables.moveDeclarationIntoCurrentNode(variable);
+      }
+    }
   }
 
   @override
@@ -11555,21 +11584,14 @@ class BodyBuilderImpl extends StackListenerImpl
     switch (pattern) {
       case InternalAssignedVariablePattern(:var variable):
         registerVariableAssignment(variable);
-      case InternalOrPattern(
-        // Coverage-ignore(suite): Not run.
-        :var left, // Coverage-ignore(suite): Not run.
-        :var right,
-      ):
+      case InternalOrPattern(:var left, :var right):
       case InternalAndPattern(:var left, :var right):
         _registerPatternAssignmentWrites(left);
         _registerPatternAssignmentWrites(right);
       case InternalCastPattern(:var pattern):
       case InternalNamedPattern(:var pattern):
       case InternalNullAssertPattern(:var pattern):
-      case InternalNullCheckPattern(
-        // Coverage-ignore(suite): Not run.
-        :var pattern,
-      ):
+      case InternalNullCheckPattern(:var pattern):
         _registerPatternAssignmentWrites(pattern);
       case InternalListPattern(:var patterns):
       case InternalRecordPattern(:var patterns):

@@ -3253,6 +3253,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       inferredExpressionType,
       inferredIterable,
       errorTemplate: diag.forInLoopTypeNotIterable,
+      nullabilityErrorTemplate: diag.forInLoopTypeNotIterableNullability,
       assignedNode: iterable,
     );
     DartType inferredType = const DynamicType();
@@ -3414,6 +3415,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
         expressionType.unwrapTypeView(),
         inferredIterable,
         errorTemplate: diag.forInLoopTypeNotIterable,
+        nullabilityErrorTemplate: diag.forInLoopTypeNotIterableNullability,
         assignedNode: expression,
       ),
     );

@@ -1,0 +1,43 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class A extends core::Object {
+  synthetic constructor •() → self::A
+    : super core::Object::•()
+    ;
+  operator [](core::Object? o) → core::int
+    return 0;
+  operator +(core::Object? o) → core::int
+    return 0;
+}
+class B extends self::A {
+  synthetic constructor •() → self::B
+    : super self::A::•()
+    ;
+  method superIndex(core::int? x) → dynamic {
+    return super.{self::A::[]}(() → core::int? => x);
+  }
+  method superEquals(core::int? x) → dynamic {
+    return super.{core::Object::==}(() → core::int? => x);
+  }
+  method superPlus(core::int? x) → dynamic {
+    return super.{self::A::+}(() → core::int? => x);
+  }
+}
+extension Ext on core::int {
+  operator + = self::Ext|+;
+}
+static extension-member method Ext|+(lowered final core::int #this, core::Object? o) → core::int
+  return 0;
+static method explicitExtensionOperator(core::int i, core::int? x) → dynamic {
+  return self::Ext|+(i, () → core::int? => x);
+}
+static method main() → dynamic {
+  let final self::B #t1 = new self::B::•() in block {
+    #t1.{self::B::superIndex}(null){(core::int?) → dynamic};
+    #t1.{self::B::superEquals}(null){(core::int?) → dynamic};
+    #t1.{self::B::superPlus}(null){(core::int?) → dynamic};
+  } =>#t1;
+  self::explicitExtensionOperator(0, null);
+}

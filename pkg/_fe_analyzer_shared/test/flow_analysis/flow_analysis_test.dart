@@ -7,6 +7,7 @@ import 'dart:core';
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_operations.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass_checker.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_link.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
@@ -14869,8 +14870,9 @@ main() {
     });
 
     test('for each with variable declaration', () {
-      // The loop variable is declared before the loop body begins, so writes
-      // to it inside the loop body are in the closure's `writtenAfter` set.
+      // The loop variable is declared inside the loop (each iteration gets a
+      // fresh copy of it), so a write to it before the closure in the same
+      // iteration isn't in the closure's `writtenAfter` set.
       var x = Var('x');
       h.run([
         forEachWithVariableDecl(x, expr('List<int?>'), [
@@ -14879,6 +14881,96 @@ main() {
         ]),
       ]);
     });
+
+    test('pattern for-in with variable, enabled', () {
+      // With the "closure-creation-order" feature, the pattern's variables are
+      // declared inside the loop, so a write to one of them before the closure
+      // in the same iteration isn't in the closure's `writtenAfter` set.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          localFunction([]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in with variable, disabled', () {
+      // Without the "closure-creation-order" feature, the pattern's variables
+      // are declared outside the loop, so a write to one of them anywhere in
+      // the loop is in the closure's `writtenAfter` set.
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          localFunction([]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in element with variable, enabled', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        listLiteral(elementType: 'dynamic', [
+          patternForInElement(
+            x.pattern(),
+            expr('List<Object?>'),
+            second(x.write(expr('Object?')), localFunction([])),
+          ),
+        ]),
+      ]);
+    });
+
+    group(
+      'pattern for-in with variable used later in the pattern, enabled:',
+      () {
+        // This is invalid code, since a refutable pattern can't be used in an
+        // irrefutable context. Since mini_ast's pre-pass (like the CFE's)
+        // visits the pattern before the loop node begins, the uses of `x` are
+        // initially recorded outside the loop node. They need to be moved into
+        // the loop node along with the declaration of `x`; otherwise the
+        // pre-pass's sanity checks fail.
+        for (var (description, makeOperand)
+            in <(String, ProtoExpression Function(Var))>[
+              ('read', (x) => x),
+              ('write', (x) => x.write(intLiteral(0))),
+              ('read captured', (x) => localFunction([x])),
+              (
+                'write captured',
+                (x) => localFunction([x.write(intLiteral(0))]),
+              ),
+            ]) {
+          test(description, () {
+            var x = Var('x');
+            h.enableClosureCreationOrder();
+            h.run(
+              [
+                patternForIn(
+                  x
+                      .pattern(type: 'int')
+                      .and(
+                        relationalPattern(
+                          '==',
+                          makeOperand(x),
+                          errorId: 'PATTERN',
+                        ),
+                      ),
+                  expr('List<int>'),
+                  [],
+                )..errorId = 'CONTEXT',
+              ],
+              expectedErrors: {
+                'refutablePatternInIrrefutableContext(pattern: PATTERN, '
+                    'context: CONTEXT)',
+              },
+            );
+          });
+        }
+      },
+    );
 
     test('for each with variable set', () {
       // The implicit write to `x` happens at the start of each loop
@@ -15024,6 +15116,876 @@ main() {
         );
       });
     });
+
+    test('switch expression arms', () {
+      // A write in a later arm is excluded from the closure's `writtenAfter`
+      // set.
+      var x = Var('x');
+      h.addLub('Object?', 'void Function()', 'Object?');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        switchExpr(expr('int'), [
+          intLiteral(0).pattern.thenExpr(localFunction([])),
+          wildcard().thenExpr(x.write(expr('Object?'))),
+        ]),
+      ]);
+    });
+
+    test('switch statement arms', () {
+      // A write in a later arm is excluded from the closure's `writtenAfter`
+      // set.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        switch_(expr('int'), [
+          intLiteral(0).pattern.then([localFunction([])]),
+          intLiteral(1).pattern.then([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('try statement catch clauses', () {
+      // A write in a later catch clause is excluded from the closure's
+      // `writtenAfter` set.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        try_([])
+            .catch_(type: 'dynamic', body: [localFunction([])])
+            .catch_(type: 'dynamic', body: [x.write(expr('Object?'))]),
+      ]);
+    });
+
+    test(
+      'checker reports an extra variable',
+      () {
+        // This test deliberately misuses flow analysis, to check that the
+        // checker reports an imprecise `writtenAfter` set. The function
+        // literal is visited after the write, but flow analysis isn't told
+        // that it's deferred. So the pre-traversal considers the write to be
+        // after the closure, but in the visit order, it's before the closure.
+        var x = Var('x');
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+        h.enableClosureCreationOrder();
+        expect(
+          () => h.run([
+            declare(x, type: 'int?', initializer: expr('int?')),
+            expr('C').invokeMethod(
+              'f',
+              [localFunction([]), x.write(expr('int'))],
+              argumentVisitOrder: [1, 0],
+            ),
+          ]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('extra (imprecise)'),
+            ),
+          ),
+        );
+      },
+      skip: _isPrePassCheckerActive
+          ? false
+          : 'The writtenAfter checker is inactive',
+    );
+
+    test(
+      'checker reports a missing variable',
+      () {
+        // This test deliberately misuses flow analysis, to check that the
+        // checker reports an unsound `writtenAfter` set. The write precedes
+        // the function literal in the argument list, but it's visited after
+        // the function literal. So the pre-traversal considers the write to be
+        // before the closure, but in the visit order, it's after the closure.
+        var x = Var('x');
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+        h.enableClosureCreationOrder();
+        expect(
+          () => h.run([
+            declare(x, type: 'int?', initializer: expr('int?')),
+            expr('C').invokeMethod(
+              'f',
+              [x.write(expr('int')), localFunction([])],
+              argumentVisitOrder: [1, 0],
+            ),
+          ]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('missing (unsound)'),
+            ),
+          ),
+        );
+      },
+      skip: _isPrePassCheckerActive
+          ? false
+          : 'The writtenAfter checker is inactive',
+    );
+
+    test(
+      'checker reports a missing variable after irrefutable patterns',
+      () {
+        // Like the test above, but the misuse is preceded by valid code
+        // containing irrefutable patterns. This checks that the checker is
+        // only turned off by writes and closures inside an irrefutable
+        // pattern if they're invalid; in particular, the writes performed by
+        // a pattern assignment's own pattern don't turn it off.
+        var x = Var('x');
+        var y = Var('y');
+        var z = Var('z');
+        var w = Var('w');
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+        h.enableClosureCreationOrder();
+        expect(
+          () => h.run([
+            declare(x, type: 'int?', initializer: expr('int?')),
+            declare(y, type: 'int?', initializer: expr('int?')),
+            y.pattern().assign(expr('int?')),
+            patternVariableDeclaration(z.pattern(), expr('int')),
+            patternForIn(w.pattern(), expr('List<int>'), []),
+            expr('C').invokeMethod(
+              'f',
+              [x.write(expr('int')), localFunction([])],
+              argumentVisitOrder: [1, 0],
+            ),
+          ]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('missing (unsound)'),
+            ),
+          ),
+        );
+      },
+      skip: _isPrePassCheckerActive
+          ? false
+          : 'The writtenAfter checker is inactive',
+    );
+  });
+
+  group('Closure creation order:', () {
+    test('write before closure: promoted when enabled', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.write(expr('Object?')),
+        x.as_('int'),
+        localFunction([checkPromoted(x, 'int')]),
+      ]);
+    });
+
+    test('write before closure: not promoted when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.write(expr('Object?')),
+        x.as_('int'),
+        localFunction([checkNotPromoted(x)]),
+      ]);
+    });
+
+    test('write after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        localFunction([checkNotPromoted(x)]),
+        x.write(expr('Object?')),
+      ]);
+    });
+
+    test('write captured by an earlier closure: not promoted', () {
+      // Write-capture is unaffected by the experiment.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        localFunction([x.write(expr('Object?'))]),
+        x.as_('int'),
+        checkNotPromoted(x),
+        localFunction([checkNotPromoted(x)]),
+      ]);
+    });
+
+    test('write before closure in an enclosing loop: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        while_(expr('bool'), [
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+        ]),
+      ]);
+    });
+
+    test('write in a loop before closure: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        while_(expr('bool'), [x.write(expr('Object?'))]),
+        x.as_('int'),
+        localFunction([checkPromoted(x, 'int')]),
+      ]);
+    });
+
+    test('write in a loop after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        localFunction([checkNotPromoted(x)]),
+        do_([x.write(expr('Object?'))], expr('bool')),
+      ]);
+    });
+
+    test('implicit write of for-in loop variable: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        forEachWithVariableSet(x, expr('List<Object?>'), [
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+        ]),
+      ]);
+    });
+
+    test('variable declared inside the loop, written before closure: '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        while_(expr('bool'), [
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('for-in loop variable, written before closure: promoted', () {
+      // Each iteration gets a fresh copy of `x`, so the write can't happen
+      // after the closure is created.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        forEachWithVariableDecl(x, expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('for-in loop variable, written after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        forEachWithVariableDecl(x, expr('List<Object?>'), [
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+          x.write(expr('Object?')),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured later in the body: '
+        'promoted when enabled', () {
+      // Each iteration gets fresh copies of the pattern's variables, so the
+      // loop's conservative join isn't applied to them (see
+      // https://github.com/dart-lang/language/issues/4821).
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.as_('int'),
+          checkPromoted(x, 'int'),
+          localFunction([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured later in the body: '
+        'not promoted when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.as_('int'),
+          checkNotPromoted(x),
+          localFunction([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written later in the body: promotion from '
+        'matching kept when enabled', () {
+      // Matching `int? x` against `int` promotes `x` to `int`. Since the
+      // loop's conservative join isn't applied to `x`, the promotion is kept
+      // until `x` is written (see
+      // https://github.com/dart-lang/language/issues/4821).
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(type: 'int?'), expr('List<int>'), [
+          checkPromoted(x, 'int'),
+          x.write(nullLiteral),
+          checkNotPromoted(x),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written later in the body: promotion from '
+        'matching discarded when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(type: 'int?'), expr('List<int>'), [
+          checkNotPromoted(x),
+          x.write(nullLiteral),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in element variable, write captured later: promoted '
+        'when enabled', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        listLiteral(elementType: 'dynamic', [
+          patternForInElement(
+            x.pattern(),
+            expr('List<Object?>'),
+            second(
+              x.as_('int'),
+              second(
+                x.readAndCheckPromotedType((t) => expect(t?.type, 'int')),
+                localFunction([x.write(expr('Object?'))]),
+              ),
+            ),
+          ),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in element variable, write captured later: not '
+        'promoted when disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        listLiteral(elementType: 'dynamic', [
+          patternForInElement(
+            x.pattern(),
+            expr('List<Object?>'),
+            second(
+              x.as_('int'),
+              second(
+                x.readAndCheckPromotedType((t) => expect(t, isNull)),
+                localFunction([x.write(expr('Object?'))]),
+              ),
+            ),
+          ),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured earlier in the body: not '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          localFunction([x.write(expr('Object?'))]),
+          x.as_('int'),
+          checkNotPromoted(x),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, write captured in a nested loop: not '
+        'promoted', () {
+      // A closure created in an earlier iteration of the inner loop writes the
+      // same copy of `x`.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          while_(expr('bool'), [
+            x.as_('int'),
+            checkNotPromoted(x),
+            localFunction([x.write(expr('Object?'))]),
+          ]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written before closure: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in variable, written after closure: not promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        patternForIn(x.pattern(), expr('List<Object?>'), [
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+          x.write(expr('Object?')),
+        ]),
+      ]);
+    });
+
+    test('write in a later branch of an if statement: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        if_(
+          expr('bool'),
+          [
+            localFunction([checkPromoted(x, 'int')]),
+          ],
+          [x.write(expr('Object?'))],
+        ),
+      ]);
+    });
+
+    test('write in a later branch of an if statement: not promoted when '
+        'disabled', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        if_(
+          expr('bool'),
+          [
+            localFunction([checkNotPromoted(x)]),
+          ],
+          [x.write(expr('Object?'))],
+        ),
+      ]);
+    });
+
+    test('write after an if statement containing the closure: not '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        if_(expr('bool'), [
+          localFunction([checkNotPromoted(x)]),
+        ]),
+        x.write(expr('Object?')),
+      ]);
+    });
+
+    test('write in a later branch of a conditional expression: '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.addLub('Object?', 'void Function()', 'Object?');
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        expr('bool').conditional(
+          localFunction([checkPromoted(x, 'int')]),
+          x.write(expr('Object?')),
+        ),
+      ]);
+    });
+
+    test('write in a later case of a switch statement: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switch_(expr('int'), [
+          intLiteral(0).pattern.then([
+            localFunction([checkPromoted(x, 'int')]),
+          ]),
+          intLiteral(1).pattern.then([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('write in the guard of a later case of a switch statement: '
+        'promoted', () {
+      // Once a case's body has executed, no later case's guard can execute.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switch_(expr('int'), [
+          intLiteral(0).pattern.then([
+            localFunction([checkPromoted(x, 'int')]),
+          ]),
+          intLiteral(1).pattern
+              .when(second(x.write(expr('Object?')), expr('bool')))
+              .then([]),
+        ]),
+      ]);
+    });
+
+    test('write in a later case of a switch statement, closure in an earlier '
+        'guard: not promoted', () {
+      // A guard isn't part of its case's arm, since later cases may execute
+      // after it.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switch_(expr('int'), [
+          intLiteral(0).pattern
+              .when(second(localFunction([checkNotPromoted(x)]), expr('bool')))
+              .then([break_()]),
+          intLiteral(1).pattern.then([x.write(expr('Object?'))]),
+        ]),
+      ]);
+    });
+
+    test('write in a later case of a switch expression: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.addLub('Object?', 'void Function()', 'Object?');
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switchExpr(expr('int'), [
+          intLiteral(0).pattern
+              .thenExpr(localFunction([checkPromoted(x, 'int')])),
+          wildcard().thenExpr(x.write(expr('Object?'))),
+        ]),
+      ]);
+    });
+
+    test('write in a later case of a switch expression, closure in an '
+        'earlier guard: not promoted', () {
+      // A guard isn't part of its case's arm, since later cases may execute
+      // after it.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        switchExpr(expr('int'), [
+          intLiteral(0).pattern
+              .when(second(localFunction([checkNotPromoted(x)]), expr('bool')))
+              .thenExpr(expr('Object?')),
+          wildcard().thenExpr(x.write(expr('Object?'))),
+        ]),
+      ]);
+    });
+
+    test('write in a later catch clause: promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        try_([])
+            .catch_(
+              type: 'dynamic',
+              body: [
+                localFunction([checkPromoted(x, 'int')]),
+              ],
+            )
+            .catch_(type: 'dynamic', body: [x.write(expr('Object?'))]),
+      ]);
+    });
+
+    test('write in a catch clause, closure in the try block: not '
+        'promoted', () {
+      // The try block isn't mutually exclusive with the catch clauses, since a
+      // catch clause can run after part of the try block has executed.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        try_([
+          localFunction([checkNotPromoted(x)]),
+        ]).catch_(type: 'dynamic', body: [x.write(expr('Object?'))]),
+      ]);
+    });
+
+    test('write in a finally block, closure in a catch clause: not '
+        'promoted', () {
+      // The finally block isn't part of the group formed by the catch
+      // clauses, since it can run after a catch clause has executed.
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        try_([])
+            .catch_(
+              type: 'dynamic',
+              body: [
+                localFunction([checkNotPromoted(x)]),
+              ],
+            )
+            .finally_([x.write(expr('Object?'))]),
+      ]);
+    });
+
+    test('late initializer, write before: promoted', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.write(expr('Object?')),
+        x.as_('int'),
+        declare(
+          y,
+          isLate: true,
+          initializer: second(checkPromoted(x, 'int'), expr('int')),
+        ),
+      ]);
+    });
+
+    test('late initializer, write after: not promoted', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        x.as_('int'),
+        declare(
+          y,
+          isLate: true,
+          initializer: second(checkNotPromoted(x), expr('int')),
+        ),
+        x.write(expr('Object?')),
+      ]);
+    });
+
+    test('nested closure, write in outer closure before inner one: '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        localFunction([
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          x.as_('int'),
+          localFunction([checkPromoted(x, 'int')]),
+        ]),
+      ]);
+    });
+
+    test('nested closure, write in outer closure after inner one: not '
+        'promoted', () {
+      var x = Var('x');
+      h.enableClosureCreationOrder();
+      h.run([
+        localFunction([
+          declare(x, initializer: expr('Object?')),
+          x.as_('int'),
+          localFunction([checkNotPromoted(x)]),
+          x.write(expr('Object?')),
+        ]),
+      ]);
+    });
+
+    group('field promotion:', () {
+      test('write before closure: promoted when enabled', () {
+        h.addMember('C', '_field', 'Object?', promotable: true);
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'C', initializer: expr('C')),
+          x.write(expr('C')),
+          if_(x.property('_field').eq(nullLiteral), [return_()]),
+          localFunction([checkPromoted(x.property('_field'), 'Object')]),
+        ]);
+      });
+
+      test('write before closure: not promoted when disabled', () {
+        h.addMember('C', '_field', 'Object?', promotable: true);
+        var x = Var('x');
+        h.disableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'C', initializer: expr('C')),
+          x.write(expr('C')),
+          if_(x.property('_field').eq(nullLiteral), [return_()]),
+          localFunction([checkNotPromoted(x.property('_field'))]),
+        ]);
+      });
+
+      test('write after closure: not promoted', () {
+        h.addMember('C', '_field', 'Object?', promotable: true);
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'C', initializer: expr('C')),
+          if_(x.property('_field').eq(nullLiteral), [return_()]),
+          localFunction([checkNotPromoted(x.property('_field'))]),
+          x.write(expr('C')),
+        ]);
+      });
+    });
+
+    group('suspension:', () {
+      test('write before closure: not demoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          localFunction([
+            x.as_('int'),
+            await_(expr('Future<void>')),
+            checkPromoted(x, 'int'),
+          ]),
+        ]);
+      });
+
+      test('write before closure: demoted when disabled', () {
+        var x = Var('x');
+        h.disableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          localFunction([
+            x.as_('int'),
+            await_(expr('Future<void>')),
+            checkNotPromoted(x),
+          ]),
+        ]);
+      });
+
+      test('write after closure: demoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          localFunction([
+            x.as_('int'),
+            await_(expr('Future<void>')),
+            checkNotPromoted(x),
+          ]),
+          x.write(expr('Object?')),
+        ]);
+      });
+    });
+
+    group('Deferred function literal arguments:', () {
+      setUp(() {
+        h.addMember('C', 'f', 'void Function(Object?, Object?)');
+      });
+
+      test('write later in argument list: promoted when enabled', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([checkPromoted(x, 'int')]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('write later in argument list: not promoted when disabled', () {
+        var x = Var('x');
+        h.disableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([checkNotPromoted(x)]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('write after the invocation: not promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([checkNotPromoted(x)]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+          x.write(expr('int?')),
+        ]);
+      });
+
+      test('nested closure, write later in argument list: promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          expr('C').invokeMethod('f', [
+            localFunction([
+              localFunction([checkPromoted(x, 'int')]),
+            ]),
+            x.write(expr('int')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('nested closure, write inside the deferred literal after it: '
+          'not promoted', () {
+        var y = Var('y');
+        h.enableClosureCreationOrder();
+        h.run([
+          expr('C').invokeMethod('f', [
+            localFunction([
+              declare(y, type: 'int?', initializer: expr('int?')),
+              y.write(expr('int')),
+              checkPromoted(y, 'int'),
+              localFunction([checkNotPromoted(y)]),
+              y.write(expr('int?')),
+            ]),
+            expr('Object?'),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+
+      test('suspension in deferred literal, write later in argument list: '
+          'promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          expr('C').invokeMethod('f', [
+            localFunction([
+              x.as_('int'),
+              await_(expr('Future<void>')),
+              checkPromoted(x, 'int'),
+            ]),
+            x.write(expr('Object?')),
+          ], deferFunctionLiterals: true),
+        ]);
+      });
+    });
   });
 }
 
@@ -15037,6 +15999,14 @@ Matcher get _asserts {
     matcher = isNot(matcher);
   }
   return matcher;
+}
+
+/// Whether flow analysis checks `writtenAfter` against the visit order (see
+/// [FlowAnalysisPrePassChecker]).
+bool get _isPrePassCheckerActive {
+  bool assertionsEnabled = false;
+  assert(assertionsEnabled = true);
+  return assertionsEnabled || forceFlowAnalysisPrePassCheck;
 }
 
 String _describeMatcher(Matcher matcher) {

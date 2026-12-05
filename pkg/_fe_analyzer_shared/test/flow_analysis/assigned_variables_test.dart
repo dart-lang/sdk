@@ -592,6 +592,108 @@ main() {
     ]);
   });
 
+  test('moveDeclarationIntoCurrentNode moves a declaration from the '
+      'enclosing node', () {
+    var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+    var v1 = _Variable('v1');
+    var v2 = _Variable('v2');
+    var outerNode = _Node();
+    var innerNode = _Node();
+    assignedVariables.beginNode();
+    assignedVariables.declare(v1);
+    assignedVariables.declare(v2);
+    assignedVariables.beginNode();
+    assignedVariables.moveDeclarationIntoCurrentNode(v1);
+    assignedVariables.write(v1);
+    assignedVariables.endNode(innerNode);
+    assignedVariables.endNode(outerNode);
+    assignedVariables.finish();
+    expect(assignedVariables.declaredInNode(innerNode), [
+      assignedVariables.keyForVariable(v1),
+    ]);
+    expect(assignedVariables.writtenInNode(innerNode), isEmpty);
+    expect(assignedVariables.declaredInNode(outerNode), [
+      assignedVariables.keyForVariable(v2),
+    ]);
+    expect(assignedVariables.writtenInNode(outerNode), isEmpty);
+  });
+
+  test('moveDeclarationIntoCurrentNode moves reads, writes, and captures '
+      'from the enclosing node', () {
+    var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+    var v1 = _Variable('v1');
+    var outerNode = _Node();
+    var innerNode = _Node();
+    assignedVariables.beginNode();
+    assignedVariables.declare(v1);
+    assignedVariables.read(v1);
+    assignedVariables.write(v1);
+    assignedVariables.beginNode();
+    assignedVariables.read(v1);
+    assignedVariables.endNode(
+      _Node(),
+      isClosureOrLateVariableInitializer: true,
+    );
+    assignedVariables.beginNode();
+    assignedVariables.write(v1);
+    assignedVariables.endNode(
+      _Node(),
+      isClosureOrLateVariableInitializer: true,
+    );
+    assignedVariables.beginNode();
+    assignedVariables.moveDeclarationIntoCurrentNode(v1);
+    assignedVariables.endNode(innerNode);
+    assignedVariables.endNode(outerNode);
+    // If the reads, writes, and captures weren't moved, they would be
+    // reported in `outerNode` (and `finish` would complain that `v1` is read
+    // but not declared).
+    assignedVariables.finish();
+    expect(assignedVariables.declaredInNode(innerNode), [
+      assignedVariables.keyForVariable(v1),
+    ]);
+    expect(assignedVariables.declaredInNode(outerNode), isEmpty);
+    expect(assignedVariables.readInNode(outerNode), isEmpty);
+    expect(assignedVariables.writtenInNode(outerNode), isEmpty);
+    expect(assignedVariables.readCapturedInNode(outerNode), isEmpty);
+    expect(assignedVariables.capturedInNode(outerNode), isEmpty);
+  });
+
+  test('discardNode restores the reads, writes, and captures moved by '
+      'moveDeclarationIntoCurrentNode', () {
+    var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+    var v1 = _Variable('v1');
+    var outerNode = _Node();
+    var enclosingNode = _Node();
+    assignedVariables.beginNode();
+    assignedVariables.beginNode();
+    assignedVariables.declare(v1);
+    assignedVariables.read(v1);
+    assignedVariables.write(v1);
+    assignedVariables.beginNode();
+    assignedVariables.read(v1);
+    assignedVariables.write(v1);
+    assignedVariables.endNode(
+      _Node(),
+      isClosureOrLateVariableInitializer: true,
+    );
+    assignedVariables.beginNode();
+    assignedVariables.moveDeclarationIntoCurrentNode(v1);
+    assignedVariables.discardNode();
+    assignedVariables.endNode(outerNode);
+    assignedVariables.endNode(enclosingNode);
+    assignedVariables.finish();
+    expect(assignedVariables.declaredInNode(outerNode), [
+      assignedVariables.keyForVariable(v1),
+    ]);
+    // Since `v1` is declared in `outerNode` again, its reads, writes, and
+    // captures aren't reported in `enclosingNode` (and `finish` doesn't
+    // complain that `v1` is read but not declared).
+    expect(assignedVariables.readInNode(enclosingNode), isEmpty);
+    expect(assignedVariables.writtenInNode(enclosingNode), isEmpty);
+    expect(assignedVariables.readCapturedInNode(enclosingNode), isEmpty);
+    expect(assignedVariables.capturedInNode(enclosingNode), isEmpty);
+  });
+
   group('writtenAfter:', () {
     late AssignedVariablesForTesting<_Node, _Variable> assignedVariables;
     late _Variable v;
@@ -696,6 +798,19 @@ main() {
       assignedVariables.endNode(_Node(), isLoop: true);
       assignedVariables.finish();
       expect(writtenAfter(node), {v2});
+    });
+
+    test('ignores earlier writes to variables whose declaration was moved '
+        'into the loop', () {
+      var v2 = _Variable('v2');
+      assignedVariables.declare(v2);
+      assignedVariables.beginNode();
+      assignedVariables.moveDeclarationIntoCurrentNode(v2);
+      assignedVariables.write(v2);
+      var node = closure();
+      assignedVariables.endNode(_Node(), isLoop: true);
+      assignedVariables.finish();
+      expect(writtenAfter(node), isEmpty);
     });
 
     test('includes writes in a loop after the closure', () {
@@ -1041,6 +1156,178 @@ main() {
         expect(writtenAfter(node), isEmpty);
       });
     });
+
+    group('deferred function literal arguments:', () {
+      /// Records a function literal argument (with an empty body), followed
+      /// by a write to [v] in a later argument, and returns the function
+      /// literal's node.
+      _Node argumentList() {
+        var node = closure();
+        assignedVariables.write(v);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(node),
+        );
+        return node;
+      }
+
+      void confirm(_Node node) =>
+          assignedVariables.confirmDeferredFunctionLiteralArgument(
+            assignedVariables.getInfoForNode(node),
+          );
+
+      test('includes writes later in the argument list if not confirmed', () {
+        var node = argumentList();
+        assignedVariables.finish();
+        expect(writtenAfter(node), {v});
+      });
+
+      test('ignores writes later in the argument list if confirmed', () {
+        var node = argumentList();
+        assignedVariables.finish();
+        confirm(node);
+        expect(writtenAfter(node), isEmpty);
+      });
+
+      test('includes writes after the argument list', () {
+        var node = argumentList();
+        assignedVariables.write(v);
+        assignedVariables.finish();
+        confirm(node);
+        expect(writtenAfter(node), {v});
+      });
+
+      test('ignores writes later in the argument list for nested closures', () {
+        var outerNode = _Node();
+        assignedVariables.beginNode();
+        var innerNode = closure();
+        assignedVariables.endNode(
+          outerNode,
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.write(v);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(outerNode),
+        );
+        assignedVariables.finish();
+        confirm(outerNode);
+        expect(writtenAfter(innerNode), isEmpty);
+      });
+
+      test('includes writes inside the deferred literal after a nested '
+          'closure', () {
+        var v2 = _Variable('v2');
+        var outerNode = _Node();
+        assignedVariables.beginNode();
+        assignedVariables.declare(v2);
+        var innerNode = closure();
+        assignedVariables.write(v2);
+        assignedVariables.endNode(
+          outerNode,
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.write(v);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(outerNode),
+        );
+        assignedVariables.finish();
+        confirm(outerNode);
+        expect(writtenAfter(innerNode), {v2});
+      });
+
+      test('ignores writes later in the argument lists of all enclosing '
+          'deferred literals', () {
+        var v2 = _Variable('v2');
+        assignedVariables.declare(v2);
+        var outerNode = _Node();
+        assignedVariables.beginNode();
+        var middleNode = _Node();
+        assignedVariables.beginNode();
+        var innerNode = closure();
+        assignedVariables.endNode(
+          middleNode,
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.write(v);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(middleNode),
+        );
+        assignedVariables.endNode(
+          outerNode,
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.write(v2);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(outerNode),
+        );
+        assignedVariables.finish();
+        confirm(outerNode);
+        confirm(middleNode);
+        expect(writtenAfter(innerNode), isEmpty);
+      });
+
+      test('includes writes later in the argument list of an unconfirmed '
+          'enclosing literal', () {
+        var v2 = _Variable('v2');
+        assignedVariables.declare(v2);
+        var outerNode = _Node();
+        assignedVariables.beginNode();
+        var middleNode = _Node();
+        assignedVariables.beginNode();
+        var innerNode = closure();
+        assignedVariables.endNode(
+          middleNode,
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.write(v);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(middleNode),
+        );
+        assignedVariables.endNode(
+          outerNode,
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.write(v2);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(outerNode),
+        );
+        assignedVariables.finish();
+        confirm(middleNode);
+        expect(writtenAfter(innerNode), {v2});
+      });
+
+      test('ignores writes later in the argument list for closures in a loop '
+          'inside the deferred literal', () {
+        var v2 = _Variable('v2');
+        assignedVariables.declare(v2);
+        var outerNode = _Node();
+        assignedVariables.beginNode();
+        assignedVariables.beginNode();
+        assignedVariables.write(v2);
+        var innerNode = closure();
+        assignedVariables.endNode(_Node(), isLoop: true);
+        assignedVariables.endNode(
+          outerNode,
+          isClosureOrLateVariableInitializer: true,
+        );
+        assignedVariables.write(v);
+        assignedVariables.recordFunctionLiteralArgument(
+          assignedVariables.getInfoForNode(outerNode),
+        );
+        assignedVariables.finish();
+        confirm(outerNode);
+        // `v2` is still included, because of the loop.
+        expect(writtenAfter(innerNode), {v2});
+      });
+
+      test('may be confirmed more than once', () {
+        var node = argumentList();
+        assignedVariables.finish();
+        confirm(node);
+        expect(writtenAfter(node), isEmpty);
+        confirm(node);
+        expect(writtenAfter(node), isEmpty);
+      });
+    });
   });
 
   group('Final assertions:', () {
@@ -1124,6 +1411,61 @@ main() {
       assignedVariables.beginExclusiveGroup();
       assignedVariables.beginArm();
       expect(assignedVariables.beginArm, asserts);
+    });
+
+    test('only closures may be recorded as function literal arguments', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginNode();
+      var info = assignedVariables.deferNode(isLoop: true);
+      expect(
+        () => assignedVariables.recordFunctionLiteralArgument(info),
+        asserts,
+      );
+    });
+
+    test('function literal arguments may not be confirmed before finish', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginNode();
+      var info = assignedVariables.deferNode(
+        isClosureOrLateVariableInitializer: true,
+      );
+      assignedVariables.recordFunctionLiteralArgument(info);
+      expect(
+        () => assignedVariables.confirmDeferredFunctionLiteralArgument(info),
+        asserts,
+      );
+    });
+
+    test('function literal arguments must be recorded before being '
+        'confirmed', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginNode();
+      var info = assignedVariables.deferNode(
+        isClosureOrLateVariableInitializer: true,
+      );
+      assignedVariables.storeInfo(_Node(), info);
+      assignedVariables.finish();
+      expect(
+        () => assignedVariables.confirmDeferredFunctionLiteralArgument(info),
+        asserts,
+      );
+    });
+
+    test('function literal arguments may not be confirmed after writtenAfter '
+        'is queried', () {
+      var assignedVariables = AssignedVariablesForTesting<_Node, _Variable>();
+      assignedVariables.beginNode();
+      var info = assignedVariables.deferNode(
+        isClosureOrLateVariableInitializer: true,
+      );
+      assignedVariables.recordFunctionLiteralArgument(info);
+      assignedVariables.storeInfo(_Node(), info);
+      assignedVariables.finish();
+      assignedVariables.writtenAfter(info);
+      expect(
+        () => assignedVariables.confirmDeferredFunctionLiteralArgument(info),
+        asserts,
+      );
     });
   });
 }

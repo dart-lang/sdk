@@ -1,0 +1,9 @@
+f(Object? a, Object? b) => a;
+
+deferredLiteral(int? x) {}
+
+nestedClosure(int? x) {}
+
+parenthesizedArgument(int? x) {}
+
+main() {}

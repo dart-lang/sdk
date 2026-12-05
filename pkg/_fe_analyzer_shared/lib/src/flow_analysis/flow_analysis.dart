@@ -654,6 +654,22 @@ abstract class FlowAnalysis<
     int offset = 0,
   });
 
+  /// Call this method when type inference defers a function literal argument
+  /// (i.e., infers it after the other arguments in its argument list), before
+  /// visiting the function literal.
+  ///
+  /// [node] should be the same node that was passed to
+  /// [AssignedVariables.endNode] for the function literal, and its info must
+  /// have been passed to [AssignedVariables.recordFunctionLiteralArgument].
+  ///
+  /// This narrows the set of variables considered to be written after the
+  /// function literal (and any closures nested within it) is created; see
+  /// [AssignedVariables.confirmDeferredFunctionLiteralArgument]. That set only
+  /// affects flow analysis if the `closure-creation-order` experiment is
+  /// enabled, but it's narrowed regardless, so that it can be checked either
+  /// way.
+  void deferredFunctionLiteralArgument(Node node);
+
   /// Call this method before visiting the body of a "do-while" statement.
   ///
   /// [doStatement] should be the same node that was passed to
@@ -2459,6 +2475,14 @@ class FlowAnalysisDebug<
       ),
       isQuery: true,
       isPure: false,
+    );
+  }
+
+  @override
+  void deferredFunctionLiteralArgument(Node node) {
+    _wrap(
+      'deferredFunctionLiteralArgument($node)',
+      () => _wrapped.deferredFunctionLiteralArgument(node),
     );
   }
 
@@ -6577,6 +6601,10 @@ class _FlowAnalysisImpl<
   /// [AssignedVariables.writtenAfter] against the order in which flow analysis
   /// visits the code.
   ///
+  /// The two must match exactly: a variable missing from the pre-traversal's
+  /// result is a soundness bug, and an extra variable is a precision bug (see
+  /// [WrittenAfterMismatch]).
+  ///
   /// Only created if assertions are enabled, or if
   /// [forceFlowAnalysisPrePassCheck] is `true`; otherwise `null`. Since this
   /// field is only assigned a non-null value in those circumstances, AOT
@@ -7003,6 +7031,13 @@ class _FlowAnalysisImpl<
   }
 
   @override
+  void deferredFunctionLiteralArgument(Node node) {
+    _assignedVariables.confirmDeferredFunctionLiteralArgument(
+      _assignedVariables.getInfoForNode(node),
+    );
+  }
+
+  @override
   void doStatement_bodyBegin(Statement doStatement, {int offset = 0}) {
     AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(
       doStatement,
@@ -7119,7 +7154,7 @@ class _FlowAnalysisImpl<
       List<WrittenAfterMismatch<AssignedVariablesNodeInfo>> mismatches =
           prePassChecker.check(
             _assignedVariables.writtenAfter,
-            requireEquality: false,
+            requireEquality: true,
           );
       if (mismatches.isNotEmpty) {
         throw new StateError(
@@ -7848,10 +7883,17 @@ class _FlowAnalysisImpl<
     // The loop's "before" state is recorded before the pattern is matched,
     // since if the iterable is empty, the pattern is never matched. So if
     // matching the pattern makes flow unreachable, the code after the loop is
-    // still reachable. The pre-pass checker is told about the loop in
-    // [patternForIn_bodyBegin], after the pattern's variables are declared,
-    // since the pre-traversal declares them outside the loop node.
+    // still reachable.
     _forEach_bodyBegin(node, offset: offset);
+    if (typeAnalyzerOptions.closureCreationOrderEnabled) {
+      // Each loop iteration gets fresh copies of the pattern's variables, so
+      // the pre-traversals declare them inside the loop node. So the
+      // pre-pass checker is told about the loop before they're declared.
+      // (Otherwise, it's told in [patternForIn_bodyBegin], after they're
+      // declared, since the pre-traversals declare them outside the loop
+      // node.)
+      _prePassChecker?.potentialLoopBegin(isLoop: true);
+    }
     _irrefutablePatternDepth++;
     _pushPattern(
       _pushScrutinee(
@@ -7875,19 +7917,27 @@ class _FlowAnalysisImpl<
     // [patternForIn_beforePattern]), so it has to be popped first.
     _popPattern(null, offset: offset);
     _popScrutinee();
-    // Apply the loop's conservative join again, now that the pattern's
-    // variables have been declared, so that a pattern variable that's written
-    // in the loop body has its promotions discarded (and is write captured, if
-    // it's written in a closure) on entry to the body. (This is not necessary
-    // for soundness; it is here to replicate demotions that existed in
-    // previously shipped versions of Dart, so that user migration cost is
-    // lower.)
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
-    _setCurrent(
-      _current.conservativeJoin(this, info.written, info.captured),
-      offset: offset,
-    );
-    _prePassChecker?.potentialLoopBegin(isLoop: true);
+    if (!typeAnalyzerOptions.closureCreationOrderEnabled) {
+      // Apply the loop's conservative join again, now that the pattern's
+      // variables have been declared, so that a pattern variable that's
+      // written in the loop body has its promotions discarded (and is write
+      // captured, if it's written in a closure) on entry to the body. (This is
+      // not necessary for soundness; it is here to replicate demotions that
+      // existed in previously shipped versions of Dart, so that user migration
+      // cost is lower.) With the "closure-creation-order" feature, this isn't
+      // done, since each loop iteration gets fresh copies of the pattern's
+      // variables. (With that feature, the pre-pass declares the pattern's
+      // variables inside the loop node, so they're not in `info.written` or
+      // `info.captured`, and in valid code, the join would be a no-op anyway.
+      // The main difference is that the pre-pass checker is told about the
+      // loop in [patternForIn_beforePattern] instead of here.)
+      AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+      _setCurrent(
+        _current.conservativeJoin(this, info.written, info.captured),
+        offset: offset,
+      );
+      _prePassChecker?.potentialLoopBegin(isLoop: true);
+    }
   }
 
   @override
@@ -8214,14 +8264,17 @@ class _FlowAnalysisImpl<
     // Therefore, any variables that are read within the current local function,
     // and written to anywhere, but not declared in the current local function,
     // might potentially get written to, blowing away any promotions that are
-    // currently in effect.
+    // currently in effect. (If the `closure-creation-order` experiment is
+    // enabled, "written to anywhere" is narrowed to "might be written after
+    // the current local function is created", since the current local
+    // function can't execute before it's created.)
     //
     // Note: suspensions are *not* the only points at which enclosing functions
     // may execute, so this demotion is not sufficient for soundness. See the
     // comment in [_functionExpression_begin] for details.
     if (_enclosingFunctionExpressionInfoStack case [..., var info]) {
       Set<PromotionKey> variablesToDemote = info.read
-          .intersection(_assignedVariables.anywhere.written)
+          .intersection(_variablesWrittenAfterCreation(info))
           .difference(info.declared);
       _setCurrent(
         _current.conservativeJoin(
@@ -9064,12 +9117,15 @@ class _FlowAnalysisImpl<
     _stack.add(new _FunctionExpressionContext(current, _anonymousBlockContext));
     _anonymousBlockContext = null;
     // Inside the function expression (or late initializer), any variable that
-    // is written *anywhere* has its promotions discarded, since the write
-    // might have happened before the function expression executes. But only
-    // variables that are written inside *some* function expression or late
-    // initializer are marked as write captured (and hence made ineligible for
-    // further promotion). Variables that are written solely by enclosing
-    // functions may still be promoted inside the function expression.
+    // might be written after the function expression is created has its
+    // promotions discarded, since the write might have happened before the
+    // function expression executes. (If the `closure-creation-order`
+    // experiment is disabled, this is conservatively approximated as any
+    // variable that is written *anywhere*.) But only variables that are
+    // written inside *some* function expression or late initializer are
+    // marked as write captured (and hence made ineligible for further
+    // promotion). Variables that are written solely by enclosing functions
+    // may still be promoted inside the function expression.
     //
     // That is based on the assumption that, while the function expression is
     // executing, enclosing functions can only execute at points where the
@@ -9090,7 +9146,7 @@ class _FlowAnalysisImpl<
     _setCurrent(
       current.conservativeJoin(
         this,
-        _assignedVariables.anywhere.written,
+        _variablesWrittenAfterCreation(info),
         _assignedVariables.anywhere.captured,
       ),
       offset: offset,
@@ -9904,6 +9960,20 @@ class _FlowAnalysisImpl<
       unpromotedType: unpromotedType,
     );
   }
+
+  /// Returns the set of variables that might be written after the closure (or
+  /// late variable initializer) described by [info] is created, and hence
+  /// might have changed by the time it executes.
+  ///
+  /// If the `closure-creation-order` experiment is enabled, this is
+  /// [AssignedVariables.writtenAfter]. Otherwise, it's conservatively
+  /// approximated as every variable written anywhere in the code being
+  /// analyzed.
+  Set<PromotionKey> _variablesWrittenAfterCreation(
+    AssignedVariablesNodeInfo info,
+  ) => typeAnalyzerOptions.closureCreationOrderEnabled
+      ? _assignedVariables.writtenAfter(info)
+      : _assignedVariables.anywhere.written;
 
   /// Common logic for handling writes to variables, whether they occur as part
   /// of an ordinary assignment or a pattern assignment.
