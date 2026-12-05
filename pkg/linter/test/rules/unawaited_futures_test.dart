@@ -45,6 +45,21 @@ class C {
 ''');
   }
 
+  Future<void> test_binaryOperator_awaitNotRequired() async {
+    await assertNoDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C {
+  @awaitNotRequired
+  Future<int> operator +(int other) async => 1;
+}
+
+Future<void> f(C c) async {
+  c + 1;
+}
+''');
+  }
+
   test_boundToFuture_unawaited() async {
     await assertNoDiagnostics(r'''
 void f<T extends Future<void>>(T p) async {
@@ -262,6 +277,18 @@ void f() async {
 ''');
   }
 
+  Future<void> test_getter_unqualified() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  Future<int> get g async => 1;
+
+  Future<void> f() async {
+    [!g!];
+  }
+}
+''');
+  }
+
   test_instanceProperty_unawaited() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(C c) async {
@@ -357,11 +384,63 @@ class C {
 ''');
   }
 
+  Future<void> test_prefixIncrement() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  Future<A> operator +(int other) async => this;
+}
+
+class B {
+  A get p => A();
+  set p(Future<A> v) {}
+}
+
+Future<void> f(B b) async {
+  [!++b.p!];
+}
+''');
+  }
+
+  Future<void> test_prefixIncrement_awaitNotRequired() async {
+    await assertNoDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @awaitNotRequired
+  Future<A> operator +(int other) async => this;
+}
+
+class B {
+  A get p => A();
+  set p(Future<A> v) {}
+}
+
+Future<void> f(B b) async {
+  ++b.p;
+}
+''');
+  }
+
   test_typeDef() async {
     await assertDiagnosticsFromMarkup(r'''
 typedef T = Future<void>;
 void f(T p) async {
   [!p!];
+}
+''');
+  }
+
+  Future<void> test_unaryOperator_awaitNotRequired() async {
+    await assertNoDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C {
+  @awaitNotRequired
+  Future<int> operator -() async => 1;
+}
+
+Future<void> f(C c) async {
+  -c;
 }
 ''');
   }

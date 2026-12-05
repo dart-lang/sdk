@@ -112,6 +112,17 @@ void f(File file) async {
 ''');
   }
 
+  test_file_lastModified_unqualified() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:io';
+abstract class A implements File {
+  void f() {
+    [!lastModified()!];
+  }
+}
+''');
+  }
+
   test_file_lastModifiedSync() async {
     await assertNoDiagnostics(r'''
 import 'dart:io';

@@ -182,6 +182,110 @@ class MyWidget(String p) with Diagnosticable {}
 ''');
   }
 
+  test_reference_assignmentTarget() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+class MyWidget with Diagnosticable {
+  String p = '';
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    p = '';
+  }
+}
+''');
+  }
+
+  test_reference_cascadeProperty() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+class MyWidget with Diagnosticable {
+  String p = '';
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    this..p;
+  }
+}
+''');
+  }
+
+  test_reference_constructorName() async {
+    // Known false negative: `A.p()` is matched by name, so the field `p`
+    // counts as described.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+class MyWidget with Diagnosticable {
+  String p = '';
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    A.p();
+  }
+}
+
+class A {
+  A.p();
+}
+''');
+  }
+
+  test_reference_dotShorthand() async {
+    // Known false negative: `.p` is matched by name, so the field `p`
+    // counts as described.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+class MyWidget with Diagnosticable {
+  String p = '';
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    A a = .p;
+    a;
+  }
+}
+
+class A {
+  static A p = A();
+}
+''');
+  }
+
+  test_reference_method() async {
+    // Known false negative: `x.p()` is matched by name, so the field `p`
+    // counts as described.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+class MyWidget with Diagnosticable {
+  String p = '';
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    x.p();
+  }
+}
+
+class A {
+  void p() {}
+}
+
+A x = A();
+''');
+  }
+
+  test_reference_namedArgumentLabel() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/foundation.dart';
+class MyWidget with Diagnosticable {
+  String [!p!] = '';
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    g(p: 0);
+  }
+}
+
+void g({int? p}) {}
+''');
+  }
+
   test_staticField_string() async {
     await assertNoDiagnostics(r'''
 import 'package:flutter/foundation.dart';
