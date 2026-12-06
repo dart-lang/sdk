@@ -904,7 +904,7 @@ if (!self.dart_library) {
 
       this.loadConfig = loadConfig;
 
-      // Scripts that await to be loaded.
+      // Scripts that await to be loaded. These are conserved across attempts.
       this.queue = new Array();
 
       // These refer to scripts already added to the document (as script tag).
@@ -912,13 +912,12 @@ if (!self.dart_library) {
       this.numLoaded = 0;
       this.numFailed = 0;
 
-      // Resets all the fields and makes a load attempt.
+      // Resets the request counters and makes a load attempt.
       this.nextAttempt = function () {
         if (this.attemptCount == 0) {
           this.loadConfig.onLoadStart();
         }
         this.attemptCount++;
-        this.queue = new Array();
         this.numToLoad = 0;
         this.numLoaded = 0;
         this.numFailed = 0;
