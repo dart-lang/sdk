@@ -472,14 +472,7 @@ class CreateConstructorForFinalFields extends ResolvedCorrectionProducer {
     }
 
     if (requiredNamedParametersFirst) {
-      parameters.sort(
-        (a, b) => switch ((a.required, b.required)) {
-          (false, false) => 0,
-          (false, true) => 1,
-          (true, false) => 0,
-          (true, true) => -1,
-        },
-      );
+      parameters.sort((a, b) => (a.required ? 0 : 1) - (b.required ? 0 : 1));
     }
   }
 }
