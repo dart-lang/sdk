@@ -232,13 +232,14 @@ class CoffWriter : public SharedObjectWriter {
   // is prepended at write time.
   ZoneGrowableArray<uint8_t>* string_table_ = nullptr;
 
-  // Snapshot text section labels we discover via AddText, used to size the
-  // .pdata block and emit unwind data.
+  // Snapshot text section labels we discover via AddText. The function symbols
+  // in `symbols` are used to emit unwind data, also for stripped snapshots.
   struct TextPortion {
     const char* symbol_name;
     intptr_t label;
     intptr_t offset_in_text;
     intptr_t size;
+    const SharedObjectWriter::SymbolDataArray* symbols = nullptr;
   };
   ZoneGrowableArray<TextPortion> text_portions_;
 

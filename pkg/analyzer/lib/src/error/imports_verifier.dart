@@ -8,6 +8,7 @@ import 'package:analyzer/src/context/source.dart';
 import 'package:analyzer/src/dart/analysis/file_analysis.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/element/scope.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
 
@@ -57,7 +58,11 @@ class ImportsVerifier {
   final Map<NamespaceDirective, List<CombinatorName>> _duplicateShownNamesMap =
       {};
 
-  new({required this.fileAnalysis});
+  /// The imports tracking of every file of the library, used to check whether
+  /// an import in an ancestor fragment is used.
+  final Map<LibraryFragmentImpl, ImportsTracking> importsTrackingByFragment;
+
+  new({required this.fileAnalysis, required this.importsTrackingByFragment});
 
   void addImports(CompilationUnit node) {
     var importsWithLibraries = <_NamespaceDirective>[];
@@ -262,38 +267,14 @@ class ImportsVerifier {
     for (var importDirective in fileAnalysis.unit.directives) {
       if (importDirective is ImportDirectiveImpl) {
         var importElement = importDirective.libraryImport!;
-        var prefixElement = importElement.prefix?.element;
-
-        var tracking = importsTracking.map[prefixElement];
-        if (tracking == null) {
-          continue;
-        }
-
-        // Ignore the group of imports with a prefix used without a name.
-        if (tracking.hasPrefixUsedWithoutName) {
-          continue;
-        }
-
-        if (importElement.uri case DirectiveUriWithLibraryImpl uri) {
-          // Ignore explicit dart:core import.
-          if (uri.library.isDartCore) {
-            continue;
-          }
-
-          // The URI target does not exist, reported this elsewhere.
-          if (uri.library.isOriginNotExistingFile) {
-            continue;
-          }
-
-          var isUsed = tracking.importToUsedElements.containsKey(importElement);
-          if (!isUsed) {
-            _unusedImports.add(importDirective);
-            diagnosticReporter.report(
-              diag.unusedImport
-                  .withArguments(uriStr: uri.relativeUriString)
-                  .at(importDirective.uri),
-            );
-          }
+        if (_isUnused(importsTracking, importElement)) {
+          var uri = importElement.uri as DirectiveUriWithLibraryImpl;
+          _unusedImports.add(importDirective);
+          diagnosticReporter.report(
+            diag.unusedImport
+                .withArguments(uriStr: uri.relativeUriString)
+                .at(importDirective.uri),
+          );
         }
       }
     }
@@ -543,12 +524,29 @@ class ImportsVerifier {
             )
             .firstOrNull;
         if (matchingDirective != null) {
+          // An unused ancestor import doesn't count: reporting the part's
+          // import as its duplicate could lead to removing both. Look further
+          // up instead.
+          if (matchingDirective is LibraryImportImpl &&
+              _isUnusedInFragment(ancestor, matchingDirective)) {
+            continue;
+          }
           return (ancestor, matchingDirective as E);
         }
       }
       break;
     }
     return null;
+  }
+
+  /// Whether [import] in [fragment] is unused, by the same rule that
+  /// [generateUnusedImportWarnings] applies.
+  bool _isUnusedInFragment(
+    LibraryFragmentImpl fragment,
+    LibraryImportImpl import,
+  ) {
+    var importsTracking = importsTrackingByFragment[fragment];
+    return importsTracking != null && _isUnused(importsTracking, import);
   }
 
   /// Returns whether removing [currentImport] from the current part file would
@@ -641,6 +639,38 @@ class ImportsVerifier {
     keyword: 'import',
     offset: importKeywordOffset,
   );
+
+  /// Whether [import] is unused according to [importsTracking], and so is
+  /// reported by [generateUnusedImportWarnings].
+  static bool _isUnused(
+    ImportsTracking importsTracking,
+    LibraryImportImpl import,
+  ) {
+    var tracking = importsTracking.map[import.prefix?.element];
+    if (tracking == null) {
+      return false;
+    }
+
+    // Ignore the group of imports with a prefix used without a name.
+    if (tracking.hasPrefixUsedWithoutName) {
+      return false;
+    }
+
+    if (import.uri case DirectiveUriWithLibraryImpl uri) {
+      // Ignore explicit dart:core import.
+      if (uri.library.isDartCore) {
+        return false;
+      }
+
+      // The URI target does not exist, reported this elsewhere.
+      if (uri.library.isOriginNotExistingFile) {
+        return false;
+      }
+
+      return !tracking.importToUsedElements.containsKey(import);
+    }
+    return false;
+  }
 }
 
 class _DuplicateDirective {

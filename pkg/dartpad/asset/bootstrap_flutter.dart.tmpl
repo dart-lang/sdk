@@ -84,7 +84,14 @@ Future<void> _loadWorkspaceFonts(List<_DartPadPackage> packages) async {
           isRoot ? decl.family : 'packages/${pkg.name}/${decl.family}';
       final loader = FontLoader(familyName);
       await decl.assets
-          .map((a) => loader.addFontAsset(pkg, a, packagesByName))
+          .map(
+            (a) => loader.addFontAsset(
+              pkg,
+              a,
+              packagesByName,
+              warnIfMissing: isRoot,
+            ),
+          )
           .wait;
       try {
         await loader.load();
@@ -99,8 +106,9 @@ extension on FontLoader {
   Future<void> addFontAsset(
     _DartPadPackage pkg,
     String asset,
-    Map<String, _DartPadPackage> packagesByName,
-  ) async {
+    Map<String, _DartPadPackage> packagesByName, {
+    required bool warnIfMissing,
+  }) async {
     var bytes = await _readFileAsBytes('${pkg.rootPath}/$asset');
     if (bytes == null) {
       if (asset.split('/') case [
@@ -115,7 +123,14 @@ extension on FontLoader {
         }
       }
     }
-    if (bytes == null) return;
+    if (bytes == null) {
+      if (warnIfMissing) {
+        _consoleWarn(
+          'Failed to load font asset "$asset" for family "$family"'.toJS,
+        );
+      }
+      return;
+    }
     addFont(Future.value(ByteData.sublistView(bytes)));
   }
 }

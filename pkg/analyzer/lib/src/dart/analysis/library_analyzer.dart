@@ -308,8 +308,16 @@ class LibraryAnalyzer {
         }
       }
       var usedElements = UsedLocalElements.merge(usedLocalElements);
+      var importsTrackingByFragment = {
+        for (var fileAnalysis in _libraryFiles.values)
+          fileAnalysis.fragment: fileAnalysis.importsTracking,
+      };
       for (var fileAnalysis in _libraryFiles.values) {
-        _computeWarnings(fileAnalysis, usedElements: usedElements);
+        _computeWarnings(
+          fileAnalysis,
+          usedElements: usedElements,
+          importsTrackingByFragment: importsTrackingByFragment,
+        );
       }
     }
 
@@ -467,6 +475,8 @@ class LibraryAnalyzer {
   void _computeWarnings(
     FileAnalysis fileAnalysis, {
     required UsedLocalElements usedElements,
+    required Map<LibraryFragmentImpl, ImportsTracking>
+    importsTrackingByFragment,
   }) {
     var diagnosticReporter = fileAnalysis.diagnosticReporter;
     var unit = fileAnalysis.unit;
@@ -497,7 +507,10 @@ class LibraryAnalyzer {
 
     // Verify imports.
     if (!_hasDiagnosticReportedThatPreventsImportWarnings()) {
-      var verifier = ImportsVerifier(fileAnalysis: fileAnalysis);
+      var verifier = ImportsVerifier(
+        fileAnalysis: fileAnalysis,
+        importsTrackingByFragment: importsTrackingByFragment,
+      );
       verifier.addImports(unit);
       verifier.generateDuplicateExportWarnings(diagnosticReporter);
       verifier.generateDuplicateImportWarnings(diagnosticReporter);

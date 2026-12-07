@@ -153,10 +153,6 @@ class ServerSocket {
   static intptr_t CreateUnixDomainBindListen(const RawAddr& addr,
                                              intptr_t backlog);
 
-  // Start accepting on a newly created listening socket. If it was unable to
-  // start accepting incoming sockets, the fd is invalidated.
-  static bool StartAccept(intptr_t fd);
-
  private:
   DISALLOW_ALLOCATION();
   DISALLOW_IMPLICIT_CONSTRUCTORS(ServerSocket);

@@ -153,10 +153,6 @@ Dart_Handle ListeningSocketRegistry::CreateBindListen(Dart_Handle socket_object,
     OSError error;
     return DartUtils::NewDartOSError(&error);
   }
-  if (!ServerSocket::StartAccept(fd)) {
-    OSError os_error(-1, "Failed to start accept", OSError::kUnknown);
-    return DartUtils::NewDartOSError(&os_error);
-  }
   intptr_t allocated_port = SocketBase::GetPort(fd);
   ASSERT(allocated_port > 0);
 
@@ -254,10 +250,6 @@ Dart_Handle ListeningSocketRegistry::CreateUnixDomainBindListen(
   intptr_t fd = ServerSocket::CreateUnixDomainBindListen(addr, backlog);
   if (fd < 0) {
     return DartUtils::NewDartOSError();
-  }
-  if (!ServerSocket::StartAccept(fd)) {
-    OSError os_error(-1, "Failed to start accept", OSError::kUnknown);
-    return DartUtils::NewDartOSError(&os_error);
   }
   Socket* socketfd = new Socket(fd);
   OSSocket* os_socket =

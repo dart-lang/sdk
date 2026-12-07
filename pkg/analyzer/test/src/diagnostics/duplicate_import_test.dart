@@ -905,6 +905,25 @@ void b(Random _) {}
     });
   }
 
+  test_part_duplicateImport_libraryAndPart_ancestorUnused_prefixed() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+import 'dart:math' as m;
+//     ^^^^^^^^^^^
+// [diag.unusedImport] Unused import: 'dart:math'.
+part 'b.dart';
+''',
+      b: r'''
+part of 'a.dart';
+import 'dart:math' as m;
+void b(m.Random _) {}
+''',
+    });
+  }
+
   test_part_duplicateImport_libraryAndPart_differentHide() async {
     var a = getFile('$testPackageLibPath/a.dart');
     var b = getFile('$testPackageLibPath/b.dart');
@@ -987,6 +1006,28 @@ import 'dart:math' show min;
 void b() {
   min(1, 2);
 }
+''',
+    });
+  }
+
+  test_part_duplicateImport_libraryAndPart_uriDoesNotExist() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+import 'missing.dart';
+// [context 1][column 1][length 6] The previous import that is being duplicated.
+//     ^^^^^^^^^^^^^^
+// [diag.uriDoesNotExist] Target of URI doesn't exist: 'missing.dart'.
+part 'b.dart';
+''',
+      b: r'''
+part of 'a.dart';
+import 'missing.dart';
+//     ^^^^^^^^^^^^^^
+// [diag.uriDoesNotExist] Target of URI doesn't exist: 'missing.dart'.
+// [diag.duplicateImportInPart][context 1] Duplicate of import in 'a.dart'.
 ''',
     });
   }
@@ -1232,6 +1273,33 @@ void c(Random _) {}
     });
   }
 
+  test_part_nested_duplicateImport_allAncestorsUnused() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+    var c = getFile('$testPackageLibPath/c.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+import 'dart:math';
+//     ^^^^^^^^^^^
+// [diag.unusedImport] Unused import: 'dart:math'.
+part 'b.dart';
+''',
+      b: r'''
+part of 'a.dart';
+import 'dart:math';
+//     ^^^^^^^^^^^
+// [diag.unusedImport] Unused import: 'dart:math'.
+part 'c.dart';
+''',
+      c: r'''
+part of 'b.dart';
+import 'dart:math';
+void c(Random _) {}
+''',
+    });
+  }
+
   test_part_nested_duplicateImport_libraryAndNestedPart() async {
     var a = getFile('$testPackageLibPath/a.dart');
     var b = getFile('$testPackageLibPath/b.dart');
@@ -1279,6 +1347,37 @@ part of 'b.dart';
 import 'dart:math';
 //     ^^^^^^^^^^^
 // [diag.duplicateImportInPart][context 1] Duplicate of import in 'b.dart'.
+void c(Random _) {}
+''',
+    });
+  }
+
+  test_part_nested_duplicateImport_parentUnused_libraryUsed() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+    var c = getFile('$testPackageLibPath/c.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+import 'dart:math';
+// [context 1][column 1][length 6] The previous import that is being duplicated.
+// [context 2][column 1][length 6] The previous import that is being duplicated.
+part 'b.dart';
+void a(Random _) {}
+''',
+      b: r'''
+part of 'a.dart';
+import 'dart:math';
+//     ^^^^^^^^^^^
+// [diag.duplicateImportInPart][context 1] Duplicate of import in 'a.dart'.
+// [diag.unusedImport] Unused import: 'dart:math'.
+part 'c.dart';
+''',
+      c: r'''
+part of 'b.dart';
+import 'dart:math';
+//     ^^^^^^^^^^^
+// [diag.duplicateImportInPart][context 2] Duplicate of import in 'a.dart'.
 void c(Random _) {}
 ''',
     });
