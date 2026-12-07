@@ -320,7 +320,7 @@ out/ReleaseX64/dart-sdk/bin/dart \
   pkg/analysis_server/tool/benchmark_tools/single_benchmarks/dart_analyze_packages.dart
 ```
 
-It accepts only `--dart=<path>`, `--baseline-dart=<path>`, and `--json`; the scenarios are fixed in code, so every run produces the same comparable report. It takes about 1 minute, or about 4 minutes with `--baseline-dart`.
+It accepts `--dart=<path>`, `--baseline-dart=<path>`, `--json`, and `--scenario-names=<names>`, separated with commas, to run only some of the scenarios. The scenarios are fixed in code, so every run produces the same comparable report. It takes about 1 minute, or about 4 minutes with `--baseline-dart`.
 
 ### What it simulates
 
@@ -330,6 +330,8 @@ Running `dart analyze` in this repository, with the sources as they are in `pkg/
 - `several_packages`: 7 related packages, `analyzer`, `analysis_server`, and the smaller packages around them.
 
 Each scenario runs one cold `dart analyze` process with a new cache (`--cache`) in a temp directory under `.dart_tool` of the repository, then 5 warm ones with the filled cache. The measured time is the whole process, including launch, because this is what the user waits for. The benchmark does not use the cache in the home directory. It does not use the temp directory of the system either, because that can be in memory: on one Linux machine, with the caches in `/tmp` (tmpfs), cold `analyzer` took about 1 s (7%) less, and a server with `EvictingFileByteStore` looked 4% to 6% slower cold than one with `SingleFileByteStore`, while on ext4 there was no difference. It fails if the cold run did not write the cache, because the server then uses a cache in memory, and every warm run would be cold.
+
+Each run is `dart analyze` as users run it, with only these options: `--cache`, as above; `--format=machine`, which changes only the output; `--suppress-analytics`, which only stops sending analytics, because the server collects the data of its analysis analytics either way; and for `--baseline-dart`, `--sdk-path`, as described below. The baselines and the tables of results of this benchmark and of the one below are of these runs; the profiles and other breakdowns under them only show where a change comes from.
 
 ### Who is affected
 
@@ -463,3 +465,114 @@ Cold profile of `analyzer`, mean of 2 runs of each SDK, because warm runs analyz
 - Peak memory is of one process, so it does not include the `dart` process that starts the server.
 - It analyzes this repository, which has much generated and test code, and no errors. Code with many diagnostics spends more on them.
 - The number of nested configs, so also the time, depends on the checkout.
+
+## `dart analyze` of Flutter code
+
+`single_benchmarks/dart_analyze_flutter.dart`
+
+```bash
+out/ReleaseX64/dart-sdk/bin/dart \
+  pkg/analysis_server/tool/benchmark_tools/single_benchmarks/dart_analyze_flutter.dart \
+  --flutter-repository=<path> --apps-directory=<path>
+```
+
+`--flutter-repository` is a checkout of Flutter, and `--apps-directory` is a directory with a checkout of each application, set up as described below; both are required, as absolute normalized paths, so that a recorded command means the same in any working directory. With `--scenario-names=<names>`, separated with commas, it runs only these scenarios. It accepts the other options of the benchmark above, and runs, compares, and reports in the same way, except that each scenario has its own repository, whose commit the report prints. All scenarios take about 3 minutes, or about 11.5 minutes with `--baseline-dart`; `flutter` and `server_box` take about 5 minutes with `--baseline-dart`, and `flutter_api_samples` about 1 minute.
+
+### What it simulates
+
+Running `dart analyze` of Flutter code, cold and warm. The scenarios are named after their packages:
+
+- `flutter`: `packages/flutter` of a recent checkout of Flutter, its `lib` and `test`, 1,697 files. Every application links `lib`, and Flutter contributors analyze both. The API samples are a separate package under it, so the scenario names `lib` and `test`, and leaves out the 7 files of `test_private`, `test_profile`, and `test_release`.
+- `flutter_api_samples`: `packages/flutter/examples/api` of the same checkout, the code samples of the API documentation, 1,168 small libraries and their tests. Almost every library imports `package:flutter/material.dart`, or another library that exports more than a thousand names, and uses a few dozen of them. It is not an application: it is an upper bound for costs per library and per imported name, which weigh more here than in any application. Quote its change as this bound, not as what applications get.
+- `server_box`: [ServerBox](https://github.com/lollipopkit/flutter_server_box), a toolbox application for servers, 2,383 files: 953 in `lib`, 505 tests, and 907 in packages of its own, in Git submodules. It uses Riverpod, Freezed, `json_serializable`, and Drift, and has their generated code in its repository.
+- `lotti`: [Lotti](https://github.com/matthiasn/lotti), a personal logbook application, 6,597 files: 3,175 in `lib`, and 3,355 tests. It uses the same kinds of packages and generated code as `server_box`, and has 2.8 times as many files.
+
+The code of this repository has another shape. Most code that `dart analyze` sees is Flutter code, so both shapes are measured. Counted in the text of the files of each scenario in the checkouts below:
+
+| Scenario | Files | Lines per file, median | Imports per file | Imports of the same package per file | Files that import `material`, `widgets`, `cupertino`, `material_ui`, or `cupertino_ui` | Distinct identifiers per file, median |
+|---|---:|---:|---:|---:|---:|---:|
+| `flutter` | 1,697 | 317 | 4.9 | 3.7 | 57% | 102 |
+| `flutter_api_samples` | 1,168 | 62 | 2.2 | 0.5 | 96% | 44 |
+| `server_box` | 2,383 | 142 | 6.1 | 3.7 | 32% | 80 |
+| `lotti` | 6,597 | 208 | 9.3 | 6.9 | 38% | 97 |
+
+Flutter libraries import libraries that export many names, such as `package:flutter/material.dart`, which exports 1,895 names, and use a few dozen of them; the explicit imports of a library in `lib` of `flutter_api_samples` provide 1,974 names on average. Work that depends on the number of imported names, and not on the number of used ones, costs much more here than in the code of this repository.
+
+The applications are open source, changed recently, and have their generated code in their repositories, so the benchmark needs no code generator, which would run code of the application, and uses the published `package:analyzer`, which may not support the SDK under test. Other applications that were tried:
+
+- [Ente](https://github.com/ente-io/ente): needs bindings generated from Rust.
+- [Kelivo](https://github.com/Chevey339/kelivo): has an error with every tried version of Flutter.
+- [Lichess](https://github.com/lichess-org/mobile) and [Boorusama](https://github.com/khoadng/Boorusama): need `build_runner`.
+- [Invoice Ninja](https://github.com/invoiceninja/admin-portal): its cold profile has the same shares of linking, parsing, resolution, and garbage collection as `server_box`, within 2 points; the rest is one file with a map literal of 132,770 lines, 4% of the instructions.
+- [DevTools](https://github.com/flutter/devtools): needs `build_runner` for its tests, and has test data of about 40 MB in Dart files.
+
+### Setting up the applications
+
+Applications are built with stable releases of Flutter, and many do not build with `master`. So each application is resolved with the release that its developers use, in a worktree of the checkout of Flutter, named after the release. Its `package_config.json` then points to that worktree, so the benchmark does not need to know the release.
+
+```bash
+git -C <flutter> worktree add --detach <flutter>_3.50.2 3.50.2
+git -C <flutter> worktree add --detach <flutter>_3.47.9 3.47.9
+
+git clone https://github.com/lollipopkit/flutter_server_box.git <apps>/server_box
+git -C <apps>/server_box checkout ecd7cb8e8ff
+git -C <apps>/server_box submodule update --init
+(cd <apps>/server_box && <flutter>_3.50.2/bin/flutter pub get)
+
+git clone https://github.com/matthiasn/lotti.git <apps>/lotti
+git -C <apps>/lotti checkout 2d526b260be
+(cd <apps>/lotti && <flutter>_3.47.9/bin/flutter pub get)
+```
+
+- `server_box` requires Flutter 3.50 or later. `flutter pub get` regenerates its `lib/generated/l10n/l10n.dart`, so the report shows that its repository has local changes; its developers get the same file.
+- `lotti` names Flutter 3.47.9 in its `.fvmrc`, and does not resolve with `master`.
+
+Refresh the applications at each stable release of Flutter, or when they changed much: add a worktree for each release that an application needs, check out the latest commit of each application, run `flutter pub get` with its release, and run the benchmark once. Remove the worktrees that no application uses. Replace an application that has errors, or is no longer developed. Then record the commits and a new baseline here. Between refreshes the applications do not change, so their results can be compared; the commit of Flutter of `flutter` changes with every update of the checkout.
+
+### Who is affected
+
+- Cold: CI jobs of Flutter applications without a kept cache, the first `dart analyze` or IDE startup after a new checkout or an update of Flutter.
+- Warm: people and scripts that run `dart analyze` repeatedly with a kept cache.
+- `flutter`: Flutter contributors.
+
+### Metrics
+
+The same as for the benchmark above.
+
+### How to compare
+
+- While working on a change, run `--scenario-names=flutter,server_box`, and also `flutter_api_samples` if the change is about costs per library or per imported name. Before sending it, run all scenarios once. State what applications get with `flutter`, `server_box`, and `lotti`. For a prototype for [issue 65078](https://github.com/dart-lang/sdk/issues/65078), `server_box` and `lotti` changed by about the same percentages of cold time and instructions, −4% to −5%, but cold peak memory by −4% and −10%. `lotti` is the only scenario with thousands of libraries, so costs that grow faster than the number of files show only there.
+- The benchmark analyzes the checkout of Flutter as it is, so the results of `flutter` change with Flutter, which has about 140 commits a week. Measure a change with `--baseline-dart`, so that both SDKs analyze the same checkouts, and record the commits, which the report prints. Do not compare the results of different commits.
+- Run `bin/flutter update-packages` in the checkout of Flutter after every update. With an out-of-date package config, analysis reports errors, does other work, and still finishes. So the benchmark fails if any run reports an error.
+- Otherwise, compare as described for the benchmark above.
+
+### Baseline
+
+Linux x64, AMD Ryzen 9 PRO 8945HS, 2026-12-05, product AOT server compiled from `a6d2f8955b0` (VM and `lib` from `3662148bfa6`), caches on ext4, no desktop session, the baseline of 3 invocations (cold: mean of 6 runs, warm: mean of 30 runs). Flutter `master` at `9faf759c45e` (2026-12-05 00:56 UTC), `server_box` at `ecd7cb8e8ff` with Flutter 3.50.2, `lotti` at `2d526b260be` with Flutter 3.47.9.
+
+| Scenario | Files | Lines | Nested configs | Issues |
+|---|---:|---:|---:|---:|
+| flutter | 1697 | 1,330,296 | 0 | 0 |
+| flutter_api_samples | 1168 | 90,309 | 0 | 0 |
+| server_box | 2383 | 889,996 | 1 | 0 |
+| lotti | 6597 | 2,676,505 | 1 | 503 |
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | **23413 ms** | 240.94G | 1481 MiB |
+| flutter | warm | **2035 ms** | 22.04G | 507 MiB |
+| flutter_api_samples | cold | **7241 ms** | 72.07G | 895 MiB |
+| flutter_api_samples | warm | **839 ms** | 8.49G | 275 MiB |
+| server_box | cold | **25235 ms** | 274.74G | 3277 MiB |
+| server_box | warm | **2445 ms** | 24.98G | 750 MiB |
+| lotti | cold | **61595 ms** | 601.02G | 4829 MiB |
+| lotti | warm | **5376 ms** | 63.91G | 1177 MiB |
+
+The issues of `lotti` are warnings and infos.
+
+### Limitations
+
+- The applications are open source. Large proprietary applications can have tens of thousands of files, in workspaces of many packages, which none of the scenarios has.
+- The applications are analyzed with stable releases of Flutter, and `flutter` with `master`.
+- The results depend on the state of the checkouts and of the pub cache, which `bin/flutter update-packages` and `flutter pub get` update.
+- The limitations of the benchmark above apply too.
