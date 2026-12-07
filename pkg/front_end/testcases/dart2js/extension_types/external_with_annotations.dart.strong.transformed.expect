@@ -2,8 +2,8 @@
 library static_interop;
 import self as self;
 import "dart:js_interop" as js_;
-import "dart:js_util" as js_2;
 import "dart:core" as core;
+import "dart:js_util" as js_2;
 import "dart:_js_helper" as _js;
 
 import "dart:js_interop";
@@ -77,34 +77,34 @@ extension type B(js_::JSObject /* erasure=_interceptors::JSObject */ a) implemen
   static factory tearoff namedParams = self::B|constructor#_#namedParams#tearOff;
 }
 static const field core::pragma annotation = #C4;
-static extension-type-member synthetic method B|constructor#_#_#tearOff(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */
-  return self::B|constructor#_(a);
 static extension-type-member method B|constructor#_(initializing-formal js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */ {
   lowered final self::B /* erasure=_interceptors::JSObject */ #this = a;
   return #this;
 }
+static extension-type-member synthetic method B|constructor#_#_#tearOff(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */
+  return self::B|constructor#_(a);
+@#C4
+external static extension-type-member method B|constructor#(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#new#tearOff(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */
   return js_2::_callConstructorUnchecked1<self::B /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), a);
 @#C4
-external static extension-type-member method B|constructor#(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */;
+external static extension-type-member method B|constructor#named(core::int i) → self::B /* erasure=_interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#named#tearOff(core::int i) → self::B /* erasure=_interceptors::JSObject */
   return js_2::_callConstructorUnchecked1<self::B /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), i);
 @#C4
-external static extension-type-member method B|constructor#named(core::int i) → self::B /* erasure=_interceptors::JSObject */;
+external static extension-type-member method B|constructor#factory(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#factory#tearOff(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */
   return js_2::_callConstructorUnchecked1<self::B /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), a);
 @#C4
-external static extension-type-member method B|constructor#factory(js_::JSObject /* erasure=_interceptors::JSObject */ a) → self::B /* erasure=_interceptors::JSObject */;
+external static extension-type-member method B|constructor#namedParams({js_::JSObject /* erasure=_interceptors::JSObject */ a = #C1}) → self::B /* erasure=_interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#namedParams#tearOff({js_::JSObject /* erasure=_interceptors::JSObject */ a = #C1}) → self::B /* erasure=_interceptors::JSObject */
   return self::B|constructor#namedParams(a: a);
 @#C4
-external static extension-type-member method B|constructor#namedParams({js_::JSObject /* erasure=_interceptors::JSObject */ a = #C1}) → self::B /* erasure=_interceptors::JSObject */;
+static extension-type-member method B|get#field(lowered js_::JSObject /* erasure=_interceptors::JSObject */ #this) → js_::JSObject /* erasure=_interceptors::JSObject */
+  return js_2::getProperty<js_::JSObject /* erasure=_interceptors::JSObject */>(#this, "field");
 @#C4
 static extension-type-member method B|set#field(lowered js_::JSObject /* erasure=_interceptors::JSObject */ #this, synthesized js_::JSObject /* erasure=_interceptors::JSObject */ #externalFieldValue) → void
   return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(#this, "field", #externalFieldValue);
-@#C4
-static extension-type-member method B|get#field(lowered js_::JSObject /* erasure=_interceptors::JSObject */ #this) → js_::JSObject /* erasure=_interceptors::JSObject */
-  return js_2::getProperty<js_::JSObject /* erasure=_interceptors::JSObject */>(#this, "field");
 @#C4
 static extension-type-member method B|get#finalField(lowered js_::JSObject /* erasure=_interceptors::JSObject */ #this) → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::getProperty<js_::JSObject /* erasure=_interceptors::JSObject */>(#this, "finalField");
@@ -137,24 +137,24 @@ static extension-type-member method B|get#method(lowered final self::B /* erasur
 @#C4
 static extension-type-member method B|method(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::_callMethodUnchecked0<js_::JSObject /* erasure=_interceptors::JSObject */>(#this, "method");
+static extension-type-member method B|get#renamedMethod(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=_interceptors::JSObject */
+  return () → js_::JSObject /* erasure=_interceptors::JSObject */ => self::B|renamedMethod(#this);
 @#C12
 @#C4
 static extension-type-member method B|renamedMethod(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::_callMethodUnchecked0<js_::JSObject /* erasure=_interceptors::JSObject */>(#this, "renamedM");
-static extension-type-member method B|get#renamedMethod(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=_interceptors::JSObject */
-  return () → js_::JSObject /* erasure=_interceptors::JSObject */ => self::B|renamedMethod(#this);
+static extension-type-member method B|get#renamedMethod2(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=_interceptors::JSObject */
+  return () → js_::JSObject /* erasure=_interceptors::JSObject */ => self::B|renamedMethod2(#this);
 @#C14
 @#C4
 static extension-type-member method B|renamedMethod2(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::_callMethodUnchecked0<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(#this, "renamedM1"), "M2");
-static extension-type-member method B|get#renamedMethod2(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=_interceptors::JSObject */
-  return () → js_::JSObject /* erasure=_interceptors::JSObject */ => self::B|renamedMethod2(#this);
+static extension-type-member method B|get#renamedMethod3(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=_interceptors::JSObject */
+  return () → js_::JSObject /* erasure=_interceptors::JSObject */ => self::B|renamedMethod3(#this);
 @#C16
 @#C4
 static extension-type-member method B|renamedMethod3(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::_callMethodUnchecked0<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(#this, "renamedM1"), "M2"), "M3");
-static extension-type-member method B|get#renamedMethod3(lowered final self::B /* erasure=_interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=_interceptors::JSObject */
-  return () → js_::JSObject /* erasure=_interceptors::JSObject */ => self::B|renamedMethod3(#this);
 @#C4
 static extension-type-member method B|genericMethod<T extends self::B /* erasure=_interceptors::JSObject */>(lowered final self::B /* erasure=_interceptors::JSObject */ #this, self::B|genericMethod::T t) → self::B|genericMethod::T
   return js_2::_callMethodUnchecked1<self::B|genericMethod::T>(#this, "genericMethod", t);
@@ -208,28 +208,28 @@ static extension-type-member set B|staticField(synthesized js_::JSObject /* eras
   return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "staticField", #externalFieldValue);
 @#C30
 @#C4
-static extension-type-member set B|renamedStaticField(synthesized js_::JSObject /* erasure=_interceptors::JSObject */ #externalFieldValue) → void
-  return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF", #externalFieldValue);
-@#C30
-@#C4
 static extension-type-member get B|renamedStaticField() → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::getProperty<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF");
-@#C32
+@#C30
 @#C4
-static extension-type-member set B|renamedStaticField2(synthesized js_::JSObject /* erasure=_interceptors::JSObject */ #externalFieldValue) → void
-  return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF1"), "SF2", #externalFieldValue);
+static extension-type-member set B|renamedStaticField(synthesized js_::JSObject /* erasure=_interceptors::JSObject */ #externalFieldValue) → void
+  return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF", #externalFieldValue);
 @#C32
 @#C4
 static extension-type-member get B|renamedStaticField2() → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::getProperty<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF1"), "SF2");
-@#C34
+@#C32
 @#C4
-static extension-type-member set B|renamedStaticField3(synthesized js_::JSObject /* erasure=_interceptors::JSObject */ #externalFieldValue) → void
-  return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF1"), "SF2"), "SF3", #externalFieldValue);
+static extension-type-member set B|renamedStaticField2(synthesized js_::JSObject /* erasure=_interceptors::JSObject */ #externalFieldValue) → void
+  return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF1"), "SF2", #externalFieldValue);
 @#C34
 @#C4
 static extension-type-member get B|renamedStaticField3() → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::getProperty<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF1"), "SF2"), "SF3");
+@#C34
+@#C4
+static extension-type-member set B|renamedStaticField3(synthesized js_::JSObject /* erasure=_interceptors::JSObject */ #externalFieldValue) → void
+  return js_2::_setPropertyUnchecked<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "renamedSF1"), "SF2"), "SF3", #externalFieldValue);
 @#C4
 static extension-type-member method B|staticMethod() → js_::JSObject /* erasure=_interceptors::JSObject */
   return js_2::_callMethodUnchecked0<js_::JSObject /* erasure=_interceptors::JSObject */>(js_2::_getPropertyTrustType<core::Object>(_js::staticInteropGlobalContext, "B"), "staticMethod");

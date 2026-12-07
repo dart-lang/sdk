@@ -181,10 +181,10 @@ extension Extension on core::int {
   method tearoff instanceMethodAndSetter1 = self::Extension|get#instanceMethodAndSetter1;
   set instanceMethodAndSetter2 = self::Extension|set#instanceMethodAndSetter2;
 }
-static extension-member method Extension|instanceMethod(lowered final core::int #this) → core::int
-  ;
 static extension-member method Extension|get#instanceMethod(lowered final core::int #this) → () → core::int
   return () → core::int => self::Extension|instanceMethod(#this);
+static extension-member method Extension|instanceMethod(lowered final core::int #this) → core::int
+  ;
 static extension-member method Extension|get#instanceGetter(lowered final core::int #this) → core::int
   ;
 static extension-member method Extension|set#instanceSetter(lowered final core::int #this, dynamic value) → void
@@ -208,10 +208,10 @@ static extension-member method Extension|set#instanceFieldAndDuplicateSetter(low
 static abstract extension-member method Extension|get#instanceDuplicateFieldAndDuplicateSetter(lowered core::int #this) → core::int;
 static extension-member method Extension|set#instanceDuplicateFieldAndDuplicateSetter(lowered final core::int #this, core::int value) → void
   ;
-static extension-member method Extension|instanceMethodAndSetter1(lowered final core::int #this) → core::int
-  ;
 static extension-member method Extension|get#instanceMethodAndSetter1(lowered final core::int #this) → () → core::int
   return () → core::int => self::Extension|instanceMethodAndSetter1(#this);
+static extension-member method Extension|instanceMethodAndSetter1(lowered final core::int #this) → core::int
+  ;
 static extension-member method Extension|set#instanceMethodAndSetter2(lowered final core::int #this, core::int value) → void
   ;
 static method test() → dynamic

@@ -90,10 +90,10 @@ static extension-member method Extension|set#extensionStringProperty(lowered fin
   ;
 static extension-member method Extension|get#extensionReadOnlyProperty(lowered final self::Class #this) → core::int
   ;
-static extension-member method Extension|test(lowered final self::Class #this) → dynamic
-  ;
 static extension-member method Extension|get#test(lowered final self::Class #this) → () → dynamic
   return () → dynamic => self::Extension|test(#this);
+static extension-member method Extension|test(lowered final self::Class #this) → dynamic
+  ;
 static extension-member method Extension|extensionMethod(lowered final self::Class #this) → dynamic
   ;
 static extension-member method Extension|get#extensionMethod(lowered final self::Class #this) → () → dynamic

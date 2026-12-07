@@ -41,9 +41,9 @@ static extension-type-member synthetic method B|constructor#_#named#tearOff(core
   return self::B|constructor#named(i);
 external static extension-type-member method B|get#field(lowered self::A #this) → self::A;
 external static extension-type-member method B|set#field(lowered self::A #this, synthesized self::A #externalFieldValue) → void;
-external static extension-type-member method B|method(lowered final self::B% /* erasure=self::A, declared=! */ #this) → self::A;
 static extension-type-member method B|get#method(lowered final self::B% /* erasure=self::A, declared=! */ #this) → () → self::A
   return () → self::A => self::B|method(#this);
+external static extension-type-member method B|method(lowered final self::B% /* erasure=self::A, declared=! */ #this) → self::A;
 external static extension-type-member method B|genericMethod<T extends self::B% /* erasure=self::A, declared=! */>(lowered final self::B% /* erasure=self::A, declared=! */ #this, self::B|genericMethod::T% t) → self::B|genericMethod::T%;
 static extension-type-member method B|get#genericMethod(lowered final self::B% /* erasure=self::A, declared=! */ #this) → <T extends self::B% /* erasure=self::A, declared=! */>(T%) → T%
   return <T extends self::B% /* erasure=self::A, declared=! */>(T% t) → T% => self::B|genericMethod<T%>(#this, t);

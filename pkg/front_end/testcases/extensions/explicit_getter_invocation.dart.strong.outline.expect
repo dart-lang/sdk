@@ -9,10 +9,10 @@ extension E on core::int {
 }
 static extension-member method E|get#f(lowered final core::int #this) → (core::int) → core::int
   ;
-static extension-member method E|m(lowered final core::int #this) → dynamic
-  ;
 static extension-member method E|get#m(lowered final core::int #this) → () → dynamic
   return () → dynamic => self::E|m(#this);
+static extension-member method E|m(lowered final core::int #this) → dynamic
+  ;
 static method test(core::int i1, core::int? i2, core::int? i3) → dynamic
   ;
 static method main() → dynamic

@@ -24,9 +24,9 @@ static extension-member method Extension|genericMethod<T extends core::Object? =
 static extension-member get Extension|property() → dynamic
   return 42;
 static extension-member set Extension|property(dynamic value) → void {}
-static extension-member method Extension|instanceMethod(lowered final self::Class #this) → dynamic {}
 static extension-member method Extension|get#instanceMethod(lowered final self::Class #this) → () → dynamic
   return () → dynamic => self::Extension|instanceMethod(#this);
+static extension-member method Extension|instanceMethod(lowered final self::Class #this) → dynamic {}
 static extension-member method Extension|get#instanceProperty(lowered final self::Class #this) → dynamic
   return 42;
 static extension-member method Extension|set#instanceProperty(lowered final self::Class #this, dynamic value) → void {}

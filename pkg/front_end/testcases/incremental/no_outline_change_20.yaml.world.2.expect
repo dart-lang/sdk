@@ -17,11 +17,11 @@ library from "org-dartlang-test:///main.dart" as main {
     static field field = main::_extension#0|field;
   }
   static field dart.core::int _extension#0|field = 42;
+  static extension-member method _extension#0|get#method1(lowered final main::A1 #this) → () → main::A1
+    return () → main::A1 => main::_extension#0|method1(#this);
   static extension-member method _extension#0|method1(lowered final main::A1 #this) → main::A1 {
     return #this;
   }
-  static extension-member method _extension#0|get#method1(lowered final main::A1 #this) → () → main::A1
-    return () → main::A1 => main::_extension#0|method1(#this);
   static extension-member method _extension#0|get#getter1(lowered final main::A1 #this) → dart.core::String
     return "42!";
   static extension-member method _extension#0|set#setter1(lowered final main::A1 #this, dart.core::String s) → void {}

@@ -57,10 +57,10 @@ static extension-member method Extension|get#property(lowered final core::int #t
 static extension-member method Extension|set#property(lowered final core::int #this, core::int value) → void {
   def::Extension|staticField = value;
 }
-static extension-member method Extension|method(lowered final core::int #this) → core::int
-  return #this.{core::num::+}(def::Extension|staticField){(core::num) → core::int};
 static extension-member method Extension|get#method(lowered final core::int #this) → () → core::int
   return () → core::int => def::Extension|method(#this);
+static extension-member method Extension|method(lowered final core::int #this) → core::int
+  return #this.{core::num::+}(def::Extension|staticField){(core::num) → core::int};
 static get topLevelProperty() → core::int
   return def::Extension|staticField;
 static set topLevelProperty(core::int value) → void {

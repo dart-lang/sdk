@@ -2496,6 +2496,8 @@ static extension-member method Extension|get#extensionStringProperty(lowered fin
 static extension-member method Extension|set#extensionStringProperty(lowered final self::Class #this, core::String value) → void {}
 static extension-member method Extension|get#extensionReadOnlyProperty(lowered final self::Class #this) → core::int
   return 0;
+static extension-member method Extension|get#test(lowered final self::Class #this) → () → dynamic
+  return () → dynamic => self::Extension|test(#this);
 static extension-member method Extension|test(lowered final self::Class #this) → dynamic {
   {
     synthesized core::Iterator<core::int> :sync-for-iterator = core::_GrowableList::_literal1<core::int>(1).{core::Iterable::iterator}{core::Iterator<core::int>};
@@ -2788,8 +2790,6 @@ Try using an existing variable or a variable declaration.
     }
   }
 }
-static extension-member method Extension|get#test(lowered final self::Class #this) → () → dynamic
-  return () → dynamic => self::Extension|test(#this);
 static extension-member method Extension|extensionMethod(lowered final self::Class #this) → dynamic {
   {
     synthesized core::Iterator<core::int> :sync-for-iterator = core::_GrowableList::_literal1<core::int>(1).{core::Iterable::iterator}{core::Iterator<core::int>};

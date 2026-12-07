@@ -84,10 +84,10 @@ static extension-member method Extension1|get#nullable1(lowered final self::Clas
 static extension-member method Extension1|set#nullable1(lowered final self::Class1 #this, self::Class1? value) → void {
   #this.{self::Class1::property} = value;
 }
-static extension-member method Extension1|nonNullable1Method(lowered final self::Class1 #this) → self::Class1
-  return self::Extension1|get#nonNullable1(#this);
 static extension-member method Extension1|get#nonNullable1Method(lowered final self::Class1 #this) → () → self::Class1
   return () → self::Class1 => self::Extension1|nonNullable1Method(#this);
+static extension-member method Extension1|nonNullable1Method(lowered final self::Class1 #this) → self::Class1
+  return self::Extension1|get#nonNullable1(#this);
 static extension-member method Extension1|[](lowered final self::Class1 #this, self::Class1? key) → self::Class1?
   return self::Extension1|get#nullable1(#this);
 static extension-member method Extension1|[]=(lowered final self::Class1 #this, self::Class1? key, self::Class1? value) → void {
@@ -101,10 +101,10 @@ static extension-member method Extension1|get#nonNullable1(lowered final self::C
   return #this.{self::Class1::property1}{self::Class1};
 static extension-member method Extension1|get#nonNullable2(lowered final self::Class1 #this) → self::Class2
   return #this.{self::Class1::property2}{self::Class2};
-static extension-member method Extension2|nonNullable2Method(lowered final self::Class2 #this) → self::Class2
-  return self::Extension2|get#nonNullable2(#this);
 static extension-member method Extension2|get#nonNullable2Method(lowered final self::Class2 #this) → () → self::Class2
   return () → self::Class2 => self::Extension2|nonNullable2Method(#this);
+static extension-member method Extension2|nonNullable2Method(lowered final self::Class2 #this) → self::Class2
+  return self::Extension2|get#nonNullable2(#this);
 static extension-member method Extension2|[](lowered final self::Class2 #this, self::Class2? key) → self::Class2
   return #this.{self::Class2::property}{self::Class2};
 static extension-member method Extension2|[]=(lowered final self::Class2 #this, self::Class2? key, self::Class2? value) → void

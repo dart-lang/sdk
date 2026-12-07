@@ -60,10 +60,10 @@ extension type ExtensionType(core::bool value) {
 }
 static method topLevel({required core::int y, required core::int x}) → core::bool
   return x.{core::num::<}(y){(core::num) → core::bool};
-static extension-member method Extension|instanceMethod(lowered final core::bool #this, {required core::int y, required core::int x}) → core::bool
-  return x.{core::num::<}(y){(core::num) → core::bool};
 static extension-member method Extension|get#instanceMethod(lowered final core::bool #this) → ({required x: core::int, required y: core::int}) → core::bool
   return ({required core::int y, required core::int x}) → core::bool => self::Extension|instanceMethod(#this, y: y, x: x);
+static extension-member method Extension|instanceMethod(lowered final core::bool #this, {required core::int y, required core::int x}) → core::bool
+  return x.{core::num::<}(y){(core::num) → core::bool};
 static extension-member method Extension|staticMethod({required core::int y, required core::int x}) → core::bool
   return x.{core::num::<}(y){(core::num) → core::bool};
 static extension-type-member method ExtensionType|constructor#(initializing-formal core::bool value) → self::ExtensionType% /* erasure=core::bool, declared=! */ {
@@ -79,10 +79,10 @@ static extension-type-member method ExtensionType|constructor#constructor({requi
 }
 static extension-type-member synthetic method ExtensionType|constructor#_#constructor#tearOff({required core::int y, required core::int x}) → self::ExtensionType% /* erasure=core::bool, declared=! */
   return self::ExtensionType|constructor#constructor(y: y, x: x);
-static extension-type-member method ExtensionType|instanceMethod(lowered final self::ExtensionType% /* erasure=core::bool, declared=! */ #this, {required core::int y, required core::int x}) → core::bool
-  return x.{core::num::<}(y){(core::num) → core::bool};
 static extension-type-member method ExtensionType|get#instanceMethod(lowered final self::ExtensionType% /* erasure=core::bool, declared=! */ #this) → ({required x: core::int, required y: core::int}) → core::bool
   return ({required core::int y, required core::int x}) → core::bool => self::ExtensionType|instanceMethod(#this, y: y, x: x);
+static extension-type-member method ExtensionType|instanceMethod(lowered final self::ExtensionType% /* erasure=core::bool, declared=! */ #this, {required core::int y, required core::int x}) → core::bool
+  return x.{core::num::<}(y){(core::num) → core::bool};
 static extension-type-member method ExtensionType|staticMethod({required core::int y, required core::int x}) → core::bool
   return x.{core::num::<}(y){(core::num) → core::bool};
 static method main() → dynamic {

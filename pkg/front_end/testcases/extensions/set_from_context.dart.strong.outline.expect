@@ -9,9 +9,9 @@ extension E<T extends core::Object? = dynamic> on core::Set<T%> {
 static field core::Set<core::int> set;
 static method f<T extends core::Object? = dynamic>(core::Set<self::f::T%> s) → void
   ;
-static extension-member method E|method<T extends core::Object? = dynamic>(lowered final core::Set<self::E|method::T%> #this) → dynamic
-  ;
 static extension-member method E|get#method<T extends core::Object? = dynamic>(lowered final core::Set<self::E|get#method::T%> #this) → () → dynamic
   return () → dynamic => self::E|method<self::E|get#method::T%>(#this);
+static extension-member method E|method<T extends core::Object? = dynamic>(lowered final core::Set<self::E|method::T%> #this) → dynamic
+  ;
 static method main() → void
   ;

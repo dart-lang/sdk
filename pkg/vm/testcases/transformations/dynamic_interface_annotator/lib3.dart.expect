@@ -104,10 +104,10 @@ static extension-type-member method H|constructor#(initializing-formal self::F v
 }
 static extension-type-member synthetic method H|constructor#_#new#tearOff(self::F v) → self::H% /* erasure=self::F, declared=! */
   return self::H|constructor#(v);
-static extension-type-member method H|imethod2(lowered final self::H% /* erasure=self::F, declared=! */ #this) → void
-  return (#this as{Unchecked} self::F).{self::F::imethod1}(){() → void};
 static extension-type-member method H|get#imethod2(lowered final self::H% /* erasure=self::F, declared=! */ #this) → () → void
   return () → void => self::H|imethod2(#this);
+static extension-type-member method H|imethod2(lowered final self::H% /* erasure=self::F, declared=! */ #this) → void
+  return (#this as{Unchecked} self::F).{self::F::imethod1}(){() → void};
 constants  {
   #C1 = "dyn-module:callable"
   #C2 = null

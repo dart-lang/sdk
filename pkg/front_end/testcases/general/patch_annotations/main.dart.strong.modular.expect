@@ -33,12 +33,12 @@ extension Extension<@#C28 @/* from org-dartlang-testcase:///patch_lib.dart */ #C
   method method = self2::Extension|method;
   method tearoff method = self2::Extension|get#method;
 }
+static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#method<T extends core::Object? = dynamic>(lowered final core::int #this) → <S extends core::Object? = dynamic>() → void
+  return <S extends core::Object? = dynamic>() → void => self2::Extension|method<self2::Extension|get#method::T%, S%>(#this);
 @/* from org-dartlang-testcase:///origin_lib.dart */ #C32
 @#C6
 @#C34
 external static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|method<T extends core::Object? = dynamic, @#C36 S extends core::Object? = dynamic>(lowered final core::int #this) → void;
-static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#method<T extends core::Object? = dynamic>(lowered final core::int #this) → <S extends core::Object? = dynamic>() → void
-  return <S extends core::Object? = dynamic>() → void => self2::Extension|method<self2::Extension|get#method::T%, S%>(#this);
 
 constants  {
   #C1 = "origin-library"

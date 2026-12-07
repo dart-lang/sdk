@@ -98,10 +98,10 @@ static extension-type-member method ExtensionType|constructor#redirectingFactory
   return mai2::ExtensionType|constructor#(it);
 static extension-type-member synthetic method ExtensionType|constructor#_#redirectingFactory#tearOff(core::int it) → mai2::ExtensionType% /* erasure=core::int, declared=! */
   return mai2::ExtensionType|constructor#(it);
-static extension-type-member method ExtensionType|instanceMethod(lowered final mai2::ExtensionType% /* erasure=core::int, declared=! */ #this) → core::int
-  return #this as{Unchecked} core::int;
 static extension-type-member method ExtensionType|get#instanceMethod(lowered final mai2::ExtensionType% /* erasure=core::int, declared=! */ #this) → () → core::int
   return () → core::int => mai2::ExtensionType|instanceMethod(#this);
+static extension-type-member method ExtensionType|instanceMethod(lowered final mai2::ExtensionType% /* erasure=core::int, declared=! */ #this) → core::int
+  return #this as{Unchecked} core::int;
 static extension-type-member method ExtensionType|+(lowered final mai2::ExtensionType% /* erasure=core::int, declared=! */ #this, core::int i) → core::int
   return (#this as{Unchecked} core::int).{core::num::+}(i){(core::num) → core::int};
 static extension-type-member method ExtensionType|get#instanceGetter(lowered final mai2::ExtensionType% /* erasure=core::int, declared=! */ #this) → core::int

@@ -268,7 +268,15 @@ class ByteSink implements Sink<List<int>> {
 int compareProcedures(Procedure a, Procedure b) {
   int i = "${a.fileUri}".compareTo("${b.fileUri}");
   if (i != 0) return i;
-  return a.fileOffset.compareTo(b.fileOffset);
+  i = a.fileOffset - b.fileOffset;
+  if (i != 0) return i;
+  i = (a.isSynthetic ? 1 : 0) - (b.isSynthetic ? 1 : 0);
+  if (i != 0) return i;
+  i = a.name.text.compareTo(b.name.text);
+  if (i != 0) return i;
+  i = a.kind.index - b.kind.index;
+  assert(i != 0, 'Cannot order $a vs $b'); // In case something changes.
+  return i;
 }
 
 List<Combinator>? toCombinators(List<CombinatorBuilder>? combinatorBuilders) {

@@ -67,6 +67,8 @@ static extension-type-member method InlineClass|constructor#(initializing-formal
 }
 static extension-type-member synthetic method InlineClass|constructor#_#new#tearOff(core::int it) → self::InlineClass% /* erasure=core::int, declared=! */
   return self::InlineClass|constructor#(it);
+static extension-type-member method InlineClass|get#test(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → () → dynamic
+  return () → dynamic => self::InlineClass|test(#this);
 static extension-type-member method InlineClass|test(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → dynamic {
   core::int a = self::InlineClass|+(#this, 2);
   core::int b = self::InlineClass|unary-(#this);
@@ -110,8 +112,6 @@ Try correcting the name to the name of an existing setter, or defining a setter 
   core::int n1 = self::InlineClass|call(#this);
   core::int n2 = self::InlineClass|call(#this);
 }
-static extension-type-member method InlineClass|get#test(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → () → dynamic
-  return () → dynamic => self::InlineClass|test(#this);
 static extension-type-member method InlineClass|+(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this, core::int other) → core::int
   return 42;
 static extension-type-member method InlineClass|unary-(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → core::int
@@ -121,10 +121,10 @@ static extension-type-member method InlineClass|[](lowered final self::InlineCla
 static extension-type-member method InlineClass|[]=(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this, core::int index, core::int value) → void {}
 static extension-type-member method InlineClass|get#getter(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → core::int
   return 42;
-static extension-type-member method InlineClass|method(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → core::int
-  return 42;
 static extension-type-member method InlineClass|get#method(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → () → core::int
   return () → core::int => self::InlineClass|method(#this);
+static extension-type-member method InlineClass|method(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this) → core::int
+  return 42;
 static extension-type-member method InlineClass|set#setter(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this, core::int value) → void {}
 static extension-type-member method InlineClass|genericMethod<T extends core::Object? = dynamic>(lowered final self::InlineClass% /* erasure=core::int, declared=! */ #this, self::InlineClass|genericMethod::T% t) → self::InlineClass|genericMethod::T%
   return t;
