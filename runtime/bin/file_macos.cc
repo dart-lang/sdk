@@ -299,6 +299,8 @@ File* File::Open(Namespace* namespc,
       (((mode & kWriteOnly) != 0) && ((mode & kTruncate) == 0))) {
     int64_t position = lseek(fd, 0, SEEK_END);
     if (position < 0) {
+      // Pipes and terminals fail with ESPIPE. The descriptor is already open.
+      FDUtils::SaveErrorAndClose(fd);
       return nullptr;
     }
   }
