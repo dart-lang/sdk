@@ -20,6 +20,32 @@ class SizedBoxShrinkExpandTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.sized_box_shrink_expand;
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+SizedBox f() => .[!new!](
+  height: double.infinity,
+  width: double.infinity,
+  child: Container(),
+);
+''');
+  }
+
+  test_explicitNew() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+Widget f() {
+  return [!SizedBox.new!](
+    height: double.infinity,
+    width: double.infinity,
+    child: Container(),
+  );
+}
+''');
+  }
+
   test_infiniteHeight_noWidth() async {
     await assertNoDiagnostics(r'''
 import 'package:flutter/widgets.dart';

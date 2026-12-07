@@ -29,25 +29,43 @@ class AvoidUnnecessaryContainers extends AnalysisRule {
   ) {
     var visitor = _Visitor(this);
 
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _check(node);
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    _check(node);
+  }
+
+  void _check(Expression node) {
     if (!node.staticType.isWidgetType) return;
 
     var parent = node.parent;
     if (parent is NamedArgument && parent.name.lexeme == 'child') {
       var args = parent.thisOrAncestorOfType<ArgumentList>();
       if (args?.arguments.length == 1) {
-        var parentCreation = parent
-            .thisOrAncestorOfType<InstanceCreationExpression>();
-        if (parentCreation != null) {
-          if (parentCreation.isWidgetTypeContainer) {
-            rule.reportAtNode(parentCreation.constructorName);
-          }
+        var parentCreation = parent.thisOrAncestorMatching(
+          (node) =>
+              node is InstanceCreationExpression ||
+              node is DotShorthandConstructorInvocation,
+        );
+        switch (parentCreation) {
+          case InstanceCreationExpression(:var constructorName)
+              when parentCreation.isWidgetTypeContainer:
+            rule.reportAtNode(constructorName);
+          case DotShorthandConstructorInvocation(:var constructorName)
+              when parentCreation.isWidgetTypeContainer:
+            rule.reportAtNode(constructorName);
         }
       }
     }
