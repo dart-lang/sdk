@@ -3862,6 +3862,16 @@ final class Arm64CodeGenerator extends CodeGenerator {
               .simd128,
             );
             return;
+          case SimdSpillSlot():
+            // Use LR so this does not clobber tempReg or fpTempReg which may
+            // be occupied while breaking a cycle in ParallelMove.
+            final fromOffset = stackFrame.offsetFromFP(from);
+            final toOffset = stackFrame.offsetFromFP(to);
+            _asm.ldr(LR, _asm.address(FP, fromOffset));
+            _asm.str(LR, _asm.address(FP, toOffset));
+            _asm.ldr(LR, _asm.address(FP, fromOffset + wordSize));
+            _asm.str(LR, _asm.address(FP, toOffset + wordSize));
+            return;
           default:
             break;
         }
@@ -3872,6 +3882,13 @@ final class Arm64CodeGenerator extends CodeGenerator {
             return;
           case FPRegister():
             _asm.fldr(to, _asm.address(FP, stackFrame.offsetFromFP(from)));
+            return;
+          case StackLocation():
+            assert(to is! SimdSpillSlot);
+            // Use LR so this does not clobber tempReg which may be occupied
+            // while breaking a cycle in ParallelMove.
+            _asm.ldr(LR, _asm.address(FP, stackFrame.offsetFromFP(from)));
+            _asm.str(LR, _asm.address(FP, stackFrame.offsetFromFP(to)));
             return;
           default:
             break;

@@ -44,12 +44,25 @@ final class const AnyLocation(final RegisterClass registerClass)
 /// Temporaries are allocated to the registers which are different from
 /// both inputs and outputs.
 ///
+/// Clobbered registers are registers which are overwritten by the
+/// instruction after all inputs are read (e.g. registers which are not
+/// preserved across a call). Inputs can be allocated to clobbered
+/// registers, but outputs and values which are live across the
+/// instruction cannot. Currently, instructions with clobbered registers
+/// cannot have [AnyCpuRegister] or [AnyFpuRegister] inputs.
+///
+/// Safepoint automatically records inputs as live iff there are
+/// no clobbered registers (non-empty [clobbers] implies inputs are
+/// consumed before the safepoint).
+/// TODO: avoid adding inputs to safepoint.
+///
 /// TODO: encode constraints as int/Uint32List.
 class const InstructionConstraints(
   final Constraint? result,
   final List<Constraint?> inputs, [
   final List<Constraint> temps = const [],
   final Safepoint? safepoint,
+  final List<PhysicalRegister> clobbers = const [],
 ]);
 
 const anyCpuRegister = AnyCpuRegister();

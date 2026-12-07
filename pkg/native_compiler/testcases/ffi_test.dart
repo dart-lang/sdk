@@ -27,6 +27,102 @@ int Function(Object) asFunctionHandle(
   Pointer<NativeFunction<Int64 Function(Handle)>> ptr,
 ) => ptr.asFunction();
 
+@Native<
+  Int64 Function(
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Double,
+    Double,
+    Double,
+    Double,
+    Double,
+    Double,
+    Double,
+    Double,
+    Double,
+    Double,
+    Handle,
+  )
+>(symbol: 'manyArgs')
+external int nativeManyArgs(
+  int a0,
+  int a1,
+  int a2,
+  int a3,
+  int a4,
+  int a5,
+  int a6,
+  int a7,
+  int a8,
+  int a9,
+  int a10,
+  int a11,
+  int a12,
+  int a13,
+  int a14,
+  int a15,
+  int a16,
+  int a17,
+  int a18,
+  int a19,
+  double d0,
+  double d1,
+  double d2,
+  double d3,
+  double d4,
+  double d5,
+  double d6,
+  double d7,
+  double d8,
+  double d9,
+  Object h,
+);
+
+@Native<
+  Int64 Function(
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+    Int64,
+  )
+>(symbol: 'manyArgsLeaf', isLeaf: true)
+external int nativeManyArgsLeaf(
+  int a0,
+  int a1,
+  int a2,
+  int a3,
+  int a4,
+  int a5,
+  int a6,
+  int a7,
+  int a8,
+  int a9,
+);
+
 @Packed(1)
 final class PackedStruct extends Struct {
   @Int8()

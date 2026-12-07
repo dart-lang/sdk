@@ -55,12 +55,11 @@ final class RegisterAllocationChecker extends Pass {
         currentInstruction = instr;
         final constr = constraints.getConstraints(instr);
         if (constr != null) {
-          verifyConstraint(
-            instr,
-            constr.result,
-            locs[OperandId.result(instr.id)]?.physicalLocation,
-            'result',
-          );
+          final resultLoc = locs[OperandId.result(instr.id)]?.physicalLocation;
+          verifyConstraint(instr, constr.result, resultLoc, 'result');
+          if (resultLoc != null && constr.clobbers.contains(resultLoc)) {
+            throw 'Result location $resultLoc of ${IrToText.instruction(instr)} is clobbered by the instruction';
+          }
           for (var i = 0, n = constr.inputs.length; i < n; ++i) {
             verifyConstraint(
               instr,
@@ -190,6 +189,11 @@ final class RegisterAllocationChecker extends Pass {
       final temp = locs[OperandId.temp(instr.id, i)]?.physicalLocation;
       if (temp != null) {
         state[temp] = _Garbage(instr);
+      }
+    }
+    for (final reg in constr?.clobbers ?? const <PhysicalRegister>[]) {
+      if (_allLocations.contains(reg)) {
+        state[reg] = _Garbage(instr);
       }
     }
     final safepoint = backEndState.safepoints[instr.id];
@@ -417,6 +421,9 @@ class RegisterAllocationPrinter(
       buf.write(
         ' temps: ${[for (var i = 0, n = constr.temps.length; i < n; ++i) locs[OperandId.temp(instr.id, i)]?.physicalLocation]}',
       );
+    }
+    if (constr.clobbers.isNotEmpty) {
+      buf.write(' clobbers: ${constr.clobbers}');
     }
     final safepoint = safepoints[instr.id];
     if (safepoint != null) {
