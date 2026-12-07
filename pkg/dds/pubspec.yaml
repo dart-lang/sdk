@@ -16,7 +16,7 @@ dependencies:
   collection: ^1.15.0
   dap_adapters: ^1.0.0-wip
   dds_service_extensions: ^2.0.0
-  devtools_shared: ^14.0.0-wip
+  devtools_shared: ^15.0.0
   dtd: ^4.0.0
   extension_discovery: ^2.0.0
   http_multi_server: ^3.0.0

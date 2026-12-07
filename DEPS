@@ -110,7 +110,7 @@ vars = {
   "boringssl_rev": "18d1ab4f10edab007a1d297deadef93d38e659b8",
   "browser-compat-data_tag": "ac8cae697014da1ff7124fba33b0b4245cc6cd1b", # v1.0.22
   "cpu_features_rev": "936b9ab5515dead115606559502e3864958f7f6e",
-  "devtools_rev": "84fb7cc7cba29c54f94164275eff81c717bdc7cf",
+  "devtools_rev": "061ff49dba3ca6365ea24f3f2cbf7944771d5750",
   # Use the SHA found in `flutter-candidate.txt` in the devtools repo.
   "flutter_rev": "fab991537bf1ffb063579a0dd8a47cd4f2874618",
   "icu_rev": "d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738",

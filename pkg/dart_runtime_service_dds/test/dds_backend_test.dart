@@ -10,6 +10,7 @@ import 'dart:isolate';
 import 'package:dart_runtime_service/dart_runtime_service.dart';
 import 'package:dart_runtime_service_dds/dart_runtime_service_dds.dart';
 import 'package:dds_service_extensions/dds_service_extensions.dart';
+import 'package:devtools_shared/devtools_shared.dart';
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
@@ -588,6 +589,7 @@ void main() {
       final request = await client.postUrl(
         service.httpUri.resolve(getDtdUriEndpointPath),
       );
+      request.headers.set(devToolsRequestHeader, '1');
       final response = await request.close();
       expect(response.statusCode, HttpStatus.ok);
 
