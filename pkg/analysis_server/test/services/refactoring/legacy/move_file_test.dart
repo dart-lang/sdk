@@ -554,6 +554,31 @@ import 'b.dart';
     assertNoFileChange(pathB);
   }
 
+  Future<void> test_library_with_subpart() async {
+    var pathB = convertPath('/home/test/000/1111/b.dart');
+    var pathC = convertPath('/home/test/000/1111/c.dart');
+    testFilePath = convertPath('/home/test/000/1111/test.dart');
+    newFile(pathB, '''
+part of 'test.dart';
+part 'c.dart';
+''');
+    newFile(pathC, '''
+part of 'b.dart';
+''');
+    addTestSource('''
+part 'b.dart';
+''');
+    await analyzeTestPackageFiles();
+    await resolveTestFile();
+    _createRefactoring('/home/test/000/1111/22/test.dart');
+    await _assertSuccessfulRefactoring();
+    assertFileChangeResult(pathB, '''
+part of '22/test.dart';
+part 'c.dart';
+''');
+    assertNoFileChange(pathC);
+  }
+
   Future<void> test_nonexistent_file_returns_failure() async {
     await resolveTestFile();
     _createRefactoring(
@@ -620,6 +645,36 @@ part '22/test.dart';
     assertFileChangeResult(testFile.path, '''
 part of '../a.dart';
 import '../b.dart';
+''');
+  }
+
+  Future<void> test_part_with_subpart() async {
+    var pathA = convertPath('/home/test/000/1111/a.dart');
+    var pathC = convertPath('/home/test/000/1111/c.dart');
+    testFilePath = convertPath('/home/test/000/1111/test.dart');
+    newFile(pathA, '''
+part 'test.dart';
+''');
+    newFile(pathC, '''
+part of 'test.dart';
+''');
+    addTestSource('''
+part of 'a.dart';
+part 'c.dart';
+''');
+    await analyzeTestPackageFiles();
+    await resolveTestFile();
+    _createRefactoring('/home/test/000/1111/22/test.dart');
+    await _assertSuccessfulRefactoring();
+    assertFileChangeResult(pathA, '''
+part '22/test.dart';
+''');
+    assertFileChangeResult(testFile.path, '''
+part of '../a.dart';
+part '../c.dart';
+''');
+    assertFileChangeResult(pathC, '''
+part of '22/test.dart';
 ''');
   }
 

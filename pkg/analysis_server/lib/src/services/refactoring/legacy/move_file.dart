@@ -229,32 +229,32 @@ class MoveFileRefactoringImpl extends RefactoringImpl
 
     var libraryElement = libraryFragment.element;
 
-    // If this element is a library, handle inbound 'part of' directives which
-    // are not included in `searchEngine.searchReferences` below.
-    if (libraryFragment == libraryElement.firstFragment) {
-      var libraryResult = await _session.getResolvedLibraryByElement(
-        libraryElement,
-      );
-      if (libraryResult is! ResolvedLibraryResult) {
-        return;
-      }
+    // Handle inbound 'part of' directives from the direct child parts of the
+    // moved file, which are not included in `searchEngine.searchReferences`
+    // below. The moved file may itself be a part.
+    var libraryResult = await _session.getResolvedLibraryByElement(
+      libraryElement,
+    );
+    if (libraryResult is! ResolvedLibraryResult) {
+      return;
+    }
 
-      for (var result in libraryResult.units) {
-        if (result.isPart) {
-          var partOfs = result.unit.directives
-              .whereType<PartOfDirective>()
-              .map(_getDirectiveUri)
-              .nonNulls
-              .where((uri) => _isRelativeUri(uri.stringValue));
-          if (partOfs.isNotEmpty) {
-            for (var uriString in partOfs) {
-              recordReference(
-                range: range.node(uriString),
-                sourceFile: result.unit.declaredFragment!.source.fullName,
-                targetFile: oldPath,
-                quotedUriValue: uriString.literal.lexeme,
-              );
-            }
+    for (var result in libraryResult.units) {
+      if (result.isPart &&
+          result.unit.declaredFragment?.enclosingFragment == libraryFragment) {
+        var partOfs = result.unit.directives
+            .whereType<PartOfDirective>()
+            .map(_getDirectiveUri)
+            .nonNulls
+            .where((uri) => _isRelativeUri(uri.stringValue));
+        if (partOfs.isNotEmpty) {
+          for (var uriString in partOfs) {
+            recordReference(
+              range: range.node(uriString),
+              sourceFile: result.unit.declaredFragment!.source.fullName,
+              targetFile: oldPath,
+              quotedUriValue: uriString.literal.lexeme,
+            );
           }
         }
       }
