@@ -10,7 +10,6 @@
 #include "platform/unaligned.h"
 #include "platform/utils.h"
 #include "vm/codeview.h"
-#include "vm/dwarf.h"
 #include "vm/image_snapshot.h"
 #include "vm/os.h"
 
@@ -52,14 +51,6 @@ struct SharedUnwindInfo {
   ParsedUnwindPrologue prologue;
   uint32_t xdata_offset = 0;
 };
-
-bool CompareFunctionUnwindRange(const FunctionUnwindRange& a,
-                                const FunctionUnwindRange& b) {
-  if (a.begin == b.begin) {
-    return a.end < b.end;
-  }
-  return a.begin < b.begin;
-}
 
 }  // namespace
 
@@ -206,6 +197,7 @@ void CoffWriter::AddText(const char* name,
   portion.label = label;
   portion.offset_in_text = offset;
   portion.size = size;
+  portion.symbols = symbols;
   text_portions_.Add(portion);
 
   // The Code/Stub container symbol itself. This is the headline label
@@ -485,17 +477,7 @@ void CoffWriter::EmitBssSections() {
 void CoffWriter::EmitUnwindData() {
   Section* const text = by_kind_[kSecText];
   if (text == nullptr) return;
-
-  Section* const pdata =
-      GetOrCreateSection(kSecPdata, ".pdata",
-                         coff::PE_SCN_CNT_INITIALIZED_DATA |
-                             coff::PE_SCN_MEM_READ | coff::PE_SCN_ALIGN_4BYTES,
-                         /*alignment_log2=*/2, /*is_bss=*/false);
-  Section* const xdata =
-      GetOrCreateSection(kSecXdata, ".xdata",
-                         coff::PE_SCN_CNT_INITIALIZED_DATA |
-                             coff::PE_SCN_MEM_READ | coff::PE_SCN_ALIGN_4BYTES,
-                         /*alignment_log2=*/2, /*is_bss=*/false);
+  RELEASE_ASSERT(Utils::IsUint(32, text->data.Position()));
 
   auto read_u32 = [](const DebugInfoStream* in, intptr_t offset) -> uint32_t {
     return LoadUnaligned(
@@ -573,29 +555,45 @@ void CoffWriter::EmitUnwindData() {
     if (range.end <= range.begin) return;
     if (!parse_standard_prologue(range.begin, &range.prologue)) return;
     if (!has_standard_epilogue(range.begin, range.end)) return;
-    for (intptr_t i = 0; i < functions.length(); i++) {
-      if (functions[i].begin == range.begin) return;
-    }
     functions.Add(range);
   };
 
-  if (dwarf() != nullptr && symbols_ != nullptr) {
-    const auto& codes = dwarf()->codes();
-    for (intptr_t i = 0; i < codes.length(); i++) {
-      const Code& code = *(codes[i]);
-      const intptr_t label = dwarf()->LookupCodeLabel(code);
-      if (label <= 0 || !label_to_symbol_index_.HasKey(label)) continue;
-      const intptr_t sym_idx = label_to_symbol_index_.Lookup(label);
-      ASSERT(sym_idx > 0 && sym_idx <= symbols_->length());
-      const auto& sym = (*symbols_)[sym_idx - 1];
-      ASSERT(sym.section_number == kTextSectionNumber);
-      add_function(static_cast<uint32_t>(sym.value),
-                   static_cast<uint32_t>(code.Size()));
+  // The image writer passes a function symbol for each Code object to AddText,
+  // also when there is no DWARF information (--strip), at strictly increasing
+  // non-overlapping offsets.
+  uint32_t prev_end = 0;
+  for (const auto& portion : text_portions_) {
+    if (portion.symbols == nullptr) continue;
+    for (const auto& symbol : *portion.symbols) {
+      if (symbol.type != SharedObjectWriter::SymbolData::Type::Function) {
+        continue;
+      }
+      if (symbol.size == 0) continue;
+      ASSERT(symbol.offset >= 0);
+      ASSERT(portion.offset_in_text + symbol.offset +
+                 static_cast<intptr_t>(symbol.size) <=
+             text->data.Position());
+      const uint32_t begin =
+          static_cast<uint32_t>(portion.offset_in_text + symbol.offset);
+      const uint32_t size = static_cast<uint32_t>(symbol.size);
+      ASSERT(prev_end <= begin);
+      prev_end = begin + size;
+      add_function(begin, size);
     }
   }
 
   if (functions.length() == 0) return;
-  functions.Sort(CompareFunctionUnwindRange);
+
+  Section* const pdata =
+      GetOrCreateSection(kSecPdata, ".pdata",
+                         coff::PE_SCN_CNT_INITIALIZED_DATA |
+                             coff::PE_SCN_MEM_READ | coff::PE_SCN_ALIGN_4BYTES,
+                         /*alignment_log2=*/2, /*is_bss=*/false);
+  Section* const xdata =
+      GetOrCreateSection(kSecXdata, ".xdata",
+                         coff::PE_SCN_CNT_INITIALIZED_DATA |
+                             coff::PE_SCN_MEM_READ | coff::PE_SCN_ALIGN_4BYTES,
+                         /*alignment_log2=*/2, /*is_bss=*/false);
 
   auto append_unwind_code = [&](uint8_t code_offset, uint8_t unwind_op,
                                 uint8_t op_info) {
@@ -665,6 +663,7 @@ void CoffWriter::EmitUnwindData() {
 
   for (intptr_t i = 0; i < functions.length(); i++) {
     const FunctionUnwindRange& fn = functions[i];
+    ASSERT(i == 0 || functions[i - 1].end <= fn.begin);
     const uint32_t xdata_offset = unwind_info_for(fn.prologue);
     u4_with_reloc(pdata, kTextSectionSymbolLabel, coff::PE_REL_AMD64_ADDR32NB,
                   fn.begin);
