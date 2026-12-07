@@ -157,6 +157,18 @@ void f(void Function([int? p]) g) {
 ''');
   }
 
+  Future<void> test_importPrefixedFunction_redundant() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void f({int p = 1}) {}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as prefix;
+void g() {
+  prefix.f(p: [!1!]);
+}
+''');
+  }
+
   Future<void> test_localFunction_optionalNamed_different() async {
     await assertNoDiagnostics(r'''
 void f() {
@@ -171,6 +183,17 @@ void f() {
 void f() {
   void g({bool p = true}) {}
   g(p: [!true!]);
+}
+''');
+  }
+
+  Future<void> test_method_cascade_redundant() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void m({int p = 1}) {}
+}
+void f(A a) {
+  a..m(p: [!1!]);
 }
 ''');
   }

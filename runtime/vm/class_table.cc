@@ -191,6 +191,7 @@ void ClassTable::UpdateClassSize(intptr_t cid, ClassPtr raw_cls) {
 #if !defined(DART_PRECOMPILED_RUNTIME)
 classid_t* ClassTable::GetBases(intptr_t cid) const {
   ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
   if (IsTopLevelCid(cid)) {
     UNREACHABLE();
   }
@@ -199,6 +200,7 @@ classid_t* ClassTable::GetBases(intptr_t cid) const {
 
 void ClassTable::SetBases(intptr_t cid, classid_t* bases) {
   ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
   if (IsTopLevelCid(cid)) {
     UNREACHABLE();
   }
@@ -212,6 +214,7 @@ void ClassTable::SetBases(intptr_t cid, classid_t* bases) {
 
 ArrayPtr ClassTable::GetBasesTA(intptr_t cid) const {
   ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
   if (IsTopLevelCid(cid)) {
     UNREACHABLE();
   }
@@ -221,6 +224,7 @@ ArrayPtr ClassTable::GetBasesTA(intptr_t cid) const {
 
 void ClassTable::SetBasesTA(intptr_t cid, const Array& bases_ta) {
   ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
   if (IsTopLevelCid(cid)) {
     UNREACHABLE();
   }

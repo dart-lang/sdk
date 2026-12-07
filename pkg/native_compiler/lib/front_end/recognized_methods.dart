@@ -352,14 +352,13 @@ void buildGrowableListCapacity(
 void buildHashCodeFastPath(
   FlowGraphBuilder builder,
   FunctionRegistry functionRegistry,
-  ObjectLayout objectLayout,
   CField hashField,
   CFunction function,
 ) {
-  final type = builder.pop();
+  final object = builder.pop();
 
-  builder.push(type);
-  final hash = builder.addLoadInstanceField(objectLayout.AbstractType_hash);
+  builder.push(object);
+  final hash = builder.addLoadInstanceField(hashField);
   builder.addIntConstant(0);
   builder.addComparison(.intEqual);
 
@@ -380,7 +379,7 @@ void buildHashCodeFastPath(
   builder.addGoto(joinBlock);
 
   builder.startBlock(notComputedBlock);
-  builder.push(type);
+  builder.push(object);
   buildNativeMethod(builder, functionRegistry, function);
   builder.addStoreLocal(resultVar);
   builder.addGoto(joinBlock);
@@ -1468,6 +1467,30 @@ final class VmRecognizedMethods(
     index.getProcedure(
       'dart:core',
       '_StringBase',
+      'get:hashCode',
+    ): (FlowGraphBuilder builder) {
+      buildHashCodeFastPath(
+        builder,
+        functionRegistry,
+        objectLayout.StringBase_hash,
+        builder.graph.function,
+      );
+    },
+    index.getProcedure(
+      'dart:core',
+      '_StringBase',
+      'get:_identityHashCode',
+    ): (FlowGraphBuilder builder) {
+      buildHashCodeFastPath(
+        builder,
+        functionRegistry,
+        objectLayout.StringBase_hash,
+        builder.graph.function,
+      );
+    },
+    index.getProcedure(
+      'dart:core',
+      '_StringBase',
       'get:length',
     ): (FlowGraphBuilder builder) {
       buildInstanceGetter(builder, objectLayout.StringBase_length);
@@ -1645,7 +1668,6 @@ final class VmRecognizedMethods(
       buildHashCodeFastPath(
         builder,
         functionRegistry,
-        objectLayout,
         objectLayout.AbstractType_hash,
         builder.graph.function,
       );

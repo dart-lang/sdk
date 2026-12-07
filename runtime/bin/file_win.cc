@@ -320,6 +320,10 @@ File* File::FileOpenW(const wchar_t* system_name, FileOpenMode mode) {
       (((mode & kWriteOnly) != 0) && ((mode & kTruncate) == 0))) {
     int64_t position = _lseeki64(fd, 0, SEEK_END);
     if (position < 0) {
+      // Preserve the seek error. Close can replace errno.
+      const int saved_errno = errno;
+      Utils::Close(fd);
+      errno = saved_errno;
       return nullptr;
     }
   }

@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:math' as math show min, max;
+import 'dart:math' as math show max;
 import 'dart:typed_data';
 
 import 'package:cfg/utils/misc.dart';
@@ -39,9 +39,53 @@ abstract base class RegisterAllocator extends Pass {
 ///
 final class LinearScanRegisterAllocator extends RegisterAllocator {
   // Step of instruction positions in the linearized control flow.
-  // Increment positions by 2 to leave space for ParallelMove instructions
+  //
+  // Each instruction occupies 2 positions:
+  //
+  //  * Instruction position P (multiple of [step]) is used for
+  //    inputs (both physical and non-physical).
+  //  * P + [outputOffset] is used for outputs.
+  //
+  // Temporaries occupy both positions. This guarantees that inputs
+  // interfere with each other and with temporaries, outputs interfere
+  // with temporaries, but outputs can still reuse registers of inputs.
+  //
+  // Clobbered registers (overwritten after inputs are read) occupy only
+  // the output position, so inputs can be allocated to them.
+  //
+  // Position P - 1 (P + [gapOffset] of the previous instruction) is
+  // a gap between instructions. It is used for ParallelMove instructions
   // which can be inserted later between instructions.
-  static const int step = 2;
+  //
+  // Position P + 2 is not used.
+  //
+  // Live ranges and safepoints are positioned in the following way:
+  // ```
+  //      gap  in   out       gap
+  //      P-1   P   P+1  P+2  P+3
+  //       |    |    |    |    |
+  //     -------*----)                  unallocated input (used at P)
+  //     --*----)                       fixed-register input (used at P-1)
+  //            [----)                  blocked register for fixed-register input
+  //            [---------)             temporary (both unallocated and fixed)
+  //                 [----)             clobbered registers
+  //                 [-------------     unallocated output (defined at P+1)
+  //                 [----)             blocked register for fixed-register output
+  //                           [---     fixed-register output (defined at P+3)
+  //            ^                       safepoint (when no clobbered registers)
+  //                 ^                  safepoint (when there are clobbered registers)
+  // ```
+  static const int step = 4;
+
+  /// Offset of the output position relative to the instruction position.
+  static const int outputOffset = 1;
+
+  /// Offset of the gap between the instruction and the next instruction,
+  /// relative to the instruction position.
+  static const int gapOffset = step - 1;
+
+  /// Returns true if [pos] is a gap position between instructions.
+  static bool isGapPosition(int pos) => (pos & (step - 1)) == gapOffset;
 
   static const bool trace = const bool.fromEnvironment('trace.regalloc');
 
@@ -62,7 +106,8 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
   /// Instruction id -> its Safepoint.
   late final List<Safepoint?> _safepoints;
 
-  /// Instruction position ~/ step -> position of the next instruction with a safepoint.
+  /// Instruction position ~/ step -> safepoint position (see [_safepointPos])
+  /// of the next instruction with a safepoint.
   late final Int32List _nextSafepointPos;
 
   /// Locations of instruction inputs/outputs/temps.
@@ -87,7 +132,7 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
 
   int instructionPos(Instruction instr) => _instructionPos[instr.id];
   int blockStartPos(Block block) => instructionPos(block);
-  int blockEndPos(Block block) => instructionPos(block.lastInstruction);
+  int lastInstructionPos(Block block) => instructionPos(block.lastInstruction);
 
   Instruction instructionByPos(int pos) =>
       graph.instructions[_instructionByPos[pos ~/ step]];
@@ -166,8 +211,8 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
   void numberInstructions() {
     _instructionPos = Int32List(graph.instructions.length);
     _instructionByPos = Int32List(graph.instructions.length + 1);
-    // Reserve 0 for uninitialized value, use even positions
-    // for the instructions.
+    // Reserve 0 for uninitialized value, use positions which are
+    // multiples of [step] for the instructions.
     int pos = step;
     for (final block in backEndState.codeGenBlockOrder) {
       _instructionPos[block.id] = pos;
@@ -184,7 +229,7 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
           pos += step;
         }
       }
-      assert(pos == blockEndPos(block) + step);
+      assert(pos == lastInstructionPos(block) + step);
     }
 
     errorContext.annotator = (Instruction instr) =>
@@ -202,14 +247,17 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
     for (final block in backEndState.codeGenBlockOrder.reversed) {
       currentBlock = block;
       final blockStart = blockStartPos(block);
-      final blockEnd = blockEndPos(block);
+      final lastInstrPos = lastInstructionPos(block);
 
       // Add intervals for values which are live-out.
+      // Live-out values should be live during the input position of
+      // the last instruction, so they interfere with the inputs and
+      // temporaries of the last instruction.
       for (final instrId in liveness.liveOut(block).elements) {
         final instr = graph.instructions[instrId] as Definition;
         if (hasLiveRange(instr)) {
           final liveRange = liveRangeFor(instr);
-          liveRange.addInterval(blockStart, blockEnd);
+          liveRange.addInterval(blockStart, lastInstrPos + 1);
         }
       }
 
@@ -230,7 +278,7 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
               _processInput(
                 phi,
                 liveRange,
-                blockEnd,
+                lastInstrPos,
                 inputConstr,
                 operandId,
                 null,
@@ -250,69 +298,59 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
           continue;
         }
         final safepoint = constr.safepoint;
-        // Ignore Phis as they are processed in the predecessor blocks.
-        if (instr is! Phi) {
-          // Process inputs.
-          for (int i = 0, n = instr.inputCount; i < n; ++i) {
-            final input = instr.inputDefAt(i);
-            final inputConstr = constr.inputs[i];
-            final operandId = OperandId.input(instr.id, i);
-            if (input is Constant) {
-              if (inputConstr != null) {
-                _processConstantInput(
-                  instr,
-                  input,
-                  pos,
-                  inputConstr,
-                  operandId,
-                  safepoint,
-                );
-              }
-            } else {
-              final liveRange = liveRangeFor(input);
-              // Extend range up to block start position.
-              // It will be truncated by the definition if needed.
-              liveRange.addInterval(blockStart, pos);
-              if (inputConstr != null) {
-                _processInput(
-                  instr,
-                  liveRange,
-                  pos,
-                  inputConstr,
-                  operandId,
-                  safepoint,
-                );
-              }
-            }
+        // Operands are processed in the descending order of their
+        // positions: output, clobbered registers, temps and then inputs.
+        // Process output.
+        if (instr is Definition && hasLiveRange(instr)) {
+          final operandId = OperandId.result(instr.id);
+          final liveRange = liveRangeFor(instr);
+          final resultConstr = constr.result;
+          final definitionPos = _definitionPos(instr, resultConstr);
+          liveRange.defineAt(definitionPos);
+          if (resultConstr != null) {
+            _processOutput(
+              instr,
+              liveRange,
+              pos,
+              definitionPos,
+              resultConstr,
+              operandId,
+            );
           }
+        }
+        // Process clobbered registers.
+        // They are overwritten after inputs are read, so
+        // they only occupy the output position.
+        for (final reg in constr.clobbers) {
+          _blockRegister(reg, pos + outputOffset, pos + outputOffset + 1);
         }
         // Process temps.
         for (int i = 0, n = constr.temps.length; i < n; ++i) {
           final operandId = OperandId.temp(instr.id, i);
           _processTemp(pos, constr.temps[i], operandId);
         }
-        // Process output.
-        if (instr is Definition && hasLiveRange(instr)) {
-          final operandId = OperandId.result(instr.id);
-          final liveRange = liveRangeFor(instr);
-          final resultConstr = constr.result;
-          liveRange.defineAt(
-            instructionPos(instr) +
-                ((resultConstr is PhysicalRegister ||
-                        resultConstr is ParameterStackLocation ||
-                        resultConstr is CatchSlotLocation)
-                    ? 1
-                    : 0),
-          );
-          if (resultConstr != null) {
-            _processOutput(instr, liveRange, pos, resultConstr, operandId);
+        // Ignore Phis as they are processed in the predecessor blocks.
+        if (instr is! Phi) {
+          // Process inputs. Uses and intervals should be added in the
+          // descending order of positions, so inputs which are used at
+          // the instruction position are processed before inputs which
+          // are only used before the instruction (in the gap).
+          for (int i = 0, n = instr.inputCount; i < n; ++i) {
+            if (_isUsedAtInstruction(constr.inputs[i])) {
+              _processInstructionInput(instr, i, constr, blockStart, pos);
+            }
+          }
+          for (int i = 0, n = instr.inputCount; i < n; ++i) {
+            if (!_isUsedAtInstruction(constr.inputs[i])) {
+              _processInstructionInput(instr, i, constr, blockStart, pos);
+            }
           }
         }
         // Process safepoint.
         if (safepoint != null) {
           backEndState.stackFrame.recordReservedLocations(safepoint);
           _safepoints[instr.id] = safepoint;
-          nextSafepointPos = pos;
+          nextSafepointPos = _safepointPos(pos, constr);
         }
       }
 
@@ -348,6 +386,104 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
     }
   }
 
+  /// Returns true if instruction input with constraint [constr] is
+  /// used at the instruction position.
+  ///
+  /// Inputs in fixed registers are used in the gap before the instruction
+  /// (where they are moved to the fixed registers) and inputs without
+  /// constraints are not used by the instruction.
+  static bool _isUsedAtInstruction(Constraint? constr) =>
+      constr != null && constr is! PhysicalRegister;
+
+  /// Returns position where [instr] defines its output.
+  int _definitionPos(Definition instr, Constraint? resultConstr) {
+    final pos = instructionPos(instr);
+    if (resultConstr is PhysicalRegister ||
+        resultConstr is ParameterStackLocation ||
+        resultConstr is CatchSlotLocation) {
+      // Value is moved from the fixed location in the gap
+      // after the instruction.
+      return pos + gapOffset;
+    }
+    if (instr is Phi) {
+      // Phis are defined at the block start.
+      return pos;
+    }
+    return pos + outputOffset;
+  }
+
+  /// Returns position of the safepoint of the instruction at [pos].
+  ///
+  /// Live ranges which contain this position and start
+  /// before the instruction are recorded as live at the safepoint.
+  ///
+  /// Instructions with clobbered registers read inputs before the
+  /// safepoint, so safepoint is located at the output position.
+  /// Otherwise, safepoint is located at the instruction position and
+  /// inputs are live at the safepoint (they can be used after the
+  /// safepoint, e.g. in a slow path).
+  static int _safepointPos(int pos, InstructionConstraints constr) =>
+      constr.clobbers.isEmpty ? pos : pos + outputOffset;
+
+  /// Block physical register [reg] in the interval [start, end).
+  void _blockRegister(PhysicalRegister reg, int start, int end) {
+    final intervals = regLiveRange(reg).intervals;
+    if (!intervals.isEmpty && end >= intervals.start) {
+      // The same register is used by multiple operands of
+      // the same instruction. Operands are processed in the
+      // descending order of their end positions.
+      assert(end <= intervals.endAt(0));
+      if (start < intervals.start) {
+        intervals.setStartAt(0, start);
+      }
+      return;
+    }
+    intervals.addInterval(start, end);
+  }
+
+  void _processInstructionInput(
+    Instruction instr,
+    int index,
+    InstructionConstraints constr,
+    int blockStart,
+    int pos,
+  ) {
+    final input = instr.inputDefAt(index);
+    final inputConstr = constr.inputs[index];
+    assert(
+      constr.clobbers.isEmpty ||
+          (inputConstr is! AnyCpuRegister && inputConstr is! AnyFpuRegister),
+      'Unallocated register inputs are not supported with clobbered registers',
+    );
+    final operandId = OperandId.input(instr.id, index);
+    // Inputs of instructions with clobbered registers are read
+    // before the safepoint, so they are not live at the safepoint.
+    final safepoint = constr.clobbers.isEmpty ? constr.safepoint : null;
+    if (input is Constant) {
+      if (inputConstr != null) {
+        _processConstantInput(
+          instr,
+          input,
+          pos,
+          inputConstr,
+          operandId,
+          safepoint,
+        );
+      }
+    } else {
+      final liveRange = liveRangeFor(input);
+      // Extend range up to block start position.
+      // It will be truncated by the definition if needed.
+      liveRange.addInterval(
+        blockStart,
+        _isUsedAtInstruction(inputConstr) ? pos + 1 : pos,
+      );
+      if (inputConstr != null) {
+        _processInput(instr, liveRange, pos, inputConstr, operandId, safepoint);
+      }
+    }
+  }
+
   void _processInput(
     Instruction instr,
     LiveRange liveRange,
@@ -358,7 +494,9 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
   ) {
     assert(constr.registerClass == liveRange.registerClass);
     if (constr is PhysicalRegister) {
-      regLiveRange(constr).addInterval(pos, pos + 1);
+      assert(instr is! Phi);
+      _blockRegister(constr, pos, pos + 1);
+      // Value is moved to the fixed register in the gap before instruction.
       final loc = liveRange.addUse(pos - 1, constr);
       _insertMoveBefore(instr, ParallelMoveStage.input, loc, constr);
       _operandLocations[operandId] = constr;
@@ -367,7 +505,10 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
         isObjectPointer: liveRange.isObjectPointer,
       );
     } else {
-      final loc = liveRange.addUse(pos - 1, constr);
+      // Inputs of Phis are moved in the gap before the last
+      // instruction of the predecessor block ([pos] is the position
+      // of the last instruction).
+      final loc = liveRange.addUse((instr is Phi) ? pos - 1 : pos, constr);
       _operandLocations[operandId] = loc;
     }
   }
@@ -386,30 +527,33 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
     assert(constr.registerClass == constValueClass.registerClass);
     if (constr is PhysicalRegister) {
       _insertMoveBefore(instr, ParallelMoveStage.input, null, constr, value);
-      regLiveRange(constr).addInterval(pos, pos + 1);
+      _blockRegister(constr, pos, pos + 1);
       _operandLocations[operandId] = constr;
       safepoint?.addLiveLocation(
         constr,
         isObjectPointer: constValueClass == .object,
       );
     } else {
+      // Constant is loaded in the gap before the instruction,
+      // but it is only used at the instruction position.
       final liveRange = LiveRange(constValueClass);
       _liveRanges.add(liveRange);
-      liveRange.addInterval(pos - 1, pos);
-      final loc = liveRange.addUse(pos - 1, constr);
+      liveRange.addInterval(pos, pos + 1);
+      final loc = liveRange.addUse(pos, constr);
       _insertMoveBefore(instr, ParallelMoveStage.input, null, loc, value);
       _operandLocations[operandId] = loc;
     }
   }
 
   void _processTemp(int pos, Constraint constr, OperandId operandId) {
+    // Temporaries occupy both input and output positions.
     if (constr is PhysicalRegister) {
-      regLiveRange(constr).addInterval(pos, pos + 1);
+      _blockRegister(constr, pos, pos + outputOffset + 1);
       _operandLocations[operandId] = constr;
     } else {
       final liveRange = LiveRange(constr.registerClass.rawValueClass);
       _liveRanges.add(liveRange);
-      liveRange.addInterval(pos - 1, pos + 1);
+      liveRange.addInterval(pos, pos + outputOffset + 1);
       final loc = liveRange.addUse(pos, constr);
       _operandLocations[operandId] = loc;
     }
@@ -419,16 +563,20 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
     Definition instr,
     LiveRange liveRange,
     int pos,
+    int definitionPos,
     Constraint constr,
     OperandId operandId,
   ) {
     assert(instr is! ControlFlowInstruction);
     assert(constr.registerClass == liveRange.registerClass);
     if (constr is PhysicalRegister) {
-      regLiveRange(constr).addInterval(pos, pos + 1);
+      assert(definitionPos == pos + gapOffset);
+      // Block the fixed register at the output position, while the output
+      // live range starts at the gap after the instruction (definitionPos).
+      _blockRegister(constr, pos + outputOffset, pos + outputOffset + 1);
       _operandLocations[operandId] = constr;
       if (instr.hasUses) {
-        final loc = liveRange.addUse(pos + 1, constr);
+        final loc = liveRange.addUse(definitionPos, constr);
         _insertMoveBefore(
           _nextInstruction(instr),
           ParallelMoveStage.output,
@@ -438,6 +586,7 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
       }
     } else if (constr is ParameterStackLocation ||
         constr is CatchSlotLocation) {
+      assert(definitionPos == pos + gapOffset);
       final location = constr as StackLocation;
       if (location is ParameterStackLocation && !graph.function.isSuspendable) {
         // Lock spill slot to the parameter location on the stack,
@@ -450,7 +599,7 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
       }
       _operandLocations[operandId] = location;
       if (instr.hasUses) {
-        final loc = liveRange.addUse(pos + 1, constr);
+        final loc = liveRange.addUse(definitionPos, constr);
         _insertMoveBefore(
           _nextInstruction(instr),
           ParallelMoveStage.output,
@@ -459,7 +608,7 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
         );
       }
     } else {
-      final loc = liveRange.addUse(pos, constr);
+      final loc = liveRange.addUse(definitionPos, constr);
       _operandLocations[operandId] = loc;
     }
   }
@@ -633,6 +782,11 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
   }
 
   // Update all safepoints in this live range with given location.
+  //
+  // Interval [start, end) is live at the safepoint of an instruction
+  // if it starts before the instruction (so outputs are not live
+  // at the safepoint of their instruction) and contains the
+  // safepoint position.
   void recordLiveRangeAtSafepoints(LiveRange range, Location loc) {
     final intervals = range.intervals;
     for (var i = 0, n = intervals.length; i < n; ++i) {
@@ -726,17 +880,28 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
 
   // Find the nearest valid position for live range splitting which doesn't exceed [pos].
   int toSplitPosition(int pos) {
-    if (pos.isOdd) {
+    if (isGapPosition(pos)) {
       // Positions between instructions are always valid.
       return pos;
     }
-    final instr = instructionByPos(pos);
+    final instrPos = roundDown(pos, step);
+    final instr = instructionByPos(instrPos);
     if (instr is Block || instr == instr.block!.lastInstruction) {
       // Block start or end positions are valid for splitting.
-      return pos;
+      return instrPos;
     }
-    return pos - 1;
+    return instrPos - 1;
   }
+
+  /// Returns position for splitting a live range before the
+  /// instruction which occupies [pos].
+  ///
+  /// Live range can be split at the instruction position
+  /// (the move is inserted before the instruction in the
+  /// [ParallelMoveStage.input] stage), but not in the middle of the
+  /// instruction.
+  int splitPositionBeforeInstruction(int pos) =>
+      isGapPosition(pos) ? pos : roundDown(pos, step);
 
   LiveRange splitBetween(LiveRange range, int start, int end) {
     assert(start < end);
@@ -770,6 +935,9 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
     var bestFreeUntil = 0;
     int bestBlockedAt = maxPosition;
 
+    final start = unallocated.start;
+    final startSplitPos = toSplitPosition(start);
+
     // Select a live range which is not going to be used for the longest time.
     // Spilling this live range would free a register as long as possible.
     void inspectAllocatedRegister(int reg) {
@@ -779,16 +947,21 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
       }
       int freeUntil = maxPosition;
       int blockedAt = maxPosition;
-      final start = unallocated.start;
       for (final allocated in ranges) {
         if (allocated.nextIntervalContains(start)) {
           // Active interval.
           if (allocated.isPhysical) {
             return;
           }
-          int nextUsePosition =
-              allocated.findRegisterUseAfter(toSplitPosition(start))?.pos ??
-              allocated.end;
+          final nextUse = allocated.findRegisterUseAfter(startSplitPos);
+          if (nextUse != null &&
+              (nextUse.pos <= start ||
+                  toSplitPosition(nextUse.pos) <= startSplitPos)) {
+            // Do not spill live range which is used immediately or cannot be
+            // split and restored before its next register use.
+            return;
+          }
+          int nextUsePosition = nextUse?.pos ?? allocated.end;
           if (nextUsePosition <= start) {
             // Do not spill live range which is used immediately.
             return;
@@ -804,11 +977,21 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
             allocated.currentInterval,
           );
           if (intersection >= 0) {
-            if (intersection < freeUntil) {
+            if (allocated.isPhysical) {
+              // Live range should be split before the instruction
+              // which blocks the register.
+              final splitPos = splitPositionBeforeInstruction(intersection);
+              if (splitPos <= start) {
+                return;
+              }
+              if (splitPos < freeUntil) {
+                freeUntil = splitPos;
+              }
+              if (splitPos < blockedAt) {
+                blockedAt = splitPos;
+              }
+            } else if (intersection < freeUntil) {
               freeUntil = intersection;
-            }
-            if (allocated.isPhysical && intersection < blockedAt) {
-              blockedAt = intersection;
             }
           }
         }
@@ -823,6 +1006,12 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
       candidateReg = reg;
     }
 
+    final preferredRegisterUse = unallocated.firstPreferredRegisterUse;
+    if (preferredRegisterUse != null) {
+      inspectAllocatedRegister(
+        (preferredRegisterUse.constraint as PhysicalRegister).index,
+      );
+    }
     for (var reg = 0; reg < _allocated.length; ++reg) {
       inspectAllocatedRegister(reg);
     }
@@ -832,12 +1021,25 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
     int firstUsePos = unallocated.uses.isEmpty
         ? unallocated.start
         : unallocated.uses.last.pos;
-    if (bestFreeUntil < firstUsePos) {
+    if (bestFreeUntil < firstUsePos || bestBlockedAt <= firstUsePos) {
       if (unallocated.start < firstUsePos) {
         if (trace) {
           print('Split $unallocated at $firstUsePos');
         }
         addToUnhandled(unallocated.splitAt(firstUsePos));
+      } else {
+        // All registers are blocked at the first use.
+        // Spill live range up to the first use which requires a register.
+        final registerUse = unallocated.firstRegisterUse;
+        if (registerUse != null) {
+          final splitPos = toSplitPosition(registerUse.pos);
+          if (splitPos > unallocated.start) {
+            if (trace) {
+              print('Split $unallocated at $splitPos');
+            }
+            addToUnhandled(unallocated.splitAt(splitPos));
+          }
+        }
       }
       spillLiveRange(unallocated);
       return;
@@ -854,6 +1056,10 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
   }
 
   void spillLiveRange(LiveRange range) {
+    assert(
+      range.firstRegisterUse == null,
+      'Cannot spill live range $range which requires a register',
+    );
     final splitParent = range.splitParent;
     assert(splitParent.registerClass == range.registerClass);
     final spillSlot = allocateSpillSlotFor(splitParent);
@@ -902,7 +1108,22 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
       return false;
     }
     final spillPos = unallocated.start;
-    final nextUse = allocated.findRegisterUseAfter(toSplitPosition(spillPos));
+    if (!allocated.nextIntervalContains(spillPos)) {
+      // [allocated] is inactive at [spillPos] (it has a lifetime hole
+      // containing [spillPos]). Split it in the hole so the part before
+      // [spillPos] keeps [reg] and the part after [spillPos] is re-allocated.
+      if (trace) {
+        print(' ... inactive intersection with $allocated at $intersection');
+      }
+      assert(spillPos > allocated.start);
+      final tail = allocated.splitAt(spillPos);
+      assert(tail.start > spillPos);
+      addToUnhandled(tail);
+      finishLiveRange(allocated, reg);
+      return true;
+    }
+    final splitSpillPos = toSplitPosition(spillPos);
+    final nextUse = allocated.findRegisterUseAfter(splitSpillPos);
     if (trace) {
       print(
         ' ... intersection with $allocated at $intersection, nextUse: $nextUse',
@@ -910,39 +1131,38 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
     }
     if (nextUse == null) {
       // No more uses which require registers.
-      if (trace) {
-        print('Split $allocated at $spillPos');
-      }
-      if (toSplitPosition(spillPos) <= allocated.start) {
+      if (splitSpillPos <= allocated.start) {
         if (trace) {
           print('Spill evicted $allocated');
         }
         spillLiveRange(allocated);
       } else {
-        spillLiveRange(splitBetween(allocated, allocated.start, spillPos));
+        if (trace) {
+          print('Split $allocated at $splitSpillPos');
+        }
+        spillLiveRange(allocated.splitAt(splitSpillPos));
         finishLiveRange(allocated, reg);
       }
     } else {
-      final usePos = nextUse.pos;
-      final restorePos = (spillPos < intersection)
-          ? math.min(intersection, usePos)
-          : usePos;
-      if (toSplitPosition(spillPos) <= allocated.start) {
+      final splitRestorePos = toSplitPosition(nextUse.pos);
+      assert(splitRestorePos > spillPos);
+      if (splitSpillPos <= allocated.start) {
         if (trace) {
-          print('Split $allocated at $restorePos');
+          print('Split $allocated at $splitRestorePos');
         }
-        assert(restorePos > allocated.start);
-        addToUnhandled(splitBetween(allocated, spillPos, restorePos));
+        assert(splitRestorePos > allocated.start);
+        addToUnhandled(allocated.splitAt(splitRestorePos));
         spillLiveRange(allocated);
       } else {
         if (trace) {
-          print('Split $allocated at $spillPos');
+          print('Split $allocated at $splitSpillPos');
         }
-        final rangeToSpill = splitBetween(allocated, allocated.start, spillPos);
+        final rangeToSpill = allocated.splitAt(splitSpillPos);
         if (trace) {
-          print('Split $rangeToSpill at $restorePos');
+          print('Split $rangeToSpill at $splitRestorePos');
         }
-        addToUnhandled(splitBetween(rangeToSpill, spillPos, restorePos));
+        assert(splitRestorePos > rangeToSpill.start);
+        addToUnhandled(rangeToSpill.splitAt(splitRestorePos));
         spillLiveRange(rangeToSpill);
         finishLiveRange(allocated, reg);
       }
@@ -983,8 +1203,15 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
           if (liveRange.end == next.start &&
               liveRange.allocatedLocation != next.allocatedLocation &&
               next.allocatedLocation is! StackLocation) {
-            Instruction instr = instructionByPos(roundUp(next.start, step));
-            ParallelMoveStage stage = next.start.isOdd
+            final splitPos = next.start;
+            // Live ranges can be split either between instructions
+            // or at the instruction position (before instruction).
+            assert(
+              isGapPosition(splitPos) || splitPos == roundDown(splitPos, step),
+              'Unexpected split position $splitPos',
+            );
+            Instruction instr = instructionByPos(roundUp(splitPos, step));
+            ParallelMoveStage stage = isGapPosition(splitPos)
                 ? ParallelMoveStage.output
                 : ParallelMoveStage.input;
             if (instr is Block) {
@@ -1027,10 +1254,11 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
           assert(definitionPos >= 0);
           assert(
             definitionPos == instructionPos(instr) ||
-                definitionPos == instructionPos(instr) + 1,
+                definitionPos == instructionPos(instr) + outputOffset ||
+                definitionPos == instructionPos(instr) + gapOffset,
           );
           LiveRange splitChild = liveRange.findSplitChildAt(definitionPos);
-          ParallelMoveStage stage = definitionPos.isOdd
+          ParallelMoveStage stage = isGapPosition(definitionPos)
               ? ParallelMoveStage.spill
               : ParallelMoveStage.output;
           if (splitChild.allocatedLocation is! SpillSlot) {
@@ -1061,21 +1289,28 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
         final pred = block.predecessors[predIndex];
         final Instruction insertionPoint;
         final ParallelMoveStage stage;
+        final int fromPos;
         if (block is JoinBlock) {
           insertionPoint = pred.lastInstruction;
           stage = ParallelMoveStage.input;
+          // Moves are inserted in the gap before the last instruction
+          // of the predecessor block.
+          fromPos = lastInstructionPos(pred) - 1;
         } else {
           insertionPoint = _nextInstruction(block);
           stage = ParallelMoveStage.control;
+          // Moves are inserted at the start of the successor block,
+          // take location of the live-out value at the last instruction
+          // of the predecessor block.
+          fromPos = lastInstructionPos(pred);
         }
-        final predEnd = blockEndPos(pred);
         // Insert moves between split live ranges at control flow edges
         // which do not match linearized control flow.
         if (block is! CatchBlock) {
           for (final instrId in liveness.liveIn(block).elements) {
             LiveRange? liveRange = _liveRanges[instrId]?.bundle;
             if (liveRange != null) {
-              final from = liveRange.findSplitChildAt(predEnd - 1);
+              final from = liveRange.findSplitChildAt(fromPos);
               final to = liveRange.findSplitChildAt(blockStart);
               if (from.allocatedLocation != to.allocatedLocation &&
                   to.allocatedLocation is! StackLocation) {
@@ -1103,8 +1338,7 @@ final class LinearScanRegisterAllocator extends RegisterAllocator {
                 input.value,
               );
             } else {
-              final from = liveRangeFor(input).bundle
-                  .findSplitChildAt(predEnd - 1);
+              final from = liveRangeFor(input).bundle.findSplitChildAt(fromPos);
               if (from.allocatedLocation != to.allocatedLocation) {
                 _insertMoveBefore(
                   insertionPoint,
@@ -1146,6 +1380,12 @@ class UsePosition {
   Constraint constraint;
 
   UsePosition(this.pos, this.vloc, this.constraint);
+
+  /// Whether this use requires value to be in a register.
+  bool get requiresRegister {
+    final constr = constraint;
+    return constr is AnyCpuRegister || constr is AnyFpuRegister;
+  }
 
   @override
   String toString() => 'Use[$pos, $constraint]';
@@ -1241,9 +1481,16 @@ class LiveRange {
       final last = uses.last;
       if (last.pos == pos) {
         // Reuse existing use with the same position.
-        if (constr is PhysicalRegister &&
-            last.constraint is! PhysicalRegister) {
-          last.constraint = constr;
+        if (constr is PhysicalRegister) {
+          assert(!last.requiresRegister);
+          if (last.constraint is! PhysicalRegister) {
+            last.constraint = constr;
+          }
+        } else if (constr is AnyCpuRegister || constr is AnyFpuRegister) {
+          assert(last.constraint is! PhysicalRegister);
+          if (last.constraint is AnyLocation) {
+            last.constraint = constr;
+          }
         }
         return last.vloc;
       }
@@ -1372,12 +1619,18 @@ class LiveRange {
     for (; i >= 0; --i) {
       final use = uses[i];
       if (use.pos >= pos) {
-        final constr = use.constraint;
-        if (constr is AnyCpuRegister ||
-            constr is AnyFpuRegister ||
-            constr is PhysicalRegister) {
+        if (use.requiresRegister) {
           return use;
         }
+      }
+    }
+    return null;
+  }
+
+  UsePosition? get firstRegisterUse {
+    for (final use in uses.reversed) {
+      if (use.requiresRegister) {
+        return use;
       }
     }
     return null;

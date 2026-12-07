@@ -25,6 +25,17 @@ void matches(String s) {}
 ''');
   }
 
+  test_argumentToMatches_withTarget() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void matches(String s) {}
+}
+void f(A a) {
+  a.matches([!'a b'!] 'c');
+}
+''');
+  }
+
   test_argumentToRegExpConstructor() async {
     await assertNoDiagnostics(r'''
 var x = RegExp('(\n)+' '(\n)+' '(\n)+');

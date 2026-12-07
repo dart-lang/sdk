@@ -19,6 +19,19 @@ class InvalidCasePatternsTestLanguage219 extends LintRuleTest
   @override
   String get lintRule => LintNames.invalid_case_patterns;
 
+  test_binaryExpression_ifNull() async {
+    await assertDiagnostics(
+      r'''
+void f(Object o) {
+  switch (o) {
+    case null ?? 1:
+  }
+}
+''',
+      [lint(43, 9)],
+    );
+  }
+
   test_binaryExpression_logicalAnd() async {
     await assertDiagnosticsFromMarkup(r'''
 f(bool b) {
@@ -27,6 +40,19 @@ f(bool b) {
   }
 }
 ''');
+  }
+
+  test_binaryExpression_logicalOr() async {
+    await assertDiagnostics(
+      r'''
+f(bool b) {
+  switch (b) {
+    case true || false:
+  }
+}
+''',
+      [lint(36, 13), error(diag.deadCode, 41, 8)],
+    );
   }
 
   test_binaryExpression_plus() async {
@@ -89,6 +115,18 @@ void f(Object o) {
 ''');
   }
 
+  test_identicalCall_importPrefixed() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:core' as core;
+
+void f(core.Object o) {
+  switch (o) {
+    case [!core.identical(1, 2)!]:
+  }
+}
+''');
+  }
+
   test_isExpression() async {
     await assertDiagnostics(
       r'''
@@ -120,6 +158,17 @@ void f(Object o) {
 void f(Object o) {
   switch (o) {
     case [!''.length!]:
+  }
+}
+''');
+  }
+
+  test_lengthCall_parenthesizedName() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(Object o) {
+  const s = '';
+  switch (o) {
+    case [!(s).length!]:
   }
 }
 ''');
@@ -215,6 +264,32 @@ void f(Object o) {
 ''');
   }
 
+  test_postfixDecrement() async {
+    await assertDiagnostics(
+      r'''
+void f(Object o, int x) {
+  switch (o) {
+    case x--:
+  }
+}
+''',
+      [error(diag.nonConstantCaseExpression, 50, 3)],
+    );
+  }
+
+  test_postfixIncrement() async {
+    await assertDiagnostics(
+      r'''
+void f(Object o, int x) {
+  switch (o) {
+    case x++:
+  }
+}
+''',
+      [error(diag.nonConstantCaseExpression, 50, 3)],
+    );
+  }
+
   test_prefixedExpression_intLiteral_ok() async {
     await assertNoDiagnostics(r'''
 void f(Object o) {
@@ -223,6 +298,19 @@ void f(Object o) {
   }
 }
 ''');
+  }
+
+  test_prefixIncrement() async {
+    await assertDiagnostics(
+      r'''
+void f(Object o, int x) {
+  switch (o) {
+    case ++x:
+  }
+}
+''',
+      [error(diag.nonConstantCaseExpression, 50, 3), lint(50, 3)],
+    );
   }
 
   test_setLiteral() async {

@@ -35,6 +35,15 @@ void f() {
 ''');
   }
 
+  test_dotShorthand_staticMethodNamedPrint() async {
+    await assertNoDiagnostics(r'''
+class A {
+  static A print(String s) => A();
+}
+A f() => .print('x');
+''');
+  }
+
   test_kDebugMode_blockStatement() async {
     await assertNoDiagnostics(r'''
 import 'package:flutter/foundation.dart';

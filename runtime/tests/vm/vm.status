@@ -97,6 +97,8 @@ cc/Inliner_*: SkipByDesign # Building flow graph is not supported from bytecode.
 cc/IsolateReload_ChangeInstanceFormat7: SkipByDesign # Bytecode doesn't support changing type parameters even in unused classes.
 cc/IsolateReload_EnumWithSet: SkipByDesign # Bytecode doesn't support KernelProgramInfo.
 cc/IsolateReload_RegressB179030011: SkipByDesign # Bytecode doesn't support concatenated kernel programs.
+cc/IsolateReload_SuperclassBaseTables_UnfinalizedSubclassInOtherLib: SkipByDesign # Bytecode doesn't support changing type parameters even in unused classes.
+cc/IsolateReload_SuperclassBaseTables_UnfinalizedTypeParamGrow: SkipByDesign # Bytecode doesn't support changing type parameters even in unused classes.
 cc/IsolateReload_TypeIdentityParameter: SkipByDesign # dart:mirrors is not supported.
 cc/LICM_Deopt_*: SkipByDesign # JIT compilation is not supported from bytecode.
 cc/LoadOptimizer_Redundant*: SkipByDesign # Building flow graph is not supported from bytecode.

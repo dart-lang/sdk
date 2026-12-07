@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -133,6 +134,24 @@ dynamic foo(a) => 7;
 ''');
   }
 
+  test_deferredPrefix_function() async {
+    await assertNoDiagnostics(r'''
+import 'dart:math' deferred as m;
+
+var x = [1].map((e) => m.sqrt(e));
+''');
+  }
+
+  test_dotShorthandInvocation() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static C f(int x) => C();
+}
+
+C Function(int) g = (x) => .f(x);
+''');
+  }
+
   test_emptyLambda() async {
     await assertNoDiagnostics(r'''
 var f = () {};
@@ -222,6 +241,32 @@ void f() {
 }
 
 ''');
+  }
+
+  test_importPrefix_function() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:math' as m;
+
+var x = [1].map([!(e) => m.sqrt(e)!]);
+''');
+  }
+
+  test_invalidInvocation_incompatibleParameters() async {
+    await assertDiagnostics(
+      r'''
+void take(void Function(int, [int]) cb) {}
+class A {
+  UndefinedType m(int x, [String y = '']) => throw 0;
+}
+void f(A a) {
+  take((int x, [int y = 0]) => a.m(x, y));
+}
+''',
+      [
+        error(diag.undefinedClass, 55, 13),
+        error(diag.argumentTypeNotAssignable, 161, 1),
+      ],
+    );
   }
 
   test_matchingArg_dynamicParameterToOtherArg_named() async {
@@ -353,6 +398,23 @@ Future<void> foo({required String? txt}) async {}
 ''');
   }
 
+  test_superMethod() async {
+    // Known false negative: a `super` target is not considered final, although
+    // `super.g` is a valid tear-off.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  void g(int x) {}
+}
+
+class D extends C {
+  void m() {
+    [1].forEach((e) => super.g(e));
+  }
+}
+''');
+  }
+
   test_targetIsFinalParameter() async {
     await assertDiagnosticsFromMarkup(r'''
 // @dart = 3.10
@@ -366,6 +428,21 @@ void f(List<String> list) {
     await assertNoDiagnostics(r'''
 void main(List<String> list) {
   list.where((e) => ((a) => e.contains(a))(e));
+}
+''');
+  }
+
+  test_thisMethod() async {
+    // Known false negative: an explicit `this` target is not considered final,
+    // while implicit `this` is, so `(e) => g(e)` is reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  void g(int x) {}
+
+  void m() {
+    [1].forEach((e) => this.g(e));
+  }
 }
 ''');
   }

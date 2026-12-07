@@ -53,6 +53,30 @@ void f(MyQueue p) {
     ''');
   }
 
+  test_implicitThis_isEmpty_not() async {
+    // Known false negative: only `PrefixedIdentifier` and `PropertyAccess`
+    // operands are checked, so `!isEmpty` with implicit `this` is not
+    // reported, while `!this.isEmpty` is.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  bool get isEmpty => true;
+  bool get isNotEmpty => false;
+  bool m() => !isEmpty;
+}
+''');
+  }
+
+  test_importPrefixed_isEmpty_not() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+bool get isEmpty => true;
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as a;
+bool f() => !a.isEmpty;
+''');
+  }
+
   test_iterable_isEmpty() async {
     await assertNoDiagnostics(r'''
 void f(Iterable<int> p) {

@@ -4,8 +4,8 @@ B0 = EntryBlock()
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0)
-  DirectCall Struct.(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove input(param[0] -> R0)
+  DirectCall Struct.(v1)   # RA: R0 <- (R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v4)   # RA: (R0)
 
@@ -17,8 +17,8 @@ B0 = EntryBlock()
   v3 = Parameter(#offsetInBytes)   # RA: param[2] <- ()
   ParallelMove output(param[2] -> vloc:R0, param[1] -> vloc:param[1], param[0] -> vloc:param[0])
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0, param[1] -> R1, param[2] -> R2)
-  DirectCall Struct._fromTypedDataBase(v1, v2, v3)   # RA: R0 <- (R0, R1, R2) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove input(param[0] -> R0, param[1] -> R1, param[2] -> R2)
+  DirectCall Struct._fromTypedDataBase(v1, v2, v3)   # RA: R0 <- (R0, R1, R2) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v8)   # RA: (R0)
 
@@ -31,8 +31,8 @@ B0 = EntryBlock()
   v4 = Parameter(#sizeInBytes)   # RA: param[3] <- ()
   ParallelMove output(param[3] -> vloc:R0, param[2] -> vloc:param[2], param[1] -> vloc:param[1], param[0] -> vloc:param[0])
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0, param[1] -> R1, param[2] -> R2, param[3] -> R3)
-  DirectCall Struct._fromTypedData(v1, v2, v3, v4)   # RA: R0 <- (R0, R1, R2, R3) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove input(param[0] -> R0, param[1] -> R1, param[2] -> R2, param[3] -> R3)
+  DirectCall Struct._fromTypedData(v1, v2, v3, v4)   # RA: R0 <- (R0, R1, R2, R3) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v10)   # RA: (R0)
 
@@ -41,19 +41,19 @@ B0 = EntryBlock()
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0)
-  v3 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v3 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  v4 = DirectCall getter PackedStruct.a#offsetOf()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  v4 = DirectCall getter PackedStruct.a#offsetOf()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[1])
-  v6 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
-  ParallelMove output(R0 -> vloc:R0, stack[1] -> R1)
+  v6 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[1] -> R1)
   v11 = UnboxInt(v4)   # RA: R1 <- (R1)
   v12 = UnboxInt(v6)   # RA: R0 <- (R0)
   v7 = BinaryIntOp +(v11, v12)   # RA: R0 <- (R1, R0)
-  ParallelMove output(stack[0] -> R1)
+  ParallelMove input(stack[0] -> R1)
   v8 = LoadArrayElement(v3, v7)   # RA: R1 <- (R1, R0)
   ParallelMove input(vloc:R1 -> R1)
   v13 = BoxInt(v8)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
@@ -68,21 +68,21 @@ B0 = EntryBlock()
   v2 = Parameter(#externalFieldValue)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0)
-  v4 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v4 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  v5 = DirectCall getter PackedStruct.a#offsetOf()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  v5 = DirectCall getter PackedStruct.a#offsetOf()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[1])
-  v7 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
-  ParallelMove output(R0 -> vloc:R0, stack[1] -> R1)
+  v7 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[1] -> R1)
   v14 = UnboxInt(v5)   # RA: R1 <- (R1)
   v15 = UnboxInt(v7)   # RA: R0 <- (R0)
   v8 = BinaryIntOp +(v14, v15)   # RA: R0 <- (R1, R0)
-  ParallelMove output(param[1] -> R1)
+  ParallelMove input(param[1] -> R1)
   v16 = UnboxInt(v2)   # RA: R1 <- (R1)
-  ParallelMove output(stack[0] -> R2)
+  ParallelMove input(stack[0] -> R2)
   StoreArrayElement(v4, v8, v16)   # RA: (R2, R0, R1)
   ParallelMove input(NullConstant(null) -> R0)
   Return(v11)   # RA: (R0)
@@ -92,19 +92,19 @@ B0 = EntryBlock()
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0)
-  v3 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v3 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  v4 = DirectCall getter PackedStruct.f#offsetOf()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  v4 = DirectCall getter PackedStruct.f#offsetOf()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[1])
-  v6 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
-  ParallelMove output(R0 -> vloc:R0, stack[1] -> R1)
+  v6 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[1] -> R1)
   v11 = UnboxInt(v4)   # RA: R1 <- (R1)
   v12 = UnboxInt(v6)   # RA: R0 <- (R0)
   v7 = BinaryIntOp +(v11, v12)   # RA: R0 <- (R1, R0)
-  ParallelMove output(stack[0] -> R1)
+  ParallelMove input(stack[0] -> R1)
   v8 = LoadArrayElement(v3, v7)   # RA: V0 <- (R1, R0)
   ParallelMove input(vloc:V0 -> V0)
   v13 = BoxDouble(v8)   # RA: R0 <- (V0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [V0], objects: []}
@@ -119,21 +119,21 @@ B0 = EntryBlock()
   v2 = Parameter(#externalFieldValue)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0)
-  v4 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v4 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  v5 = DirectCall getter PackedStruct.f#offsetOf()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  v5 = DirectCall getter PackedStruct.f#offsetOf()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[1])
-  v7 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
-  ParallelMove output(R0 -> vloc:R0, stack[1] -> R1)
+  v7 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[1] -> R1)
   v14 = UnboxInt(v5)   # RA: R1 <- (R1)
   v15 = UnboxInt(v7)   # RA: R0 <- (R0)
   v8 = BinaryIntOp +(v14, v15)   # RA: R0 <- (R1, R0)
-  ParallelMove output(param[1] -> R1)
+  ParallelMove input(param[1] -> R1)
   v16 = UnboxDouble(v2)   # RA: V0 <- (R1)
-  ParallelMove output(stack[0] -> R1)
+  ParallelMove input(stack[0] -> R1)
   StoreArrayElement(v4, v8, v16)   # RA: (R1, R0, V0)
   ParallelMove input(NullConstant(null) -> R0)
   Return(v11)   # RA: (R0)
@@ -143,19 +143,19 @@ B0 = EntryBlock()
   v1 = Parameter(this)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0)
-  v3 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v3 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  v4 = DirectCall getter PackedStruct.d#offsetOf()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  v4 = DirectCall getter PackedStruct.d#offsetOf()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[1])
-  v6 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
-  ParallelMove output(R0 -> vloc:R0, stack[1] -> R1)
+  v6 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[1] -> R1)
   v11 = UnboxInt(v4)   # RA: R1 <- (R1)
   v12 = UnboxInt(v6)   # RA: R0 <- (R0)
   v7 = BinaryIntOp +(v11, v12)   # RA: R0 <- (R1, R0)
-  ParallelMove output(stack[0] -> R1)
+  ParallelMove input(stack[0] -> R1)
   v8 = LoadArrayElement(v3, v7)   # RA: V0 <- (R1, R0)
   ParallelMove input(vloc:V0 -> V0)
   v13 = BoxDouble(v8)   # RA: R0 <- (V0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [V0], objects: []}
@@ -170,21 +170,21 @@ B0 = EntryBlock()
   v2 = Parameter(#externalFieldValue)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(param[0] -> R0)
-  v4 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v4 = InterfaceCall getter _Compound._typedDataBase(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  v5 = DirectCall getter PackedStruct.d#offsetOf()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  v5 = DirectCall getter PackedStruct.d#offsetOf()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[1])
-  v7 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (R1) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
-  ParallelMove output(R0 -> vloc:R0, stack[1] -> R1)
+  v7 = InterfaceCall getter _Compound._offsetInBytes(v1)   # RA: R0 <- (param[0]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[1] -> R1)
   v14 = UnboxInt(v5)   # RA: R1 <- (R1)
   v15 = UnboxInt(v7)   # RA: R0 <- (R0)
   v8 = BinaryIntOp +(v14, v15)   # RA: R0 <- (R1, R0)
-  ParallelMove output(param[1] -> R1)
+  ParallelMove input(param[1] -> R1)
   v16 = UnboxDouble(v2)   # RA: V0 <- (R1)
-  ParallelMove output(stack[0] -> R1)
+  ParallelMove input(stack[0] -> R1)
   StoreArrayElement(v4, v8, v16)   # RA: (R1, R0, V0)
   ParallelMove input(NullConstant(null) -> R0)
   Return(v11)   # RA: (R0)
@@ -194,7 +194,7 @@ B0 = EntryBlock()
   v1 = Constant(ListConstant(const <int>[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
   v2 = Constant(18)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
   Return(v3)   # RA: (R0)
@@ -204,7 +204,7 @@ B0 = EntryBlock()
   v1 = Constant(ListConstant(const <int>[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]))
   v2 = Constant(18)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
   Return(v3)   # RA: (R0)
@@ -214,7 +214,7 @@ B0 = EntryBlock()
   v1 = Constant(ListConstant(const <int>[5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]))
   v2 = Constant(18)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
   Return(v3)   # RA: (R0)
@@ -224,7 +224,7 @@ B0 = EntryBlock()
   v1 = Constant(ListConstant(const <int>[13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13]))
   v2 = Constant(18)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v3 = InterfaceCall List.[](v1, v2)   # RA: R0 <- (-, -) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
   Return(v3)   # RA: (R0)
@@ -235,12 +235,13 @@ B0 = EntryBlock()
   v2 = Parameter(b)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
   v5 = FfiNativeAddress InstanceConstant(const Native<Int32 Function(Int32, Double)>{Native.symbol: "foo", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R1)
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(param[0] -> R1)
   v8 = UnboxInt(v1)   # RA: R1 <- (R1)
-  ParallelMove output(param[1] -> R2)
+  ParallelMove input(param[1] -> R2)
   v9 = UnboxDouble(v2)   # RA: V0 <- (R2)
   ParallelMove input(vloc:R0 -> R9, vloc:R1 -> R0, vloc:V0 -> V0)
-  v6 = FfiCall nativeFoo int32(int32, float64)(v5, v8, v9)   # RA: R0 <- (R9, R0, V0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R9, V0], objects: []}
+  v6 = FfiCall nativeFoo int32(int32, float64)(v5, v8, v9)   # RA: R0 <- (R9, R0, V0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R1)
   ParallelMove input(vloc:R1 -> R1)
   v10 = BoxInt(v6)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
@@ -253,12 +254,14 @@ B0 = EntryBlock()
   v1 = Parameter(ptr)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
   v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  StoreInstanceField(#context-field:#ffiTarget0, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  ParallelMove input(param[0] -> R3)
+  StoreInstanceField(#context-field:#ffiTarget0, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
-  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   ParallelMove input(vloc:R0 -> R0)
   Return(v5)   # RA: (R0)
 
@@ -282,7 +285,7 @@ B0 = EntryBlock()
   _nativeEffect(arg1);
   _nativeEffect(arg2);
   return _ffiCall<int>(#0);
-}) at asFunction int32(int32, float64)(v9, v14, v15)   # RA: R0 <- (R9, R0, V0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R9, V0], objects: []}
+}) at asFunction int32(int32, float64)(v9, v14, v15)   # RA: R0 <- (R9, R0, V0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R1)
   ParallelMove input(vloc:R1 -> R1)
   v16 = BoxInt(v12)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
@@ -295,12 +298,14 @@ B0 = EntryBlock()
   v1 = Parameter(ptr)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
   v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  StoreInstanceField(#context-field:#ffiTarget1, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  ParallelMove input(param[0] -> R3)
+  StoreInstanceField(#context-field:#ffiTarget1, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
-  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   ParallelMove input(vloc:R0 -> R0)
   Return(v5)   # RA: (R0)
 
@@ -325,13 +330,14 @@ B0 = EntryBlock()
   _nativeEffect(arg1);
   _nativeEffect(arg2);
   return _ffiCall<Pointer<Void>>(#0);
-}) at asFunctionLeaf leaf pointer(pointer, int64)(v9, v12, v18)   # RA: R0 <- (R9, R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+}) at asFunctionLeaf leaf pointer(pointer, int64)(v9, v12, v18)   # RA: R0 <- (R9, R0, R1) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
   ParallelMove input(<Never> -> R1)
   v15 = AllocateObject Pointer<Never>(v14)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: [R1]}
-  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
-  StoreInstanceField(#PointerBase.data, v15, v13)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[0] -> R3)
+  StoreInstanceField(#PointerBase.data, v15, v13)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0]}
   ParallelMove input(vloc:R0 -> R0)
   Return(v15)   # RA: (R0)
 
@@ -342,15 +348,17 @@ B0 = EntryBlock()
   ParallelMove output(param[0] -> vloc:R0)
   InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  StoreInstanceField(#context-field:#ffiTarget2, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  ParallelMove input(param[0] -> R3)
+  StoreInstanceField(#context-field:#ffiTarget2, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
-  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   DirectCall closure FunctionDeclaration(void #ffiClosure2() {
   return _ffiCall<void>(#0);
-}) at asFunctionVoid(v5)   # RA: R0 <- (R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+}) at asFunctionVoid(v5)   # RA: R0 <- (R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove input(NullConstant(null) -> R0)
   Return(v12)   # RA: (R0)
 
@@ -366,7 +374,7 @@ B0 = EntryBlock()
   ParallelMove input(vloc:R9 -> R9)
   v7 = FfiCall closure FunctionDeclaration(void #ffiClosure2() {
   return _ffiCall<void>(#0);
-}) at asFunctionVoid voidType()(v6)   # RA: R0 <- (R9) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R9], objects: []}
+}) at asFunctionVoid voidType()(v6)   # RA: R0 <- (R9) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
   Return(v7)   # RA: (R0)
@@ -377,11 +385,12 @@ B0 = EntryBlock()
   v2 = Parameter(b)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
   v5 = FfiNativeAddress InstanceConstant(const Native<Int64 Function(Handle, Int32)>{Native.symbol: "handle", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R0, param[1] -> R1)
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(param[1] -> R1)
   v8 = UnboxInt(v2)   # RA: R1 <- (R1)
   ParallelMove output(param[0] -> R2)
   ParallelMove input(vloc:R0 -> R9, vloc:R2 -> R0, vloc:R1 -> R1)
-  v6 = FfiCall nativeHandle int64(handle, int32)(v5, v1, v8)   # RA: R0 <- (R9, R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R1, R9], objects: [R0]}
+  v6 = FfiCall nativeHandle int64(handle, int32)(v5, v1, v8)   # RA: R0 <- (R9, R0, R1) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R1)
   ParallelMove input(vloc:R1 -> R1)
   v9 = BoxInt(v6)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
@@ -394,12 +403,14 @@ B0 = EntryBlock()
   v1 = Parameter(ptr)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
   v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R0, param[0] -> R3)
+  ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
-  StoreInstanceField(#context-field:#ffiTarget3, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0, stack[0]]}
+  ParallelMove input(param[0] -> R3)
+  StoreInstanceField(#context-field:#ffiTarget3, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
-  ParallelMove output(R0 -> vloc:R0, stack[0] -> R3)
-  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2], objects: [R0]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   ParallelMove input(vloc:R0 -> R0)
   Return(v5)   # RA: (R0)
 
@@ -418,13 +429,166 @@ B0 = EntryBlock()
   v10 = FfiCall closure FunctionDeclaration(int #ffiClosure3(Object arg1) {
   _nativeEffect(arg1);
   return _ffiCall<int>(#0);
-}) at asFunctionHandle int64(handle)(v8, v2)   # RA: R0 <- (R9, R0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R9], objects: [R0]}
+}) at asFunctionHandle int64(handle)(v8, v2)   # RA: R0 <- (R9, R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R1)
   ParallelMove input(vloc:R1 -> R1)
   v12 = BoxInt(v10)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
   Return(v12)   # RA: (R0)
+
+--- nativeManyArgs
+B0 = EntryBlock()
+  v1 = Parameter(a0)   # RA: param[0] <- ()
+  v2 = Parameter(a1)   # RA: param[1] <- ()
+  v3 = Parameter(a2)   # RA: param[2] <- ()
+  v4 = Parameter(a3)   # RA: param[3] <- ()
+  v5 = Parameter(a4)   # RA: param[4] <- ()
+  v6 = Parameter(a5)   # RA: param[5] <- ()
+  v7 = Parameter(a6)   # RA: param[6] <- ()
+  v8 = Parameter(a7)   # RA: param[7] <- ()
+  v9 = Parameter(a8)   # RA: param[8] <- ()
+  v10 = Parameter(a9)   # RA: param[9] <- ()
+  v11 = Parameter(a10)   # RA: param[10] <- ()
+  v12 = Parameter(a11)   # RA: param[11] <- ()
+  v13 = Parameter(a12)   # RA: param[12] <- ()
+  v14 = Parameter(a13)   # RA: param[13] <- ()
+  v15 = Parameter(a14)   # RA: param[14] <- ()
+  v16 = Parameter(a15)   # RA: param[15] <- ()
+  v17 = Parameter(a16)   # RA: param[16] <- ()
+  v18 = Parameter(a17)   # RA: param[17] <- ()
+  v19 = Parameter(a18)   # RA: param[18] <- ()
+  v20 = Parameter(a19)   # RA: param[19] <- ()
+  v21 = Parameter(d0)   # RA: param[20] <- ()
+  v22 = Parameter(d1)   # RA: param[21] <- ()
+  v23 = Parameter(d2)   # RA: param[22] <- ()
+  v24 = Parameter(d3)   # RA: param[23] <- ()
+  v25 = Parameter(d4)   # RA: param[24] <- ()
+  v26 = Parameter(d5)   # RA: param[25] <- ()
+  v27 = Parameter(d6)   # RA: param[26] <- ()
+  v28 = Parameter(d7)   # RA: param[27] <- ()
+  v29 = Parameter(d8)   # RA: param[28] <- ()
+  v30 = Parameter(d9)   # RA: param[29] <- ()
+  v31 = Parameter(h)   # RA: param[30] <- ()
+  ParallelMove output(param[30] -> vloc:R0, param[29] -> vloc:param[29], param[28] -> vloc:param[28], param[27] -> vloc:param[27], param[26] -> vloc:param[26], param[25] -> vloc:param[25], param[24] -> vloc:param[24], param[23] -> vloc:param[23], param[22] -> vloc:param[22], param[21] -> vloc:param[21], param[20] -> vloc:param[20], param[19] -> vloc:param[19], param[18] -> vloc:param[18], param[17] -> vloc:param[17], param[16] -> vloc:param[16], param[15] -> vloc:param[15], param[14] -> vloc:param[14], param[13] -> vloc:param[13], param[12] -> vloc:param[12], param[11] -> vloc:param[11], param[10] -> vloc:param[10], param[9] -> vloc:param[9], param[8] -> vloc:param[8], param[7] -> vloc:param[7], param[6] -> vloc:param[6], param[5] -> vloc:param[5], param[4] -> vloc:param[4], param[3] -> vloc:param[3], param[2] -> vloc:param[2], param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  v63 = FfiNativeAddress InstanceConstant(const Native<Int64 Function(Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Handle)>{Native.symbol: "manyArgs", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(param[0] -> R1)
+  v66 = UnboxInt(v1)   # RA: R1 <- (R1)
+  ParallelMove input(param[1] -> R2)
+  v67 = UnboxInt(v2)   # RA: R2 <- (R2)
+  ParallelMove input(param[2] -> R3)
+  v68 = UnboxInt(v3)   # RA: R3 <- (R3)
+  ParallelMove input(param[3] -> R4)
+  v69 = UnboxInt(v4)   # RA: R4 <- (R4)
+  ParallelMove input(param[4] -> R5)
+  v70 = UnboxInt(v5)   # RA: R5 <- (R5)
+  ParallelMove input(param[5] -> R6)
+  v71 = UnboxInt(v6)   # RA: R6 <- (R6)
+  ParallelMove input(param[6] -> R7)
+  v72 = UnboxInt(v7)   # RA: R7 <- (R7)
+  ParallelMove input(param[7] -> R8)
+  v73 = UnboxInt(v8)   # RA: R8 <- (R8)
+  ParallelMove input(param[8] -> R9)
+  v74 = UnboxInt(v9)   # RA: R10 <- (R9)
+  ParallelMove output(R10 -> stack[0])
+  ParallelMove input(param[9] -> R9)
+  v75 = UnboxInt(v10)   # RA: R11 <- (R9)
+  ParallelMove input(param[10] -> R9)
+  v76 = UnboxInt(v11)   # RA: R12 <- (R9)
+  ParallelMove input(param[11] -> R9)
+  v77 = UnboxInt(v12)   # RA: R13 <- (R9)
+  ParallelMove input(param[12] -> R9)
+  v78 = UnboxInt(v13)   # RA: R14 <- (R9)
+  ParallelMove input(param[13] -> R9)
+  v79 = UnboxInt(v14)   # RA: R19 <- (R9)
+  ParallelMove input(param[14] -> R9)
+  v80 = UnboxInt(v15)   # RA: R20 <- (R9)
+  ParallelMove input(param[15] -> R9)
+  v81 = UnboxInt(v16)   # RA: R23 <- (R9)
+  ParallelMove input(param[16] -> R9)
+  v82 = UnboxInt(v17)   # RA: R25 <- (R9)
+  ParallelMove input(param[17] -> R9)
+  v83 = UnboxInt(v18)   # RA: R9 <- (R9)
+  ParallelMove input(param[18] -> R10)
+  v84 = UnboxInt(v19)   # RA: R10 <- (R10)
+  ParallelMove output(R10 -> stack[1])
+  ParallelMove input(param[19] -> R10)
+  v85 = UnboxInt(v20)   # RA: R10 <- (R10)
+  ParallelMove output(R10 -> stack[2])
+  ParallelMove input(param[20] -> R10)
+  v86 = UnboxDouble(v21)   # RA: V0 <- (R10)
+  ParallelMove input(param[21] -> R10)
+  v87 = UnboxDouble(v22)   # RA: V1 <- (R10)
+  ParallelMove input(param[22] -> R10)
+  v88 = UnboxDouble(v23)   # RA: V2 <- (R10)
+  ParallelMove input(param[23] -> R10)
+  v89 = UnboxDouble(v24)   # RA: V3 <- (R10)
+  ParallelMove input(param[24] -> R10)
+  v90 = UnboxDouble(v25)   # RA: V4 <- (R10)
+  ParallelMove input(param[25] -> R10)
+  v91 = UnboxDouble(v26)   # RA: V5 <- (R10)
+  ParallelMove input(param[26] -> R10)
+  v92 = UnboxDouble(v27)   # RA: V6 <- (R10)
+  ParallelMove input(param[27] -> R10)
+  v93 = UnboxDouble(v28)   # RA: V7 <- (R10)
+  ParallelMove input(param[28] -> R10)
+  v94 = UnboxDouble(v29)   # RA: V8 <- (R10)
+  ParallelMove input(param[29] -> R10)
+  v95 = UnboxDouble(v30)   # RA: V9 <- (R10)
+  ParallelMove output(R9 -> R10)
+  ParallelMove input(vloc:R0 -> R9, vloc:R1 -> R0, vloc:R2 -> R1, vloc:R3 -> R2, vloc:R4 -> R3, vloc:R5 -> R4, vloc:R6 -> R5, vloc:R7 -> R6, vloc:R8 -> R7, vloc:V0 -> V0, vloc:V1 -> V1, vloc:V2 -> V2, vloc:V3 -> V3, vloc:V4 -> V4, vloc:V5 -> V5, vloc:V6 -> V6, vloc:V7 -> V7, param[30] -> R8)
+  v64 = FfiCall nativeManyArgs int64(int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, float64, float64, float64, float64, float64, float64, float64, float64, float64, float64, handle)(v63, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v76, v77, v78, v79, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v90, v91, v92, v93, v94, v95, v31)   # RA: R0 <- (R9, R0, R1, R2, R3, R4, R5, R6, R7, stack[0], R11, R12, R13, R14, R19, R20, R23, R25, R10, stack[1], stack[2], V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, R8) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R1)
+  ParallelMove input(vloc:R1 -> R1)
+  v96 = BoxInt(v64)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v96)   # RA: (R0)
+
+--- nativeManyArgsLeaf
+B0 = EntryBlock()
+  v1 = Parameter(a0)   # RA: param[0] <- ()
+  v2 = Parameter(a1)   # RA: param[1] <- ()
+  v3 = Parameter(a2)   # RA: param[2] <- ()
+  v4 = Parameter(a3)   # RA: param[3] <- ()
+  v5 = Parameter(a4)   # RA: param[4] <- ()
+  v6 = Parameter(a5)   # RA: param[5] <- ()
+  v7 = Parameter(a6)   # RA: param[6] <- ()
+  v8 = Parameter(a7)   # RA: param[7] <- ()
+  v9 = Parameter(a8)   # RA: param[8] <- ()
+  v10 = Parameter(a9)   # RA: param[9] <- ()
+  ParallelMove output(param[9] -> vloc:R0, param[8] -> vloc:param[8], param[7] -> vloc:param[7], param[6] -> vloc:param[6], param[5] -> vloc:param[5], param[4] -> vloc:param[4], param[3] -> vloc:param[3], param[2] -> vloc:param[2], param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  v21 = FfiNativeAddress InstanceConstant(const Native<Int64 Function(Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64)>{Native.symbol: "manyArgsLeaf", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: true})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(param[0] -> R1)
+  v24 = UnboxInt(v1)   # RA: R1 <- (R1)
+  ParallelMove input(param[1] -> R2)
+  v25 = UnboxInt(v2)   # RA: R2 <- (R2)
+  ParallelMove input(param[2] -> R3)
+  v26 = UnboxInt(v3)   # RA: R3 <- (R3)
+  ParallelMove input(param[3] -> R4)
+  v27 = UnboxInt(v4)   # RA: R4 <- (R4)
+  ParallelMove input(param[4] -> R5)
+  v28 = UnboxInt(v5)   # RA: R5 <- (R5)
+  ParallelMove input(param[5] -> R6)
+  v29 = UnboxInt(v6)   # RA: R6 <- (R6)
+  ParallelMove input(param[6] -> R7)
+  v30 = UnboxInt(v7)   # RA: R7 <- (R7)
+  ParallelMove input(param[7] -> R8)
+  v31 = UnboxInt(v8)   # RA: R8 <- (R8)
+  ParallelMove input(param[8] -> R9)
+  v32 = UnboxInt(v9)   # RA: R10 <- (R9)
+  ParallelMove input(param[9] -> R9)
+  v33 = UnboxInt(v10)   # RA: R11 <- (R9)
+  ParallelMove input(vloc:R0 -> R9, vloc:R1 -> R0, vloc:R2 -> R1, vloc:R3 -> R2, vloc:R4 -> R3, vloc:R5 -> R4, vloc:R6 -> R5, vloc:R7 -> R6, vloc:R8 -> R7)
+  v22 = FfiCall nativeManyArgsLeaf leaf int64(int64, int64, int64, int64, int64, int64, int64, int64, int64, int64)(v21, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33)   # RA: R0 <- (R9, R0, R1, R2, R3, R4, R5, R6, R7, R10, R11) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(R0 -> vloc:R1)
+  ParallelMove input(vloc:R1 -> R1)
+  v34 = BoxInt(v22)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v34)   # RA: (R0)
 
 --- loadAbiSpecificInt
 B0 = EntryBlock()

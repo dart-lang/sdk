@@ -182,6 +182,18 @@ abstract class A {
 ''');
   }
 
+  test_prefixedIdentifierEqualEqualNull_null_elseNullAssertion() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A? a;
+  int? b;
+}
+int? f(A x) {
+  return [!x.a == null ? null : x.a!.b!];
+}
+''');
+  }
+
   test_prefixedIdentifierEqualEqualNull_null_elsePropertyAccess() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(A a) {

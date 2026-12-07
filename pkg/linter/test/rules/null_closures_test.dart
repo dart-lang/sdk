@@ -18,6 +18,47 @@ class NullClosuresTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.null_closures;
 
+  test_annotation_ok() async {
+    await assertDiagnostics(
+      r'''
+import 'dart:async';
+
+@Timer(Duration.zero, null)
+void f() {}
+''',
+      [
+        error(diag.constWithNonConst, 23, 26),
+        error(diag.argumentTypeNotAssignable, 44, 4),
+      ],
+    );
+  }
+
+  test_future_null() async {
+    await assertDiagnostics(
+      r'''
+import 'dart:async';
+
+void f() {
+  Future(null);
+}
+''',
+      [error(diag.argumentTypeNotAssignable, 42, 4), lint(42, 4)],
+    );
+  }
+
+  test_futureMicrotask_null() async {
+    await assertDiagnostics(
+      r'''
+import 'dart:async';
+
+void f() {
+  Future.microtask(null);
+}
+''',
+      [error(diag.argumentTypeNotAssignable, 52, 4), lint(52, 4)],
+    );
+  }
+
   test_futureWait_cleanUp_closure() async {
     await assertNoDiagnostics(r'''
 void f() {
@@ -74,6 +115,17 @@ void f() {
 ''');
   }
 
+  test_listGenerate_null() async {
+    await assertDiagnostics(
+      r'''
+void f() {
+  List.generate(3, null);
+}
+''',
+      [error(diag.argumentTypeNotAssignable, 30, 4), lint(30, 4)],
+    );
+  }
+
   test_mapKeys() async {
     await assertNoDiagnostics(r'''
 void f(Map<int, int> map) {
@@ -98,6 +150,16 @@ void f(Map<int, int?> map) {
 ''');
   }
 
+  test_prefixedClass_futureWait_cleanUp_null() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async' as async;
+
+void f() {
+  async.Future.wait([], [!cleanUp: null!]);
+}
+''');
+  }
+
   ///https://github.com/dart-lang/linter/issues/1414
   test_recursiveInterfaceInheritance() async {
     await assertDiagnostics(
@@ -118,6 +180,34 @@ void test_cycle() {
         error(diag.recursiveInterfaceInheritance, 41, 1),
         error(diag.argumentTypeNotAssignable, 81, 4),
       ],
+    );
+  }
+
+  test_superMethod_orElse_null() async {
+    await assertDiagnosticsFromMarkup(r'''
+abstract class A implements Iterable<int> {
+  @override
+  int firstWhere(bool Function(int) test, {int Function()? orElse}) => 0;
+}
+
+abstract class B extends A {
+  void f() {
+    super.firstWhere((e) => e.isEven, [!orElse: null!]);
+  }
+}
+''');
+  }
+
+  test_timer_null() async {
+    await assertDiagnostics(
+      r'''
+import 'dart:async';
+
+void f() {
+  Timer(Duration.zero, null);
+}
+''',
+      [error(diag.argumentTypeNotAssignable, 56, 4), lint(56, 4)],
     );
   }
 }

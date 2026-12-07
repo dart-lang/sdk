@@ -80,12 +80,33 @@ void f(C obj) {
 ''');
   }
 
+  test_functionExpression_targetHasImportPrefixedMethodChain() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+List<int> g() => [];
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as a;
+void f() {
+  a.g().forEach((e) => print(e));
+}
+''');
+  }
+
   test_functionExpression_targetHasMethodChain() async {
     await assertNoDiagnostics(r'''
 void f(List<String> people) {
   people
       .map((person) => person.toUpperCase())
       .forEach((person) => print('$person!'));
+}
+''');
+  }
+
+  test_functionExpression_targetHasUnqualifiedMethodChain() async {
+    await assertNoDiagnostics(r'''
+List<int> g() => [];
+void f() {
+  g().forEach((e) => print(e));
 }
 ''');
   }
@@ -98,6 +119,19 @@ void f(List<List<List<String>>> lists) {
       print(item);
     });
   });
+}
+''');
+  }
+
+  test_functionExpression_targetIsSuper() async {
+    await assertDiagnosticsFromMarkup(r'''
+abstract class A implements Iterable<int> {
+  void forEach(void Function(int) action) {}
+}
+abstract class C extends A {
+  void f() {
+    super.[!forEach!]((e) => print(e));
+  }
 }
 ''');
   }

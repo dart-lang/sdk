@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -201,10 +202,26 @@ Object a = 8.0;
 ''');
   }
 
+  test_field_explicitlyTypedDouble() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  double x = [!1.0!];
+}
+''');
+  }
+
   test_functionExpressionBody_explicitlyTypedDouble() async {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
   double g() => [!6.0!];
+}
+''');
+  }
+
+  test_functionExpressionBody_getter_explicitlyTypedDouble() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  double get x => [!1.0!];
 }
 ''');
   }
@@ -223,6 +240,46 @@ class C {
   double f() => [!6.0!];
 }
 ''');
+  }
+
+  test_functionExpressionBody_operator_explicitlyTypedDouble() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  double operator +(int other) => [!1.0!];
+}
+''');
+  }
+
+  test_functionExpressionBody_setter_explicitlyTypedDouble() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  double set x(int value) => 1.0;
+}
+''',
+      [error(diag.nonVoidReturnForSetter, 12, 6), lint(39, 3)],
+    );
+  }
+
+  test_functionExpressionBody_topLevelFunction_explicitlyTypedDouble() async {
+    await assertDiagnosticsFromMarkup(r'''
+double f() => [!1.0!];
+''');
+  }
+
+  test_functionExpressionBody_topLevelGetter_explicitlyTypedDouble() async {
+    await assertDiagnosticsFromMarkup(r'''
+double get x => [!1.0!];
+''');
+  }
+
+  test_functionExpressionBody_topLevelSetter_explicitlyTypedDouble() async {
+    await assertDiagnostics(
+      r'''
+double set x(int value) => 1.0;
+''',
+      [error(diag.nonVoidReturnForSetter, 0, 6), lint(27, 3)],
+    );
   }
 
   test_inBinaryExpression_explicitlyTypedInt_integer() async {
@@ -259,6 +316,29 @@ var a = <double>[[!50.0!]];
   test_inListLiteral_inferredType_integer() async {
     await assertNoDiagnostics(r'''
 var a = [50.0];
+''');
+  }
+
+  test_localVariable_explicitlyTypedDouble() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  double x = [!1.0!];
+  x;
+}
+''');
+  }
+
+  test_returnExpression_closure() async {
+    // Known false negative: the rule only reads declared return types of
+    // function and method declarations, not the return type that a closure
+    // gets from its context type; `return 1;` here returns a `double`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+double Function() f() {
+  return () {
+    return 1.0;
+  };
+}
 ''');
   }
 

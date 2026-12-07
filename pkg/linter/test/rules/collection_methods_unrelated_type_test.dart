@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -200,6 +201,21 @@ void f(C c) {
 ''');
   }
 
+  test_contains_unrelated_super() async {
+    await assertDiagnosticsFromMarkup(r'''
+abstract class A implements List<int> {
+  @override
+  bool contains(Object? element) => false;
+}
+
+abstract class B extends A {
+  void f() {
+    super.contains([!'a'!]);
+  }
+}
+''');
+  }
+
   test_contains_unrelated_thisTarget() async {
     await assertDiagnosticsFromMarkup('''
 abstract class C implements List<num> {
@@ -256,6 +272,51 @@ var x = <String, num>{}.containsValue([!'1'!]);''');
   test_index_unrelated() async {
     await assertDiagnosticsFromMarkup('''
 var x = <num, String>{}[[!'1'!]];''');
+  }
+
+  test_index_unrelated_assignment() async {
+    await assertDiagnostics(
+      r'''
+void f(Map<int, int> m) {
+  m['a'] = 1;
+}
+''',
+      [error(diag.argumentTypeNotAssignable, 30, 3), lint(30, 3)],
+    );
+  }
+
+  test_index_unrelated_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(Map<int, int> m) {
+  m..[[!'a'!]];
+}
+''');
+  }
+
+  test_index_unrelated_cascade_assignment() async {
+    await assertDiagnostics(
+      r'''
+void f(Map<int, int> m) {
+  m..['a'] = 1;
+}
+''',
+      [error(diag.argumentTypeNotAssignable, 32, 3), lint(32, 3)],
+    );
+  }
+
+  test_index_unrelated_super() async {
+    await assertDiagnosticsFromMarkup(r'''
+abstract class A implements Map<int, int> {
+  @override
+  int? operator [](Object? key) => 0;
+}
+
+abstract class B extends A {
+  void f() {
+    super[[!'a'!]];
+  }
+}
+''');
   }
 
   test_remove_related_subtype() async {

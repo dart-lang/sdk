@@ -324,8 +324,7 @@ abstract base class CodeGenerator extends Pass
     // No-op, just keep its input alive.
   }
 
-  /// Ensure that all destinations are distinct and
-  /// stack locations are not used both as a source and destination.
+  /// Ensure that all destinations are distinct.
   static bool _verifyParallelMoveDestinations(ParallelMove instr) {
     final destinations = <Location>{};
     for (final move in instr.moves) {
@@ -336,17 +335,6 @@ abstract base class CodeGenerator extends Pass
       };
       if (!destinations.add(to)) {
         throw 'Non-unique destination location $to in ${IrToText.instruction(instr)}';
-      }
-    }
-    for (final move in instr.moves) {
-      if (move is Move) {
-        final from = move.from.physicalLocation;
-        final to = move.to.physicalLocation;
-        if (from != to &&
-            from is StackLocation &&
-            destinations.contains(from)) {
-          throw 'Stack location $from is used both as a source and destination in ${IrToText.instruction(instr)}';
-        }
       }
     }
     return true;
@@ -362,19 +350,7 @@ abstract base class CodeGenerator extends Pass
         final from = move.from.physicalLocation;
         final to = move.to.physicalLocation;
         if (from != to) {
-          if (from is StackLocation && to is StackLocation) {
-            assert((from is SimdSpillSlot) == (to is SimdSpillSlot));
-            // Moves into spill slots cannot participate in cycles.
-            // Generate them eagerly as they require a temporary register
-            // which can be occupied while breaking a cycle.
-            final temp = getMoveTempRegister(
-              from is SimdSpillSlot ? RegisterClass.fpu : RegisterClass.cpu,
-            );
-            generateMove(from, temp);
-            generateMove(temp, to);
-          } else {
-            moves.add(Move(from, to));
-          }
+          moves.add(Move(from, to));
         }
       }
     }
@@ -409,7 +385,10 @@ abstract base class CodeGenerator extends Pass
       if (dst == moves[j].from) {
         if (pending[j]) {
           final temp = getMoveTempRegister(
-            (moves[j].from is FPRegister || moves[j].to is FPRegister)
+            (moves[j].from is FPRegister ||
+                    moves[j].to is FPRegister ||
+                    moves[j].from is SimdSpillSlot ||
+                    moves[j].to is SimdSpillSlot)
                 ? RegisterClass.fpu
                 : RegisterClass.cpu,
           );

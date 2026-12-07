@@ -131,6 +131,18 @@ class C {
     );
   }
 
+  test_nullableParameter_nullAwareMethodInvocation() async {
+    await assertDiagnostics(
+      r'''
+class C {
+  @override
+  operator ==(Object? other) => other?.toString() == '';
+}
+''',
+      [error(diag.nonNullableEqualsParameter, 33, 2), lint(54, 17)],
+    );
+  }
+
   test_nullableParameter_nullAwarePropertyAccess() async {
     await assertDiagnostics(
       r'''
@@ -145,6 +157,36 @@ class C {
         lint(94, 10),
         error(diag.invalidNullAwareOperator, 99, 2),
       ],
+    );
+  }
+
+  test_nullableParameter_nullAwarePropertyAssignment() async {
+    await assertDiagnostics(
+      r'''
+extension on Object {
+  set foo(int value) {}
+}
+class C {
+  @override
+  operator ==(Object? other) {
+    other?.foo = 0;
+    return true;
+  }
+}
+''',
+      [error(diag.nonNullableEqualsParameter, 81, 2), lint(105, 10)],
+    );
+  }
+
+  test_nullableParameter_nullEqEq() async {
+    await assertDiagnostics(
+      r'''
+class C {
+  @override
+  operator ==(Object? other) => null == other;
+}
+''',
+      [error(diag.nonNullableEqualsParameter, 33, 2), lint(54, 13)],
     );
   }
 }

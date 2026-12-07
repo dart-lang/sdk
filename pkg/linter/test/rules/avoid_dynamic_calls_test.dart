@@ -115,6 +115,47 @@ void f(void Function()? p) {
 ''');
   }
 
+  test_cascadedIndexAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(dynamic a) {
+  [!a!]..[0] = 1;
+}
+''');
+  }
+
+  test_cascadedIndexExpression() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(dynamic a) {
+  [!a!]..[0];
+}
+''');
+  }
+
+  test_cascadedPropertyAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(dynamic a) {
+  [!a!]..b = 1;
+}
+''');
+  }
+
+  test_cascadedPropertyAssignment_hashCode() async {
+    await assertNoDiagnostics(r'''
+void f(dynamic a) {
+  a..hashCode = 1;
+}
+''');
+  }
+
+  test_dotShorthandInvocation() async {
+    await assertNoDiagnostics(r'''
+class A {
+  static A m() => A();
+}
+A f() => .m();
+''');
+  }
+
   test_dynamicBinaryExpression_ampersandAmpersand() async {
     // OK because there is an implicit downcast here, rather than a dynamic
     // call.
@@ -231,6 +272,14 @@ void f(dynamic a) {
     );
   }
 
+  test_dynamicCompoundAssignment_index() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(List<dynamic> a) {
+  [!a[0] += 1!];
+}
+''');
+  }
+
   test_dynamicCompoundAssignment_minusEqualsOperator() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(dynamic a) {
@@ -251,6 +300,17 @@ void f(dynamic a) {
     await assertDiagnosticsFromMarkup(r'''
 void f(dynamic a) {
   [!a += 1!];
+}
+''');
+  }
+
+  test_dynamicCompoundAssignment_property() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  dynamic a;
+}
+void f(C c) {
+  [!c.a += 1!];
 }
 ''');
   }
@@ -427,6 +487,15 @@ void f(Object? g) {
     await assertDiagnosticsFromMarkup(r'''
 void f(Function a) {
   [!(a)!]();
+}
+''');
+  }
+
+  test_importPrefixedFunctionInvocation() async {
+    await assertNoDiagnostics(r'''
+import 'dart:math' as math;
+void f() {
+  math.sin(0);
 }
 ''');
   }
@@ -618,6 +687,31 @@ void f(C c) {
 }
 class C {
   dynamic a;
+}
+''');
+  }
+
+  test_propertyAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(dynamic a) {
+  [!a!].b = 1;
+}
+''');
+  }
+
+  test_propertyAssignment_hashCode() async {
+    await assertNoDiagnostics(r'''
+void f(dynamic a) {
+  a.hashCode = 1;
+}
+''');
+  }
+
+  test_unqualifiedFunctionInvocation() async {
+    await assertNoDiagnostics(r'''
+void g() {}
+void f() {
+  g();
 }
 ''');
   }

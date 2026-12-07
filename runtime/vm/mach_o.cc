@@ -36,7 +36,7 @@ DEFINE_FLAG(charp,
 
 DEFINE_FLAG(bool,
             macho_reduce_padding,
-            false,
+            true,
             "Whether to use a smaller alignment size for the text/const "
             "sections in Mach-O outputs and for segments in Mach-O "
             "relocatable objects.")
@@ -959,9 +959,6 @@ class MachOSegment : public MachOCommand {
   }
 
   intptr_t Alignment() const override {
-    // TODO(dartbug.com/61973): Consider using reduced padding as the default
-    // for the sections of native (macOS/iOS) snapshots.
-    //
     // Only segments in relocatable objects use reduced padding. dyld maps
     // each segment of a loaded snapshot from the file separately, which
     // requires segments to start on page boundaries both in memory and in

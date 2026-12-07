@@ -86,6 +86,20 @@ String foo(C c) => '';
 ''');
   }
 
+  test_field_ifNullEq() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  String? x;
+
+  void f(String s) {
+    [!if (null == x) {
+      x = s;
+    }!]
+  }
+}
+''');
+  }
+
   test_field_onOtherTarget() async {
     await assertNoDiagnostics(r'''
 class C {

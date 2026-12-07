@@ -17,6 +17,18 @@ class NoopPrimitiveOperationsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.noop_primitive_operations;
 
+  test_dotShorthand_print() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static C print(Object? o) => C();
+}
+void f(Object o) {
+  C c = .print(o.toString());
+  c;
+}
+''');
+  }
+
   test_double_toDouble() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(double x) {
@@ -53,6 +65,14 @@ void f(int x) {
     await assertDiagnosticsFromMarkup(r'''
 void f(int x) {
   x.[!toInt!]();
+}
+''');
+  }
+
+  test_int_toInt_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(int x) {
+  x..[!toInt!]();
 }
 ''');
   }
@@ -95,6 +115,15 @@ void f() {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
   print(1.[!toString!]());
+}
+''');
+  }
+
+  test_print_object_toString_importPrefixed() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:core' as core;
+void f(core.Object o) {
+  core.print(o.[!toString!]());
 }
 ''');
   }

@@ -21,6 +21,15 @@ enum MemoryOrder {
   acquireRelease,
 }
 
+/// Storage type of an unboxed field value in memory.
+enum FieldStorageType {
+  /// Unsigned 32-bit integer.
+  uint32,
+
+  /// 64-bit integer or pointer.
+  int64,
+}
+
 /// Computes layout of Dart objects (field offsets and instance size).
 class ObjectLayout {
   final VMOffsets vmOffsets;
@@ -41,6 +50,9 @@ class ObjectLayout {
 
   /// Fields stored as unboxed values.
   final Set<CField> _unboxedFields = {};
+
+  /// Storage type of unboxed fields (if not [FieldStorageType.int64]).
+  final Map<CField, FieldStorageType> _fieldStorageType = {};
 
   /// Field memory order (if not relaxed).
   final Map<CField, MemoryOrder> _fieldMemoryOrder = {};
@@ -82,6 +94,11 @@ class ObjectLayout {
   bool isUnboxedField(CField field) {
     // TODO: support unboxed Dart fields.
     return _unboxedFields.contains(field);
+  }
+
+  FieldStorageType getFieldStorageType(CField field) {
+    assert(isUnboxedField(field));
+    return _fieldStorageType[field] ?? FieldStorageType.int64;
   }
 
   MemoryOrder getFieldMemoryOrder(CField field) {
@@ -157,8 +174,10 @@ class ObjectLayout {
     int? offset, {
     bool isFinal = false,
     bool isUnboxed = false,
+    FieldStorageType? storageType,
     MemoryOrder memoryOrder = .relaxed,
   }) {
+    assert(isUnboxed || storageType == null);
     final fieldNode = isFinal
         ? ast.Field.immutable(ast.Name(name), type: type, fileUri: ast.dummyUri)
         : ast.Field.mutable(ast.Name(name), type: type, fileUri: ast.dummyUri);
@@ -169,6 +188,9 @@ class ObjectLayout {
     }
     if (isUnboxed) {
       _unboxedFields.add(field);
+      if (storageType != null && storageType != .int64) {
+        _fieldStorageType[field] = storageType;
+      }
     }
     if (memoryOrder != .relaxed) {
       _fieldMemoryOrder[field] = memoryOrder;
@@ -293,6 +315,14 @@ class ObjectLayout {
     _coreTypes.intNonNullableRawType,
     vmOffsets.String_length_offset,
     isFinal: true,
+  );
+  late final CField StringBase_hash = _createBuiltinField(
+    _stringBaseClass,
+    'hash',
+    _coreTypes.intNonNullableRawType,
+    vmOffsets.String_hash_offset,
+    isUnboxed: true,
+    storageType: .uint32,
   );
   late final CField Array_length = _createBuiltinField(
     _arrayClass,

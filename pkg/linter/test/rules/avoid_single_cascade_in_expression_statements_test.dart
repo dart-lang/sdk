@@ -52,6 +52,31 @@ void f(bool p) {
 ''');
   }
 
+  test_singleCascade_nullAware() async {
+    // Known bug: the correction suggests '.' instead of '?.', because the
+    // rule checks for `...?` instead of `?..`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnostics(
+      r'''
+void f(int? p) {
+  p?..toString();
+}
+''',
+      [lint(19, 14, correctionContains: "Try using the operator '.'.")],
+    );
+  }
+
+  test_singleCascade_operator() async {
+    await assertDiagnostics(
+      r'''
+void f(int p) {
+  p..toString();
+}
+''',
+      [lint(18, 13, correctionContains: "'.'")],
+    );
+  }
+
   test_singleCascade_thrown() async {
     await assertNoDiagnostics(r'''
 void f(int p) {
