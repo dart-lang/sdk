@@ -58,18 +58,20 @@ class DynamicDispatchTable {
       );
     }
 
+    final nonSetterTargets = _collectDispatchTargets(setters: false);
+    final setterTargets = _collectDispatchTargets(setters: true);
+
     final List<({DynamicSelector selector, Row<TableEntry> row})> selectorRows =
         [];
 
     for (final selector in dynamicSelectors.values) {
       final targets = <int, Reference>{};
       final rowValues = <({int index, TableEntry value})>[];
-      for (
-        int classId = 0;
-        classId <= translator.classIdNumbering.maxConcreteClassId;
-        classId++
-      ) {
-        final target = _lookupTarget(selector, classId);
+      final candidates = (selector.isSetter
+          ? setterTargets
+          : nonSetterTargets)[selector.name]!;
+      for (final (:classId, :member) in candidates) {
+        final target = _lookupTarget(selector, member);
         if (target != null) {
           final match =
               !selector.isMethod ||
@@ -138,21 +140,38 @@ class DynamicDispatchTable {
     );
   }
 
-  Reference? _lookupTarget(DynamicSelector selector, int classId) {
-    final cls = translator.classes[classId].cls;
-    if (cls == null) return null;
+  Map<Name, List<({int classId, Member member})>> _collectDispatchTargets({
+    required bool setters,
+  }) {
+    final targetsByName = <Name, List<({int classId, Member member})>>{};
+    for (final selector in dynamicSelectors.values) {
+      if (selector.isSetter == setters) {
+        targetsByName[selector.name] ??= [];
+      }
+    }
+    if (targetsByName.isEmpty) return targetsByName;
 
-    // We do not dyanmically dispatch on wasm objects, they are not Dart objects
-    if (translator.isWasmType(cls)) return null;
+    for (
+      int classId = 0;
+      classId <= translator.classIdNumbering.maxConcreteClassId;
+      classId++
+    ) {
+      final cls = translator.classes[classId].cls;
+      // We do not dynamically dispatch on wasm objects, they are not Dart
+      // objects.
+      if (cls == null || translator.isWasmType(cls)) continue;
+      for (final member in translator.hierarchy.getDispatchTargets(
+        cls,
+        setters: setters,
+      )) {
+        targetsByName[member.name]?.add((classId: classId, member: member));
+      }
+    }
+    return targetsByName;
+  }
 
-    final member = translator.hierarchy.getDispatchTarget(
-      cls,
-      selector.name,
-      setter: selector.isSetter,
-    );
-
-    if (member == null ||
-        member.isAbstract ||
+  Reference? _lookupTarget(DynamicSelector selector, Member member) {
+    if (member.isAbstract ||
         translator.unreachableMetadata.mapping[member] != null) {
       return null;
     }
