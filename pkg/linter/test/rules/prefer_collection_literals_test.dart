@@ -341,6 +341,18 @@ void f() {
 ''');
   }
 
+  test_map_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+Map<int, int> m = [!.new()!];
+''');
+  }
+
+  test_map_explicitNew() async {
+    await assertDiagnosticsFromMarkup(r'''
+var m = [!Map<int, int>.new()!];
+''');
+  }
+
   test_map_identityConstructor() async {
     await assertNoDiagnostics(r'''
 void f() {
@@ -437,6 +449,12 @@ import 'dart:collection';
 Iterable<LinkedHashSet<int>> f() sync* {
   yield LinkedHashSet();
 }
+''');
+  }
+
+  test_set_dotShorthand_from() async {
+    await assertDiagnosticsFromMarkup(r'''
+Set<int> s = [!.from([1])!];
 ''');
   }
 

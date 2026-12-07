@@ -33,6 +33,15 @@ void f() {}
     );
   }
 
+  test_dotShorthand_listGenerate_null() async {
+    await assertDiagnostics(
+      r'''
+List<int> f() => .generate(3, null);
+''',
+      [error(diag.argumentTypeNotAssignable, 30, 4), lint(30, 4)],
+    );
+  }
+
   test_future_null() async {
     await assertDiagnostics(
       r'''

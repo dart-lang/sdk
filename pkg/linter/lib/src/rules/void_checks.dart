@@ -30,6 +30,7 @@ class VoidChecks extends AnalysisRule {
     var visitor = _Visitor(this);
     registry.addAssignedVariablePattern(this, visitor);
     registry.addAssignmentExpression(this, visitor);
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
     registry.addMethodInvocation(this, visitor);
     registry.addReturnStatement(this, visitor);
@@ -81,6 +82,16 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       node,
       checkedNode: node.rightHandSide,
     );
+  }
+
+  @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    var parameters = node.element?.formalParameters;
+    if (parameters != null) {
+      _checkArgs(node.argumentList.arguments, parameters);
+    }
   }
 
   @override

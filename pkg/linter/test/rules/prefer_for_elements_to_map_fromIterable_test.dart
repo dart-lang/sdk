@@ -19,6 +19,13 @@ class PreferForElementsToMapFromIterableTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.prefer_for_elements_to_map_fromiterable;
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+Map<int, int> f(Iterable<int> i) =>
+    [!.fromIterable(i, key: (k) => k * 2, value: (v) => 0)!];
+''');
+  }
+
   test_hasKeyAndValue_blockBody_multipleStatements() async {
     await assertNoDiagnostics(r'''
 void f(Iterable<int> i) {
