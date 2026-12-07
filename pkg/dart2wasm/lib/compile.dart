@@ -74,6 +74,7 @@ class TfaResult extends CompilationSuccess {
   final LibraryIndex libraryIndex;
   final ModuleStrategy moduleStrategy;
   final Map<RecordShape, Class> recordClasses;
+  final ClosedWorldClassHierarchy classHierarchy;
 
   TfaResult(
     this.component,
@@ -81,6 +82,7 @@ class TfaResult extends CompilationSuccess {
     this.libraryIndex,
     this.moduleStrategy,
     this.recordClasses,
+    this.classHierarchy,
   );
 }
 
@@ -404,7 +406,8 @@ Future<TfaResult> _loadTfaResult(
 
   final coreTypes = CoreTypes(component);
   final libraryIndex = LibraryIndex(component, librariesToIndex(target.mode));
-  final classHierarchy = ClassHierarchy(component, coreTypes);
+  final classHierarchy =
+      ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy;
 
   final moduleStrategy = await _createModuleStrategy(
     options,
@@ -426,6 +429,7 @@ Future<TfaResult> _loadTfaResult(
     libraryIndex,
     moduleStrategy,
     recordClasses,
+    classHierarchy,
   );
 }
 
@@ -545,9 +549,12 @@ Future<CompilationResult> _runTfaPhase(
         options.translatorOptions.enableProtobufMixinTreeShaker,
   );
 
-  // TFA may have tree shaken members that are in the library index cache.
-  // To avoid having dangling references in the index, we create a new one.
+  // TFA may have tree shaken members that are in the library index or class
+  // hierarchy caches. To avoid having dangling references or missing generated
+  // classes, we create new ones.
   libraryIndex = LibraryIndex(component, librariesToIndex(target.mode));
+  classHierarchy =
+      ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy;
 
   if (options.emitTfa) {
     // Store metadata needed for codegen so that it can be serialized.
@@ -581,6 +588,7 @@ Future<CompilationResult> _runTfaPhase(
     libraryIndex,
     moduleStrategy,
     recordClasses,
+    classHierarchy,
   );
 }
 
@@ -608,8 +616,10 @@ Future<CompilationResult> _runCodegenPhase(
   final loadingMap = DeferredModuleLoadingMap.fromComponent(component);
   component.accept(DeferredLoadingLowering(coreTypes, loadingMap));
 
+  final classHierarchy = tfaSuccess.classHierarchy;
+
   // May populate [loadingMap] by creating various [ModuleOutputData].
-  await moduleStrategy.processComponentAfterTfa(loadingMap);
+  await moduleStrategy.processComponentAfterTfa(loadingMap, classHierarchy);
 
   final moduleOutputData = moduleStrategy.buildModuleOutputData();
 
@@ -617,6 +627,7 @@ Future<CompilationResult> _runCodegenPhase(
     component,
     coreTypes,
     libraryIndex,
+    classHierarchy,
     recordClasses,
     loadingMap,
     moduleOutputData,

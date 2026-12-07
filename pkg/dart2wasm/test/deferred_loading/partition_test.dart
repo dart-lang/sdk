@@ -16,6 +16,7 @@ import 'package:dart2wasm/util.dart';
 
 import 'package:kernel/ast.dart';
 import 'package:kernel/binary/ast_from_binary.dart';
+import 'package:kernel/class_hierarchy.dart';
 import 'package:kernel/core_types.dart';
 
 import '../util.dart';
@@ -165,9 +166,12 @@ Future testPartitionExpectation(
     component.accept(DeferredLoadingLowering(coreTypes, loadingMap));
 
     final assertsEnabled = true;
+    final classHierarchy =
+        ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy;
     final partition = partitionAppplication(
       coreTypes,
       component,
+      classHierarchy,
       assertsEnabled,
       loadingMap,
       findWasmRoots(coreTypes, component),

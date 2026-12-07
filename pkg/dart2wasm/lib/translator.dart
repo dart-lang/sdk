@@ -9,7 +9,7 @@ import 'package:cfg/ir/functions.dart';
 import 'package:cfg/ir/global_context.dart';
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart'
-    show ClassHierarchy, ClassHierarchySubtypes, ClosedWorldClassHierarchy;
+    show ClassHierarchySubtypes, ClosedWorldClassHierarchy;
 import 'package:kernel/core_types.dart';
 import 'package:kernel/library_index.dart';
 import 'package:kernel/names.dart';
@@ -477,14 +477,13 @@ class Translator with KernelNodes {
     this.component,
     this.coreTypes,
     this.index,
+    this.hierarchy,
     this.recordClasses,
     this.loadingMap,
     this._moduleOutputData,
     this.options,
   ) : symbols = Symbols(options.minify),
       libraries = component.libraries,
-      hierarchy =
-          ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy,
       exportNamer = Namer(minify: options.minify) {
     typeEnvironment = TypeEnvironment(coreTypes, hierarchy);
     subtypes = hierarchy.computeSubtypesInformation();
