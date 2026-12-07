@@ -67,6 +67,9 @@ flutter:
     - family: SharedAliasFont
       fonts:
         - asset: packages/my_font_pkg/fonts/SharedWideFont.ttf
+    - family: MissingFont
+      fonts:
+        - asset: fonts/DoesNotExist.ttf
 ''');
   await ctx.ws.writeFileFromBytes('fonts/TestWideFont.ttf', _wideFontBytes);
 
@@ -112,6 +115,10 @@ void main() {
   await ctx.checkConsole(.it()..equals('ws=60'));
   await ctx.checkConsole(.it()..equals('pkg=60'));
   await ctx.checkConsole(.it()..equals('shared=60'));
+  await ctx.checkConsole(
+    .it()..contains('fonts/DoesNotExist.ttf'),
+    level: .warn,
+  );
   check(ctx.consoleLog.any((e) => e.message == 'restart=60')).isFalse;
   check(ctx.consoleLog.any((e) => e.message == 'fallback=60')).isFalse;
 
