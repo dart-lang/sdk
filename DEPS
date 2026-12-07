@@ -144,7 +144,7 @@ vars = {
   "native_rev": "f4073fdd93daa2ca0c8e6222ca77d5af38ca1f24",
   "protobuf_rev": "19191c8c5881d4a63db804bbed26fa1dcdd17ed0",
   "pub_rev": "9df389a76385f82c1165c7cf93b78807b5ea8890", # rolled manually
-  "shelf_rev": "ec6548800a39a09755ef2834a2bbb008840b9a4d",
+  "shelf_rev": "ec6c15dcad7bedbde00d6c356bded07608834bd6",
   "sync_http_rev": "6d0b77ff981ae4a570fe70d26afb866f29181471",
   "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",
   "test_rev": "4697f3491ab7582d12a3978def49ef0707112393",
