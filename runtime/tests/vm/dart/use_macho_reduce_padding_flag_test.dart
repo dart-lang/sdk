@@ -73,12 +73,12 @@ Future<void> main() async {
       scriptPath,
     ]);
 
-    final defaultPaddingTestCase = await createTestCase(
+    final pagePaddingTestCase = await createTestCase(
       tempDir,
       scriptDill,
-      'default_padding',
+      'page_padding',
       14,
-      const [],
+      const ['--no-macho-reduce-padding'],
     );
 
     final reducedPaddingTestCase = await createTestCase(
@@ -90,8 +90,8 @@ Future<void> main() async {
     );
 
     test(
-      "Testing default MachO padding",
-      checkTestCase(defaultPaddingTestCase),
+      "Testing page-sized MachO padding",
+      checkTestCase(pagePaddingTestCase),
     );
 
     test(
@@ -100,8 +100,8 @@ Future<void> main() async {
     );
 
     test(
-      "Running snapshot with default MachO padding",
-      () => checkRunResult(defaultPaddingTestCase),
+      "Running snapshot with page-sized MachO padding",
+      () => checkRunResult(pagePaddingTestCase),
     );
 
     test(
