@@ -399,7 +399,7 @@ Warm profile:
 
 The time improves more than the instructions, probably because the removed ones were slow: the reads were calls, and allocated objects for values that do not fit into a Smi.
 
-#### Count only analyzed files as immediate in context structure analytics
+#### [CL 584620](https://dart-review.googlesource.com/c/sdk/+/584620): Count only analyzed files as immediate in context structure analytics
 
 When analysis completes, `AnalysisServer.reportAnalysisAnalytics` computes statistics for the `contextStructure` event, with analytics enabled or not. It counted every known file under the root of a context as immediate, and computed the library cycle of each of their libraries. In this repository the root is the repository itself, and analysis knows many files under it without computing their cycles: doc imports of libraries that are not analyzed, and URIs of conditional imports that are not selected. So this read the files that their imports reach: in warm `analyzer` 933 files, of which 669 come from one `@docImport` of `package:compiler` in `utf8_bytes_scanner.dart` of `_fe_analyzer_shared`, and 222 from the `dart.library.js_interop` import of `package:http`. Now immediate files are the files that the driver analyzes, whose cycles analysis has already computed.
 
@@ -430,6 +430,30 @@ Warm profile:
 | several_packages | warm | 42 → 3.4 ms | 0.46G (1.9%) → 0.029G (0.1%) |
 
 What remains are the loops over the known files; nothing under them reads or parses files, or computes library cycles. The time saved in `reportAnalysisAnalytics` is close to the change of the whole `analyzer` runs above: warm 167 ms against 174 ms, cold 758 ms against 748 ms. The benchmark runs `dart analyze` with `--suppress-analytics`, but the statistics are computed in the same way with analytics enabled, so the change is the same. Cold saves more time, because without a cache the new file states parse their files. In `several_packages` the change is small, because `utf8_bytes_scanner.dart` is analyzed there, and the key of its diagnostics includes the library cycles of its doc-imported libraries, so analysis itself reads the files of `package:compiler`; the analytics read 244 files, reached through conditional imports.
+
+#### [CL 582101](https://dart-review.googlesource.com/c/sdk/+/582101): Skip building the search index when search is disabled
+
+By Vasilii Novozhilov, for [issue 65064](https://github.com/dart-lang/sdk/issues/65064). `dart analyze` runs the analysis server with the search feature disabled, but the server created its analysis contexts with `enableIndex: true` anyway, so it built the search index of every analyzed file, and serialized it into the cached result of the file. Now the server builds the index only when the search feature is enabled. `dart fix` now keeps the search feature, so it still builds the index.
+
+Measured with servers compiled from the CL and its parent, both with the VM and `lib` from `3662148bfa6`, analyzing the sources of `1c131fde935`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 16202, 15981 → 15198, 15435 ms (−4.8%) | 155.97, 156.92 → 149.25, 149.46 G (−4.5%) | 1504, 1447 → 1471, 1472 MiB |
+| analyzer | warm | 1406 → 1407 ms (0.0% ± 0.5) | 14.31 → 14.27 G (−0.3% ± 0.6) | 466 → 439 MiB |
+| several_packages | cold | 28133, 27816 → 26269, 26601 ms (−5.5%) | 262.12, 261.76 → 248.13, 250.25 G (−4.9%) | 2460, 2544 → 2410, 2422 MiB |
+| several_packages | warm | 2361 → 2351 ms (−0.4% ± 1.1) | 24.16 → 23.75 G (−1.7% ± 0.6) | 644 → 609 MiB |
+
+Cold profile of `analyzer`, mean of 2 runs of each SDK, because warm runs analyze no files, so they did not build the index before either:
+
+| | Before | After | Change |
+|---|---:|---:|---:|
+| All instructions | 155.81G | 149.42G | −4.1% |
+| `_IndexAssembler`, `_IndexContributor`, `AnalysisDriverUnitIndexBuilder`, with callees | 6.36G (4.1%) | 0.10G (0.1%) | −98% |
+| `AnalysisDriverResolvedUnitBuilder.finish`, with callees | 2.17G (1.4%) | 0.93G (0.6%) | −57% |
+| Garbage collection (`Scavenger`, `MarkingVisitor`, `GCMarker`, `PageSpace`, `GCSweeper`), with callees | 40.86G (26.2%) | 40.70G (27.2%) | −0.4% |
+
+`AnalysisDriverResolvedUnitBuilder.finish` serializes the result of a file, which included its index. The 0.10G that remains in the index row is not indexing: it is a closure that identical code folding labels `_IndexAssembler.assemble.<anonymous closure>`, called from `_LinkedHashMapMixin._rehash` and `InheritanceManager3`. The analysis cache that cold `analyzer` writes takes 162 MiB of disk instead of 196 MiB (−17%). Warm time did not change, and the warm peak memory is 27 and 35 MiB lower (−5.8%, −5.4%), probably because the cached results that warm runs read are smaller; this is more than the differences of warm peak memory between invocations above, but it is from one invocation.
 
 ### Limitations
 
