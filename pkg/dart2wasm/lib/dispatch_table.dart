@@ -2,7 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:math' show min;
+import 'dart:math' show max, min;
+import 'dart:typed_data';
 
 import 'package:kernel/ast.dart';
 import 'package:kernel/names.dart';
@@ -989,19 +990,21 @@ List<V?> buildRowDisplacementTable<V extends Object>(
 }) {
   final offsetsTaken = <int>{};
   final table = <V?>[];
+  final occupied = _OccupancyBitSet();
   for (final row in rows) {
     final values = row.values;
-    int offset = firstAvailable - values.first.index;
-    bool fits;
-    do {
-      fits = true;
-      if (uniqueOffsets) {
-        while (offsetsTaken.contains(offset)) {
-          offset++;
-        }
+    final int firstIndex = values.first.index;
+    int offset = firstAvailable - firstIndex;
+    while (true) {
+      // The first entry must land on a free slot, so jump past occupied runs.
+      offset = occupied.nextFree(offset + firstIndex) - firstIndex;
+      if (uniqueOffsets && offsetsTaken.contains(offset)) {
+        offset++;
+        continue;
       }
-      for (final value in values) {
-        final int entry = offset + value.index;
+      bool fits = true;
+      for (int i = 1; i < values.length; i++) {
+        final int entry = offset + values[i].index;
         if (entry >= table.length) {
           // Fits
           break;
@@ -1011,21 +1014,24 @@ List<V?> buildRowDisplacementTable<V extends Object>(
           break;
         }
       }
-      if (!fits) offset++;
-    } while (!fits);
+      if (fits) break;
+      offset++;
+    }
     row.offset = offset;
     if (uniqueOffsets) offsetsTaken.add(offset);
+
+    final int maxIndex = offset + values.last.index;
+    if (maxIndex >= table.length) {
+      table.length = maxIndex + 1;
+      occupied.ensureCapacity(table.length);
+    }
     for (final (:index, :value) in values) {
       final int tableIndex = offset + index;
-      while (table.length <= tableIndex) {
-        table.add(null);
-      }
       assert(table[tableIndex] == null);
       table[tableIndex] = value;
+      occupied.set(tableIndex);
     }
-    while (firstAvailable < table.length && table[firstAvailable] != null) {
-      firstAvailable++;
-    }
+    firstAvailable = occupied.nextFree(firstAvailable);
   }
   return table;
 }
@@ -1081,4 +1087,43 @@ class Row<V extends Object> {
   int get holes => width - values.length;
   int get density => (100 * values.length) ~/ width;
   int get sparsity => 100 - density;
+}
+
+/// Compact bitset tracking which slots in a row-displacement table are
+/// occupied, allowing O(1)-per-64-slots skipping over dense occupied runs.
+class _OccupancyBitSet {
+  Int64List _words = Int64List(32);
+
+  void ensureCapacity(int length) {
+    final int neededWords = (length + 63) >> 6;
+    if (neededWords <= _words.length) return;
+    final next = Int64List(max(neededWords, _words.length * 2));
+    next.setRange(0, _words.length, _words);
+    _words = next;
+  }
+
+  @pragma('vm:prefer-inline')
+  void set(int index) {
+    _words[index >> 6] |= 1 << (index & 63);
+  }
+
+  /// Returns the smallest index `>= start` that is not marked occupied.
+  int nextFree(int start) {
+    assert(start >= 0);
+    int wordIndex = start >> 6;
+    final int wordCount = _words.length;
+    if (wordIndex >= wordCount) return start;
+
+    int freeBits = (~_words[wordIndex]) >>> (start & 63);
+    if (freeBits != 0) {
+      return start + freeBits.trailingZeroBitCount;
+    }
+    while (++wordIndex < wordCount) {
+      freeBits = ~_words[wordIndex];
+      if (freeBits != 0) {
+        return (wordIndex << 6) + freeBits.trailingZeroBitCount;
+      }
+    }
+    return wordCount << 6;
+  }
 }
