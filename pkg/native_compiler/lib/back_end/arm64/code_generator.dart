@@ -1347,13 +1347,15 @@ final class Arm64CodeGenerator extends CodeGenerator {
     final fieldOffset = objectLayout.getFieldOffset(field);
     final memoryOrder = objectLayout.getFieldMemoryOrder(field);
     final isUnboxed = objectLayout.isUnboxedField(field);
+    // TODO: compressed pointers
+    final OperandSize sz = isUnboxed
+        ? objectLayout.getFieldStorageType(field).operandSize
+        : .s64;
     switch (memoryOrder) {
       case .relaxed:
-        // TODO: compressed pointers, unboxed fields
-        _asm.ldr(valueReg, _asm.fieldAddress(objectReg, fieldOffset));
+        _asm.ldr(valueReg, _asm.fieldAddress(objectReg, fieldOffset, sz), sz);
       case .acquireRelease:
-        _asm.addImmediate(tempReg, objectReg, fieldOffset - heapObjectTag);
-        _asm.ldar(valueReg, tempReg);
+        _asm.loadAcquire(valueReg, objectReg, fieldOffset - heapObjectTag, sz);
     }
     if (instr.checkInitialized) {
       assert(valueReg != objectReg);
@@ -1506,6 +1508,10 @@ final class Arm64CodeGenerator extends CodeGenerator {
     final memoryOrder = objectLayout.getFieldMemoryOrder(field);
     final fieldOffset = objectLayout.getFieldOffset(field);
     final isUnboxed = objectLayout.isUnboxedField(field);
+    // TODO: compressed pointers
+    final OperandSize sz = isUnboxed
+        ? objectLayout.getFieldStorageType(field).operandSize
+        : .s64;
 
     if (instr.checkNotInitialized) {
       assert(memoryOrder == .relaxed);
@@ -1533,11 +1539,9 @@ final class Arm64CodeGenerator extends CodeGenerator {
 
     switch (memoryOrder) {
       case .relaxed:
-        // TODO: compressed pointers, unboxed fields
-        _asm.str(valueReg, _asm.fieldAddress(objectReg, fieldOffset));
+        _asm.str(valueReg, _asm.fieldAddress(objectReg, fieldOffset, sz), sz);
       case .acquireRelease:
-        _asm.addImmediate(tempReg, objectReg, fieldOffset - heapObjectTag);
-        _asm.stlr(valueReg, tempReg);
+        _asm.storeRelease(valueReg, objectReg, fieldOffset - heapObjectTag, sz);
     }
     if (!isUnboxed && !_canSkipWriteBarrier(instr.object, instr.value)) {
       _writeBarrier(
@@ -1702,11 +1706,14 @@ final class Arm64CodeGenerator extends CodeGenerator {
     final objectReg = instr.hasObject ? inputReg(instr, 0) : threadReg;
     final field = instr.field;
     final fieldOffset = objectLayout.getFieldOffset(field);
+    final OperandSize sz = objectLayout.isUnboxedField(field)
+        ? objectLayout.getFieldStorageType(field).operandSize
+        : .s64;
     switch (objectLayout.getFieldMemoryOrder(field)) {
       case .relaxed:
-        _asm.ldr(valueReg, _asm.address(objectReg, fieldOffset));
+        _asm.ldr(valueReg, _asm.address(objectReg, fieldOffset, sz), sz);
       case .acquireRelease:
-        _asm.loadAcquire(valueReg, objectReg, fieldOffset);
+        _asm.loadAcquire(valueReg, objectReg, fieldOffset, sz);
     }
   }
 
@@ -1716,11 +1723,14 @@ final class Arm64CodeGenerator extends CodeGenerator {
     final valueReg = instr.hasObject ? inputReg(instr, 1) : inputReg(instr, 0);
     final field = instr.field;
     final fieldOffset = objectLayout.getFieldOffset(field);
+    final OperandSize sz = objectLayout.isUnboxedField(field)
+        ? objectLayout.getFieldStorageType(field).operandSize
+        : .s64;
     switch (objectLayout.getFieldMemoryOrder(field)) {
       case .relaxed:
-        _asm.str(valueReg, _asm.address(objectReg, fieldOffset));
+        _asm.str(valueReg, _asm.address(objectReg, fieldOffset, sz), sz);
       case .acquireRelease:
-        _asm.storeRelease(valueReg, objectReg, fieldOffset);
+        _asm.storeRelease(valueReg, objectReg, fieldOffset, sz);
     }
   }
 
@@ -4275,6 +4285,13 @@ extension on SimdType {
     Float32x4Type() => vmOffsets.Float32x4_value_offset,
     Float64x2Type() => vmOffsets.Float64x2_value_offset,
     Int32x4Type() => vmOffsets.Int32x4_value_offset,
+  };
+}
+
+extension on FieldStorageType {
+  OperandSize get operandSize => switch (this) {
+    .uint32 => .u32,
+    .int64 => .s64,
   };
 }
 
