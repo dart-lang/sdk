@@ -8,6 +8,7 @@ library;
 import 'package:analysis_server/src/lsp/completion_utils.dart';
 import 'package:analysis_server/src/protocol_server.dart'
     show CompletionSuggestionKind;
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
@@ -1983,7 +1984,7 @@ extension SuggestionBuilderExtension on SuggestionBuilder {
   Future<void> suggestFromCandidates(
     List<CandidateSuggestion> suggestions,
     bool preferConstants,
-    String? completionLocation,
+    CompletionLocation? completionLocation,
   ) async {
     relevanceComputer.preferConstants =
         preferConstants || request.inConstantContext;

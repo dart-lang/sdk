@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_computer.dart';
 
 /// An object that collects the candidate suggestions produced by the steps.
@@ -14,9 +15,9 @@ class SuggestionCollector {
   /// The list of candidate suggestions that have been collected.
   final List<CandidateSuggestion> suggestions = [];
 
-  /// A textual representation of the location at which completion was
-  /// requested, used to compute the relevance of the suggestions.
-  String? completionLocation;
+  /// The location at which completion was requested, used to compute the
+  /// relevance of the suggestions.
+  CompletionLocation? completionLocation;
 
   /// Whether the list of candidate suggestions is potentially incomplete.
   ///

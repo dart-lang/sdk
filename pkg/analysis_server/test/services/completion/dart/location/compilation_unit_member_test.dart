@@ -1254,7 +1254,7 @@ suggestions
 ^
 ''');
     assertResponse(r'''
-location: CompilationUnit_start
+location: compilationUnitStart
 suggestions
   import '^';
     kind: keyword
@@ -1310,8 +1310,8 @@ suggestions
 import 'dart:async';
 ''');
     assertResponse(r'''
-location: CompilationUnit_start
-locationOpType: CompilationUnit_directive
+location: compilationUnitStart
+locationOpType: compilationUnitDirective
 suggestions
   import '^';
     kind: keyword
@@ -1331,7 +1331,7 @@ import 'dart:async';
 ^
 ''');
     assertResponse(r'''
-location: CompilationUnit_directive
+location: compilationUnitDirective
 suggestions
   import '^';
     kind: keyword

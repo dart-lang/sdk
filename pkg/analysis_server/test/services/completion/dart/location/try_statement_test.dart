@@ -23,8 +23,8 @@ mixin TryStatementTestCases on AbstractCompletionDriverTest {
 void f() {try {} catch (e) {} c^}
 ''');
     assertResponse(r'''
-location: TryStatement_catch
-locationOpType: Block_statement
+location: tryStatementCatch
+locationOpType: blockStatement
 replacement
   left: 1
 suggestions
@@ -115,8 +115,8 @@ suggestions
 void f() {try {} catch (e) {} ^}
 ''');
     assertResponse(r'''
-location: TryStatement_catch
-locationOpType: Block_statement
+location: tryStatementCatch
+locationOpType: blockStatement
 suggestions
   return
     kind: keyword
@@ -413,8 +413,8 @@ suggestions
 void f() {try {} ^}
 ''');
     assertResponse(r'''
-location: TryStatement_try
-locationOpType: Block_statement
+location: tryStatementTry
+locationOpType: blockStatement
 suggestions
   catch
     kind: keyword
@@ -457,7 +457,7 @@ suggestions
 void f() {try {} ^ finally {}}
 ''');
     assertResponse(r'''
-location: TryStatement_try
+location: tryStatementTry
 suggestions
   catch
     kind: keyword
@@ -521,7 +521,7 @@ suggestions
 void f() {try {} catch (e) {} ^ finally {}}
 ''');
     assertResponse(r'''
-location: TryStatement_catch
+location: tryStatementCatch
 suggestions
   catch
     kind: keyword
@@ -536,8 +536,8 @@ suggestions
 void f() {try {} catch (e) {} finally {} ^}
 ''');
     assertResponse(r'''
-location: Block_statement
-locationOpType: Block_statement
+location: blockStatement
+locationOpType: blockStatement
 suggestions
   final
     kind: keyword

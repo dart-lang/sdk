@@ -553,9 +553,8 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
 
   @override
   void visitBinaryExpression(BinaryExpression node) {
-    var operator = node.operator.lexeme;
     collector.completionLocation =
-        CompletionLocation.binaryExpressionRightOperand(operator);
+        CompletionLocation.binaryExpressionRightOperand(node.operator.type);
     _forExpression(node, mustBeNonVoid: true);
   }
 
@@ -2394,10 +2393,8 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     } else if (offset >= node.colon.end) {
       var inArgumentList = node.parent is ArgumentList;
       if (inArgumentList) {
-        collector.completionLocation = CompletionLocation.argumentList(
-          'method',
-          isNamed: true,
-        );
+        collector.completionLocation =
+            CompletionLocation.argumentListMethodNamed;
       }
       var parameterType =
           node.correspondingParameter?.type ?? DynamicTypeImpl.instance;
@@ -2623,7 +2620,7 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   void visitPostfixExpression(PostfixExpression node) {
     var type = node.operator.type;
     collector.completionLocation = CompletionLocation.prefixExpressionOperand(
-      type.lexeme,
+      type,
     );
     _forExpression(
       node,
@@ -3128,7 +3125,7 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
         offset <= operand.end) {
       collector.completionLocation =
           CompletionLocation.relationalPatternOperatorOperand(
-            node.operator.lexeme,
+            node.operator.type,
           );
       _forExpression(node);
     }
@@ -3365,7 +3362,7 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       if (coveringNode case NamedType type) {
         switch (type.parent) {
           case DeclaredVariablePattern():
-            //collector.completionLocation = 'DeclaredVariablePattern_type';
+            //collector.completionLocation = CompletionLocation.declaredVariablePatternType;
             type.accept(this);
             return;
           case ObjectPattern():
@@ -4637,23 +4634,30 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   /// Returns the `completionLocation` for an argument in the [argumentList].
   ///
   /// The location encodes whether the argument [isNamed].
-  String _locationFor(ArgumentList argumentList, {required bool isNamed}) {
-    var parent = argumentList.parent;
-    var context = switch (parent) {
-      Annotation() => 'annotation',
-      EnumConstantArguments() => 'enumConstantArguments',
-      ExtensionOverride() => 'extensionOverride',
-      FunctionExpressionInvocation() => 'function',
+  CompletionLocation? _locationFor(
+    ArgumentList argumentList, {
+    required bool isNamed,
+  }) {
+    // TODO(dantup): This function is _almost_ the same as
+    //  `_argumentListLocation` in `relevance_table_generator.dart` and
+    //  `_argumentListLocation` in `optype.dart`. The differences may not be
+    //  intentional, try to combine them?
+    return switch (argumentList.parent) {
+      Annotation() => .argumentListAnnotation(isNamed: isNamed),
+      EnumConstantArguments() => .argumentListEnumConstantArguments(
+        isNamed: isNamed,
+      ),
+      ExtensionOverride() => .argumentListExtensionOverride(isNamed: isNamed),
+      FunctionExpressionInvocation() => .argumentListFunction(isNamed: isNamed),
       InstanceCreationExpression() =>
         // TODO(brianwilkerson): Enable this case for better relevance.
         //        flutter.isWidgetType(parent.staticType) ? 'widgetConstructor' :
-        'constructor',
-      MethodInvocation() => 'method',
-      RedirectingConstructorInvocation() => 'constructorRedirect',
-      SuperConstructorInvocation() => 'constructorRedirect',
-      _ => '',
+        .argumentListConstructor(isNamed: isNamed),
+      MethodInvocation() => .argumentListMethod(isNamed: isNamed),
+      RedirectingConstructorInvocation() || SuperConstructorInvocation() =>
+        .argumentListConstructorRedirect(isNamed: isNamed),
+      _ => null,
     };
-    return CompletionLocation.argumentList(context, isNamed: isNamed);
   }
 
   DartType? _resolveFutureOrType(DartType? contextType) {

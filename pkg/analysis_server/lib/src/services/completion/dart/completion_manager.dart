@@ -9,6 +9,7 @@ import 'package:analysis_server/src/computer/computer_documentation.dart';
 import 'package:analysis_server/src/protocol_server.dart';
 import 'package:analysis_server/src/provisional/completion/completion_core.dart';
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_state.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/in_scope_completion_pass.dart';
@@ -130,7 +131,7 @@ class DartCompletionManager {
           suggestUris: suggestUris,
         );
         pass.computeSuggestions();
-        state.request.collectorLocationName = collector.completionLocation;
+        state.request.collectorLocation = collector.completionLocation;
         return pass.notImportedOperations;
       });
 
@@ -289,8 +290,8 @@ class DartCompletionRequest {
   /// The compilation unit in which completion is being requested.
   final CompilationUnit unit;
 
-  /// The location name from [SuggestionCollector].
-  String? collectorLocationName;
+  /// The location from [SuggestionCollector].
+  CompletionLocation? collectorLocation;
 
   bool _aborted = false;
 

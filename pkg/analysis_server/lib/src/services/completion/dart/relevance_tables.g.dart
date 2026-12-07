@@ -8,12 +8,13 @@
 // passing it the location of a corpus of code that is large enough for the
 // computed values to be statistically meaningful.
 
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 
-const Map<String, Map<ElementKind, ProbabilityRange>>
+const Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
 defaultElementKindRelevance = {
-  'Annotation_name': {
+  .annotationName: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.007),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.007, upper: 0.065),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -21,47 +22,19 @@ defaultElementKindRelevance = {
       upper: 1.000,
     ),
   },
-  'ArgumentList_annotation_named': {
+  .argumentListAnnotationNamed: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.007),
     ElementKind.ENUM: ProbabilityRange(lower: 0.007, upper: 0.025),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.025, upper: 0.057),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.582, upper: 1.000),
   },
-  'ArgumentList_annotation_unnamed': {
+  .argumentListAnnotationUnnamed: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.029, upper: 0.057),
     ElementKind.ENUM: ProbabilityRange(lower: 0.086, upper: 0.229),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.229, upper: 0.457),
   },
-  'ArgumentList_constructorRedirect_named': {
-    ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.003),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.011),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.011, upper: 0.023),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.023,
-      upper: 0.036,
-    ),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.076, upper: 0.103),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.166, upper: 0.224),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.224, upper: 0.328),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.328, upper: 0.492),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.492, upper: 1.000),
-  },
-  'ArgumentList_constructorRedirect_unnamed': {
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.000,
-      upper: 0.001,
-    ),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.001, upper: 0.007),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.007, upper: 0.016),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.065, upper: 0.107),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.107, upper: 0.166),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.166, upper: 0.274),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.274, upper: 0.608),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.608, upper: 1.000),
-  },
-  'ArgumentList_constructor_named': {
+  .argumentListConstructorNamed: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -81,7 +54,35 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.606, upper: 0.788),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.788, upper: 1.000),
   },
-  'ArgumentList_constructor_unnamed': {
+  .argumentListConstructorRedirectNamed: {
+    ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.003),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.011),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.011, upper: 0.023),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.023,
+      upper: 0.036,
+    ),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.076, upper: 0.103),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.166, upper: 0.224),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.224, upper: 0.328),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.328, upper: 0.492),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.492, upper: 1.000),
+  },
+  .argumentListConstructorRedirectUnnamed: {
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.000,
+      upper: 0.001,
+    ),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.001, upper: 0.007),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.007, upper: 0.016),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.065, upper: 0.107),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.107, upper: 0.166),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.166, upper: 0.274),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.274, upper: 0.608),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.608, upper: 1.000),
+  },
+  .argumentListConstructorUnnamed: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.METHOD: ProbabilityRange(lower: 0.032, upper: 0.046),
@@ -98,7 +99,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.455, upper: 0.692),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.692, upper: 1.000),
   },
-  'ArgumentList_enumConstantArguments_named': {
+  .argumentListEnumConstantArgumentsNamed: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.000,
       upper: 0.014,
@@ -107,7 +108,7 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.097, upper: 0.194),
     ElementKind.ENUM: ProbabilityRange(lower: 0.583, upper: 1.000),
   },
-  'ArgumentList_enumConstantArguments_unnamed': {
+  .argumentListEnumConstantArgumentsUnnamed: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.021, upper: 0.055),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.055,
@@ -117,7 +118,7 @@ defaultElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.265, upper: 0.441),
     ElementKind.CLASS: ProbabilityRange(lower: 0.441, upper: 1.000),
   },
-  'ArgumentList_function_named': {
+  .argumentListFunctionNamed: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.008,
@@ -132,7 +133,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.360, upper: 0.630),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.630, upper: 1.000),
   },
-  'ArgumentList_function_unnamed': {
+  .argumentListFunctionUnnamed: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.015, upper: 0.019),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -147,7 +148,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.267, upper: 0.633),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.633, upper: 1.000),
   },
-  'ArgumentList_method_named': {
+  .argumentListMethodNamed: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -165,7 +166,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.431, upper: 0.700),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.700, upper: 1.000),
   },
-  'ArgumentList_method_unnamed': {
+  .argumentListMethodUnnamed: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -184,7 +185,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.303, upper: 0.611),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.611, upper: 1.000),
   },
-  'ArgumentList_widgetConstructor_named': {
+  .argumentListWidgetConstructorNamed: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.003, upper: 0.010),
@@ -201,7 +202,7 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.484, upper: 0.619),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.619, upper: 1.000),
   },
-  'ArgumentList_widgetConstructor_unnamed': {
+  .argumentListWidgetConstructorUnnamed: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.ENUM: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -217,7 +218,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.414, upper: 0.701),
     ElementKind.CLASS: ProbabilityRange(lower: 0.701, upper: 1.000),
   },
-  'AsExpression_type': {
+  .asExpressionType: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.ENUM: ProbabilityRange(lower: 0.003, upper: 0.004),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.004, upper: 0.009),
@@ -226,7 +227,7 @@ defaultElementKindRelevance = {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.021, upper: 0.035),
     ElementKind.CLASS: ProbabilityRange(lower: 0.035, upper: 1.000),
   },
-  'AssertInitializer_condition': {
+  .assertInitializerCondition: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.003, upper: 0.005),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.008),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -236,7 +237,7 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.013, upper: 0.018),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.025, upper: 1.000),
   },
-  'AssertStatement_condition': {
+  .assertStatementCondition: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.CLASS: ProbabilityRange(lower: 0.007, upper: 0.014),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -249,11 +250,11 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.341, upper: 0.653),
     ElementKind.FIELD: ProbabilityRange(lower: 0.653, upper: 1.000),
   },
-  'AssignedVariablePattern_identifier': {
+  .assignedVariablePatternIdentifier: {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.293),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.293, upper: 1.000),
   },
-  'AssignmentExpression_rightHandSide': {
+  .assignmentExpressionRightHandSide: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -272,7 +273,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.593, upper: 0.756),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.756, upper: 1.000),
   },
-  'AwaitExpression_expression': {
+  .awaitExpressionExpression: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -289,36 +290,7 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.578, upper: 0.737),
     ElementKind.METHOD: ProbabilityRange(lower: 0.737, upper: 1.000),
   },
-  'BinaryExpression_!=_rightOperand': {
-    ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.000),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.001, upper: 0.001),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.001, upper: 0.002),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.004),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.006,
-      upper: 0.008,
-    ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.008, upper: 0.017),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.031, upper: 0.062),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.062, upper: 0.107),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.107, upper: 0.161),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.161, upper: 0.230),
-  },
-  'BinaryExpression_%_rightOperand': {
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.005),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.011),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.011, upper: 0.058),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.058,
-      upper: 0.122,
-    ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.122, upper: 0.222),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.222, upper: 0.418),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.418, upper: 0.677),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.677, upper: 1.000),
-  },
-  'BinaryExpression_&&_rightOperand': {
+  .binaryExpressionAmpersandAmpersandRightOperand: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -335,7 +307,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.322, upper: 0.561),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.561, upper: 1.000),
   },
-  'BinaryExpression_&_rightOperand': {
+  .binaryExpressionAmpersandRightOperand: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.018),
     ElementKind.CLASS: ProbabilityRange(lower: 0.018, upper: 0.049),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -347,103 +319,61 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.363, upper: 0.574),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.574, upper: 1.000),
   },
-  'BinaryExpression_*_rightOperand': {
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.000),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.006),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.006, upper: 0.020),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.020, upper: 0.049),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.049, upper: 0.081),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.081,
-      upper: 0.138,
-    ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.138, upper: 0.368),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.368, upper: 0.608),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.608, upper: 1.000),
-  },
-  'BinaryExpression_+_rightOperand': {
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.003, upper: 0.009),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.009, upper: 0.018),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.018, upper: 0.036),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.036, upper: 0.061),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.061, upper: 0.103),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.103,
-      upper: 0.148,
-    ),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.148, upper: 0.341),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.341, upper: 0.557),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.557, upper: 1.000),
-  },
-  'BinaryExpression_-_rightOperand': {
+  .binaryExpressionBangEqRightOperand: {
+    ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.004, upper: 0.009),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.009, upper: 0.021),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.021, upper: 0.034),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.034, upper: 0.050),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.001, upper: 0.001),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.001, upper: 0.002),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.004),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.050,
-      upper: 0.068,
+      lower: 0.006,
+      upper: 0.008,
     ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.068, upper: 0.258),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.258, upper: 0.490),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.490, upper: 1.000),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.008, upper: 0.017),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.031, upper: 0.062),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.062, upper: 0.107),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.107, upper: 0.161),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.161, upper: 0.230),
   },
-  'BinaryExpression_/_rightOperand': {
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.001),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.001, upper: 0.004),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.004, upper: 0.018),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.018, upper: 0.034),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.034, upper: 0.052),
+  .binaryExpressionBarBarRightOperand: {
+    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
+    ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.002, upper: 0.003),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.003, upper: 0.006),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.052,
-      upper: 0.077,
+      lower: 0.013,
+      upper: 0.023,
     ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.077, upper: 0.224),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.224, upper: 0.495),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.495, upper: 1.000),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.023, upper: 0.034),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.034, upper: 0.051),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.051, upper: 0.076),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.076, upper: 0.292),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.292, upper: 0.546),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.546, upper: 1.000),
   },
-  'BinaryExpression_<<_rightOperand': {
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.036),
+  .binaryExpressionBarRightOperand: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.036,
-      upper: 0.107,
+      lower: 0.000,
+      upper: 0.014,
     ),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.107, upper: 0.321),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.321, upper: 0.571),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.571, upper: 1.000),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.014, upper: 0.028),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.028, upper: 0.125),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.125, upper: 0.306),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.306, upper: 0.639),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.639, upper: 1.000),
   },
-  'BinaryExpression_<=_rightOperand': {
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.002),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.002, upper: 0.005),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.013),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.018, upper: 0.030),
+  .binaryExpressionCaretRightOperand: {
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.012),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.030,
-      upper: 0.065,
+      lower: 0.024,
+      upper: 0.035,
     ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.065, upper: 0.111),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.111, upper: 0.336),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.336, upper: 0.616),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.616, upper: 1.000),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.035, upper: 0.047),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.047, upper: 0.094),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.094, upper: 0.176),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.176, upper: 1.000),
   },
-  'BinaryExpression_<_rightOperand': {
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.000),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.001),
-    ElementKind.MIXIN: ProbabilityRange(lower: 0.001, upper: 0.002),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.005),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.009),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.009, upper: 0.022),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.037, upper: 0.054),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.054,
-      upper: 0.092,
-    ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.092, upper: 0.319),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.319, upper: 0.587),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.587, upper: 1.000),
-  },
-  'BinaryExpression_==_rightOperand': {
+  .binaryExpressionEqEqRightOperand: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -462,7 +392,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.265, upper: 0.361),
     ElementKind.ENUM: ProbabilityRange(lower: 0.361, upper: 0.485),
   },
-  'BinaryExpression_>=_rightOperand': {
+  .binaryExpressionGtEqRightOperand: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.002, upper: 0.004),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.004, upper: 0.007),
@@ -477,7 +407,7 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.254, upper: 0.624),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.624, upper: 1.000),
   },
-  'BinaryExpression_>_rightOperand': {
+  .binaryExpressionGtRightOperand: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.007),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.007, upper: 0.013),
@@ -491,7 +421,88 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.355, upper: 0.594),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.594, upper: 1.000),
   },
-  'BinaryExpression_??_rightOperand': {
+  .binaryExpressionLtEqRightOperand: {
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.002),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.002, upper: 0.005),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.013),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.018, upper: 0.030),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.030,
+      upper: 0.065,
+    ),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.065, upper: 0.111),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.111, upper: 0.336),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.336, upper: 0.616),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.616, upper: 1.000),
+  },
+  .binaryExpressionLtLtRightOperand: {
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.036),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.036,
+      upper: 0.107,
+    ),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.107, upper: 0.321),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.321, upper: 0.571),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.571, upper: 1.000),
+  },
+  .binaryExpressionLtRightOperand: {
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.000),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.MIXIN: ProbabilityRange(lower: 0.001, upper: 0.002),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.005),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.009),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.009, upper: 0.022),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.037, upper: 0.054),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.054,
+      upper: 0.092,
+    ),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.092, upper: 0.319),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.319, upper: 0.587),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.587, upper: 1.000),
+  },
+  .binaryExpressionMinusRightOperand: {
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.004, upper: 0.009),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.009, upper: 0.021),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.021, upper: 0.034),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.034, upper: 0.050),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.050,
+      upper: 0.068,
+    ),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.068, upper: 0.258),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.258, upper: 0.490),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.490, upper: 1.000),
+  },
+  .binaryExpressionPercentRightOperand: {
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.005),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.011),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.011, upper: 0.058),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.058,
+      upper: 0.122,
+    ),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.122, upper: 0.222),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.222, upper: 0.418),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.418, upper: 0.677),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.677, upper: 1.000),
+  },
+  .binaryExpressionPlusRightOperand: {
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.003, upper: 0.009),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.009, upper: 0.018),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.018, upper: 0.036),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.036, upper: 0.061),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.061, upper: 0.103),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.103,
+      upper: 0.148,
+    ),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.148, upper: 0.341),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.341, upper: 0.557),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.557, upper: 1.000),
+  },
+  .binaryExpressionQuestionQuestionRightOperand: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -510,45 +521,35 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.353, upper: 0.443),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.775, upper: 1.000),
   },
-  'BinaryExpression_^_rightOperand': {
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.012),
+  .binaryExpressionSlashRightOperand: {
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.001, upper: 0.004),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.004, upper: 0.018),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.018, upper: 0.034),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.034, upper: 0.052),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.024,
-      upper: 0.035,
+      lower: 0.052,
+      upper: 0.077,
     ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.035, upper: 0.047),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.047, upper: 0.094),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.094, upper: 0.176),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.176, upper: 1.000),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.077, upper: 0.224),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.224, upper: 0.495),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.495, upper: 1.000),
   },
-  'BinaryExpression_|_rightOperand': {
+  .binaryExpressionStarRightOperand: {
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.000),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.006),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.006, upper: 0.020),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.020, upper: 0.049),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.049, upper: 0.081),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.000,
-      upper: 0.014,
+      lower: 0.081,
+      upper: 0.138,
     ),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.014, upper: 0.028),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.028, upper: 0.125),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.125, upper: 0.306),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.306, upper: 0.639),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.639, upper: 1.000),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.138, upper: 0.368),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.368, upper: 0.608),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.608, upper: 1.000),
   },
-  'BinaryExpression_||_rightOperand': {
-    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
-    ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.002, upper: 0.003),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.003, upper: 0.006),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.013,
-      upper: 0.023,
-    ),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.023, upper: 0.034),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.034, upper: 0.051),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.051, upper: 0.076),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.076, upper: 0.292),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.292, upper: 0.546),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.546, upper: 1.000),
-  },
-  'BinaryExpression_~/_rightOperand': {
+  .binaryExpressionTildeSlashRightOperand: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.009),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.009, upper: 0.027),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -560,7 +561,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.398, upper: 0.699),
     ElementKind.FIELD: ProbabilityRange(lower: 0.699, upper: 1.000),
   },
-  'Block_statement': {
+  .blockStatement: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -580,15 +581,15 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.279, upper: 0.346),
     ElementKind.FIELD: ProbabilityRange(lower: 0.346, upper: 0.465),
   },
-  'CaseClause_pattern': {
+  .caseClausePattern: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.CLASS: ProbabilityRange(lower: 0.002, upper: 0.066),
   },
-  'CatchClause_exceptionType': {
+  .catchClauseExceptionType: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.029),
     ElementKind.CLASS: ProbabilityRange(lower: 0.029, upper: 1.000),
   },
-  'ClassDeclaration_member': {
+  .classDeclarationMember: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -597,7 +598,7 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.013, upper: 0.020),
     ElementKind.CLASS: ProbabilityRange(lower: 0.573, upper: 1.000),
   },
-  'CommentReference_identifier': {
+  .commentReferenceIdentifier: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.005, upper: 0.008),
@@ -616,7 +617,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.301, upper: 0.619),
     ElementKind.CLASS: ProbabilityRange(lower: 0.619, upper: 1.000),
   },
-  'CompilationUnit_declaration': {
+  .compilationUnitDeclaration: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.002),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.003, upper: 0.005),
@@ -624,21 +625,21 @@ defaultElementKindRelevance = {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.017, upper: 0.024),
     ElementKind.CLASS: ProbabilityRange(lower: 0.343, upper: 0.514),
   },
-  'CompilationUnit_directive': {
+  .compilationUnitDirective: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.CLASS: ProbabilityRange(lower: 0.042, upper: 0.054),
   },
-  'CompilationUnit_start': {
+  .compilationUnitStart: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.002, upper: 0.006),
     ElementKind.CLASS: ProbabilityRange(lower: 0.228, upper: 0.267),
   },
-  'ConditionalExpression_elseExpression': {
+  .conditionalExpressionElseExpression: {
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -657,7 +658,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.451, upper: 0.570),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.570, upper: 0.770),
   },
-  'ConditionalExpression_thenExpression': {
+  .conditionalExpressionThenExpression: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -676,7 +677,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.499, upper: 0.631),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.772, upper: 1.000),
   },
-  'ConstantPattern_expression': {
+  .constantPatternExpression: {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.015,
@@ -688,15 +689,15 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.101, upper: 0.157),
     ElementKind.ENUM: ProbabilityRange(lower: 0.157, upper: 1.000),
   },
-  'ConstructorDeclaration_initializer': {
+  .constructorDeclarationInitializer: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.491, upper: 1.000),
   },
-  'ConstructorDeclaration_returnType': {
+  .constructorDeclarationReturnType: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.008),
     ElementKind.ENUM: ProbabilityRange(lower: 0.008, upper: 0.019),
     ElementKind.CLASS: ProbabilityRange(lower: 0.019, upper: 1.000),
   },
-  'ConstructorFieldInitializer_expression': {
+  .constructorFieldInitializerExpression: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.003, upper: 0.005),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -710,14 +711,14 @@ defaultElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.204, upper: 0.330),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.473, upper: 1.000),
   },
-  'DeclaredVariablePattern_type': {
+  .declaredVariablePatternType: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.003, upper: 0.005),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.005, upper: 0.011),
     ElementKind.ENUM: ProbabilityRange(lower: 0.016, upper: 0.041),
     ElementKind.CLASS: ProbabilityRange(lower: 0.041, upper: 1.000),
   },
-  'DefaultFormalParameter_defaultValue': {
+  .defaultFormalParameterDefaultValue: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.003, upper: 0.007),
@@ -730,23 +731,23 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.079, upper: 0.132),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.132, upper: 0.256),
   },
-  'DoStatement_condition': {
+  .doStatementCondition: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.133, upper: 0.500),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.500, upper: 1.000),
   },
-  'DotShorthandConstructorInvocation_constructorName': {
+  .dotShorthandConstructorInvocationConstructorName: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'DotShorthandPropertyAccess_propertyName': {
+  .dotShorthandPropertyAccessPropertyName: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.243),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.243, upper: 1.000),
   },
-  'EnumDeclaration_member': {
+  .enumDeclarationMember: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.ENUM: ProbabilityRange(lower: 0.026, upper: 0.049),
     ElementKind.CLASS: ProbabilityRange(lower: 0.723, upper: 1.000),
   },
-  'Expression': {
+  .expression: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -767,7 +768,7 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.557, upper: 0.764),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.764, upper: 1.000),
   },
-  'ExpressionFunctionBody_expression': {
+  .expressionFunctionBodyExpression: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -787,7 +788,7 @@ defaultElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.549, upper: 0.742),
     ElementKind.FIELD: ProbabilityRange(lower: 0.742, upper: 1.000),
   },
-  'ExpressionStatement_expression': {
+  .expressionStatementExpression: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.002),
@@ -804,12 +805,12 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.507, upper: 0.694),
     ElementKind.FIELD: ProbabilityRange(lower: 0.694, upper: 1.000),
   },
-  'ExtendsClause_superclass': {
+  .extendsClauseSuperclass: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.005),
     ElementKind.CLASS: ProbabilityRange(lower: 0.005, upper: 1.000),
   },
-  'ExtensionDeclaration_member': {
+  .extensionDeclarationMember: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.002, upper: 0.004),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.006, upper: 0.011),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.011, upper: 0.020),
@@ -817,7 +818,7 @@ defaultElementKindRelevance = {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.032, upper: 0.054),
     ElementKind.CLASS: ProbabilityRange(lower: 0.281, upper: 1.000),
   },
-  'ExtensionOnClause_extendedType': {
+  .extensionOnClauseExtendedType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.009),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.009, upper: 0.019),
@@ -826,14 +827,14 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.047, upper: 0.117),
     ElementKind.CLASS: ProbabilityRange(lower: 0.117, upper: 1.000),
   },
-  'ExtensionTypeDeclaration_member': {
+  .extensionTypeDeclarationMember: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.012),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.012, upper: 0.021),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.054, upper: 0.126),
     ElementKind.CLASS: ProbabilityRange(lower: 0.532, upper: 1.000),
   },
-  'FieldDeclaration_fields': {
+  .fieldDeclarationFields: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -842,26 +843,7 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.010, upper: 0.015),
     ElementKind.CLASS: ProbabilityRange(lower: 0.188, upper: 0.378),
   },
-  'ForEachPartsWithDeclaration_loopVariable': {
-    ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.001),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.001, upper: 0.004),
-  },
-  'ForEachPartsWithPattern_iterable': {
-    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.006),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.006, upper: 0.028),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.028, upper: 0.062),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.062,
-      upper: 0.096,
-    ),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.096, upper: 0.294),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.294, upper: 0.497),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.497, upper: 1.000),
-  },
-  'ForEachPartsWithPattern_pattern': {
-    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 1.000),
-  },
-  'ForEachParts_iterable': {
+  .forEachPartsIterable: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -878,7 +860,26 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.329, upper: 0.561),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.561, upper: 1.000),
   },
-  'ForElement_body': {
+  .forEachPartsWithDeclarationLoopVariable: {
+    ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.001, upper: 0.004),
+  },
+  .forEachPartsWithPatternIterable: {
+    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.006),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.006, upper: 0.028),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.028, upper: 0.062),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.062,
+      upper: 0.096,
+    ),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.096, upper: 0.294),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.294, upper: 0.497),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.497, upper: 1.000),
+  },
+  .forEachPartsWithPatternPattern: {
+    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 1.000),
+  },
+  .forElementBody: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.001,
       upper: 0.002,
@@ -892,23 +893,23 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.175, upper: 0.420),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.674, upper: 1.000),
   },
-  'ForElement_forLoopParts': {
+  .forElementForLoopParts: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.CLASS: ProbabilityRange(lower: 0.001, upper: 0.029),
   },
-  'ForParts_condition': {
+  .forPartsCondition: {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'ForParts_updater': {
+  .forPartsUpdater: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.001, upper: 1.000),
   },
-  'ForStatement_forLoopParts': {
+  .forStatementForLoopParts: {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.CLASS: ProbabilityRange(lower: 0.001, upper: 0.055),
   },
-  'FormalParameterList_parameter': {
+  .formalParameterListParameter: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.006, upper: 0.010),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.010, upper: 0.013),
@@ -917,7 +918,7 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.048, upper: 0.066),
     ElementKind.CLASS: ProbabilityRange(lower: 0.467, upper: 1.000),
   },
-  'FunctionDeclaration_returnType': {
+  .functionDeclarationReturnType: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.003, upper: 0.007),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.007, upper: 0.011),
@@ -925,7 +926,7 @@ defaultElementKindRelevance = {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.034, upper: 0.063),
     ElementKind.CLASS: ProbabilityRange(lower: 0.235, upper: 1.000),
   },
-  'GenericTypeAlias_type': {
+  .genericTypeAliasType: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.006, upper: 0.011),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.017, upper: 0.025),
@@ -933,7 +934,7 @@ defaultElementKindRelevance = {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.036, upper: 0.066),
     ElementKind.CLASS: ProbabilityRange(lower: 0.248, upper: 1.000),
   },
-  'HideCombinator_hiddenName': {
+  .hideCombinatorHiddenName: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.010),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.010, upper: 0.025),
     ElementKind.ENUM: ProbabilityRange(lower: 0.025, upper: 0.045),
@@ -942,7 +943,7 @@ defaultElementKindRelevance = {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.095, upper: 0.155),
     ElementKind.CLASS: ProbabilityRange(lower: 0.155, upper: 1.000),
   },
-  'IfElement_condition': {
+  .ifElementCondition: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -958,7 +959,7 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.258, upper: 0.610),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.610, upper: 1.000),
   },
-  'IfElement_elseElement': {
+  .ifElementElseElement: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.005, upper: 0.007),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.012, upper: 0.017),
@@ -972,7 +973,7 @@ defaultElementKindRelevance = {
     ElementKind.METHOD: ProbabilityRange(lower: 0.107, upper: 0.173),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.588, upper: 1.000),
   },
-  'IfElement_thenElement': {
+  .ifElementThenElement: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.003, upper: 0.011),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.011,
@@ -987,7 +988,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.308, upper: 0.421),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.421, upper: 1.000),
   },
-  'IfStatement_afterThen': {
+  .ifStatementAfterThen: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1006,7 +1007,7 @@ defaultElementKindRelevance = {
     ElementKind.METHOD: ProbabilityRange(lower: 0.179, upper: 0.220),
     ElementKind.FIELD: ProbabilityRange(lower: 0.220, upper: 0.282),
   },
-  'IfStatement_condition': {
+  .ifStatementCondition: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1025,14 +1026,14 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.263, upper: 0.481),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.481, upper: 1.000),
   },
-  'IfStatement_elseStatement': {
+  .ifStatementElseStatement: {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.006),
     ElementKind.FIELD: ProbabilityRange(lower: 0.012, upper: 0.021),
   },
-  'IfStatement_thenStatement': {
+  .ifStatementThenStatement: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -1046,13 +1047,13 @@ defaultElementKindRelevance = {
     ElementKind.METHOD: ProbabilityRange(lower: 0.131, upper: 0.176),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.176, upper: 0.235),
   },
-  'ImplementsClause_interface': {
+  .implementsClauseInterface: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.012),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.012, upper: 0.026),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.026, upper: 0.098),
     ElementKind.CLASS: ProbabilityRange(lower: 0.098, upper: 1.000),
   },
-  'IndexExpression_index': {
+  .indexExpressionIndex: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -1069,11 +1070,11 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.159, upper: 0.459),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.459, upper: 1.000),
   },
-  'InstanceCreationExpression_constructorName': {
+  .instanceCreationExpressionConstructorName: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.010),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.010, upper: 1.000),
   },
-  'InterpolationExpression_expression': {
+  .interpolationExpressionExpression: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.004, upper: 0.006),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.006, upper: 0.007),
@@ -1090,7 +1091,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.266, upper: 0.580),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.580, upper: 1.000),
   },
-  'IsExpression_type': {
+  .isExpressionType: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.004),
@@ -1099,7 +1100,7 @@ defaultElementKindRelevance = {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.023, upper: 0.034),
     ElementKind.CLASS: ProbabilityRange(lower: 0.034, upper: 1.000),
   },
-  'ListLiteral_element': {
+  .listLiteralElement: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.002),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -1117,13 +1118,13 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.209, upper: 0.258),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.472, upper: 1.000),
   },
-  'LogicalOrPattern_rightOperand': {
+  .logicalOrPatternRightOperand: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.031),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.031, upper: 0.099),
     ElementKind.CLASS: ProbabilityRange(lower: 0.099, upper: 0.325),
     ElementKind.ENUM: ProbabilityRange(lower: 0.325, upper: 1.000),
   },
-  'MapLiteralEntry_value': {
+  .mapLiteralEntryValue: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -1140,10 +1141,10 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.495, upper: 0.732),
     ElementKind.FIELD: ProbabilityRange(lower: 0.732, upper: 1.000),
   },
-  'MapPatternEntry_value': {
+  .mapPatternEntryValue: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.150),
   },
-  'MethodDeclaration_returnType': {
+  .methodDeclarationReturnType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.005),
@@ -1152,7 +1153,7 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.015, upper: 0.027),
     ElementKind.CLASS: ProbabilityRange(lower: 0.255, upper: 1.000),
   },
-  'MixinDeclaration_member': {
+  .mixinDeclarationMember: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.007),
@@ -1160,7 +1161,7 @@ defaultElementKindRelevance = {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.016, upper: 0.029),
     ElementKind.CLASS: ProbabilityRange(lower: 0.398, upper: 1.000),
   },
-  'NullAwareElement_value': {
+  .nullAwareElementValue: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.005, upper: 0.016),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.016, upper: 0.086),
     ElementKind.CLASS: ProbabilityRange(lower: 0.086, upper: 0.160),
@@ -1169,18 +1170,18 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.369, upper: 0.631),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.631, upper: 1.000),
   },
-  'ObjectPattern_type': {
+  .objectPatternType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.005, upper: 0.022),
     ElementKind.CLASS: ProbabilityRange(lower: 0.022, upper: 1.000),
   },
-  'OnClause_superclassConstraint': {
+  .onClauseSuperclassConstraint: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.289),
     ElementKind.CLASS: ProbabilityRange(lower: 0.289, upper: 1.000),
   },
-  'ParenthesizedExpression_expression': {
+  .parenthesizedExpressionExpression: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.004, upper: 0.010),
@@ -1195,7 +1196,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.324, upper: 0.615),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.615, upper: 1.000),
   },
-  'PatternField_pattern': {
+  .patternFieldPattern: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.024, upper: 0.036),
@@ -1204,7 +1205,7 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.206, upper: 0.288),
     ElementKind.FIELD: ProbabilityRange(lower: 0.288, upper: 1.000),
   },
-  'PatternVariableDeclaration_expression': {
+  .patternVariableDeclarationExpression: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.028),
     ElementKind.CLASS: ProbabilityRange(lower: 0.028, upper: 0.070),
     ElementKind.FIELD: ProbabilityRange(lower: 0.126, upper: 0.213),
@@ -1213,7 +1214,7 @@ defaultElementKindRelevance = {
     ElementKind.METHOD: ProbabilityRange(lower: 0.469, upper: 0.640),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.640, upper: 0.811),
   },
-  'PrefixExpression_!_operand': {
+  .prefixExpressionBangOperand: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -1230,16 +1231,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.353, upper: 0.610),
     ElementKind.FIELD: ProbabilityRange(lower: 0.610, upper: 1.000),
   },
-  'PrefixExpression_++_operand': {
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.004),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.004,
-      upper: 0.020,
-    ),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.020, upper: 0.328),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.328, upper: 1.000),
-  },
-  'PrefixExpression_-_operand': {
+  .prefixExpressionMinusOperand: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.002, upper: 0.007),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.007, upper: 0.012),
@@ -1253,7 +1245,16 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.301, upper: 0.609),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.609, upper: 1.000),
   },
-  'PrimaryConstructorDeclaration_fieldType': {
+  .prefixExpressionPlusPlusOperand: {
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.004),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.004,
+      upper: 0.020,
+    ),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.020, upper: 0.328),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.328, upper: 1.000),
+  },
+  .primaryConstructorDeclarationFieldType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.008, upper: 0.013),
@@ -1262,12 +1263,12 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.046, upper: 0.061),
     ElementKind.CLASS: ProbabilityRange(lower: 0.671, upper: 1.000),
   },
-  'PropertyAccess_propertyName': {
+  .propertyAccessPropertyName: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.004),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.004, upper: 0.013),
     ElementKind.FIELD: ProbabilityRange(lower: 0.013, upper: 1.000),
   },
-  'RecordLiteral_fields': {
+  .recordLiteralFields: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.002, upper: 0.004),
     ElementKind.METHOD: ProbabilityRange(lower: 0.025, upper: 0.045),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.065, upper: 0.091),
@@ -1282,7 +1283,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.437, upper: 0.622),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.622, upper: 1.000),
   },
-  'RecordTypeAnnotation_fields': {
+  .recordTypeAnnotationFields: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.003, upper: 0.009),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.009, upper: 0.016),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.016, upper: 0.024),
@@ -1290,7 +1291,7 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.034, upper: 0.066),
     ElementKind.CLASS: ProbabilityRange(lower: 0.066, upper: 1.000),
   },
-  'ReturnStatement_expression': {
+  .returnStatementExpression: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1309,7 +1310,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.514, upper: 0.690),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.690, upper: 1.000),
   },
-  'SetOrMapLiteral_element': {
+  .setOrMapLiteralElement: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.004),
@@ -1327,7 +1328,7 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.293, upper: 0.489),
     ElementKind.ENUM: ProbabilityRange(lower: 0.739, upper: 1.000),
   },
-  'ShowCombinator_shownName': {
+  .showCombinatorShownName: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.003, upper: 0.011),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.011, upper: 0.027),
@@ -1340,7 +1341,7 @@ defaultElementKindRelevance = {
     ),
     ElementKind.CLASS: ProbabilityRange(lower: 0.390, upper: 1.000),
   },
-  'SimpleFormalParameter_type': {
+  .simpleFormalParameterType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.006, upper: 0.012),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.012, upper: 0.019),
@@ -1349,7 +1350,7 @@ defaultElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.057, upper: 0.087),
     ElementKind.CLASS: ProbabilityRange(lower: 0.087, upper: 1.000),
   },
-  'SpreadElement_expression': {
+  .spreadElementExpression: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.ENUM: ProbabilityRange(lower: 0.004, upper: 0.008),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.011),
@@ -1365,7 +1366,7 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.456, upper: 0.675),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.675, upper: 1.000),
   },
-  'Statement': {
+  .statement: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1385,10 +1386,10 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.446, upper: 0.656),
     ElementKind.FIELD: ProbabilityRange(lower: 0.656, upper: 1.000),
   },
-  'SwitchCase_expression': {
+  .switchCaseExpression: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'SwitchExpressionCase_expression': {
+  .switchExpressionCaseExpression: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.003, upper: 0.007),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.061, upper: 0.079),
@@ -1405,7 +1406,7 @@ defaultElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.660, upper: 0.806),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.806, upper: 1.000),
   },
-  'SwitchExpressionCase_expression_withPatternVariables': {
+  .switchExpressionCaseExpressionWithPatternVariables: {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.006, upper: 0.016),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.044,
@@ -1419,7 +1420,7 @@ defaultElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.288, upper: 0.522),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.522, upper: 1.000),
   },
-  'SwitchExpression_expression': {
+  .switchExpressionExpression: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.002, upper: 0.002),
     ElementKind.ENUM: ProbabilityRange(lower: 0.004, upper: 0.007),
@@ -1434,7 +1435,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.293, upper: 0.487),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.487, upper: 1.000),
   },
-  'SwitchExpression_pattern': {
+  .switchExpressionPattern: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -1447,7 +1448,7 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.141, upper: 0.307),
     ElementKind.ENUM: ProbabilityRange(lower: 0.307, upper: 1.000),
   },
-  'SwitchMember_statement': {
+  .switchMemberStatement: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -1461,7 +1462,7 @@ defaultElementKindRelevance = {
     ElementKind.METHOD: ProbabilityRange(lower: 0.195, upper: 0.263),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.442, upper: 0.557),
   },
-  'SwitchPatternCase_pattern': {
+  .switchPatternCasePattern: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.004, upper: 0.008),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.008, upper: 0.013),
@@ -1473,7 +1474,7 @@ defaultElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.069, upper: 0.292),
     ElementKind.ENUM: ProbabilityRange(lower: 0.292, upper: 1.000),
   },
-  'SwitchStatement_expression': {
+  .switchStatementExpression: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.004),
@@ -1488,7 +1489,7 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.234, upper: 0.544),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.544, upper: 1.000),
   },
-  'ThrowExpression_expression': {
+  .throwExpressionExpression: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.FIELD: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.002, upper: 0.004),
@@ -1498,7 +1499,7 @@ defaultElementKindRelevance = {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.018, upper: 0.026),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.148, upper: 1.000),
   },
-  'TryStatement_catch': {
+  .tryStatementCatch: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.006, upper: 0.007),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.011, upper: 0.014),
@@ -1512,7 +1513,7 @@ defaultElementKindRelevance = {
     ElementKind.METHOD: ProbabilityRange(lower: 0.083, upper: 0.101),
     ElementKind.FIELD: ProbabilityRange(lower: 0.164, upper: 0.203),
   },
-  'TypeArgumentList_argument': {
+  .typeArgumentListArgument: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.002, upper: 0.004),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.004, upper: 0.011),
@@ -1521,22 +1522,13 @@ defaultElementKindRelevance = {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.033, upper: 0.080),
     ElementKind.CLASS: ProbabilityRange(lower: 0.296, upper: 1.000),
   },
-  'TypeParameter_bound': {
+  .typeParameterBound: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.007),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.007, upper: 0.078),
     ElementKind.CLASS: ProbabilityRange(lower: 0.078, upper: 1.000),
   },
-  'VariableDeclarationList_type': {
-    ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
-    ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.002, upper: 0.004),
-    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.004, upper: 0.008),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.013),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.021, upper: 0.051),
-    ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.051, upper: 0.086),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.086, upper: 1.000),
-  },
-  'VariableDeclaration_initializer': {
+  .variableDeclarationInitializer: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -1555,7 +1547,16 @@ defaultElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.647, upper: 0.820),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.820, upper: 1.000),
   },
-  'WhenClause_expression': {
+  .variableDeclarationListType: {
+    ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
+    ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.002, upper: 0.004),
+    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.004, upper: 0.008),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.013),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.021, upper: 0.051),
+    ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.051, upper: 0.086),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.086, upper: 1.000),
+  },
+  .whenClauseExpression: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.004, upper: 0.008),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.012),
     ElementKind.CLASS: ProbabilityRange(lower: 0.012, upper: 0.021),
@@ -1564,7 +1565,7 @@ defaultElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.074, upper: 0.420),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.420, upper: 1.000),
   },
-  'WhileStatement_condition': {
+  .whileStatementCondition: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.CLASS: ProbabilityRange(lower: 0.002, upper: 0.006),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.006, upper: 0.011),
@@ -1578,13 +1579,13 @@ defaultElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.249, upper: 0.435),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.435, upper: 1.000),
   },
-  'WithClause_mixinType': {
+  .withClauseMixinType: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.CLASS: ProbabilityRange(lower: 0.002, upper: 0.114),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.114, upper: 1.000),
   },
-  'YieldStatement_expression': {
+  .yieldStatementExpression: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.000,
       upper: 0.004,
@@ -1600,28 +1601,18 @@ defaultElementKindRelevance = {
   },
 };
 
-const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
-  'ArgumentList_annotation_named': {
+const Map<CompletionLocation, Map<String, ProbabilityRange>>
+defaultKeywordRelevance = {
+  .argumentListAnnotationNamed: {
     'true': ProbabilityRange(lower: 0.057, upper: 0.287),
     'false': ProbabilityRange(lower: 0.287, upper: 0.582),
   },
-  'ArgumentList_annotation_unnamed': {
+  .argumentListAnnotationUnnamed: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.029),
     'null': ProbabilityRange(lower: 0.057, upper: 0.086),
     'false': ProbabilityRange(lower: 0.457, upper: 1.000),
   },
-  'ArgumentList_constructorRedirect_named': {
-    'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
-    'false': ProbabilityRange(lower: 0.036, upper: 0.053),
-    'true': ProbabilityRange(lower: 0.053, upper: 0.076),
-    'null': ProbabilityRange(lower: 0.103, upper: 0.130),
-    'const': ProbabilityRange(lower: 0.130, upper: 0.166),
-  },
-  'ArgumentList_constructorRedirect_unnamed': {
-    'null': ProbabilityRange(lower: 0.016, upper: 0.032),
-    'const': ProbabilityRange(lower: 0.032, upper: 0.065),
-  },
-  'ArgumentList_constructor_named': {
+  .argumentListConstructorNamed: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
     'await': ProbabilityRange(lower: 0.002, upper: 0.004),
     'null': ProbabilityRange(lower: 0.004, upper: 0.007),
@@ -1630,7 +1621,18 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'true': ProbabilityRange(lower: 0.084, upper: 0.113),
     'const': ProbabilityRange(lower: 0.144, upper: 0.177),
   },
-  'ArgumentList_constructor_unnamed': {
+  .argumentListConstructorRedirectNamed: {
+    'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
+    'false': ProbabilityRange(lower: 0.036, upper: 0.053),
+    'true': ProbabilityRange(lower: 0.053, upper: 0.076),
+    'null': ProbabilityRange(lower: 0.103, upper: 0.130),
+    'const': ProbabilityRange(lower: 0.130, upper: 0.166),
+  },
+  .argumentListConstructorRedirectUnnamed: {
+    'null': ProbabilityRange(lower: 0.016, upper: 0.032),
+    'const': ProbabilityRange(lower: 0.032, upper: 0.065),
+  },
+  .argumentListConstructorUnnamed: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'true': ProbabilityRange(lower: 0.000, upper: 0.005),
     'await': ProbabilityRange(lower: 0.005, upper: 0.013),
@@ -1639,16 +1641,16 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.060, upper: 0.079),
     'const': ProbabilityRange(lower: 0.103, upper: 0.128),
   },
-  'ArgumentList_enumConstantArguments_named': {
+  .argumentListEnumConstantArgumentsNamed: {
     'false': ProbabilityRange(lower: 0.194, upper: 0.299),
     'true': ProbabilityRange(lower: 0.299, upper: 0.583),
   },
-  'ArgumentList_enumConstantArguments_unnamed': {
+  .argumentListEnumConstantArgumentsUnnamed: {
     'false': ProbabilityRange(lower: 0.000, upper: 0.008),
     'true': ProbabilityRange(lower: 0.008, upper: 0.021),
     'null': ProbabilityRange(lower: 0.088, upper: 0.130),
   },
-  'ArgumentList_function_named': {
+  .argumentListFunctionNamed: {
     'await': ProbabilityRange(lower: 0.002, upper: 0.004),
     'this': ProbabilityRange(lower: 0.004, upper: 0.008),
     'null': ProbabilityRange(lower: 0.024, upper: 0.045),
@@ -1656,7 +1658,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.169, upper: 0.199),
     'true': ProbabilityRange(lower: 0.234, upper: 0.270),
   },
-  'ArgumentList_function_unnamed': {
+  .argumentListFunctionUnnamed: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'await': ProbabilityRange(lower: 0.000, upper: 0.001),
     'const': ProbabilityRange(lower: 0.002, upper: 0.005),
@@ -1665,7 +1667,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.011, upper: 0.015),
     'this': ProbabilityRange(lower: 0.025, upper: 0.031),
   },
-  'ArgumentList_method_named': {
+  .argumentListMethodNamed: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
     'await': ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -1674,7 +1676,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'false': ProbabilityRange(lower: 0.105, upper: 0.142),
     'true': ProbabilityRange(lower: 0.257, upper: 0.325),
   },
-  'ArgumentList_method_unnamed': {
+  .argumentListMethodUnnamed: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'null': ProbabilityRange(lower: 0.000, upper: 0.003),
@@ -1684,7 +1686,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.019, upper: 0.026),
     'this': ProbabilityRange(lower: 0.026, upper: 0.033),
   },
-  'ArgumentList_widgetConstructor_named': {
+  .argumentListWidgetConstructorNamed: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.000),
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -1694,7 +1696,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'true': ProbabilityRange(lower: 0.028, upper: 0.046),
     'const': ProbabilityRange(lower: 0.277, upper: 0.375),
   },
-  'ArgumentList_widgetConstructor_unnamed': {
+  .argumentListWidgetConstructorUnnamed: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.000),
     'false': ProbabilityRange(lower: 0.000, upper: 0.000),
     'await': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1703,19 +1705,17 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'this': ProbabilityRange(lower: 0.003, upper: 0.005),
     'switch': ProbabilityRange(lower: 0.005, upper: 0.006),
   },
-  'AsExpression_type': {
-    'dynamic': ProbabilityRange(lower: 0.000, upper: 0.001),
-  },
-  'AssertInitializer_condition': {
+  .asExpressionType: {'dynamic': ProbabilityRange(lower: 0.000, upper: 0.001)},
+  .assertInitializerCondition: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.003),
     'false': ProbabilityRange(lower: 0.018, upper: 0.025),
   },
-  'AssertStatement_condition': {
+  .assertStatementCondition: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.001),
     'this': ProbabilityRange(lower: 0.002, upper: 0.007),
     'false': ProbabilityRange(lower: 0.029, upper: 0.045),
   },
-  'AssignmentExpression_rightHandSide': {
+  .assignmentExpressionRightHandSide: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.001, upper: 0.001),
     'this': ProbabilityRange(lower: 0.001, upper: 0.004),
@@ -1725,22 +1725,14 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.225, upper: 0.302),
     'true': ProbabilityRange(lower: 0.302, upper: 0.381),
   },
-  'AwaitExpression_expression': {
+  .awaitExpressionExpression: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'const': ProbabilityRange(lower: 0.001, upper: 0.001),
     'this': ProbabilityRange(lower: 0.002, upper: 0.003),
     'super': ProbabilityRange(lower: 0.003, upper: 0.009),
   },
-  'BinaryExpression_!=_rightOperand': {
-    'const': ProbabilityRange(lower: 0.000, upper: 0.000),
-    'await': ProbabilityRange(lower: 0.000, upper: 0.000),
-    'this': ProbabilityRange(lower: 0.002, upper: 0.003),
-    'false': ProbabilityRange(lower: 0.004, upper: 0.006),
-    'true': ProbabilityRange(lower: 0.017, upper: 0.031),
-    'null': ProbabilityRange(lower: 0.230, upper: 1.000),
-  },
-  'BinaryExpression_&&_rightOperand': {
+  .binaryExpressionAmpersandAmpersandRightOperand: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'false': ProbabilityRange(lower: 0.000, upper: 0.000),
     'super': ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -1748,23 +1740,26 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.004, upper: 0.007),
     'await': ProbabilityRange(lower: 0.007, upper: 0.013),
   },
-  'BinaryExpression_+_rightOperand': {
-    'this': ProbabilityRange(lower: 0.000, upper: 0.000),
-    'await': ProbabilityRange(lower: 0.000, upper: 0.001),
-    'const': ProbabilityRange(lower: 0.001, upper: 0.003),
+  .binaryExpressionBangEqRightOperand: {
+    'const': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'await': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'this': ProbabilityRange(lower: 0.002, upper: 0.003),
+    'false': ProbabilityRange(lower: 0.004, upper: 0.006),
+    'true': ProbabilityRange(lower: 0.017, upper: 0.031),
+    'null': ProbabilityRange(lower: 0.230, upper: 1.000),
   },
-  'BinaryExpression_-_rightOperand': {
-    'this': ProbabilityRange(lower: 0.001, upper: 0.002),
-    'const': ProbabilityRange(lower: 0.002, upper: 0.004),
+  .binaryExpressionBarBarRightOperand: {
+    'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'const': ProbabilityRange(lower: 0.000, upper: 0.001),
+    'super': ProbabilityRange(lower: 0.001, upper: 0.001),
+    'false': ProbabilityRange(lower: 0.001, upper: 0.002),
+    'await': ProbabilityRange(lower: 0.006, upper: 0.008),
+    'this': ProbabilityRange(lower: 0.008, upper: 0.013),
   },
-  'BinaryExpression_<=_rightOperand': {
-    'const': ProbabilityRange(lower: 0.005, upper: 0.008),
-    'await': ProbabilityRange(lower: 0.013, upper: 0.018),
+  .binaryExpressionCaretRightOperand: {
+    'const': ProbabilityRange(lower: 0.012, upper: 0.024),
   },
-  'BinaryExpression_<_rightOperand': {
-    'const': ProbabilityRange(lower: 0.022, upper: 0.037),
-  },
-  'BinaryExpression_==_rightOperand': {
+  .binaryExpressionEqEqRightOperand: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.004, upper: 0.005),
     'const': ProbabilityRange(lower: 0.007, upper: 0.009),
@@ -1772,13 +1767,29 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'true': ProbabilityRange(lower: 0.059, upper: 0.104),
     'null': ProbabilityRange(lower: 0.485, upper: 1.000),
   },
-  'BinaryExpression_>=_rightOperand': {
+  .binaryExpressionGtEqRightOperand: {
     'const': ProbabilityRange(lower: 0.021, upper: 0.029),
   },
-  'BinaryExpression_>_rightOperand': {
+  .binaryExpressionGtRightOperand: {
     'const': ProbabilityRange(lower: 0.013, upper: 0.029),
   },
-  'BinaryExpression_??_rightOperand': {
+  .binaryExpressionLtEqRightOperand: {
+    'const': ProbabilityRange(lower: 0.005, upper: 0.008),
+    'await': ProbabilityRange(lower: 0.013, upper: 0.018),
+  },
+  .binaryExpressionLtRightOperand: {
+    'const': ProbabilityRange(lower: 0.022, upper: 0.037),
+  },
+  .binaryExpressionMinusRightOperand: {
+    'this': ProbabilityRange(lower: 0.001, upper: 0.002),
+    'const': ProbabilityRange(lower: 0.002, upper: 0.004),
+  },
+  .binaryExpressionPlusRightOperand: {
+    'this': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'await': ProbabilityRange(lower: 0.000, upper: 0.001),
+    'const': ProbabilityRange(lower: 0.001, upper: 0.003),
+  },
+  .binaryExpressionQuestionQuestionRightOperand: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.001),
     'switch': ProbabilityRange(lower: 0.001, upper: 0.002),
     'await': ProbabilityRange(lower: 0.006, upper: 0.015),
@@ -1787,22 +1798,11 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.541, upper: 0.639),
     'this': ProbabilityRange(lower: 0.639, upper: 0.775),
   },
-  'BinaryExpression_^_rightOperand': {
-    'const': ProbabilityRange(lower: 0.012, upper: 0.024),
-  },
-  'BinaryExpression_||_rightOperand': {
-    'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
-    'const': ProbabilityRange(lower: 0.000, upper: 0.001),
-    'super': ProbabilityRange(lower: 0.001, upper: 0.001),
-    'false': ProbabilityRange(lower: 0.001, upper: 0.002),
-    'await': ProbabilityRange(lower: 0.006, upper: 0.008),
-    'this': ProbabilityRange(lower: 0.008, upper: 0.013),
-  },
-  'BlockFunctionBody_start': {
+  .blockFunctionBodyStart: {
     'sync': ProbabilityRange(lower: 0.000, upper: 0.005),
     'async': ProbabilityRange(lower: 0.005, upper: 1.000),
   },
-  'Block_statement': {
+  .blockStatement: {
     'do': ProbabilityRange(lower: 0.000, upper: 0.000),
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'late': ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -1826,19 +1826,19 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'if': ProbabilityRange(lower: 0.605, upper: 0.780),
     'final': ProbabilityRange(lower: 0.780, upper: 1.000),
   },
-  'BooleanLiteral_start': {
+  .booleanLiteralStart: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.477),
     'false': ProbabilityRange(lower: 0.477, upper: 1.000),
   },
-  'CaseClause_pattern': {
+  .caseClausePattern: {
     'var': ProbabilityRange(lower: 0.066, upper: 0.214),
     'final': ProbabilityRange(lower: 0.214, upper: 1.000),
   },
-  'ClassDeclaration_extends': {
+  .classDeclarationExtends: {
     'implements': ProbabilityRange(lower: 0.000, upper: 0.104),
     'with': ProbabilityRange(lower: 0.104, upper: 1.000),
   },
-  'ClassDeclaration_member': {
+  .classDeclarationMember: {
     'abstract': ProbabilityRange(lower: 0.000, upper: 0.000),
     'get': ProbabilityRange(lower: 0.000, upper: 0.000),
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1852,15 +1852,15 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'void': ProbabilityRange(lower: 0.218, upper: 0.326),
     'final': ProbabilityRange(lower: 0.326, upper: 0.573),
   },
-  'ClassDeclaration_name': {
+  .classDeclarationName: {
     'with': ProbabilityRange(lower: 0.000, upper: 0.027),
     'implements': ProbabilityRange(lower: 0.027, upper: 0.074),
     'extends': ProbabilityRange(lower: 0.074, upper: 1.000),
   },
-  'ClassDeclaration_with': {
+  .classDeclarationWith: {
     'implements': ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'CompilationUnit_declaration': {
+  .compilationUnitDeclaration: {
     'external': ProbabilityRange(lower: 0.000, upper: 0.000),
     'interface': ProbabilityRange(lower: 0.000, upper: 0.000),
     'var': ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -1878,7 +1878,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'final': ProbabilityRange(lower: 0.250, upper: 0.343),
     'class': ProbabilityRange(lower: 0.514, upper: 1.000),
   },
-  'CompilationUnit_directive': {
+  .compilationUnitDirective: {
     'interface': ProbabilityRange(lower: 0.000, upper: 0.000),
     'external': ProbabilityRange(lower: 0.000, upper: 0.000),
     'var': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -1899,7 +1899,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'class': ProbabilityRange(lower: 0.109, upper: 0.194),
     'import': ProbabilityRange(lower: 0.194, upper: 1.000),
   },
-  'CompilationUnit_start': {
+  .compilationUnitStart: {
     'external': ProbabilityRange(lower: 0.000, upper: 0.001),
     'var': ProbabilityRange(lower: 0.001, upper: 0.001),
     'interface': ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -1921,7 +1921,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'class': ProbabilityRange(lower: 0.267, upper: 0.544),
     'import': ProbabilityRange(lower: 0.544, upper: 1.000),
   },
-  'ConditionalExpression_elseExpression': {
+  .conditionalExpressionElseExpression: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.001),
     'switch': ProbabilityRange(lower: 0.001, upper: 0.001),
     'true': ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -1931,7 +1931,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.096, upper: 0.130),
     'null': ProbabilityRange(lower: 0.770, upper: 1.000),
   },
-  'ConditionalExpression_thenExpression': {
+  .conditionalExpressionThenExpression: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.000),
     'super': ProbabilityRange(lower: 0.000, upper: 0.001),
     'false': ProbabilityRange(lower: 0.003, upper: 0.004),
@@ -1941,37 +1941,37 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.146, upper: 0.187),
     'null': ProbabilityRange(lower: 0.631, upper: 0.772),
   },
-  'ConstantPattern_expression': {
+  .constantPatternExpression: {
     'false': ProbabilityRange(lower: 0.001, upper: 0.007),
     'true': ProbabilityRange(lower: 0.007, upper: 0.015),
     'null': ProbabilityRange(lower: 0.078, upper: 0.101),
   },
-  'ConstructorDeclaration_initializer': {
+  .constructorDeclarationInitializer: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.048),
     'assert': ProbabilityRange(lower: 0.048, upper: 0.148),
     'super': ProbabilityRange(lower: 0.148, upper: 0.491),
   },
-  'ConstructorFieldInitializer_expression': {
+  .constructorFieldInitializerExpression: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'true': ProbabilityRange(lower: 0.047, upper: 0.065),
     'const': ProbabilityRange(lower: 0.085, upper: 0.115),
     'false': ProbabilityRange(lower: 0.158, upper: 0.204),
     'null': ProbabilityRange(lower: 0.330, upper: 0.473),
   },
-  'DeclaredVariablePattern_type': {
+  .declaredVariablePatternType: {
     'dynamic': ProbabilityRange(lower: 0.011, upper: 0.016),
   },
-  'DefaultFormalParameter_defaultValue': {
+  .defaultFormalParameterDefaultValue: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.000),
     'true': ProbabilityRange(lower: 0.256, upper: 0.430),
     'const': ProbabilityRange(lower: 0.430, upper: 0.640),
     'false': ProbabilityRange(lower: 0.640, upper: 1.000),
   },
-  'DoStatement_condition': {
+  .doStatementCondition: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.033),
     'true': ProbabilityRange(lower: 0.033, upper: 0.133),
   },
-  'EnumDeclaration_member': {
+  .enumDeclarationMember: {
     'set': ProbabilityRange(lower: 0.001, upper: 0.003),
     'void': ProbabilityRange(lower: 0.003, upper: 0.006),
     'factory': ProbabilityRange(lower: 0.006, upper: 0.026),
@@ -1979,7 +1979,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'static': ProbabilityRange(lower: 0.214, upper: 0.467),
     'final': ProbabilityRange(lower: 0.467, upper: 0.723),
   },
-  'ExpressionFunctionBody_expression': {
+  .expressionFunctionBodyExpression: {
     'super': ProbabilityRange(lower: 0.002, upper: 0.004),
     'await': ProbabilityRange(lower: 0.004, upper: 0.006),
     'false': ProbabilityRange(lower: 0.006, upper: 0.011),
@@ -1990,10 +1990,10 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'switch': ProbabilityRange(lower: 0.052, upper: 0.064),
     'const': ProbabilityRange(lower: 0.102, upper: 0.125),
   },
-  'ExpressionFunctionBody_start': {
+  .expressionFunctionBodyStart: {
     'async': ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'ExpressionStatement_expression': {
+  .expressionStatementExpression: {
     'const': ProbabilityRange(lower: 0.000, upper: 0.000),
     'rethrow': ProbabilityRange(lower: 0.002, upper: 0.005),
     'this': ProbabilityRange(lower: 0.005, upper: 0.008),
@@ -2001,7 +2001,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'super': ProbabilityRange(lower: 0.043, upper: 0.071),
     'await': ProbabilityRange(lower: 0.265, upper: 0.361),
   },
-  'ExtensionDeclaration_member': {
+  .extensionDeclarationMember: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'set': ProbabilityRange(lower: 0.000, upper: 0.001),
     'external': ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -2009,13 +2009,13 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'static': ProbabilityRange(lower: 0.054, upper: 0.157),
     'void': ProbabilityRange(lower: 0.157, upper: 0.281),
   },
-  'ExtensionTypeDeclaration_member': {
+  .extensionTypeDeclarationMember: {
     'void': ProbabilityRange(lower: 0.021, upper: 0.054),
     'factory': ProbabilityRange(lower: 0.126, upper: 0.234),
     'static': ProbabilityRange(lower: 0.234, upper: 0.344),
     'external': ProbabilityRange(lower: 0.344, upper: 0.532),
   },
-  'FieldDeclaration_fields': {
+  .fieldDeclarationFields: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'void': ProbabilityRange(lower: 0.003, upper: 0.004),
     'var': ProbabilityRange(lower: 0.006, upper: 0.010),
@@ -2023,17 +2023,17 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.071, upper: 0.188),
     'final': ProbabilityRange(lower: 0.378, upper: 1.000),
   },
-  'ForEachPartsWithDeclaration_loopVariable': {
-    'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
-    'var': ProbabilityRange(lower: 0.004, upper: 0.084),
-    'final': ProbabilityRange(lower: 0.084, upper: 1.000),
-  },
-  'ForEachParts_iterable': {
+  .forEachPartsIterable: {
     'this': ProbabilityRange(lower: 0.001, upper: 0.004),
     'const': ProbabilityRange(lower: 0.004, upper: 0.008),
     'await': ProbabilityRange(lower: 0.014, upper: 0.021),
   },
-  'ForElement_body': {
+  .forEachPartsWithDeclarationLoopVariable: {
+    'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
+    'var': ProbabilityRange(lower: 0.004, upper: 0.084),
+    'final': ProbabilityRange(lower: 0.084, upper: 1.000),
+  },
+  .forElementBody: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
     'const': ProbabilityRange(lower: 0.002, upper: 0.004),
     'null': ProbabilityRange(lower: 0.004, upper: 0.005),
@@ -2042,16 +2042,16 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'for': ProbabilityRange(lower: 0.050, upper: 0.066),
     'if': ProbabilityRange(lower: 0.420, upper: 0.674),
   },
-  'ForElement_forLoopParts': {
+  .forElementForLoopParts: {
     'var': ProbabilityRange(lower: 0.029, upper: 0.160),
     'final': ProbabilityRange(lower: 0.160, upper: 1.000),
   },
-  'ForStatement_forLoopParts': {
+  .forStatementForLoopParts: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'var': ProbabilityRange(lower: 0.055, upper: 0.317),
     'final': ProbabilityRange(lower: 0.317, upper: 1.000),
   },
-  'FormalParameterList_parameter': {
+  .formalParameterListParameter: {
     'covariant': ProbabilityRange(lower: 0.001, upper: 0.002),
     'var': ProbabilityRange(lower: 0.002, upper: 0.003),
     'dynamic': ProbabilityRange(lower: 0.003, upper: 0.006),
@@ -2061,35 +2061,35 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'required': ProbabilityRange(lower: 0.131, upper: 0.282),
     'this': ProbabilityRange(lower: 0.282, upper: 0.467),
   },
-  'FunctionDeclaration_returnType': {
+  .functionDeclarationReturnType: {
     'dynamic': ProbabilityRange(lower: 0.011, upper: 0.022),
     'void': ProbabilityRange(lower: 0.063, upper: 0.235),
   },
-  'GenericTypeAlias_type': {
+  .genericTypeAliasType: {
     'dynamic': ProbabilityRange(lower: 0.003, upper: 0.006),
     'Function': ProbabilityRange(lower: 0.011, upper: 0.017),
     'void': ProbabilityRange(lower: 0.066, upper: 0.248),
   },
-  'IfElement_afterThen': {'else': ProbabilityRange(lower: 0.000, upper: 1.000)},
-  'IfElement_condition': {
+  .ifElementAfterThen: {'else': ProbabilityRange(lower: 0.000, upper: 1.000)},
+  .ifElementCondition: {
     'const': ProbabilityRange(lower: 0.000, upper: 0.001),
     'true': ProbabilityRange(lower: 0.001, upper: 0.001),
     'await': ProbabilityRange(lower: 0.002, upper: 0.003),
     'this': ProbabilityRange(lower: 0.003, upper: 0.005),
   },
-  'IfElement_elseElement': {
+  .ifElementElseElement: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.002),
     'for': ProbabilityRange(lower: 0.007, upper: 0.012),
     'const': ProbabilityRange(lower: 0.173, upper: 0.263),
     'if': ProbabilityRange(lower: 0.263, upper: 0.588),
   },
-  'IfElement_thenElement': {
+  .ifElementThenElement: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'if': ProbabilityRange(lower: 0.000, upper: 0.003),
     'for': ProbabilityRange(lower: 0.022, upper: 0.033),
     'const': ProbabilityRange(lower: 0.157, upper: 0.221),
   },
-  'IfStatement_afterThen': {
+  .ifStatementAfterThen: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'do': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -2114,17 +2114,17 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'if': ProbabilityRange(lower: 0.576, upper: 0.777),
     'final': ProbabilityRange(lower: 0.777, upper: 1.000),
   },
-  'IfStatement_condition': {
+  .ifStatementCondition: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.000),
     'const': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.001, upper: 0.002),
     'await': ProbabilityRange(lower: 0.004, upper: 0.010),
   },
-  'IfStatement_elseStatement': {
+  .ifStatementElseStatement: {
     'return': ProbabilityRange(lower: 0.006, upper: 0.012),
     'if': ProbabilityRange(lower: 0.021, upper: 1.000),
   },
-  'IfStatement_thenStatement': {
+  .ifStatementThenStatement: {
     'assert': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -2136,26 +2136,26 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'continue': ProbabilityRange(lower: 0.235, upper: 0.297),
     'return': ProbabilityRange(lower: 0.297, upper: 1.000),
   },
-  'ImportDirective_combinator': {
+  .importDirectiveCombinator: {
     'hide': ProbabilityRange(lower: 0.000, upper: 0.155),
     'show': ProbabilityRange(lower: 0.155, upper: 1.000),
   },
-  'ImportDirective_prefix': {
+  .importDirectivePrefix: {
     'if': ProbabilityRange(lower: 0.000, upper: 0.346),
     'show': ProbabilityRange(lower: 0.346, upper: 1.000),
   },
-  'ImportDirective_uri': {
+  .importDirectiveUri: {
     'deferred': ProbabilityRange(lower: 0.000, upper: 0.003),
     'if': ProbabilityRange(lower: 0.003, upper: 0.016),
     'hide': ProbabilityRange(lower: 0.016, upper: 0.080),
     'show': ProbabilityRange(lower: 0.080, upper: 0.423),
     'as': ProbabilityRange(lower: 0.423, upper: 1.000),
   },
-  'IndexExpression_index': {
+  .indexExpressionIndex: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.004, upper: 0.006),
   },
-  'InterpolationExpression_expression': {
+  .interpolationExpressionExpression: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.000),
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -2163,7 +2163,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'await': ProbabilityRange(lower: 0.001, upper: 0.002),
     'this': ProbabilityRange(lower: 0.002, upper: 0.004),
   },
-  'ListLiteral_element': {
+  .listLiteralElement: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'await': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -2174,10 +2174,10 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'if': ProbabilityRange(lower: 0.258, upper: 0.346),
     'const': ProbabilityRange(lower: 0.346, upper: 0.472),
   },
-  'LogicalOrPattern_rightOperand': {
+  .logicalOrPatternRightOperand: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.008),
   },
-  'MapLiteralEntry_value': {
+  .mapLiteralEntryValue: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
     'null': ProbabilityRange(lower: 0.003, upper: 0.008),
@@ -2186,14 +2186,14 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'await': ProbabilityRange(lower: 0.056, upper: 0.073),
     'true': ProbabilityRange(lower: 0.113, upper: 0.144),
   },
-  'MapPatternEntry_value': {
+  .mapPatternEntryValue: {
     'final': ProbabilityRange(lower: 0.150, upper: 1.000),
   },
-  'MethodDeclaration_returnType': {
+  .methodDeclarationReturnType: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.001),
     'void': ProbabilityRange(lower: 0.027, upper: 0.255),
   },
-  'MixinDeclaration_member': {
+  .mixinDeclarationMember: {
     'abstract': ProbabilityRange(lower: 0.000, upper: 0.000),
     'var': ProbabilityRange(lower: 0.000, upper: 0.001),
     'set': ProbabilityRange(lower: 0.029, upper: 0.042),
@@ -2202,21 +2202,21 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'final': ProbabilityRange(lower: 0.108, upper: 0.160),
     'void': ProbabilityRange(lower: 0.160, upper: 0.398),
   },
-  'MixinDeclaration_name': {
+  .mixinDeclarationName: {
     'implements': ProbabilityRange(lower: 0.000, upper: 0.035),
     'on': ProbabilityRange(lower: 0.035, upper: 1.000),
   },
-  'NullAwareElement_value': {
+  .nullAwareElementValue: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.005),
   },
-  'ParenthesizedExpression_expression': {
+  .parenthesizedExpressionExpression: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.000),
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'throw': ProbabilityRange(lower: 0.002, upper: 0.004),
     'this': ProbabilityRange(lower: 0.042, upper: 0.060),
     'await': ProbabilityRange(lower: 0.084, upper: 0.143),
   },
-  'PatternField_pattern': {
+  .patternFieldPattern: {
     'dynamic': ProbabilityRange(lower: 0.002, upper: 0.003),
     'false': ProbabilityRange(lower: 0.003, upper: 0.014),
     'var': ProbabilityRange(lower: 0.014, upper: 0.024),
@@ -2224,17 +2224,17 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.103, upper: 0.133),
     'final': ProbabilityRange(lower: 0.133, upper: 0.206),
   },
-  'PatternVariableDeclaration_expression': {
+  .patternVariableDeclarationExpression: {
     'switch': ProbabilityRange(lower: 0.070, upper: 0.126),
     'await': ProbabilityRange(lower: 0.811, upper: 1.000),
   },
-  'PrefixExpression_!_operand': {
+  .prefixExpressionBangOperand: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
     'const': ProbabilityRange(lower: 0.002, upper: 0.003),
     'await': ProbabilityRange(lower: 0.012, upper: 0.034),
   },
-  'PrimaryConstructorDeclaration_fieldType': {
+  .primaryConstructorDeclarationFieldType: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'void': ProbabilityRange(lower: 0.003, upper: 0.008),
     'this': ProbabilityRange(lower: 0.013, upper: 0.021),
@@ -2243,7 +2243,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'super': ProbabilityRange(lower: 0.244, upper: 0.420),
     'final': ProbabilityRange(lower: 0.420, upper: 0.671),
   },
-  'RecordLiteral_fields': {
+  .recordLiteralFields: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.001),
     'this': ProbabilityRange(lower: 0.001, upper: 0.002),
     'await': ProbabilityRange(lower: 0.004, upper: 0.013),
@@ -2252,11 +2252,11 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'false': ProbabilityRange(lower: 0.121, upper: 0.151),
     'null': ProbabilityRange(lower: 0.345, upper: 0.437),
   },
-  'RecordTypeAnnotation_fields': {
+  .recordTypeAnnotationFields: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'void': ProbabilityRange(lower: 0.000, upper: 0.003),
   },
-  'ReturnStatement_expression': {
+  .returnStatementExpression: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.001, upper: 0.003),
     'super': ProbabilityRange(lower: 0.003, upper: 0.006),
@@ -2267,7 +2267,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'false': ProbabilityRange(lower: 0.291, upper: 0.348),
     'null': ProbabilityRange(lower: 0.417, upper: 0.514),
   },
-  'SetOrMapLiteral_element': {
+  .setOrMapLiteralElement: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.001),
     'true': ProbabilityRange(lower: 0.002, upper: 0.002),
     'false': ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -2275,18 +2275,18 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'for': ProbabilityRange(lower: 0.189, upper: 0.293),
     'if': ProbabilityRange(lower: 0.489, upper: 0.739),
   },
-  'SimpleFormalParameter_type': {
+  .simpleFormalParameterType: {
     'dynamic': ProbabilityRange(lower: 0.001, upper: 0.006),
     'void': ProbabilityRange(lower: 0.019, upper: 0.027),
   },
-  'SpreadElement_expression': {
+  .spreadElementExpression: {
     'this': ProbabilityRange(lower: 0.001, upper: 0.002),
     'switch': ProbabilityRange(lower: 0.002, upper: 0.004),
     'const': ProbabilityRange(lower: 0.011, upper: 0.014),
     'super': ProbabilityRange(lower: 0.023, upper: 0.032),
     'await': ProbabilityRange(lower: 0.032, upper: 0.043),
   },
-  'SwitchExpressionCase_expression': {
+  .switchExpressionCaseExpression: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.001, upper: 0.001),
     'switch': ProbabilityRange(lower: 0.001, upper: 0.003),
@@ -2297,18 +2297,18 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.128, upper: 0.175),
     'const': ProbabilityRange(lower: 0.229, upper: 0.295),
   },
-  'SwitchExpressionCase_expression_withPatternVariables': {
+  .switchExpressionCaseExpressionWithPatternVariables: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.003),
     'switch': ProbabilityRange(lower: 0.003, upper: 0.006),
     'false': ProbabilityRange(lower: 0.016, upper: 0.028),
     'true': ProbabilityRange(lower: 0.028, upper: 0.044),
   },
-  'SwitchExpression_expression': {
+  .switchExpressionExpression: {
     'null': ProbabilityRange(lower: 0.001, upper: 0.002),
     'await': ProbabilityRange(lower: 0.002, upper: 0.004),
     'this': ProbabilityRange(lower: 0.032, upper: 0.128),
   },
-  'SwitchExpression_pattern': {
+  .switchExpressionPattern: {
     'var': ProbabilityRange(lower: 0.002, upper: 0.005),
     'true': ProbabilityRange(lower: 0.005, upper: 0.010),
     'false': ProbabilityRange(lower: 0.010, upper: 0.014),
@@ -2316,7 +2316,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.042, upper: 0.061),
     'final': ProbabilityRange(lower: 0.112, upper: 0.141),
   },
-  'SwitchMember_statement': {
+  .switchMemberStatement: {
     'rethrow': ProbabilityRange(lower: 0.000, upper: 0.000),
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'void': ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -2334,7 +2334,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'break': ProbabilityRange(lower: 0.557, upper: 0.687),
     'return': ProbabilityRange(lower: 0.687, upper: 1.000),
   },
-  'SwitchPatternCase_pattern': {
+  .switchPatternCasePattern: {
     'var': ProbabilityRange(lower: 0.000, upper: 0.001),
     'true': ProbabilityRange(lower: 0.001, upper: 0.003),
     'false': ProbabilityRange(lower: 0.003, upper: 0.004),
@@ -2342,15 +2342,15 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.041, upper: 0.052),
     'final': ProbabilityRange(lower: 0.052, upper: 0.069),
   },
-  'SwitchStatement_expression': {
+  .switchStatementExpression: {
     'await': ProbabilityRange(lower: 0.004, upper: 0.006),
     'this': ProbabilityRange(lower: 0.036, upper: 0.078),
   },
-  'ThrowExpression_expression': {
+  .throwExpressionExpression: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.001),
     'const': ProbabilityRange(lower: 0.026, upper: 0.148),
   },
-  'TryStatement_catch': {
+  .tryStatementCatch: {
     'switch': ProbabilityRange(lower: 0.001, upper: 0.001),
     'void': ProbabilityRange(lower: 0.001, upper: 0.002),
     'super': ProbabilityRange(lower: 0.002, upper: 0.004),
@@ -2367,20 +2367,16 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'if': ProbabilityRange(lower: 0.608, upper: 0.788),
     'return': ProbabilityRange(lower: 0.788, upper: 1.000),
   },
-  'TryStatement_try': {
+  .tryStatementTry: {
     'finally': ProbabilityRange(lower: 0.000, upper: 0.085),
     'on': ProbabilityRange(lower: 0.085, upper: 0.247),
     'catch': ProbabilityRange(lower: 0.247, upper: 1.000),
   },
-  'TypeArgumentList_argument': {
+  .typeArgumentListArgument: {
     'dynamic': ProbabilityRange(lower: 0.080, upper: 0.184),
     'void': ProbabilityRange(lower: 0.184, upper: 0.296),
   },
-  'VariableDeclarationList_type': {
-    'dynamic': ProbabilityRange(lower: 0.001, upper: 0.002),
-    'void': ProbabilityRange(lower: 0.013, upper: 0.021),
-  },
-  'VariableDeclaration_initializer': {
+  .variableDeclarationInitializer: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.000),
     'super': ProbabilityRange(lower: 0.001, upper: 0.001),
     'this': ProbabilityRange(lower: 0.001, upper: 0.005),
@@ -2390,14 +2386,18 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
     'false': ProbabilityRange(lower: 0.049, upper: 0.083),
     'await': ProbabilityRange(lower: 0.253, upper: 0.364),
   },
-  'WhenClause_expression': {
+  .variableDeclarationListType: {
+    'dynamic': ProbabilityRange(lower: 0.001, upper: 0.002),
+    'void': ProbabilityRange(lower: 0.013, upper: 0.021),
+  },
+  .whenClauseExpression: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.004),
   },
-  'WhileStatement_condition': {
+  .whileStatementCondition: {
     'await': ProbabilityRange(lower: 0.041, upper: 0.054),
     'true': ProbabilityRange(lower: 0.110, upper: 0.249),
   },
-  'YieldStatement_expression': {
+  .yieldStatementExpression: {
     'false': ProbabilityRange(lower: 0.004, upper: 0.007),
     'await': ProbabilityRange(lower: 0.007, upper: 0.015),
     'this': ProbabilityRange(lower: 0.015, upper: 0.026),
@@ -2405,9 +2405,9 @@ const Map<String, Map<String, ProbabilityRange>> defaultKeywordRelevance = {
   },
 };
 
-const Map<String, Map<ElementKind, ProbabilityRange>>
+const Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
 defaultTestElementKindRelevance = {
-  'Annotation_name': {
+  .annotationName: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.CLASS: ProbabilityRange(lower: 0.002, upper: 0.099),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.099, upper: 0.225),
@@ -2416,36 +2416,17 @@ defaultTestElementKindRelevance = {
       upper: 1.000,
     ),
   },
-  'ArgumentList_annotation_named': {
+  .argumentListAnnotationNamed: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.008),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.008, upper: 0.023),
     ElementKind.CLASS: ProbabilityRange(lower: 0.023, upper: 0.038),
   },
-  'ArgumentList_annotation_unnamed': {
+  .argumentListAnnotationUnnamed: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.029, upper: 0.057),
     ElementKind.ENUM: ProbabilityRange(lower: 0.086, upper: 0.229),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.229, upper: 0.457),
   },
-  'ArgumentList_constructorRedirect_named': {
-    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.007),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.007,
-      upper: 0.013,
-    ),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.013, upper: 0.020),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.020, upper: 0.047),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.127, upper: 0.213),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.453, upper: 0.680),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.680, upper: 1.000),
-  },
-  'ArgumentList_constructorRedirect_unnamed': {
-    ElementKind.CLASS: ProbabilityRange(lower: 0.070, upper: 0.093),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.093, upper: 0.140),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.140, upper: 0.233),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.233, upper: 0.326),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.581, upper: 1.000),
-  },
-  'ArgumentList_constructor_named': {
+  .argumentListConstructorNamed: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -2462,7 +2443,26 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.514, upper: 0.731),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.731, upper: 1.000),
   },
-  'ArgumentList_constructor_unnamed': {
+  .argumentListConstructorRedirectNamed: {
+    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.007),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.007,
+      upper: 0.013,
+    ),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.013, upper: 0.020),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.020, upper: 0.047),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.127, upper: 0.213),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.453, upper: 0.680),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.680, upper: 1.000),
+  },
+  .argumentListConstructorRedirectUnnamed: {
+    ElementKind.CLASS: ProbabilityRange(lower: 0.070, upper: 0.093),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.093, upper: 0.140),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.140, upper: 0.233),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.233, upper: 0.326),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.581, upper: 1.000),
+  },
+  .argumentListConstructorUnnamed: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.METHOD: ProbabilityRange(lower: 0.002, upper: 0.003),
     ElementKind.FIELD: ProbabilityRange(lower: 0.023, upper: 0.036),
@@ -2478,7 +2478,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.461, upper: 0.673),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.673, upper: 1.000),
   },
-  'ArgumentList_enumConstantArguments_named': {
+  .argumentListEnumConstantArgumentsNamed: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.000,
       upper: 0.014,
@@ -2487,7 +2487,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.097, upper: 0.194),
     ElementKind.ENUM: ProbabilityRange(lower: 0.583, upper: 1.000),
   },
-  'ArgumentList_enumConstantArguments_unnamed': {
+  .argumentListEnumConstantArgumentsUnnamed: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.021, upper: 0.055),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.055,
@@ -2497,7 +2497,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.265, upper: 0.441),
     ElementKind.CLASS: ProbabilityRange(lower: 0.441, upper: 1.000),
   },
-  'ArgumentList_function_named': {
+  .argumentListFunctionNamed: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.013),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.013, upper: 0.026),
     ElementKind.FIELD: ProbabilityRange(lower: 0.026, upper: 0.039),
@@ -2506,7 +2506,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.303, upper: 0.410),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.410, upper: 0.668),
   },
-  'ArgumentList_function_unnamed': {
+  .argumentListFunctionUnnamed: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.METHOD: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.FIELD: ProbabilityRange(lower: 0.006, upper: 0.011),
@@ -2520,7 +2520,7 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.216, upper: 0.296),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.296, upper: 1.000),
   },
-  'ArgumentList_method_named': {
+  .argumentListMethodNamed: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -2536,7 +2536,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.485, upper: 0.607),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.742, upper: 1.000),
   },
-  'ArgumentList_method_unnamed': {
+  .argumentListMethodUnnamed: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -2555,7 +2555,7 @@ defaultTestElementKindRelevance = {
     ),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.598, upper: 1.000),
   },
-  'ArgumentList_widgetConstructor_named': {
+  .argumentListWidgetConstructorNamed: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.FIELD: ProbabilityRange(lower: 0.005, upper: 0.016),
@@ -2570,7 +2570,7 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.306, upper: 0.524),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.524, upper: 1.000),
   },
-  'ArgumentList_widgetConstructor_unnamed': {
+  .argumentListWidgetConstructorUnnamed: {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.005),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.005,
@@ -2582,7 +2582,7 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.372, upper: 0.628),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.628, upper: 1.000),
   },
-  'AsExpression_type': {
+  .asExpressionType: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.006),
     ElementKind.ENUM: ProbabilityRange(lower: 0.006, upper: 0.011),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.011, upper: 0.018),
@@ -2591,7 +2591,7 @@ defaultTestElementKindRelevance = {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.040, upper: 0.060),
     ElementKind.CLASS: ProbabilityRange(lower: 0.060, upper: 1.000),
   },
-  'AssertInitializer_condition': {
+  .assertInitializerCondition: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.003, upper: 0.005),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.008),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -2601,7 +2601,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.013, upper: 0.018),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.025, upper: 1.000),
   },
-  'AssertStatement_condition': {
+  .assertStatementCondition: {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.030),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.030,
@@ -2612,11 +2612,11 @@ defaultTestElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.424, upper: 0.697),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.697, upper: 1.000),
   },
-  'AssignedVariablePattern_identifier': {
+  .assignedVariablePatternIdentifier: {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.293),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.293, upper: 1.000),
   },
-  'AssignmentExpression_rightHandSide': {
+  .assignmentExpressionRightHandSide: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.METHOD: ProbabilityRange(lower: 0.001, upper: 0.004),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.004, upper: 0.008),
@@ -2632,7 +2632,7 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.507, upper: 0.670),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.670, upper: 1.000),
   },
-  'AwaitExpression_expression': {
+  .awaitExpressionExpression: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -2649,7 +2649,27 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.371, upper: 0.651),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.651, upper: 1.000),
   },
-  'BinaryExpression_!=_rightOperand': {
+  .binaryExpressionAmpersandAmpersandRightOperand: {
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.002, upper: 0.003),
+    ElementKind.METHOD: ProbabilityRange(lower: 0.006, upper: 0.011),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.011,
+      upper: 0.019,
+    ),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.019, upper: 0.030),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.030, upper: 0.041),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.041, upper: 0.080),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.080, upper: 0.461),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.461, upper: 1.000),
+  },
+  .binaryExpressionAmpersandRightOperand: {
+    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.024),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.024, upper: 0.122),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.122, upper: 0.293),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.463, upper: 0.634),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.634, upper: 1.000),
+  },
+  .binaryExpressionBangEqRightOperand: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.003, upper: 0.004),
     ElementKind.CLASS: ProbabilityRange(lower: 0.004, upper: 0.014),
@@ -2663,119 +2683,41 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.098, upper: 0.165),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.233, upper: 0.335),
   },
-  'BinaryExpression_%_rightOperand': {
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.005),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.011),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.011, upper: 0.058),
+  .binaryExpressionBarBarRightOperand: {
+    ElementKind.METHOD: ProbabilityRange(lower: 0.005, upper: 0.009),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.009, upper: 0.014),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.058,
-      upper: 0.122,
+      lower: 0.014,
+      upper: 0.023,
     ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.122, upper: 0.222),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.222, upper: 0.418),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.418, upper: 0.677),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.677, upper: 1.000),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.032, upper: 0.041),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.041, upper: 0.203),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.203, upper: 0.530),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.530, upper: 1.000),
   },
-  'BinaryExpression_&&_rightOperand': {
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.002, upper: 0.003),
-    ElementKind.METHOD: ProbabilityRange(lower: 0.006, upper: 0.011),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.011,
-      upper: 0.019,
-    ),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.019, upper: 0.030),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.030, upper: 0.041),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.041, upper: 0.080),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.080, upper: 0.461),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.461, upper: 1.000),
-  },
-  'BinaryExpression_&_rightOperand': {
-    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.024),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.024, upper: 0.122),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.122, upper: 0.293),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.463, upper: 0.634),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.634, upper: 1.000),
-  },
-  'BinaryExpression_*_rightOperand': {
-    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.006),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.006, upper: 0.015),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.015, upper: 0.036),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.036, upper: 0.059),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.059,
-      upper: 0.157,
-    ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.157, upper: 0.293),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.293, upper: 1.000),
-  },
-  'BinaryExpression_+_rightOperand': {
-    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.005),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.005, upper: 0.018),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.018, upper: 0.038),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.038,
-      upper: 0.074,
-    ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.209, upper: 0.386),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.386, upper: 0.575),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.575, upper: 1.000),
-  },
-  'BinaryExpression_-_rightOperand': {
-    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.004),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.004, upper: 0.018),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.018,
-      upper: 0.043,
-    ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.043, upper: 0.074),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.074, upper: 0.147),
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.360, upper: 0.583),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.583, upper: 1.000),
-  },
-  'BinaryExpression_/_rightOperand': {
+  .binaryExpressionBarRightOperand: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.000,
-      upper: 0.022,
+      upper: 0.014,
     ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.022, upper: 0.065),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.065, upper: 0.130),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.130, upper: 0.217),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.217, upper: 0.424),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.424, upper: 1.000),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.014, upper: 0.028),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.028, upper: 0.125),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.125, upper: 0.306),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.306, upper: 0.639),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.639, upper: 1.000),
   },
-  'BinaryExpression_<<_rightOperand': {
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.036),
+  .binaryExpressionCaretRightOperand: {
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.012),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.036,
-      upper: 0.107,
+      lower: 0.024,
+      upper: 0.035,
     ),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.107, upper: 0.321),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.321, upper: 0.571),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.571, upper: 1.000),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.035, upper: 0.047),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.047, upper: 0.094),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.094, upper: 0.176),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.176, upper: 1.000),
   },
-  'BinaryExpression_<=_rightOperand': {
-    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.018),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.018,
-      upper: 0.036,
-    ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.036, upper: 0.164),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.164, upper: 0.345),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.345, upper: 0.545),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.545, upper: 1.000),
-  },
-  'BinaryExpression_<_rightOperand': {
-    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.021),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.021, upper: 0.055),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.055, upper: 0.094),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.094,
-      upper: 0.134,
-    ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.134, upper: 0.307),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.307, upper: 1.000),
-  },
-  'BinaryExpression_==_rightOperand': {
+  .binaryExpressionEqEqRightOperand: {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.014, upper: 0.026),
     ElementKind.FIELD: ProbabilityRange(lower: 0.041, upper: 0.059),
@@ -2789,14 +2731,14 @@ defaultTestElementKindRelevance = {
       upper: 1.000,
     ),
   },
-  'BinaryExpression_>=_rightOperand': {
+  .binaryExpressionGtEqRightOperand: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.023),
     ElementKind.FIELD: ProbabilityRange(lower: 0.023, upper: 0.091),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.091, upper: 0.250),
     ElementKind.ENUM: ProbabilityRange(lower: 0.250, upper: 0.545),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.545, upper: 1.000),
   },
-  'BinaryExpression_>_rightOperand': {
+  .binaryExpressionGtRightOperand: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.013, upper: 0.038),
     ElementKind.CLASS: ProbabilityRange(lower: 0.038, upper: 0.064),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -2808,7 +2750,76 @@ defaultTestElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.397, upper: 0.551),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.551, upper: 1.000),
   },
-  'BinaryExpression_??_rightOperand': {
+  .binaryExpressionLtEqRightOperand: {
+    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.018),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.018,
+      upper: 0.036,
+    ),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.036, upper: 0.164),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.164, upper: 0.345),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.345, upper: 0.545),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.545, upper: 1.000),
+  },
+  .binaryExpressionLtLtRightOperand: {
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.036),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.036,
+      upper: 0.107,
+    ),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.107, upper: 0.321),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.321, upper: 0.571),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.571, upper: 1.000),
+  },
+  .binaryExpressionLtRightOperand: {
+    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.021),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.021, upper: 0.055),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.055, upper: 0.094),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.094,
+      upper: 0.134,
+    ),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.134, upper: 0.307),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.307, upper: 1.000),
+  },
+  .binaryExpressionMinusRightOperand: {
+    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.004),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.004, upper: 0.018),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.018,
+      upper: 0.043,
+    ),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.043, upper: 0.074),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.074, upper: 0.147),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.360, upper: 0.583),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.583, upper: 1.000),
+  },
+  .binaryExpressionPercentRightOperand: {
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.005),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.011),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.011, upper: 0.058),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.058,
+      upper: 0.122,
+    ),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.122, upper: 0.222),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.222, upper: 0.418),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.418, upper: 0.677),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.677, upper: 1.000),
+  },
+  .binaryExpressionPlusRightOperand: {
+    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.005),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.005, upper: 0.018),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.018, upper: 0.038),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.038,
+      upper: 0.074,
+    ),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.209, upper: 0.386),
+    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.386, upper: 0.575),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.575, upper: 1.000),
+  },
+  .binaryExpressionQuestionQuestionRightOperand: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.014),
     ElementKind.ENUM: ProbabilityRange(lower: 0.048, upper: 0.076),
@@ -2823,41 +2834,30 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.492, upper: 0.615),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.764, upper: 1.000),
   },
-  'BinaryExpression_^_rightOperand': {
-    ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.012),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.024,
-      upper: 0.035,
-    ),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.035, upper: 0.047),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.047, upper: 0.094),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.094, upper: 0.176),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.176, upper: 1.000),
-  },
-  'BinaryExpression_|_rightOperand': {
+  .binaryExpressionSlashRightOperand: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.000,
-      upper: 0.014,
+      upper: 0.022,
     ),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.014, upper: 0.028),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.028, upper: 0.125),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.125, upper: 0.306),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.306, upper: 0.639),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.639, upper: 1.000),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.022, upper: 0.065),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.065, upper: 0.130),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.130, upper: 0.217),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.217, upper: 0.424),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.424, upper: 1.000),
   },
-  'BinaryExpression_||_rightOperand': {
-    ElementKind.METHOD: ProbabilityRange(lower: 0.005, upper: 0.009),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.009, upper: 0.014),
+  .binaryExpressionStarRightOperand: {
+    ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.006),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.006, upper: 0.015),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.015, upper: 0.036),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.036, upper: 0.059),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.014,
-      upper: 0.023,
+      lower: 0.059,
+      upper: 0.157,
     ),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.032, upper: 0.041),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.041, upper: 0.203),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.203, upper: 0.530),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.530, upper: 1.000),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.157, upper: 0.293),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.293, upper: 1.000),
   },
-  'BinaryExpression_~/_rightOperand': {
+  .binaryExpressionTildeSlashRightOperand: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.009),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.009, upper: 0.027),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -2869,7 +2869,7 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.398, upper: 0.699),
     ElementKind.FIELD: ProbabilityRange(lower: 0.699, upper: 1.000),
   },
-  'Block_statement': {
+  .blockStatement: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -2889,14 +2889,14 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.151, upper: 0.233),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.567, upper: 1.000),
   },
-  'CaseClause_pattern': {
+  .caseClausePattern: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.036),
   },
-  'CatchClause_exceptionType': {
+  .catchClauseExceptionType: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.032),
     ElementKind.CLASS: ProbabilityRange(lower: 0.032, upper: 1.000),
   },
-  'ClassDeclaration_member': {
+  .classDeclarationMember: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -2905,7 +2905,7 @@ defaultTestElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.025, upper: 0.033),
     ElementKind.CLASS: ProbabilityRange(lower: 0.492, upper: 1.000),
   },
-  'CommentReference_identifier': {
+  .commentReferenceIdentifier: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.003, upper: 0.004),
@@ -2922,7 +2922,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CLASS: ProbabilityRange(lower: 0.319, upper: 0.584),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.584, upper: 1.000),
   },
-  'CompilationUnit_declaration': {
+  .compilationUnitDeclaration: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.ENUM: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.002),
@@ -2930,19 +2930,19 @@ defaultTestElementKindRelevance = {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.017, upper: 0.021),
     ElementKind.CLASS: ProbabilityRange(lower: 0.161, upper: 0.390),
   },
-  'CompilationUnit_directive': {
+  .compilationUnitDirective: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.001),
     ElementKind.CLASS: ProbabilityRange(lower: 0.019, upper: 0.035),
   },
-  'CompilationUnit_start': {
+  .compilationUnitStart: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.005, upper: 0.007),
     ElementKind.CLASS: ProbabilityRange(lower: 0.090, upper: 0.146),
   },
-  'ConditionalExpression_elseExpression': {
+  .conditionalExpressionElseExpression: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.048, upper: 0.072),
     ElementKind.FIELD: ProbabilityRange(lower: 0.072, upper: 0.097),
@@ -2957,7 +2957,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.460, upper: 0.618),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.618, upper: 0.779),
   },
-  'ConditionalExpression_thenExpression': {
+  .conditionalExpressionThenExpression: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.015, upper: 0.028),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.028, upper: 0.050),
     ElementKind.CLASS: ProbabilityRange(lower: 0.050, upper: 0.079),
@@ -2972,20 +2972,20 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.604, upper: 0.774),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.774, upper: 1.000),
   },
-  'ConstantPattern_expression': {
+  .constantPatternExpression: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.007),
     ElementKind.CLASS: ProbabilityRange(lower: 0.007, upper: 0.014),
     ElementKind.FIELD: ProbabilityRange(lower: 0.014, upper: 0.021),
     ElementKind.ENUM: ProbabilityRange(lower: 0.229, upper: 1.000),
   },
-  'ConstructorDeclaration_initializer': {
+  .constructorDeclarationInitializer: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.027, upper: 0.445),
   },
-  'ConstructorDeclaration_returnType': {
+  .constructorDeclarationReturnType: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.CLASS: ProbabilityRange(lower: 0.001, upper: 1.000),
   },
-  'ConstructorFieldInitializer_expression': {
+  .constructorFieldInitializerExpression: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.012),
     ElementKind.METHOD: ProbabilityRange(lower: 0.023, upper: 0.047),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -2996,10 +2996,10 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.198, upper: 0.581),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.581, upper: 1.000),
   },
-  'DeclaredVariablePattern_type': {
+  .declaredVariablePatternType: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'DefaultFormalParameter_defaultValue': {
+  .defaultFormalParameterDefaultValue: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.005, upper: 0.012),
@@ -3011,23 +3011,23 @@ defaultTestElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.091, upper: 0.145),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.145, upper: 0.254),
   },
-  'DoStatement_condition': {
+  .doStatementCondition: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.133, upper: 0.500),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.500, upper: 1.000),
   },
-  'DotShorthandConstructorInvocation_constructorName': {
+  .dotShorthandConstructorInvocationConstructorName: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'DotShorthandPropertyAccess_propertyName': {
+  .dotShorthandPropertyAccessPropertyName: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.243),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.243, upper: 1.000),
   },
-  'EnumDeclaration_member': {
+  .enumDeclarationMember: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.ENUM: ProbabilityRange(lower: 0.026, upper: 0.049),
     ElementKind.CLASS: ProbabilityRange(lower: 0.723, upper: 1.000),
   },
-  'Expression': {
+  .expression: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -3048,7 +3048,7 @@ defaultTestElementKindRelevance = {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.454, upper: 0.719),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.719, upper: 1.000),
   },
-  'ExpressionFunctionBody_expression': {
+  .expressionFunctionBodyExpression: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -3066,7 +3066,7 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.500, upper: 0.708),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.708, upper: 1.000),
   },
-  'ExpressionStatement_expression': {
+  .expressionStatementExpression: {
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -3083,53 +3083,35 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.079, upper: 0.196),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.393, upper: 1.000),
   },
-  'ExtendsClause_superclass': {
+  .extendsClauseSuperclass: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.001, upper: 0.009),
     ElementKind.CLASS: ProbabilityRange(lower: 0.009, upper: 1.000),
   },
-  'ExtensionDeclaration_member': {
+  .extensionDeclarationMember: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.005),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.040, upper: 0.079),
     ElementKind.CLASS: ProbabilityRange(lower: 0.079, upper: 0.485),
   },
-  'ExtensionOnClause_extendedType': {
+  .extensionOnClauseExtendedType: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.020),
     ElementKind.CLASS: ProbabilityRange(lower: 0.020, upper: 1.000),
   },
-  'ExtensionTypeDeclaration_member': {
+  .extensionTypeDeclarationMember: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.012),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.012, upper: 0.021),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.054, upper: 0.126),
     ElementKind.CLASS: ProbabilityRange(lower: 0.532, upper: 1.000),
   },
-  'FieldDeclaration_fields': {
+  .fieldDeclarationFields: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.004, upper: 0.006),
     ElementKind.ENUM: ProbabilityRange(lower: 0.006, upper: 0.010),
     ElementKind.CLASS: ProbabilityRange(lower: 0.108, upper: 0.323),
   },
-  'ForEachPartsWithDeclaration_loopVariable': {
-    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.001),
-  },
-  'ForEachPartsWithPattern_iterable': {
-    ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.014),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.014, upper: 0.027),
-    ElementKind.FUNCTION: ProbabilityRange(lower: 0.068, upper: 0.137),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.137, upper: 0.219),
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.219,
-      upper: 0.315,
-    ),
-    ElementKind.PARAMETER: ProbabilityRange(lower: 0.315, upper: 0.479),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.479, upper: 1.000),
-  },
-  'ForEachPartsWithPattern_pattern': {
-    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 1.000),
-  },
-  'ForEachParts_iterable': {
+  .forEachPartsIterable: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.003, upper: 0.005),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.005, upper: 0.009),
@@ -3145,7 +3127,25 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.255, upper: 0.394),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.394, upper: 1.000),
   },
-  'ForElement_body': {
+  .forEachPartsWithDeclarationLoopVariable: {
+    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.001),
+  },
+  .forEachPartsWithPatternIterable: {
+    ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.014),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.014, upper: 0.027),
+    ElementKind.FUNCTION: ProbabilityRange(lower: 0.068, upper: 0.137),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.137, upper: 0.219),
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.219,
+      upper: 0.315,
+    ),
+    ElementKind.PARAMETER: ProbabilityRange(lower: 0.315, upper: 0.479),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.479, upper: 1.000),
+  },
+  .forEachPartsWithPatternPattern: {
+    ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 1.000),
+  },
+  .forElementBody: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.006),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.006, upper: 0.012),
@@ -3156,19 +3156,19 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.359, upper: 0.582),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.582, upper: 1.000),
   },
-  'ForElement_forLoopParts': {
+  .forElementForLoopParts: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.016),
   },
-  'ForParts_condition': {
+  .forPartsCondition: {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'ForParts_updater': {
+  .forPartsUpdater: {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'ForStatement_forLoopParts': {
+  .forStatementForLoopParts: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.029),
   },
-  'FormalParameterList_parameter': {
+  .formalParameterListParameter: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.007),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.007, upper: 0.012),
@@ -3177,7 +3177,7 @@ defaultTestElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.040, upper: 0.053),
     ElementKind.CLASS: ProbabilityRange(lower: 0.292, upper: 1.000),
   },
-  'FunctionDeclaration_returnType': {
+  .functionDeclarationReturnType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -3186,11 +3186,11 @@ defaultTestElementKindRelevance = {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.009, upper: 0.018),
     ElementKind.CLASS: ProbabilityRange(lower: 0.426, upper: 1.000),
   },
-  'GenericTypeAlias_type': {
+  .genericTypeAliasType: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.074, upper: 0.185),
     ElementKind.CLASS: ProbabilityRange(lower: 0.185, upper: 1.000),
   },
-  'HideCombinator_hiddenName': {
+  .hideCombinatorHiddenName: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.000,
       upper: 0.054,
@@ -3199,13 +3199,13 @@ defaultTestElementKindRelevance = {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.135, upper: 0.351),
     ElementKind.CLASS: ProbabilityRange(lower: 0.351, upper: 1.000),
   },
-  'IfElement_condition': {
+  .ifElementCondition: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.016),
     ElementKind.FIELD: ProbabilityRange(lower: 0.016, upper: 0.203),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.203, upper: 0.484),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.484, upper: 1.000),
   },
-  'IfElement_elseElement': {
+  .ifElementElseElement: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.005, upper: 0.007),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.012, upper: 0.017),
@@ -3219,7 +3219,7 @@ defaultTestElementKindRelevance = {
     ElementKind.METHOD: ProbabilityRange(lower: 0.107, upper: 0.173),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.588, upper: 1.000),
   },
-  'IfElement_thenElement': {
+  .ifElementThenElement: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.011, upper: 0.021),
     ElementKind.METHOD: ProbabilityRange(lower: 0.042, upper: 0.063),
     ElementKind.CLASS: ProbabilityRange(lower: 0.095, upper: 0.126),
@@ -3233,7 +3233,7 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.526, upper: 0.747),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.747, upper: 1.000),
   },
-  'IfStatement_afterThen': {
+  .ifStatementAfterThen: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.003,
       upper: 0.004,
@@ -3246,7 +3246,7 @@ defaultTestElementKindRelevance = {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.081, upper: 0.127),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.127, upper: 0.180),
   },
-  'IfStatement_condition': {
+  .ifStatementCondition: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.METHOD: ProbabilityRange(lower: 0.002, upper: 0.004),
     ElementKind.CLASS: ProbabilityRange(lower: 0.004, upper: 0.007),
@@ -3260,7 +3260,7 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.142, upper: 0.517),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.517, upper: 1.000),
   },
-  'IfStatement_thenStatement': {
+  .ifStatementThenStatement: {
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.001,
       upper: 0.003,
@@ -3272,13 +3272,13 @@ defaultTestElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.101, upper: 0.146),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.365, upper: 0.539),
   },
-  'ImplementsClause_interface': {
+  .implementsClauseInterface: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.002, upper: 0.006),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.006, upper: 0.032),
     ElementKind.CLASS: ProbabilityRange(lower: 0.032, upper: 1.000),
   },
-  'IndexExpression_index': {
+  .indexExpressionIndex: {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.METHOD: ProbabilityRange(lower: 0.003, upper: 0.009),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.024, upper: 0.042),
@@ -3293,11 +3293,11 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.211, upper: 0.411),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.411, upper: 1.000),
   },
-  'InstanceCreationExpression_constructorName': {
+  .instanceCreationExpressionConstructorName: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.019),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.019, upper: 1.000),
   },
-  'InterpolationExpression_expression': {
+  .interpolationExpressionExpression: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -3316,13 +3316,13 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.276, upper: 0.540),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.540, upper: 1.000),
   },
-  'IsExpression_type': {
+  .isExpressionType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.003),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.003, upper: 0.009),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.009, upper: 0.036),
     ElementKind.CLASS: ProbabilityRange(lower: 0.036, upper: 1.000),
   },
-  'ListLiteral_element': {
+  .listLiteralElement: {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -3339,13 +3339,13 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.435, upper: 0.666),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.666, upper: 1.000),
   },
-  'LogicalOrPattern_rightOperand': {
+  .logicalOrPatternRightOperand: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.031),
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.031, upper: 0.099),
     ElementKind.CLASS: ProbabilityRange(lower: 0.099, upper: 0.325),
     ElementKind.ENUM: ProbabilityRange(lower: 0.325, upper: 1.000),
   },
-  'MapLiteralEntry_value': {
+  .mapLiteralEntryValue: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -3361,10 +3361,10 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.070, upper: 0.090),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.090, upper: 0.132),
   },
-  'MapPatternEntry_value': {
+  .mapPatternEntryValue: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.150),
   },
-  'MethodDeclaration_returnType': {
+  .methodDeclarationReturnType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.005),
@@ -3373,10 +3373,10 @@ defaultTestElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.019, upper: 0.033),
     ElementKind.CLASS: ProbabilityRange(lower: 0.243, upper: 1.000),
   },
-  'MixinDeclaration_member': {
+  .mixinDeclarationMember: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.385, upper: 1.000),
   },
-  'NullAwareElement_value': {
+  .nullAwareElementValue: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.005, upper: 0.016),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.016, upper: 0.086),
     ElementKind.CLASS: ProbabilityRange(lower: 0.086, upper: 0.160),
@@ -3385,15 +3385,15 @@ defaultTestElementKindRelevance = {
     ElementKind.FIELD: ProbabilityRange(lower: 0.369, upper: 0.631),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.631, upper: 1.000),
   },
-  'ObjectPattern_type': {
+  .objectPatternType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.020),
     ElementKind.CLASS: ProbabilityRange(lower: 0.020, upper: 1.000),
   },
-  'OnClause_superclassConstraint': {
+  .onClauseSuperclassConstraint: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.289),
     ElementKind.CLASS: ProbabilityRange(lower: 0.289, upper: 1.000),
   },
-  'ParenthesizedExpression_expression': {
+  .parenthesizedExpressionExpression: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.003, upper: 0.007),
     ElementKind.CLASS: ProbabilityRange(lower: 0.007, upper: 0.014),
@@ -3407,12 +3407,12 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.084, upper: 0.264),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.614, upper: 1.000),
   },
-  'PatternField_pattern': {
+  .patternFieldPattern: {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.000, upper: 0.016),
     ElementKind.CLASS: ProbabilityRange(lower: 0.170, upper: 0.344),
     ElementKind.FIELD: ProbabilityRange(lower: 0.344, upper: 1.000),
   },
-  'PatternVariableDeclaration_expression': {
+  .patternVariableDeclarationExpression: {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.007, upper: 0.020),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.020,
@@ -3423,7 +3423,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.119, upper: 0.201),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.201, upper: 0.594),
   },
-  'PrefixExpression_!_operand': {
+  .prefixExpressionBangOperand: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -3436,15 +3436,7 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.241, upper: 0.455),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.455, upper: 1.000),
   },
-  'PrefixExpression_++_operand': {
-    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
-      lower: 0.000,
-      upper: 0.027,
-    ),
-    ElementKind.FIELD: ProbabilityRange(lower: 0.027, upper: 0.176),
-    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.176, upper: 1.000),
-  },
-  'PrefixExpression_-_operand': {
+  .prefixExpressionMinusOperand: {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.000, upper: 0.059),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.059, upper: 0.149),
     ElementKind.CLASS: ProbabilityRange(lower: 0.149, upper: 0.267),
@@ -3455,7 +3447,15 @@ defaultTestElementKindRelevance = {
     ),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.584, upper: 1.000),
   },
-  'PrimaryConstructorDeclaration_fieldType': {
+  .prefixExpressionPlusPlusOperand: {
+    ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
+      lower: 0.000,
+      upper: 0.027,
+    ),
+    ElementKind.FIELD: ProbabilityRange(lower: 0.027, upper: 0.176),
+    ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.176, upper: 1.000),
+  },
+  .primaryConstructorDeclarationFieldType: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.ENUM: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.005, upper: 0.009),
@@ -3463,12 +3463,12 @@ defaultTestElementKindRelevance = {
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.022, upper: 0.033),
     ElementKind.CLASS: ProbabilityRange(lower: 0.449, upper: 0.724),
   },
-  'PropertyAccess_propertyName': {
+  .propertyAccessPropertyName: {
     ElementKind.ENUM_CONSTANT: ProbabilityRange(lower: 0.000, upper: 0.009),
     ElementKind.METHOD: ProbabilityRange(lower: 0.009, upper: 0.019),
     ElementKind.FIELD: ProbabilityRange(lower: 0.019, upper: 1.000),
   },
-  'RecordLiteral_fields': {
+  .recordLiteralFields: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.007),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.015, upper: 0.025),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -3482,14 +3482,14 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.460, upper: 0.690),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.690, upper: 1.000),
   },
-  'RecordTypeAnnotation_fields': {
+  .recordTypeAnnotationFields: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.007),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.007, upper: 0.014),
     ElementKind.ENUM: ProbabilityRange(lower: 0.024, upper: 0.045),
     ElementKind.CLASS: ProbabilityRange(lower: 0.045, upper: 1.000),
   },
-  'ReturnStatement_expression': {
+  .returnStatementExpression: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.METHOD: ProbabilityRange(lower: 0.008, upper: 0.013),
@@ -3506,7 +3506,7 @@ defaultTestElementKindRelevance = {
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.408, upper: 0.523),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.660, upper: 1.000),
   },
-  'SetOrMapLiteral_element': {
+  .setOrMapLiteralElement: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.001, upper: 0.003),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.007, upper: 0.011),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.011, upper: 0.019),
@@ -3522,7 +3522,7 @@ defaultTestElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.493, upper: 0.661),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.661, upper: 1.000),
   },
-  'ShowCombinator_shownName': {
+  .showCombinatorShownName: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.022),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.022, upper: 0.083),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
@@ -3533,7 +3533,7 @@ defaultTestElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.235, upper: 0.374),
     ElementKind.CLASS: ProbabilityRange(lower: 0.374, upper: 1.000),
   },
-  'SimpleFormalParameter_type': {
+  .simpleFormalParameterType: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.008),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.008, upper: 0.015),
@@ -3542,7 +3542,7 @@ defaultTestElementKindRelevance = {
     ElementKind.ENUM: ProbabilityRange(lower: 0.042, upper: 0.059),
     ElementKind.CLASS: ProbabilityRange(lower: 0.059, upper: 1.000),
   },
-  'SpreadElement_expression': {
+  .spreadElementExpression: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.006, upper: 0.012),
     ElementKind.METHOD: ProbabilityRange(lower: 0.012, upper: 0.020),
     ElementKind.CLASS: ProbabilityRange(lower: 0.020, upper: 0.043),
@@ -3556,7 +3556,7 @@ defaultTestElementKindRelevance = {
     ),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.618, upper: 1.000),
   },
-  'Statement': {
+  .statement: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -3576,10 +3576,10 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.110, upper: 0.254),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.254, upper: 1.000),
   },
-  'SwitchCase_expression': {
+  .switchCaseExpression: {
     ElementKind.ENUM: ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'SwitchExpressionCase_expression': {
+  .switchExpressionCaseExpression: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.004),
     ElementKind.ENUM: ProbabilityRange(lower: 0.015, upper: 0.027),
     ElementKind.FIELD: ProbabilityRange(lower: 0.049, upper: 0.072),
@@ -3594,7 +3594,7 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.553, upper: 0.663),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.663, upper: 1.000),
   },
-  'SwitchExpressionCase_expression_withPatternVariables': {
+  .switchExpressionCaseExpressionWithPatternVariables: {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.006, upper: 0.016),
     ElementKind.TOP_LEVEL_VARIABLE: ProbabilityRange(
       lower: 0.044,
@@ -3608,7 +3608,7 @@ defaultTestElementKindRelevance = {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.288, upper: 0.522),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.522, upper: 1.000),
   },
-  'SwitchExpression_expression': {
+  .switchExpressionExpression: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.000, upper: 0.009),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.017, upper: 0.026),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.026, upper: 0.034),
@@ -3617,31 +3617,31 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.077, upper: 0.308),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.308, upper: 1.000),
   },
-  'SwitchExpression_pattern': {
+  .switchExpressionPattern: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.009),
     ElementKind.FIELD: ProbabilityRange(lower: 0.009, upper: 0.019),
     ElementKind.CLASS: ProbabilityRange(lower: 0.084, upper: 0.252),
     ElementKind.ENUM: ProbabilityRange(lower: 0.252, upper: 1.000),
   },
-  'SwitchMember_statement': {
+  .switchMemberStatement: {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.061, upper: 0.093),
     ElementKind.METHOD: ProbabilityRange(lower: 0.093, upper: 0.135),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.135, upper: 0.211),
     ElementKind.FIELD: ProbabilityRange(lower: 0.211, upper: 0.296),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.389, upper: 0.485),
   },
-  'SwitchPatternCase_pattern': {
+  .switchPatternCasePattern: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.012),
     ElementKind.ENUM: ProbabilityRange(lower: 0.037, upper: 0.366),
     ElementKind.CLASS: ProbabilityRange(lower: 0.366, upper: 1.000),
   },
-  'SwitchStatement_expression': {
+  .switchStatementExpression: {
     ElementKind.FIELD: ProbabilityRange(lower: 0.000, upper: 0.009),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.026, upper: 0.079),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.079, upper: 0.228),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.228, upper: 1.000),
   },
-  'ThrowExpression_expression': {
+  .throwExpressionExpression: {
     ElementKind.METHOD: ProbabilityRange(lower: 0.000, upper: 0.002),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.002, upper: 0.005),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.005, upper: 0.012),
@@ -3650,11 +3650,11 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.120, upper: 0.180),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.180, upper: 1.000),
   },
-  'TryStatement_catch': {
+  .tryStatementCatch: {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.136, upper: 0.227),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.523, upper: 1.000),
   },
-  'TypeArgumentList_argument': {
+  .typeArgumentListArgument: {
     ElementKind.MIXIN: ProbabilityRange(lower: 0.000, upper: 0.001),
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.001, upper: 0.004),
     ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.004, upper: 0.010),
@@ -3663,19 +3663,11 @@ defaultTestElementKindRelevance = {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.033, upper: 0.049),
     ElementKind.CLASS: ProbabilityRange(lower: 0.212, upper: 1.000),
   },
-  'TypeParameter_bound': {
+  .typeParameterBound: {
     ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.000, upper: 0.019),
     ElementKind.CLASS: ProbabilityRange(lower: 0.019, upper: 1.000),
   },
-  'VariableDeclarationList_type': {
-    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.001, upper: 0.003),
-    ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.008),
-    ElementKind.ENUM: ProbabilityRange(lower: 0.015, upper: 0.024),
-    ElementKind.PREFIX: ProbabilityRange(lower: 0.024, upper: 0.033),
-    ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.033, upper: 0.047),
-    ElementKind.CLASS: ProbabilityRange(lower: 0.047, upper: 1.000),
-  },
-  'VariableDeclaration_initializer': {
+  .variableDeclarationInitializer: {
     ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.000, upper: 0.000),
     ElementKind.ENUM: ProbabilityRange(lower: 0.001, upper: 0.002),
     ElementKind.EXTENSION: ProbabilityRange(lower: 0.002, upper: 0.003),
@@ -3693,7 +3685,15 @@ defaultTestElementKindRelevance = {
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.274, upper: 0.411),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.551, upper: 1.000),
   },
-  'WhenClause_expression': {
+  .variableDeclarationListType: {
+    ElementKind.TYPE_PARAMETER: ProbabilityRange(lower: 0.001, upper: 0.003),
+    ElementKind.EXTENSION_TYPE: ProbabilityRange(lower: 0.003, upper: 0.008),
+    ElementKind.ENUM: ProbabilityRange(lower: 0.015, upper: 0.024),
+    ElementKind.PREFIX: ProbabilityRange(lower: 0.024, upper: 0.033),
+    ElementKind.TYPE_ALIAS: ProbabilityRange(lower: 0.033, upper: 0.047),
+    ElementKind.CLASS: ProbabilityRange(lower: 0.047, upper: 1.000),
+  },
+  .whenClauseExpression: {
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.004, upper: 0.008),
     ElementKind.PREFIX: ProbabilityRange(lower: 0.008, upper: 0.012),
     ElementKind.CLASS: ProbabilityRange(lower: 0.012, upper: 0.021),
@@ -3702,18 +3702,18 @@ defaultTestElementKindRelevance = {
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.074, upper: 0.420),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.420, upper: 1.000),
   },
-  'WhileStatement_condition': {
+  .whileStatementCondition: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.015),
     ElementKind.PARAMETER: ProbabilityRange(lower: 0.015, upper: 0.045),
     ElementKind.FIELD: ProbabilityRange(lower: 0.075, upper: 0.164),
     ElementKind.CONSTRUCTOR: ProbabilityRange(lower: 0.254, upper: 0.388),
     ElementKind.LOCAL_VARIABLE: ProbabilityRange(lower: 0.388, upper: 1.000),
   },
-  'WithClause_mixinType': {
+  .withClauseMixinType: {
     ElementKind.CLASS: ProbabilityRange(lower: 0.000, upper: 0.047),
     ElementKind.MIXIN: ProbabilityRange(lower: 0.047, upper: 1.000),
   },
-  'YieldStatement_expression': {
+  .yieldStatementExpression: {
     ElementKind.PREFIX: ProbabilityRange(lower: 0.000, upper: 0.040),
     ElementKind.FUNCTION: ProbabilityRange(lower: 0.080, upper: 0.120),
     ElementKind.FIELD: ProbabilityRange(lower: 0.120, upper: 0.200),
@@ -3724,29 +3724,18 @@ defaultTestElementKindRelevance = {
   },
 };
 
-const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
-  'ArgumentList_annotation_named': {
+const Map<CompletionLocation, Map<String, ProbabilityRange>>
+defaultTestKeywordRelevance = {
+  .argumentListAnnotationNamed: {
     'true': ProbabilityRange(lower: 0.038, upper: 0.130),
     'false': ProbabilityRange(lower: 0.130, upper: 1.000),
   },
-  'ArgumentList_annotation_unnamed': {
+  .argumentListAnnotationUnnamed: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.029),
     'null': ProbabilityRange(lower: 0.057, upper: 0.086),
     'false': ProbabilityRange(lower: 0.457, upper: 1.000),
   },
-  'ArgumentList_constructorRedirect_named': {
-    'null': ProbabilityRange(lower: 0.047, upper: 0.080),
-    'false': ProbabilityRange(lower: 0.080, upper: 0.127),
-    'true': ProbabilityRange(lower: 0.213, upper: 0.313),
-    'const': ProbabilityRange(lower: 0.313, upper: 0.453),
-  },
-  'ArgumentList_constructorRedirect_unnamed': {
-    'false': ProbabilityRange(lower: 0.000, upper: 0.023),
-    'true': ProbabilityRange(lower: 0.023, upper: 0.047),
-    'const': ProbabilityRange(lower: 0.047, upper: 0.070),
-    'null': ProbabilityRange(lower: 0.326, upper: 0.581),
-  },
-  'ArgumentList_constructor_named': {
+  .argumentListConstructorNamed: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'await': ProbabilityRange(lower: 0.001, upper: 0.002),
@@ -3755,7 +3744,19 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'true': ProbabilityRange(lower: 0.132, upper: 0.193),
     'const': ProbabilityRange(lower: 0.411, upper: 0.514),
   },
-  'ArgumentList_constructor_unnamed': {
+  .argumentListConstructorRedirectNamed: {
+    'null': ProbabilityRange(lower: 0.047, upper: 0.080),
+    'false': ProbabilityRange(lower: 0.080, upper: 0.127),
+    'true': ProbabilityRange(lower: 0.213, upper: 0.313),
+    'const': ProbabilityRange(lower: 0.313, upper: 0.453),
+  },
+  .argumentListConstructorRedirectUnnamed: {
+    'false': ProbabilityRange(lower: 0.000, upper: 0.023),
+    'true': ProbabilityRange(lower: 0.023, upper: 0.047),
+    'const': ProbabilityRange(lower: 0.047, upper: 0.070),
+    'null': ProbabilityRange(lower: 0.326, upper: 0.581),
+  },
+  .argumentListConstructorUnnamed: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -3765,22 +3766,22 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.036, upper: 0.059),
     'const': ProbabilityRange(lower: 0.116, upper: 0.164),
   },
-  'ArgumentList_enumConstantArguments_named': {
+  .argumentListEnumConstantArgumentsNamed: {
     'false': ProbabilityRange(lower: 0.194, upper: 0.299),
     'true': ProbabilityRange(lower: 0.299, upper: 0.583),
   },
-  'ArgumentList_enumConstantArguments_unnamed': {
+  .argumentListEnumConstantArgumentsUnnamed: {
     'false': ProbabilityRange(lower: 0.000, upper: 0.008),
     'true': ProbabilityRange(lower: 0.008, upper: 0.021),
     'null': ProbabilityRange(lower: 0.088, upper: 0.130),
   },
-  'ArgumentList_function_named': {
+  .argumentListFunctionNamed: {
     'true': ProbabilityRange(lower: 0.052, upper: 0.075),
     'false': ProbabilityRange(lower: 0.127, upper: 0.205),
     'null': ProbabilityRange(lower: 0.205, upper: 0.303),
     'const': ProbabilityRange(lower: 0.668, upper: 1.000),
   },
-  'ArgumentList_function_unnamed': {
+  .argumentListFunctionUnnamed: {
     'await': ProbabilityRange(lower: 0.001, upper: 0.002),
     'this': ProbabilityRange(lower: 0.002, upper: 0.006),
     'false': ProbabilityRange(lower: 0.017, upper: 0.026),
@@ -3788,7 +3789,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.078, upper: 0.116),
     'null': ProbabilityRange(lower: 0.116, upper: 0.159),
   },
-  'ArgumentList_method_named': {
+  .argumentListMethodNamed: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'await': ProbabilityRange(lower: 0.000, upper: 0.001),
     'null': ProbabilityRange(lower: 0.004, upper: 0.019),
@@ -3796,7 +3797,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'false': ProbabilityRange(lower: 0.147, upper: 0.209),
     'true': ProbabilityRange(lower: 0.607, upper: 0.742),
   },
-  'ArgumentList_method_unnamed': {
+  .argumentListMethodUnnamed: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'null': ProbabilityRange(lower: 0.007, upper: 0.014),
@@ -3805,27 +3806,27 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'await': ProbabilityRange(lower: 0.034, upper: 0.048),
     'const': ProbabilityRange(lower: 0.066, upper: 0.099),
   },
-  'ArgumentList_widgetConstructor_named': {
+  .argumentListWidgetConstructorNamed: {
     'null': ProbabilityRange(lower: 0.001, upper: 0.005),
     'false': ProbabilityRange(lower: 0.016, upper: 0.027),
     'true': ProbabilityRange(lower: 0.058, upper: 0.087),
     'const': ProbabilityRange(lower: 0.223, upper: 0.306),
   },
-  'ArgumentList_widgetConstructor_unnamed': {
+  .argumentListWidgetConstructorUnnamed: {
     'const': ProbabilityRange(lower: 0.014, upper: 0.025),
   },
-  'AsExpression_type': {
+  .asExpressionType: {
     'void': ProbabilityRange(lower: 0.000, upper: 0.001),
     'dynamic': ProbabilityRange(lower: 0.001, upper: 0.003),
   },
-  'AssertInitializer_condition': {
+  .assertInitializerCondition: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.003),
     'false': ProbabilityRange(lower: 0.018, upper: 0.025),
   },
-  'AssertStatement_condition': {
+  .assertStatementCondition: {
     'false': ProbabilityRange(lower: 0.091, upper: 0.152),
   },
-  'AssignmentExpression_rightHandSide': {
+  .assignmentExpressionRightHandSide: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'null': ProbabilityRange(lower: 0.079, upper: 0.116),
@@ -3834,60 +3835,60 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.241, upper: 0.300),
     'true': ProbabilityRange(lower: 0.300, upper: 0.379),
   },
-  'AwaitExpression_expression': {
+  .awaitExpressionExpression: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
     'null': ProbabilityRange(lower: 0.000, upper: 0.001),
     'const': ProbabilityRange(lower: 0.001, upper: 0.001),
     'super': ProbabilityRange(lower: 0.001, upper: 0.002),
   },
-  'BinaryExpression_!=_rightOperand': {
+  .binaryExpressionAmpersandAmpersandRightOperand: {
+    'super': ProbabilityRange(lower: 0.000, upper: 0.002),
+    'await': ProbabilityRange(lower: 0.003, upper: 0.006),
+  },
+  .binaryExpressionAmpersandRightOperand: {
+    'const': ProbabilityRange(lower: 0.293, upper: 0.463),
+  },
+  .binaryExpressionBangEqRightOperand: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.001),
     'const': ProbabilityRange(lower: 0.165, upper: 0.233),
     'null': ProbabilityRange(lower: 0.335, upper: 1.000),
   },
-  'BinaryExpression_&&_rightOperand': {
-    'super': ProbabilityRange(lower: 0.000, upper: 0.002),
-    'await': ProbabilityRange(lower: 0.003, upper: 0.006),
+  .binaryExpressionBarBarRightOperand: {
+    'this': ProbabilityRange(lower: 0.000, upper: 0.005),
+    'await': ProbabilityRange(lower: 0.023, upper: 0.032),
   },
-  'BinaryExpression_&_rightOperand': {
-    'const': ProbabilityRange(lower: 0.293, upper: 0.463),
+  .binaryExpressionCaretRightOperand: {
+    'const': ProbabilityRange(lower: 0.012, upper: 0.024),
   },
-  'BinaryExpression_+_rightOperand': {
-    'const': ProbabilityRange(lower: 0.074, upper: 0.209),
-  },
-  'BinaryExpression_-_rightOperand': {
-    'const': ProbabilityRange(lower: 0.147, upper: 0.360),
-  },
-  'BinaryExpression_==_rightOperand': {
+  .binaryExpressionEqEqRightOperand: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
     'false': ProbabilityRange(lower: 0.003, upper: 0.014),
     'const': ProbabilityRange(lower: 0.026, upper: 0.041),
     'true': ProbabilityRange(lower: 0.059, upper: 0.082),
     'null': ProbabilityRange(lower: 0.376, upper: 0.564),
   },
-  'BinaryExpression_>_rightOperand': {
+  .binaryExpressionGtRightOperand: {
     'const': ProbabilityRange(lower: 0.000, upper: 0.013),
   },
-  'BinaryExpression_??_rightOperand': {
+  .binaryExpressionMinusRightOperand: {
+    'const': ProbabilityRange(lower: 0.147, upper: 0.360),
+  },
+  .binaryExpressionPlusRightOperand: {
+    'const': ProbabilityRange(lower: 0.074, upper: 0.209),
+  },
+  .binaryExpressionQuestionQuestionRightOperand: {
     'true': ProbabilityRange(lower: 0.003, upper: 0.008),
     'this': ProbabilityRange(lower: 0.014, upper: 0.028),
     'super': ProbabilityRange(lower: 0.028, upper: 0.048),
     'false': ProbabilityRange(lower: 0.371, upper: 0.492),
     'const': ProbabilityRange(lower: 0.615, upper: 0.764),
   },
-  'BinaryExpression_^_rightOperand': {
-    'const': ProbabilityRange(lower: 0.012, upper: 0.024),
-  },
-  'BinaryExpression_||_rightOperand': {
-    'this': ProbabilityRange(lower: 0.000, upper: 0.005),
-    'await': ProbabilityRange(lower: 0.023, upper: 0.032),
-  },
-  'BlockFunctionBody_start': {
+  .blockFunctionBodyStart: {
     'sync': ProbabilityRange(lower: 0.000, upper: 0.000),
     'async': ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'Block_statement': {
+  .blockStatement: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.000),
     'rethrow': ProbabilityRange(lower: 0.000, upper: 0.000),
     'do': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -3911,16 +3912,16 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'await': ProbabilityRange(lower: 0.233, upper: 0.372),
     'final': ProbabilityRange(lower: 0.372, upper: 0.567),
   },
-  'BooleanLiteral_start': {
+  .booleanLiteralStart: {
     'false': ProbabilityRange(lower: 0.000, upper: 0.338),
     'true': ProbabilityRange(lower: 0.338, upper: 1.000),
   },
-  'CaseClause_pattern': {'final': ProbabilityRange(lower: 0.036, upper: 1.000)},
-  'ClassDeclaration_extends': {
+  .caseClausePattern: {'final': ProbabilityRange(lower: 0.036, upper: 1.000)},
+  .classDeclarationExtends: {
     'implements': ProbabilityRange(lower: 0.000, upper: 0.435),
     'with': ProbabilityRange(lower: 0.435, upper: 1.000),
   },
-  'ClassDeclaration_member': {
+  .classDeclarationMember: {
     'factory': ProbabilityRange(lower: 0.001, upper: 0.002),
     'set': ProbabilityRange(lower: 0.003, upper: 0.005),
     'var': ProbabilityRange(lower: 0.008, upper: 0.013),
@@ -3932,15 +3933,15 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.203, upper: 0.313),
     'final': ProbabilityRange(lower: 0.313, upper: 0.492),
   },
-  'ClassDeclaration_name': {
+  .classDeclarationName: {
     'with': ProbabilityRange(lower: 0.000, upper: 0.009),
     'implements': ProbabilityRange(lower: 0.009, upper: 0.090),
     'extends': ProbabilityRange(lower: 0.090, upper: 1.000),
   },
-  'ClassDeclaration_with': {
+  .classDeclarationWith: {
     'implements': ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'CompilationUnit_declaration': {
+  .compilationUnitDeclaration: {
     'sealed': ProbabilityRange(lower: 0.000, upper: 0.000),
     'var': ProbabilityRange(lower: 0.000, upper: 0.000),
     'base': ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -3957,7 +3958,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'void': ProbabilityRange(lower: 0.390, upper: 0.637),
     'class': ProbabilityRange(lower: 0.637, upper: 1.000),
   },
-  'CompilationUnit_directive': {
+  .compilationUnitDirective: {
     'mixin': ProbabilityRange(lower: 0.000, upper: 0.000),
     'base': ProbabilityRange(lower: 0.000, upper: 0.000),
     'external': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -3974,7 +3975,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'void': ProbabilityRange(lower: 0.056, upper: 0.146),
     'import': ProbabilityRange(lower: 0.146, upper: 1.000),
   },
-  'CompilationUnit_start': {
+  .compilationUnitStart: {
     'mixin': ProbabilityRange(lower: 0.000, upper: 0.000),
     'base': ProbabilityRange(lower: 0.000, upper: 0.000),
     'external': ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -3992,7 +3993,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'void': ProbabilityRange(lower: 0.223, upper: 0.543),
     'import': ProbabilityRange(lower: 0.543, upper: 1.000),
   },
-  'ConditionalExpression_elseExpression': {
+  .conditionalExpressionElseExpression: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.002),
     'super': ProbabilityRange(lower: 0.005, upper: 0.016),
     'false': ProbabilityRange(lower: 0.016, upper: 0.031),
@@ -4000,7 +4001,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.178, upper: 0.226),
     'null': ProbabilityRange(lower: 0.779, upper: 1.000),
   },
-  'ConditionalExpression_thenExpression': {
+  .conditionalExpressionThenExpression: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.002),
     'throw': ProbabilityRange(lower: 0.002, upper: 0.007),
     'await': ProbabilityRange(lower: 0.007, upper: 0.015),
@@ -4009,31 +4010,31 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'const': ProbabilityRange(lower: 0.221, upper: 0.267),
     'null': ProbabilityRange(lower: 0.488, upper: 0.604),
   },
-  'ConstantPattern_expression': {
+  .constantPatternExpression: {
     'null': ProbabilityRange(lower: 0.021, upper: 0.043),
     'false': ProbabilityRange(lower: 0.043, upper: 0.129),
     'true': ProbabilityRange(lower: 0.129, upper: 0.229),
   },
-  'ConstructorDeclaration_initializer': {
+  .constructorDeclarationInitializer: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.014),
     'assert': ProbabilityRange(lower: 0.014, upper: 0.027),
     'super': ProbabilityRange(lower: 0.445, upper: 1.000),
   },
-  'ConstructorFieldInitializer_expression': {
+  .constructorFieldInitializerExpression: {
     'true': ProbabilityRange(lower: 0.012, upper: 0.023),
     'false': ProbabilityRange(lower: 0.070, upper: 0.093),
     'const': ProbabilityRange(lower: 0.128, upper: 0.198),
   },
-  'DefaultFormalParameter_defaultValue': {
+  .defaultFormalParameterDefaultValue: {
     'true': ProbabilityRange(lower: 0.254, upper: 0.416),
     'const': ProbabilityRange(lower: 0.416, upper: 0.656),
     'false': ProbabilityRange(lower: 0.656, upper: 1.000),
   },
-  'DoStatement_condition': {
+  .doStatementCondition: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.033),
     'true': ProbabilityRange(lower: 0.033, upper: 0.133),
   },
-  'EnumDeclaration_member': {
+  .enumDeclarationMember: {
     'set': ProbabilityRange(lower: 0.001, upper: 0.003),
     'void': ProbabilityRange(lower: 0.003, upper: 0.006),
     'factory': ProbabilityRange(lower: 0.006, upper: 0.026),
@@ -4041,7 +4042,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'static': ProbabilityRange(lower: 0.214, upper: 0.467),
     'final': ProbabilityRange(lower: 0.467, upper: 0.723),
   },
-  'ExpressionFunctionBody_expression': {
+  .expressionFunctionBodyExpression: {
     'this': ProbabilityRange(lower: 0.001, upper: 0.001),
     'await': ProbabilityRange(lower: 0.001, upper: 0.002),
     'switch': ProbabilityRange(lower: 0.003, upper: 0.005),
@@ -4052,10 +4053,10 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'throw': ProbabilityRange(lower: 0.102, upper: 0.123),
     'const': ProbabilityRange(lower: 0.149, upper: 0.182),
   },
-  'ExpressionFunctionBody_start': {
+  .expressionFunctionBodyStart: {
     'async': ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'ExpressionStatement_expression': {
+  .expressionStatementExpression: {
     'const': ProbabilityRange(lower: 0.000, upper: 0.000),
     'rethrow': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -4063,51 +4064,51 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'throw': ProbabilityRange(lower: 0.007, upper: 0.010),
     'await': ProbabilityRange(lower: 0.196, upper: 0.393),
   },
-  'ExtensionDeclaration_member': {
+  .extensionDeclarationMember: {
     'void': ProbabilityRange(lower: 0.005, upper: 0.040),
     'static': ProbabilityRange(lower: 0.485, upper: 1.000),
   },
-  'ExtensionTypeDeclaration_member': {
+  .extensionTypeDeclarationMember: {
     'void': ProbabilityRange(lower: 0.021, upper: 0.054),
     'factory': ProbabilityRange(lower: 0.126, upper: 0.234),
     'static': ProbabilityRange(lower: 0.234, upper: 0.344),
     'external': ProbabilityRange(lower: 0.344, upper: 0.532),
   },
-  'FieldDeclaration_fields': {
+  .fieldDeclarationFields: {
     'void': ProbabilityRange(lower: 0.003, upper: 0.004),
     'var': ProbabilityRange(lower: 0.010, upper: 0.026),
     'const': ProbabilityRange(lower: 0.026, upper: 0.062),
     'late': ProbabilityRange(lower: 0.062, upper: 0.108),
     'final': ProbabilityRange(lower: 0.323, upper: 1.000),
   },
-  'ForEachPartsWithDeclaration_loopVariable': {
-    'var': ProbabilityRange(lower: 0.001, upper: 0.017),
-    'final': ProbabilityRange(lower: 0.017, upper: 1.000),
-  },
-  'ForEachPartsWithPattern_iterable': {
-    'const': ProbabilityRange(lower: 0.027, upper: 0.068),
-  },
-  'ForEachParts_iterable': {
+  .forEachPartsIterable: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
     'await': ProbabilityRange(lower: 0.009, upper: 0.014),
     'const': ProbabilityRange(lower: 0.044, upper: 0.066),
   },
-  'ForElement_body': {
+  .forEachPartsWithDeclarationLoopVariable: {
+    'var': ProbabilityRange(lower: 0.001, upper: 0.017),
+    'final': ProbabilityRange(lower: 0.017, upper: 1.000),
+  },
+  .forEachPartsWithPatternIterable: {
+    'const': ProbabilityRange(lower: 0.027, upper: 0.068),
+  },
+  .forElementBody: {
     'const': ProbabilityRange(lower: 0.019, upper: 0.025),
     'switch': ProbabilityRange(lower: 0.025, upper: 0.034),
     'await': ProbabilityRange(lower: 0.034, upper: 0.043),
     'for': ProbabilityRange(lower: 0.074, upper: 0.099),
     'if': ProbabilityRange(lower: 0.099, upper: 0.192),
   },
-  'ForElement_forLoopParts': {
+  .forElementForLoopParts: {
     'var': ProbabilityRange(lower: 0.016, upper: 0.416),
     'final': ProbabilityRange(lower: 0.416, upper: 1.000),
   },
-  'ForStatement_forLoopParts': {
+  .forStatementForLoopParts: {
     'var': ProbabilityRange(lower: 0.029, upper: 0.289),
     'final': ProbabilityRange(lower: 0.289, upper: 1.000),
   },
-  'FormalParameterList_parameter': {
+  .formalParameterListParameter: {
     'covariant': ProbabilityRange(lower: 0.000, upper: 0.000),
     'var': ProbabilityRange(lower: 0.000, upper: 0.001),
     'dynamic': ProbabilityRange(lower: 0.001, upper: 0.003),
@@ -4117,27 +4118,27 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'super': ProbabilityRange(lower: 0.120, upper: 0.196),
     'required': ProbabilityRange(lower: 0.196, upper: 0.292),
   },
-  'FunctionDeclaration_returnType': {
+  .functionDeclarationReturnType: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.001),
     'void': ProbabilityRange(lower: 0.018, upper: 0.426),
   },
-  'GenericTypeAlias_type': {
+  .genericTypeAliasType: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.037),
     'void': ProbabilityRange(lower: 0.037, upper: 0.074),
   },
-  'IfElement_afterThen': {'else': ProbabilityRange(lower: 0.000, upper: 1.000)},
-  'IfElement_elseElement': {
+  .ifElementAfterThen: {'else': ProbabilityRange(lower: 0.000, upper: 1.000)},
+  .ifElementElseElement: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.002),
     'for': ProbabilityRange(lower: 0.007, upper: 0.012),
     'const': ProbabilityRange(lower: 0.173, upper: 0.263),
     'if': ProbabilityRange(lower: 0.263, upper: 0.588),
   },
-  'IfElement_thenElement': {
+  .ifElementThenElement: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.011),
     'const': ProbabilityRange(lower: 0.021, upper: 0.042),
     'for': ProbabilityRange(lower: 0.063, upper: 0.095),
   },
-  'IfStatement_afterThen': {
+  .ifStatementAfterThen: {
     'void': ProbabilityRange(lower: 0.000, upper: 0.000),
     'assert': ProbabilityRange(lower: 0.000, upper: 0.001),
     'yield': ProbabilityRange(lower: 0.001, upper: 0.001),
@@ -4156,15 +4157,15 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'if': ProbabilityRange(lower: 0.430, upper: 0.673),
     'return': ProbabilityRange(lower: 0.673, upper: 1.000),
   },
-  'IfStatement_condition': {
+  .ifStatementCondition: {
     'const': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.001, upper: 0.002),
     'await': ProbabilityRange(lower: 0.025, upper: 0.058),
   },
-  'IfStatement_elseStatement': {
+  .ifStatementElseStatement: {
     'if': ProbabilityRange(lower: 0.000, upper: 1.000),
   },
-  'IfStatement_thenStatement': {
+  .ifStatementThenStatement: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
     'break': ProbabilityRange(lower: 0.027, upper: 0.041),
     'continue': ProbabilityRange(lower: 0.064, upper: 0.101),
@@ -4172,28 +4173,28 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'throw': ProbabilityRange(lower: 0.241, upper: 0.365),
     'return': ProbabilityRange(lower: 0.539, upper: 1.000),
   },
-  'ImportDirective_combinator': {
+  .importDirectiveCombinator: {
     'hide': ProbabilityRange(lower: 0.000, upper: 0.162),
     'show': ProbabilityRange(lower: 0.162, upper: 1.000),
   },
-  'ImportDirective_prefix': {
+  .importDirectivePrefix: {
     'if': ProbabilityRange(lower: 0.000, upper: 0.346),
     'show': ProbabilityRange(lower: 0.346, upper: 1.000),
   },
-  'ImportDirective_uri': {
+  .importDirectiveUri: {
     'hide': ProbabilityRange(lower: 0.000, upper: 0.051),
     'show': ProbabilityRange(lower: 0.051, upper: 0.302),
     'as': ProbabilityRange(lower: 0.302, upper: 1.000),
   },
-  'IndexExpression_index': {
+  .indexExpressionIndex: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
     'const': ProbabilityRange(lower: 0.009, upper: 0.024),
   },
-  'InterpolationExpression_expression': {
+  .interpolationExpressionExpression: {
     'await': ProbabilityRange(lower: 0.001, upper: 0.001),
     'const': ProbabilityRange(lower: 0.001, upper: 0.001),
   },
-  'ListLiteral_element': {
+  .listLiteralElement: {
     'await': ProbabilityRange(lower: 0.001, upper: 0.002),
     'if': ProbabilityRange(lower: 0.002, upper: 0.007),
     'null': ProbabilityRange(lower: 0.007, upper: 0.013),
@@ -4202,10 +4203,10 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'for': ProbabilityRange(lower: 0.059, upper: 0.075),
     'const': ProbabilityRange(lower: 0.099, upper: 0.125),
   },
-  'LogicalOrPattern_rightOperand': {
+  .logicalOrPatternRightOperand: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.008),
   },
-  'MapLiteralEntry_value': {
+  .mapLiteralEntryValue: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.000, upper: 0.000),
@@ -4215,41 +4216,41 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'false': ProbabilityRange(lower: 0.132, upper: 0.381),
     'true': ProbabilityRange(lower: 0.381, upper: 1.000),
   },
-  'MapPatternEntry_value': {
+  .mapPatternEntryValue: {
     'final': ProbabilityRange(lower: 0.150, upper: 1.000),
   },
-  'MethodDeclaration_returnType': {
+  .methodDeclarationReturnType: {
     'dynamic': ProbabilityRange(lower: 0.033, upper: 0.064),
     'void': ProbabilityRange(lower: 0.064, upper: 0.243),
   },
-  'MixinDeclaration_member': {
+  .mixinDeclarationMember: {
     'void': ProbabilityRange(lower: 0.000, upper: 0.385),
   },
-  'MixinDeclaration_name': {
+  .mixinDeclarationName: {
     'implements': ProbabilityRange(lower: 0.000, upper: 0.035),
     'on': ProbabilityRange(lower: 0.035, upper: 1.000),
   },
-  'NullAwareElement_value': {
+  .nullAwareElementValue: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.005),
   },
-  'ParenthesizedExpression_expression': {
+  .parenthesizedExpressionExpression: {
     'null': ProbabilityRange(lower: 0.000, upper: 0.000),
     'throw': ProbabilityRange(lower: 0.000, upper: 0.001),
     'await': ProbabilityRange(lower: 0.264, upper: 0.614),
   },
-  'PatternField_pattern': {
+  .patternFieldPattern: {
     'false': ProbabilityRange(lower: 0.016, upper: 0.065),
     'final': ProbabilityRange(lower: 0.065, upper: 0.113),
     'true': ProbabilityRange(lower: 0.113, upper: 0.170),
   },
-  'PatternVariableDeclaration_expression': {
+  .patternVariableDeclarationExpression: {
     'switch': ProbabilityRange(lower: 0.000, upper: 0.007),
     'await': ProbabilityRange(lower: 0.594, upper: 1.000),
   },
-  'PrefixExpression_!_operand': {
+  .prefixExpressionBangOperand: {
     'await': ProbabilityRange(lower: 0.065, upper: 0.096),
   },
-  'PrimaryConstructorDeclaration_fieldType': {
+  .primaryConstructorDeclarationFieldType: {
     'this': ProbabilityRange(lower: 0.009, upper: 0.014),
     'var': ProbabilityRange(lower: 0.033, upper: 0.048),
     'void': ProbabilityRange(lower: 0.048, upper: 0.105),
@@ -4257,18 +4258,18 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'super': ProbabilityRange(lower: 0.181, upper: 0.449),
     'final': ProbabilityRange(lower: 0.724, upper: 1.000),
   },
-  'RecordLiteral_fields': {
+  .recordLiteralFields: {
     'await': ProbabilityRange(lower: 0.007, upper: 0.015),
     'const': ProbabilityRange(lower: 0.074, upper: 0.106),
     'false': ProbabilityRange(lower: 0.183, upper: 0.225),
     'true': ProbabilityRange(lower: 0.225, upper: 0.269),
     'null': ProbabilityRange(lower: 0.325, upper: 0.460),
   },
-  'RecordTypeAnnotation_fields': {
+  .recordTypeAnnotationFields: {
     'dynamic': ProbabilityRange(lower: 0.001, upper: 0.003),
     'void': ProbabilityRange(lower: 0.014, upper: 0.024),
   },
-  'ReturnStatement_expression': {
+  .returnStatementExpression: {
     'this': ProbabilityRange(lower: 0.000, upper: 0.000),
     'switch': ProbabilityRange(lower: 0.001, upper: 0.005),
     'super': ProbabilityRange(lower: 0.005, upper: 0.008),
@@ -4278,7 +4279,7 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'null': ProbabilityRange(lower: 0.088, upper: 0.117),
     'const': ProbabilityRange(lower: 0.523, upper: 0.660),
   },
-  'SetOrMapLiteral_element': {
+  .setOrMapLiteralElement: {
     'true': ProbabilityRange(lower: 0.000, upper: 0.001),
     'false': ProbabilityRange(lower: 0.001, upper: 0.001),
     'null': ProbabilityRange(lower: 0.003, upper: 0.004),
@@ -4287,35 +4288,35 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'if': ProbabilityRange(lower: 0.138, upper: 0.185),
     'for': ProbabilityRange(lower: 0.185, upper: 0.256),
   },
-  'SimpleFormalParameter_type': {
+  .simpleFormalParameterType: {
     'dynamic': ProbabilityRange(lower: 0.000, upper: 0.003),
     'void': ProbabilityRange(lower: 0.015, upper: 0.023),
   },
-  'SpreadElement_expression': {
+  .spreadElementExpression: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.006),
   },
-  'SwitchExpressionCase_expression': {
+  .switchExpressionCaseExpression: {
     'false': ProbabilityRange(lower: 0.004, upper: 0.015),
     'true': ProbabilityRange(lower: 0.027, upper: 0.049),
     'throw': ProbabilityRange(lower: 0.102, upper: 0.144),
     'const': ProbabilityRange(lower: 0.144, upper: 0.186),
     'null': ProbabilityRange(lower: 0.375, upper: 0.462),
   },
-  'SwitchExpressionCase_expression_withPatternVariables': {
+  .switchExpressionCaseExpressionWithPatternVariables: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.003),
     'switch': ProbabilityRange(lower: 0.003, upper: 0.006),
     'false': ProbabilityRange(lower: 0.016, upper: 0.028),
     'true': ProbabilityRange(lower: 0.028, upper: 0.044),
   },
-  'SwitchExpression_expression': {
+  .switchExpressionExpression: {
     'const': ProbabilityRange(lower: 0.009, upper: 0.017),
   },
-  'SwitchExpression_pattern': {
+  .switchExpressionPattern: {
     'var': ProbabilityRange(lower: 0.019, upper: 0.028),
     'null': ProbabilityRange(lower: 0.028, upper: 0.056),
     'final': ProbabilityRange(lower: 0.056, upper: 0.084),
   },
-  'SwitchMember_statement': {
+  .switchMemberStatement: {
     'late': ProbabilityRange(lower: 0.000, upper: 0.002),
     'for': ProbabilityRange(lower: 0.002, upper: 0.003),
     'throw': ProbabilityRange(lower: 0.003, upper: 0.015),
@@ -4325,17 +4326,17 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'final': ProbabilityRange(lower: 0.485, upper: 0.582),
     'return': ProbabilityRange(lower: 0.582, upper: 1.000),
   },
-  'SwitchPatternCase_pattern': {
+  .switchPatternCasePattern: {
     'const': ProbabilityRange(lower: 0.012, upper: 0.024),
     'final': ProbabilityRange(lower: 0.024, upper: 0.037),
   },
-  'SwitchStatement_expression': {
+  .switchStatementExpression: {
     'this': ProbabilityRange(lower: 0.009, upper: 0.026),
   },
-  'ThrowExpression_expression': {
+  .throwExpressionExpression: {
     'const': ProbabilityRange(lower: 0.035, upper: 0.076),
   },
-  'TryStatement_catch': {
+  .tryStatementCatch: {
     'throw': ProbabilityRange(lower: 0.000, upper: 0.023),
     'if': ProbabilityRange(lower: 0.023, upper: 0.068),
     'await': ProbabilityRange(lower: 0.068, upper: 0.136),
@@ -4343,20 +4344,16 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'finally': ProbabilityRange(lower: 0.318, upper: 0.409),
     'final': ProbabilityRange(lower: 0.409, upper: 0.523),
   },
-  'TryStatement_try': {
+  .tryStatementTry: {
     'on': ProbabilityRange(lower: 0.000, upper: 0.163),
     'catch': ProbabilityRange(lower: 0.163, upper: 0.337),
     'finally': ProbabilityRange(lower: 0.337, upper: 1.000),
   },
-  'TypeArgumentList_argument': {
+  .typeArgumentListArgument: {
     'dynamic': ProbabilityRange(lower: 0.049, upper: 0.089),
     'void': ProbabilityRange(lower: 0.089, upper: 0.212),
   },
-  'VariableDeclarationList_type': {
-    'dynamic': ProbabilityRange(lower: 0.000, upper: 0.001),
-    'void': ProbabilityRange(lower: 0.008, upper: 0.015),
-  },
-  'VariableDeclaration_initializer': {
+  .variableDeclarationInitializer: {
     'super': ProbabilityRange(lower: 0.000, upper: 0.000),
     'null': ProbabilityRange(lower: 0.000, upper: 0.000),
     'this': ProbabilityRange(lower: 0.000, upper: 0.001),
@@ -4366,36 +4363,40 @@ const Map<String, Map<String, ProbabilityRange>> defaultTestKeywordRelevance = {
     'false': ProbabilityRange(lower: 0.019, upper: 0.029),
     'await': ProbabilityRange(lower: 0.411, upper: 0.551),
   },
-  'WhenClause_expression': {
+  .variableDeclarationListType: {
+    'dynamic': ProbabilityRange(lower: 0.000, upper: 0.001),
+    'void': ProbabilityRange(lower: 0.008, upper: 0.015),
+  },
+  .whenClauseExpression: {
     'await': ProbabilityRange(lower: 0.000, upper: 0.004),
   },
-  'WhileStatement_condition': {
+  .whileStatementCondition: {
     'await': ProbabilityRange(lower: 0.045, upper: 0.075),
     'true': ProbabilityRange(lower: 0.164, upper: 0.254),
   },
-  'YieldStatement_expression': {
+  .yieldStatementExpression: {
     'const': ProbabilityRange(lower: 0.040, upper: 0.080),
   },
 };
 
 /// A table keyed by completion location and element kind whose values are the
 /// ranges of the relevance of those element kinds in those locations.
-Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance =
-    defaultElementKindRelevance;
+Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
+elementKindRelevance = defaultElementKindRelevance;
 
 /// A table keyed by completion location and keyword whose values are the
 /// ranges of the relevance of those keywords in those locations.
-Map<String, Map<String, ProbabilityRange>> keywordRelevance =
+Map<CompletionLocation, Map<String, ProbabilityRange>> keywordRelevance =
     defaultKeywordRelevance;
 
 /// A table keyed by completion location and element kind whose values are the
 /// ranges of the relevance of those element kinds in those locations when
 /// completing in test files.
-Map<String, Map<ElementKind, ProbabilityRange>> testElementKindRelevance =
-    defaultTestElementKindRelevance;
+Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
+testElementKindRelevance = defaultTestElementKindRelevance;
 
 /// A table keyed by completion location and keyword whose values are the
 /// ranges of the relevance of those keywords in those locations when
 /// completing in test files.
-Map<String, Map<String, ProbabilityRange>> testKeywordRelevance =
+Map<CompletionLocation, Map<String, ProbabilityRange>> testKeywordRelevance =
     defaultTestKeywordRelevance;

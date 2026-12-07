@@ -156,7 +156,7 @@ void f(int i) {
 }
 ''');
     assertResponse(r'''
-location: IfElement_afterThen
+location: ifElementAfterThen
 suggestions
   else
     kind: keyword
@@ -266,7 +266,7 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: ListLiteral_element
+location: listLiteralElement
 suggestions
   const
     kind: keyword
@@ -294,8 +294,8 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: ListLiteral_element
-locationOpType: ListLiteral_element
+location: listLiteralElement
+locationOpType: listLiteralElement
 replacement
   left: 1
 suggestions
@@ -318,8 +318,8 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_thenElement
-locationOpType: IfElement_thenElement
+location: ifElementThenElement
+locationOpType: ifElementThenElement
 suggestions
   false
     kind: keyword
@@ -347,8 +347,8 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_thenElement
-locationOpType: IfElement_thenElement
+location: ifElementThenElement
+locationOpType: ifElementThenElement
 replacement
   left: 1
 suggestions
@@ -367,8 +367,8 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_afterThen
-locationOpType: ListLiteral_element
+location: ifElementAfterThen
+locationOpType: listLiteralElement
 replacement
   left: 1
 suggestions
@@ -414,7 +414,7 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_afterThen
+location: ifElementAfterThen
 suggestions
   else
     kind: keyword

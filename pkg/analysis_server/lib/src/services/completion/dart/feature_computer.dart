@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:analysis_server/src/protocol_server.dart'
     as protocol
     show ElementKind;
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analysis_server/src/utilities/extensions/element.dart';
@@ -174,11 +175,12 @@ class FeatureComputer {
   final TypeProvider typeProvider;
 
   /// The element kind relevance table for the current file.
-  final Map<String, Map<protocol.ElementKind, ProbabilityRange>>
+  final Map<CompletionLocation, Map<protocol.ElementKind, ProbabilityRange>>
   _elementKindRelevance;
 
   /// The keyword relevance table for the current file.
-  final Map<String, Map<String, ProbabilityRange>> _keywordRelevance;
+  final Map<CompletionLocation, Map<String, ProbabilityRange>>
+  _keywordRelevance;
 
   /// Initialize a newly created feature computer.
   new(this.typeSystem, this.typeProvider, {bool isTestFile = false})
@@ -345,7 +347,7 @@ class FeatureComputer {
   /// will be used to provide finer-grained relevance scores.
   double elementKindFeature(
     Element element,
-    String? completionLocation, {
+    CompletionLocation? completionLocation, {
     double? distance,
   }) {
     return elementKindFeatureForKind(
@@ -360,7 +362,7 @@ class FeatureComputer {
   /// will be used to provide finer-grained relevance scores.
   double elementKindFeatureForKind(
     protocol.ElementKind kind,
-    String? completionLocation, {
+    CompletionLocation? completionLocation, {
     double? distance,
   }) {
     if (!useRelevanceTables) {
@@ -396,7 +398,7 @@ class FeatureComputer {
 
   /// Returns the element kind relevance table for [completionLocation].
   Map<protocol.ElementKind, ProbabilityRange>? elementKindRelevanceFor(
-    String completionLocation,
+    CompletionLocation completionLocation,
   ) {
     return _elementKindRelevance[completionLocation];
   }
@@ -471,7 +473,10 @@ class FeatureComputer {
 
   /// Return the value of the _keyword_ feature for the [keyword] when
   /// completing at the given [completionLocation].
-  double keywordFeature(String keyword, String? completionLocation) {
+  double keywordFeature(
+    String keyword,
+    CompletionLocation? completionLocation,
+  ) {
     if (!useRelevanceTables) {
       // Return 0.5 to match the midpoint of the uniform [0.0, 1.0] range used
       // by [elementKindFeature] when relevance tables are disabled.

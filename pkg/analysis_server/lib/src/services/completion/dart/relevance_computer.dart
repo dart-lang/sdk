@@ -6,6 +6,7 @@ import 'package:analysis_server/src/protocol_server.dart'
     as protocol
     show ElementKind;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
@@ -50,9 +51,8 @@ class RelevanceComputer {
   final String targetPrefix;
   late final String targetPrefixLower = targetPrefix.toLowerCase();
 
-  /// A textual representation of the location at which completion was
-  /// requested.
-  String? completionLocation;
+  /// The location at which completion was requested.
+  CompletionLocation? completionLocation;
 
   new(this.request, this.listener, {required this.targetPrefix})
     : featureComputer = request.featureComputer;

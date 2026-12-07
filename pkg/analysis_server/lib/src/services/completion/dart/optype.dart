@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
@@ -94,8 +95,8 @@ class OpType {
   /// The suggested completion kind.
   CompletionSuggestionKind suggestKind = CompletionSuggestionKind.INVOCATION;
 
-  /// An representation of the location at which completion was requested.
-  String? completionLocation;
+  /// A representation of the location at which completion was requested.
+  CompletionLocation? completionLocation;
 
   /// Determine the suggestions that should be made based upon the given
   /// [CompletionTarget] and [offset].
@@ -158,7 +159,7 @@ class OpType {
 
   /// Mark this op-type appropriately for a [completionLocation] in which any
   /// kind of pattern is appropriate.
-  void _forPattern(String completionLocation) {
+  void _forPattern(CompletionLocation? completionLocation) {
     this.completionLocation = completionLocation;
     includeReturnValueSuggestions = true;
     includeTypeNameSuggestions = true;
@@ -198,7 +199,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitAnnotation(Annotation node) {
     if (identical(entity, node.name)) {
-      optype.completionLocation = 'Annotation_name';
+      optype.completionLocation = .annotationName;
       optype.includeAnnotationSuggestions = true;
     } else if (identical(entity, node.constructorName)) {
       // There is no location for the constructor name because only named
@@ -280,15 +281,16 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
           optype.includeVoidReturnSuggestions = true;
         }
         if (param.isNamed) {
-          var context = _argumentListContext(node);
-          optype.completionLocation = 'ArgumentList_${context}_named';
+          optype.completionLocation = _argumentListLocation(
+            node,
+            isNamed: true,
+          );
           optype.includeNamedArgumentSuggestions = true;
           return;
         }
       }
     }
-    var context = _argumentListContext(node);
-    optype.completionLocation = 'ArgumentList_${context}_unnamed';
+    optype.completionLocation = _argumentListLocation(node, isNamed: false);
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;
   }
@@ -296,7 +298,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitAsExpression(AsExpression node) {
     if (identical(entity, node.type)) {
-      optype.completionLocation = 'AsExpression_type';
+      optype.completionLocation = .asExpressionType;
       optype.includeTypeNameSuggestions = true;
     }
   }
@@ -304,11 +306,11 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitAssertInitializer(AssertInitializer node) {
     if (identical(entity, node.condition)) {
-      optype.completionLocation = 'AssertInitializer_condition';
+      optype.completionLocation = .assertInitializerCondition;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.message)) {
-      optype.completionLocation = 'AssertInitializer_message';
+      optype.completionLocation = .assertInitializerMessage;
       // TODO(brianwilkerson): Consider including return value suggestions and
       //  type name suggestions here.
     }
@@ -317,11 +319,11 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitAssertStatement(AssertStatement node) {
     if (identical(entity, node.condition)) {
-      optype.completionLocation = 'AssertStatement_condition';
+      optype.completionLocation = .assertStatementCondition;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.message)) {
-      optype.completionLocation = 'AssertStatement_message';
+      optype.completionLocation = .assertStatementMessage;
       // TODO(brianwilkerson): Consider including return value suggestions and
       //  type name suggestions here.
     }
@@ -330,7 +332,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitAssignmentExpression(AssignmentExpression node) {
     if (identical(entity, node.rightHandSide)) {
-      optype.completionLocation = 'AssignmentExpression_rightHandSide';
+      optype.completionLocation = .assignmentExpressionRightHandSide;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -339,7 +341,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitAwaitExpression(AwaitExpression node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'AwaitExpression_expression';
+      optype.completionLocation = .awaitExpressionExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -348,8 +350,9 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitBinaryExpression(BinaryExpression node) {
     if (identical(entity, node.rightOperand)) {
-      optype.completionLocation =
-          'BinaryExpression_${node.operator}_rightOperand';
+      optype.completionLocation = .binaryExpressionRightOperand(
+        node.operator.type,
+      );
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -357,7 +360,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitBlock(Block node) {
-    optype.completionLocation = 'Block_statement';
+    optype.completionLocation = .blockStatement;
     var prevStmt = OpType.getPreviousStatement(node, entity);
     if (prevStmt is TryStatement) {
       if (prevStmt.catchClauses.isEmpty && prevStmt.finallyBlock == null) {
@@ -389,7 +392,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitCascadeExpression(CascadeExpression node) {
     if (node.cascadeSections.contains(entity)) {
-      optype.completionLocation = 'CascadeExpression_cascadeSection';
+      optype.completionLocation = .cascadeExpressionCascadeSection;
       optype.includeReturnValueSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
       optype.isPrefixed = true;
@@ -403,14 +406,14 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       case ObjectPattern():
         // case Na^():
         if (pattern.type.end == offset) {
-          optype.completionLocation = 'ObjectPattern_type';
+          optype.completionLocation = .objectPatternType;
           optype.includeTypeNameSuggestions = true;
           return;
         }
       case RecordPattern():
         // case ^():
         if (pattern.leftParenthesis.offset == offset) {
-          optype.completionLocation = 'ObjectPattern_type';
+          optype.completionLocation = .objectPatternType;
           optype.includeTypeNameSuggestions = true;
           return;
         }
@@ -418,7 +421,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
         break;
     }
 
-    optype.completionLocation = 'CaseClause_pattern';
+    optype.completionLocation = .caseClausePattern;
     optype.includeTypeNameSuggestions = true;
     optype.includeReturnValueSuggestions = true;
     optype.mustBeConst = true;
@@ -427,7 +430,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitCastPattern(CastPattern node) {
     if (identical(entity, node.type)) {
-      optype.completionLocation = 'CastPattern_type';
+      optype.completionLocation = .castPatternType;
       optype.includeTypeNameSuggestions = true;
     }
   }
@@ -435,7 +438,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitCatchClause(CatchClause node) {
     if (identical(entity, node.exceptionType)) {
-      optype.completionLocation = 'CatchClause_exceptionType';
+      optype.completionLocation = .catchClauseExceptionType;
       optype.includeTypeNameSuggestions = true;
     }
   }
@@ -457,10 +460,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     // annotations (and not be handled by `visitAnnotation`) so need special
     // handling.
     if (isAnnotation) {
-      optype.completionLocation = 'Annotation_name';
+      optype.completionLocation = .annotationName;
       optype.includeAnnotationSuggestions = true;
     } else if (isMember || isClosingBrace) {
-      optype.completionLocation = 'ClassDeclaration_member';
+      optype.completionLocation = .classDeclarationMember;
       optype.includeTypeNameSuggestions = true;
     }
   }
@@ -471,14 +474,14 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitClassTypeAlias(ClassTypeAlias node) {
     if (identical(entity, node.superclass)) {
-      optype.completionLocation = 'ClassTypeAlias_superclass';
+      optype.completionLocation = .classTypeAliasSuperclass;
       optype.includeTypeNameSuggestions = true;
     }
   }
 
   @override
   void visitCommentReference(CommentReference node) {
-    optype.completionLocation = 'CommentReference_identifier';
+    optype.completionLocation = .commentReferenceIdentifier;
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;
     optype.includeVoidReturnSuggestions = true;
@@ -503,9 +506,9 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       var entity = this.entity;
       if (entity != null) {
         if (entity.offset <= declarationStart()) {
-          optype.completionLocation = 'CompilationUnit_directive';
+          optype.completionLocation = .compilationUnitDirective;
         } else {
-          optype.completionLocation = 'CompilationUnit_declaration';
+          optype.completionLocation = .compilationUnitDeclaration;
         }
       }
       optype.includeTypeNameSuggestions = true;
@@ -515,9 +518,9 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitConditionalExpression(ConditionalExpression node) {
     if (identical(entity, node.thenExpression)) {
-      optype.completionLocation = 'ConditionalExpression_thenExpression';
+      optype.completionLocation = .conditionalExpressionThenExpression;
     } else if (identical(entity, node.elseExpression)) {
-      optype.completionLocation = 'ConditionalExpression_elseExpression';
+      optype.completionLocation = .conditionalExpressionElseExpression;
     }
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;
@@ -526,17 +529,17 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
     if (identical(entity, node.typeName)) {
-      optype.completionLocation = 'ConstructorDeclaration_returnType';
+      optype.completionLocation = .constructorDeclarationReturnType;
       optype.includeTypeNameSuggestions = true;
     } else if (node.initializers.contains(entity)) {
-      optype.completionLocation = 'ConstructorDeclaration_initializer';
+      optype.completionLocation = .constructorDeclarationInitializer;
     }
   }
 
   @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'ConstructorFieldInitializer_expression';
+      optype.completionLocation = .constructorFieldInitializerExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -555,7 +558,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitConstructorSelector(ConstructorSelector node) {
     if (identical(entity, node.name)) {
-      optype.completionLocation = 'ConstructorSelector_name';
+      optype.completionLocation = .constructorSelectorName;
     }
   }
 
@@ -597,9 +600,9 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitDoStatement(DoStatement node) {
     if (identical(entity, node.body)) {
-      optype.completionLocation = 'DoStatement_body';
+      optype.completionLocation = .doStatementBody;
     } else if (identical(entity, node.condition)) {
-      optype.completionLocation = 'DoStatement_condition';
+      optype.completionLocation = .doStatementCondition;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -610,19 +613,19 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     DotShorthandConstructorInvocation node,
   ) {
     optype.completionLocation =
-        'DotShorthandConstructorInvocation_constructorName';
+        .dotShorthandConstructorInvocationConstructorName;
     optype.includeConstructorSuggestions = true;
   }
 
   @override
   void visitDotShorthandInvocation(DotShorthandInvocation node) {
-    optype.completionLocation = 'DotShorthandInvocation_memberName';
+    optype.completionLocation = .dotShorthandInvocationMemberName;
     optype.includeReturnValueSuggestions = true;
   }
 
   @override
   void visitDotShorthandPropertyAccess(DotShorthandPropertyAccess node) {
-    optype.completionLocation = 'DotShorthandPropertyAccess_propertyName';
+    optype.completionLocation = .dotShorthandPropertyAccessPropertyName;
     optype.includeReturnValueSuggestions = true;
   }
 
@@ -644,7 +647,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       if (body.semicolon != null) {
         if (body.members.contains(entity) ||
             identical(entity, body.rightBracket)) {
-          optype.completionLocation = 'EnumDeclaration_member';
+          optype.completionLocation = .enumDeclarationMember;
           optype.includeTypeNameSuggestions = true;
         }
       }
@@ -662,7 +665,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitExpressionFunctionBody(ExpressionFunctionBody node) {
     var expression = node.expression;
     if (identical(entity, expression)) {
-      optype.completionLocation = 'ExpressionFunctionBody_expression';
+      optype.completionLocation = .expressionFunctionBodyExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       var parent = node.parent;
@@ -699,7 +702,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitExpressionStatement(ExpressionStatement node) {
-    optype.completionLocation = 'ExpressionStatement_expression';
+    optype.completionLocation = .expressionStatementExpression;
     // Given f[], the parser drops the [] from the expression statement
     // but the [] token is the CompletionTarget entity
     if (entity is Token) {
@@ -718,7 +721,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitExtendsClause(ExtendsClause node) {
     if (identical(entity, node.superclass)) {
-      optype.completionLocation = 'ExtendsClause_superclass';
+      optype.completionLocation = .extendsClauseSuperclass;
       optype.includeTypeNameSuggestions = true;
     }
   }
@@ -726,7 +729,9 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
     if (identical(entity, node.onClause)) {
-      optype.completionLocation = 'ExtensionDeclaration_onClause';
+      // TODO(dantup): Map this to .extensionOnClauseExtendedType?
+      // optype.completionLocation = 'ExtensionDeclaration_onClause';
+      optype.completionLocation = null;
       optype.includeTypeNameSuggestions = true;
     } else {
       var isMember = false;
@@ -737,7 +742,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       }
       if (isMember) {
         // Make suggestions in the body of the extension declaration
-        optype.completionLocation = 'ExtensionDeclaration_member';
+        optype.completionLocation = .extensionDeclarationMember;
         optype.includeTypeNameSuggestions = true;
       }
     }
@@ -745,7 +750,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitExtensionOnClause(ExtensionOnClause node) {
-    optype.completionLocation = 'ExtensionOnClause_extendedType';
+    optype.completionLocation = .extensionOnClauseExtendedType;
     optype.includeTypeNameSuggestions = true;
   }
 
@@ -766,10 +771,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     // annotations (and not be handled by `visitAnnotation`) so need special
     // handling.
     if (isAnnotation) {
-      optype.completionLocation = 'Annotation_name';
+      optype.completionLocation = .annotationName;
       optype.includeAnnotationSuggestions = true;
     } else if (isMember || isClosingBrace) {
-      optype.completionLocation = 'ExtensionTypeDeclaration_member';
+      optype.completionLocation = .extensionTypeDeclarationMember;
       optype.includeTypeNameSuggestions = true;
     }
   }
@@ -777,7 +782,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
     if (entity == node.fields) {
-      optype.completionLocation = 'FieldDeclaration_fields';
+      optype.completionLocation = .fieldDeclarationFields;
     }
 
     // Incomplete code looks like a "field" declaration.
@@ -787,7 +792,9 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       if (node.staticKeyword != null &&
           variables.length == 1 &&
           variables[0].name.lexeme == 'late') {
-        optype.completionLocation = 'FieldDeclaration_static_late';
+        // TODO(dantup): Map this to .fieldDeclarationFields?
+        // optype.completionLocation = 'FieldDeclaration_static_late';
+        optype.completionLocation = null;
         optype.includeTypeNameSuggestions = true;
         return;
       }
@@ -796,7 +803,9 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
           offset <= node.semicolon.offset &&
           variables.length == 1 &&
           variables[0].name.lexeme == 'static') {
-        optype.completionLocation = 'FieldDeclaration_static';
+        // TODO(dantup): Map this to .fieldDeclarationFields?
+        //  optype.completionLocation = 'FieldDeclaration_static';
+        optype.completionLocation = null;
         optype.includeTypeNameSuggestions = true;
         return;
       }
@@ -842,10 +851,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitForEachPartsWithDeclaration(ForEachPartsWithDeclaration node) {
     if (identical(entity, node.loopVariable)) {
-      optype.completionLocation = 'ForEachPartsWithDeclaration_loopVariable';
+      optype.completionLocation = .forEachPartsWithDeclarationLoopVariable;
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.iterable)) {
-      optype.completionLocation = 'ForEachParts_iterable';
+      optype.completionLocation = .forEachPartsIterable;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -855,10 +864,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitForEachPartsWithIdentifier(ForEachPartsWithIdentifier node) {
     if (identical(entity, node.identifier)) {
-      optype.completionLocation = 'ForEachPartsWithIdentifier_identifier';
+      optype.completionLocation = .forEachPartsWithIdentifierIdentifier;
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.iterable)) {
-      optype.completionLocation = 'ForEachParts_iterable';
+      optype.completionLocation = .forEachPartsIterable;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -868,7 +877,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitForEachPartsWithPattern(ForEachPartsWithPattern node) {
     if (identical(entity, node.iterable)) {
-      optype.completionLocation = 'ForEachPartsWithPattern_iterable';
+      optype.completionLocation = .forEachPartsWithPatternIterable;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else {
@@ -883,10 +892,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     // In theory it is possible to specify any expression in initializer,
     // but for any practical use we need only types.
     if (entity == node.forLoopParts) {
-      optype.completionLocation = 'ForElement_forLoopParts';
+      optype.completionLocation = .forElementForLoopParts;
       optype.includeTypeNameSuggestions = true;
     } else if (entity == node.body) {
-      optype.completionLocation = 'ForElement_body';
+      optype.completionLocation = .forElementBody;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -895,7 +904,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitFormalParameterDefaultClause(FormalParameterDefaultClause node) {
     if (identical(entity, node.value)) {
-      optype.completionLocation = 'DefaultFormalParameter_defaultValue';
+      optype.completionLocation = .defaultFormalParameterDefaultValue;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -903,7 +912,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitFormalParameterList(FormalParameterList node) {
-    optype.completionLocation = 'FormalParameterList_parameter';
+    optype.completionLocation = .formalParameterListParameter;
     var entity = this.entity;
     if (entity is Token) {
       var previous = node.findPrevious(entity);
@@ -954,12 +963,12 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     } else {
       if (entity == node.condition) {
         // for (; ^) {}
-        optype.completionLocation = 'ForParts_condition';
+        optype.completionLocation = .forPartsCondition;
         optype.includeTypeNameSuggestions = true;
         optype.includeReturnValueSuggestions = true;
       } else if (node.updaters.contains(entity)) {
         // for (; ; ^) {}
-        optype.completionLocation = 'ForParts_updater';
+        optype.completionLocation = .forPartsUpdater;
         optype.includeTypeNameSuggestions = true;
         optype.includeReturnValueSuggestions = true;
         optype.includeVoidReturnSuggestions = true;
@@ -974,10 +983,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     // In theory it is possible to specify any expression in initializer,
     // but for any practical use we need only types.
     if (entity == node.forLoopParts) {
-      optype.completionLocation = 'ForStatement_forLoopParts';
+      optype.completionLocation = .forStatementForLoopParts;
       optype.includeTypeNameSuggestions = true;
     } else if (entity == node.body) {
-      optype.completionLocation = 'ForStatement_body';
+      optype.completionLocation = .forStatementBody;
     }
   }
 
@@ -985,7 +994,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitFunctionDeclaration(FunctionDeclaration node) {
     if (identical(entity, node.returnType) ||
         identical(entity, node.name) && node.returnType == null) {
-      optype.completionLocation = 'FunctionDeclaration_returnType';
+      optype.completionLocation = .functionDeclarationReturnType;
       optype.includeTypeNameSuggestions = true;
     }
   }
@@ -1008,30 +1017,30 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitGenericTypeAlias(GenericTypeAlias node) {
     if (entity == node.type) {
       optype.includeTypeNameSuggestions = true;
-      optype.completionLocation = 'GenericTypeAlias_type';
+      optype.completionLocation = .genericTypeAliasType;
     }
   }
 
   @override
   void visitHideCombinator(HideCombinator node) {
     if (node.hiddenNames.contains(entity)) {
-      optype.completionLocation = 'HideCombinator_hiddenName';
+      optype.completionLocation = .hideCombinatorHiddenName;
     }
   }
 
   @override
   void visitIfElement(IfElement node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'IfElement_condition';
+      optype.completionLocation = .ifElementCondition;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.thenElement)) {
-      optype.completionLocation = 'IfElement_thenElement';
+      optype.completionLocation = .ifElementThenElement;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
     } else if (identical(entity, node.elseElement)) {
-      optype.completionLocation = 'IfElement_elseElement';
+      optype.completionLocation = .ifElementElseElement;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
@@ -1044,16 +1053,16 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       // Actual: if (var v i^)
       // Parsed: if (v) i^;
     } else if (identical(entity, node.expression)) {
-      optype.completionLocation = 'IfStatement_condition';
+      optype.completionLocation = .ifStatementCondition;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.thenStatement)) {
-      optype.completionLocation = 'IfStatement_thenStatement';
+      optype.completionLocation = .ifStatementThenStatement;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
     } else if (identical(entity, node.elseStatement)) {
-      optype.completionLocation = 'IfStatement_elseStatement';
+      optype.completionLocation = .ifStatementElseStatement;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
@@ -1062,13 +1071,13 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitImplementsClause(ImplementsClause node) {
-    optype.completionLocation = 'ImplementsClause_interface';
+    optype.completionLocation = .implementsClauseInterface;
     optype.includeTypeNameSuggestions = true;
   }
 
   @override
   void visitIndexExpression(IndexExpression node) {
-    optype.completionLocation = 'IndexExpression_index';
+    optype.completionLocation = .indexExpressionIndex;
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;
   }
@@ -1076,7 +1085,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (identical(entity, node.constructorName)) {
-      optype.completionLocation = 'InstanceCreationExpression_constructorName';
+      optype.completionLocation = .instanceCreationExpressionConstructorName;
       optype.includeConstructorSuggestions = true;
     }
   }
@@ -1084,7 +1093,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitInterpolationExpression(InterpolationExpression node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'InterpolationExpression_expression';
+      optype.completionLocation = .interpolationExpressionExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1093,27 +1102,27 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitIsExpression(IsExpression node) {
     if (identical(entity, node.type)) {
-      optype.completionLocation = 'IsExpression_type';
+      optype.completionLocation = .isExpressionType;
       optype.includeTypeNameSuggestions = true;
     }
   }
 
   @override
   void visitLabeledStatement(LabeledStatement node) {
-    optype.completionLocation = 'LabeledStatement_statement';
+    optype.completionLocation = .labeledStatementStatement;
   }
 
   @override
   void visitListLiteral(ListLiteral node) {
     if (node.elements.contains(entity)) {
-      optype.completionLocation = 'ListLiteral_element';
+      optype.completionLocation = .listLiteralElement;
     }
     visitTypedLiteral(node);
   }
 
   @override
   void visitListPattern(ListPattern node) {
-    optype._forPattern('ListPattern_element');
+    optype._forPattern(.listPatternElement);
   }
 
   @override
@@ -1122,7 +1131,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       case ObjectPattern pattern:
         // case Na^():
         if (pattern.type.end == offset) {
-          optype.completionLocation = 'ObjectPattern_type';
+          optype.completionLocation = .objectPatternType;
           optype.includeTypeNameSuggestions = true;
           return;
         }
@@ -1130,7 +1139,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
         // case ^():
         if (pattern.leftParenthesis.offset == offset) {
           optype.includeTypeNameSuggestions = true;
-          optype.completionLocation = 'ObjectPattern_type';
+          optype.completionLocation = .objectPatternType;
           return;
         }
       default:
@@ -1140,14 +1149,14 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitMapLiteralEntry(MapLiteralEntry node) {
-    optype.completionLocation = 'MapLiteralEntry_value';
+    optype.completionLocation = .mapLiteralEntryValue;
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;
   }
 
   @override
   void visitMapPattern(MapPattern node) {
-    optype.completionLocation = 'MapPatternEntry_key';
+    optype.completionLocation = .mapPatternEntryKey;
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;
     optype.includeVarNameSuggestions = true;
@@ -1156,14 +1165,14 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitMapPatternEntry(MapPatternEntry node) {
-    optype._forPattern('MapPatternEntry_value');
+    optype._forPattern(.mapPatternEntryValue);
   }
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
     if (identical(entity, node.returnType) ||
         identical(entity, node.name) && node.returnType == null) {
-      optype.completionLocation = 'MethodDeclaration_returnType';
+      optype.completionLocation = .methodDeclarationReturnType;
     }
     // TODO(brianwilkerson): In visitFunctionDeclaration, this is conditional. It
     //  seems like it should be the same in both places.
@@ -1192,16 +1201,16 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       // entity is (surprisingly) the invocation's argumentList (and not it's
       // typeArgumentList as you'd expect).
       if (offset < node.argumentList.offset) {
-        optype.completionLocation = 'TypeArgumentList_argument';
+        optype.completionLocation = .typeArgumentListArgument;
       } else {
-        var argKind = 'unnamed';
+        var isNamed = false;
         var method = node.methodName.element;
         if (method is MethodElement &&
             method.formalParameters.isNotEmpty &&
             method.formalParameters[0].isNamed) {
-          argKind = 'named';
+          isNamed = true;
         }
-        optype.completionLocation = 'ArgumentList_method_$argKind';
+        optype.completionLocation = .argumentListMethod(isNamed: isNamed);
       }
       optype.includeTypeNameSuggestions = true;
     }
@@ -1215,22 +1224,26 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
           body.members.contains(entity) || identical(entity, body.rightBracket);
     }
     if (isMember) {
-      optype.completionLocation = 'MixinDeclaration_member';
+      optype.completionLocation = .mixinDeclarationMember;
       optype.includeTypeNameSuggestions = true;
     }
   }
 
   @override
   void visitMixinOnClause(MixinOnClause node) {
-    optype.completionLocation = 'MixinOnClause_superclassConstraint';
+    // TODO(dantup): Map this to .onClauseSuperclassConstraint?
+    // optype.completionLocation = 'MixinOnClause_superclassConstraint';
+    optype.completionLocation = null;
     optype.includeTypeNameSuggestions = true;
   }
 
   @override
   void visitNamedArgument(NamedArgument node) {
     if (identical(entity, node.argumentExpression)) {
-      var context = _argumentListContext(node.parent);
-      optype.completionLocation = 'ArgumentList_${context}_named';
+      optype.completionLocation = _argumentListLocation(
+        node.parent,
+        isNamed: true,
+      );
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
 
@@ -1281,7 +1294,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       } else if (node.parent is Annotation) {
         optype.includeConstructorSuggestions = true;
       } else {
-        optype.completionLocation = 'PropertyAccess_propertyName';
+        optype.completionLocation = .propertyAccessPropertyName;
         optype.includeReturnValueSuggestions =
             node.parent is ArgumentList || node.parent is ExpressionStatement;
         optype.includeTypeNameSuggestions = true;
@@ -1312,13 +1325,13 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
         existingFields: node.fields,
       );
     }
-    optype.completionLocation = 'ObjectPattern_fieldName';
+    optype.completionLocation = .objectPatternFieldName;
   }
 
   @override
   void visitParenthesizedExpression(ParenthesizedExpression node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'ParenthesizedExpression_expression';
+      optype.completionLocation = .parenthesizedExpressionExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1326,13 +1339,13 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitParenthesizedPattern(ParenthesizedPattern node) {
-    optype._forPattern('ParenthesizedPattern_pattern');
+    optype._forPattern(.parenthesizedPatternPattern);
   }
 
   @override
   void visitPatternAssignment(PatternAssignment node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'PatternAssignment_expression';
+      optype.completionLocation = .patternAssignmentExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVarNameSuggestions = true;
@@ -1347,7 +1360,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitPatternVariableDeclaration(PatternVariableDeclaration node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'PatternVariableDeclaration_expression';
+      optype.completionLocation = .patternVariableDeclarationExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1378,7 +1391,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       } else if (node.parent is Annotation) {
         optype.includeConstructorSuggestions = true;
       } else {
-        optype.completionLocation = 'PropertyAccess_propertyName';
+        optype.completionLocation = .propertyAccessPropertyName;
         optype.includeReturnValueSuggestions = true;
         optype.includeTypeNameSuggestions = true;
         optype.includeVoidReturnSuggestions =
@@ -1390,7 +1403,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitPrefixExpression(PrefixExpression node) {
     if (identical(entity, node.operand)) {
-      optype.completionLocation = 'PrefixExpression_${node.operator}_operand';
+      optype.completionLocation = .prefixExpressionOperand(node.operator.type);
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1407,13 +1420,13 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     if (identical(entity, node.operator) && offset > node.operator.offset) {
       // The cursor is between the two dots of a ".." token, so we need to
       // generate the completions we would generate after a "." token.
-      optype.completionLocation = 'PropertyAccess_propertyName';
+      optype.completionLocation = .propertyAccessPropertyName;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = !isThis;
       optype.includeVoidReturnSuggestions = true;
       optype.isPrefixed = true;
     } else if (identical(entity, node.propertyName)) {
-      optype.completionLocation = 'PropertyAccess_propertyName';
+      optype.completionLocation = .propertyAccessPropertyName;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions =
           !isThis && (node.parent is! CascadeExpression);
@@ -1424,7 +1437,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitRecordLiteral(RecordLiteral node) {
-    optype.completionLocation = 'RecordLiteral_fields';
+    optype.completionLocation = .recordLiteralFields;
 
     var entity = this.entity;
     if (entity is RecordLiteralNamedField && offset <= entity.colon.offset) {
@@ -1438,8 +1451,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitRecordLiteralNamedField(RecordLiteralNamedField node) {
     if (identical(entity, node.fieldExpression)) {
-      var context = _argumentListContext(node.parent);
-      optype.completionLocation = 'ArgumentList_${context}_named';
+      // TODO(dantup): Map this to .recordLiteralFields?
+      // var context = _argumentListContext(node.parent);
+      // optype.completionLocation = 'ArgumentList_${context}_named';
+      optype.completionLocation = null;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1463,12 +1478,12 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       }
     }
 
-    optype.completionLocation = 'PatternField_pattern';
+    optype.completionLocation = .patternFieldPattern;
   }
 
   @override
   void visitRecordTypeAnnotation(RecordTypeAnnotation node) {
-    optype.completionLocation = 'RecordTypeAnnotation_fields';
+    optype.completionLocation = .recordTypeAnnotationFields;
 
     var entity = this.entity;
     if (entity is Token && entity == node.rightParenthesis) {
@@ -1488,7 +1503,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitRecordTypeAnnotationNamedField(
     RecordTypeAnnotationNamedField node,
   ) {
-    optype.completionLocation = 'RecordTypeAnnotationNamedField_name';
+    optype.completionLocation = .recordTypeAnnotationNamedFieldName;
     optype.includeVarNameSuggestions = true;
   }
 
@@ -1496,7 +1511,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitRecordTypeAnnotationNamedFields(
     RecordTypeAnnotationNamedFields node,
   ) {
-    optype.completionLocation = 'RecordTypeAnnotation_fields';
+    optype.completionLocation = .recordTypeAnnotationFields;
     optype.includeTypeNameSuggestions = true;
   }
 
@@ -1504,7 +1519,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitRecordTypeAnnotationPositionalField(
     RecordTypeAnnotationPositionalField node,
   ) {
-    optype.completionLocation = 'RecordTypeAnnotationPositionalField_name';
+    // No CompletionLocation exists for positional record type field names.
     optype.includeVarNameSuggestions = true;
   }
 
@@ -1573,18 +1588,18 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       if (operator.type == TokenType.LT &&
           operator.nextNotSynthetic.type == TokenType.GT) {
         // This is most likely a type argument list.
-        optype.completionLocation = 'TypeArgumentList_argument';
+        optype.completionLocation = .typeArgumentListArgument;
         optype.includeTypeNameSuggestions = true;
         return;
       }
-      optype._forPattern('RelationalPattern_${operator.lexeme}_operand');
+      optype._forPattern(.relationalPatternOperatorOperand(operator.type));
     }
   }
 
   @override
   void visitRestPatternElement(RestPatternElement node) {
     if (identical(entity, node.pattern)) {
-      optype._forPattern('RestPatternElement_pattern');
+      optype._forPattern(.restPatternElementPattern);
     }
   }
 
@@ -1592,7 +1607,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitReturnStatement(ReturnStatement node) {
     if (identical(entity, node.expression) ||
         (identical(entity, node.semicolon) && node.expression == null)) {
-      optype.completionLocation = 'ReturnStatement_expression';
+      optype.completionLocation = .returnStatementExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1601,7 +1616,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitSetOrMapLiteral(SetOrMapLiteral node) {
     if (node.elements.contains(entity)) {
-      optype.completionLocation = 'SetOrMapLiteral_element';
+      optype.completionLocation = .setOrMapLiteralElement;
     }
     visitTypedLiteral(node);
   }
@@ -1609,7 +1624,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitShowCombinator(ShowCombinator node) {
     if (node.shownNames.contains(entity)) {
-      optype.completionLocation = 'ShowCombinator_shownName';
+      optype.completionLocation = .showCombinatorShownName;
     }
   }
 
@@ -1624,7 +1639,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitSpreadElement(SpreadElement node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'SpreadElement_expression';
+      optype.completionLocation = .spreadElementExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1646,11 +1661,11 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitSwitchCase(SwitchCase node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'SwitchCase_expression';
+      optype.completionLocation = .switchCaseExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else if (node.statements.contains(entity)) {
-      optype.completionLocation = 'SwitchMember_statement';
+      optype.completionLocation = .switchMemberStatement;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
@@ -1660,11 +1675,11 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitSwitchExpression(SwitchExpression node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'SwitchExpression_expression';
+      optype.completionLocation = .switchExpressionExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else {
-      optype.completionLocation = 'SwitchExpression_pattern';
+      optype.completionLocation = .switchExpressionPattern;
       optype.includeTypeNameSuggestions = true;
       optype.includeReturnValueSuggestions = true;
       optype.mustBeConst = true;
@@ -1674,7 +1689,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitSwitchExpressionCase(SwitchExpressionCase node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'SwitchExpressionCase_expression';
+      optype.completionLocation = .switchExpressionCaseExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1688,11 +1703,11 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       if (guardedPattern.whenClause == null &&
           pattern is DeclaredVariablePattern &&
           pattern.name.lexeme == 'as') {
-        optype.completionLocation = 'CastPattern_type';
+        optype.completionLocation = .castPatternType;
         optype.includeTypeNameSuggestions = true;
       }
     } else if (entity is GuardedPattern) {
-      optype.completionLocation = 'SwitchPatternCase_pattern';
+      optype.completionLocation = .switchPatternCasePattern;
       var pattern = node.guardedPattern.pattern;
       if (pattern is DeclaredVariablePattern) {
         var keyword = pattern.keyword;
@@ -1703,12 +1718,12 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
         optype.includeTypeNameSuggestions = true;
       } else if (pattern is ObjectPattern) {
         if (pattern.type.end == offset) {
-          optype.completionLocation = 'ObjectPattern_type';
+          optype.completionLocation = .objectPatternType;
           optype.includeTypeNameSuggestions = true;
         }
       }
     } else if (node.statements.contains(entity)) {
-      optype.completionLocation = 'SwitchMember_statement';
+      optype.completionLocation = .switchMemberStatement;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
@@ -1718,13 +1733,13 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitSwitchStatement(SwitchStatement node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'SwitchStatement_expression';
+      optype.completionLocation = .switchStatementExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
     if (identical(entity, node.rightBracket)) {
       if (node.members.isNotEmpty) {
-        optype.completionLocation = 'SwitchMember_statement';
+        optype.completionLocation = .switchMemberStatement;
         optype.includeReturnValueSuggestions = true;
         optype.includeTypeNameSuggestions = true;
         optype.includeVoidReturnSuggestions = true;
@@ -1733,7 +1748,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     if (entity is SwitchMember && entity != node.members.first) {
       var member = entity as SwitchMember;
       if (offset <= member.offset) {
-        optype.completionLocation = 'SwitchMember_statement';
+        optype.completionLocation = .switchMemberStatement;
         optype.includeReturnValueSuggestions = true;
         optype.includeTypeNameSuggestions = true;
         optype.includeVoidReturnSuggestions = true;
@@ -1743,7 +1758,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitThrowExpression(ThrowExpression node) {
-    optype.completionLocation = 'ThrowExpression_expression';
+    optype.completionLocation = .throwExpressionExpression;
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;
   }
@@ -1766,7 +1781,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     var arguments = node.arguments;
     for (var type in arguments) {
       if (identical(entity, type)) {
-        optype.completionLocation = 'TypeArgumentList_argument';
+        optype.completionLocation = .typeArgumentListArgument;
         optype.includeTypeNameSuggestions = true;
         break;
       }
@@ -1782,7 +1797,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitTypeParameter(TypeParameter node) {
     if (entity == node.bound) {
-      optype.completionLocation = 'TypeParameter_bound';
+      optype.completionLocation = .typeParameterBound;
     }
     optype.includeTypeNameSuggestions = true;
   }
@@ -1791,7 +1806,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitVariableDeclaration(VariableDeclaration node) {
     // Make suggestions for the RHS of a variable declaration
     if (identical(entity, node.initializer)) {
-      optype.completionLocation = 'VariableDeclaration_initializer';
+      optype.completionLocation = .variableDeclarationInitializer;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -1801,7 +1816,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitVariableDeclarationList(VariableDeclarationList node) {
     if (node.keyword == null || node.keyword?.lexeme != 'var') {
       if (node.type == null || identical(entity, node.type)) {
-        optype.completionLocation = 'VariableDeclarationList_type';
+        optype.completionLocation = .variableDeclarationListType;
         optype.includeTypeNameSuggestions = true;
       } else if (node.type != null && entity is VariableDeclaration) {
         optype.includeVarNameSuggestions = true;
@@ -1815,7 +1830,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitWhenClause(WhenClause node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'WhenClause_expression';
+      optype.completionLocation = .whenClauseExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
       optype.includeVoidReturnSuggestions = true;
@@ -1825,18 +1840,18 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitWhileStatement(WhileStatement node) {
     if (identical(entity, node.condition)) {
-      optype.completionLocation = 'WhileStatement_condition';
+      optype.completionLocation = .whileStatementCondition;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.body)) {
-      optype.completionLocation = 'WhileStatement_body';
+      optype.completionLocation = .whileStatementBody;
     }
   }
 
   @override
   void visitWithClause(WithClause node) {
     if (node.mixinTypes.contains(entity)) {
-      optype.completionLocation = 'WithClause_mixinType';
+      optype.completionLocation = .withClauseMixinType;
     }
     optype.includeTypeNameSuggestions = true;
   }
@@ -1844,51 +1859,59 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitYieldStatement(YieldStatement node) {
     if (identical(entity, node.expression)) {
-      optype.completionLocation = 'YieldStatement_expression';
+      optype.completionLocation = .yieldStatementExpression;
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
   }
 
-  /// Return the context in which the [node] occurs. The [node] is expected to
-  /// be the parent of the argument expression.
-  String _argumentListContext(AstNode? node) {
+  /// Return the location of an argument in [node], or `null` if there is no
+  /// location for [node].
+  ///
+  /// The location encodes whether the argument [isNamed].
+  CompletionLocation? _argumentListLocation(
+    AstNode? node, {
+    required bool isNamed,
+  }) {
+    // TODO(dantup): This function is _almost_ the same as
+    //  `_argumentListLocation` in `relevance_table_generator.dart` and
+    //  `_locationFor` in `in_scope_completion_pass.dart`. The differences may
+    //  not be intentional, try to combine them?
     if (node is ArgumentList) {
-      var parent = node.parent;
-      if (parent is Annotation) {
-        return 'annotation';
-      } else if (parent is DotShorthandConstructorInvocation) {
-        return 'constructor';
-      } else if (parent is DotShorthandInvocation) {
-        return 'method';
-      } else if (parent is EnumConstantArguments) {
-        return 'enumConstantArguments';
-      } else if (parent is ExtensionOverride) {
-        return 'extensionOverride';
-      } else if (parent is FunctionExpressionInvocation) {
-        return 'function';
-      } else if (parent is InstanceCreationExpression) {
-        // TODO(brianwilkerson): Enable this case.
-        //        if (flutter.isWidgetType(parent.staticType)) {
-        //          return 'widgetConstructor';
-        //        }
-        return 'constructor';
-      } else if (parent is MethodInvocation) {
-        return 'method';
-      } else if (parent is RedirectingConstructorInvocation) {
-        return 'constructorRedirect';
-      } else if (parent is SuperConstructorInvocation) {
-        return 'constructorRedirect';
+      switch (node.parent) {
+        case Annotation():
+          return .argumentListAnnotation(isNamed: isNamed);
+        case DotShorthandConstructorInvocation():
+        case InstanceCreationExpression():
+          // TODO(brianwilkerson): Enable this case.
+          //        if (flutter.isWidgetType(parent.staticType)) {
+          //          return 'widgetConstructor';
+          //        }
+          return .argumentListConstructor(isNamed: isNamed);
+        case DotShorthandInvocation():
+        case MethodInvocation():
+          return .argumentListMethod(isNamed: isNamed);
+        case EnumConstantArguments():
+          return .argumentListEnumConstantArguments(isNamed: isNamed);
+        case ExtensionOverride():
+          return .argumentListExtensionOverride(isNamed: isNamed);
+        case FunctionExpressionInvocation():
+          return .argumentListFunction(isNamed: isNamed);
+        case RedirectingConstructorInvocation():
+        case SuperConstructorInvocation():
+          return .argumentListConstructorRedirect(isNamed: isNamed);
       }
     } else if (node is AssignmentExpression ||
         node is BinaryExpression ||
         node is PrefixExpression ||
-        node is PostfixExpression) {
-      return 'operator';
-    } else if (node is IndexExpression) {
-      return 'index';
+        node is PostfixExpression ||
+        node is IndexExpression) {
+      return null;
     } else if (node is RecordLiteral) {
-      return 'recordLiteral';
+      // TODO(dantup): Map RecordLiteral to
+      //  .recordLiteralFields in another CL to avoid
+      //  complicating this one.
+      return null;
     }
     throw ArgumentError(
       'Unknown parent of ${node.runtimeType}: ${node?.parent.runtimeType}',
@@ -1896,7 +1919,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   }
 
   void _extractPatternFieldInfo(PatternFieldImpl node) {
-    optype.completionLocation = 'PatternField_pattern';
+    optype.completionLocation = .patternFieldPattern;
 
     var parent = node.parent;
     DartType parentMatchedValueType;

@@ -1539,10 +1539,10 @@ class KeywordFeatureTest extends FeatureComputerTest {
 
   Future<void> test_multiWordKeyword() async {
     keywordRelevance = {
-      'CompilationUnit_start': {
+      .compilationUnitStart: {
         'part of': const ProbabilityRange(lower: 0.0, upper: 0.2),
       },
-      'CompilationUnit_directive': {
+      .compilationUnitDirective: {
         'part': const ProbabilityRange(lower: 0.2, upper: 0.6),
         'part of': const ProbabilityRange(lower: 0.0, upper: 0.2),
       },
@@ -1554,15 +1554,15 @@ class KeywordFeatureTest extends FeatureComputerTest {
     );
     var keywordFeature = computer.keywordFeature;
 
-    expect(keywordFeature("part '^';", 'CompilationUnit_start'), 0.0);
-    expect(keywordFeature("part of '^';", 'CompilationUnit_start'), 0.2);
-    expect(keywordFeature("part '^';", 'CompilationUnit_directive'), 0.6);
-    expect(keywordFeature("part of '^';", 'CompilationUnit_directive'), 0.2);
+    expect(keywordFeature("part '^';", .compilationUnitStart), 0.0);
+    expect(keywordFeature("part of '^';", .compilationUnitStart), 0.2);
+    expect(keywordFeature("part '^';", .compilationUnitDirective), 0.6);
+    expect(keywordFeature("part of '^';", .compilationUnitDirective), 0.2);
   }
 
   Future<void> test_multiWordKeyword_fallbackToFirstWord() async {
     keywordRelevance = {
-      'TestLocation': {
+      .compilationUnitDirective: {
         'part': const ProbabilityRange(lower: 0.1, upper: 0.5),
         'async': const ProbabilityRange(lower: 0.2, upper: 0.7),
         'deferred': const ProbabilityRange(lower: 0.0, upper: 0.3),
@@ -1575,8 +1575,8 @@ class KeywordFeatureTest extends FeatureComputerTest {
     );
     var keywordFeature = computer.keywordFeature;
 
-    expect(keywordFeature("part of '^';", 'TestLocation'), 0.5);
-    expect(keywordFeature('async*', 'TestLocation'), 0.7);
-    expect(keywordFeature('deferred as', 'TestLocation'), 0.3);
+    expect(keywordFeature("part of '^';", .compilationUnitDirective), 0.5);
+    expect(keywordFeature('async*', .compilationUnitDirective), 0.7);
+    expect(keywordFeature('deferred as', .compilationUnitDirective), 0.3);
   }
 }

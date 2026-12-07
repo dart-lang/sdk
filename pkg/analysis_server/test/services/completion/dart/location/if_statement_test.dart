@@ -582,8 +582,8 @@ suggestions
 void f() { if (true) {} e^ }
 ''');
     assertResponse(r'''
-location: IfStatement_afterThen
-locationOpType: Block_statement
+location: ifStatementAfterThen
+locationOpType: blockStatement
 replacement
   left: 1
 suggestions
@@ -651,8 +651,8 @@ void f(bool b) {
 }
 ''');
     assertResponse(r'''
-location: Block_statement
-locationOpType: Block_statement
+location: blockStatement
+locationOpType: blockStatement
 suggestions
   final
     kind: keyword
@@ -703,8 +703,8 @@ void f(bool a, bool b) {
 }
 ''');
     assertResponse(r'''
-location: IfStatement_afterThen
-locationOpType: Block_statement
+location: ifStatementAfterThen
+locationOpType: blockStatement
 suggestions
   final
     kind: keyword
@@ -755,8 +755,8 @@ void f(bool b) {
 }
 ''');
     assertResponse(r'''
-location: IfStatement_afterThen
-locationOpType: Block_statement
+location: ifStatementAfterThen
+locationOpType: blockStatement
 suggestions
   final
     kind: keyword
