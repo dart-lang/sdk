@@ -15,7 +15,7 @@ dependencies:
   async: ^2.9.0
   collection: ^1.15.0
   crypto: ^3.0.2
-  dds: ^5.3.0
+  dds: ^6.0.0
   file: ">=6.1.4 <8.0.0"
   http: ^1.0.0
   http_multi_server: ^3.2.0

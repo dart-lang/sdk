@@ -5,6 +5,7 @@
 
 **Breaking changes**
 
+- Update `package:dds` to `^6.0.0`.
 - Update `package:sse` to `^5.0.0` and allow `chrome-extension://` origins
   on SSE debug handlers.
 - Validate `Host` and `Origin` headers in `DevHandler` and restrict
