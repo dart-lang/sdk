@@ -5600,47 +5600,32 @@ sealed class InstanceElementImpl extends ElementImpl
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   GetterElement? lookUpGetter({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpGetter,
-      target: this,
-      method: 'lookUpGetter',
-    );
     return _implementationsOfGetter(name)
             .firstWhereOrNull((getter) => getter.isAccessibleIn(library))
         as GetterElement?;
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   MethodElement? lookUpMethod({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpMethod,
-      target: this,
-      method: 'lookUpMethod',
-    );
     return _implementationsOfMethod(name)
         .firstWhereOrNull((method) => method.isAccessibleIn(library));
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   SetterElement? lookUpSetter({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpSetter,
-      target: this,
-      method: 'lookUpSetter',
-    );
     return _implementationsOfSetter(name)
             .firstWhereOrNull((setter) => setter.isAccessibleIn(library))
         as SetterElement?;

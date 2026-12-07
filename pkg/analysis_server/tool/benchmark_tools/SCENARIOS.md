@@ -354,6 +354,7 @@ The sources change with almost every commit, and they are also what is analyzed:
 
 - Run the benchmark with `--dart` of the SDK with the change, and `--baseline-dart` of the SDK without it, both built in the same way. Each is the `dart` executable in a whole SDK directory, because `dart analyze` runs the analysis server of its SDK. Both analyze the same sources, and the `lib` of the SDK of `--dart` (`--sdk-path`), so differences in `lib` and in the lengths of SDK paths are not measured; do not edit the sources while it runs.
 - For each scenario it runs cold in the order baseline, change, change, baseline, each with a new cache, and then warm 5 times in the same order, each SDK with its last cache. This gives 2 cold and 10 warm runs of each SDK. Four separately built caches gave the same mean warm time, so one cache for each SDK is enough.
+- These runs are one invocation of the benchmark. The ranges below show only the noise between the runs of one invocation; differences between invocations, such as the state of the machine, are not in them. So confirm a change that matters with a second invocation, which has new processes and caches.
 - For warm it prints the means, and the change with its approximate 95% range (Student's t, with the same variance of both SDKs). A range that includes 0 means that no change was shown. It assumes independent runs, but neighboring runs are slightly similar (correlation 0.24 of the times), and other differences between invocations are not included. One of 20 ranges does not include the true change even without a problem, so in a table of 6 warm cells one wrong cell is not unusual. Comparing an SDK to itself in 3 invocations gave warm time ranges that include 0 in all 6 cells. Instructions differ more between invocations than between runs, so their ranges are too narrow: for warm `several_packages` one invocation gave +0.5% ± 0.4. Changes of that size are not shown, whatever their ranges.
 - For cold it prints both runs of each SDK, without a range, because 2 runs say too little about their spread. To see a small change of cold, run the benchmark several times.
 - For peak memory it prints the means (cold: the runs), without a change. Its differences between invocations are larger than its range: comparing an SDK to itself gave warm `several_packages` from −1.2% to +1.2%, with ranges that did not include 0, and cold from −4.3% to +3.4%.
@@ -482,6 +483,19 @@ Described in the benchmark of Flutter code below. Measured in the same way as th
 | several_packages | warm | 2361 → 2185 ms (−7.5% ± 1.1) | 23.91 → 21.56 G (−9.8% ± 0.8) | 616 → 613 MiB |
 
 A second invocation gave warm −3.8% for `analyzer`, and −6.3% for `several_packages`.
+
+#### [CL 587740](https://dart-review.googlesource.com/c/sdk/+/587740): Track the lookups of `InterfaceElement` instead of marking them opaque
+
+Described in the benchmark of Flutter code below. Here 2 libraries of `pkg/analyzer` and 3 of `pkg/analysis_server` were analyzed again in every warm run. Measured in the same way as the entry above, analyzing the sources of its parent with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 15258, 14879 → 14912, 14851 ms (−1.2%) | 144.59, 146.69 → 147.36, 146.47 G (+0.9%) | 1383, 1410 → 1341, 1374 MiB |
+| analyzer | warm | 1329 → 1166 ms (−12.3% ± 0.6) | 13.26 → 11.19 G (−15.6% ± 0.7) | 438 → 396 MiB |
+| several_packages | cold | 25708, 25547 → 25498, 25436 ms (−0.6%) | 241.24, 243.68 → 242.70, 241.97 G (−0.1%) | 2376, 2308 → 2372, 2358 MiB |
+| several_packages | warm | 2166 → 1955 ms (−9.8% ± 0.7) | 21.59 → 18.69 G (−13.4% ± 0.9) | 617 → 554 MiB |
+
+A second invocation gave warm −12.2% for `analyzer`, and −9.8% for `several_packages`.
 
 ### Limitations
 
@@ -637,6 +651,25 @@ Measured with servers compiled from the change and its parent, both with the VM 
 | lotti | warm | 5415 → 4991 ms (−7.8% ± 0.5) | 63.86 → 56.88 G (−10.9% ± 0.3) | 1175 → 1179 MiB |
 
 Two more invocations gave the same warm changes: `flutter` −2.9% and −3.3%, `flutter_api_samples` −6.4% and −5.4%, `server_box` −2.6% and −2.0%, `lotti` −7.9% and −7.8%. In a cold profile of `lotti`, `Packages.packageForPath` took 1.22% of all instructions before, and 0.05% after.
+
+#### [CL 587740](https://dart-review.googlesource.com/c/sdk/+/587740): Track the lookups of `InterfaceElement` instead of marking them opaque
+
+`InterfaceElementImpl.lookUpGetter`, `lookUpMethod`, and `lookUpSetter` recorded an opaque API use, so the cached diagnostics of a library that used them for a class from another library never matched its requirements, and the library was analyzed again in every warm run. `prefer_is_not_empty` looks up `isNotEmpty` in the class that declares the `isEmpty` it reports on, often a class of `dart:ui`. Because of it, every warm run analyzed again 20 libraries of `flutter`, 1 of `flutter_api_samples`, 3 of `server_box`, and 8 of `lotti`. Now the lookups are tracked: they record the declared member of each class that they visit, and a change to the superclasses or mixins of these classes changes the ID of the class where the lookup starts. Only the getter lookup is used in these scenarios.
+
+Measured with servers compiled from the change to `lookUpGetter` and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 22925, 22327 → 22310, 22470 ms (−1.0%) | 233.35, 229.89 → 229.47, 233.62 G (0.0%) | 1440, 1431 → 1437, 1444 MiB |
+| flutter | warm | 1969 → 1335 ms (−32.2% ± 0.4) | 20.74 → 13.78 G (−33.5% ± 0.4) | 505 → 436 MiB |
+| flutter_api_samples | cold | 6595, 6546 → 6565, 6738 ms (+1.2%) | 63.97, 64.07 → 64.01, 65.26 G (+1.0%) | 830, 834 → 836, 820 MiB |
+| flutter_api_samples | warm | 792 → 697 ms (−12.0% ± 0.7) | 7.61 → 6.50 G (−14.6% ± 1.0) | 272 → 235 MiB |
+| server_box | cold | 26508, 25395 → 25330, 25058 ms (−2.9%) | 260.61, 261.07 → 260.35, 261.76 G (+0.1%) | 3118, 3080 → 3106, 3068 MiB |
+| server_box | warm | 2377 → 2189 ms (−7.9% ± 0.5) | 24.36 → 22.11 G (−9.2% ± 0.5) | 749 → 687 MiB |
+| lotti | cold | 62706, 60868 → 61814, 61715 ms (0.0%) | 565.72, 564.73 → 565.62, 565.26 G (0.0%) | 4236, 4316 → 4316, 4336 MiB |
+| lotti | warm | 5010 → 4495 ms (−10.3% ± 0.5) | 56.76 → 51.04 G (−10.1% ± 0.3) | 1182 → 1043 MiB |
+
+A second invocation gave the same warm changes: `flutter` −31.9%, `flutter_api_samples` −12.3%, `server_box` −8.4%, `lotti` −10.4%. The 20 libraries of `flutter` are 3.5% of its lines, but among its largest, such as `rendering/object.dart` and `widgets/widget_inspector.dart`, so analyzing them again took a third of a warm run. 12 test libraries of `flutter` are still analyzed again in every warm run, with the failure `opaqueFragments`.
 
 ### Limitations
 
