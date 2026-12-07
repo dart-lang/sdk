@@ -17,6 +17,9 @@ typedef FfiSignature = ({
   List<FfiType> argumentTypes,
   FfiType returnType,
   bool isLeaf,
+  // Index of the first variadic argument in [argumentTypes],
+  // or `null` if native function is not variadic.
+  int? varArgsIndex,
 });
 
 /// Collection of utilities to recognize dart:ffi classes, types and annotations.
@@ -55,6 +58,7 @@ class FfiUtils {
     'Native',
     'isLeaf',
   );
+  late final ast.Class _ffiVarArgsClass = index.getClass('dart:ffi', 'VarArgs');
   late final ast.Class _ffiCallClass = index.getClass('dart:ffi', '_FfiCall');
   late final ast.Field _ffiCallIsLeafField = index.getField(
     'dart:ffi',
@@ -243,16 +247,35 @@ class FfiUtils {
     if (nativeType is! ast.FunctionType) {
       throw 'Unexpected ffi native type ${nativeType.runtimeType} $nativeType in $function';
     }
-    // TODO: varargs
+    // Flatten variadic arguments: the last parameter of type
+    // `VarArgs<(T1, ..., Tn)>` is expanded into `T1, ..., Tn`.
+    final nativeParameterTypes = <ast.DartType>[
+      ...nativeType.positionalParameters,
+    ];
+    int? varArgsIndex;
+    if (nativeParameterTypes.isNotEmpty) {
+      final lastParameterType = nativeParameterTypes.last;
+      if (lastParameterType is ast.InterfaceType &&
+          lastParameterType.classNode == _ffiVarArgsClass) {
+        final varArgsType = lastParameterType.typeArguments.single;
+        if (varArgsType is! ast.RecordType || varArgsType.named.isNotEmpty) {
+          throw 'Unexpected ffi varargs type $varArgsType in $function';
+        }
+        nativeParameterTypes.removeLast();
+        varArgsIndex = nativeParameterTypes.length;
+        nativeParameterTypes.addAll(varArgsType.positional);
+      }
+    }
+
     final numArguments = function.functionNode!.positionalParameters.length;
-    if (nativeType.positionalParameters.length != numArguments ||
+    if (nativeParameterTypes.length != numArguments ||
         nativeType.namedParameters.isNotEmpty) {
       throw 'Mismatch between ffi native type $nativeType and $function';
     }
 
     final argumentTypes = <FfiType>[];
     for (var i = 0; i < numArguments; ++i) {
-      final nativeArgType = nativeType.positionalParameters[i];
+      final nativeArgType = nativeParameterTypes[i];
       if (nativeArgType is! ast.InterfaceType) {
         throw 'Unexpected ffi argument type ${nativeArgType.runtimeType} $nativeArgType';
       }
@@ -276,6 +299,7 @@ class FfiUtils {
       argumentTypes: argumentTypes,
       returnType: returnType,
       isLeaf: isLeaf,
+      varArgsIndex: varArgsIndex,
     );
   }
 
@@ -296,6 +320,10 @@ class FfiUtils {
                 as ast.StringConstant)
             .value;
 
+    // Number of parameters of the native type, where varargs
+    // (`VarArgs<(T1, ..., Tn)>`) are counted as a single parameter.
+    // This matches the number of arguments passed to the native
+    // resolver by the VM.
     final nativeType = native.typeArguments.single;
     final numArguments = (nativeType is ast.FunctionType)
         ? nativeType.positionalParameters.length

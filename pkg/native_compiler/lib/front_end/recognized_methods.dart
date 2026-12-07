@@ -792,12 +792,12 @@ void buildFfiCall(
   FfiSignature signature,
   ast.Class pointerClass,
 ) {
-  final (:argumentTypes, :returnType, :isLeaf) = signature;
+  final (:argumentTypes, :returnType, :isLeaf, :varArgsIndex) = signature;
   final numArguments = argumentTypes.length;
   final arguments = builder.take(numArguments);
 
   // Convert pointer arguments to their FFI call representation.
-  // TODO: support compound arguments, varargs.
+  // TODO: support compound arguments.
   for (var i = 0; i < numArguments; ++i) {
     builder.push(arguments[i]);
     if (argumentTypes[i] == .pointer) {
@@ -805,7 +805,13 @@ void buildFfiCall(
     }
   }
 
-  builder.addFfiCall(function, argumentTypes, returnType, isLeaf: isLeaf);
+  builder.addFfiCall(
+    function,
+    argumentTypes,
+    returnType,
+    isLeaf: isLeaf,
+    varArgsIndex: varArgsIndex,
+  );
 
   // Convert result to Dart.
   // TODO: support compound return values.

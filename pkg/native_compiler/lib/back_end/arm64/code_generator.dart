@@ -950,46 +950,13 @@ final class Arm64CodeGenerator extends CodeGenerator {
     PhysicalRegister? reg,
     int? stackOffset, {
     required bool insideDummyExitFrame,
+    required bool isVarArg,
   }) {
+    assert(!isVarArg || (reg == null && stackOffset != null));
     assert(reg != null || stackOffset != null);
     if (reg != null) {
       assert(reg == src);
-      switch (type) {
-        case .int8:
-          _asm.sxtb(reg as Register, src as Register);
-        case .int16:
-          _asm.sxth(reg as Register, src as Register);
-        case .int32:
-          _asm.sxtw(reg as Register, src as Register);
-        case .uint8:
-          _asm.uxtb(reg as Register, src as Register);
-        case .uint16:
-          _asm.uxth(reg as Register, src as Register);
-        case .uint32:
-          // 32-bit move zero-extends the value.
-          _asm.movw(reg as Register, src as Register);
-        case .int64 || .uint64 || .pointer:
-          break;
-        case .float32:
-          _asm.fcvt(reg as FPRegister, reg, .s64, .s32);
-        case .float64:
-          break;
-        case .boolean:
-          // Convert Dart bool to 0 or 1.
-          // Bool value bit is 0 for true and 1 for false.
-          _asm.tst(
-            reg as Register,
-            Immediate(1 << boolValueBitPosition(log2wordSize)),
-          );
-          _asm.cset(reg, .equal);
-        case .compound:
-          _asm.unimplemented('Unimplemented: FFI compound argument');
-          return;
-        case .handle:
-          throw 'Handle arguments should be passed separately';
-        case .voidType:
-          throw 'Unexpected void argument';
-      }
+      _convertFfiArgument(type, reg, reg);
     } else {
       final scratchReg = type.isFloatingPoint ? fpTempReg : tempReg;
       if (src is! PhysicalRegister) {
@@ -1012,17 +979,10 @@ final class Arm64CodeGenerator extends CodeGenerator {
         src = scratchReg;
       }
       switch (type) {
-        case .float32:
-          _asm.fcvt(scratchReg as FPRegister, src as FPRegister, .s64, .s32);
-          src = scratchReg;
-        case .boolean:
-          // Convert Dart bool to 0 or 1.
-          // Bool value bit is 0 for true and 1 for false.
-          _asm.tst(
-            src as Register,
-            Immediate(1 << boolValueBitPosition(log2wordSize)),
-          );
-          _asm.cset(scratchReg as Register, .equal);
+        case .float32 || .boolean:
+        case .int8 || .int16 || .int32 || .uint8 || .uint16 || .uint32
+            when isVarArg:
+          _convertFfiArgument(type, src, scratchReg);
           src = scratchReg;
         case .compound:
           _asm.unimplemented('Unimplemented: FFI compound argument');
@@ -1031,7 +991,9 @@ final class Arm64CodeGenerator extends CodeGenerator {
           throw 'Handle arguments should be passed separately';
         default:
       }
-      final operandSize = type.operandSize;
+      final operandSize = (isVarArg && !type.isFloatingPoint)
+          ? OperandSize.s64
+          : type.operandSize;
       if (type.isFloatingPoint) {
         _asm.fstr(
           src as FPRegister,
@@ -1045,6 +1007,54 @@ final class Arm64CodeGenerator extends CodeGenerator {
           operandSize,
         );
       }
+    }
+  }
+
+  /// Convert FFI call argument from Dart representation in [src] to its
+  /// native representation in [dst] register.
+  void _convertFfiArgument(
+    FfiType type,
+    PhysicalRegister src,
+    PhysicalRegister dst,
+  ) {
+    switch (type) {
+      case .int8:
+        _asm.sxtb(dst as Register, src as Register);
+      case .int16:
+        _asm.sxth(dst as Register, src as Register);
+      case .int32:
+        _asm.sxtw(dst as Register, src as Register);
+      case .uint8:
+        _asm.uxtb(dst as Register, src as Register);
+      case .uint16:
+        _asm.uxth(dst as Register, src as Register);
+      case .uint32:
+        // 32-bit move zero-extends the value.
+        _asm.movw(dst as Register, src as Register);
+      case .int64 || .uint64 || .pointer:
+        if (dst != src) {
+          _asm.mov(dst as Register, src as Register);
+        }
+      case .float32:
+        _asm.fcvt(dst as FPRegister, src as FPRegister, .s64, .s32);
+      case .float64:
+        if (dst != src) {
+          _asm.fmov(dst as FPRegister, src as FPRegister);
+        }
+      case .boolean:
+        // Convert Dart bool to 0 or 1.
+        // Bool value bit is 0 for true and 1 for false.
+        _asm.tst(
+          src as Register,
+          Immediate(1 << boolValueBitPosition(log2wordSize)),
+        );
+        _asm.cset(dst as Register, .equal);
+      case .compound:
+        _asm.unimplemented('Unimplemented: FFI compound argument');
+      case .handle:
+        throw 'Handle arguments should be passed separately';
+      case .voidType:
+        throw 'Unexpected void argument';
     }
   }
 
@@ -1191,6 +1201,7 @@ final class Arm64CodeGenerator extends CodeGenerator {
         argLoc,
         stackOffset,
         insideDummyExitFrame: !instr.isLeaf,
+        isVarArg: instr.isVarArg(i),
       );
     }
 

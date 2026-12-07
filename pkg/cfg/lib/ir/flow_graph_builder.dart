@@ -967,6 +967,7 @@ class FlowGraphBuilder {
     List<FfiType> argumentTypes,
     FfiType returnType, {
     required bool isLeaf,
+    int? varArgsIndex,
   }) {
     final instr = FfiCall(
       graph,
@@ -975,6 +976,7 @@ class FlowGraphBuilder {
       argumentTypes,
       returnType,
       isLeaf: isLeaf,
+      varArgsIndex: varArgsIndex,
     );
     popInputs(instr, 0, instr.inputCount);
     push(instr);
