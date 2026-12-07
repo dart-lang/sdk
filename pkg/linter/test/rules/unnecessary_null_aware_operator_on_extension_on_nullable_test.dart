@@ -22,6 +22,89 @@ class UnnecessaryNullAwareOperatorOnExtensionOnNullableTest
   String get lintRule =>
       LintNames.unnecessary_null_aware_operator_on_extension_on_nullable;
 
+  test_cascade_getter() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension E on int? {
+  int get foo => 1;
+}
+void f(int? i) {
+  i[!?..!]foo;
+}
+''');
+  }
+
+  test_cascade_getter_notNullAware() async {
+    await assertNoDiagnostics(r'''
+extension E on int? {
+  int get foo => 1;
+}
+void f(int? i) {
+  i..foo;
+}
+''');
+  }
+
+  test_cascade_method() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension E on int? {
+  void foo() {}
+}
+void f(int? i) {
+  i[!?..!]foo();
+}
+''');
+  }
+
+  test_cascade_method_notNullAware() async {
+    await assertNoDiagnostics(r'''
+extension E on int? {
+  void foo() {}
+}
+void f(int? i) {
+  i..foo();
+}
+''');
+  }
+
+  test_cascade_method_secondSection() async {
+    // Known false positive: the plain `..` of the second section is also
+    // reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnostics(
+      r'''
+extension E on int? {
+  void foo() {}
+}
+void f(int? i) {
+  i?..foo()..foo();
+}
+''',
+      [lint(60, 3), lint(68, 2)],
+    );
+  }
+
+  test_cascade_setter() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension E on int? {
+  set foo(int v) {}
+}
+void f(int? i) {
+  i[!?..!]foo = 1;
+}
+''');
+  }
+
+  test_cascade_setter_notNullAware() async {
+    await assertNoDiagnostics(r'''
+extension E on int? {
+  set foo(int v) {}
+}
+void f(int? i) {
+  i..foo = 1;
+}
+''');
+  }
+
   test_extensionOverride_getter() async {
     await assertNoDiagnostics(r'''
 extension E on int? {

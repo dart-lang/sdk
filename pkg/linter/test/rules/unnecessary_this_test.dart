@@ -30,6 +30,17 @@ class A {
 ''');
   }
 
+  test_compoundAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int x = 0;
+  void m() {
+    [!this!].x += 1;
+  }
+}
+''');
+  }
+
   test_constructorBody_assignment() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {
@@ -137,6 +148,39 @@ extension type E(Object o) {
 ''');
   }
 
+  test_getter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int get x => 0;
+  void m() {
+    [!this!].x;
+  }
+}
+''');
+  }
+
+  test_getterInvocation() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void Function() get g => () {};
+  void m() {
+    [!this!].g();
+  }
+}
+''');
+  }
+
+  test_increment() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int x = 0;
+  void m() {
+    [!this!].x++;
+  }
+}
+''');
+  }
+
   test_initializingFormalParameter() async {
     await assertNoDiagnostics(r'''
 class A {
@@ -197,6 +241,28 @@ class A<T> {
 class B extends A<int> {
   void bar() {
     [!this!].foo();
+  }
+}
+''');
+  }
+
+  test_setter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  set x(int v) {}
+  void m() {
+    [!this!].x = 0;
+  }
+}
+''');
+  }
+
+  test_setter_shadowedParameter() async {
+    await assertNoDiagnostics(r'''
+class A {
+  set x(int v) {}
+  void m(int x) {
+    this.x = x;
   }
 }
 ''');

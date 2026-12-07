@@ -230,6 +230,68 @@ class C {
 ''');
   }
 
+  test_thisPromotion_nullAwareCascadeIndex() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension on C? {
+  void m() {
+    var [!self!] = this;
+    self?..[0];
+  }
+}
+class C {
+  operator [](int index) {}
+}
+''');
+  }
+
+  test_thisPromotion_nullAwareCascadeIndex_selfAsIndex() async {
+    // Known false positive: `self` is the index, not the target; the rule only
+    // checks that the parent `IndexExpression` is null-aware.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+extension on C? {
+  void m(C? c) {
+    var [!self!] = this;
+    c?..[self];
+  }
+}
+class C {
+  operator [](Object? index) {}
+}
+''');
+  }
+
+  test_thisPromotion_nullAwareCascadeIndexAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension on C? {
+  void m() {
+    var [!self!] = this;
+    self?..[0] = 0;
+  }
+}
+class C {
+  operator []=(int index, int value) {}
+}
+''');
+  }
+
+  test_thisPromotion_nullAwareCascadeIndexAssignment_selfAsIndex() async {
+    // Known false positive: `self` is the index, not the target; the rule only
+    // checks that the parent `IndexExpression` is null-aware.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+extension on C? {
+  void m(C? c) {
+    var [!self!] = this;
+    c?..[self] = 0;
+  }
+}
+class C {
+  operator []=(Object? index, int value) {}
+}
+''');
+  }
+
   test_thisPromotion_nullAwareIndexAccess() async {
     await assertDiagnosticsFromMarkup(r'''
 extension on C? {
@@ -240,6 +302,20 @@ extension on C? {
 }
 class C {
   operator [](int index) {}
+}
+''');
+  }
+
+  test_thisPromotion_nullAwareIndexAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension on C? {
+  void m() {
+    var [!self!] = this;
+    self?[0] = 0;
+  }
+}
+class C {
+  operator []=(int index, int value) {}
 }
 ''');
   }
@@ -267,6 +343,18 @@ extension on C? {
   }
 }
 class C(var int x, var int y);
+''');
+  }
+
+  test_thisPromotion_nullAwarePropertyRead() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension on C? {
+  void m() {
+    var [!self!] = this;
+    self?.x;
+  }
+}
+class C(var int x);
 ''');
   }
 

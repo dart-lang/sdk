@@ -324,6 +324,14 @@ void f() {
 ''');
   }
 
+  test_super() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  bool f() => super [!==!] 1;
+}
+''');
+  }
+
   test_switchExpression() async {
     await assertDiagnostics(
       r'''

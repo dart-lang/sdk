@@ -26,6 +26,38 @@ void f(Object o) {
 ''');
   }
 
+  test_assignment_compound() async {
+    await assertNoDiagnostics(r'''
+void f(int a) {
+  a += 1;
+}
+''');
+  }
+
+  test_assignment_direct() async {
+    await assertNoDiagnostics(r'''
+void f(int a) {
+  a = 1;
+}
+''');
+  }
+
+  test_assignment_ifNull() async {
+    await assertNoDiagnostics(r'''
+void f(int? a) {
+  a ??= 1;
+}
+''');
+  }
+
+  test_awaitExpression() async {
+    await assertNoDiagnostics(r'''
+void f(Future<int> a) async {
+  await a;
+}
+''');
+  }
+
   test_binaryExpression() async {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
@@ -55,6 +87,46 @@ void f() {
 void f() {
   false || 7.isEven;
 }
+''');
+  }
+
+  test_callInvocation() async {
+    await assertNoDiagnostics(r'''
+void f(void Function() g) {
+  g();
+}
+''');
+  }
+
+  test_cascade_propertyChain_tearoff() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  C get c => this;
+  void m() {}
+}
+void f(C c) {
+  c[!..c.m!];
+}
+''');
+  }
+
+  test_cascade_tearoff() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  void m() {}
+}
+void f(C c) {
+  c[!..m!];
+}
+''');
+  }
+
+  test_conditional_branches() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(bool b, int a) {
+  b ? g() : [!a!];
+}
+void g() {}
 ''');
   }
 
@@ -106,12 +178,49 @@ void f() {
 ''');
   }
 
+  test_functionInvocation_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void g() {}
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as a;
+
+void f() {
+  a.g();
+}
+''');
+  }
+
   test_functionTearoff() async {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
   [!g!];
 }
 void g() {}
+''');
+  }
+
+  test_getter_implicitThis() async {
+    await assertNoDiagnostics(r'''
+class C {
+  int get g => 1;
+  void f() {
+    g;
+  }
+}
+''');
+  }
+
+  test_getter_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+int get g => 1;
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as a;
+
+void f() {
+  a.g;
+}
 ''');
   }
 
@@ -381,6 +490,14 @@ Object f() => List.empty().where;
 ''');
   }
 
+  test_nullAssertion() async {
+    await assertNoDiagnostics(r'''
+void f(int? a) {
+  a!;
+}
+''');
+  }
+
   /// https://github.com/dart-lang/linter/issues/4334
   test_patternAssignment_ok() async {
     await assertNoDiagnostics(r'''
@@ -457,6 +574,19 @@ void f() {
   [!g!];
 }
 int g = 1;
+''');
+  }
+
+  test_topLevelVariable_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+int v = 1;
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as a;
+
+void f() {
+  [!a.v!];
+}
 ''');
   }
 

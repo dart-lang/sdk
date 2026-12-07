@@ -17,6 +17,40 @@ class RecursiveGettersTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.recursive_getters;
 
+  test_cascadeOnOtherInstance() async {
+    // Every cascade section is skipped, so this test would also pass for the
+    // recursive `this..a`, see `test_cascadeOnThis_sameGetter`.
+    await assertNoDiagnostics(r'''
+class C {
+  C get a => other..a;
+  C get other => C();
+}
+''');
+  }
+
+  test_cascadeOnThis_otherGetter() async {
+    // Every cascade section is skipped, so this test would also pass for the
+    // recursive `this..a`, see `test_cascadeOnThis_sameGetter`.
+    await assertNoDiagnostics(r'''
+class C {
+  C get a => this..b;
+  C get b => C();
+}
+''');
+  }
+
+  test_cascadeOnThis_sameGetter() async {
+    // Known false negative: a cascade section is a `PropertyAccess` with no
+    // `target`, and the rule skips every `PropertyAccess` whose target is not
+    // `this`, so `this..a` is not reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  C get a => this..a;
+}
+''');
+  }
+
   /// https://github.com/dart-lang/linter/issues/3706
   test_constList_expressionFunctionBody() async {
     var listContents = StringBuffer();
@@ -46,6 +80,14 @@ Map<int, String> get strings => const <int, String>{$mapContents};
     }
     await assertNoDiagnostics('''
 Set<String> get strings => const <String>{$setContents};
+''');
+  }
+
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  static C get f => .[!f!];
+}
 ''');
   }
 
@@ -145,10 +187,72 @@ class Nested {
 ''');
   }
 
+  test_receiverOfProperty() async {
+    // Known false negative: the rule skips every identifier whose parent is a
+    // `PrefixedIdentifier`, including the prefix `f` in `f.hashCode`, not only
+    // the identifier `f` in `other.f`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  int get f => f.hashCode;
+}
+''');
+  }
+
+  test_receiverOfProperty_inClosure() async {
+    // Known false negative: the rule skips every identifier whose parent is a
+    // `PrefixedIdentifier`, including the prefix `f` in `f.hashCode`. The
+    // closure is not the reason, see `test_referenceInClosure`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  int get f => g(() => f.hashCode);
+  int g(int Function() h) => 0;
+}
+''');
+  }
+
+  test_receiverOfProperty_inLocalFunction() async {
+    // Known false negative: the rule skips every identifier whose parent is a
+    // `PrefixedIdentifier`, including the prefix `f` in `f.hashCode`. The
+    // local function is not the reason, see `test_referenceInLocalFunction`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  int get f {
+    int g() => f.hashCode;
+    g;
+    return 0;
+  }
+}
+''');
+  }
+
+  test_referenceInClosure() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  int get f => g(() => [!f!]);
+  int g(int Function() h) => 0;
+}
+''');
+  }
+
   test_referenceInListLiteral() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
   List<int> get f => [1, 2, ...[!f!]];
+}
+''');
+  }
+
+  test_referenceInLocalFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  int get f {
+    int g() => [!f!];
+    g;
+    return 0;
+  }
 }
 ''');
   }

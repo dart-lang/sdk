@@ -108,6 +108,21 @@ class C {
 ''');
   }
 
+  test_binaryExpressionInside_invalidTargetOfAssignment() async {
+    await assertDiagnostics(
+      r'''
+void f(int a) {
+  (a + 1) += 2;
+}
+''',
+      [
+        error(diag.missingAssignableSelector, 18, 7),
+        error(diag.illegalAssignmentToNonAssignable, 18, 7),
+        lint(18, 7),
+      ],
+    );
+  }
+
   test_binaryExpressionInside_isExpression() async {
     await assertNoDiagnostics(r'''
 void f(num a, num b) {
@@ -507,6 +522,14 @@ final items = [1, [!(DateTime.now())!]];
 ''');
   }
 
+  test_mapLiteralInside_targetOfIndexAssignment() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  ({1: 2})[1] = 3;
+}
+''');
+  }
+
   test_notEqualInside_returnExpression() async {
     await assertNoDiagnostics(r'''
 bool f() {
@@ -620,6 +643,32 @@ void f(int p) {
 ''');
   }
 
+  test_postfixExpressionInside_targetOfPropertyAssignment() async {
+    await assertNoDiagnostics(r'''
+extension on int {
+  set x(int _) {}
+}
+void f(int p) {
+  (p++).x = 1;
+}
+''');
+  }
+
+  test_postfixExpressionInside_targetOfPropertyAssignment_nullAssertion() async {
+    // Known false negative: `!` is a selector, so `a!.x = 1` is equivalent;
+    // the rule exempts every `PostfixExpression` target, not only `++` and
+    // `--`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  int x = 0;
+}
+void f(A? a) {
+  (a!).x = 1;
+}
+''');
+  }
+
   test_prefixedIdentifierInside_cascadeAssignmentExpression() async {
     await assertNoDiagnostics(r'''
 void f(A a) {
@@ -635,6 +684,17 @@ abstract class A {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
   var x = ([!(''.isEmpty)!], 2);
+}
+''');
+  }
+
+  test_prefixedIdentifierInside_targetOfCall() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void Function() g = () {};
+}
+void f(A a) {
+  [!(a.g)!]();
 }
 ''');
   }
@@ -795,6 +855,17 @@ void f(int a) {
     await assertDiagnosticsFromMarkup(r'''
 void f(Function fn) {
   [!(fn)!](3);
+}
+''');
+  }
+
+  test_simpleIdentifierInside_targetOfPropertyAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int x = 0;
+}
+void f(A a) {
+  [!(a)!].x = 1;
 }
 ''');
   }
