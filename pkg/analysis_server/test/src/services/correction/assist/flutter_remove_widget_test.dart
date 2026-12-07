@@ -864,6 +864,19 @@ class RemoveContainerTest extends FixProcessorForBuiltInLintRuleTest {
   @override
   String get lintCode => LintNames.avoid_unnecessary_containers;
 
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+import 'package:flutter/material.dart';
+
+Container buildRow() {
+  return .new(
+    child: Row(),
+  );
+}
+''');
+    await assertNoFix();
+  }
+
   Future<void> test_simple() async {
     await resolveTestCode('''
 import 'package:flutter/material.dart';

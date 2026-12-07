@@ -73,6 +73,27 @@ class Color {
 ''');
   }
 
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+library dart.ui;
+
+Color c = .new(0x000001);
+
+class Color {
+  Color(int value);
+}
+''');
+    await assertHasFix('''
+library dart.ui;
+
+Color c = .new(0x00000001);
+
+class Color {
+  Color(int value);
+}
+''');
+  }
+
   Future<void> test_sixDigitHex() async {
     await resolveTestCode('''
 library dart.ui;

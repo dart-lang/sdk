@@ -4,6 +4,7 @@
 
 import 'package:analysis_server/src/services/correction/fix.dart';
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
@@ -24,6 +25,10 @@ class ReplaceContainerWithColoredBox extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
+    // The class of a dot shorthand, such as `.new()`, comes from its context
+    // type, which is `Container`, so there is no class name to replace.
+    if (node.parent is DotShorthandConstructorInvocation) return;
+
     var diagnostic = this.diagnostic;
     if (diagnostic is Diagnostic) {
       await builder.addDartFileEdit(file, (builder) {
