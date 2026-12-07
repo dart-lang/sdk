@@ -83,6 +83,20 @@ final b = r'bar' + a;
 ''');
   }
 
+  test_super_stringLiteral_variableString() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A operator +(Object other) => this;
+}
+
+class B extends A {
+  void f(String s) {
+    super + [!'foo' + s!];
+  }
+}
+''');
+  }
+
   test_toStringInvocation_stringLiteral_withArguments() async {
     await assertNoDiagnostics(r'''
 final a = A();

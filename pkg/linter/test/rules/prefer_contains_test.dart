@@ -378,6 +378,21 @@ void f() {
 ''');
   }
 
+  test_super() async {
+    await assertDiagnosticsFromMarkup(r'''
+abstract class A implements List<int> {
+  @override
+  int indexOf(int element, [int start = 0]) => 0;
+}
+
+abstract class B extends A {
+  bool f() {
+    return [!super.indexOf(1) == -1!];
+  }
+}
+''');
+  }
+
   test_typeVariableExtendingList_indexOf_lessThan_zero() async {
     await assertDiagnosticsFromMarkup(r'''
 bool f<T extends List<int>>(T list) =>

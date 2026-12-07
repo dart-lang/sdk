@@ -18,6 +18,30 @@ class UnnecessaryConstructorNameTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.unnecessary_constructor_name;
 
+  test_annotation_new() async {
+    // Known false negative: annotations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  const A();
+}
+
+@A.new()
+var x = 0;
+''');
+  }
+
+  test_annotation_unnamed() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A();
+}
+
+@A()
+var x = 0;
+''');
+  }
+
   test_constructorDeclaration_named() async {
     await assertNoDiagnostics(r'''
 class A {

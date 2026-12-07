@@ -130,6 +130,26 @@ class C {
 ''');
   }
 
+  test_toString_cascade_explicitThis() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void f() {
+    this.runtimeType..[!toString!]();
+  }
+}
+''');
+  }
+
+  test_toString_cascade_implicitThis() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void f() {
+    runtimeType..[!toString!]();
+  }
+}
+''');
+  }
+
   test_toString_explicitThis() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -156,6 +176,16 @@ class C {
 class C {
   void f(int? p) {
     p?.runtimeType.toString();
+  }
+}
+''');
+  }
+
+  test_toString_implicitThis() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void f() {
+    runtimeType.[!toString!]();
   }
 }
 ''');
