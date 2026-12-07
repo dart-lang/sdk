@@ -7,6 +7,7 @@
 
 #include "platform/assert.h"
 #include "vm/class_finalizer.h"
+#include "vm/flags.h"
 #include "vm/symbols.h"
 #include "vm/unit_test.h"
 
@@ -168,7 +169,10 @@ TEST_CASE(SuperclassBaseTables_Simple) {
   Class& Q = lookup("Q");
   // Verify Q is already populated on type finalization without FinalizeClass.
   EXPECT(Q.is_type_finalized());
-  EXPECT(!Q.is_finalized());
+  if (!FLAG_interpreter) {
+    // Bytecode loading eagerly finalizes classes.
+    EXPECT(!Q.is_finalized());
+  }
   {
     SafepointWriteRwLocker ml(thread, isolate_group->program_lock());
     ClassFinalizer::FinalizeClass(C);
@@ -246,16 +250,42 @@ TEST_CASE(SuperclassBaseTables_Simple) {
       Array::Handle(zone, class_table->GetBasesTA(D.id()));
   EXPECT(bases_ta_C.At(2) == bases_ta_D.At(1));
 
-  // Verify ClassTable::Remap updates cids inside bases arrays when sorting.
-  ClassFinalizer::SortClasses();
-  AssertBasesContent(class_table->GetBases(A.id()),
-                     {ClassId::kInstanceCid, A.id()});
-  AssertBasesContent(class_table->GetBases(B.id()),
-                     {ClassId::kInstanceCid, A.id(), B.id()});
-  AssertBasesContent(class_table->GetBases(C.id()),
-                     {ClassId::kInstanceCid, A.id(), B.id(), C.id()});
-  AssertBasesContent(class_table->GetBases(M.id()),
-                     {ClassId::kInstanceCid, K.id(), L.id(), M.id()});
+  if (!FLAG_interpreter) {
+    // Verify ClassTable::Remap updates cids inside bases arrays when sorting.
+    // SortClasses clears ICData arrays and is not supported for bytecode.
+    ClassFinalizer::SortClasses();
+    AssertBasesContent(class_table->GetBases(A.id()),
+                       {ClassId::kInstanceCid, A.id()});
+    AssertBasesContent(class_table->GetBases(B.id()),
+                       {ClassId::kInstanceCid, A.id(), B.id()});
+    AssertBasesContent(class_table->GetBases(C.id()),
+                       {ClassId::kInstanceCid, A.id(), B.id(), C.id()});
+    AssertBasesContent(class_table->GetBases(M.id()),
+                       {ClassId::kInstanceCid, K.id(), L.id(), M.id()});
+  }
+}
+
+ISOLATE_UNIT_TEST_CASE(SuperclassBaseTables_UnregisteredClass) {
+  Zone* zone = thread->zone();
+  const Library& core_lib = Library::Handle(zone, Library::CoreLibrary());
+  const String& name =
+      String::Handle(zone, Symbols::New(thread, "UnregisteredEvalClass"));
+  const Class& cls = Class::Handle(
+      zone, Class::New(core_lib, name, Script::Handle(zone),
+                       TokenPosition::kNoSource, /*register_class=*/false));
+  EXPECT_EQ(kIllegalCid, cls.id());
+  cls.set_super_type(Type::Handle(zone, Type::ObjectType()));
+  cls.set_interfaces(Object::empty_array());
+  {
+    SafepointWriteRwLocker ml(thread, thread->isolate_group()->program_lock());
+    cls.set_is_declaration_loaded();
+    cls.SetFunctions(Object::empty_array());
+    cls.SetFields(Object::empty_array());
+    // Finalizing types on an unregistered class (e.g., created during bytecode
+    // expression evaluation) must not touch ClassTable super tables.
+    ClassFinalizer::FinalizeTypesInClass(cls);
+    ClassFinalizer::EnsureClassSuperTablesUpdated(thread, cls);
+  }
 }
 
 ISOLATE_UNIT_TEST_CASE(SuperclassBaseTables_CoreClasses) {

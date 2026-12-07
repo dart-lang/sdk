@@ -794,10 +794,11 @@ void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
     return;
   }
   Zone* zone = thread->zone();
-  if (cls.IsTopLevel()) {
-    // These tables are only needed for real classes, as top-level classes don't
-    // participate in types or type tests (and their class ids are outside the
-    // regular cid range).
+  if (cls.IsTopLevel() || cls.id() == kIllegalCid) {
+    // These tables are only needed for registered real classes. Top-level
+    // classes have cids outside the regular cid range, and unregistered
+    // classes (e.g., bytecode expression evaluation helper classes) have
+    // kIllegalCid and don't participate in types or type tests.
     return;
   }
 

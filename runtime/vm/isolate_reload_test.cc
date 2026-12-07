@@ -10,6 +10,7 @@
 #include "platform/assert.h"
 #include "vm/class_finalizer.h"
 #include "vm/debugger_api_impl_test.h"
+#include "vm/flags.h"
 #include "vm/globals.h"
 #include "vm/isolate.h"
 #include "vm/kernel_loader.h"
@@ -7074,7 +7075,10 @@ TEST_CASE(IsolateReload_SuperclassBaseTables) {
     const Class& cls_e = Class::Handle(
         zone,
         sub_lib.LookupClass(String::Handle(zone, Symbols::New(thread, "E"))));
-    EXPECT(!cls_e.is_finalized());
+    if (!FLAG_interpreter) {
+      // Bytecode loading eagerly finalizes classes.
+      EXPECT(!cls_e.is_finalized());
+    }
     SafepointWriteRwLocker ml(thread, thread->isolate_group()->program_lock());
     ClassFinalizer::FinalizeClass(cls_e);
   }
