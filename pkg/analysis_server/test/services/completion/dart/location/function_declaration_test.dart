@@ -61,6 +61,8 @@ suggestions
     kind: keyword
   abstract
     kind: keyword
+  late
+    kind: keyword
   async
     kind: keyword
   async*
@@ -74,8 +76,6 @@ suggestions
   external
     kind: keyword
   interface
-    kind: keyword
-  late
     kind: keyword
   sealed
     kind: keyword
@@ -124,13 +124,13 @@ replacement
 suggestions
   final
     kind: keyword
+  late
+    kind: keyword
   async
     kind: keyword
   async*
     kind: keyword
   external
-    kind: keyword
-  late
     kind: keyword
 ''');
   }

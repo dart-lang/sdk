@@ -47,9 +47,9 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  const
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   var
     kind: keyword
@@ -117,9 +117,9 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  const
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   var
     kind: keyword
@@ -138,12 +138,12 @@ int f(Object p01) {
 suggestions
   v01
     kind: localVariable
+  p01
+    kind: parameter
   false
     kind: keyword
   true
     kind: keyword
-  p01
-    kind: parameter
   null
     kind: keyword
   const
@@ -183,9 +183,9 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  const
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   var
     kind: keyword
@@ -219,12 +219,12 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: topLevelVariable
   A03
     kind: topLevelVariable
+  A01
+    kind: constructorInvocation
   A04
     kind: functionInvocation
   false
@@ -263,12 +263,12 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: topLevelVariable
   A03
     kind: topLevelVariable
+  A01
+    kind: constructorInvocation
   A04
     kind: functionInvocation
   false

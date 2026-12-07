@@ -23,15 +23,15 @@ f() => <String, int>{'a' : 1, ^, 'b' : 2];
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword
@@ -46,15 +46,15 @@ f() => <String, int>{'a' : 1, 'b' : 2, ^};
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword
@@ -69,15 +69,15 @@ f() => <String, int>{^'a' : 1};
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword
@@ -92,15 +92,15 @@ f() => <String, int>{^};
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword
@@ -115,11 +115,11 @@ void f() => <String, int>{"": ^};
 ''');
     assertResponse(r'''
 suggestions
-  null
+  true
     kind: keyword
   false
     kind: keyword
-  true
+  null
     kind: keyword
   const
     kind: keyword

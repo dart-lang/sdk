@@ -261,14 +261,14 @@ void f() {
 suggestions
   A0
     kind: class
-  F0
-    kind: functionInvocation
-  a0
-    kind: functionInvocation
   T0
     kind: topLevelVariable
   m0
     kind: topLevelVariable
+  F0
+    kind: functionInvocation
+  a0
+    kind: functionInvocation
   A0
     kind: constructorInvocation
   t0
@@ -333,16 +333,16 @@ suggestions
     kind: class
   B0
     kind: class
-  F0
-    kind: functionInvocation
-  b0
-    kind: functionInvocation
   T0
     kind: topLevelVariable
   m0
     kind: topLevelVariable
   n0
     kind: topLevelVariable
+  F0
+    kind: functionInvocation
+  b0
+    kind: functionInvocation
   A0
     kind: constructorInvocation
   B0

@@ -403,10 +403,10 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  other
-    kind: field
   red
     kind: enumConstant
+  other
+    kind: field
 ''');
   }
 
@@ -732,10 +732,10 @@ void f() {
 replacement
   left: 1
 suggestions
-  C
-    kind: constructorInvocation
   C.named
     kind: field
+  C
+    kind: constructorInvocation
 ''');
   }
 

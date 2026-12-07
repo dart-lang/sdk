@@ -1492,6 +1492,26 @@ class C {
       expect(computer.computeElementKind2(element), protocol.ElementKind.FIELD);
     }
   }
+
+  Future<void> test_extensionType() async {
+    await resolveTestCode('''
+extension type ET(int i) {}
+''');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+
+    var element = findElement.extensionType('ET');
+    expect(
+      computer.computeElementKind(element),
+      protocol.ElementKind.EXTENSION_TYPE,
+    );
+    expect(
+      computer.computeElementKind2(element),
+      protocol.ElementKind.EXTENSION_TYPE,
+    );
+  }
 }
 
 abstract class FeatureComputerTest extends SingleUnitTest {

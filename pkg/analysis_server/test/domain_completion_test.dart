@@ -2063,12 +2063,12 @@ suggestions
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 503
+    relevance: 507
   fooAB
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 503
+    relevance: 507
 ''');
   }
 
@@ -2096,12 +2096,12 @@ suggestions
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 558
+    relevance: 557
   foo01
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 510
+    relevance: 509
 ''');
   }
 

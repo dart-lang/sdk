@@ -73,13 +73,13 @@ class A1 extends A0 {
 location: PatternField_pattern
 locationOpType: PatternField_pattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -119,13 +119,13 @@ class A1 extends A0 {
 location: PatternField_pattern
 locationOpType: PatternField_pattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -167,9 +167,9 @@ locationOpType: PatternField_pattern
 replacement
   left: 1
 suggestions
-  g01
-    kind: getter
   g11
+    kind: getter
+  g01
     kind: getter
 ''');
   }
@@ -205,13 +205,13 @@ class A1 extends A0 {
 location: PatternField_pattern
 locationOpType: PatternField_pattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -251,13 +251,13 @@ class A1 extends A0 {
 location: PatternField_pattern
 locationOpType: PatternField_pattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -299,9 +299,9 @@ locationOpType: PatternField_pattern
 replacement
   left: 1
 suggestions
-  g01
-    kind: getter
   g11
+    kind: getter
+  g01
     kind: getter
 ''');
   }
@@ -583,16 +583,16 @@ extension on A1 {
 location: PatternField_pattern
 locationOpType: PatternField_pattern
 suggestions
-  final
-    kind: keyword
-  var
-    kind: keyword
   var f01
     kind: field
   var g01
     kind: getter
   var g11
     kind: getter
+  final
+    kind: keyword
+  var
+    kind: keyword
   var m01
     kind: method
   var m11
@@ -633,13 +633,13 @@ class A1 extends A0 {
 location: PatternField_pattern
 locationOpType: PatternField_pattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -778,12 +778,12 @@ abstract class MyClassWithReallyBigName {
 location: PatternField_pattern
 locationOpType: PatternField_pattern
 suggestions
+  var g01
+    kind: getter
   final
     kind: keyword
   var
     kind: keyword
-  var g01
-    kind: getter
 ''');
   }
 

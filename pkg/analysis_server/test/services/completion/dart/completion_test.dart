@@ -325,47 +325,47 @@ replacement
 suggestions
   import '^';
     kind: keyword
-  export '^';
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
     kind: keyword
   abstract
     kind: keyword
+  part of '^';
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
-  extension
-    kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
   late
     kind: keyword
-  library
-    kind: keyword
-  mixin
-    kind: keyword
   part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
   sealed
     kind: keyword
-  typedef
-    kind: keyword
   var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -437,17 +437,23 @@ replacement
 suggestions
   class
     kind: keyword
-  const
-    kind: keyword
-  void
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   enum
     kind: keyword
-  typedef
+  void
     kind: keyword
   abstract
+    kind: keyword
+  extension
+    kind: keyword
+  typedef
+    kind: keyword
+  late
+    kind: keyword
+  mixin
     kind: keyword
   base
     kind: keyword
@@ -455,15 +461,9 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  extension
-    kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  late
-    kind: keyword
-  mixin
     kind: keyword
   sealed
     kind: keyword
@@ -855,29 +855,27 @@ class X {
 replacement
   right: 4
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -888,6 +886,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -937,33 +937,31 @@ class Q {
 ''');
     assertResponse(r'''
 suggestions
+  final
+    kind: keyword
+  if
+    kind: keyword
   return
     kind: keyword
   k
     kind: field
-  if
-    kind: keyword
-  final
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
+  assert
     kind: keyword
-  this
+  const
     kind: keyword
   switch
     kind: keyword
-  try
-    kind: keyword
-  assert
-    kind: keyword
   break
-    kind: keyword
-  const
     kind: keyword
   do
     kind: keyword
@@ -974,6 +972,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1007,10 +1007,10 @@ class Q {
 replacement
   right: 1
 suggestions
-  true
-    kind: keyword
   x
     kind: field
+  true
+    kind: keyword
   false
     kind: keyword
   null
@@ -1047,12 +1047,12 @@ class Q {
 replacement
   right: 1
 suggestions
-  false
-    kind: keyword
-  true
-    kind: keyword
   x
     kind: field
+  true
+    kind: keyword
+  false
+    kind: keyword
   null
     kind: keyword
   super
@@ -1119,6 +1119,8 @@ replacement
 suggestions
   k
     kind: field
+  this
+    kind: keyword
   const
     kind: keyword
   false
@@ -1128,8 +1130,6 @@ suggestions
   super
     kind: keyword
   switch
-    kind: keyword
-  this
     kind: keyword
   true
     kind: keyword
@@ -1227,13 +1227,13 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -1311,27 +1311,25 @@ class Q {
 replacement
   right: 5
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
+  assert
     kind: keyword
   switch
-    kind: keyword
-  try
-    kind: keyword
-  assert
     kind: keyword
   break
     kind: keyword
@@ -1346,6 +1344,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1381,27 +1381,25 @@ class Q {
 replacement
   right: 2
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
+  assert
     kind: keyword
   switch
-    kind: keyword
-  try
-    kind: keyword
-  assert
     kind: keyword
   break
     kind: keyword
@@ -1416,6 +1414,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1482,27 +1482,25 @@ class Q {
 replacement
   right: 3
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
+  assert
     kind: keyword
   switch
-    kind: keyword
-  try
-    kind: keyword
-  assert
     kind: keyword
   break
     kind: keyword
@@ -1517,6 +1515,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1582,27 +1582,25 @@ class Q {
 replacement
   right: 3
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
+  assert
     kind: keyword
   switch
-    kind: keyword
-  try
-    kind: keyword
-  assert
     kind: keyword
   break
     kind: keyword
@@ -1617,6 +1615,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1652,31 +1652,29 @@ class Q {
 replacement
   right: 6
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
+  assert
     kind: keyword
-  this
+  const
     kind: keyword
   switch
     kind: keyword
-  try
-    kind: keyword
-  assert
-    kind: keyword
   break
-    kind: keyword
-  const
     kind: keyword
   do
     kind: keyword
@@ -1687,6 +1685,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1784,27 +1784,25 @@ class Q {
 replacement
   right: 3
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
+  assert
     kind: keyword
   switch
-    kind: keyword
-  try
-    kind: keyword
-  assert
     kind: keyword
   do
     kind: keyword
@@ -1815,6 +1813,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1914,7 +1914,7 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  var
+  late
     kind: keyword
   abstract
     kind: keyword
@@ -1924,9 +1924,9 @@ suggestions
     kind: keyword
   external
     kind: keyword
-  late
-    kind: keyword
   static
+    kind: keyword
+  var
     kind: keyword
   void
     kind: keyword
@@ -1960,13 +1960,13 @@ replacement
 suggestions
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -1976,11 +1976,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -2012,27 +2012,25 @@ class Q {
 replacement
   right: 6
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
+  assert
     kind: keyword
   switch
-    kind: keyword
-  try
-    kind: keyword
-  assert
     kind: keyword
   do
     kind: keyword
@@ -2043,6 +2041,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -2138,29 +2138,27 @@ class Q {
 replacement
   right: 2
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -2171,6 +2169,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -2277,27 +2277,25 @@ class Q {
 replacement
   right: 6
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
+  assert
     kind: keyword
   switch
-    kind: keyword
-  try
-    kind: keyword
-  assert
     kind: keyword
   do
     kind: keyword
@@ -2308,6 +2306,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -2335,19 +2335,19 @@ class X {dynamic f(a,b,c) {return a + b * c ^;}}
 ''');
     assertResponse(r'''
 suggestions
-  true
-    kind: keyword
   null
     kind: keyword
   false
     kind: keyword
-  this
+  true
     kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -2694,11 +2694,11 @@ replacement
 suggestions
   m
     kind: field
-  const
-    kind: keyword
   false
     kind: keyword
   true
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword
@@ -2797,13 +2797,13 @@ class T {
 replacement
   right: 1
 suggestions
-  const
-    kind: keyword
-  false
-    kind: keyword
   g
     kind: methodInvocation
+  false
+    kind: keyword
   true
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword
@@ -2858,11 +2858,11 @@ replacement
 suggestions
   m
     kind: field
-  const
-    kind: keyword
   false
     kind: keyword
   true
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword
@@ -2957,13 +2957,13 @@ class T {
 replacement
   right: 1
 suggestions
-  const
-    kind: keyword
-  false
-    kind: keyword
   g
     kind: methodInvocation
+  false
+    kind: keyword
   true
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword
@@ -3399,11 +3399,11 @@ replacement
 suggestions
   ssss
     kind: localVariable
-  switch
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   false
     kind: keyword
@@ -3438,11 +3438,11 @@ replacement
 suggestions
   x
     kind: parameter
+  true
+    kind: keyword
   null
     kind: keyword
   false
-    kind: keyword
-  true
     kind: keyword
   const
     kind: keyword
@@ -3460,25 +3460,25 @@ n(){[1].forEach((x){^});}
 suggestions
   x
     kind: parameter
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -3523,30 +3523,30 @@ class Caster {} m() {try {} on Caster catch (CastBlock) {^}}
 suggestions
   CastBlock
     kind: localVariable
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
   Caster
     kind: class
-  var
-    kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
     kind: keyword
-  Caster
-    kind: constructorInvocation
+  throw
+    kind: keyword
   assert
     kind: keyword
   const
     kind: keyword
+  switch
+    kind: keyword
+  Caster
+    kind: constructorInvocation
   do
     kind: keyword
   dynamic
@@ -3949,25 +3949,25 @@ m(){f(a, b, {x1, x2, y}) {};f(1, 2, ;^
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -4135,13 +4135,13 @@ suggestions
     kind: class
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -4151,11 +4151,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -4175,13 +4175,13 @@ suggestions
     kind: class
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -4191,11 +4191,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -4211,31 +4211,29 @@ class A {int x; mth() {^int y = this.x;}}class B{}
 replacement
   right: 3
 suggestions
+  final
+    kind: keyword
+  if
+    kind: keyword
   return
     kind: keyword
   x
     kind: field
-  if
-    kind: keyword
-  final
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -4246,6 +4244,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -4393,10 +4393,10 @@ suggestions
     kind: class
   var
     kind: keyword
-  Arrays
-    kind: constructorInvocation
   assert
     kind: keyword
+  Arrays
+    kind: constructorInvocation
   dynamic
     kind: keyword
   false
@@ -4600,13 +4600,13 @@ suggestions
     kind: class
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -4616,11 +4616,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -4654,17 +4654,23 @@ suggestions
     kind: keyword
   num
     kind: class
-  const
-    kind: keyword
-  void
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   enum
     kind: keyword
-  typedef
+  void
     kind: keyword
   abstract
+    kind: keyword
+  extension
+    kind: keyword
+  typedef
+    kind: keyword
+  late
+    kind: keyword
+  mixin
     kind: keyword
   base
     kind: keyword
@@ -4672,15 +4678,9 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  extension
-    kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  late
-    kind: keyword
-  mixin
     kind: keyword
   sealed
     kind: keyword
@@ -4712,9 +4712,9 @@ replacement
 suggestions
   f
     kind: methodInvocation
-  if
-    kind: keyword
   final
+    kind: keyword
+  if
     kind: keyword
   for
     kind: keyword
@@ -4746,31 +4746,29 @@ class F {m() { m(); ^}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
   m
     kind: methodInvocation
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -4781,6 +4779,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -4799,11 +4799,11 @@ class F {var x = ^false;}
 replacement
   right: 5
 suggestions
-  const
-    kind: keyword
   false
     kind: keyword
   true
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword
@@ -4977,9 +4977,9 @@ class q {m(Map q){var x;m(^)}n(){var x;n()}}
 suggestions
   x
     kind: localVariable
-  this
-    kind: keyword
   const
+    kind: keyword
+  this
     kind: keyword
   super
     kind: keyword
@@ -5011,9 +5011,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   null
+    kind: keyword
+  const
     kind: keyword
   super
     kind: keyword
@@ -5156,7 +5156,7 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -5164,9 +5164,9 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
 ''');
   }
@@ -5280,13 +5280,13 @@ suggestions
     kind: class
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -5296,11 +5296,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -5486,13 +5486,13 @@ class L{var k;void.^}
 ''');
     assertResponse(r'''
 suggestions
+  late
+    kind: keyword
   abstract
     kind: keyword
   covariant
     kind: keyword
   external
-    kind: keyword
-  late
     kind: keyword
   static
     kind: keyword
@@ -5520,34 +5520,34 @@ class List{}class XXX {XXX.fisk();}void f() {f(); ^}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
   List
     kind: class
   XXX
     kind: class
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   throw
     kind: keyword
-  for
+  assert
+    kind: keyword
+  const
     kind: keyword
   switch
-    kind: keyword
-  try
     kind: keyword
   List
     kind: constructorInvocation
   XXX.fisk
     kind: constructorInvocation
-  assert
-    kind: keyword
-  const
-    kind: keyword
   do
     kind: keyword
   dynamic
@@ -5580,9 +5580,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   null
+    kind: keyword
+  const
     kind: keyword
   switch
     kind: keyword
@@ -5598,12 +5598,12 @@ import 'dart:convert' as json;f() {var x=new js^}
 replacement
   left: 2
 suggestions
-  json
-    kind: prefix
   json.JsonCodec
     kind: constructorInvocation
   json.JsonDecoder
     kind: constructorInvocation
+  json
+    kind: prefix
 ''');
   }
 
@@ -5620,18 +5620,18 @@ replacement
   left: 1
   right: 1
 suggestions
-  json
-    kind: prefix
   json.JsonCodec
     kind: constructorInvocation
   json.JsonDecoder
     kind: constructorInvocation
-  jxx
-    kind: prefix
   jxx.JsonCodec
     kind: constructorInvocation
   jxx.JsonDecoder
     kind: constructorInvocation
+  json
+    kind: prefix
+  jxx
+    kind: prefix
 ''');
   }
 
@@ -5647,18 +5647,18 @@ f1() {var x=new ^js}
 replacement
   right: 2
 suggestions
-  json
-    kind: prefix
   json.JsonCodec
     kind: constructorInvocation
   json.JsonDecoder
     kind: constructorInvocation
-  jxx
-    kind: prefix
   jxx.JsonCodec
     kind: constructorInvocation
   jxx.JsonDecoder
     kind: constructorInvocation
+  json
+    kind: prefix
+  jxx
+    kind: prefix
 ''');
   }
 
@@ -5674,8 +5674,6 @@ f1() {var x=new js^}
 replacement
   left: 2
 suggestions
-  json
-    kind: prefix
   json.JsonCodec
     kind: constructorInvocation
   json.JsonDecoder
@@ -5684,6 +5682,8 @@ suggestions
     kind: constructorInvocation
   jxx.JsonDecoder
     kind: constructorInvocation
+  json
+    kind: prefix
 ''');
   }
 
@@ -5973,11 +5973,13 @@ class A{m(){^f(3);}}n(){f(3);}f(x)=>x*3;
 replacement
   right: 1
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   f
     kind: functionInvocation
@@ -5985,21 +5987,17 @@ suggestions
     kind: functionInvocation
   var
     kind: keyword
+  try
+    kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -6010,6 +6008,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -6027,11 +6027,13 @@ class A{m(){f(3);^}}n(){f(3);}f(x)=>x*3;
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   f
     kind: functionInvocation
@@ -6039,21 +6041,17 @@ suggestions
     kind: functionInvocation
   var
     kind: keyword
+  try
+    kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -6064,6 +6062,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -6083,11 +6083,13 @@ class A{m(){f(3);}}n(){^f(3);}f(x)=>x*3;
 replacement
   right: 1
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   f
     kind: functionInvocation
@@ -6095,17 +6097,15 @@ suggestions
     kind: functionInvocation
   var
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
-    kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -6133,11 +6133,13 @@ class A{m(){f(3);}}n(){f(3);^}f(x)=>x*3;
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   f
     kind: functionInvocation
@@ -6145,17 +6147,15 @@ suggestions
     kind: functionInvocation
   var
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
-    kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -6771,15 +6771,15 @@ replacement
 suggestions
   p
     kind: functionInvocation
-  null
-    kind: keyword
-  false
-    kind: keyword
   const
     kind: keyword
   switch
     kind: keyword
+  null
+    kind: keyword
   true
+    kind: keyword
+  false
     kind: keyword
 ''');
   }
@@ -6797,13 +6797,13 @@ suggestions
     kind: topLevelVariable
   const
     kind: keyword
-  true
-    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   switch
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -7126,31 +7126,29 @@ class Q{f(){xy() {^};xy();}}
 suggestions
   xy
     kind: functionInvocation
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
   f
     kind: methodInvocation
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -7161,6 +7159,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -7244,38 +7244,36 @@ suggestions
     kind: functionInvocation
   xya
     kind: functionInvocation
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
-  Q
-    kind: class
   fqe
     kind: methodInvocation
   fqi
     kind: methodInvocation
+  Q
+    kind: class
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
-  Q
-    kind: constructorInvocation
   assert
     kind: keyword
   const
     kind: keyword
+  switch
+    kind: keyword
+  Q
+    kind: constructorInvocation
   do
     kind: keyword
   dynamic
@@ -7285,6 +7283,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -7323,38 +7323,36 @@ suggestions
     kind: functionInvocation
   xya
     kind: functionInvocation
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
-  Q
-    kind: class
   fqe
     kind: methodInvocation
   fqi
     kind: methodInvocation
+  Q
+    kind: class
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
-  Q
-    kind: constructorInvocation
   assert
     kind: keyword
   const
     kind: keyword
+  switch
+    kind: keyword
+  Q
+    kind: constructorInvocation
   do
     kind: keyword
   dynamic
@@ -7364,6 +7362,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -7402,38 +7402,36 @@ suggestions
     kind: functionInvocation
   xya
     kind: functionInvocation
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
-  Q
-    kind: class
   fqe
     kind: methodInvocation
   fqi
     kind: methodInvocation
+  Q
+    kind: class
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
-  Q
-    kind: constructorInvocation
   assert
     kind: keyword
   const
     kind: keyword
+  switch
+    kind: keyword
+  Q
+    kind: constructorInvocation
   do
     kind: keyword
   dynamic
@@ -7443,6 +7441,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -7481,38 +7481,36 @@ suggestions
     kind: functionInvocation
   xya
     kind: functionInvocation
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
-  Q
-    kind: class
   fqe
     kind: methodInvocation
   fqi
     kind: methodInvocation
+  Q
+    kind: class
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
-  Q
-    kind: constructorInvocation
   assert
     kind: keyword
   const
     kind: keyword
+  switch
+    kind: keyword
+  Q
+    kind: constructorInvocation
   do
     kind: keyword
   dynamic
@@ -7522,6 +7520,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -7556,38 +7556,36 @@ class Q {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
-  Q
-    kind: class
   fqe
     kind: methodInvocation
   fqi
     kind: methodInvocation
+  Q
+    kind: class
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
-  Q
-    kind: constructorInvocation
   assert
     kind: keyword
   const
     kind: keyword
+  switch
+    kind: keyword
+  Q
+    kind: constructorInvocation
   do
     kind: keyword
   dynamic
@@ -7597,6 +7595,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -7889,10 +7889,10 @@ import 'dart:math' hide ^;"
 suggestions
   Random
     kind: class
-  pi
-    kind: topLevelVariable
   sin
     kind: function
+  pi
+    kind: topLevelVariable
 ''');
   }
 
@@ -7956,12 +7956,12 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  A
-    kind: class
   A.first
     kind: constructorInvocation
   A.second
     kind: constructorInvocation
+  A
+    kind: class
   const
     kind: keyword
   switch
@@ -8607,9 +8607,9 @@ replacement
 suggestions
   i
     kind: localVariable
-  this
-    kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -8680,21 +8680,21 @@ class Foo { int myField = 7; mth() { if (^) {}}}
 ''');
     assertResponse(r'''
 suggestions
-  myField
-    kind: field
   false
     kind: keyword
   true
     kind: keyword
+  myField
+    kind: field
   null
-    kind: keyword
-  this
     kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -8706,21 +8706,21 @@ class Foo { int myField = 7; mth() { if (^) }}
 ''');
     assertResponse(r'''
 suggestions
-  myField
-    kind: field
   false
     kind: keyword
   true
     kind: keyword
+  myField
+    kind: field
   null
-    kind: keyword
-  this
     kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -8806,11 +8806,11 @@ suggestions
     kind: keyword
   topValue
     kind: topLevelVariable
-  this
-    kind: keyword
   const
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -8828,11 +8828,11 @@ suggestions
     kind: keyword
   topValue
     kind: topLevelVariable
-  this
-    kind: keyword
   const
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -9218,10 +9218,10 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  int
-    kind: class
   int.fromEnvironment
     kind: constructorInvocation
+  int
+    kind: class
   const
     kind: keyword
   null
@@ -9247,10 +9247,10 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  int
-    kind: class
   int.fromEnvironment
     kind: constructorInvocation
+  int
+    kind: class
   const
     kind: keyword
   null
@@ -9698,13 +9698,13 @@ suggestions
     kind: class
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -9714,11 +9714,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -9766,13 +9766,13 @@ suggestions
     kind: class
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -9782,11 +9782,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -9808,9 +9808,9 @@ suggestions
     kind: class
   final
     kind: keyword
-  external
-    kind: keyword
   late
+    kind: keyword
+  external
     kind: keyword
 ''');
   }
@@ -9916,13 +9916,13 @@ void f() {
 suggestions
   const
     kind: keyword
-  true
-    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   switch
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -9940,13 +9940,13 @@ void f() {
 suggestions
   const
     kind: keyword
-  true
-    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   switch
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -10131,11 +10131,11 @@ f() { var vvv = 42; return ^ }
 suggestions
   vvv
     kind: localVariable
-  true
-    kind: keyword
   null
     kind: keyword
   false
+    kind: keyword
+  true
     kind: keyword
   const
     kind: keyword
@@ -10496,27 +10496,27 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   libFunction
     kind: functionInvocation
   var
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
-    kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -10777,11 +10777,13 @@ void f() {^
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   e1a
     kind: functionInvocation
@@ -10795,17 +10797,15 @@ suggestions
     kind: functionInvocation
   var
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
-    kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -11196,13 +11196,13 @@ suggestions
     kind: class
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -11212,11 +11212,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword

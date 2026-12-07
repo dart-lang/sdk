@@ -27,13 +27,13 @@ void f((int, int) r01) {
 suggestions
   r01
     kind: parameter
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword

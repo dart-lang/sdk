@@ -409,10 +409,10 @@ class C {
 suggestions
   foo
     kind: parameter
-  C
-    kind: class
   this.foo
     kind: methodInvocation
+  C
+    kind: class
   C.foo
     kind: constructorInvocation
 ''');
@@ -494,10 +494,10 @@ class C {
 suggestions
   foo
     kind: parameter
-  C
-    kind: class
   C.foo
     kind: methodInvocation
+  C
+    kind: class
   C
     kind: constructorInvocation
 ''');

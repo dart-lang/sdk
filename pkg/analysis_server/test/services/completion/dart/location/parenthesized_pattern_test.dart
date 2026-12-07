@@ -25,17 +25,17 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
+  null
+    kind: keyword
+  true
+    kind: keyword
   const
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }

@@ -25,11 +25,11 @@ void f() async {var foo = ^}
 suggestions
   await
     kind: keyword
-  const
-    kind: keyword
   false
     kind: keyword
   true
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword
@@ -59,11 +59,11 @@ void f() {var foo = ^}
 ''');
     assertResponse(r'''
 suggestions
-  const
-    kind: keyword
   false
     kind: keyword
   true
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword

@@ -163,7 +163,7 @@ void f() {
     await resolveTestCode('''
 class C {}
 extension E on int {}
-// extension type ET(int i) {}
+extension type ET(int i) {}
 void f() {
   ^
 }
@@ -179,22 +179,20 @@ void f() {
         matcherScore: 0.0,
       ),
     );
-    // TODO(dantup): Enable this when `EXTENSION_TYPE` is enabled in
-    //  `FeatureComputer`.
-    // computer.computeRelevance(
-    //   ExtensionTypeSuggestion(
-    //     importData: null,
-    //     element: findElement.extensionType('ET'),
-    //     matcherScore: 0.0,
-    //   ),
-    // );
+    computer.computeRelevance(
+      ExtensionTypeSuggestion(
+        importData: null,
+        element: findElement.extensionType('ET'),
+        matcherScore: 0.0,
+      ),
+    );
 
     expect(listener.missingLocations, isEmpty);
     expect(listener.missingTables, isEmpty);
     expect(listener.missingEntries, [
       ('TestLocation', protocol.ElementKind.CLASS),
       ('TestLocation', protocol.ElementKind.EXTENSION),
-      // ('TestLocation', protocol.ElementKind.EXTENSION_TYPE),
+      ('TestLocation', protocol.ElementKind.EXTENSION_TYPE),
     ]);
   }
 

@@ -27,13 +27,13 @@ class A { A(^ Function() f) {}}
 suggestions
   this
     kind: keyword
+  super
+    kind: keyword
   void
     kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  super
     kind: keyword
 ''');
   }
@@ -46,13 +46,13 @@ class A { A(^) {}}
 suggestions
   this
     kind: keyword
+  super
+    kind: keyword
   void
     kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  super
     kind: keyword
 ''');
   }
@@ -129,13 +129,13 @@ suggestions
     kind: class
   this
     kind: keyword
+  super
+    kind: keyword
   void
     kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  super
     kind: keyword
 ''');
   }
@@ -188,15 +188,15 @@ replacement
 suggestions
   this
     kind: keyword
-  void
+  super
     kind: keyword
   T
     kind: typeParameter
+  void
+    kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  super
     kind: keyword
 ''');
   }
@@ -246,11 +246,11 @@ void f({covariant ^}) {}
 ''');
     assertResponse('''
 suggestions
+  required
+    kind: keyword
   void
     kind: keyword
   dynamic
-    kind: keyword
-  required
     kind: keyword
 ''');
   }

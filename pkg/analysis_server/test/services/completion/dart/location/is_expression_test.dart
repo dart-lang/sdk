@@ -24,25 +24,25 @@ void f(Object v01) {
 suggestions
   v01
     kind: parameter
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword

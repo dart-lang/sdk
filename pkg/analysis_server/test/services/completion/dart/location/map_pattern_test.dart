@@ -221,6 +221,8 @@ suggestions
     kind: localVariable
   c1
     kind: localVariable
+  final
+    kind: keyword
   o1
     kind: parameter
   false
@@ -230,8 +232,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  final
     kind: keyword
   var
     kind: keyword

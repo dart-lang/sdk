@@ -55,13 +55,13 @@ suggestions
     kind: override
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -71,11 +71,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -120,13 +120,13 @@ suggestions
     kind: override
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -136,11 +136,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -254,12 +254,12 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  super
-    kind: keyword
   f0
     kind: field
   f1
     kind: field
+  super
+    kind: keyword
   assert
     kind: keyword
   this
@@ -277,10 +277,10 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  super
-    kind: keyword
   f1
     kind: field
+  super
+    kind: keyword
   assert
     kind: keyword
   this
@@ -298,12 +298,12 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  super
-    kind: keyword
   f0
     kind: field
   f1
     kind: field
+  super
+    kind: keyword
   assert
     kind: keyword
   this
@@ -321,10 +321,10 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  super
-    kind: keyword
   f1
     kind: field
+  super
+    kind: keyword
   assert
     kind: keyword
   this

@@ -165,9 +165,9 @@ void f(Object x) {
 ''');
     assertResponse(r'''
 suggestions
-  var
-    kind: keyword
   final
+    kind: keyword
+  var
     kind: keyword
   dynamic
     kind: keyword
@@ -184,9 +184,9 @@ void f(Object x) {
 ''');
     assertResponse(r'''
 suggestions
-  var
-    kind: keyword
   final
+    kind: keyword
+  var
     kind: keyword
   dynamic
     kind: keyword

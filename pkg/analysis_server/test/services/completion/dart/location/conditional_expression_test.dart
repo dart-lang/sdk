@@ -29,11 +29,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  this
-    kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -50,8 +50,6 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  true
-    kind: keyword
   false
     kind: keyword
   super
@@ -59,6 +57,8 @@ suggestions
   switch
     kind: keyword
   this
+    kind: keyword
+  true
     kind: keyword
 ''');
   }

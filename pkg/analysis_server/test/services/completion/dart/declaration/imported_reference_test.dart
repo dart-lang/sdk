@@ -143,13 +143,13 @@ void f0() {
     assertResponse(r'''
 suggestions
   A0
-    kind: class
+    kind: constructorInvocation
   B0
-    kind: class
+    kind: constructorInvocation
   A0
-    kind: constructorInvocation
+    kind: class
   B0
-    kind: constructorInvocation
+    kind: class
   b0
     kind: functionInvocation
   h0
@@ -180,13 +180,13 @@ void f0() {
     assertResponse(r'''
 suggestions
   A0
-    kind: class
+    kind: constructorInvocation
   B0
-    kind: class
+    kind: constructorInvocation
   A0
-    kind: constructorInvocation
+    kind: class
   B0
-    kind: constructorInvocation
+    kind: class
   b0
     kind: functionInvocation
   h0
@@ -628,10 +628,10 @@ class B extends A0 {
 ''');
     assertResponse(r'''
 suggestions
-  A0
-    kind: class
   y0
     kind: methodInvocation
+  A0
+    kind: class
   A0
     kind: constructorInvocation
 ''');
@@ -746,14 +746,18 @@ class Z0 {}
 ''');
     assertResponse(r'''
 suggestions
-  l0
-    kind: functionInvocation
   f0
     kind: localVariable
+  l0
+    kind: functionInvocation
   b1
     kind: setter
   c0
     kind: getter
+  a0
+    kind: methodInvocation
+  b0
+    kind: methodInvocation
   A0
     kind: class
   C0
@@ -766,12 +770,6 @@ suggestions
     kind: class
   g0.G0
     kind: class
-  D0
-    kind: functionInvocation
-  a0
-    kind: methodInvocation
-  b0
-    kind: methodInvocation
   T0
     kind: topLevelVariable
   T1
@@ -782,6 +780,8 @@ suggestions
     kind: setter
   _T2
     kind: topLevelVariable
+  D0
+    kind: functionInvocation
   A0
     kind: constructorInvocation
   C0
@@ -1214,16 +1214,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -1263,16 +1263,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -1431,14 +1431,14 @@ class Z {}
 suggestions
   C0
     kind: class
-  D2
-    kind: functionInvocation
   T1
     kind: topLevelVariable
   T5
     kind: topLevelVariable
   _T6
     kind: topLevelVariable
+  D2
+    kind: functionInvocation
   C0
     kind: constructorInvocation
   H0
@@ -1632,10 +1632,10 @@ class A {
 suggestions
   e0
     kind: localVariable
-  Object
-    kind: class
   a0
     kind: methodInvocation
+  Object
+    kind: class
   Object
     kind: constructorInvocation
 ''');
@@ -1660,10 +1660,10 @@ suggestions
     kind: localVariable
   s0
     kind: localVariable
-  Object
-    kind: class
   a0
     kind: methodInvocation
+  Object
+    kind: class
   Object
     kind: constructorInvocation
 ''');
@@ -2460,6 +2460,10 @@ class C2 {
 ''');
     assertResponse(r'''
 suggestions
+  b0
+    kind: methodInvocation
+  f0
+    kind: methodInvocation
   A0
     kind: class
   C1
@@ -2468,10 +2472,6 @@ suggestions
     kind: class
   F0
     kind: functionInvocation
-  b0
-    kind: methodInvocation
-  f0
-    kind: methodInvocation
   A0
     kind: constructorInvocation
   C1
@@ -3574,14 +3574,14 @@ class C0 {
 suggestions
   f0
     kind: localVariable
-  T0
-    kind: topLevelVariable
-  T1
-    kind: topLevelVariable
   A0
     kind: class
   C0
     kind: class
+  T0
+    kind: topLevelVariable
+  T1
+    kind: topLevelVariable
   A0
     kind: constructorInvocation
   C0
@@ -3665,12 +3665,12 @@ suggestions
     kind: constructorInvocation
   B0
     kind: constructorInvocation
-  m0
-    kind: prefix
   m0.Point
     kind: constructorInvocation
   m0.Random
     kind: constructorInvocation
+  m0
+    kind: prefix
 ''');
   }
 
@@ -3843,6 +3843,10 @@ void f() {
 suggestions
   n0
     kind: localVariable
+  F0
+    kind: functionInvocation
+  F1
+    kind: functionInvocation
   C0
     kind: class
   C1
@@ -3851,10 +3855,6 @@ suggestions
     kind: topLevelVariable
   T1
     kind: topLevelVariable
-  F0
-    kind: functionInvocation
-  F1
-    kind: functionInvocation
   C0
     kind: constructorInvocation
   C1
@@ -3893,6 +3893,10 @@ void f() {
 suggestions
   n0
     kind: localVariable
+  F0
+    kind: functionInvocation
+  F1
+    kind: functionInvocation
   C0
     kind: class
   C1
@@ -3901,10 +3905,6 @@ suggestions
     kind: topLevelVariable
   T1
     kind: topLevelVariable
-  F0
-    kind: functionInvocation
-  F1
-    kind: functionInvocation
   C0
     kind: constructorInvocation
   C1
@@ -4026,10 +4026,10 @@ suggestions
     kind: class
   A0
     kind: constructorInvocation
-  f1
-    kind: functionInvocation
   Object
     kind: class
+  f1
+    kind: functionInvocation
   Object
     kind: constructorInvocation
 ''');
@@ -4491,11 +4491,11 @@ class A {
 suggestions
   _g0
     kind: getter
+  a0
+    kind: methodInvocation
   f0
     kind: getter
     deprecated: true
-  a0
-    kind: methodInvocation
 ''');
   }
 
@@ -4550,17 +4550,17 @@ class A {
 suggestions
   _g0
     kind: field
-  bool
-    kind: class
-  f0
-    kind: field
-    deprecated: true
   _a0
     kind: methodInvocation
+  bool
+    kind: class
   bool.fromEnvironment
     kind: constructorInvocation
   bool.hasEnvironment
     kind: constructorInvocation
+  f0
+    kind: field
+    deprecated: true
 ''');
   }
 
@@ -4608,14 +4608,14 @@ suggestions
     kind: parameter
   y0
     kind: parameter
+  a0
+    kind: methodInvocation
   String
     kind: class
   b0
     kind: functionInvocation
   f0
     kind: functionInvocation
-  a0
-    kind: methodInvocation
   String.fromCharCode
     kind: constructorInvocation
   String.fromCharCodes
@@ -4908,12 +4908,12 @@ class C extends B with M1, M2 {
 ''');
     assertResponse(r'''
 suggestions
+  m0
+    kind: methodInvocation
   M1
     kind: class
   M2
     kind: class
-  m0
-    kind: methodInvocation
   M1
     kind: constructorInvocation
   M2
