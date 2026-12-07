@@ -623,7 +623,8 @@ int Process::Exec(Namespace* namespc,
                   intptr_t arguments_length,
                   const char* working_directory,
                   char* errmsg,
-                  intptr_t errmsg_len) {
+                  intptr_t errmsg_len,
+                  int* exit_code) {
 #if defined(DART_HOST_OS_WATCH)
   // execvp is not available on watchOS.
   Utils::StrError(ENOSYS, errmsg, errmsg_len);

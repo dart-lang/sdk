@@ -9,6 +9,7 @@
   program: {
     binary: "exe.stripped/dartvm",
     runner: "elf_test_runner",
+    job_policy_bad_handles: "deny_exception",
   },
   capabilities: [
     { protocol: "fuchsia.test.Suite" },

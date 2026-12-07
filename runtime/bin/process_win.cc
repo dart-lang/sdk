@@ -1061,7 +1061,8 @@ int Process::Exec(Namespace* namespc,
                   intptr_t arguments_length,
                   const char* working_directory,
                   char* errmsg,
-                  intptr_t errmsg_len) {
+                  intptr_t errmsg_len,
+                  int* exit_code) {
   // A process can only query its immediately enclosing job. Copy limits from
   // our parent job if it exists to keep them visible. We cannot do this for
   // CPU limits because the effective limit is multiplicative instead of the
@@ -1181,7 +1182,8 @@ int Process::Exec(Namespace* namespc,
     return -1;
   }
   CloseHandle(child_process);
-  return retval;
+  *exit_code = retval;
+  return 0;
 }
 
 bool Process::Kill(intptr_t id, int signal) {
