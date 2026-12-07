@@ -293,20 +293,6 @@ intptr_t ServerSocket::CreateUnixDomainBindListen(const RawAddr& addr,
   return CreateBindListen(addr, backlog);
 }
 
-bool ServerSocket::StartAccept(intptr_t fd) {
-  auto socket = reinterpret_cast<ListenSocket*>(fd);
-  if (!socket->StartAccept()) {
-    DWORD error = socket->last_error();
-    socket->Close();
-    // Release the reference to socket - it is not going to be attached
-    // to a |Socket| object because |StartAccept| returns |false|.
-    socket->Release();
-    SetLastError(error);
-    return false;
-  }
-  return true;
-}
-
 }  // namespace bin
 }  // namespace dart
 

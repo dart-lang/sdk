@@ -5,8 +5,12 @@
 // Regression test for https://github.com/dart-lang/sdk/issues/65118:
 // Duplicating and closing a handle to a process's IOCP-associated socket from
 // another process causes Windows to set FO_QUEUE_IRP_TO_THREAD on the socket's
-// FILE_OBJECT, turning future overlapped I/O thread-bound. A Dart ThreadPool
-// worker must not exit on idle timeout while it owns such pending I/O.
+// FILE_OBJECT, turning future overlapped I/O thread-bound. Verifies both that:
+// 1. A Dart ThreadPool worker does not exit on idle timeout while it owns such
+//    pending I/O.
+// 2. Shared ServerSockets keep accepting connections after an IsolateGroup that
+//    bound/accepted on the socket shuts down (AcceptEx must be issued on the
+//    EventHandler thread rather than a worker thread).
 
 // VMOptions=--worker-timeout-millis=100
 
@@ -269,6 +273,33 @@ Future<void> runDuplicateAndCloseHelper() async {
   );
 }
 
+Future<void> runSharedServerIsolate(SendPort mainPort) async {
+  final server = await ServerSocket.bind(
+    InternetAddress.loopbackIPv4,
+    0,
+    shared: true,
+  );
+  final cmdPort = ReceivePort();
+  StreamSubscription<Socket>? sub;
+
+  mainPort.send([server.port, cmdPort.sendPort]);
+
+  await for (final msg in cmdPort) {
+    if (msg == 'listen') {
+      sub = server.listen((s) {
+        s.destroy();
+        mainPort.send('accepted');
+      });
+    } else if (msg == 'close') {
+      break;
+    }
+  }
+
+  await sub?.cancel();
+  await server.close();
+  cmdPort.close();
+}
+
 Future<void> testWorkerTimeoutWithPendingIO() async {
   final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
   final serverConnFuture = server.first;
@@ -313,7 +344,91 @@ Future<void> testWorkerTimeoutWithPendingIO() async {
   }
 }
 
-Future<void> main(List<String> args) async {
+Future<void> testSharedServerSocketAcrossIsolateGroupShutdown() async {
+  final eventsPort = ReceivePort();
+  final exitPort = ReceivePort();
+  final events = StreamIterator<dynamic>(eventsPort);
+
+  try {
+    // Spawn a separate IsolateGroup with its own MutatorThreadPool.
+    await Isolate.spawnUri(
+      Platform.script,
+      const ['--shared-server'],
+      eventsPort.sendPort,
+      onExit: exitPort.sendPort,
+    );
+
+    Expect.isTrue(await events.moveNext());
+    final initMsg = events.current as List<dynamic>;
+    final port = initMsg[0] as int;
+    final cmdPort = initMsg[1] as SendPort;
+
+    await runDuplicateAndCloseHelper();
+
+    // Mirrors ListenSocket::kMaxPendingOrQueuedAccepts in eventhandler_win.h.
+    // Connect concurrently before the spawned isolate listens and accept them
+    // all so every pending AcceptEx is issued after FO_QUEUE_IRP_TO_THREAD is
+    // set (even if an implementation pre-posts accepts on bind()).
+    const maxPendingOrQueuedAccepts = 5;
+    final drainClients = await Future.wait(
+      List.generate(
+        maxPendingOrQueuedAccepts,
+        (_) => Socket.connect(InternetAddress.loopbackIPv4, port),
+      ),
+    );
+    cmdPort.send('listen');
+    for (var i = 0; i < maxPendingOrQueuedAccepts; i++) {
+      Expect.isTrue(await events.moveNext());
+      Expect.equals('accepted', events.current);
+    }
+    for (final c in drainClients) {
+      c.destroy();
+    }
+
+    // Bind a second ServerSocket in the main IsolateGroup sharing the same OS
+    // listening socket.
+    final mainServer = await ServerSocket.bind(
+      InternetAddress.loopbackIPv4,
+      port,
+      shared: true,
+    );
+    final accepted = Completer<Socket>();
+    final mainSub = mainServer.listen((s) {
+      if (!accepted.isCompleted) {
+        accepted.complete(s);
+      } else {
+        s.destroy();
+      }
+    });
+
+    try {
+      // Shut down the spawned IsolateGroup; its MutatorThreadPool exits.
+      cmdPort.send('close');
+      await exitPort.first;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+
+      // The shared ServerSocket in main must still accept new connections.
+      final client = await Socket.connect(InternetAddress.loopbackIPv4, port);
+      try {
+        final serverSocket = await accepted.future.timeout(
+          const Duration(seconds: 3),
+        );
+        serverSocket.destroy();
+      } finally {
+        client.destroy();
+      }
+    } finally {
+      await mainSub.cancel();
+      await mainServer.close();
+    }
+  } finally {
+    await events.cancel();
+    eventsPort.close();
+    exitPort.close();
+  }
+}
+
+Future<void> main(List<String> args, [SendPort? replyPort]) async {
   if (!Platform.isWindows) return;
 
   DynamicLibrary.open('kernel32.dll');
@@ -324,7 +439,13 @@ Future<void> main(List<String> args) async {
     return;
   }
 
+  if (args.length == 1 && args[0] == '--shared-server') {
+    await runSharedServerIsolate(replyPort!);
+    return;
+  }
+
   asyncStart();
   await testWorkerTimeoutWithPendingIO();
+  await testSharedServerSocketAcrossIsolateGroupShutdown();
   asyncEnd();
 }

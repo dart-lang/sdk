@@ -211,11 +211,6 @@ intptr_t ServerSocket::CreateUnixDomainBindListen(const RawAddr& addr,
   return -1;
 }
 
-bool ServerSocket::StartAccept(intptr_t fd) {
-  USE(fd);
-  return true;
-}
-
 static bool IsTemporaryAcceptError(int error) {
   // On Linux a number of protocol errors should be treated as EAGAIN.
   // These are the ones for TCP/IP.
