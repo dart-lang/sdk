@@ -298,8 +298,6 @@ class _HttpParser extends Stream<_HttpIncoming> {
   bool _noMessageBody = false;
   bool _isHead = false;
   int _remainingContent = -1;
-  bool _contentLength = false;
-  bool _transferEncoding = false;
   bool connectMethod = false;
 
   _HttpHeaders? _headers;
@@ -396,19 +394,23 @@ class _HttpParser extends Stream<_HttpIncoming> {
         _statusCode >= 200 &&
         _statusCode < 300 &&
         connectMethod) {
-      _transferLength = -1;
-      headers.chunkedTransferEncoding = false;
-      _chunked = false;
       headers.removeAll(HttpHeaders.contentLengthHeader);
       headers.removeAll(HttpHeaders.transferEncodingHeader);
+    } else if (headers._conflictingFraming) {
+      // RFC 9112 section 6.1: close the connection when both Content-Length
+      // and Transfer-Encoding are present to prevent request smuggling.
+      headers._persistentConnection = false;
+      _persistentConnection = false;
     }
     headers._mutable = false;
+
+    _chunked = headers.chunkedTransferEncoding;
 
     // RFC 7230 section 3.3.3 rule 3: if a request has a Transfer-Encoding
     // header and chunked is not the final coding, the message body length
     // cannot be determined; close the connection to avoid request smuggling.
     if (_messageType == _MessageType.REQUEST &&
-        _transferEncoding &&
+        headers._headers.containsKey(HttpHeaders.transferEncodingHeader) &&
         !_chunked) {
       throw HttpException(
         "Invalid Transfer-Encoding header: chunked must be the final "
@@ -417,9 +419,10 @@ class _HttpParser extends Stream<_HttpIncoming> {
     }
 
     _transferLength = headers.contentLength;
-    // Ignore the Content-Length header if Transfer-Encoding
-    // is chunked (RFC 2616 section 4.4)
-    if (_chunked) _transferLength = -1;
+    assert(
+      !headers._headers.containsKey(HttpHeaders.transferEncodingHeader) ||
+          _transferLength == -1,
+    );
 
     // If a request message has neither Content-Length nor
     // Transfer-Encoding the message must not have a body (RFC
@@ -757,7 +760,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
             // prior to interpreting the field value or forwarding the
             // message downstream."
             // See https://www.rfc-editor.org/rfc/rfc7230#section-3.2.4
-            _addToHeaderValueWithValidation(_headerValue, _CharCode.SP);
+            if (!_headerValue.isEmpty) {
+              _addToHeaderValueWithValidation(_headerValue, _CharCode.SP);
+            }
             _state = _State.HEADER_VALUE_START; // Strips leading whitespace.
           } else {
             String headerField = _headerField.bytesToString();
@@ -766,35 +771,6 @@ class _HttpParser extends Stream<_HttpIncoming> {
             _removeTrailingSpaces(_headerValue);
             String headerValue = _headerValue.bytesToString();
 
-            // RFC-7230 3.3.3 says:
-            // If a message is received with both a Transfer-Encoding and a
-            // Content-Length header field, the Transfer-Encoding overrides
-            // the Content-Length...
-            // A sender MUST remove the received Content-Length field prior
-            // to forwarding such a message downstream.
-            if (headerField == HttpHeaders.contentLengthHeader) {
-              // Content Length header should not have more than one occurrence.
-              if (_contentLength) {
-                throw HttpException(
-                  "The Content-Length header occurred "
-                  "more than once, at most one is allowed.",
-                );
-              } else if (!_transferEncoding) {
-                _contentLength = true;
-              }
-            } else if (headerField == HttpHeaders.transferEncodingHeader) {
-              _transferEncoding = true;
-              // RFC 7230 section 3.3.1: Transfer-Encoding can be a
-              // comma-separated list (e.g. "gzip, chunked") and can be split
-              // across multiple header lines. "chunked" must appear as the
-              // last value in the last header line, otherwise the request
-              // is malformed. This will be validated in _headersEnd.
-              List<String> tokens = _tokenizeFieldValue(headerValue);
-              if (tokens.isNotEmpty) {
-                _chunked = tokens.last.trim().toLowerCase() == "chunked";
-              }
-              _contentLength = false;
-            }
             var headers = _headers!;
             if (headerField == HttpHeaders.connectionHeader) {
               List<String> tokens = _tokenizeFieldValue(headerValue);
@@ -813,11 +789,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
                 }
                 headers._addConnection(headerField, tokens[i]);
               }
-            } else if (headerField != HttpHeaders.contentLengthHeader ||
-                !_transferEncoding) {
-              // Calling `headers._add("transfer-encoding", "chunked")` will
-              // remove the Content-Length header.
-              headers._add(headerField, headerValue);
+            } else {
+              headers._add(headerField, headerValue, fromParser: true);
             }
             _headerField.clear();
             _headerValue.clear();
@@ -1099,9 +1072,6 @@ class _HttpParser extends Stream<_HttpIncoming> {
     }
     _remainingContent = -1;
 
-    _contentLength = false;
-    _transferEncoding = false;
-
     _headers = null;
   }
 
@@ -1136,11 +1106,12 @@ class _HttpParser extends Stream<_HttpIncoming> {
   static List<String> _tokenizeFieldValue(String headerValue) {
     int length = headerValue.length;
     List<String> tokens = <String>[];
-    // First non-OWS character of the token. Note that headerValue is already
-    // trimmed from start and end so we don't need to skip characters at start.
     int start = 0;
     while (start < length) {
-      int end = start + 1;
+      while (start < length && _isOWS(headerValue.codeUnitAt(start))) {
+        start++;
+      }
+      int end = start;
       while (end < length && headerValue.codeUnitAt(end) != _CharCode.COMMA) {
         end++;
       }
@@ -1148,11 +1119,10 @@ class _HttpParser extends Stream<_HttpIncoming> {
       while (start < end && _isOWS(headerValue.codeUnitAt(end - 1))) {
         end--;
       }
-      tokens.add(headerValue.substring(start, end));
-      start = comma + 1;
-      while (start < length && _isOWS(headerValue.codeUnitAt(start))) {
-        start++;
+      if (start < end) {
+        tokens.add(headerValue.substring(start, end));
       }
+      start = comma + 1;
     }
     return tokens;
   }

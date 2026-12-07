@@ -1842,13 +1842,21 @@ abstract interface class HttpClientRequest implements IOSink {
 
   /// Gets and sets the content length of the request.
   ///
-  /// For request methods that do not anticipate a body (such as "GET" and
-  /// "HEAD"), the default is `0` and chunked transfer encoding is not used
-  /// when [contentLength] is negative.
+  /// For request methods that do not anticipate a body ("GET", "HEAD", and
+  /// "DELETE"), the default is `0` (with `Content-Length` omitted on the wire
+  /// if no body is written).
   ///
   /// For other methods (such as "POST" and "PUT"), the default is `-1`,
-  /// indicating that the size of the request is not known in advance and
-  /// chunked transfer encoding will be used.
+  /// indicating that the size of the request is not known in advance. If body
+  /// data is written without setting a non-negative [contentLength], chunked
+  /// transfer encoding will be used. If no body is written before closing,
+  /// `Content-Length: 0` is sent for methods that normally expect a body and
+  /// omitted for methods that do not.
+  ///
+  /// For methods that forbid a request body ("TRACE" and "CONNECT"), setting
+  /// a positive [contentLength], setting a `Transfer-Encoding` header, or
+  /// writing body data fails with an [HttpException] when the request is sent
+  /// or closed.
   int contentLength = -1;
 
   /// Gets or sets if the [HttpClientRequest] should buffer output.

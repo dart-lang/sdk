@@ -4,24 +4,18 @@
 
 part of "dart:_http";
 
-enum _ChunkedState { disabled, enabledByDefault, enabledExplicitly }
-
 class _HttpHeaders implements HttpHeaders {
   final Map<String, List<String>> _headers;
   // The original header names keyed by the lowercase header names.
   Map<String, String>? _originalHeaderNames;
   final String protocolVersion;
 
-  // Whether the associated request is one that doesn't normally have a body,
-  // i.e. GET or HEAD.
-  final bool _bodylessRequest;
-
   bool _mutable = true; // Are the headers currently mutable?
   List<String>? _noFoldingHeaders;
 
   int _contentLength = -1;
   bool _persistentConnection = true;
-  _ChunkedState _chunkedState = _ChunkedState.disabled;
+  bool _conflictingFraming = false;
   String? _host;
   int? _port;
 
@@ -31,20 +25,21 @@ class _HttpHeaders implements HttpHeaders {
     this.protocolVersion, {
     int defaultPortForScheme = HttpClient.defaultHttpPort,
     _HttpHeaders? initialHeaders,
-    this._bodylessRequest = false,
   }) : _headers = HashMap<String, List<String>>(),
        _defaultPortForScheme = defaultPortForScheme {
     if (initialHeaders != null) {
-      initialHeaders._headers.forEach((name, value) => _headers[name] = value);
+      initialHeaders._headers.forEach(
+        (name, value) => _headers[name] = List<String>.of(value),
+      );
       _contentLength = initialHeaders._contentLength;
       _persistentConnection = initialHeaders._persistentConnection;
-      _chunkedState = initialHeaders._chunkedState;
       _host = initialHeaders._host;
       _port = initialHeaders._port;
     }
     if (protocolVersion == "1.0") {
       _persistentConnection = false;
-      _chunkedState = _ChunkedState.disabled;
+      remove(HttpHeaders.connectionHeader, "keep-alive");
+      remove(HttpHeaders.transferEncodingHeader, "chunked");
     }
   }
 
@@ -91,9 +86,6 @@ class _HttpHeaders implements HttpHeaders {
     if (lowercaseName == HttpHeaders.contentLengthHeader) {
       _contentLength = -1;
     }
-    if (lowercaseName == HttpHeaders.transferEncodingHeader) {
-      _chunkedState = _ChunkedState.disabled;
-    }
     if (preserveHeaderCase && name != lowercaseName) {
       (_originalHeaderNames ??= {})[lowercaseName] = name;
     }
@@ -104,16 +96,27 @@ class _HttpHeaders implements HttpHeaders {
     _checkMutable();
     name = _validateField(name);
     value = _validateValue(value);
+    String stringValue = _valueToString(value);
+
     List<String>? values = _headers[name];
     if (values != null) {
-      values.remove(_valueToString(value));
+      if (name == HttpHeaders.transferEncodingHeader &&
+          _tokenIsChunked(stringValue)) {
+        if (values.last == "chunked") {
+          values.length -= 1;
+        }
+      } else if (name == HttpHeaders.connectionHeader) {
+        values.removeWhere((v) => _isTextNoCase(v, 0, v.length, stringValue));
+      } else {
+        values.remove(stringValue);
+      }
       if (values.isEmpty) {
         _headers.remove(name);
         _originalHeaderNames?.remove(name);
+        if (name == HttpHeaders.contentLengthHeader) {
+          _contentLength = -1;
+        }
       }
-    }
-    if (name == HttpHeaders.transferEncodingHeader && value == "chunked") {
-      _chunkedState = _ChunkedState.disabled;
     }
   }
 
@@ -122,8 +125,8 @@ class _HttpHeaders implements HttpHeaders {
     name = _validateField(name);
     _headers.remove(name);
     _originalHeaderNames?.remove(name);
-    if (name == HttpHeaders.transferEncodingHeader) {
-      _chunkedState = _ChunkedState.disabled;
+    if (name == HttpHeaders.contentLengthHeader) {
+      _contentLength = -1;
     }
   }
 
@@ -182,50 +185,44 @@ class _HttpHeaders implements HttpHeaders {
     if (_contentLength == contentLength) return;
     _contentLength = contentLength;
     if (_contentLength >= 0) {
-      if (chunkedTransferEncoding) chunkedTransferEncoding = false;
+      _headers.remove(HttpHeaders.transferEncodingHeader);
+      _originalHeaderNames?.remove(HttpHeaders.transferEncodingHeader);
       _set(HttpHeaders.contentLengthHeader, contentLength.toString());
     } else {
       _headers.remove(HttpHeaders.contentLengthHeader);
-      if (protocolVersion == "1.1" && !_bodylessRequest) {
-        _enableDefaultChunkedTransferEncoding();
-      }
+      _originalHeaderNames?.remove(HttpHeaders.contentLengthHeader);
     }
   }
 
-  bool get chunkedTransferEncoding => _chunkedState != _ChunkedState.disabled;
+  bool get chunkedTransferEncoding {
+    return _headers[HttpHeaders.transferEncodingHeader]?.last == "chunked";
+  }
 
-  void set chunkedTransferEncoding(bool chunkedTransferEncoding) {
+  void set chunkedTransferEncoding(bool shouldEnable) {
     _checkMutable();
-    if (chunkedTransferEncoding && protocolVersion == "1.0") {
+    if (shouldEnable && protocolVersion == "1.0") {
       throw HttpException(
         "Trying to set 'Transfer-Encoding: Chunked' on HTTP 1.0 headers",
       );
     }
-    if (chunkedTransferEncoding == this.chunkedTransferEncoding) {
-      if (chunkedTransferEncoding) {
-        _chunkedState = _ChunkedState.enabledExplicitly;
-      }
+
+    List<String>? values = _headers[HttpHeaders.transferEncodingHeader];
+    bool alreadyEnabled = (values?.last == "chunked");
+    if (shouldEnable == alreadyEnabled) {
       return;
     }
-    if (chunkedTransferEncoding) {
-      List<String>? values = _headers[HttpHeaders.transferEncodingHeader];
-      if (values == null || !values.contains("chunked")) {
-        // Headers does not specify chunked encoding - add it if set.
-        _addValue(HttpHeaders.transferEncodingHeader, "chunked");
-      }
-      contentLength = -1;
-      _chunkedState = _ChunkedState.enabledExplicitly;
-    } else {
-      // Headers does specify chunked encoding - remove it if not set.
-      remove(HttpHeaders.transferEncodingHeader, "chunked");
-      _chunkedState = _ChunkedState.disabled;
-    }
-  }
 
-  void _enableDefaultChunkedTransferEncoding() {
-    if (_chunkedState == _ChunkedState.disabled) {
-      chunkedTransferEncoding = true;
-      _chunkedState = _ChunkedState.enabledByDefault;
+    if (shouldEnable) {
+      _addValue(HttpHeaders.transferEncodingHeader, "chunked");
+      _contentLength = -1;
+      _headers.remove(HttpHeaders.contentLengthHeader);
+      _originalHeaderNames?.remove(HttpHeaders.contentLengthHeader);
+    } else {
+      values!.length -= 1;
+      if (values.isEmpty) {
+        _headers.remove(HttpHeaders.transferEncodingHeader);
+        _originalHeaderNames?.remove(HttpHeaders.transferEncodingHeader);
+      }
     }
   }
 
@@ -331,13 +328,19 @@ class _HttpHeaders implements HttpHeaders {
     _headers.clear();
     _contentLength = -1;
     _persistentConnection = true;
-    _chunkedState = _ChunkedState.disabled;
+    _conflictingFraming = false;
     _host = null;
     _port = null;
   }
 
   // [name] must be a lower-case version of the name.
-  void _add(String name, Object value) {
+  //
+  // When [fromParser] is `true`, the header originates from `_HttpParser` and
+  // RFC 9112 wire rules are enforced: duplicate `Content-Length` throws,
+  // `Content-Length` after `Transfer-Encoding` is ignored, conflicting
+  // `Content-Length` and `Transfer-Encoding` mark `_conflictingFraming`, and
+  // additional `Transfer-Encoding` tokens after `chunked` throw.
+  void _add(String name, Object value, {bool fromParser = false}) {
     assert(name == _validateField(name));
     // Use the length as index on what method to call. This is notable
     // faster than computing hash and looking up in a hash-map.
@@ -372,13 +375,13 @@ class _HttpHeaders implements HttpHeaders {
         break;
       case 14:
         if (HttpHeaders.contentLengthHeader == name) {
-          _addContentLength(name, value);
+          _addContentLength(name, value, fromParser: fromParser);
           return;
         }
         break;
       case 17:
         if (HttpHeaders.transferEncodingHeader == name) {
-          _addTransferEncoding(name, value);
+          _addTransferEncoding(name, value, fromParser: fromParser);
           return;
         }
         if (HttpHeaders.ifModifiedSinceHeader == name) {
@@ -394,7 +397,28 @@ class _HttpHeaders implements HttpHeaders {
     throw HttpException("Unexpected type for header named $name");
   }
 
-  void _addContentLength(String name, Object value) {
+  void _addContentLength(
+    String name,
+    Object value, {
+    required bool fromParser,
+  }) {
+    if (fromParser) {
+      if (_headers.containsKey(HttpHeaders.transferEncodingHeader)) {
+        // RFC 9112 section 6.1 / 6.3: Transfer-Encoding overrides
+        // Content-Length; ignore Content-Length and mark conflicting framing
+        // so the connection is closed.
+        _conflictingFraming = true;
+        return;
+      }
+
+      if (_headers.containsKey(HttpHeaders.contentLengthHeader)) {
+        throw HttpException(
+          "The Content-Length header occurred "
+          "more than once, at most one is allowed.",
+        );
+      }
+    }
+
     if (value is int) {
       if (value >= 0) {
         contentLength = value;
@@ -425,13 +449,70 @@ class _HttpHeaders implements HttpHeaders {
     throw HttpException("Unexpected type for header named $name");
   }
 
-  void _addTransferEncoding(String name, Object value) {
-    if (value == "chunked") {
-      chunkedTransferEncoding = true;
-    } else {
-      _addValue(HttpHeaders.transferEncodingHeader, value);
+  void _addTransferEncoding(
+    String name,
+    Object value, {
+    required bool fromParser,
+  }) {
+    String stringValue = _valueToString(value);
+    List<String> tokens = _HttpParser._tokenizeFieldValue(stringValue);
+    if (tokens.isEmpty) {
+      throw HttpException("Transfer-Encoding header is empty");
+    }
+
+    List<String>? values = _headers[HttpHeaders.transferEncodingHeader];
+
+    final alreadyChunked = values != null && values.last == "chunked";
+    if (fromParser && alreadyChunked) {
+      throw HttpException(
+        "Invalid Transfer-Encoding header: chunked must be the final "
+        "transfer coding and appear at most once.",
+      );
+    }
+
+    int tokensBeforeChunked = 0;
+    while (tokensBeforeChunked < tokens.length &&
+        !_tokenIsChunked(tokens[tokensBeforeChunked])) {
+      tokensBeforeChunked++;
+    }
+
+    if (tokensBeforeChunked < (tokens.length - 1)) {
+      throw HttpException(
+        "Invalid Transfer-Encoding header: chunked must be the final "
+        "transfer coding and appear at most once.",
+      );
+    }
+
+    bool hasChunked = tokensBeforeChunked == (tokens.length - 1);
+    if (hasChunked) {
+      if (protocolVersion == "1.0") {
+        throw HttpException(
+          "Trying to set 'Transfer-Encoding: Chunked' on HTTP 1.0 headers",
+        );
+      }
+      tokens.length -= 1;
+    }
+
+    // Drop Content-Length if Transfer-Encoding is present (RFC 9112 section
+    // 6.1 / 6.3).
+    if (fromParser && _headers.containsKey(HttpHeaders.contentLengthHeader)) {
+      _conflictingFraming = true;
+    }
+    _contentLength = -1;
+    _headers.remove(HttpHeaders.contentLengthHeader);
+    _originalHeaderNames?.remove(HttpHeaders.contentLengthHeader);
+
+    // We need to add tokens, but keep chunked token (if present) at the end.
+    values ??= (_headers[HttpHeaders.transferEncodingHeader] = <String>[]);
+    values.insertAll(values.length - (alreadyChunked ? 1 : 0), tokens);
+    if (hasChunked && !alreadyChunked) {
+      values.add("chunked");
     }
   }
+
+  static bool _tokenIsChunked(String token) =>
+      identical(token, "chunked") ||
+      _isTextNoCase(token, 0, token.length, "chunked");
 
   void _addDate(String name, Object value) {
     if (value is DateTime) {
@@ -545,19 +626,8 @@ class _HttpHeaders implements HttpHeaders {
     _mutable = false;
   }
 
-  void _build(BytesBuilder builder, {bool skipZeroContentLength = false}) {
-    // per https://tools.ietf.org/html/rfc7230#section-3.3.2
-    // A user agent SHOULD NOT send a
-    // Content-Length header field when the request message does not
-    // contain a payload body and the method semantics do not anticipate
-    // such a body.
-    String? ignoreHeader = _contentLength == 0 && skipZeroContentLength
-        ? HttpHeaders.contentLengthHeader
-        : null;
+  void _build(BytesBuilder builder) {
     _headers.forEach((String name, List<String> values) {
-      if (ignoreHeader == name) {
-        return;
-      }
       String originalName = _originalHeaderName(name);
       bool fold = _shouldFoldMultiValueHeader(name);
       var nameData = originalName.codeUnits;

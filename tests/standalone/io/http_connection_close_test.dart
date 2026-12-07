@@ -4,6 +4,7 @@
 //
 
 import "dart:async";
+import "dart:convert";
 import "dart:io";
 
 import "package:expect/async_helper.dart";
@@ -276,6 +277,57 @@ Future<void> testResetBetweenFlushes() async {
   await server.close();
 }
 
+Future<void> testContentLengthAndTransferEncodingClose() async {
+  // RFC 9112 section 6.1: when a request contains both Content-Length and
+  // Transfer-Encoding, the server must close the connection after responding
+  // even if Connection: keep-alive or a pipelined request is sent.
+  for (final headerBlock in [
+    'Content-Length: 10\r\nTransfer-Encoding: chunked\r\n',
+    'Transfer-Encoding: chunked\r\nContent-Length: 10\r\n',
+    'Content-Length: 10\r\nTransfer-Encoding: chunked\r\nConnection: keep-alive\r\n',
+    'Transfer-Encoding: chunked\r\nContent-Length: 10\r\nConnection: keep-alive\r\n',
+  ]) {
+    final server = await HttpServer.bind("127.0.0.1", 0);
+    final requests = <String>[];
+    server.listen((request) async {
+      requests.add(request.uri.path);
+      Expect.isFalse(request.persistentConnection);
+      Expect.isFalse(request.response.persistentConnection);
+      Expect.equals(-1, request.contentLength);
+      Expect.isNull(request.headers[HttpHeaders.contentLengthHeader]);
+      final body = await utf8.decoder.bind(request).join();
+      Expect.equals('hello', body);
+      request.response.contentLength = 2;
+      request.response.write('ok');
+      await request.response.close();
+    });
+
+    final socket = await Socket.connect("127.0.0.1", server.port);
+    socket.write(
+      'POST /first HTTP/1.1\r\n'
+      'Host: localhost\r\n'
+      '$headerBlock'
+      '\r\n'
+      '5\r\n'
+      'hello\r\n'
+      '0\r\n\r\n'
+      'GET /second HTTP/1.1\r\n'
+      'Host: localhost\r\n'
+      '\r\n',
+    );
+    await socket.flush();
+
+    final response = await utf8.decoder.bind(socket).join();
+    Expect.isTrue(response.startsWith('HTTP/1.1 200 OK\r\n'));
+    Expect.isTrue(response.toLowerCase().contains('connection: close\r\n'));
+    Expect.isTrue(response.endsWith('\r\n\r\nok'));
+    Expect.listEquals(['/first'], requests);
+
+    socket.destroy();
+    await server.close();
+  }
+}
+
 Future<void> runDisconnectTests() async {
   asyncStart();
   await testStreamResponseFlush();
@@ -283,6 +335,7 @@ Future<void> runDisconnectTests() async {
   await testFlushAfterUnflushedDisconnect();
   await testAddStreamResponseDisconnect();
   await testResetBetweenFlushes();
+  await testContentLengthAndTransferEncodingClose();
   asyncEnd();
 }
 
