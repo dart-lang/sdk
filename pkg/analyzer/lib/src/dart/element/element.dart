@@ -1420,14 +1420,30 @@ mixin DeferredResolutionReadingMixin {
 
     if (_readResolutionCallback case var callback?) {
       _readResolutionCallback = null;
-      callback();
-
-      // The callback read all AST nodes, apply offsets.
-      if (_applyResolutionConstantOffsets case var callback?) {
-        _applyResolutionConstantOffsets = null;
-        callback();
-      }
+      _readResolution(callback);
     }
+  }
+
+  /// Reads the resolution with [callback].
+  ///
+  /// Separate from [_ensureReadResolution], which is called very often, so
+  /// that only actual reading allocates the closure below.
+  void _readResolution(void Function() callback) {
+    // What the reader uses to restore the data is not a dependency of the
+    // library being analyzed: the dependencies of the data were recorded
+    // when the element model was built.
+    globalResultRequirements.untracked(
+      reason: 'Reading resolution from a bundle',
+      operation: () {
+        callback();
+
+        // The callback read all AST nodes, apply offsets.
+        if (_applyResolutionConstantOffsets case var callback?) {
+          _applyResolutionConstantOffsets = null;
+          callback();
+        }
+      },
+    );
   }
 }
 

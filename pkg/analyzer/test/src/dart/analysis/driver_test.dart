@@ -50535,6 +50535,247 @@ final _foo = 0;
     );
   }
 
+  test_dependency_topLevelVariable_change_constantValue_importPrefixed_other_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+import 'dart:math' as m;
+const a = m.pi;
+const c = 0;
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    await driverFor(a).getLibraryByUri('package:test/a.dart');
+    await disposeAnalysisContextCollection();
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'a.dart';
+const b = a;
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredGetters
+      b: #M0
+    declaredVariables
+      b: #M1
+    exportMapId: #M2
+    exportMap
+      b: #M0
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M3
+        exportMap
+          a: #M4
+          a=: <null>
+        reExportDeprecatedOnly
+          a: false
+        requestedDeclaredVariables
+          a: #M5
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        featureSet: <not-null>
+        libraryMetadataId: #M6
+        exportMapId: #M3
+        exportMap
+          a: #M4
+          a=: <null>
+        reExportDeprecatedOnly
+          a: false
+        requestedDeclaredVariables
+          a: #M5
+[status] idle
+''',
+      updatedA: r'''
+import 'dart:math' as m;
+const a = m.pi;
+const c = 1;
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1
+    declaredGetters
+      a: #M4
+      c: #M7
+    declaredVariables
+      a: #M5
+      c: #M8
+    exportMapId: #M3
+    exportMap
+      a: #M4
+      c: #M7
+  requirements
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] getErrorsFromBytes
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[status] idle
+''',
+    );
+  }
+
+  test_dependency_topLevelVariable_change_constantValue_importPrefixed_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+import 'dart:math' as m;
+const a = m.pi;
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    await driverFor(a).getLibraryByUri('package:test/a.dart');
+    await disposeAnalysisContextCollection();
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'a.dart';
+const b = a;
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredGetters
+      b: #M0
+    declaredVariables
+      b: #M1
+    exportMapId: #M2
+    exportMap
+      b: #M0
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M3
+        exportMap
+          a: #M4
+          a=: <null>
+        reExportDeprecatedOnly
+          a: false
+        requestedDeclaredVariables
+          a: #M5
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        featureSet: <not-null>
+        libraryMetadataId: #M6
+        exportMapId: #M3
+        exportMap
+          a: #M4
+          a=: <null>
+        reExportDeprecatedOnly
+          a: false
+        requestedDeclaredVariables
+          a: #M5
+[status] idle
+''',
+      updatedA: r'''
+import 'dart:math' as m;
+const a = m.e;
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1
+    declaredGetters
+      a: #M4
+    declaredVariables
+      a: #M7
+    exportMapId: #M3
+    exportMap
+      a: #M4
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/a.dart
+    name: a
+    expectedId: #M5
+    actualId: #M7
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2
+    declaredGetters
+      b: #M0
+    declaredVariables
+      b: #M8
+    exportMapId: #M2
+    exportMap
+      b: #M0
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M3
+        exportMap
+          a: #M4
+          a=: <null>
+        reExportDeprecatedOnly
+          a: false
+        requestedDeclaredVariables
+          a: #M7
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/a.dart
+    name: a
+    expectedId: #M5
+    actualId: #M7
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        featureSet: <not-null>
+        libraryMetadataId: #M6
+        exportMapId: #M3
+        exportMap
+          a: #M4
+          a=: <null>
+        reExportDeprecatedOnly
+          a: false
+        requestedDeclaredVariables
+          a: #M7
+[status] idle
+''',
+    );
+  }
+
   test_dependency_topLevelVariable_change_exported() async {
     var a = newFile('$testPackageLibPath/a.dart', r'''
 final a = 0;

@@ -497,6 +497,17 @@ Described in the benchmark of Flutter code below. Here 2 libraries of `pkg/analy
 
 A second invocation gave warm −12.2% for `analyzer`, and −9.8% for `several_packages`.
 
+#### [CL 587780](https://dart-review.googlesource.com/c/sdk/+/587780): Record no requirements while reading resolution from a bundle
+
+Described in the benchmark of Flutter code below. No library of these scenarios was analyzed again because of it, so nothing changes. Measured in the same way as the entry above, analyzing the sources of its parent with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 15147, 15043 → 14919, 14887 ms (−1.3%) | 146.65, 146.32 → 146.25, 146.48 G (−0.1%) | 1381, 1433 → 1374, 1388 MiB |
+| analyzer | warm | 1190 → 1176 ms (−1.2% ± 0.7) | 11.19 → 11.19 G (−0.1% ± 0.1) | 396 → 397 MiB |
+| several_packages | cold | 25889, 26121 → 25633, 25851 ms (−1.0%) | 242.09, 243.82 → 243.28, 243.44 G (+0.2%) | 2355, 2318 → 2262, 2333 MiB |
+| several_packages | warm | 1979 → 1958 ms (−1.1% ± 0.5) | 18.70 → 18.74 G (+0.2% ± 0.4) | 553 → 555 MiB |
+
 ### Limitations
 
 - It measures peak memory, not how much memory the analysis server retains, which is what matters in an IDE. `dart analyze` uses the product AOT runtime, which has no VM service, so it cannot run a full garbage collection and report the live heap.
@@ -670,6 +681,25 @@ Measured with servers compiled from the change to `lookUpGetter` and its parent,
 | lotti | warm | 5010 → 4495 ms (−10.3% ± 0.5) | 56.76 → 51.04 G (−10.1% ± 0.3) | 1182 → 1043 MiB |
 
 A second invocation gave the same warm changes: `flutter` −31.9%, `flutter_api_samples` −12.3%, `server_box` −8.4%, `lotti` −10.4%. The 20 libraries of `flutter` are 3.5% of its lines, but among its largest, such as `rendering/object.dart` and `widgets/widget_inspector.dart`, so analyzing them again took a third of a warm run. 12 test libraries of `flutter` are still analyzed again in every warm run, with the failure `opaqueFragments`.
+
+#### [CL 587780](https://dart-review.googlesource.com/c/sdk/+/587780): Record no requirements while reading resolution from a bundle
+
+The 12 test libraries of `flutter` above evaluate constants of the framework whose initializers use an import prefix, such as `ui.BoxHeightStyle.tight` in `painting/text_painter.dart`. A getter like `constantInitializer` reads the resolution of an element from its bundle on first use, and to restore an import prefix the reader found the `PrefixElement` through `LibraryElement.fragments`, which records an opaque API use, so the libraries were analyzed again in every warm run. But how the reader restores the data is not a dependency of the analyzed library: the getter that asked for it records what the library depends on. Now `DeferredResolutionReadingMixin` reads under `globalResultRequirements.untracked`, so nothing that the reader uses is recorded. After this change no library of the six `dart analyze` scenarios is analyzed again in a warm run.
+
+Warm `flutter` is 35% faster (1357 → 886 ms), with 24% less peak memory; the other scenarios, and cold runs, don't change. Measured with servers compiled from the change and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 23051, 23110 → 22619, 22513 ms (−2.2%) | 234.22, 233.76 → 233.43, 229.39 G (−1.1%) | 1440, 1446 → 1438, 1438 MiB |
+| **flutter** | **warm** | **1357 → 886 ms (−34.7% ± 0.4)** | **13.80 → 9.00 G (−34.8% ± 0.4)** | **436 → 332 MiB** |
+| flutter_api_samples | cold | 6694, 6681 → 6757, 6659 ms (+0.3%) | 64.09, 63.79 → 64.21, 63.97 G (+0.2%) | 820, 827 → 841, 827 MiB |
+| flutter_api_samples | warm | 703 → 704 ms (+0.1% ± 1.2) | 6.45 → 6.52 G (+1.1% ± 1.1) | 234 → 235 MiB |
+| server_box | cold | 24743, 24800 → 24470, 24311 ms (−1.5%) | 261.89, 260.82 → 260.89, 260.36 G (−0.3%) | 3087, 3138 → 3129, 3121 MiB |
+| server_box | warm | 2208 → 2191 ms (−0.8% ± 0.7) | 22.12 → 22.12 G (0.0% ± 0.7) | 687 → 688 MiB |
+| lotti | cold | 59330, 58963 → 58931, 58307 ms (−0.9%) | 565.05, 564.91 → 566.51, 563.56 G (0.0%) | 4326, 4316 → 4297, 4361 MiB |
+| lotti | warm | 4524 → 4492 ms (−0.7% ± 0.6) | 51.01 → 51.06 G (+0.1% ± 0.4) | 1044 → 1047 MiB |
+
+The 12 libraries are 15.7K lines; at the cold rate, analyzing them costs about 2.7G instructions, but the warm run saves 4.8G, and 104 MiB of peak memory. Probably the rest is loading the element models of the framework that their analysis needed, which a warm run that analyzes nothing does not do; this was not checked. Cold analysis without GC (`stable_analysis`, `--new_gen_semi_max_size=30000`) changed by −0.05% on the Golem tarball and on `flutter_api_samples`, and by −0.06% on `packages/flutter/lib`.
 
 ### Limitations
 
