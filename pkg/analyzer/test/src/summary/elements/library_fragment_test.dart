@@ -246,6 +246,38 @@ package:test/b.dart
     );
   }
 
+  test_scope_accessibleExtensions_imported_sameNameAsClass() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+extension E on int {}
+''');
+
+    newFile('$testPackageLibPath/y.dart', r'''
+class E {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart';
+import 'y.dart';
+''');
+
+    _assertScopeLookups(
+      withAccessibleExtensions: true,
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['E'],
+      r'''
+package:test/test.dart
+  E
+    getter: multiplyDefinedElement
+      package:test/x.dart::@extension::E
+      package:test/y.dart::@class::E
+  accessibleExtensions
+    package:test/x.dart::@extension::E
+    dart:core::@extension::EnumName
+''',
+    );
+  }
+
   test_scope_accessibleExtensions_imported_withPrefix() async {
     newFile('$testPackageLibPath/x.dart', r'''
 extension X on int {}
@@ -1004,6 +1036,33 @@ package:test/test.dart
     );
   }
 
+  test_scope_hasPrefix_lookup_nameWithEquals() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+set foo(int _) {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart' as prefix;
+''');
+
+    // Setters are looked up by their names without `=`.
+    _assertScopeLookups(
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['prefix.foo=', 'prefix.foo'],
+      r'''
+package:test/test.dart
+  prefix.foo=
+    prefix: <testLibraryFragment>::@prefix::prefix
+    getter: <null>
+  prefix.foo
+    prefix: <testLibraryFragment>::@prefix::prefix
+    getter: <null>
+    setter: package:test/x.dart::@setter::foo
+''',
+    );
+  }
+
   test_scope_hasPrefix_lookup_notFound() async {
     var library = await buildLibrary(r'''
 import 'dart:math' as math;
@@ -1043,6 +1102,33 @@ package:test/test.dart
     );
   }
 
+  test_scope_hasPrefix_lookup_respectsCombinator_hide_setter() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+set foo(int _) {}
+set bar(int _) {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart' as prefix hide foo;
+''');
+
+    _assertScopeLookups(
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['prefix.foo', 'prefix.bar'],
+      r'''
+package:test/test.dart
+  prefix.foo
+    prefix: <testLibraryFragment>::@prefix::prefix
+    getter: <null>
+  prefix.bar
+    prefix: <testLibraryFragment>::@prefix::prefix
+    getter: <null>
+    setter: package:test/x.dart::@setter::bar
+''',
+    );
+  }
+
   test_scope_hasPrefix_lookup_respectsCombinator_show() async {
     var library = await buildLibrary(r'''
 import 'dart:math' as math show sin;
@@ -1059,6 +1145,33 @@ package:test/test.dart
     getter: dart:math::@function::sin
   math.cos
     math: <testLibraryFragment>::@prefix::math
+    getter: <null>
+''',
+    );
+  }
+
+  test_scope_hasPrefix_lookup_respectsCombinator_show_setter() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+set foo(int _) {}
+set bar(int _) {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart' as prefix show foo;
+''');
+
+    _assertScopeLookups(
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['prefix.foo', 'prefix.bar'],
+      r'''
+package:test/test.dart
+  prefix.foo
+    prefix: <testLibraryFragment>::@prefix::prefix
+    getter: <null>
+    setter: package:test/x.dart::@setter::foo
+  prefix.bar
+    prefix: <testLibraryFragment>::@prefix::prefix
     getter: <null>
 ''',
     );
@@ -1279,6 +1392,31 @@ package:test/a.dart
     );
   }
 
+  test_scope_noPrefix_combinators_hide_setter() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+set foo(int _) {}
+set bar(int _) {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart' hide foo;
+''');
+
+    _assertScopeLookups(
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['foo', 'bar'],
+      r'''
+package:test/test.dart
+  foo
+    getter: <null>
+  bar
+    getter: <null>
+    setter: package:test/x.dart::@setter::bar
+''',
+    );
+  }
+
   test_scope_noPrefix_combinators_hide_show() async {
     newFile('$testPackageLibPath/x.dart', r'''
 class A {}
@@ -1406,6 +1544,31 @@ package:test/a.dart
   C
     getter: <null>
   D
+    getter: <null>
+''',
+    );
+  }
+
+  test_scope_noPrefix_combinators_show_setter() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+set foo(int _) {}
+set bar(int _) {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart' show foo;
+''');
+
+    _assertScopeLookups(
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['foo', 'bar'],
+      r'''
+package:test/test.dart
+  foo
+    getter: <null>
+    setter: package:test/x.dart::@setter::foo
+  bar
     getter: <null>
 ''',
     );
@@ -1732,6 +1895,57 @@ package:test/a.dart
   _foo
     getter: <null>
     setter: <testLibrary>::@setter::_foo
+''',
+    );
+  }
+
+  test_scope_noPrefix_lookup_nameWithEquals() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+set foo(int _) {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart';
+''');
+
+    // Setters are looked up by their names without `=`.
+    _assertScopeLookups(
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['foo=', 'foo'],
+      r'''
+package:test/test.dart
+  foo=
+    getter: <null>
+  foo
+    getter: <null>
+    setter: package:test/x.dart::@setter::foo
+''',
+    );
+  }
+
+  test_scope_noPrefix_lookup_nameWithEquals_localSetter() async {
+    newFile('$testPackageLibPath/x.dart', r'''
+set foo(int _) {}
+''');
+
+    var library = await buildLibrary(r'''
+import 'x.dart';
+set foo(int _) {}
+''');
+
+    // Setters are looked up by their names without `=`.
+    _assertScopeLookups(
+      library,
+      [Uri.parse('package:test/test.dart')],
+      ['foo=', 'foo'],
+      r'''
+package:test/test.dart
+  foo=
+    getter: <null>
+  foo
+    getter: <null>
+    setter: <testLibrary>::@setter::foo
 ''',
     );
   }

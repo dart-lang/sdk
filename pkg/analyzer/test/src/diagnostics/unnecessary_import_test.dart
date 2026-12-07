@@ -341,6 +341,32 @@ void f(A _, B _) {}
 ''');
   }
 
+  test_library_hasDeprecatedExport_hasNotDeprecatedImport_topLevelSetter() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+set foo(int _) {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+library;
+
+@deprecated
+export 'a.dart';
+
+class B {}
+''');
+
+    // `foo=` from `b.dart` is from a deprecated export, so `import b` does
+    // not provide all used elements of `import a`, which is necessary.
+    await resolveTestCodeWithDiagnostics('''
+import 'a.dart';
+import 'b.dart';
+
+void f(B _) {
+  foo = 0;
+}
+''');
+  }
+
   test_library_hasDeprecatedExport_noNotDeprecatedImport() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class A {}
@@ -417,6 +443,45 @@ class File {}
 import 'dart:io';
 import 'lib1.dart';
 g(Directory d, File f) {}
+''');
+  }
+
+  test_library_topLevelSetter_necessary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+set foo(int _) {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+export 'a.dart' show A;
+class B {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f(A a, B b) {
+  foo = 0;
+}
+''');
+  }
+
+  test_library_topLevelSetter_unnecessary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+set foo(int _) {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+export 'a.dart';
+class B {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+//     ^^^^^^^^
+// [diag.unnecessaryImport] The import of 'a.dart' is unnecessary because all of the used elements are also provided by the import of 'b.dart'.
+import 'b.dart';
+
+void f(B b) {
+  foo = 0;
+}
 ''');
   }
 

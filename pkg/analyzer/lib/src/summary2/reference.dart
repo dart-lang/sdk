@@ -831,6 +831,9 @@ sealed class TopLevelReference extends DeclarationReference
 
   new _({required this.library, required super.key, required this._kind})
     : super._();
+
+  /// Whether this is a reference to an extension.
+  bool get isExtension => _kind == _TopLevelReferenceKind.extension_;
 }
 
 enum _BuiltInReferenceKind {

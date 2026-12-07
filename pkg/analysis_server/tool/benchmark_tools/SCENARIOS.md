@@ -457,6 +457,19 @@ Cold profile of `analyzer`, mean of 2 runs of each SDK, because warm runs analyz
 
 `AnalysisDriverResolvedUnitBuilder.finish` serializes the result of a file, which included its index. The 0.10G that remains in the index row is not indexing: it is a closure that identical code folding labels `_IndexAssembler.assemble.<anonymous closure>`, called from `_LinkedHashMapMixin._rehash` and `InheritanceManager3`. The analysis cache that cold `analyzer` writes takes 162 MiB of disk instead of 196 MiB (−17%). Warm time did not change, and the warm peak memory is 27 and 35 MiB lower (−5.8%, −5.4%), probably because the cached results that warm runs read are smaller; this is more than the differences of warm peak memory between invocations above, but it is from one invocation.
 
+#### [CL 587580](https://dart-review.googlesource.com/c/sdk/+/587580): Resolve imported names on first lookup in `PrefixScope`
+
+Described in the benchmark of Flutter code below. Measured in the same way as the entry above, analyzing the sources of `6b28d26892b` with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 15137, 15004 → 14734, 14779 ms (−2.1%) | 149.65, 149.23 → 147.36, 146.72 G (−1.6%) | 1440, 1474 → 1433, 1372 MiB |
+| analyzer | warm | 1378 → 1385 ms (+0.5% ± 0.5) | 14.19 → 14.17 G (−0.1% ± 0.1) | 441 → 436 MiB |
+| several_packages | cold | 26193, 26094 → 25348, 25713 ms (−2.3%) | 250.52, 249.64 → 245.46, 245.85 G (−1.8%) | 2392, 2423 → 2228, 2319 MiB |
+| several_packages | warm | 2312 → 2324 ms (+0.5% ± 1.0) | 23.58 → 23.74 G (+0.7% ± 0.8) | 614 → 614 MiB |
+
+The libraries of this repository import fewer names that they don't use, so cold analysis saves less than in Flutter code.
+
 ### Limitations
 
 - It measures peak memory, not how much memory the analysis server retains, which is what matters in an IDE. `dart analyze` uses the product AOT runtime, which has no VM service, so it cannot run a full garbage collection and report the live heap.
@@ -569,6 +582,29 @@ Linux x64, AMD Ryzen 9 PRO 8945HS, 2026-12-05, product AOT server compiled from 
 | lotti | warm | **5376 ms** | 63.91G | 1177 MiB |
 
 The issues of `lotti` are warnings and infos.
+
+### Optimizations
+
+Each entry is measured against its parent commit, with the same checkouts, on the machine of the baseline above (product AOT, `--baseline-dart`), in one invocation.
+
+#### [CL 587580](https://dart-review.googlesource.com/c/sdk/+/587580): Resolve imported names on first lookup in `PrefixScope`
+
+Proposed by Vasilii Novozhilov in [issue 65078](https://github.com/dart-lang/sdk/issues/65078). When it was created, `PrefixScope` created the element of every name that its imports provide, and put it into maps of getters and setters, and `ImportsTrackingOfPrefix` built a map from each of these elements to the imports that provide it. A library that imports `package:flutter/material.dart` and uses a few dozen of its 1,895 names paid for all of them. Now the scope resolves a name when it is first looked up, through an index by name of the export entries of each imported library, and keeps the result, also for names that the imports don't provide. The extensions of the imports are collected when they are first used, and the imports tracking finds the imports of a used element in the result of its name.
+
+Measured with servers compiled from the change and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 23496, 23274 → 22395, 22355 ms (−4.3%) | 240.18, 239.51 → 234.55, 234.45 G (−2.2%) | 1445, 1486 → 1442, 1441 MiB |
+| flutter | warm | 2043 → 2017 ms (−1.3% ± 0.6) | 22.04 → 21.73 G (−1.4% ± 0.5) | 507 → 508 MiB |
+| flutter_api_samples | cold | 7171, 7372 → 6570, 6645 ms (−9.1%) | 71.31, 72.52 → 64.12, 64.16 G (−10.8%) | 896, 885 → 836, 826 MiB |
+| flutter_api_samples | warm | 836 → 839 ms (+0.3% ± 0.9) | 8.45 → 8.47 G (+0.2% ± 1.4) | 275 → 273 MiB |
+| server_box | cold | 25301, 25187 → 24116, 24152 ms (−4.4%) | 274.68, 272.64 → 263.68, 261.34 G (−4.1%) | 3234, 3356 → 3091, 3099 MiB |
+| server_box | warm | 2462 → 2451 ms (−0.4% ± 0.9) | 25.04 → 25.02 G (−0.1% ± 0.5) | 750 → 750 MiB |
+| lotti | cold | 61645, 61818 → 58224, 58498 ms (−5.5%) | 598.93, 597.52 → 565.94, 575.57 G (−4.6%) | 4904, 4920 → 4422, 4419 MiB |
+| lotti | warm | 5406 → 5451 ms (+0.8% ± 0.7) | 63.88 → 63.87 G (0.0% ± 0.4) | 1176 → 1177 MiB |
+
+`flutter_api_samples` was measured in a separate invocation; as the upper bound for this kind of change, it saves about twice as much cold time as the applications. Cold peak memory of `lotti` is 10% lower, probably because the scopes of each library no longer keep maps of all imported names; most imported elements exist anyway, because linking creates them. The warm time of `lotti` changed by −0.2% to +1.3% in 7 invocations of this and of earlier versions of the change, always with the same instructions, so it differs between builds of the server, and is not work that the change adds.
 
 ### Limitations
 

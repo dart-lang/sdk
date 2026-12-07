@@ -6951,8 +6951,15 @@ class LibraryElementImpl extends ElementImpl
   @trackedIndirectly
   late TypeSystemImpl typeSystem;
 
+  /// Set once, when the library is linked, or read from its bundle.
   @trackedInternal
-  late List<ExportEntry> exportEntries;
+  late final List<ExportEntry> exportEntries;
+
+  /// The [exportEntries] indexed by name, built on first use.
+  @trackedInternal
+  late final ExportEntryIndex exportEntryIndex = ExportEntryIndex(
+    exportEntries,
+  );
 
   /// The union of names for all searchable elements in this library.
   @trackedInternal

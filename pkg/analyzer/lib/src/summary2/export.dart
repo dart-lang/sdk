@@ -63,6 +63,27 @@ final class ExportEntry {
   }
 }
 
+/// The export entries of a library, indexed for lookups by name, without
+/// creating the exported elements.
+final class ExportEntryIndex {
+  final Map<String, ExportEntry> _byName = {};
+
+  /// The entries that export extensions.
+  final List<ExportEntry> extensions = [];
+
+  new(List<ExportEntry> entries) {
+    for (var entry in entries) {
+      _byName[entry.name] = entry;
+      if (entry.reference case TopLevelReference(isExtension: true)) {
+        extensions.add(entry);
+      }
+    }
+  }
+
+  /// The entry with [name], which ends with `=` for setters.
+  ExportEntry? operator [](String name) => _byName[name];
+}
+
 class ExportLocation {
   /// The index of the fragment with the `export` directive, `0` means the
   /// library file, a positive value means an included fragment.
