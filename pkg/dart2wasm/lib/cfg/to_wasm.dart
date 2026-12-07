@@ -184,6 +184,27 @@ abstract base class CfgToWasm {
   /// Emits a `try_table` around the try body of [tryEntry] which catches
   /// exceptions and transfers control to its catch block after assigning the
   /// exception and stack trace [Parameter]s of that catch block.
+  ///
+  /// If the catch block also catches JS exceptions the emitted code is as
+  /// follows (otherwise `$catchBody` and `$catchJS` are omitted):
+  /// ```
+  /// block $catchBody
+  ///   block $catchJS (result externref)
+  ///     block $catchDart (result exception stackTrace)
+  ///       try_table (catch $dartTag $catchDart) (catch $jsTag $catchJS)
+  ///         <try body>
+  ///       end
+  ///       unreachable
+  ///     end
+  ///     <store exception and stack trace>
+  ///     br $catchBody
+  ///   end
+  ///   <box JS exception, store exception and stack trace>
+  /// end
+  /// <catch block>
+  /// ```
+  /// If the exception is rethrown, `catch_ref` is used instead of `catch` and
+  /// `$catchJS` / `$catchDart` have an additional `exnref` result.
   void _emitTryCatch(TryEntry tryEntry, WasmInstructionLowerer lowerer) {
     final tryBody = tryEntry.tryBody;
     final catchBlock = tryEntry.catchBlock;
@@ -205,6 +226,16 @@ abstract base class CfgToWasm {
     final dartTagInputs = dartTag.type.inputs;
     assert(dartTagInputs.length == 2);
 
+    // Either both or none of them are set.
+    w.Label? catchBodyLabel;
+    w.Label? catchJSLabel;
+    if (canCatchJSException(catchBlock)) {
+      catchBodyLabel = b.block();
+      catchJSLabel = b.block(const [], [
+        const w.RefType.extern(nullable: true),
+        if (thrownExnRef != null) const w.RefType.exn(nullable: false),
+      ]);
+    }
     final catchDartLabel = b.block(const [], [
       ...dartTagInputs,
       if (thrownExnRef != null) const w.RefType.exn(nullable: false),
@@ -214,17 +245,31 @@ abstract base class CfgToWasm {
       thrownExnRef != null
           ? w.CatchRef(dartTag, catchDartLabel)
           : w.Catch(dartTag, catchDartLabel),
+      if (catchJSLabel != null)
+        thrownExnRef != null
+            ? w.CatchRef(jsExceptionTag, catchJSLabel)
+            : w.Catch(jsExceptionTag, catchJSLabel),
     ]);
     _generateSubtree(tryBody, lowerer);
-    b.end();
+    b.end(); // try_table
     b.unreachable();
 
     // Dart exception: stack has (exception, stackTrace[, exnref]).
-    b.end();
+    b.end(); // catchDartLabel
     setDebugPosition(catchBlock);
     if (thrownExnRef != null) b.local_set(thrownExnRef);
     _storeOrDrop(stackTraceLocal, dartTagInputs[1]);
     _storeOrDrop(exceptionLocal, dartTagInputs[0]);
+
+    if (catchBodyLabel != null) {
+      b.br(catchBodyLabel);
+
+      // JS exception: stack has (externref[, exnref]).
+      b.end(); // catchJSLabel
+      if (thrownExnRef != null) b.local_set(thrownExnRef);
+      unpackJSException(exceptionLocal, stackTraceLocal);
+      b.end(); // catchBodyLabel
+    }
 
     _generateSubtree(catchBlock, lowerer);
   }
@@ -381,6 +426,17 @@ abstract base class CfgToWasm {
 
   /// Wasm exception tag for Dart exceptions (takes `(exception, stackTrace)`).
   w.Tag get dartExceptionTag;
+
+  /// Whether [catchBlock] can catch JavaScript exceptions via [jsExceptionTag].
+  bool canCatchJSException(CatchBlock catchBlock);
+
+  /// Wasm exception tag for JavaScript exceptions (takes `(externref)`).
+  w.Tag get jsExceptionTag;
+
+  /// Consumes the caught JS exception (`externref` on top of the stack) and
+  /// stores the boxed exception in [exceptionLocal] and its stack trace in
+  /// [stackTraceLocal] (each only if the local is not `null`).
+  void unpackJSException(w.Local? exceptionLocal, w.Local? stackTraceLocal);
 
   w.ValueType translateType(CType type);
 

@@ -103,6 +103,65 @@ final class ProdCfgToWasm extends CfgToWasm {
 
   @override
   w.Tag get dartExceptionTag => translator.getDartExceptionTag(b.moduleBuilder);
+
+  /// JS exceptions are caught if a guard can match the `JSValue` they are
+  /// boxed as. That is known statically for a constant guard and has to be
+  /// assumed for a guard that depends on type parameters.
+  ///
+  /// The boxed exception is then tested against the `on` clauses like any
+  /// other exception (the [TypeTest]s in the catch block), i.e. `on X` behaves
+  /// like `is X`.
+  ///
+  /// The AST code generator deviates from this in two cases. That is known and
+  /// intended: it is going to be removed and is therefore not changed.
+  /// - It never lets a guard that depends on type parameters match a JS
+  ///   exception.
+  /// - It treats JS `null` / `undefined`, which is boxed as
+  ///   `NullThrownFromJavaScriptException`, like the JS exceptions boxed as
+  ///   `JSValue`: the first clause that can match a `JSValue` handles it, which
+  ///   skips an earlier `on Exception` and traps for `on JSObject`.
+  ///
+  /// As in the AST code generator, JS `null` / `undefined` is not caught if
+  /// the guards can only match its box (e.g. only `on Exception`).
+  @override
+  bool canCatchJSException(CatchBlock catchBlock) {
+    // Standalone mode doesn't run in a JavaScript context.
+    if (translator.options.standalone) return false;
+    return catchBlock.guardTypes.any(
+      (g) =>
+          !translator.types.isTypeConstant(g) ||
+          translator.guardCanMatchJSException(g),
+    );
+  }
+
+  @override
+  w.Tag get jsExceptionTag => translator.getJsExceptionTag(b.moduleBuilder);
+
+  @override
+  void unpackJSException(w.Local? exceptionLocal, w.Local? stackTraceLocal) {
+    if (exceptionLocal != null && stackTraceLocal != null) {
+      // Both helpers consume the JS exception.
+      final jsException = b.addLocal(const w.RefType.extern(nullable: true));
+      b.local_tee(jsException);
+      _callAndStore(translator.boxJsException, exceptionLocal);
+      b.local_get(jsException);
+      _callAndStore(translator.jsExceptionStackTrace, stackTraceLocal);
+    } else if (exceptionLocal != null) {
+      _callAndStore(translator.boxJsException, exceptionLocal);
+    } else if (stackTraceLocal != null) {
+      _callAndStore(translator.jsExceptionStackTrace, stackTraceLocal);
+    } else {
+      b.drop();
+    }
+  }
+
+  /// Calls [target] with the arguments on the stack and stores its result in
+  /// [local].
+  void _callAndStore(ast.Procedure target, w.Local local) {
+    final outputs = translator.callReference(target.reference, b);
+    convertType(outputs.single, local.type);
+    b.local_set(local);
+  }
 }
 
 final class ProdWasmInstructionLowerer

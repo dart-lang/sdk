@@ -55,6 +55,17 @@ final class DevCfgToWasm extends CfgToWasm {
   @override
   w.Tag get dartExceptionTag =>
       throw UnimplementedError('try/catch is not supported yet');
+
+  @override
+  bool canCatchJSException(CatchBlock catchBlock) => false;
+
+  @override
+  w.Tag get jsExceptionTag =>
+      throw UnimplementedError('JS exceptions are not supported yet');
+
+  @override
+  void unpackJSException(w.Local? exceptionLocal, w.Local? stackTraceLocal) =>
+      throw UnimplementedError('JS exceptions are not supported yet');
 }
 
 final class DevWasmInstructionLowerer

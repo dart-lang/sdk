@@ -970,7 +970,7 @@ abstract class AstCodeGenerator
 
     final bool canCatchJSException =
         !translator.options.standalone &&
-        node.catches.any((c) => guardCanMatchJSException(translator, c.guard));
+        node.catches.any((c) => translator.guardCanMatchJSException(c.guard));
 
     w.Label? catchJsRefJumpLabel;
     if (canCatchJSException) {
@@ -1087,7 +1087,7 @@ abstract class AstCodeGenerator
         catchBlockIndex += 1
       ) {
         final catch_ = node.catches[catchBlockIndex];
-        if (!guardCanMatchJSException(translator, catch_.guard)) {
+        if (!translator.guardCanMatchJSException(catch_.guard)) {
           continue;
         }
         // Type guards based on a type parameter are special, in that we cannot
@@ -6418,25 +6418,5 @@ class LambdaCallTarget extends CallTarget {
   @override
   late final w.BaseFunction function = _translator.functions.getLambdaFunction(
     _lambda,
-  );
-}
-
-/// Whether a `catch` guard has the right type to catch JS exceptions.
-///
-/// JS exceptions are only caught as: `dynamic`, `Object`, an extension of
-/// `JSValue` like `JSObject`.
-///
-/// Note that the guard type can be nullable, but the value for the exception
-/// needs to be non-null regardless of the guard type, as per Dart semantics.
-bool guardCanMatchJSException(Translator translator, DartType guard) {
-  if (translator.options.standalone) {
-    // Standalone mode doesn't run in a JavaScript context and doesn't have JS
-    // exceptions.
-    return false;
-  }
-
-  return translator.typeEnvironment.isSubtypeOf(
-    InterfaceType(translator.jsValueClass, Nullability.nonNullable),
-    guard.extensionTypeErasure,
   );
 }

@@ -1042,6 +1042,26 @@ class Translator with KernelNodes {
   w.Tag getJsExceptionTag(w.ModuleBuilder module) =>
       _exceptionTags.getJsExceptionTag(module);
 
+  /// Whether a `catch` guard has the right type to catch JS exceptions.
+  ///
+  /// JS exceptions are only caught as: `dynamic`, `Object`, an extension of
+  /// `JSValue` like `JSObject`.
+  ///
+  /// Note that the guard type can be nullable, but the value for the exception
+  /// needs to be non-null regardless of the guard type, as per Dart semantics.
+  bool guardCanMatchJSException(DartType guard) {
+    if (options.standalone) {
+      // Standalone mode doesn't run in a JavaScript context and doesn't have JS
+      // exceptions.
+      return false;
+    }
+
+    return typeEnvironment.isSubtypeOf(
+      InterfaceType(jsValueClass, Nullability.nonNullable),
+      guard.extensionTypeErasure,
+    );
+  }
+
   w.ValueType translateReturnType(DartType type) {
     if (type is NeverType && !type.isPotentiallyNullable) {
       return const w.RefType.none(nullable: false);

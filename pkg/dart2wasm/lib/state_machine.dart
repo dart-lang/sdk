@@ -455,7 +455,7 @@ class _Catcher extends _ExceptionHandler {
     TryCatch node,
     super.target,
   ) : canHandleJSExceptions = node.catches.any(
-        (catch_) => guardCanMatchJSException(codeGen.translator, catch_.guard),
+        (catch_) => codeGen.translator.guardCanMatchJSException(catch_.guard),
       );
 }
 
