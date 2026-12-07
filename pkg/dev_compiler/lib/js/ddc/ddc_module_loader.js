@@ -1094,7 +1094,9 @@ if (!self.dart_library) {
       }
       const script = this.loadConfig.bootstrapScript;
       const src = this.registerScript(script);
-      this.createAndLoadScript(src, script.id, document.head, null, null);
+      this.createAndLoadScript(src, script.id, document.head,
+        () => this.loadConfig.onBootstrapError(),
+        () => this.loadConfig.onBootstrapSuccess());
       this.loadConfig.tryLoadBootstrapScript = false;
     };
 
@@ -1135,9 +1137,6 @@ if (!self.dart_library) {
 
     onLoad(e) {
       this.numLoaded++;
-      if (e.target.src == this.loadConfig.bootstrapScript.src) {
-        this.loadConfig.onBootstrapSuccess();
-      }
       this.processAfterLoadOrErrorEvent();
     };
 
@@ -1147,10 +1146,6 @@ if (!self.dart_library) {
       self.$dartLoader.moduleIdToUrl.delete(target.id);
       self.$dartLoader.urlToModuleId.delete(target.src);
       self.deferred_loader.clearModule(target.id);
-
-      if (target.src == this.loadConfig.bootstrapScript.src) {
-        this.loadConfig.onBootstrapError();
-      }
       this.processAfterLoadOrErrorEvent();
     };
   };
