@@ -119,15 +119,16 @@ final class WasmLocalAllocator {
   /// - `Phi` locals are initialized inside the target `block` and read after
   ///   its `end` (where Wasm resets non-defaultable local initialization), and
   ///   may receive `ref.null` for `UndefinedConstant` inputs.
-  /// - Local-variable catch `Parameter`s may hold `ref.null` for
-  ///   `UndefinedConstant` inputs.
+  /// - Catch `Parameter`s of local variables may hold `ref.null` for
+  ///   `UndefinedConstant` inputs. Those of the exception and stack trace may
+  ///   be initialized inside the `block` that joins the Dart and JS exception
+  ///   unpacking code and read after its `end`.
   /// - Any `Definition` in a try body whose uses include a block outside that
   ///   try region is read in a block hoisted out of `def.block`'s emission
   ///   subtree (after the enclosing `try_table` has ended).
   bool needsDefaultableLocal(Definition def) {
-    if (def is Phi || (def is Parameter && def.hasExceptionalInputs)) {
-      return true;
-    }
+    if (def is Phi) return true;
+    if (def is Parameter && def.isCatchParameter) return true;
     final defHandler = def.block!.exceptionHandler;
     if (defHandler == null) return false;
     for (final use in def.inputUses) {

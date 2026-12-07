@@ -294,6 +294,19 @@ of 3.15 or greater. For more details, see
 
 #### Pub
 
+- `dart pub deps [<package>...]` now accepts target package names to explain why
+  those packages are included in the dependency graph (as an inverted bottom-up
+  tree by default, or a top-down pruned tree with `--from-root`)
+  ([dart-lang/pub#4945][]).
+- `dart pub publish` now analyzes `hook/build.dart` and `hook/link.dart`
+  instead of top-level `build.dart` and `link.dart` during package validation
+  ([dart-lang/pub#4972][]).
+- Fixed `dart pub publish` warning about non-incremental version numbers when
+  publishing a subsequent `+build` release such as `1.0.0+1` to `1.0.0+2`
+  ([dart-lang/pub#4968][]).
+- Workspace `workspace:` globs in `pubspec.yaml` no longer follow symbolic links
+  when discovering workspace packages ([dart-lang/pub#4949][],
+  [dart-lang/pub#4951][]).
 - `dart pub publish` now creates reproducible `.tar.gz` package archives with
   deterministic entry ordering, zeroed modification timestamps, and normalized
   permissions ([dart-lang/pub#4885][]).
@@ -306,6 +319,11 @@ of 3.15 or greater. For more details, see
 [dart-lang/pub#4885]: https://github.com/dart-lang/pub/pull/4885
 [dart-lang/pub#4910]: https://github.com/dart-lang/pub/pull/4910
 [dart-lang/pub#4941]: https://github.com/dart-lang/pub/pull/4941
+[dart-lang/pub#4945]: https://github.com/dart-lang/pub/pull/4945
+[dart-lang/pub#4949]: https://github.com/dart-lang/pub/pull/4949
+[dart-lang/pub#4951]: https://github.com/dart-lang/pub/pull/4951
+[dart-lang/pub#4968]: https://github.com/dart-lang/pub/pull/4968
+[dart-lang/pub#4972]: https://github.com/dart-lang/pub/pull/4972
 
 ## 3.14.0
 

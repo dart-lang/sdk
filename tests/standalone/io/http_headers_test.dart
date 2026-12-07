@@ -2,11 +2,11 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import "dart:convert" show utf8;
-import "dart:io";
 // ignore: IMPORT_INTERNAL_LIBRARY
 import "dart:_http"
     show TestingClass$_HttpHeaders, TestingClass$_Cookie, Testing$_HttpHeaders;
+import "dart:convert" show utf8;
+import "dart:io";
 
 import "package:expect/expect.dart";
 
@@ -249,6 +249,187 @@ void testTransferEncoding() {
   headers.set('transfer-encoding', ['chunked']);
   headers.remove('transfer-encoding', 'chunked');
   expectNonChunked(headers);
+
+  // Case-insensitive and whitespace-padded "chunked" values.
+  for (var value in ['Chunked', 'CHUNKED', ' chunked ', '\tChunked\t']) {
+    headers = new _HttpHeaders("1.1");
+    headers.contentLength = 41;
+    headers.add('transfer-encoding', value);
+    expectChunked(headers);
+    Expect.equals(-1, headers.contentLength);
+    Expect.isNull(headers['content-length']);
+
+    headers.chunkedTransferEncoding = false;
+    expectNonChunked(headers);
+
+    headers = new _HttpHeaders("1.1");
+    headers.contentLength = 41;
+    headers.set('transfer-encoding', value);
+    expectChunked(headers);
+    Expect.equals(-1, headers.contentLength);
+    Expect.isNull(headers['content-length']);
+
+    headers.remove('transfer-encoding', 'Chunked');
+    expectNonChunked(headers);
+
+    headers = new _HttpHeaders("1.1");
+    headers.set('transfer-encoding', value);
+    headers.contentLength = 10;
+    expectNonChunked(headers);
+    Expect.equals(10, headers.contentLength);
+  }
+
+  // Comma-separated list ending in chunked clears Content-Length.
+  headers = new _HttpHeaders("1.1");
+  headers.contentLength = 41;
+  headers.add('transfer-encoding', 'gzip, Chunked');
+  Expect.listEquals(['gzip', 'chunked'], headers['transfer-encoding']!);
+  Expect.isTrue(headers.chunkedTransferEncoding);
+  Expect.equals(-1, headers.contentLength);
+  Expect.isNull(headers['content-length']);
+
+  // Empty list elements around chunked.
+  headers = new _HttpHeaders("1.1");
+  headers.contentLength = 41;
+  headers.add('transfer-encoding', 'gzip, , Chunked');
+  Expect.listEquals(['gzip', 'chunked'], headers['transfer-encoding']!);
+  Expect.isTrue(headers.chunkedTransferEncoding);
+  Expect.equals(-1, headers.contentLength);
+  Expect.isNull(headers['content-length']);
+
+  // Non-chunked Transfer-Encoding clears Content-Length without enabling chunked.
+  headers = new _HttpHeaders("1.1");
+  headers.contentLength = 41;
+  headers.add('transfer-encoding', 'gzip');
+  Expect.listEquals(['gzip'], headers['transfer-encoding']!);
+  Expect.isFalse(headers.chunkedTransferEncoding);
+  Expect.equals(-1, headers.contentLength);
+  Expect.isNull(headers['content-length']);
+
+  // Empty or non-final / duplicate chunked in a single value throws.
+  for (var invalid in [
+    '',
+    ', ',
+    'chunked, gzip',
+    'chunked, chunked',
+    'gzip, Chunked, deflate',
+  ]) {
+    headers = new _HttpHeaders("1.1");
+    headers.contentLength = 41;
+    Expect.throws(
+      () => headers.add('transfer-encoding', invalid),
+      (e) => e is HttpException,
+    );
+    Expect.equals(41, headers.contentLength);
+    Expect.isNull(headers['transfer-encoding']);
+    Expect.isFalse(headers.chunkedTransferEncoding);
+  }
+
+  // Via public API, adding tokens when chunked is already enabled keeps
+  // "chunked" trailing and deduplicated.
+  for (var init in [
+    (_HttpHeaders h) => h.chunkedTransferEncoding = true,
+    (_HttpHeaders h) => h.add('transfer-encoding', 'chunked'),
+  ]) {
+    headers = new _HttpHeaders("1.1");
+    init(headers);
+    headers.add('transfer-encoding', 'Chunked');
+    expectChunked(headers);
+
+    headers.add('transfer-encoding', 'gzip');
+    Expect.listEquals(['gzip', 'chunked'], headers['transfer-encoding']!);
+    Expect.isTrue(headers.chunkedTransferEncoding);
+
+    headers.add('transfer-encoding', 'deflate, Chunked');
+    Expect.listEquals([
+      'gzip',
+      'deflate',
+      'chunked',
+    ], headers['transfer-encoding']!);
+    Expect.isTrue(headers.chunkedTransferEncoding);
+  }
+
+  // removeAll('content-length') and remove('content-length', ...) reset
+  // contentLength so re-setting the same value works.
+  headers = new _HttpHeaders("1.1");
+  headers.contentLength = 41;
+  headers.removeAll(HttpHeaders.contentLengthHeader);
+  Expect.equals(-1, headers.contentLength);
+  Expect.isNull(headers['content-length']);
+  headers.contentLength = 41;
+  Expect.equals(41, headers.contentLength);
+  Expect.listEquals(['41'], headers['content-length']!);
+
+  headers.remove(HttpHeaders.contentLengthHeader, '41');
+  Expect.equals(-1, headers.contentLength);
+  Expect.isNull(headers['content-length']);
+  headers.contentLength = 41;
+  Expect.equals(41, headers.contentLength);
+  Expect.listEquals(['41'], headers['content-length']!);
+
+  // Setting contentLength >= 0 removes all Transfer-Encoding codings (not just
+  // trailing "chunked") and clears preserved original header names.
+  for (var value in ['gzip', 'gzip, chunked']) {
+    headers = new _HttpHeaders("1.1");
+    headers.add('Transfer-Encoding', value, preserveHeaderCase: true);
+    headers.contentLength = 10;
+    expectNonChunked(headers);
+    Expect.equals(10, headers.contentLength);
+    Expect.listEquals(['10'], headers['content-length']!);
+    headers.add('transfer-encoding', 'gzip');
+    var seenNames = <String>[];
+    headers.forEach((name, _) => seenNames.add(name));
+    Expect.isTrue(seenNames.contains('transfer-encoding'));
+    Expect.isFalse(seenNames.contains('Transfer-Encoding'));
+  }
+
+  // Clearing Content-Length via setter or Transfer-Encoding clears preserved
+  // original header names.
+  for (var clear in [
+    (_HttpHeaders h) => h.contentLength = -1,
+    (_HttpHeaders h) => h.chunkedTransferEncoding = true,
+    (_HttpHeaders h) => h.add('transfer-encoding', 'gzip'),
+  ]) {
+    headers = new _HttpHeaders("1.1");
+    headers.add('Content-Length', '41', preserveHeaderCase: true);
+    clear(headers);
+    headers.contentLength = 10;
+    var seenNames = <String>[];
+    headers.forEach((name, _) => seenNames.add(name));
+    Expect.isTrue(seenNames.contains('content-length'));
+    Expect.isFalse(seenNames.contains('Content-Length'));
+  }
+
+  // HTTP/1.0 strips mixed-case Keep-Alive from initialHeaders, and
+  // persistentConnection removes mixed-case Close/Keep-Alive values.
+  {
+    final initial = new _HttpHeaders("1.1");
+    initial.add(HttpHeaders.connectionHeader, 'Keep-Alive');
+    initial.add(HttpHeaders.connectionHeader, 'X-Custom');
+    initial.add(HttpHeaders.transferEncodingHeader, 'chunked');
+    final h10 = new _HttpHeaders("1.0", initialHeaders: initial);
+    Expect.isFalse(h10.persistentConnection);
+    Expect.listEquals(['X-Custom'], h10[HttpHeaders.connectionHeader]!);
+    expectNonChunked(h10);
+
+    headers = new _HttpHeaders("1.1");
+    headers.add(HttpHeaders.connectionHeader, 'Close');
+    Expect.isFalse(headers.persistentConnection);
+    headers.persistentConnection = true;
+    Expect.isNull(headers[HttpHeaders.connectionHeader]);
+  }
+
+  // HTTP/1.0 rejects non-canonical chunked transfer encodings.
+  for (var value in ['Chunked', 'gzip, chunked', ' chunked']) {
+    headers = new _HttpHeaders("1.0");
+    headers.contentLength = 41;
+    Expect.throws(
+      () => headers.add('transfer-encoding', value),
+      (e) => e is HttpException,
+    );
+    Expect.equals(41, headers.contentLength);
+    Expect.isNull(headers['transfer-encoding']);
+  }
 }
 
 void testEnumeration() {

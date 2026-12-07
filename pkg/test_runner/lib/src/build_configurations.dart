@@ -17,6 +17,7 @@ Future<bool> buildConfigurations(List<TestConfiguration> configurations) async {
   final architectures = <Architecture>{};
   final systems = <System>{};
   final sanitizers = <Sanitizer>{};
+  var dartDynamicModules = false;
   for (final configuration in configurations) {
     if (!configuration.build) {
       continue;
@@ -27,6 +28,9 @@ Future<bool> buildConfigurations(List<TestConfiguration> configurations) async {
     architectures.add(inner.architecture);
     systems.add(inner.system);
     sanitizers.add(inner.sanitizer);
+    if (inner.compiler == Compiler.modAot) {
+      dartDynamicModules = true;
+    }
   }
 
   if (buildTargets.isEmpty) {
@@ -61,6 +65,7 @@ Future<bool> buildConfigurations(List<TestConfiguration> configurations) async {
     architectures.join(','),
     '--sanitizer',
     sanitizers.join(','),
+    if (dartDynamicModules) '--dart-dynamic-modules',
     ...osFlags,
     ...buildTargets,
   ];
@@ -86,6 +91,7 @@ List<String> _selectBuildTargets(Configuration inner) {
     Compiler.dartk: ['runtime'],
     Compiler.dartResident: ['runtime'],
     Compiler.dartkp: ['runtime', 'runtime_precompiled'],
+    Compiler.modAot: ['runtime', 'modular_aot_compiler'],
     Compiler.appJitk: ['runtime'],
     Compiler.fasta: ['front-end_bot'],
     Compiler.ddc: ['ddc_stable_test'],

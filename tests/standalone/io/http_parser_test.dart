@@ -2,12 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// ignore: IMPORT_INTERNAL_LIBRARY
+import "dart:_http" show TestingClass$_HttpHeaders, TestingClass$_HttpParser;
 import "dart:async";
 import "dart:isolate";
 import "dart:math";
 import "dart:typed_data";
-// ignore: IMPORT_INTERNAL_LIBRARY
-import "dart:_http" show TestingClass$_HttpHeaders, TestingClass$_HttpParser;
 
 import "package:expect/expect.dart";
 
@@ -65,11 +65,15 @@ class HttpParserTest {
         headers = incoming.headers;
         upgraded = incoming.upgraded;
         Expect.equals(upgrade, upgraded);
+        Expect.equals(!connectionClose, headers!.persistentConnection);
 
+        Expect.equals(chunked, headers!.chunkedTransferEncoding);
         if (!chunked) {
           Expect.equals(expectedTransferLength, incoming.transferLength);
         } else {
           Expect.equals(-1, incoming.transferLength);
+          Expect.equals(-1, headers!.contentLength);
+          Expect.isNull(headers!['content-length']);
         }
         if (expectedHeaders != null) {
           expectedHeaders.forEach(
@@ -238,7 +242,7 @@ class HttpParserTest {
     String expectedReasonPhrase, {
     int expectedTransferLength = 0,
     int expectedBytesReceived = 0,
-    Map<String, String>? expectedHeaders = null,
+    Map<String, String?>? expectedHeaders = null,
     bool chunked = false,
     bool close = false,
     String? responseToMethod = null,
@@ -288,14 +292,22 @@ class HttpParserTest {
         reasonPhrase = incoming.reasonPhrase;
         headers = incoming.headers;
         Expect.isFalse(headersCompleteCalled);
+        if (!close) {
+          Expect.equals(!connectionClose, headers!.persistentConnection);
+        }
+        Expect.equals(chunked, headers!.chunkedTransferEncoding);
         if (!chunked && !close) {
           Expect.equals(expectedTransferLength, incoming.transferLength);
         } else {
           Expect.equals(-1, incoming.transferLength);
         }
+        if (chunked) {
+          Expect.equals(-1, headers!.contentLength);
+          Expect.isNull(headers!['content-length']);
+        }
         if (expectedHeaders != null) {
-          expectedHeaders.forEach((String name, String value) {
-            Expect.equals(value, headers![name]![0]);
+          expectedHeaders.forEach((String name, String? value) {
+            Expect.equals(value, headers?[name]?[0]);
           });
         }
         Expect.equals(upgrade, httpParser.upgrade);
@@ -641,6 +653,7 @@ Transfer-Encoding: gzip, chunked\r
       expectedTransferLength: -1,
       expectedBytesReceived: 10,
       chunked: true,
+      connectionClose: true,
     );
 
     // Same as above but with "identity" preceding "chunked".
@@ -724,6 +737,22 @@ Content-Length: 38\r
 GET /admin HTTP/1.1\r\nHost: backend\r\n\r\n""";
     _testParseInvalidRequest(request);
 
+    // Duplicate chunked transfer coding must be rejected.
+    request = """
+POST /test HTTP/1.1\r
+Transfer-Encoding: chunked, chunked\r
+\r
+0\r\n\r\n""";
+    _testParseInvalidRequest(request);
+
+    request = """
+POST /test HTTP/1.1\r
+Transfer-Encoding: chunked\r
+Transfer-Encoding: chunked\r
+\r
+0\r\n\r\n""";
+    _testParseInvalidRequest(request);
+
     // RFC 7230 section 3.2.6 forbids SP/HT inside a token. With the tokenizer
     // treating "x chunked" as a single token (not "chunked"), the request has
     // a Transfer-Encoding header whose final coding is not chunked, so it
@@ -745,7 +774,28 @@ Transfer-Encoding: x\tchunked\r
 0123456789""";
     _testParseInvalidRequest(request);
 
+    // Non-OWS Unicode whitespace (VT, FF, NEL, NBSP) must not be trimmed from
+    // Transfer-Encoding tokens (RFC 9112 OWS is SP / HT only).
+    for (final pad in ['\x0b', '\x0c', '\x85', '\xa0']) {
+      for (final te in [
+        'chunked$pad',
+        '${pad}chunked',
+        'gzip, chunked$pad',
+        'gzip, ${pad}chunked',
+      ]) {
+        request =
+            'POST /test HTTP/1.1\r\n'
+            'Content-Length: 10\r\n'
+            'Transfer-Encoding: $te\r\n'
+            '\r\n'
+            '5\r\n01234\r\n0\r\n\r\n';
+        _testParseInvalidRequest(request);
+      }
+    }
+
     // Content-Length and "Transfer-Encoding: chunked" are specified.
+    // RFC 9112 section 6.1 requires closing the connection after responding
+    // even if Connection: keep-alive is present.
     request = """
 POST /test HTTP/1.1\r
 Content-Length: 10\r
@@ -763,6 +813,7 @@ Transfer-Encoding: chunked\r
       expectedTransferLength: -1,
       expectedBytesReceived: 10,
       chunked: true,
+      connectionClose: true,
       expectedHeaders: {'content-length': null, 'transfer-encoding': 'chunked'},
     );
 
@@ -783,8 +834,97 @@ Content-Length: 10\r
       expectedTransferLength: -1,
       expectedBytesReceived: 10,
       chunked: true,
+      connectionClose: true,
       expectedHeaders: {'content-length': null, 'transfer-encoding': 'chunked'},
     );
+
+    for (final headers in [
+      'Content-Length: 10\r\nTransfer-Encoding: chunked\r\nConnection: keep-alive\r\n',
+      'Transfer-Encoding: chunked\r\nContent-Length: 10\r\nConnection: keep-alive\r\n',
+    ]) {
+      request =
+          'POST /test HTTP/1.1\r\n'
+          '$headers'
+          '\r\n'
+          '5\r\n'
+          '01234\r\n'
+          '5\r\n'
+          '56789\r\n'
+          '0\r\n\r\n';
+      _testParseRequest(
+        request,
+        "POST",
+        "/test",
+        expectedTransferLength: -1,
+        expectedBytesReceived: 10,
+        chunked: true,
+        connectionClose: true,
+        expectedHeaders: {
+          'content-length': null,
+          'transfer-encoding': 'chunked',
+        },
+      );
+    }
+
+    // Non-canonical Transfer-Encoding values with Content-Length must still
+    // clear Content-Length and set chunkedTransferEncoding.
+    for (var teHeader in [
+      'Transfer-Encoding: Chunked\r\n',
+      'Transfer-Encoding: CHUNKED\r\n',
+      'Transfer-Encoding:\r\n chunked\r\n',
+      'Transfer-Encoding: , chunked\r\n',
+      'Transfer-Encoding: chunked, \r\n',
+    ]) {
+      request =
+          "POST /test HTTP/1.1\r\n"
+          "Content-Length: 10\r\n"
+          "$teHeader"
+          "\r\n"
+          "5\r\n"
+          "01234\r\n"
+          "5\r\n"
+          "56789\r\n"
+          "0\r\n\r\n";
+      _testParseRequest(
+        request,
+        "POST",
+        "/test",
+        expectedTransferLength: -1,
+        expectedBytesReceived: 10,
+        chunked: true,
+        connectionClose: true,
+        expectedHeaders: {
+          'content-length': null,
+          'transfer-encoding': 'chunked',
+        },
+      );
+    }
+
+    for (var teHeader in [
+      'Transfer-Encoding: gzip, Chunked\r\n',
+      'Transfer-Encoding: gzip,  \t CHUNKED \t \r\n',
+    ]) {
+      request =
+          "POST /test HTTP/1.1\r\n"
+          "Content-Length: 10\r\n"
+          "$teHeader"
+          "\r\n"
+          "5\r\n"
+          "01234\r\n"
+          "5\r\n"
+          "56789\r\n"
+          "0\r\n\r\n";
+      _testParseRequest(
+        request,
+        "POST",
+        "/test",
+        expectedTransferLength: -1,
+        expectedBytesReceived: 10,
+        chunked: true,
+        connectionClose: true,
+        expectedHeaders: {'content-length': null, 'transfer-encoding': 'gzip'},
+      );
+    }
 
     // Test HTTP upgrade.
     request = """
@@ -1008,6 +1148,45 @@ Transfer-Encoding: chunked\r
       expectedTransferLength: -1,
       expectedBytesReceived: 57,
       chunked: true,
+    );
+
+    // Response with Content-Length and non-canonical Transfer-Encoding.
+    response = """
+HTTP/1.1 200 OK\r
+Content-Length: 10\r
+Transfer-Encoding: Chunked\r
+\r
+5\r
+01234\r
+0\r\n\r\n""";
+    _testParseResponse(
+      response,
+      200,
+      "OK",
+      expectedTransferLength: -1,
+      expectedBytesReceived: 5,
+      chunked: true,
+      connectionClose: true,
+      expectedHeaders: {'content-length': null, 'transfer-encoding': 'chunked'},
+    );
+
+    // Response with Content-Length and non-chunked Transfer-Encoding must
+    // strip Content-Length and read until close (RFC 7230 section 3.3.3).
+    response = """
+HTTP/1.1 200 OK\r
+Content-Length: 5\r
+Transfer-Encoding: gzip\r
+\r
+0123456789""";
+    _testParseResponse(
+      response,
+      200,
+      "OK",
+      expectedTransferLength: -1,
+      expectedBytesReceived: 10,
+      close: true,
+      connectionClose: true,
+      expectedHeaders: {'content-length': null, 'transfer-encoding': 'gzip'},
     );
 
     // Test connection close header.
@@ -1341,6 +1520,12 @@ Transfer-Encoding: chunked\r
 1g\r
 0123456789012345678901234567890\r
 0\r\n\r\n""";
+    _testParseInvalidResponse(response);
+
+    response = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked, gzip\r\n\r\n";
+    _testParseInvalidResponse(response);
+
+    response = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked, chunked\r\n\r\n";
     _testParseInvalidResponse(response);
   }
 }

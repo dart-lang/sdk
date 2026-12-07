@@ -4,14 +4,21 @@
 
 // dart2wasmOptions=--extra-compiler-option=--cfg
 
+import 'dart:js_interop';
+
 import 'package:expect/expect.dart';
 
 const int noThrow = 0;
 const int throwStr = 1;
 const int throwInt = 2;
 const int throwBool = 3;
+const int throwJS = 4;
 
 void main() {
+  eval(
+    'globalThis._throwJSError = function() { throw new Error("JS error"); };',
+  );
+
   String logged(Object? Function() fn) {
     _log = '';
     final result = fn();
@@ -23,9 +30,15 @@ void main() {
   Expect.equals(43, tryCatchRethrow(throwInt));
   Expect.equals('outer:int', tryCatchRethrow(throwInt, rethrowInt: true));
   Expect.equals('outer:bool', tryCatchRethrow(throwBool));
+  Expect.equals('outer:other', tryCatchRethrow(throwJS));
 
   Expect.isNull(tryCatchStackTrace(noThrow));
   Expect.isNotNull(tryCatchStackTrace(throwStr));
+  Expect.isNotNull(tryCatchStackTrace(throwJS));
+
+  Expect.isNull(tryCatchExceptionAndStackTrace(throwInt));
+  Expect.isNotNull(tryCatchExceptionAndStackTrace(throwStr));
+  Expect.isNotNull(tryCatchExceptionAndStackTrace(throwJS));
 
   Expect.equals('ok', sequentialTry(noThrow, noThrow));
   Expect.equals('first', sequentialTry(throwStr, noThrow));
@@ -40,6 +53,8 @@ void main() {
   Expect.equals('inner:int', nestedTryLocal(throwInt));
   Expect.equals('inner', nestedTryLocal(throwStr));
   Expect.equals('outer', nestedTryLocal(throwStr, modifyInner: false));
+  Expect.equals('inner', nestedTryLocal(throwJS));
+  Expect.equals('outer', nestedTryLocal(throwJS, modifyInner: false));
 
   Expect.equals('A,B,A,catch,B,A', logged(() => switchWithTry(1, 5)));
   Expect.equals('A,catch,B,A', logged(() => switchWithTry(1, 3)));
@@ -53,6 +68,7 @@ void main() {
   Expect.equals('done | s0,f0,s1,e1,f1,outer', logged(() => finallyInLoop(2)));
   Expect.equals('ret | s0,f0,outer', logged(() => finallyInLoop(3)));
   Expect.equals('done | s0,f0,catch,outer', logged(() => finallyInLoop(4)));
+  Expect.equals('done | s0,f0,catch,outer', logged(() => finallyInLoop(5)));
 
   Expect.equals('tag-0', hoistedNonNullable(noThrow));
   Expect.equals('caught', hoistedNonNullable(throwStr));
@@ -92,6 +108,19 @@ StackTrace? tryCatchStackTrace(int kind) {
     _throw(kind);
     return null;
   } catch (e, st) {
+    return st;
+  }
+}
+
+/// Reads both the caught exception and its stack trace.
+@pragma('wasm:cfg')
+@pragma('wasm:never-inline')
+StackTrace? tryCatchExceptionAndStackTrace(int kind) {
+  try {
+    _throw(kind);
+    return null;
+  } catch (e, st) {
+    if (e is int) return null;
     return st;
   }
 }
@@ -162,7 +191,8 @@ void switchWithTry(int startCase, int steps) {
 }
 
 /// Nested `try`/`finally` inside a loop: normal (0), `break` (1),
-/// `continue` (2), `return` (3), and thrown exception (4).
+/// `continue` (2), `return` (3), thrown Dart exception (4), and thrown JS
+/// exception (5).
 @pragma('wasm:cfg')
 @pragma('wasm:never-inline')
 String finallyInLoop(int mode) {
@@ -174,6 +204,7 @@ String finallyInLoop(int mode) {
         if (mode == 2 && i == 0) continue;
         if (mode == 3 && i == 0) return 'ret';
         if (mode == 4 && i == 0) _throw(throwStr);
+        if (mode == 5 && i == 0) _throw(throwJS);
         _record('e', i);
       } finally {
         _record('f', i);
@@ -250,7 +281,18 @@ void _throw(int kind) {
   if (kind == throwStr) throw 'string error';
   if (kind == throwInt) throw 42;
   if (kind == throwBool) throw true;
+  if (kind == throwJS) _throwJS();
 }
+
+@JS()
+external void eval(String code);
+
+@JS()
+external void _throwJSError();
+
+// The CFG pipeline doesn't support calls to external members yet.
+@pragma('wasm:never-inline')
+void _throwJS() => _throwJSError();
 
 String _log = '';
 
