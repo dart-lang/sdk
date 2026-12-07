@@ -470,6 +470,19 @@ Described in the benchmark of Flutter code below. Measured in the same way as th
 
 The libraries of this repository import fewer names that they don't use, so cold analysis saves less than in Flutter code.
 
+#### [CL 587620](https://dart-review.googlesource.com/c/sdk/+/587620): Find the package of a path from its ancestors in `Packages.packageForPath`
+
+Described in the benchmark of Flutter code below. Measured in the same way as the entry above, analyzing the sources of its parent with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 14910, 14864 → 14730, 14764 ms (−0.9%) | 147.35, 147.49 → 146.28, 145.74 G (−1.0%) | 1421, 1438 → 1371, 1377 MiB |
+| analyzer | warm | 1377 → 1314 ms (−4.5% ± 0.4) | 14.19 → 13.21 G (−6.9% ± 0.2) | 434 → 437 MiB |
+| several_packages | cold | 25668, 25535 → 25165, 25212 ms (−1.6%) | 244.84, 243.87 → 242.00, 241.41 G (−1.1%) | 2239, 2375 → 2403, 2363 MiB |
+| several_packages | warm | 2361 → 2185 ms (−7.5% ± 1.1) | 23.91 → 21.56 G (−9.8% ± 0.8) | 616 → 613 MiB |
+
+A second invocation gave warm −3.8% for `analyzer`, and −6.3% for `several_packages`.
+
 ### Limitations
 
 - It measures peak memory, not how much memory the analysis server retains, which is what matters in an IDE. `dart analyze` uses the product AOT runtime, which has no VM service, so it cannot run a full garbage collection and report the live heap.
@@ -605,6 +618,25 @@ Measured with servers compiled from the change and its parent, both with the VM 
 | lotti | warm | 5406 → 5451 ms (+0.8% ± 0.7) | 63.88 → 63.87 G (0.0% ± 0.4) | 1176 → 1177 MiB |
 
 `flutter_api_samples` was measured in a separate invocation; as the upper bound for this kind of change, it saves about twice as much cold time as the applications. Cold peak memory of `lotti` is 10% lower, probably because the scopes of each library no longer keep maps of all imported names; most imported elements exist anyway, because linking creates them. The warm time of `lotti` changed by −0.2% to +1.3% in 7 invocations of this and of earlier versions of the change, always with the same instructions, so it differs between builds of the server, and is not work that the change adds.
+
+#### [CL 587620](https://dart-review.googlesource.com/c/sdk/+/587620): Find the package of a path from its ancestors in `Packages.packageForPath`
+
+`FeatureSetProvider` finds the package of every file whose URI is not a `package:` URI, such as a test, with `Packages.packageForPath`. It checked the root folder of every package of the package config with `Folder.contains`: for `lotti`, 434 packages for each of its 3,422 files outside `lib`. Now `Packages` indexes the packages by the paths of their root folders, compared as paths, and the lookup checks the ancestors of the path. A warm run analyzes no files, but still finds the package of every file, so it saves about as many instructions as a cold run, which are a much larger share of it.
+
+Measured with servers compiled from the change and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 22372, 22615 → 22486, 22278 ms (−0.5%) | 231.65, 234.36 → 233.63, 229.92 G (−0.5%) | 1382, 1442 → 1446, 1431 MiB |
+| flutter | warm | 2012 → 1945 ms (−3.3% ± 0.6) | 21.86 → 20.59 G (−5.8% ± 0.8) | 507 → 505 MiB |
+| flutter_api_samples | cold | 6579, 6644 → 6547, 6565 ms (−0.8%) | 64.04, 63.96 → 64.45, 64.09 G (+0.4%) | 802, 840 → 822, 847 MiB |
+| flutter_api_samples | warm | 841 → 788 ms (−6.3% ± 0.7) | 8.48 → 7.60 G (−10.4% ± 0.6) | 273 → 272 MiB |
+| server_box | cold | 23911, 24171 → 24031, 24101 ms (+0.1%) | 259.45, 263.32 → 260.19, 260.79 G (−0.3%) | 3156, 3077 → 3129, 3122 MiB |
+| server_box | warm | 2438 → 2381 ms (−2.3% ± 1.0) | 25.04 → 24.34 G (−2.8% ± 0.5) | 750 → 750 MiB |
+| lotti | cold | 58038, 57739 → 57747, 57310 ms (−0.6%) | 572.69, 573.42 → 559.98, 564.04 G (−1.9%) | 4352, 4319 → 4485, 4327 MiB |
+| lotti | warm | 5415 → 4991 ms (−7.8% ± 0.5) | 63.86 → 56.88 G (−10.9% ± 0.3) | 1175 → 1179 MiB |
+
+Two more invocations gave the same warm changes: `flutter` −2.9% and −3.3%, `flutter_api_samples` −6.4% and −5.4%, `server_box` −2.6% and −2.0%, `lotti` −7.9% and −7.8%. In a cold profile of `lotti`, `Packages.packageForPath` took 1.22% of all instructions before, and 0.05% after.
 
 ### Limitations
 
