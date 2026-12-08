@@ -18,6 +18,16 @@ class PreferCollectionLiteralsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.prefer_collection_literals;
 
+  test_annotation() async {
+    await assertDiagnostics(
+      r'''
+@Map()
+void f() {}
+''',
+      [error(diag.constWithNonConst, 1, 5)],
+    );
+  }
+
   test_assignment() async {
     await assertNoDiagnostics(r'''
 import 'dart:collection';

@@ -49,6 +49,23 @@ class [!A!] {
 ''');
   }
 
+  test_constructorUsedInAnnotation() async {
+    // Known false positive: annotations are not visited, so `@_E()` is not
+    // seen as a use of the constructor outside of the class.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+class [!_E!] {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+}
+
+@_E()
+void f() {}
+''');
+  }
+
   test_extendsObject() async {
     await assertDiagnosticsFromMarkup(r'''
 class [!A!] extends Object {

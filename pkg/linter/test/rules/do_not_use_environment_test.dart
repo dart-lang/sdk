@@ -16,6 +16,16 @@ void main() {
 class DoNotUseEnvironmentTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.do_not_use_environment;
+
+  test_annotation() async {
+    // Known false negative: annotations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+@bool.fromEnvironment('key')
+void f() {}
+''');
+  }
+
   test_bool() async {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
