@@ -1,5 +1,7 @@
 ## 3.14.3
 
+**Released on:** 2026-12-08
+
 This is a patch release that:
 
 - Updates `dart migrate` to reject pub workspace roots instead of editing
