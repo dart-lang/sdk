@@ -583,6 +583,19 @@ class SourceClassBuilder extends ClassBuilderImpl
       TypeUse.classWithType,
       inferred: true,
     );
+    if (typeParameters != null) {
+      for (NominalParameterBuilder typeParameterBuilder in typeParameters!) {
+        Variance variance = computeVariance(
+          typeParameterBuilder.parameter,
+          mixedInType,
+        );
+        _reportSupertypeVarianceIfInvalid(
+          typeParameterBuilder,
+          variance,
+          mixedInType.classNode.name,
+        );
+      }
+    }
   }
 
   BodyBuilderContext createBodyBuilderContext() {
@@ -1114,35 +1127,26 @@ class SourceClassBuilder extends ClassBuilderImpl
     return false;
   }
 
+  /// Checks variance of this class's type parameters in the syntactic
+  /// [supertype] and replaces it with an invalid type builder if any check
+  /// fails.
   TypeBuilder _checkSupertype(TypeBuilder supertype) {
     if (typeParameters == null) return supertype;
     Message? message;
-    for (int i = 0; i < typeParameters!.length; ++i) {
-      NominalParameterBuilder typeParameterBuilder = typeParameters![i];
+    for (NominalParameterBuilder typeParameterBuilder in typeParameters!) {
       Variance variance = supertype
           .computeTypeParameterBuilderVariance(
             typeParameterBuilder,
             sourceLoader: libraryBuilder.loader,
           )
           .variance!;
-      if (!variance.greaterThanOrEqual(typeParameters![i].variance)) {
-        if (typeParameters![i].parameter.isLegacyCovariant) {
-          message = diag.invalidTypeParameterInSupertype.withArguments(
-            typeVariableName: typeParameters![i].name,
-            useVariance: variance.keyword,
-            supertypeName: supertype.typeName!.name,
-          );
-        } else {
-          message = diag.invalidTypeParameterInSupertypeWithVariance
-              .withArguments(
-                typeVariableVariance: typeParameters![i].variance.keyword,
-                typeVariableName: typeParameters![i].name,
-                useVariance: variance.keyword,
-                supertypeName: supertype.typeName!.name,
-              );
-        }
-        libraryBuilder.addProblem2(message, uriOffset);
-      }
+      message =
+          _reportSupertypeVarianceIfInvalid(
+            typeParameterBuilder,
+            variance,
+            supertype.typeName!.name,
+          ) ??
+          message;
     }
     if (message != null) {
       TypeName typeName = supertype.typeName!;
@@ -1162,6 +1166,37 @@ class SourceClassBuilder extends ClassBuilderImpl
       );
     }
     return supertype;
+  }
+
+  /// Reports a supertype variance error if [variance] is incompatible with
+  /// [typeParameterBuilder]'s declared variance, returning the reported
+  /// message or `null` if valid.
+  Message? _reportSupertypeVarianceIfInvalid(
+    NominalParameterBuilder typeParameterBuilder,
+    Variance variance,
+    String supertypeName,
+  ) {
+    if (!variance.greaterThanOrEqual(typeParameterBuilder.variance)) {
+      Message message;
+      if (typeParameterBuilder.parameter.isLegacyCovariant) {
+        message = diag.invalidTypeParameterInSupertype.withArguments(
+          typeVariableName: typeParameterBuilder.name,
+          useVariance: variance.keyword,
+          supertypeName: supertypeName,
+        );
+      } else {
+        message = diag.invalidTypeParameterInSupertypeWithVariance
+            .withArguments(
+              typeVariableVariance: typeParameterBuilder.variance.keyword,
+              typeVariableName: typeParameterBuilder.name,
+              useVariance: variance.keyword,
+              supertypeName: supertypeName,
+            );
+      }
+      libraryBuilder.addProblem2(message, uriOffset);
+      return message;
+    }
+    return null;
   }
 
   void checkVarianceInField(
