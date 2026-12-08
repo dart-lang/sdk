@@ -1,0 +1,17 @@
+class Invariant<inout T> {}
+
+class OutCovariantVar<out T>(covariant var T x);
+
+class InCovariantVarContra<in T>(covariant var void Function(T) f);
+
+class InoutCovariantVar<inout T>(covariant var T x);
+
+class OutCovariantVarContra<out T>(covariant var void Function(T) f);
+
+class InCovariantVar<in T>(covariant var T x);
+
+class OutCovariantVarInv<out T>(covariant var Invariant<T> x);
+
+class InCovariantVarInv<in T>(covariant var Invariant<T> x);
+
+void test() {}
