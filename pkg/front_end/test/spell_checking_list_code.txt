@@ -2027,6 +2027,7 @@ telemetry
 tell
 tells
 temp
+templates
 temporaries
 temps
 tempting

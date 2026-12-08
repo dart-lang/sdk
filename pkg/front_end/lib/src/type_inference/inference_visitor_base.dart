@@ -320,9 +320,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   /// [assignedNode] is the internal node for the expression that is being
   /// checked for assignability.
   ///
-  /// If [nullabilityErrorTemplate] is provided, it's used instead of
-  /// [errorTemplate] when the expression would be assignable if
-  /// [expectedType] were nullable (see [reportAssignabilityErrors]).
+  /// Errors are reported use using [errorTemplates].
   Expression ensureAssignable(
     DartType expectedType,
     DartType expressionType,
@@ -332,20 +330,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     DartType? runtimeCheckedType,
     bool isVoidAllowed = false,
     bool coerceExpression = true,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    errorTemplate,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    nullabilityErrorTemplate,
+    AssignabilityErrors errorTemplates = invalidAssignment,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
@@ -357,8 +342,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       runtimeCheckedType: runtimeCheckedType,
       isVoidAllowed: isVoidAllowed,
       coerceExpression: coerceExpression,
-      errorTemplate: errorTemplate,
-      nullabilityErrorTemplate: nullabilityErrorTemplate,
+      errorTemplates: errorTemplates,
       whyNotPromoted: whyNotPromoted,
       assignedNode: assignedNode,
     ).expression;
@@ -450,7 +434,8 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     }
   }
 
-  /// Performs assignability checks on an expression
+  /// Performs assignability checks on an expression, reporting any error using
+  /// [errorTemplates].
   ///
   /// [inferenceResult.expression] of type [inferenceResult.inferredType] is
   /// checked for assignability to [contextType]. The errors are reported on the
@@ -463,11 +448,6 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   ///
   /// [assignedNode] is the internal node for the expression that is being
   /// checked for assignability.
-  ///
-  /// If [nullabilityErrorTemplate] is provided, it's used instead of
-  /// [errorTemplate] when the expression would be assignable if
-  /// [contextType] were nullable, unless the expression's type is
-  /// `Null` (or `Never?`, or a type parameter type bounded by one of these).
   ExpressionInferenceResult reportAssignabilityErrors(
     DartType contextType,
     ExpressionInferenceResult inferenceResult, {
@@ -476,25 +456,10 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     DartType? runtimeCheckedType,
     bool isVoidAllowed = false,
     bool isCoercionAllowed = true,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    errorTemplate,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    nullabilityErrorTemplate,
+    AssignabilityErrors errorTemplates = invalidAssignment,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
-    errorTemplate ??= diag.invalidAssignmentError;
-
     fileOffset ??= inferenceResult.expression.fileOffset;
     contextType = computeGreatestClosure(contextType);
 
@@ -539,7 +504,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
           expression: expression,
           expressionType: expressionType,
           contextType: contextType,
-          message: errorTemplate.withArguments(
+          message: errorTemplates.regular.withArguments(
             actualType: expressionType,
             expectedType: declaredContextType ?? contextType,
           ),
@@ -574,10 +539,10 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
           })
         >
         template =
-            nullabilityErrorTemplate != null &&
+            errorTemplates.nullability != null &&
                 !coreTypes.isNull(expressionType.nonTypeParameterBound)
-            ? nullabilityErrorTemplate
-            : errorTemplate;
+            ? errorTemplates.nullability!
+            : errorTemplates.regular;
         if (expressionType == assignabilityResult.subtype &&
             contextType == assignabilityResult.supertype &&
             expression is! NullLiteral &&
@@ -630,8 +595,6 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   ///
   /// [assignedNode] is the internal node for the expression that is being
   /// checked for assignability.
-  ///
-  /// See [ensureAssignable] for the meaning of [nullabilityErrorTemplate].
   ExpressionInferenceResult ensureAssignableResult(
     DartType contextType,
     ExpressionInferenceResult inferenceResult, {
@@ -640,20 +603,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     DartType? runtimeCheckedType,
     bool isVoidAllowed = false,
     bool coerceExpression = true,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    errorTemplate,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    nullabilityErrorTemplate,
+    AssignabilityErrors errorTemplates = invalidAssignment,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
@@ -681,8 +631,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       runtimeCheckedType: runtimeCheckedType,
       isVoidAllowed: isVoidAllowed,
       isCoercionAllowed: coerceExpression,
-      errorTemplate: errorTemplate,
-      nullabilityErrorTemplate: nullabilityErrorTemplate,
+      errorTemplates: errorTemplates,
       whyNotPromoted: whyNotPromoted,
       assignedNode: assignedNode,
     );
@@ -2172,7 +2121,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
             argumentResultToCheck,
             isVoidAllowed: expectedType is VoidType,
             isCoercionAllowed: argumentInfo.coerceExpression,
-            errorTemplate: diag.argumentTypeNotAssignable,
+            errorTemplates: argumentTypeNotAssignable,
             assignedNode: argumentInfo.argument,
           );
         } else {
@@ -2182,7 +2131,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
             isVoidAllowed: expectedType is VoidType,
             coerceExpression: argumentInfo.coerceExpression,
             assignedNode: argumentInfo.argument,
-            errorTemplate: diag.argumentTypeNotAssignable,
+            errorTemplates: argumentTypeNotAssignable,
           );
         }
 

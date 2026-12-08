@@ -31,7 +31,6 @@ import 'package:kernel/text/ast_to_text.dart' show Precedence;
 
 import '../base/problems.dart' show unsupported;
 import '../builder/declaration_builders.dart';
-import '../codes/diagnostic.dart' as diag;
 import '../type_inference/context_allocation_strategy.dart';
 import '../type_inference/element_inference.dart';
 import '../type_inference/inference_results.dart';
@@ -5902,7 +5901,7 @@ class SingleVariableDeclarationForInElement extends _BaseForInElement {
             loopVariableType,
             canary,
             isVoidAllowed: true,
-            errorTemplate: diag.forInLoopElementTypeNotAssignable,
+            errorTemplates: forInLoopElementType,
             assignedNode: this,
           );
       if (!identical(assignmentResult, canary)) {

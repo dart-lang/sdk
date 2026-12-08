@@ -696,3 +696,79 @@ class PatternForVariablesResult({
   required final List<VariableDeclaration> intermediateVariables,
   required final PatternVariableDeclaration patternVariableDeclaration,
 });
+
+typedef AssignabilityErrorTemplates =
+    Template<
+      Message Function({
+        required DartType actualType,
+        required DartType expectedType,
+      })
+    >;
+
+/// Error templates used for reporting assignability errors of an expression
+/// type against a context type.
+class const AssignabilityErrors(
+  /// The default template used for reporting an assignability error.
+  final AssignabilityErrorTemplates regular, [
+
+  /// If provided, [nullability] is used instead of [regular] when the
+  /// expression type would be assignable if context type were nullable, unless
+  /// the expression type is `Null` (or `Never?`, or a type parameter type
+  /// bounded by one of these).
+  final AssignabilityErrorTemplates? nullability,
+]);
+
+/// Error templates used for invalid assignments, like
+///
+///     m(String s) {
+///       int i = s; // error
+///     }
+const AssignabilityErrors invalidAssignment = const AssignabilityErrors(
+  diag.invalidAssignmentError,
+);
+
+/// Error templates used for invalid for in loop element types, like
+///
+///     m(List<String> list) {
+///       for (int i in list) { // error }
+///     }
+const AssignabilityErrors forInLoopElementType = const AssignabilityErrors(
+  diag.forInLoopElementTypeNotAssignable,
+);
+
+/// Error templates used for invalid for in loop iterable types, like
+///
+///     m(String s) {
+///       for (var e in s) { // error }
+///     }
+const AssignabilityErrors forInLoopTypeNotIterable = const AssignabilityErrors(
+  diag.forInLoopTypeNotIterable,
+  diag.forInLoopTypeNotIterableNullability,
+);
+
+/// Error templates used for invalid return type, like
+///
+///     int m(String s) {
+///       return s; // error
+///     }
+const AssignabilityErrors invalidReturn = const AssignabilityErrors(
+  diag.invalidReturn,
+);
+
+/// Error templates used for invalid return type in async methods, like
+///
+///     Future<int> m(String s) async {
+///       return s; // error
+///     }
+const AssignabilityErrors invalidReturnAsync = const AssignabilityErrors(
+  diag.invalidReturnAsync,
+);
+
+/// Error templates used for argument types, like
+///
+///     m(String s) {
+///       m(0); // error
+///     }
+const AssignabilityErrors argumentTypeNotAssignable = const AssignabilityErrors(
+  diag.argumentTypeNotAssignable,
+);
