@@ -151,6 +151,19 @@ class _E {
     );
   }
 
+  test_no_lint_constructorUsedInsideClass_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+class _E {
+  static const _E a = _E();
+  static const _E b = _E();
+
+  const _E();
+
+  static _E get e => .new();
+}
+''');
+  }
+
   test_no_lint_constructorUsedOutsideClass() async {
     await assertNoDiagnostics(r'''
 class _E {
@@ -396,6 +409,21 @@ class [!_E!] {
 }
 
 _E e = _E.withValue(0);
+''');
+  }
+
+  test_referencedFactoryConstructor_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class [!_E!] {
+  static const _E c = _E();
+  static const _E d = _E();
+
+  const _E();
+
+  factory _E.withValue(int x) => c;
+}
+
+_E e = .withValue(0);
 ''');
   }
 
