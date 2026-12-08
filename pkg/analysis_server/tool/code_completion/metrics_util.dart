@@ -247,7 +247,7 @@ class DistributionComputer {
   /// Set the state of this computer to the state recorded in the decoded JSON
   /// [map].
   void fromJson(Map<String, dynamic> map) {
-    buckets = map['buckets'] as List<int>;
+    buckets = (map['buckets'] as List<dynamic>).cast<int>().toList();
   }
 
   /// Return a map used to represent this computer in a JSON structure.

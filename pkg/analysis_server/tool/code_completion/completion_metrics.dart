@@ -99,13 +99,17 @@ Future<void> main(List<String> args) async {
     var computer = CompletionQualityMetricsComputer('', options);
     for (var child in dir.getChildren()) {
       if (child is File) {
-        var metricsList =
-            (json.decode(child.readAsStringSync()) as List<dynamic>)
-                .map(
-                  (map) =>
-                      CompletionMetrics.fromJson(map as Map<String, dynamic>),
-                )
-                .toList();
+        var decoded =
+            json.decode(child.readAsStringSync()) as Map<String, dynamic>;
+        rankComparison.addData(
+          Counter('')
+            ..fromJson(decoded['rankComparison'] as Map<String, dynamic>),
+        );
+        var metricsList = (decoded['metrics'] as List<dynamic>)
+            .map(
+              (map) => CompletionMetrics.fromJson(map as Map<String, dynamic>),
+            )
+            .toList();
         if (targetMetrics.isEmpty) {
           targetMetrics.addAll(metricsList);
         } else if (targetMetrics.length != metricsList.length) {
@@ -135,9 +139,12 @@ Future<void> main(List<String> args) async {
 
   if (result.wasParsed('mapFile')) {
     var mapFile = provider.getFile(result['mapFile'] as String);
-    var map = computer.targetMetrics
-        .map((metrics) => metrics.toJson())
-        .toList();
+    var map = {
+      'rankComparison': rankComparison.toJson(),
+      'metrics': computer.targetMetrics
+          .map((metrics) => metrics.toJson())
+          .toList(),
+    };
     mapFile.writeAsStringSync(json.encode(map));
   } else {
     computer.printResults();
@@ -441,7 +448,7 @@ class CompletionMetrics {
       map['meanCompletionMS'] as Map<String, dynamic>,
     );
     metrics.percentileCompletionMS.fromJson(
-      map['percentileMS'] as Map<String, dynamic>,
+      map['percentileCompletionMS'] as Map<String, dynamic>,
     );
     metrics.distributionCompletionMS.fromJson(
       map['distributionCompletionMS'] as Map<String, dynamic>,
@@ -1010,7 +1017,10 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
       var features =
           listener.featureMap[suggestion] ??
           MetricsSuggestionListener.noFeatures;
-      var actualSuggestion = SuggestionData(suggestion, features);
+      var actualSuggestion = SuggestionData.fromSuggestion(
+        suggestion,
+        features,
+      );
       List<SuggestionData>? topSuggestions;
       Map<PreciseRelevance, int>? precedingRelevanceCounts;
       if (options.printWorstResults) {
@@ -1019,7 +1029,10 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
             MetricsSuggestionListener.noFeatures;
         topSuggestions = suggestions
             .sublist(0, math.min(10, suggestions.length))
-            .map((suggestion) => SuggestionData(suggestion, features))
+            .map(
+              (suggestion) =>
+                  SuggestionData.fromSuggestion(suggestion, features),
+            )
             .toList();
         precedingRelevanceCounts = <PreciseRelevance, int>{};
         for (var i = 0; i < rank - 1; i++) {
@@ -1621,12 +1634,11 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
 
   void _printWorstResults(String title, List<CompletionResult> worstResults) {
     List<String> suggestionRow(int rank, SuggestionData data) {
-      var suggestion = data.suggestion;
       return [
         rank.toString(),
-        suggestion.relevanceScore.toString(),
-        suggestion.completion,
-        suggestion.kind.toString(),
+        data.relevanceScore.toString(),
+        data.completion,
+        data.kind.toString(),
       ];
     }
 
@@ -1739,6 +1751,8 @@ class CompletionResult {
 
   final Map<PreciseRelevance, int>? precedingRelevanceCounts;
 
+  final CompletionGroup? _group;
+
   new(
     this.place,
     this.request,
@@ -1747,8 +1761,9 @@ class CompletionResult {
     this.precedingRelevanceCounts,
     this.expectedCompletion,
     this.completionLocation,
-    this.elapsedMS,
-  );
+    this.elapsedMS, [
+    this._group,
+  ]);
 
   /// Return an instance extracted from the decoded JSON [map].
   factory fromJson(Map<String, dynamic> map) {
@@ -1756,18 +1771,19 @@ class CompletionResult {
     var actualSuggestion = SuggestionData.fromJson(
       map['actualSuggestion'] as Map<String, dynamic>,
     );
-    var topSuggestions = (map['topSuggestions'] as List<dynamic>)
-        .map((map) => SuggestionData.fromJson(map as Map<String, dynamic>))
+    var topSuggestions = (map['topSuggestions'] as List<dynamic>?)
+        ?.map((map) => SuggestionData.fromJson(map as Map<String, dynamic>))
         .toList();
     var precedingRelevanceCounts =
-        (map['precedingRelevanceCounts'] as Map<String, dynamic>).map(
+        (map['precedingRelevanceCounts'] as Map<String, dynamic>?)?.map(
           (key, value) => MapEntry(PreciseRelevance.parse(key), value as int),
         );
     var expectedCompletion = ExpectedCompletion.fromJson(
       map['expectedCompletion'] as Map<String, dynamic>,
     );
-    var completionLocation = map['completionLocation'] as String;
+    var completionLocation = map['completionLocation'] as String?;
     var elapsedMS = map['elapsedMS'] as int;
+    var group = CompletionGroup.values[map['group'] as int];
     return CompletionResult(
       place,
       null,
@@ -1777,12 +1793,14 @@ class CompletionResult {
       expectedCompletion,
       completionLocation,
       elapsedMS,
+      group,
     );
   }
 
   /// Return the completion group for the location at which completion was
   /// requested.
   CompletionGroup get group {
+    if (_group != null) return _group;
     var entity = expectedCompletion.syntacticEntity;
     var element = _getElement(entity);
     if (element != null) {
@@ -1852,6 +1870,7 @@ class CompletionResult {
       'expectedCompletion': expectedCompletion.toJson(),
       'completionLocation': completionLocation,
       'elapsedMS': elapsedMS,
+      'group': group.index,
     };
   }
 
@@ -2063,27 +2082,39 @@ class ShadowedCompletion {
 
 /// The information being remembered about an individual suggestion.
 class SuggestionData {
-  /// The suggestion that was produced.
-  CandidateSuggestion suggestion;
+  final String completion;
+  final List<double> features;
+  final protocol.CompletionSuggestionKind? kind;
+  final PreciseRelevance relevanceScore;
 
-  /// The values of the features used to compute the suggestion.
-  List<double> features;
-
-  new(this.suggestion, this.features);
+  new(this.completion, this.features, this.kind, this.relevanceScore);
 
   /// Return an instance extracted from the decoded JSON [map].
   factory fromJson(Map<String, dynamic> map) {
-    throw UnimplementedError();
-    // return SuggestionData(
-    //   CandidateSuggestion.fromJson(map['suggestion'] as Map<String, Object?>),
-    //   (map['features'] as List<dynamic>).cast<double>(),
-    // );
+    return SuggestionData(
+      map['completion'] as String,
+      (map['features'] as List<dynamic>).cast<double>().toList(),
+      switch (map['kind']) {
+        String name => protocol.CompletionSuggestionKind.values.byName(name),
+        _ => null,
+      },
+      PreciseRelevance.parse(map['relevanceScore'] as String),
+    );
   }
+
+  new fromSuggestion(CandidateSuggestion suggestion, this.features)
+    : completion = suggestion.completion,
+      kind = suggestion.kind,
+      relevanceScore = suggestion.relevanceScore;
 
   /// Return a map used to represent this suggestion data in a JSON structure.
   Map<String, dynamic> toJson() {
-    throw UnimplementedError();
-    // return {'suggestion': suggestion.toJson(), 'features': features};
+    return {
+      'completion': completion,
+      'features': features,
+      if (kind case var kind?) 'kind': kind.name,
+      'relevanceScore': relevanceScore.toString(),
+    };
   }
 }
 

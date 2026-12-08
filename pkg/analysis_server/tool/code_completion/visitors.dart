@@ -118,7 +118,7 @@ class ExpectedCompletion {
       'offset': _entity.offset,
       'lineNumber': _lineNumber,
       'columnNumber': _columnNumber,
-      'completionString': _completionString,
+      'completionString': completion,
       if (kind != null) 'kind': kind.toJson(),
       if (elementKind != null) 'elementKind': elementKind.toJson(),
     };
