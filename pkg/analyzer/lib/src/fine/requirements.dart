@@ -917,8 +917,6 @@ class RequirementsManifest {
 
   final Set<Uri> _excludedLibraries = {};
 
-  int _recordingLockLevel = 0;
-
   final List<InstanceElementRequirementState> _instanceElementStates = [];
   final List<LibraryElementRequirementState> _libraryElementStates = [];
   final List<PrefixScopeRequirementState> _prefixScopeStates = [];
@@ -1750,10 +1748,6 @@ class RequirementsManifest {
   }
 
   void record_classElement_allSubtypes({required ClassElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var itemRequirements = _getInterfaceItem(element);
     if (itemRequirements == null) {
       return;
@@ -1769,10 +1763,6 @@ class RequirementsManifest {
   void record_classElement_directSubtypesOfSealed({
     required ClassElementImpl element,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var itemRequirements = _getInterfaceItem(element);
     if (itemRequirements == null) {
       return;
@@ -1818,10 +1808,6 @@ class RequirementsManifest {
   }) {
     assert(!id.asLookupName.isSetter);
 
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     state._ensureFor(this, importedLibraries);
     state._names.add(id);
   }
@@ -1829,10 +1815,6 @@ class RequirementsManifest {
   void record_instanceElement_constructors({
     required InterfaceElementImpl element,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var itemRequirements = _getInterfaceItem(element);
     if (itemRequirements == null) {
       return;
@@ -1851,10 +1833,6 @@ class RequirementsManifest {
   }
 
   void record_instanceElement_fields({required InstanceElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var itemRequirements = _getInstanceItem(element);
     if (itemRequirements == null) {
       return;
@@ -1938,10 +1916,6 @@ class RequirementsManifest {
   }
 
   void record_instanceElement_getters({required InstanceElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var itemRequirements = _getInstanceItem(element);
     if (itemRequirements == null) {
       return;
@@ -1956,10 +1930,6 @@ class RequirementsManifest {
   }
 
   void record_instanceElement_methods({required InstanceElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var itemRequirements = _getInstanceItem(element);
     if (itemRequirements == null) {
       return;
@@ -1974,10 +1944,6 @@ class RequirementsManifest {
   }
 
   void record_instanceElement_setters({required InstanceElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var itemRequirements = _getInstanceItem(element);
     if (itemRequirements == null) {
       return;
@@ -2087,10 +2053,6 @@ class RequirementsManifest {
   }
 
   void record_library_allClasses({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2103,10 +2065,6 @@ class RequirementsManifest {
   }
 
   void record_library_allEnums({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2121,10 +2079,6 @@ class RequirementsManifest {
   void record_library_allExportedTopLevels({
     required LibraryElementImpl element,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2135,10 +2089,6 @@ class RequirementsManifest {
   }
 
   void record_library_allExtensions({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2151,10 +2101,6 @@ class RequirementsManifest {
   }
 
   void record_library_allExtensionTypes({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2167,10 +2113,6 @@ class RequirementsManifest {
   }
 
   void record_library_allGetters({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2183,10 +2125,6 @@ class RequirementsManifest {
   }
 
   void record_library_allMixins({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2199,10 +2137,6 @@ class RequirementsManifest {
   }
 
   void record_library_allSetters({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2217,10 +2151,6 @@ class RequirementsManifest {
   void record_library_allTopLevelFunctions({
     required LibraryElementImpl element,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2235,10 +2165,6 @@ class RequirementsManifest {
   void record_library_allTopLevelVariables({
     required LibraryElementImpl element,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2251,10 +2177,6 @@ class RequirementsManifest {
   }
 
   void record_library_allTypeAliases({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2267,10 +2189,6 @@ class RequirementsManifest {
   }
 
   void record_library_entryPoint({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2283,10 +2201,6 @@ class RequirementsManifest {
   }
 
   void record_library_exportedLibraries({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2305,10 +2219,6 @@ class RequirementsManifest {
     required LibraryElementImpl element,
     required String name,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2328,10 +2238,6 @@ class RequirementsManifest {
   }
 
   void record_library_featureSet({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2432,10 +2338,6 @@ class RequirementsManifest {
   }
 
   void record_library_getName({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2510,10 +2412,6 @@ class RequirementsManifest {
   void record_library_isOriginNotExistingFile({
     required LibraryElementImpl element,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2524,10 +2422,6 @@ class RequirementsManifest {
   }
 
   void record_library_isSynthetic({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2538,10 +2432,6 @@ class RequirementsManifest {
   }
 
   void record_library_languageVersion({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2552,10 +2442,6 @@ class RequirementsManifest {
   }
 
   void record_library_metadata({required LibraryElementImpl element}) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     var manifest = element.manifest?.ids;
     if (manifest == null) {
       return;
@@ -2571,10 +2457,6 @@ class RequirementsManifest {
   void record_libraryFragmentScope_accessibleExtensions({
     required List<LibraryElementImpl> importedLibraries,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     for (var importedLibrary in importedLibraries) {
       if (importedLibrary.manifest?.ids case var manifest?) {
         var libraryRequirements = _getLibraryRequirements(importedLibrary);
@@ -2604,10 +2486,6 @@ class RequirementsManifest {
     required Object target,
     required String method,
   }) {
-    if (_recordingLockLevel != 0) {
-      return;
-    }
-
     Uri? targetElementLibraryUri;
     String? targetElementName;
     if (target case ElementImpl targetElement) {
@@ -2995,17 +2873,23 @@ extension RequirementsManifestExtension on RequirementsManifest? {
     return untracked(reason: 'Included in ID', operation: operation);
   }
 
+  /// Executes the given [operation] without recording dependencies.
+  ///
+  /// Dependencies are recorded only into [globalResultRequirements], so it is
+  /// `null` during [operation], and nothing that [operation] calls, directly
+  /// or not, records anything.
   T untracked<T>({required String reason, required T Function() operation}) {
     var self = this;
     if (self == null) {
       return operation();
-    } else {
-      self._recordingLockLevel++;
-      try {
-        return operation();
-      } finally {
-        self._recordingLockLevel--;
-      }
+    }
+
+    assert(identical(self, globalResultRequirements));
+    globalResultRequirements = null;
+    try {
+      return operation();
+    } finally {
+      globalResultRequirements = self;
     }
   }
 }

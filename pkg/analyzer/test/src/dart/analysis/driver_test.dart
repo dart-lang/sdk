@@ -11777,6 +11777,137 @@ class A {
     );
   }
 
+  test_dependency_class_instanceMethod_add_constantInitializer_combinedMember_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+abstract class A {
+  Future<void> get foo;
+}
+abstract class B {
+  Future<dynamic> get foo;
+}
+abstract class X implements A, B {}
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+const X x = throw 0;
+const Object? v = x.foo;
+''');
+    await driverFor(a).getLibraryByUri('package:test/b.dart');
+    await disposeAnalysisContextCollection();
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'b.dart';
+void f() {
+  v;
+}
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] reuseLinkedBundle
+  package:test/b.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredFunctions
+      f: #M0
+    exportMapId: #M1
+    exportMap
+      f: #M0
+  requirements
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/b.dart
+        libraryMetadataId: #M2
+        exportMapId: #M3
+        exportMap
+          v: #M4
+          v=: <null>
+        reExportDeprecatedOnly
+          v: false
+        requestedDeclaredVariables
+          v: #M5
+[status] idle
+''',
+      updatedA: r'''
+abstract class A {
+  Future<void> get foo;
+  void bar();
+}
+abstract class B {
+  Future<dynamic> get foo;
+}
+abstract class X implements A, B {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M6(new)
+        declaredFields
+          foo: #M7(new)
+        declaredGetters
+          foo: #M8(new)
+        declaredMethods
+          bar: #M9(new)
+        interface: #M10(new)
+          map
+            bar: #M9(new)
+            foo: #M8(new)
+      B: #M11(new)
+        declaredFields
+          foo: #M12(new)
+        declaredGetters
+          foo: #M13(new)
+        interface: #M14(new)
+          map
+            foo: #M13(new)
+      X: #M15(new)
+        interface: #M16(new)
+          map
+            bar: #M9(new)
+            foo: #M17(new)
+          combinedIds
+            [#M8(new), #M13(new)]: #M17(new)
+          inherited
+            bar: #M9(new)
+            foo: #M17(new)
+    exportMapId: #M18(new)
+    exportMap
+      A: #M6(new)
+      B: #M11(new)
+      X: #M15(new)
+  requirements
+[operation] reuseLinkedBundle
+  package:test/b.dart
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] getErrorsFromBytes
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[status] idle
+''',
+    );
+  }
+
   test_dependency_class_instanceMethod_add_getMethods() async {
     _ManualRequirements.install((state) {
       var A = state.singleUnit.scopeInstanceElement('A');
