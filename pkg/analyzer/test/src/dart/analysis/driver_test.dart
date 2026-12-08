@@ -11780,6 +11780,7 @@ class A {
   test_dependency_class_instanceMethod_add_constantInitializer_combinedMember_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -11815,16 +11816,58 @@ void f() {
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredFields
+          foo: #M1
+        declaredGetters
+          foo: #M2
+        interface: #M3
+          map
+            foo: #M2
+      B: #M4
+        declaredFields
+          foo: #M5
+        declaredGetters
+          foo: #M6
+        interface: #M7
+          map
+            foo: #M6
+      X: #M8
+        interface: #M9
+          map
+            foo: #M10
+          combinedIds
+            [#M2, #M6]: #M10
+          inherited
+            foo: #M10
+    exportMapId: #M11
+    exportMap
+      A: #M0
+      B: #M4
+      X: #M8
 [operation] reuseLinkedBundle
   package:test/b.dart
+    hashForRequirements: #H1
+    declaredGetters
+      v: #M12
+      x: #M13
+    declaredVariables
+      v: #M14
+      x: #M15
+    exportMapId: #M16
+    exportMap
+      v: #M12
+      x: #M13
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H0
+    hashForRequirements: #H2
     declaredFunctions
-      f: #M0
-    exportMapId: #M1
+      f: #M17
+    exportMapId: #M18
     exportMap
-      f: #M0
+      f: #M17
   requirements
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -11834,15 +11877,15 @@ void f() {
   requirements
     libraries
       package:test/b.dart
-        libraryMetadataId: #M2
-        exportMapId: #M3
+        libraryMetadataId: #M19
+        exportMapId: #M16
         exportMap
-          v: #M4
+          v: #M12
           v=: <null>
         reExportDeprecatedOnly
           v: false
         requestedDeclaredVariables
-          v: #M5
+          v: #M14
 [status] idle
 ''',
       updatedA: r'''
@@ -11859,47 +11902,64 @@ abstract class X implements A, B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H3(new)
     declaredClasses
-      A: #M6(new)
+      A: #M0
         declaredFields
-          foo: #M7(new)
+          foo: #M1
         declaredGetters
-          foo: #M8(new)
+          foo: #M2
         declaredMethods
-          bar: #M9(new)
-        interface: #M10(new)
+          bar: #M20(new)
+        interface: #M21(new)
           map
-            bar: #M9(new)
-            foo: #M8(new)
-      B: #M11(new)
+            bar: #M20(new)
+            foo: #M2
+      B: #M4
         declaredFields
-          foo: #M12(new)
+          foo: #M5
         declaredGetters
-          foo: #M13(new)
-        interface: #M14(new)
+          foo: #M6
+        interface: #M7
           map
-            foo: #M13(new)
-      X: #M15(new)
-        interface: #M16(new)
+            foo: #M6
+      X: #M8
+        interface: #M22(new)
           map
-            bar: #M9(new)
-            foo: #M17(new)
+            bar: #M20(new)
+            foo: #M10
           combinedIds
-            [#M8(new), #M13(new)]: #M17(new)
+            [#M2, #M6]: #M10
           inherited
-            bar: #M9(new)
-            foo: #M17(new)
-    exportMapId: #M18(new)
+            bar: #M20(new)
+            foo: #M10
+    exportMapId: #M11
     exportMap
-      A: #M6(new)
-      B: #M11(new)
-      X: #M15(new)
+      A: #M0
+      B: #M4
+      X: #M8
   requirements
 [operation] reuseLinkedBundle
   package:test/b.dart
+    hashForRequirements: #H1
+    declaredGetters
+      v: #M12
+      x: #M13
+    declaredVariables
+      v: #M14
+      x: #M15
+    exportMapId: #M16
+    exportMap
+      v: #M12
+      x: #M13
 [operation] reuseLinkedBundle
   package:test/test.dart
+    hashForRequirements: #H2
+    declaredFunctions
+      f: #M17
+    exportMapId: #M18
+    exportMap
+      f: #M17
 [operation] getErrorsFromBytes
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27070,6 +27130,7 @@ mixin M {}
   test_dependency_classTypeAlias_namedConstructor_add_getConstructors_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -27100,10 +27161,28 @@ import 'a.dart';
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          foo: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H0
-    exportMapId: #M0
+    hashForRequirements: #H1
+    exportMapId: #M8
   requirements
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -27113,8 +27192,8 @@ import 'a.dart';
   requirements
     libraries
       package:test/a.dart
-        libraryMetadataId: #M1
-        exportMapId: #M2
+        libraryMetadataId: #M9
+        exportMapId: #M7
         exportMap
           B: #M3
           B=: <null>
@@ -27123,7 +27202,7 @@ import 'a.dart';
         interfaces
           B
             allDeclaredConstructors: []
-            allInheritedConstructors: #M4
+            allInheritedConstructors: #M1
 [status] idle
 ''',
       updatedA: r'''
@@ -27138,37 +27217,39 @@ mixin M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M5(new)
+      A: #M0
         declaredConstructors
-          bar: #M6(new)
-          foo: #M4
-        interface: #M7(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M6(new)
-          foo: #M4
-        interface: #M8(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M4
     declaredMixins
-      M: #M9(new)
-        interface: #M10(new)
-    exportMapId: #M2
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
     exportMap
-      A: #M5(new)
+      A: #M0
       B: #M3
-      M: #M9(new)
+      M: #M5
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
+    hashForRequirements: #H1
+    exportMapId: #M8
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
   interfaceChildrenIdsMismatch
     libraryUri: package:test/a.dart
     interfaceName: B
     childrenPropertyName: inheritedConstructors
-    expectedIds: #M4
-    actualIds: #M4 #M6(new)
+    expectedIds: #M1
+    actualIds: #M1 #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27177,8 +27258,8 @@ mixin M {}
   requirements
     libraries
       package:test/a.dart
-        libraryMetadataId: #M1
-        exportMapId: #M2
+        libraryMetadataId: #M9
+        exportMapId: #M7
         exportMap
           B: #M3
           B=: <null>
@@ -27187,7 +27268,7 @@ mixin M {}
         interfaces
           B
             allDeclaredConstructors: []
-            allInheritedConstructors: #M4 #M6(new)
+            allInheritedConstructors: #M1 #M10(new)
 [status] idle
 ''',
     );
@@ -27196,6 +27277,7 @@ mixin M {}
   test_dependency_classTypeAlias_namedConstructor_add_getFields_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -27226,10 +27308,28 @@ import 'a.dart';
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          foo: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H0
-    exportMapId: #M0
+    hashForRequirements: #H1
+    exportMapId: #M8
   requirements
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -27239,8 +27339,8 @@ import 'a.dart';
   requirements
     libraries
       package:test/a.dart
-        libraryMetadataId: #M1
-        exportMapId: #M2
+        libraryMetadataId: #M9
+        exportMapId: #M7
         exportMap
           B: #M3
           B=: <null>
@@ -27263,29 +27363,31 @@ mixin M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M4(new)
+      A: #M0
         declaredConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M7(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M8(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M4
     declaredMixins
-      M: #M9(new)
-        interface: #M10(new)
-    exportMapId: #M2
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
     exportMap
-      A: #M4(new)
+      A: #M0
       B: #M3
-      M: #M9(new)
+      M: #M5
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
+    hashForRequirements: #H1
+    exportMapId: #M8
 [operation] getErrorsFromBytes
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27297,6 +27399,7 @@ mixin M {}
   test_dependency_classTypeAlias_namedConstructor_add_getGetters_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -27327,10 +27430,28 @@ import 'a.dart';
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          foo: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H0
-    exportMapId: #M0
+    hashForRequirements: #H1
+    exportMapId: #M8
   requirements
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -27340,8 +27461,8 @@ import 'a.dart';
   requirements
     libraries
       package:test/a.dart
-        libraryMetadataId: #M1
-        exportMapId: #M2
+        libraryMetadataId: #M9
+        exportMapId: #M7
         exportMap
           B: #M3
           B=: <null>
@@ -27364,29 +27485,31 @@ mixin M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M4(new)
+      A: #M0
         declaredConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M7(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M8(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M4
     declaredMixins
-      M: #M9(new)
-        interface: #M10(new)
-    exportMapId: #M2
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
     exportMap
-      A: #M4(new)
+      A: #M0
       B: #M3
-      M: #M9(new)
+      M: #M5
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
+    hashForRequirements: #H1
+    exportMapId: #M8
 [operation] getErrorsFromBytes
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27398,6 +27521,7 @@ mixin M {}
   test_dependency_classTypeAlias_namedConstructor_add_getMethods_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -27428,10 +27552,28 @@ import 'a.dart';
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          foo: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H0
-    exportMapId: #M0
+    hashForRequirements: #H1
+    exportMapId: #M8
   requirements
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -27441,8 +27583,8 @@ import 'a.dart';
   requirements
     libraries
       package:test/a.dart
-        libraryMetadataId: #M1
-        exportMapId: #M2
+        libraryMetadataId: #M9
+        exportMapId: #M7
         exportMap
           B: #M3
           B=: <null>
@@ -27465,29 +27607,31 @@ mixin M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M4(new)
+      A: #M0
         declaredConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M7(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M8(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M4
     declaredMixins
-      M: #M9(new)
-        interface: #M10(new)
-    exportMapId: #M2
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
     exportMap
-      A: #M4(new)
+      A: #M0
       B: #M3
-      M: #M9(new)
+      M: #M5
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
+    hashForRequirements: #H1
+    exportMapId: #M8
 [operation] getErrorsFromBytes
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27499,6 +27643,7 @@ mixin M {}
   test_dependency_classTypeAlias_namedConstructor_add_getSetters_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -27529,10 +27674,28 @@ import 'a.dart';
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          foo: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H0
-    exportMapId: #M0
+    hashForRequirements: #H1
+    exportMapId: #M8
   requirements
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -27542,8 +27705,8 @@ import 'a.dart';
   requirements
     libraries
       package:test/a.dart
-        libraryMetadataId: #M1
-        exportMapId: #M2
+        libraryMetadataId: #M9
+        exportMapId: #M7
         exportMap
           B: #M3
           B=: <null>
@@ -27566,29 +27729,31 @@ mixin M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M4(new)
+      A: #M0
         declaredConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M7(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M5(new)
-          foo: #M6(new)
-        interface: #M8(new)
+          bar: #M10(new)
+          foo: #M1
+        interface: #M4
     declaredMixins
-      M: #M9(new)
-        interface: #M10(new)
-    exportMapId: #M2
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
     exportMap
-      A: #M4(new)
+      A: #M0
       B: #M3
-      M: #M9(new)
+      M: #M5
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
+    hashForRequirements: #H1
+    exportMapId: #M8
 [operation] getErrorsFromBytes
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -51199,6 +51364,7 @@ final _foo = 0;
   test_dependency_topLevelVariable_change_constantValue_importPrefixed_other_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -51223,27 +51389,38 @@ const b = a;
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
-[operation] linkLibraryCycle
-  package:test/test.dart
     hashForRequirements: #H0
     declaredGetters
-      b: #M0
+      a: #M0
+      c: #M1
     declaredVariables
-      b: #M1
-    exportMapId: #M2
+      a: #M2
+      c: #M3
+    exportMapId: #M4
     exportMap
-      b: #M0
+      a: #M0
+      c: #M1
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      b: #M5
+    declaredVariables
+      b: #M6
+    exportMapId: #M7
+    exportMap
+      b: #M5
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M3
+        exportMapId: #M4
         exportMap
-          a: #M4
+          a: #M0
           a=: <null>
         reExportDeprecatedOnly
           a: false
         requestedDeclaredVariables
-          a: #M5
+          a: #M2
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -51253,15 +51430,15 @@ const b = a;
     libraries
       package:test/a.dart
         featureSet: <not-null>
-        libraryMetadataId: #M6
-        exportMapId: #M3
+        libraryMetadataId: #M8
+        exportMapId: #M4
         exportMap
-          a: #M4
+          a: #M0
           a=: <null>
         reExportDeprecatedOnly
           a: false
         requestedDeclaredVariables
-          a: #M5
+          a: #M2
 [status] idle
 ''',
       updatedA: r'''
@@ -51273,20 +51450,28 @@ const c = 1;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H2(new)
     declaredGetters
-      a: #M4
-      c: #M7(new)
+      a: #M0
+      c: #M1
     declaredVariables
-      a: #M5
-      c: #M8(new)
-    exportMapId: #M3
+      a: #M2
+      c: #M9(new)
+    exportMapId: #M4
     exportMap
-      a: #M4
-      c: #M7(new)
+      a: #M0
+      c: #M1
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      b: #M5
+    declaredVariables
+      b: #M6
+    exportMapId: #M7
+    exportMap
+      b: #M5
 [operation] getErrorsFromBytes
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -51298,6 +51483,7 @@ const c = 1;
   test_dependency_topLevelVariable_change_constantValue_importPrefixed_readFromBinary() async {
     configuration
       ..withGetErrorsEvents = false
+      ..withReuseLinkedBundleManifests = true
       ..withStreamResolvedUnitResults = false;
 
     const initialA = r'''
@@ -51321,27 +51507,35 @@ const b = a;
 [operation] reuseLinkedBundle SDK
 [operation] reuseLinkedBundle
   package:test/a.dart
-[operation] linkLibraryCycle
-  package:test/test.dart
     hashForRequirements: #H0
     declaredGetters
-      b: #M0
+      a: #M0
     declaredVariables
-      b: #M1
+      a: #M1
     exportMapId: #M2
     exportMap
-      b: #M0
+      a: #M0
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      b: #M3
+    declaredVariables
+      b: #M4
+    exportMapId: #M5
+    exportMap
+      b: #M3
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M3
+        exportMapId: #M2
         exportMap
-          a: #M4
+          a: #M0
           a=: <null>
         reExportDeprecatedOnly
           a: false
         requestedDeclaredVariables
-          a: #M5
+          a: #M1
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -51352,14 +51546,14 @@ const b = a;
       package:test/a.dart
         featureSet: <not-null>
         libraryMetadataId: #M6
-        exportMapId: #M3
+        exportMapId: #M2
         exportMap
-          a: #M4
+          a: #M0
           a=: <null>
         reExportDeprecatedOnly
           a: false
         requestedDeclaredVariables
-          a: #M5
+          a: #M1
 [status] idle
 ''',
       updatedA: r'''
@@ -51370,38 +51564,38 @@ const a = m.e;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1(new)
+    hashForRequirements: #H2(new)
     declaredGetters
-      a: #M4
+      a: #M0
     declaredVariables
       a: #M7(new)
-    exportMapId: #M3
+    exportMapId: #M2
     exportMap
-      a: #M4
+      a: #M0
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
   topLevelIdMismatch
     libraryUri: package:test/a.dart
     name: a
-    expectedId: #M5
+    expectedId: #M1
     actualId: #M7(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H2(new)
+    hashForRequirements: #H3(new)
     declaredGetters
-      b: #M0
+      b: #M3
     declaredVariables
       b: #M8(new)
-    exportMapId: #M2
+    exportMapId: #M5
     exportMap
-      b: #M0
+      b: #M3
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M3
+        exportMapId: #M2
         exportMap
-          a: #M4
+          a: #M0
           a=: <null>
         reExportDeprecatedOnly
           a: false
@@ -51412,7 +51606,7 @@ const a = m.e;
   topLevelIdMismatch
     libraryUri: package:test/a.dart
     name: a
-    expectedId: #M5
+    expectedId: #M1
     actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -51424,9 +51618,9 @@ const a = m.e;
       package:test/a.dart
         featureSet: <not-null>
         libraryMetadataId: #M6
-        exportMapId: #M3
+        exportMapId: #M2
         exportMap
-          a: #M4
+          a: #M0
           a=: <null>
         reExportDeprecatedOnly
           a: false
