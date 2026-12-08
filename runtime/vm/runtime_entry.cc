@@ -3938,7 +3938,8 @@ void PatchableCallHandler::UpdateICDataWithTarget(
                       : StaticTypeExactnessState::Compute(
                             Type::Cast(AbstractType::Handle(
                                 ic_data.receivers_static_type())),
-                            receiver());
+                            receiver())
+                            .CollapseSuperTypeExactness();
     }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
     ic_data.EnsureHasReceiverCheck(receiver().GetClassId(), target_function,

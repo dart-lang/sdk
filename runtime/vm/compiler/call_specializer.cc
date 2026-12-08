@@ -838,8 +838,9 @@ bool CallSpecializer::TryInlineInstanceSetter(InstanceCallInstr* instr) {
     return false;
   }
 
-  switch (flow_graph()->CheckForInstanceCall(
-      instr, UntaggedFunction::kImplicitSetter)) {
+  const FlowGraph::ToCheck check = flow_graph()->CheckForInstanceCall(
+      instr, UntaggedFunction::kImplicitSetter);
+  switch (check) {
     case FlowGraph::ToCheck::kCheckNull:
       AddCheckNull(instr->Receiver(), instr->function_name(), instr->deopt_id(),
                    instr->env(), instr);
@@ -858,11 +859,14 @@ bool CallSpecializer::TryInlineInstanceSetter(InstanceCallInstr* instr) {
   bool is_unchecked_call = false;
   if (!CompilerState::Current().is_aot()) {
     if (targets.IsMonomorphic() && targets.MonomorphicExactness().IsExact()) {
+      const intptr_t receiver_cid = targets.MonomorphicReceiverCid();
       if (targets.MonomorphicExactness().IsTriviallyExact()) {
-        flow_graph()->AddExactnessGuard(instr,
-                                        targets.MonomorphicReceiverCid());
+        flow_graph()->AddExactnessGuard(instr, receiver_cid);
+        is_unchecked_call = true;
+      } else if (check == FlowGraph::ToCheck::kCheckCid ||
+                 instr->Receiver()->Type()->ToNullableCid() == receiver_cid) {
+        is_unchecked_call = true;
       }
-      is_unchecked_call = true;
     }
   }
 
@@ -2201,6 +2205,11 @@ bool CallSpecializer::TryReplaceInstanceCallWithInline(
     }
 
     // Insert receiver class or null check if needed.
+    if (exactness_info.emit_exactness_guard && !exactness.IsTriviallyExact() &&
+        (call->Receiver()->Type()->ToNullableCid() != receiver_cid)) {
+      ASSERT(!CompilerState::Current().is_aot());
+      check = FlowGraph::ToCheck::kCheckCid;
+    }
     switch (check) {
       case FlowGraph::ToCheck::kCheckCid: {
         Instruction* check_class = flow_graph->CreateCheckClass(
