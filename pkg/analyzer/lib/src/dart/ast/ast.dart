@@ -12630,6 +12630,50 @@ sealed class ConstructorInitializer implements AstNode {}
 sealed class ConstructorInitializerImpl extends AstNodeImpl
     implements ConstructorInitializer {}
 
+/// An expression that invokes a constructor.
+///
+/// For example, `C()`, `const p.C<int>.named()`, and `.new()`.
+///
+/// The invocations of a superclass constructor and of a constructor in the
+/// same class in a constructor's initializer list are not expressions, see
+/// [SuperConstructorInvocation] and [RedirectingConstructorInvocation].
+///
+/// The expression of an annotation with arguments, such as `@C()`, is also a
+/// constructor invocation, resolved like the same invocation in a constant
+/// context. To skip annotations, check whether [parent2] is an [Annotation].
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class ConstructorInvocation implements Expression {
+  /// The list of arguments to the constructor.
+  ArgumentList get argumentList;
+
+  /// The element associated with the invoked constructor based on static type
+  /// information.
+  ///
+  /// This is the constructor element after applying any inferred type
+  /// arguments. Use [ConstructorElement.baseElement] to access the declaration
+  /// element.
+  ///
+  /// Returns `null` if the AST structure hasn't been resolved or if the
+  /// constructor couldn't be resolved.
+  ConstructorElement? get element;
+
+  /// Whether this invocation will be evaluated at compile-time, either because
+  /// the keyword `const` was explicitly provided or because no keyword was
+  /// provided and this expression is in a constant context.
+  bool get isConst;
+}
+
+sealed class ConstructorInvocationImpl extends ExpressionImpl
+    implements ConstructorInvocation {
+  @override
+  ArgumentListImpl get argumentList;
+
+  @override
+  InternalConstructorElement? get element;
+}
+
 /// The name of a constructor.
 ///
 ///     constructorName ::=
@@ -15278,26 +15322,9 @@ abstract final class DotShorthandConstructorInvocation
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class DotShorthandConstructorInvocation2
-    implements DotShorthandExpression {
-  /// The list of arguments to the constructor.
-  ArgumentList get argumentList;
-
+    implements ConstructorInvocation, DotShorthandExpression {
   /// The `const` keyword, or `null` if it wasn't written.
   Token? get constKeyword;
-
-  /// The element associated with the invoked constructor based on static type
-  /// information.
-  ///
-  /// This is the constructor element after applying any inferred type
-  /// arguments. Use [ConstructorElement.baseElement] to access the declaration
-  /// element.
-  ///
-  /// Returns `null` if the AST structure hasn't been resolved or if the
-  /// constructor couldn't be resolved.
-  ConstructorElement? get element;
-
-  /// Whether this invocation is evaluated at compile time.
-  bool get isConst;
 
   /// The explicitly written type arguments, or `null` if none were written.
   TypeArgumentList? get typeArguments;
@@ -15313,7 +15340,8 @@ abstract final class DotShorthandConstructorInvocation2
     GenerateNodeProperty('argumentList'),
   ],
 )
-final class DotShorthandConstructorInvocation2Impl extends ExpressionImpl
+final class DotShorthandConstructorInvocation2Impl
+    extends ConstructorInvocationImpl
     implements DotShorthandConstructorInvocation2 {
   @generated
   @override
@@ -60972,23 +61000,17 @@ final class TypeParameterListImpl extends AstNodeImpl
 /// An invocation of a constructor that is qualified by an explicitly written
 /// type.
 ///
-/// For example, `C()`, `new C()`, and `const p.C<int>.named()`.
+/// For example, `C()`, `new C()`, and `const p.C<int>.named()`. It is also the
+/// [Annotation.expression] of an annotation with arguments, such as `@C()`.
 ///
 ///     typeQualifiedConstructorInvocation ::=
 ///         ('new' | 'const')? [ConstructorReference2] [ArgumentList]
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TypeQualifiedConstructorInvocation implements Expression {
-  /// The list of arguments to the constructor.
-  ArgumentList get argumentList;
-
+abstract final class TypeQualifiedConstructorInvocation
+    implements ConstructorInvocation {
   /// The constructor being invoked.
   ConstructorReference2 get constructorReference;
-
-  /// Whether this invocation will be evaluated at compile-time, either because
-  /// the keyword `const` was explicitly provided or because no keyword was
-  /// provided and this expression is in a constant context.
-  bool get isConst;
 
   /// The `new` or `const` keyword, or `null` if no keyword was written.
   Token? get keyword;
@@ -61007,7 +61029,8 @@ abstract final class TypeQualifiedConstructorInvocation implements Expression {
     GenerateNodeProperty('argumentList'),
   ],
 )
-final class TypeQualifiedConstructorInvocationImpl extends ExpressionImpl
+final class TypeQualifiedConstructorInvocationImpl
+    extends ConstructorInvocationImpl
     implements TypeQualifiedConstructorInvocation {
   @generated
   @override
@@ -61081,6 +61104,9 @@ final class TypeQualifiedConstructorInvocationImpl extends ExpressionImpl
   set constructorReference(ConstructorReference2Impl constructorReference) {
     _constructorReference = _becomeParentOf2(constructorReference);
   }
+
+  @override
+  InternalConstructorElement? get element => constructorReference.element;
 
   @generated
   @override

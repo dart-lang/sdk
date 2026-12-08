@@ -312,6 +312,19 @@ abstract interface class ConstructorFieldInitializerHandler
   void handleConstructorFieldInitializer(ConstructorFieldInitializer node);
 }
 
+/// The handler of every node kind that is a [ConstructorInvocation]:
+/// - [DotShorthandConstructorInvocation2]
+/// - [TypeQualifiedConstructorInvocation]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class ConstructorInvocationHandler implements RuleHandler {
+  void handleConstructorInvocation(ConstructorInvocation node);
+}
+
 /// The handler of [ConstructorReference2] nodes.
 @experimental
 abstract interface class ConstructorReference2Handler implements RuleHandler {

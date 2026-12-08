@@ -174,6 +174,10 @@ class GeneralizingAstVisitor<R> implements AstVisitor<R> {
   R? visitConstructorInitializer(ConstructorInitializer node) =>
       visitNode(node);
 
+  @experimental
+  R? visitConstructorInvocation(ConstructorInvocation node) =>
+      visitExpression(node);
+
   @override
   R? visitConstructorName(ConstructorName node) => visitNode(node);
 

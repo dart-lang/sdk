@@ -2723,6 +2723,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var constructorInvocationEntries =
+        _registry._forConstructorInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < constructorInvocationEntries.length; i++) {
+      var entry = constructorInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleConstructorInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -7208,6 +7226,24 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var constructorInvocationEntries =
+        _registry._forConstructorInvocationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < constructorInvocationEntries.length; i++) {
+      var entry = constructorInvocationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleConstructorInvocation(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -10537,9 +10573,11 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   final List<_HandlerEntry<AssignmentTargetHandler>>
   _forAssignmentTargetHandler = [];
 
+  final List<_HandlerEntry<ConstructorInvocationHandler>>
+  _forConstructorInvocationHandler = [];
+
   final List<_HandlerEntry<FormalParameterHandler>> _forFormalParameterHandler =
       [];
-
   final List<_HandlerEntry<FunctionInvocationHandler>>
   _forFunctionInvocationHandler = [];
   final List<_HandlerEntry<IndexAssignmentTargetHandler>>
@@ -12765,35 +12803,40 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
           );
         case 230:
           _hasNodeProcessors = true;
+          _forConstructorInvocationHandler.add(
+            _HandlerEntry(rule, timer, handler as ConstructorInvocationHandler),
+          );
+        case 231:
+          _hasNodeProcessors = true;
           _forFormalParameterHandler.add(
             _HandlerEntry(rule, timer, handler as FormalParameterHandler),
           );
-        case 231:
+        case 232:
           _hasNodeProcessors = true;
           _forFunctionInvocationHandler.add(
             _HandlerEntry(rule, timer, handler as FunctionInvocationHandler),
           );
-        case 232:
+        case 233:
           _hasNodeProcessors = true;
           _forIndexAssignmentTargetHandler.add(
             _HandlerEntry(rule, timer, handler as IndexAssignmentTargetHandler),
           );
-        case 233:
+        case 234:
           _hasNodeProcessors = true;
           _forIndexExpression2Handler.add(
             _HandlerEntry(rule, timer, handler as IndexExpression2Handler),
           );
-        case 234:
+        case 235:
           _hasNodeProcessors = true;
           _forNameExpressionHandler.add(
             _HandlerEntry(rule, timer, handler as NameExpressionHandler),
           );
-        case 235:
+        case 236:
           _hasNodeProcessors = true;
           _forNamedAssignmentTargetHandler.add(
             _HandlerEntry(rule, timer, handler as NamedAssignmentTargetHandler),
           );
-        case 236:
+        case 237:
           _hasNodeProcessors = true;
           _forNamedFunctionInvocationHandler.add(
             _HandlerEntry(
@@ -12802,7 +12845,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as NamedFunctionInvocationHandler,
             ),
           );
-        case 237:
+        case 238:
           _hasNodeProcessors = true;
           _forPropertyAssignmentTargetHandler.add(
             _HandlerEntry(
@@ -12811,22 +12854,22 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as PropertyAssignmentTargetHandler,
             ),
           );
-        case 238:
+        case 239:
           _hasNodeProcessors = true;
           _forPropertyExtractionHandler.add(
             _HandlerEntry(rule, timer, handler as PropertyExtractionHandler),
           );
-        case 239:
+        case 240:
           _hasNodeProcessors = true;
           _forSingleStringLiteralHandler.add(
             _HandlerEntry(rule, timer, handler as SingleStringLiteralHandler),
           );
-        case 240:
+        case 241:
           _hasNodeProcessors = true;
           _forTypedLiteralHandler.add(
             _HandlerEntry(rule, timer, handler as TypedLiteralHandler),
           );
-        case 241:
+        case 242:
           _afterLibrary.add(
             _AfterLibrarySubscription(
               rule,
@@ -14165,17 +14208,18 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
     if (handler is YieldStatementHandler) 227,
     if (handler is AssignmentExpression2Handler) 228,
     if (handler is AssignmentTargetHandler) 229,
-    if (handler is FormalParameterHandler) 230,
-    if (handler is FunctionInvocationHandler) 231,
-    if (handler is IndexAssignmentTargetHandler) 232,
-    if (handler is IndexExpression2Handler) 233,
-    if (handler is NameExpressionHandler) 234,
-    if (handler is NamedAssignmentTargetHandler) 235,
-    if (handler is NamedFunctionInvocationHandler) 236,
-    if (handler is PropertyAssignmentTargetHandler) 237,
-    if (handler is PropertyExtractionHandler) 238,
-    if (handler is SingleStringLiteralHandler) 239,
-    if (handler is TypedLiteralHandler) 240,
-    if (handler is LibraryEndHandler) 241,
+    if (handler is ConstructorInvocationHandler) 230,
+    if (handler is FormalParameterHandler) 231,
+    if (handler is FunctionInvocationHandler) 232,
+    if (handler is IndexAssignmentTargetHandler) 233,
+    if (handler is IndexExpression2Handler) 234,
+    if (handler is NameExpressionHandler) 235,
+    if (handler is NamedAssignmentTargetHandler) 236,
+    if (handler is NamedFunctionInvocationHandler) 237,
+    if (handler is PropertyAssignmentTargetHandler) 238,
+    if (handler is PropertyExtractionHandler) 239,
+    if (handler is SingleStringLiteralHandler) 240,
+    if (handler is TypedLiteralHandler) 241,
+    if (handler is LibraryEndHandler) 242,
   ];
 }

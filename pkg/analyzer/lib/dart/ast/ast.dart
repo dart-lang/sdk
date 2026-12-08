@@ -107,6 +107,7 @@ export 'package:analyzer/src/dart/ast/ast.dart'
         ConstructorDeclaration2,
         ConstructorFieldInitializer,
         ConstructorInitializer,
+        ConstructorInvocation,
         ConstructorName,
         ConstructorReference,
         ConstructorReference2,
