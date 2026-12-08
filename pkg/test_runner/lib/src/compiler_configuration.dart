@@ -1757,6 +1757,10 @@ class FastaCompilerConfiguration extends CompilerConfiguration {
 
   final Uri _vmExecutable;
 
+  final Uri? _reproductionExecutable;
+
+  final Uri? _precompiledBatchSnapshot;
+
   factory FastaCompilerConfiguration(TestConfiguration configuration) {
     var buildDirectory = Uri.base.resolveUri(
       Uri.directory(configuration.buildDirectory),
@@ -1769,12 +1773,25 @@ class FastaCompilerConfiguration extends CompilerConfiguration {
 
     var platformDill = dillDir.resolve("vm_platform.dill");
 
-    var vmExecutable = buildDirectory.resolve(
+    var usePrecompiledBatch =
+        configuration.batch &&
+        configuration.precompiledCfe &&
+        configuration.architecture != Architecture.ia32;
+    var dartExecutable = buildDirectory.resolve(
       configuration.useSdk ? "dart-sdk/bin/dart" : "dart",
     );
+    var vmExecutable = usePrecompiledBatch
+        ? buildDirectory.resolve("dart-sdk/bin/dartaotruntime")
+        : dartExecutable;
+    var reproductionExecutable = usePrecompiledBatch ? dartExecutable : null;
+    var precompiledBatchSnapshot = usePrecompiledBatch
+        ? buildDirectory.resolve("gen/cfe_batch.dart.snapshot")
+        : null;
     return FastaCompilerConfiguration._(
       platformDill,
       vmExecutable,
+      reproductionExecutable,
+      precompiledBatchSnapshot,
       configuration,
     );
   }
@@ -1782,6 +1799,8 @@ class FastaCompilerConfiguration extends CompilerConfiguration {
   FastaCompilerConfiguration._(
     this._platformDill,
     this._vmExecutable,
+    this._reproductionExecutable,
+    this._precompiledBatchSnapshot,
     TestConfiguration configuration,
   ) : super._subclass(configuration);
 
@@ -1822,6 +1841,8 @@ class FastaCompilerConfiguration extends CompilerConfiguration {
           compilerArguments,
           environmentOverrides,
           Repository.uri.toFilePath(),
+          precompiledBatchSnapshot: _precompiledBatchSnapshot,
+          reproductionExecutable: _reproductionExecutable?.toFilePath(),
         ),
       ],
       outputFileName,
