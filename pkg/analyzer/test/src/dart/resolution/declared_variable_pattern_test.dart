@@ -224,6 +224,101 @@ RecordPattern
 ''');
   }
 
+  test_typed_annotationInType_ifCase() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A(int _);
+}
+
+void f(Object? x) {
+  if (x case (@A(0) int,) y) {
+    y;
+  }
+}
+''');
+    var node = result.findNode.singleGuardedPattern.pattern;
+    assertResolvedNodeText(node, r'''
+DeclaredVariablePattern
+  type: RecordTypeAnnotation
+    leftParenthesis: (
+    positionalFields
+      RecordTypeAnnotationPositionalField
+        metadata
+          Annotation
+            atSign: @
+            expression: TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A
+                  element: <testLibrary>::@class::A
+                  type: A
+                element: <testLibrary>::@class::A::@constructor::new
+              argumentList: ArgumentList
+                leftParenthesis: (
+                arguments2
+                  IntegerLiteral
+                    literal: 0
+                    correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                    staticType: int
+                rightParenthesis: )
+              staticType: A
+            name: SimpleIdentifier
+              token: A
+              element: <testLibrary>::@class::A
+              staticType: null
+            arguments: ArgumentList
+              leftParenthesis: (
+              arguments
+                IntegerLiteral
+                  literal: 0
+                  correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                  staticType: int
+              rightParenthesis: )
+            element: <testLibrary>::@class::A::@constructor::new
+        type: NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+    rightParenthesis: )
+    type: (int,)
+  name: y
+  declaredFragment: isPublic y@77
+    element: isPublic
+      type: (int,)
+  matchedValueType: Object?
+''');
+  }
+
+  test_typed_closureInAnnotation_ifCase() async {
+    // This used to crash the analyzer, because the closure wasn't resolved.
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A(Object? _);
+}
+
+void f(Object? x) {
+  if (x case (@A(() => 0) int,) y) {
+//               ^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    y;
+  }
+}
+''');
+  }
+
+  test_typed_closureInDefaultValue_ifCase() async {
+    // This used to crash the analyzer, because the closure wasn't resolved.
+    await resolveTestCodeWithDiagnostics(r'''
+void f(Object? x) {
+  if (x case void Function([Object? a = () => 0]) y) {
+//                                    ^
+// [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
+    y;
+  }
+}
+''');
+  }
+
   test_typed_switchCase() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 void f(x) {

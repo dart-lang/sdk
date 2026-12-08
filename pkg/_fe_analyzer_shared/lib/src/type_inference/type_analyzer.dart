@@ -702,11 +702,14 @@ mixin TypeAnalyzer<
             requiredType: staticType,
           );
     }
-    int startOffset = patternStartOffset(node);
+    // The flow analysis calls below use the end offset of the pattern, since
+    // they happen after the declared type (which may contain expressions, in
+    // annotations) is visited.
+    int offset = patternEndOffset(node);
     flow.promoteForPattern(
       matchedType: matchedValueType,
       knownType: staticType,
-      offset: startOffset,
+      offset: offset,
     );
     // The promotion may have made the matched type even more specific than
     // either `matchedType` or `staticType`, so fetch it again and use that
@@ -722,15 +725,11 @@ mixin TypeAnalyzer<
               isFinal: context.isFinal || operations.isVariableFinal(variable),
               isLate: false,
               isImplicitlyTyped: isImplicitlyTyped,
-              offset: startOffset,
+              offset: offset,
             );
     setVariableType(variable, staticType);
     (context.componentVariables[variableName] ??= []).add(variable);
-    flow.assignMatchedPatternVariable(
-      variable,
-      promotionKey,
-      offset: startOffset,
-    );
+    flow.assignMatchedPatternVariable(variable, promotionKey, offset: offset);
     return new DeclaredVariablePatternResult(
       staticType: staticType,
       patternTypeMismatchInIrrefutableContextError:

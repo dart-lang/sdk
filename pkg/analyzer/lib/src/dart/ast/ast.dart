@@ -14835,6 +14835,9 @@ final class DeclaredVariablePatternImpl extends VariablePatternImpl
     SharedMatchContext context,
   ) {
     inferenceLogWriter?.enterPattern(this);
+    // In valid code, the type contains only constant expressions (in
+    // annotations), but they still need to be resolved.
+    type?.accept2(typeAnalyzer);
     var declaredElement = declaredFragment!.element;
     var result = typeAnalyzer.analyzeDeclaredVariablePattern(
       context,
@@ -44293,6 +44296,9 @@ final class ObjectPatternImpl extends DartPatternImpl implements ObjectPattern {
     SharedMatchContext context,
   ) {
     inferenceLogWriter?.enterPattern(this);
+    // In valid code, the type contains only constant expressions (in
+    // annotations), but they still need to be resolved.
+    type.accept2(typeAnalyzer);
     var result = typeAnalyzer.analyzeObjectPattern(
       context,
       this,
@@ -64086,6 +64092,10 @@ final class WildcardPatternImpl extends DartPatternImpl
     TypeAnalyzer typeAnalyzer,
     SharedMatchContext context,
   ) {
+    inferenceLogWriter?.enterPattern(this);
+    // In valid code, the type contains only constant expressions (in
+    // annotations), but they still need to be resolved.
+    type?.accept2(typeAnalyzer);
     var declaredType = type?.typeOrThrow;
     var analysisResult = typeAnalyzer.analyzeWildcardPattern(
       context: context,
@@ -64101,6 +64111,7 @@ final class WildcardPatternImpl extends DartPatternImpl
         matchedValueType: analysisResult.matchedValueType.unwrapTypeView(),
       );
     }
+    inferenceLogWriter?.exitPattern(this);
 
     return analysisResult;
   }
