@@ -52,6 +52,17 @@ class ConvertToForElementTest extends FixProcessorForBuiltInLintRuleTest {
   @override
   String get lintCode => LintNames.prefer_for_elements_to_map_fromiterable;
 
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+Map<int, int> f(Iterable<int> i) =>
+    .fromIterable(i, key: (k) => k * 2, value: (v) => 0);
+''');
+    await assertHasFix('''
+Map<int, int> f(Iterable<int> i) =>
+    { for (var k in i) k * 2 : 0 };
+''');
+  }
+
   /// More coverage in the `convert_to_for_element_line_test.dart` assist test.
   Future<void>
   test_mapFromIterable_differentParameterNames_usedInKey_conflictInValue() async {

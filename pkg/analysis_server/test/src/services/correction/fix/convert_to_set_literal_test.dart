@@ -89,6 +89,51 @@ var s = <int>{};
 ''');
   }
 
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+Set<int> s = .new();
+''');
+    await assertHasFix('''
+Set<int> s = {};
+''');
+  }
+
+  Future<void> test_dotShorthand_from() async {
+    await resolveTestCode('''
+Set<int> s = .from([1]);
+''');
+    await assertHasFix('''
+Set<int> s = {1};
+''');
+  }
+
+  Future<void> test_dotShorthand_from_typeArg_onLiteral() async {
+    await resolveTestCode('''
+Set<num> s = .from(<int>[1]);
+''');
+    await assertHasFix('''
+Set<num> s = {1};
+''');
+  }
+
+  Future<void> test_dotShorthand_of() async {
+    await resolveTestCode('''
+Set<int> s = .of([1]);
+''');
+    await assertHasFix('''
+Set<int> s = {1};
+''');
+  }
+
+  Future<void> test_explicitNew() async {
+    await resolveTestCode('''
+var s = Set<int>.new();
+''');
+    await assertHasFix('''
+var s = <int>{};
+''');
+  }
+
   Future<void> test_from_empty() async {
     await resolveTestCode('''
 var s = Set.from([]);

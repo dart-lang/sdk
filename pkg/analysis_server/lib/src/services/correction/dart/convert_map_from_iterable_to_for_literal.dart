@@ -35,11 +35,28 @@ class ConvertMapFromIterableToForLiteral extends ResolvedCorrectionProducer {
     //
     // Ensure that the selection is inside an invocation of Map.fromIterable.
     //
-    var creation = node.thisOrAncestorOfType<InstanceCreationExpression>();
+    // The context type of a dot shorthand `.fromIterable(...)` is the `Map`
+    // that it creates, so the map literal gets the same type arguments from it.
+    var creation = node.thisOrAncestorMatching<Expression>(
+      (node) =>
+          node is InstanceCreationExpression ||
+          node is DotShorthandConstructorInvocation,
+    );
     if (creation == null) {
       return;
     }
-    var element = creation.constructorName.element;
+    ConstructorElement? element;
+    ArgumentList argumentList;
+    switch (creation) {
+      case InstanceCreationExpression():
+        element = creation.constructorName.element;
+        argumentList = creation.argumentList;
+      case DotShorthandConstructorInvocation():
+        element = creation.element;
+        argumentList = creation.argumentList;
+      default:
+        return;
+    }
     if (element == null ||
         element.name != 'fromIterable' ||
         element.enclosingElement != typeProvider.mapElement) {
@@ -48,7 +65,7 @@ class ConvertMapFromIterableToForLiteral extends ResolvedCorrectionProducer {
     //
     // Ensure that the arguments have the right form.
     //
-    var arguments = creation.argumentList.arguments;
+    var arguments = argumentList.arguments;
     if (arguments.length != 3) {
       return;
     }
