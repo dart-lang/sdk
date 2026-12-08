@@ -1873,33 +1873,10 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
     AstNode? node, {
     required bool isNamed,
   }) {
-    // TODO(dantup): This function is _almost_ the same as
-    //  `_argumentListLocation` in `relevance_table_generator.dart` and
-    //  `_locationFor` in `in_scope_completion_pass.dart`. The differences may
-    //  not be intentional, try to combine them?
     if (node is ArgumentList) {
-      switch (node.parent) {
-        case Annotation():
-          return .argumentListAnnotation(isNamed: isNamed);
-        case DotShorthandConstructorInvocation():
-        case InstanceCreationExpression():
-          // TODO(brianwilkerson): Enable this case.
-          //        if (flutter.isWidgetType(parent.staticType)) {
-          //          return 'widgetConstructor';
-          //        }
-          return .argumentListConstructor(isNamed: isNamed);
-        case DotShorthandInvocation():
-        case MethodInvocation():
-          return .argumentListMethod(isNamed: isNamed);
-        case EnumConstantArguments():
-          return .argumentListEnumConstantArguments(isNamed: isNamed);
-        case ExtensionOverride():
-          return .argumentListExtensionOverride(isNamed: isNamed);
-        case FunctionExpressionInvocation():
-          return .argumentListFunction(isNamed: isNamed);
-        case RedirectingConstructorInvocation():
-        case SuperConstructorInvocation():
-          return .argumentListConstructorRedirect(isNamed: isNamed);
+      var location = CompletionLocation.argumentList(node, isNamed: isNamed);
+      if (location != null) {
+        return location;
       }
     } else if (node is AssignmentExpression ||
         node is BinaryExpression ||

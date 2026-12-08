@@ -302,7 +302,10 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       if (parent == null) {
         return;
       }
-      collector.completionLocation = _locationFor(node, isNamed: false);
+      collector.completionLocation = CompletionLocation.argumentList(
+        node,
+        isNamed: false,
+      );
       // Compute the index of the positional argument that the user might be
       // trying to complete.
       var arguments = node.arguments;
@@ -368,7 +371,10 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
             canSuggestConst: !isFunctionType,
           );
         } else {
-          collector.completionLocation = _locationFor(node, isNamed: true);
+          collector.completionLocation = CompletionLocation.argumentList(
+            node,
+            isNamed: true,
+          );
         }
         // Suggest the names of all named parameters that are not already in the
         // argument list.
@@ -2235,12 +2241,15 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
         var parent = node.parent;
         var mustBeNonVoid = false;
         if (parent is ArgumentList) {
-          collector.completionLocation = _locationFor(parent, isNamed: false);
+          collector.completionLocation = CompletionLocation.argumentList(
+            parent,
+            isNamed: false,
+          );
           mustBeNonVoid = true;
         } else if (parent is NamedArgument) {
           var grandparent = parent.parent;
           if (grandparent is ArgumentList) {
-            collector.completionLocation = _locationFor(
+            collector.completionLocation = CompletionLocation.argumentList(
               grandparent,
               isNamed: true,
             );
@@ -2347,7 +2356,7 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
     if (offset <= node.name.end) {
       switch (node.parent) {
         case ArgumentList argumentList:
-          collector.completionLocation = _locationFor(
+          collector.completionLocation = CompletionLocation.argumentList(
             argumentList,
             isNamed: true,
           );
@@ -4629,35 +4638,6 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
       }
     }
     return false;
-  }
-
-  /// Returns the `completionLocation` for an argument in the [argumentList].
-  ///
-  /// The location encodes whether the argument [isNamed].
-  CompletionLocation? _locationFor(
-    ArgumentList argumentList, {
-    required bool isNamed,
-  }) {
-    // TODO(dantup): This function is _almost_ the same as
-    //  `_argumentListLocation` in `relevance_table_generator.dart` and
-    //  `_argumentListLocation` in `optype.dart`. The differences may not be
-    //  intentional, try to combine them?
-    return switch (argumentList.parent) {
-      Annotation() => .argumentListAnnotation(isNamed: isNamed),
-      EnumConstantArguments() => .argumentListEnumConstantArguments(
-        isNamed: isNamed,
-      ),
-      ExtensionOverride() => .argumentListExtensionOverride(isNamed: isNamed),
-      FunctionExpressionInvocation() => .argumentListFunction(isNamed: isNamed),
-      InstanceCreationExpression() =>
-        // TODO(brianwilkerson): Enable this case for better relevance.
-        //        flutter.isWidgetType(parent.staticType) ? 'widgetConstructor' :
-        .argumentListConstructor(isNamed: isNamed),
-      MethodInvocation() => .argumentListMethod(isNamed: isNamed),
-      RedirectingConstructorInvocation() || SuperConstructorInvocation() =>
-        .argumentListConstructorRedirect(isNamed: isNamed),
-      _ => null,
-    };
   }
 
   DartType? _resolveFutureOrType(DartType? contextType) {

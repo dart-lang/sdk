@@ -379,12 +379,39 @@ class A {
 
 A a = .new(^);
 ''');
+    printerConfiguration.withLocationName = true;
     assertResponse(r'''
+location: argumentListConstructorNamed
+locationOpType: argumentListConstructorNamed
 suggestions
   |foo01: |
     kind: namedArgument
   |foo02: |
     kind: namedArgument
+''');
+  }
+
+  Future<void> test_dotShorthands_constructor_unnamed() async {
+    await computeSuggestions('''
+class A {
+  A(int a);
+}
+
+void f(int v01) {
+  A a = .new(^);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListConstructorUnnamed
+locationOpType: argumentListConstructorUnnamed
+suggestions
+  v01
+    kind: parameter
+  const
+    kind: keyword
+  switch
+    kind: keyword
 ''');
   }
 
@@ -396,12 +423,39 @@ class A {
 
 A a = .foo(^);
 ''');
+    printerConfiguration.withLocationName = true;
     assertResponse(r'''
+location: argumentListMethodNamed
+locationOpType: argumentListMethodNamed
 suggestions
   |foo01: |
     kind: namedArgument
   |foo02: |
     kind: namedArgument
+''');
+  }
+
+  Future<void> test_dotShorthands_method_unnamed() async {
+    await computeSuggestions('''
+class A {
+  static A foo(int a) => A();
+}
+
+void f(int v01) {
+  A a = .foo(^);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListMethodUnnamed
+locationOpType: argumentListMethodUnnamed
+suggestions
+  v01
+    kind: parameter
+  const
+    kind: keyword
+  switch
+    kind: keyword
 ''');
   }
 
@@ -949,6 +1003,86 @@ foo({String children}) {}
 suggestions
   |children: |
     kind: namedArgument
+''');
+  }
+
+  Future<void> test_dotShorthands_widgetConstructor_named() async {
+    await computeSuggestions('''
+import 'package:flutter/material.dart';
+
+MyWidget f() => .new(^);
+
+class MyWidget extends Widget {
+  MyWidget({int? foo01});
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListWidgetConstructorNamed
+locationOpType: argumentListWidgetConstructorNamed
+suggestions
+  |foo01: |
+    kind: namedArgument
+''');
+  }
+
+  Future<void> test_dotShorthands_widgetConstructor_unnamed() async {
+    await computeSuggestions('''
+import 'package:flutter/material.dart';
+
+MyWidget f(int v01) => .new(^);
+
+class MyWidget extends Widget {
+  MyWidget(int a);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListWidgetConstructorUnnamed
+locationOpType: argumentListWidgetConstructorUnnamed
+suggestions
+  v01
+    kind: parameter
+''');
+  }
+
+  Future<void> test_widgetConstructor_named() async {
+    await computeSuggestions('''
+import 'package:flutter/material.dart';
+
+Widget f() => MyWidget(^);
+
+class MyWidget extends Widget {
+  MyWidget({int? foo01});
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListWidgetConstructorNamed
+locationOpType: argumentListWidgetConstructorNamed
+suggestions
+  foo01: ^,
+    kind: namedArgument
+''');
+  }
+
+  Future<void> test_widgetConstructor_unnamed() async {
+    await computeSuggestions('''
+import 'package:flutter/material.dart';
+
+Widget f(int v01) => MyWidget(^);
+
+class MyWidget extends Widget {
+  MyWidget(int a);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListWidgetConstructorUnnamed
+locationOpType: argumentListWidgetConstructorUnnamed
+suggestions
+  v01
+    kind: parameter
 ''');
   }
 }

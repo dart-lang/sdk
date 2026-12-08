@@ -32,7 +32,6 @@ import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
 import 'package:analyzer/src/utilities/extensions/ast.dart';
 import 'package:analyzer/src/utilities/extensions/diagnostic.dart';
-import 'package:analyzer/src/utilities/extensions/flutter.dart';
 import 'package:analyzer_testing/package_root.dart' as package_root;
 import 'package:analyzer_utilities/tools.dart';
 import 'package:args/args.dart';
@@ -2693,35 +2692,18 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     super.visitYieldStatement(node);
   }
 
-  /// Return the location of an argument in [node].
   CompletionLocation _argumentListLocation(
     ArgumentList node, {
     required bool isNamed,
   }) {
-    // TODO(dantup): This function is _almost_ the same as
-    //  `_locationFor` in `in_scope_completion_pass.dart` and
-    //  `_argumentListLocation` in `optype.dart`. The differences may not be
-    //  intentional, try to combine them?
-    return switch (node.parent) {
-      Annotation() => .argumentListAnnotation(isNamed: isNamed),
-      DotShorthandConstructorInvocation(:var staticType) ||
-      InstanceCreationExpression(:var staticType) =>
-        staticType.isWidgetType
-            ? .argumentListWidgetConstructor(isNamed: isNamed)
-            : .argumentListConstructor(isNamed: isNamed),
-      DotShorthandInvocation() ||
-      MethodInvocation() => .argumentListMethod(isNamed: isNamed),
-      EnumConstantArguments() => .argumentListEnumConstantArguments(
-        isNamed: isNamed,
-      ),
-      ExtensionOverride() => .argumentListExtensionOverride(isNamed: isNamed),
-      FunctionExpressionInvocation() => .argumentListFunction(isNamed: isNamed),
-      RedirectingConstructorInvocation() || SuperConstructorInvocation() =>
-        .argumentListConstructorRedirect(isNamed: isNamed),
-      var parent => throw ArgumentError(
-        'Unknown parent of ${node.runtimeType}: ${parent.runtimeType}',
-      ),
-    };
+    var location = CompletionLocation.argumentList(node, isNamed: isNamed);
+
+    if (location == null) {
+      throw ArgumentError(
+        'Unknown parent of ${node.runtimeType}: ${node.parent.runtimeType}',
+      );
+    }
+    return location;
   }
 
   /// Return the first child of the [node] that is neither a comment nor an
