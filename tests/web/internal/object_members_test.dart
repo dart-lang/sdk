@@ -30,6 +30,9 @@ external List<Object?> ownKeys(Object o);
 external JSClass freeze(JSClass o);
 
 @JS()
+external Object get jsFunction;
+
+@JS()
 class JSClass {
   external JSClass();
 }
@@ -37,6 +40,7 @@ class JSClass {
 void main() {
   eval(r'''
     function JSClass() {}
+    function jsFunction() {}
   ''');
 
   // `dart:html` type.
@@ -90,16 +94,17 @@ void main() {
   }
   expect(attempts > 0 && attempts != maxAttempts, isTrue);
   expect(js.hashCode, js.hashCode);
-  if (isDart2JS) {
-    // dart2js stores interop hash codes in a `WeakMap` rather than as a
-    // property on the object, so the object isn't modified and hash codes
-    // work for frozen objects. DDC adds a property instead.
-    // TODO(srujzs): Move DDC to do the same thing as dart2js and avoid
-    // modifying JS objects.
-    expect(ownKeys(js).length, 0);
-    final frozen = freeze(JSClass());
-    expect(frozen.hashCode, frozen.hashCode);
-  }
+  // Interop hash codes are stored in a `WeakMap` rather than as a property on
+  // the object, so the object isn't modified and hash codes work for frozen
+  // objects.
+  expect(ownKeys(js).length, 0);
+  final frozen = freeze(JSClass());
+  expect(frozen.hashCode, frozen.hashCode);
+  // JS functions should also get a random hash code that is not stored as a
+  // property.
+  final jsFunctionKeys = ownKeys(jsFunction).length;
+  expect(jsFunction.hashCode, jsFunction.hashCode);
+  expect(ownKeys(jsFunction).length, jsFunctionKeys);
   expect(js.toString, isNotNull);
   // Should forward to underlying `toString` call.
   expect(js.toString(), '[object Object]');

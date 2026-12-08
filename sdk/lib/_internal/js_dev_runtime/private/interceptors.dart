@@ -246,7 +246,12 @@ class JSFunction extends Interceptor {
 
   get hashCode {
     var boundObj = JS<Object?>('', '#._boundObject', this);
-    if (boundObj == null) return identityHashCode(this);
+    if (boundObj == null) {
+      // Avoid adding a property to functions that are owned by JavaScript code.
+      return dart.isDartFunction(this)
+          ? identityHashCode(this)
+          : dart.jsObjectHashCode(this);
+    }
 
     var boundName = JS<Object>('!', '#._boundName', this);
     var boundMethodTarget = JS<Object>('!', '#._boundMethodTarget', this);
