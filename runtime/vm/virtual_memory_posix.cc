@@ -25,7 +25,7 @@
 #include <mach/mach_init.h>
 #include <mach/vm_map.h>
 #include <sys/sysctl.h>
-#if defined(DART_HOST_OS_MACOS_IOS)
+#if defined(DART_HOST_OS_IOS)
 #include <os/proc.h>
 #endif
 #endif
@@ -208,10 +208,13 @@ static size_t CGroupLimit() {
 size_t VirtualMemory::QueryJobMemoryLimit() {
 #if defined(DART_HOST_OS_MACOS)
   // Mac has no analogue of a job.
-#if defined(DART_HOST_OS_MACOS_IOS)
-  size_t available = os_proc_available_memory();
-  if (available != 0) {
-    return available;
+#if defined(DART_HOST_OS_IOS)
+  // os_proc_available_memory is only available from iOS 13.
+  if (__builtin_available(iOS 13.0, *)) {
+    size_t available = os_proc_available_memory();
+    if (available != 0) {
+      return available;
+    }
   }
 #endif
   int name[2] = {CTL_HW, HW_MEMSIZE};
