@@ -1369,15 +1369,34 @@ mixin DeferredMembersReadingMixin {
   }
 
   void ensureReadMembers() {
-    if (_readMembersCallback case var callback?) {
-      _readMembersCallback = null;
-      callback();
+    if (_readMembersCallback != null || _applyMembersOffsets != null) {
+      _readMembers();
     }
+  }
 
-    if (_applyMembersOffsets case var callback?) {
-      _applyMembersOffsets = null;
-      callback();
-    }
+  /// Reads the members, and applies their offsets.
+  ///
+  /// Separate from [ensureReadMembers], which is called very often, so that
+  /// only actual reading allocates the closure below.
+  void _readMembers() {
+    // What the reader uses to restore the members is not a dependency of the
+    // library being analyzed: the getter that asked for the members records
+    // the requirement, and what the members derive from other elements is in
+    // the IDs of this element.
+    globalResultRequirements.untracked(
+      reason: 'Reading members from a bundle',
+      operation: () {
+        if (_readMembersCallback case var callback?) {
+          _readMembersCallback = null;
+          callback();
+        }
+
+        if (_applyMembersOffsets case var callback?) {
+          _applyMembersOffsets = null;
+          callback();
+        }
+      },
+    );
   }
 }
 

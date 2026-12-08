@@ -26936,6 +26936,536 @@ mixin M {}
     );
   }
 
+  test_dependency_classTypeAlias_namedConstructor_add_getConstructors_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+class A {
+  A.foo();
+}
+class B = A with M;
+mixin M {}
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    await driverFor(a).getLibraryByUri('package:test/a.dart');
+    await disposeAnalysisContextCollection();
+
+    _ManualRequirements.install((state) {
+      var B = state.singleUnit.scopeInterfaceElement('B');
+      B.constructors;
+    });
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'a.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    exportMapId: #M0
+  requirements
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M1
+        exportMapId: #M2
+        exportMap
+          B: #M3
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            allDeclaredConstructors: []
+            allInheritedConstructors: #M4
+[status] idle
+''',
+      updatedA: r'''
+class A {
+  A.foo();
+  A.bar();
+}
+class B = A with M;
+mixin M {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M5(new)
+        declaredConstructors
+          bar: #M6(new)
+          foo: #M4
+        interface: #M7(new)
+      B: #M3
+        inheritedConstructors
+          bar: #M6(new)
+          foo: #M4
+        interface: #M8(new)
+    declaredMixins
+      M: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M2
+    exportMap
+      A: #M5(new)
+      B: #M3
+      M: #M9(new)
+  requirements
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  interfaceChildrenIdsMismatch
+    libraryUri: package:test/a.dart
+    interfaceName: B
+    childrenPropertyName: inheritedConstructors
+    expectedIds: #M4
+    actualIds: #M4 #M6(new)
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M1
+        exportMapId: #M2
+        exportMap
+          B: #M3
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            allDeclaredConstructors: []
+            allInheritedConstructors: #M4 #M6(new)
+[status] idle
+''',
+    );
+  }
+
+  test_dependency_classTypeAlias_namedConstructor_add_getFields_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+class A {
+  A.foo();
+}
+class B = A with M;
+mixin M {}
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    await driverFor(a).getLibraryByUri('package:test/a.dart');
+    await disposeAnalysisContextCollection();
+
+    _ManualRequirements.install((state) {
+      var B = state.singleUnit.scopeInterfaceElement('B');
+      B.fields;
+    });
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'a.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    exportMapId: #M0
+  requirements
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M1
+        exportMapId: #M2
+        exportMap
+          B: #M3
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        instances
+          B
+            allDeclaredFields: []
+[status] idle
+''',
+      updatedA: r'''
+class A {
+  A.foo();
+  A.bar();
+}
+class B = A with M;
+mixin M {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M4(new)
+        declaredConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M7(new)
+      B: #M3
+        inheritedConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M8(new)
+    declaredMixins
+      M: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M2
+    exportMap
+      A: #M4(new)
+      B: #M3
+      M: #M9(new)
+  requirements
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] getErrorsFromBytes
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[status] idle
+''',
+    );
+  }
+
+  test_dependency_classTypeAlias_namedConstructor_add_getGetters_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+class A {
+  A.foo();
+}
+class B = A with M;
+mixin M {}
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    await driverFor(a).getLibraryByUri('package:test/a.dart');
+    await disposeAnalysisContextCollection();
+
+    _ManualRequirements.install((state) {
+      var B = state.singleUnit.scopeInterfaceElement('B');
+      B.getters;
+    });
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'a.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    exportMapId: #M0
+  requirements
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M1
+        exportMapId: #M2
+        exportMap
+          B: #M3
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        instances
+          B
+            allDeclaredGetters: []
+[status] idle
+''',
+      updatedA: r'''
+class A {
+  A.foo();
+  A.bar();
+}
+class B = A with M;
+mixin M {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M4(new)
+        declaredConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M7(new)
+      B: #M3
+        inheritedConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M8(new)
+    declaredMixins
+      M: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M2
+    exportMap
+      A: #M4(new)
+      B: #M3
+      M: #M9(new)
+  requirements
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] getErrorsFromBytes
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[status] idle
+''',
+    );
+  }
+
+  test_dependency_classTypeAlias_namedConstructor_add_getMethods_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+class A {
+  A.foo();
+}
+class B = A with M;
+mixin M {}
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    await driverFor(a).getLibraryByUri('package:test/a.dart');
+    await disposeAnalysisContextCollection();
+
+    _ManualRequirements.install((state) {
+      var B = state.singleUnit.scopeInterfaceElement('B');
+      B.methods;
+    });
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'a.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    exportMapId: #M0
+  requirements
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M1
+        exportMapId: #M2
+        exportMap
+          B: #M3
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        instances
+          B
+            allDeclaredMethods: []
+[status] idle
+''',
+      updatedA: r'''
+class A {
+  A.foo();
+  A.bar();
+}
+class B = A with M;
+mixin M {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M4(new)
+        declaredConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M7(new)
+      B: #M3
+        inheritedConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M8(new)
+    declaredMixins
+      M: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M2
+    exportMap
+      A: #M4(new)
+      B: #M3
+      M: #M9(new)
+  requirements
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] getErrorsFromBytes
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[status] idle
+''',
+    );
+  }
+
+  test_dependency_classTypeAlias_namedConstructor_add_getSetters_readFromBinary() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    const initialA = r'''
+class A {
+  A.foo();
+}
+class B = A with M;
+mixin M {}
+''';
+
+    var a = newFile('$testPackageLibPath/a.dart', initialA);
+    await driverFor(a).getLibraryByUri('package:test/a.dart');
+    await disposeAnalysisContextCollection();
+
+    _ManualRequirements.install((state) {
+      var B = state.singleUnit.scopeInterfaceElement('B');
+      B.setters;
+    });
+
+    await _runChangeScenarioTA(
+      initialA: initialA,
+      testCode: r'''
+import 'a.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] reuseLinkedBundle SDK
+[operation] reuseLinkedBundle
+  package:test/a.dart
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    exportMapId: #M0
+  requirements
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M1
+        exportMapId: #M2
+        exportMap
+          B: #M3
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        instances
+          B
+            allDeclaredSetters: []
+[status] idle
+''',
+      updatedA: r'''
+class A {
+  A.foo();
+  A.bar();
+}
+class B = A with M;
+mixin M {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M4(new)
+        declaredConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M7(new)
+      B: #M3
+        inheritedConstructors
+          bar: #M5(new)
+          foo: #M6(new)
+        interface: #M8(new)
+    declaredMixins
+      M: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M2
+    exportMap
+      A: #M4(new)
+      B: #M3
+      M: #M9(new)
+  requirements
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] getErrorsFromBytes
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[status] idle
+''',
+    );
+  }
+
   test_dependency_docImport_class_it_remove_importPrefix() async {
     await _runChangeScenarioTA(
       initialA: r'''
