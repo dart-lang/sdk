@@ -16,6 +16,8 @@ void main() {
   testElfKeepsSaveDebuggingInfo();
   testCoffRemovesObjectFile();
   testCoffLinkTargetRequiresX64();
+  testCoffSplitsLoadingUnits();
+  testCoffLinksEachLoadingUnit();
   testDeprecatedJsInteropInjectionForDart2js();
   testDeprecatedJsInteropInjectionForDdc();
   testDeprecatedJsInteropNotInjectedForDart2wasm();
@@ -85,6 +87,7 @@ void testCoffRemovesObjectFile() {
     '/c',
     'del',
     r'\tmp\out\out.obj',
+    r'\tmp\out\out.obj-*.part.obj',
   ], removeObjectFileCommand.arguments);
 }
 
@@ -100,6 +103,46 @@ void testCoffLinkTargetRequiresX64() {
       zoneSpecification: ZoneSpecification(print: (_, _, _, _) {}),
     );
   });
+}
+
+void testCoffSplitsLoadingUnits() {
+  final command = _precompilerCommandFor([
+    '--system=win',
+    '--arch=x64',
+    '--compiler=dartkp',
+    '--runtime=dart_precompiled',
+    '--gen-snapshot-format=coff',
+  ], []);
+
+  Expect.isTrue(
+    command.arguments.any((argument) {
+      return argument.startsWith('--loading-unit-manifest=') &&
+          argument.endsWith('loading_units.json');
+    }),
+  );
+}
+
+void testCoffLinksEachLoadingUnit() {
+  if (!Platform.isWindows) return;
+
+  final command = _coffLinkCommandFor('x64', {'TEST_ENV': 'expected_value'});
+  Expect.equals('link_coff', command.displayName);
+  Expect.equals(Platform.resolvedExecutable, command.executable);
+  Expect.listEquals([
+    'pkg/vm/tool/link_coff.dart',
+    r'--linker=buildtools\win-x64\clang\bin\clang.exe',
+    r'--manifest=\tmp\out\loading_units.json',
+    r'--output=\tmp\out\out.dll',
+    '--',
+    '--target=x86_64-windows',
+    '-nostdlib',
+    '-Wl,/NOENTRY',
+    '-Wl,/DEBUG',
+    '-shared',
+  ], command.arguments);
+  Expect.mapEquals({
+    'TEST_ENV': 'expected_value',
+  }, command.environmentOverrides);
 }
 
 ProcessCommand _precompilerCommandFor(
@@ -146,7 +189,10 @@ CommandArtifact _compilationArtifactFor(
   );
 }
 
-ProcessCommand _coffLinkCommandFor(String architecture) {
+ProcessCommand _coffLinkCommandFor(
+  String architecture, [
+  Map<String, String> environmentOverrides = const {},
+]) {
   final configuration = makeConfiguration([
     '--system=win',
     '--arch=$architecture',
@@ -156,7 +202,10 @@ ProcessCommand _coffLinkCommandFor(String architecture) {
   ], 'language');
   final compilerConfiguration =
       configuration.compilerConfiguration as PrecompilerCompilerConfiguration;
-  return compilerConfiguration.computeCoffLinkCommand('/tmp/out', {})
+  return compilerConfiguration.computeCoffLinkCommand(
+        '/tmp/out',
+        environmentOverrides,
+      )
       as ProcessCommand;
 }
 

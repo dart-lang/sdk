@@ -13,7 +13,7 @@
 
 namespace dart {
 
-#if defined(DART_HOST_OS_MACOS) || defined(DART_HOST_OS_MACOS_IOS)
+#if defined(DART_HOST_OS_MACOS) || defined(DART_HOST_OS_IOS)
 // On iOS even with debugger attached we must still guarantee that memory
 // is never executable and writable at the same time. On Mac OS X
 // com.apple.security.cs.allow-jit entitlement allows WX memory regions to be

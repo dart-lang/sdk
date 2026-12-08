@@ -302,7 +302,7 @@ class _SyncContext extends BodyInferenceContext {
           expressionType,
           statement.expression!,
           fileOffset: statement.expression!.fileOffset,
-          errorTemplate: diag.invalidReturn,
+          errorTemplates: invalidReturn,
           assignedNode: expressionNode,
         );
         statement.expression = expression..parent = statement;
@@ -636,7 +636,7 @@ class _AsyncContext extends BodyInferenceContext {
           runtimeCheckedType: inferrer.computeGreatestClosure2(_returnContext),
           declaredContextType: returnType,
           isVoidAllowed: false,
-          errorTemplate: diag.invalidReturnAsync,
+          errorTemplates: invalidReturnAsync,
           assignedNode: expressionNode,
         )..parent = statement;
       }

@@ -148,7 +148,7 @@ struct UriToSourceTableEntry : public ZoneObject {
   UriToSourceTableEntry() {}
 
   const String* uri = nullptr;
-  const String* sources = nullptr;
+  const TypedDataView* source_view = nullptr;
   const TypedData* line_starts = nullptr;
 };
 

@@ -5130,6 +5130,9 @@ class Script : public Object {
   StringPtr resolved_url() const;
   bool HasSource() const;
   StringPtr Source() const;
+  // Returns the raw source field (StringPtr, external-backed TypedDataViewPtr,
+  // or Object::null()) without triggering lazy UTF-8 decoding.
+  ObjectPtr raw_source() const;
   bool IsPartOfDartColonLibrary() const;
 
   GrowableObjectArrayPtr GenerateLineNumberArray() const;
@@ -5221,9 +5224,11 @@ class Script : public Object {
 
   static ScriptPtr New(const String& url, const String& source);
 
+  // `source` must be String, null, or (in non-AOT builds) an external-backed
+  // TypedDataView over UTF-8 source bytes.
   static ScriptPtr New(const String& url,
                        const String& resolved_url,
-                       const String& source);
+                       const Object& source);
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
   void LoadSourceFromKernel(const uint8_t* kernel_buffer,
@@ -5259,7 +5264,7 @@ class Script : public Object {
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
   void set_resolved_url(const String& value) const;
-  void set_source(const String& value) const;
+  void set_source(const Object& value) const;
   void set_load_timestamp(int64_t value) const;
   ArrayPtr debug_positions() const;
 

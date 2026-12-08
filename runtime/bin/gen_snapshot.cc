@@ -301,12 +301,6 @@ static int ParseArguments(int argc,
             "an output file for --coff.\n\n");
         return -1;
       }
-      if (loading_unit_manifest_filename != nullptr) {
-        Syslog::PrintErr(
-            "Building an AOT snapshot as a PE/COFF object does not support "
-            "--loading_unit_manifest.\n\n");
-        return -1;
-      }
       if (debugging_info_filename != nullptr) {
         Syslog::PrintErr(
             "Building an AOT snapshot as a PE/COFF object does not support "
@@ -635,6 +629,16 @@ static void NextElfCallback(void* callback_data,
                   write_debug_callback_data, elf_filename, "so");
 }
 
+static void NextCoffCallback(void* callback_data,
+                             intptr_t loading_unit_id,
+                             void** write_callback_data,
+                             void** write_debug_callback_data) {
+  // Each loading unit is written as its own PE/COFF object, which the embedder
+  // links into its own DLL.
+  NextLoadingUnit(callback_data, loading_unit_id, write_callback_data,
+                  write_debug_callback_data, coff_filename, "obj");
+}
+
 static void CreateAndWritePrecompiledSnapshot() {
   ASSERT(IsSnapshottingForPrecompilation());
 
@@ -682,9 +686,8 @@ static void CreateAndWritePrecompiledSnapshot() {
       kind_str = "PE/COFF object";
       filename = coff_filename;
       format = Dart_AotBinaryFormat_PECoff_Obj;
-      // Multi-loading-unit output is not currently supported for COFF.
-      next_callback = nullptr;
-      create_multiple_callback = nullptr;
+      next_callback = NextCoffCallback;
+      create_multiple_callback = Dart_CreateAppAOTSnapshotAsPECoffObjs;
       break;
     default:
       UNREACHABLE();

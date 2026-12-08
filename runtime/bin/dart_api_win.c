@@ -437,6 +437,12 @@ typedef Dart_Handle (*Dart_CreateAppAOTSnapshotAsElfsType)(
     bool,
     Dart_StreamingWriteCallback,
     Dart_StreamingCloseCallback);
+typedef Dart_Handle (*Dart_CreateAppAOTSnapshotAsPECoffObjsType)(
+    Dart_CreateLoadingUnitCallback,
+    void*,
+    bool,
+    Dart_StreamingWriteCallback,
+    Dart_StreamingCloseCallback);
 typedef Dart_Handle (*Dart_CreateAppAOTSnapshotAsBinaryType)(
     Dart_AotBinaryFormat,
     Dart_StreamingWriteCallback,
@@ -764,6 +770,8 @@ static Dart_CreateAppAOTSnapshotAsElfType Dart_CreateAppAOTSnapshotAsElfFn =
     NULL;
 static Dart_CreateAppAOTSnapshotAsElfsType Dart_CreateAppAOTSnapshotAsElfsFn =
     NULL;
+static Dart_CreateAppAOTSnapshotAsPECoffObjsType
+    Dart_CreateAppAOTSnapshotAsPECoffObjsFn = NULL;
 static Dart_CreateAppAOTSnapshotAsBinaryType
     Dart_CreateAppAOTSnapshotAsBinaryFn = NULL;
 static Dart_CreateAppAOTSnapshotAndRelocatableObjectType
@@ -1356,6 +1364,9 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved) {
     Dart_CreateAppAOTSnapshotAsElfsFn =
         (Dart_CreateAppAOTSnapshotAsElfsType)GetProcAddress(
             process, "Dart_CreateAppAOTSnapshotAsElfs");
+    Dart_CreateAppAOTSnapshotAsPECoffObjsFn =
+        (Dart_CreateAppAOTSnapshotAsPECoffObjsType)GetProcAddress(
+            process, "Dart_CreateAppAOTSnapshotAsPECoffObjs");
     Dart_CreateAppAOTSnapshotAsBinaryFn =
         (Dart_CreateAppAOTSnapshotAsBinaryType)GetProcAddress(
             process, "Dart_CreateAppAOTSnapshotAsBinary");
@@ -2658,6 +2669,17 @@ Dart_Handle Dart_CreateAppAOTSnapshotAsElfs(
   return Dart_CreateAppAOTSnapshotAsElfsFn(next_callback, next_callback_data,
                                            stripped, write_callback,
                                            close_callback);
+}
+
+Dart_Handle Dart_CreateAppAOTSnapshotAsPECoffObjs(
+    Dart_CreateLoadingUnitCallback next_callback,
+    void* next_callback_data,
+    bool stripped,
+    Dart_StreamingWriteCallback write_callback,
+    Dart_StreamingCloseCallback close_callback) {
+  return Dart_CreateAppAOTSnapshotAsPECoffObjsFn(
+      next_callback, next_callback_data, stripped, write_callback,
+      close_callback);
 }
 
 Dart_Handle Dart_CreateAppAOTSnapshotAsBinary(

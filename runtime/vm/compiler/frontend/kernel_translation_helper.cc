@@ -3240,6 +3240,36 @@ const String& KernelReaderHelper::GetSourceFor(intptr_t index) {
   }
 }
 
+TypedDataViewPtr KernelReaderHelper::GetSourceViewFor(intptr_t index) {
+  AlternativeReadingScope alt(&reader_);
+  SetOffset(GetOffsetForSourceInfo(index));
+  SkipBytes(ReadUInt());       // skip uri.
+  intptr_t size = ReadUInt();  // read source List<byte> size.
+  ASSERT(size >= 0);
+  if (size == 0) {
+    return TypedDataView::null();
+  }
+  intptr_t start_offset = ReaderOffset();
+  return reader_.ViewFromTo(start_offset, start_offset + size);
+}
+
+bool KernelReaderHelper::SourceEquals(intptr_t index,
+                                      const TypedDataView& other) {
+  AlternativeReadingScope alt(&reader_);
+  SetOffset(GetOffsetForSourceInfo(index));
+  SkipBytes(ReadUInt());       // skip uri.
+  intptr_t size = ReadUInt();  // read source List<byte> size.
+  ASSERT(size >= 0);
+  if (size == 0) {
+    return other.IsNull() || other.LengthInBytes() == 0;
+  }
+  if (other.IsNull() || other.LengthInBytes() != size) {
+    return false;
+  }
+  NoSafepointScope no_safepoint;
+  return memcmp(reader_.BufferAt(ReaderOffset()), other.DataAddr(0), size) == 0;
+}
+
 TypedDataPtr KernelReaderHelper::GetLineStartsFor(intptr_t index) {
   // Line starts are delta encoded. So get the max delta first so that we
   // can store them as tightly as possible.

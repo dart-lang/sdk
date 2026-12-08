@@ -2417,6 +2417,120 @@ ISOLATE_UNIT_TEST_CASE(Script) {
   EXPECT_VALID(result);
 }
 
+#if !defined(DART_PRECOMPILED_RUNTIME)
+static void FreeKernelBufferFinalizer(void* isolate_callback_data, void* peer) {
+  free(peer);
+}
+
+ISOLATE_UNIT_TEST_CASE(ScriptLazySource) {
+  const char* kScript = "// \xce\xbb\nmain() { assert(1 == 2); }\n";
+  Dart_Handle h_lib;
+  {
+    TransitionVMToNative transition(thread);
+    h_lib = TestCase::LoadTestScript(kScript, nullptr);
+    EXPECT_VALID(h_lib);
+  }
+  const Library& lib = Api::UnwrapLibraryHandle(Z, h_lib);
+  const String& uri = String::Handle(Z, String::New(RESOLVED_USER_TEST_URI));
+  const Script& script =
+      Script::Handle(Z, lib.LookupScript(uri, /*useResolvedUri=*/true));
+  ASSERT(!script.IsNull());
+  EXPECT(script.HasSource());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsTypedDataView());
+
+  const String& source = String::Handle(Z, script.Source());
+  EXPECT(!source.IsNull());
+  EXPECT_STREQ(kScript, source.ToCString());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsString());
+  EXPECT(script.Source() == source.ptr());
+}
+
+ISOLATE_UNIT_TEST_CASE(ScriptLazySourceConcatenatedKernel) {
+  const char* kUri = "file:///lazy_concat_test.dart";
+  const char* kScript =
+      "@pragma('vm:entry-point') main() { assert(1 == 2); }\n";
+  Dart_Handle h_lib;
+  {
+    TransitionVMToNative transition(thread);
+    const uint8_t* kernel_buffer = nullptr;
+    intptr_t kernel_buffer_size = 0;
+    char* compile_err = TestCase::CompileTestScriptWithDFE(
+        kUri, kScript, &kernel_buffer, &kernel_buffer_size);
+    EXPECT_EQ(static_cast<char*>(nullptr), compile_err);
+    ASSERT(kernel_buffer != nullptr && kernel_buffer_size > 0);
+
+    // Concatenate two copies of the sub-component to exercise
+    // KernelLoader::LoadEntireProgram's multi-program UriToSourceTable path.
+    const intptr_t combined_size = kernel_buffer_size * 2;
+    uint8_t* combined = static_cast<uint8_t*>(malloc(combined_size));
+    memmove(combined, kernel_buffer, kernel_buffer_size);
+    memmove(combined + kernel_buffer_size, kernel_buffer, kernel_buffer_size);
+    free(const_cast<uint8_t*>(kernel_buffer));
+
+    Dart_Handle td = Dart_NewExternalTypedDataWithFinalizer(
+        Dart_TypedData_kUint8, combined, combined_size, combined, combined_size,
+        FreeKernelBufferFinalizer);
+    EXPECT_VALID(td);
+    h_lib = Dart_LoadLibrary(td);
+    EXPECT_VALID(h_lib);
+    EXPECT_VALID(Dart_FinalizeLoading(false));
+  }
+
+  const Library& lib = Api::UnwrapLibraryHandle(Z, h_lib);
+  const String& uri = String::Handle(Z, String::New(kUri));
+  const Script& script =
+      Script::Handle(Z, lib.LookupScript(uri, /*useResolvedUri=*/true));
+  ASSERT(!script.IsNull());
+  EXPECT(script.HasSource());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsTypedDataView());
+
+  const String& snippet = String::Handle(Z, script.GetSnippet(1, 36, 1, 50));
+  EXPECT(!snippet.IsNull());
+  EXPECT_STREQ("assert(1 == 2)", snippet.ToCString());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsString());
+  EXPECT_STREQ(kScript, String::Handle(Z, script.Source()).ToCString());
+}
+
+ISOLATE_UNIT_TEST_CASE(ScriptLazySourceEdgeCases) {
+  const String& url = String::Handle(Z, String::New("file:///edge_cases.dart"));
+
+  // Null source: HasSource is false and accessors handle null cleanly.
+  const Script& null_script =
+      Script::Handle(Z, Script::New(url, url, Object::null_object()));
+  EXPECT(!null_script.HasSource());
+  EXPECT(String::Handle(Z, null_script.Source()).IsNull());
+  EXPECT(null_script.GetLine(1) == Symbols::OptimizedOut().ptr());
+  EXPECT(null_script.GetSnippet(1, 1, 1, 2) == Symbols::OptimizedOut().ptr());
+  EXPECT_EQ(-1, null_script.GetTokenLength(TokenPosition::Deserialize(0)));
+
+  // Zero-length lazy external TypedDataView decodes to Symbols::Empty().
+  static uint8_t valid_bytes[] = {'x', 'y', 'z', 'h', 'e', 'l', 'l', 'o', '!'};
+  const ExternalTypedData& valid_ext = ExternalTypedData::Handle(
+      Z, ExternalTypedData::New(kExternalTypedDataUint8ArrayCid, valid_bytes,
+                                sizeof(valid_bytes), Heap::kOld));
+  const TypedDataView& empty_view =
+      TypedDataView::Handle(Z, TypedDataView::New(kTypedDataUint8ArrayViewCid,
+                                                  valid_ext, 0, 0, Heap::kOld));
+  const Script& empty_script =
+      Script::Handle(Z, Script::New(url, url, empty_view));
+  EXPECT(empty_script.HasSource());
+  EXPECT(Object::Handle(Z, empty_script.raw_source()).IsTypedDataView());
+  EXPECT(empty_script.Source() == Symbols::Empty().ptr());
+  EXPECT(Object::Handle(Z, empty_script.raw_source()).IsString());
+
+  // Non-zero byte offset into external backing store decodes the exact slice.
+  const TypedDataView& slice_view =
+      TypedDataView::Handle(Z, TypedDataView::New(kTypedDataUint8ArrayViewCid,
+                                                  valid_ext, 3, 5, Heap::kOld));
+  const Script& slice_script =
+      Script::Handle(Z, Script::New(url, url, slice_view));
+  EXPECT(slice_script.HasSource());
+  EXPECT(Object::Handle(Z, slice_script.raw_source()).IsTypedDataView());
+  EXPECT_STREQ("hello", String::Handle(Z, slice_script.Source()).ToCString());
+  EXPECT(Object::Handle(Z, slice_script.raw_source()).IsString());
+}
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+
 ISOLATE_UNIT_TEST_CASE(Context) {
   const int kNumVariables = 5;
   const Context& parent_context = Context::Handle(Context::New(0));

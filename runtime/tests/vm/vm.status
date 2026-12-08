@@ -115,6 +115,8 @@ cc/Profiler_InliningIntervalBoundary: SkipByDesign # Tests profiling of inlined 
 cc/Profiler_SourcePositionOptimized: SkipByDesign # Tests profiling of optimized code.
 cc/RangeAnalysis_*: SkipByDesign # Building flow graph is not supported from bytecode.
 cc/ReachabilityFence_*: SkipByDesign # Building flow graph is not supported from bytecode.
+cc/ScriptLazySource: SkipByDesign # Bytecode eagerly loads script sources as Strings.
+cc/ScriptLazySourceConcatenatedKernel: SkipByDesign # Bytecode doesn't support concatenated kernel programs.
 cc/SecondExit*: SkipByDesign # Building flow graph is not supported from bytecode.
 cc/SourceReport_Coverage_LibrariesAlreadyCompiled: SkipByDesign # Classes in bytecode are finalized when loaded.
 cc/SourceReport_Coverage_UnusedClass_NoForceCompile: SkipByDesign # Classes in bytecode are finalized when loaded.

@@ -8,7 +8,7 @@
 // different cases when applicable:
 // * When given a map of unit ids to DWARF objects (all cases)
 // * When given an iterable of DWARF objects, in which case it falls back
-//   on build ID lookup (direct ELF output only).
+//   on build ID lookup (direct ELF and PE/COFF output only).
 
 import "dart:async";
 import "dart:convert";
@@ -46,6 +46,7 @@ Future<void> main() async {
       // Don't run assembly on Windows since there is no separate debugging
       // information, which the manifest should refer to.
       if (!Platform.isWindows) runAssembly,
+      runPECoff,
     ],
   );
 }
@@ -72,6 +73,8 @@ Manifest useSnapshotForDwarfPath(
 
 const _asmExt = '.S';
 const _soExt = '.so';
+const _coffExt = '.obj';
+const _dllExt = '.dll';
 
 Future<NonDwarfState> runNonDwarf(String tempDir, String scriptDill) async {
   final manifestPath = path.join(tempDir, 'manifest_non_dwarf.json');
@@ -321,6 +324,74 @@ Future<DeferredAssemblyState?> runAssembly(
     singleArchSnapshotDwarfMap,
     multiArchSnapshotDwarfMap,
   );
+}
+
+class DeferredPECoffState extends PECoffState<DwarfMap> {
+  DeferredPECoffState(super.output, super.outputWithOppositeFlag, super.pdb);
+
+  @override
+  Future<void> check(Trace trace, DwarfMap pdbMap) =>
+      compareTraces(trace, output, outputWithOppositeFlag, pdbMap);
+}
+
+Future<DeferredPECoffState?> runPECoff(
+  String tempDir,
+  String scriptDill,
+) async {
+  if (skipPECoff != false) return null;
+
+  final objectPath = path.join(tempDir, 'dwarf_pecoff' + _coffExt);
+  final snapshotPath = path.join(tempDir, 'dwarf_pecoff' + _dllExt);
+  final manifestPath = path.join(tempDir, 'manifest_pecoff.json');
+  await run(genSnapshot, <String>[
+    // We test --dwarf-stack-traces-mode, not --dwarf-stack-traces, because
+    // the latter is a handler that sets the former and also may change
+    // other flags. This way, we limit the difference between the two
+    // snapshots and also directly test the flag saved as a VM global flag.
+    '--dwarf-stack-traces-mode',
+    '--loading-unit-manifest=$manifestPath',
+    '--snapshot-kind=app-aot-pecoff-obj',
+    '--coff=$objectPath',
+    scriptDill,
+  ]);
+
+  final manifest = Manifest.fromPath(manifestPath);
+  if (manifest == null) {
+    throw "Failure parsing manifest $manifestPath";
+  }
+  if (!manifest.contains(rootLoadingUnitId)) {
+    throw "Manifest '$manifestPath' does not contain root unit info";
+  }
+  if (objectPath != manifest[rootLoadingUnitId]!.path) {
+    throw "Manifest '$manifestPath' does not contain expected "
+        "root unit path '$objectPath'";
+  }
+
+  // Link the object of each loading unit into its own DLL, whose debugging
+  // information is in its own PDB.
+  final pdbMap = <int, Dwarf>{};
+  for (final entry in manifest.entries) {
+    // Note that this must match the suffix added to the snapshot URI
+    // in Loader::DeferredLoadHandler.
+    final unitSnapshotPath = entry.id == rootLoadingUnitId
+        ? snapshotPath
+        : '$snapshotPath-${entry.id}.part$_soExt';
+    final pdbPath = path.setExtension(unitSnapshotPath, '.pdb');
+    await linkCoffSnapshot(entry.path, unitSnapshotPath, pdbPath);
+    pdbMap[entry.id] = Dwarf.fromFile(pdbPath)!;
+  }
+
+  // Run the resulting Dwarf-AOT compiled script.
+  final output = await runTestProgram(dartPrecompiledRuntime, <String>[
+    '--dwarf-stack-traces-mode',
+    snapshotPath,
+  ]);
+  final outputWithOppositeFlag = await runTestProgram(
+    dartPrecompiledRuntime,
+    <String>['--no-dwarf-stack-traces-mode', snapshotPath],
+  );
+
+  return DeferredPECoffState(output, outputWithOppositeFlag, pdbMap);
 }
 
 Future<void> compareTraces(

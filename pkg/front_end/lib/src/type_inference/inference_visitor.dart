@@ -88,27 +88,6 @@ abstract class InferenceVisitor {
   InitializerInferenceResult inferInitializer(InternalInitializer initializer);
 }
 
-abstract class ReturnContext {}
-
-class StandardReturnContext implements ReturnContext {
-  const new();
-}
-
-class AnonymousMethodReturnContext extends ReturnContext {
-  final Variable resultVariable;
-  final InternalLabeledStatement internalLabel;
-  final LabeledStatement label;
-  final List<DartType> returnTypes = [];
-  final DartType typeContext;
-
-  new({
-    required this.resultVariable,
-    required this.internalLabel,
-    required this.label,
-    required this.typeContext,
-  });
-}
-
 class InferenceVisitorImpl extends InferenceVisitorBase
     with
         TypeAnalyzer<
@@ -2703,7 +2682,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
   }) {
     Expression replacementNode;
 
-    _RedirectionTarget redirectionTarget = _getRedirectionTarget(target);
+    RedirectionTarget redirectionTarget = _getRedirectionTarget(target);
     Member resolvedTarget = redirectionTarget.target;
     if (redirectionTarget.typeArguments.any((type) => type is UnknownType)) {
       return null;
@@ -2893,7 +2872,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     }
   }
 
-  _RedirectionTarget _getRedirectionTarget(Procedure factory) {
+  RedirectionTarget _getRedirectionTarget(Procedure factory) {
     List<DartType> typeArguments = new List<DartType>.generate(
       factory.function.typeParameters.length,
       (int i) {
@@ -2912,7 +2891,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           target.function?.redirectingFactoryTarget;
       if (redirectingFactoryTarget == null ||
           redirectingFactoryTarget.isError) {
-        return new _RedirectionTarget(target, typeArguments);
+        return new RedirectionTarget(target, typeArguments);
       }
       Member nextMember = redirectingFactoryTarget.target!;
       _ensureLoaded(nextMember);
@@ -3252,8 +3231,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       wrapType(const DynamicType(), iterableClass, Nullability.nonNullable),
       inferredExpressionType,
       inferredIterable,
-      errorTemplate: diag.forInLoopTypeNotIterable,
-      nullabilityErrorTemplate: diag.forInLoopTypeNotIterableNullability,
+      errorTemplates: forInLoopTypeNotIterable,
       assignedNode: iterable,
     );
     DartType inferredType = const DynamicType();
@@ -3414,8 +3392,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
         ),
         expressionType.unwrapTypeView(),
         inferredIterable,
-        errorTemplate: diag.forInLoopTypeNotIterable,
-        nullabilityErrorTemplate: diag.forInLoopTypeNotIterableNullability,
+        errorTemplates: forInLoopTypeNotIterable,
         assignedNode: expression,
       ),
     );
@@ -6349,7 +6326,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6418,7 +6395,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6439,7 +6416,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -6525,7 +6502,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6546,7 +6523,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -6688,7 +6665,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6791,7 +6768,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6803,7 +6780,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -6951,7 +6928,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       readIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -6976,7 +6953,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       writeIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -6988,7 +6965,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -7161,7 +7138,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7169,7 +7146,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7194,7 +7171,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -7421,7 +7398,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7445,7 +7422,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7457,7 +7434,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -7665,7 +7642,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     rightResult = ensureAssignableResult(
       contextType,
       rightResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: right,
     );
     inferredRight = rightResult.expression;
@@ -8576,7 +8553,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       readIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -8634,7 +8611,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       writeIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -8642,7 +8619,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       valueType,
       binaryResult,
       fileOffset: node.fileOffset,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node,
     );
     Expression binary = binaryResult.expression;
@@ -8784,7 +8761,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -8837,7 +8814,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       valueType,
       binaryResult,
       fileOffset: node.fileOffset,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node,
     );
     Expression binary = binaryResult.expression;
@@ -8847,7 +8824,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -9042,7 +9019,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -9099,14 +9076,14 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
     binaryResult = ensureAssignableResult(
       valueType,
       binaryResult,
       fileOffset: node.fileOffset,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node,
     );
     Expression binary = binaryResult.expression;
@@ -14544,21 +14521,3 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     return 0;
   }
 }
-
-class _RedirectionTarget {
-  final Member target;
-  final List<DartType> typeArguments;
-
-  new(this.target, this.typeArguments);
-}
-
-class NamedRecordResult({
-  required final NamedExpression expression,
-  required final DartType type,
-});
-
-class PatternForVariablesResult({
-  required final List<VariableDeclaration> variables,
-  required final List<VariableDeclaration> intermediateVariables,
-  required final PatternVariableDeclaration patternVariableDeclaration,
-});

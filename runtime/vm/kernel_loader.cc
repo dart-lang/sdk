@@ -276,13 +276,13 @@ Object& KernelLoader::LoadEntireProgram(Program* program,
       TypedData& line_starts =
           TypedData::Handle(Z, helper_.GetLineStartsFor(index));
       if (line_starts.Length() == 0) continue;
-      const String& script_source = helper_.GetSourceFor(index);
       wrapper.uri = &uri_string;
       UriToSourceTableEntry* pair = uri_to_source_table.LookupValue(&wrapper);
       if (pair != nullptr) {
         // At least two entries with content. Unless the content is the same
         // that's not valid.
-        const bool src_differ = pair->sources->CompareTo(script_source) != 0;
+        const bool src_differ =
+            !helper_.SourceEquals(index, *pair->source_view);
         const bool line_starts_differ =
             !pair->line_starts->CanonicalizeEquals(line_starts);
         if (src_differ || line_starts_differ) {
@@ -297,9 +297,11 @@ Object& KernelLoader::LoadEntireProgram(Program* program,
               subprogram_count);
         }
       } else {
+        const TypedDataView& script_source =
+            TypedDataView::Handle(Z, helper_.GetSourceViewFor(index));
         UriToSourceTableEntry* tmp = new UriToSourceTableEntry();
         tmp->uri = &uri_string;
-        tmp->sources = &script_source;
+        tmp->source_view = &script_source;
         tmp->line_starts = &line_starts;
         uri_to_source_table.Insert(tmp);
       }
@@ -1965,7 +1967,7 @@ ScriptPtr KernelLoader::LoadScriptAt(intptr_t index,
   auto& constant_coverage = TypedDataView::Handle(Z);
   NOT_IN_PRODUCT(constant_coverage = helper_.GetConstantCoverageFor(index));
 
-  String& sources = String::Handle(Z);
+  Object& sources = Object::Handle(Z);
   TypedData& line_starts = TypedData::Handle(Z);
 
   if (uri_to_source_table != nullptr) {
@@ -1973,17 +1975,20 @@ ScriptPtr KernelLoader::LoadScriptAt(intptr_t index,
     wrapper.uri = &uri_string;
     UriToSourceTableEntry* pair = uri_to_source_table->LookupValue(&wrapper);
     if (pair != nullptr) {
-      sources = pair->sources->ptr();
+      sources = pair->source_view->IsNull()
+                    ? static_cast<ObjectPtr>(Symbols::Empty().ptr())
+                    : static_cast<ObjectPtr>(pair->source_view->ptr());
       line_starts = pair->line_starts->ptr();
     }
   }
 
   if (sources.IsNull() || line_starts.IsNull()) {
-    const String& script_source = helper_.GetSourceFor(index);
+    const TypedDataView& script_source =
+        TypedDataView::Handle(Z, helper_.GetSourceViewFor(index));
     line_starts = helper_.GetLineStartsFor(index);
 
-    if (script_source.ptr() == Symbols::Empty().ptr() &&
-        line_starts.Length() == 0 && uri_string.Length() > 0) {
+    if (script_source.IsNull() && line_starts.Length() == 0 &&
+        uri_string.Length() > 0) {
       // Entry included only to provide URI - actual source should already exist
       // in the VM, so try to find it.
       Library& lib = Library::Handle(Z);
@@ -1994,13 +1999,15 @@ ScriptPtr KernelLoader::LoadScriptAt(intptr_t index,
         lib ^= libs.At(i);
         script = lib.LookupScript(uri_string, /* useResolvedUri = */ true);
         if (!script.IsNull()) {
-          sources = script.Source();
+          sources = script.raw_source();
           line_starts = script.line_starts();
           break;
         }
       }
     } else {
-      sources = script_source.ptr();
+      sources = script_source.IsNull()
+                    ? static_cast<ObjectPtr>(Symbols::Empty().ptr())
+                    : static_cast<ObjectPtr>(script_source.ptr());
     }
   }
 

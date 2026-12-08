@@ -3985,7 +3985,7 @@ void PatchableCallHandler::ReturnJIT(const Code& stub,
 void PatchableCallHandler::ReturnJITorAOT(const Code& stub,
                                           const Object& data,
                                           const Function& target) {
-#if defined(DART_PRECOMPILED_MODE)
+#if defined(DART_PRECOMPILED_RUNTIME)
   ReturnAOT(stub, data);
 #else
   ReturnJIT(stub, data, target);
