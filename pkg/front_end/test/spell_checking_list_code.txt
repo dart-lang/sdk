@@ -747,6 +747,7 @@ fishythefish
 fits
 fixnum
 fleshed
+floating
 floitsch
 floor
 flowed
@@ -825,6 +826,7 @@ goto
 gotos
 gradually
 grand
+grandparent
 granted
 granularity
 graphs
@@ -1933,6 +1935,7 @@ subexpression
 subexpression's
 subexpressions
 subgraph
+submap
 subname
 subnode
 subnodes
