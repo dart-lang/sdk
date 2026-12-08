@@ -30,8 +30,9 @@ class RemoveUnawaited extends ResolvedCorrectionProducer {
       :MethodInvocation parent,
     )) {
       await builder.addDartFileEdit(file, (builder) {
+        // Start at the invocation, to also remove an import prefix.
         builder.addDeletion(
-          range.startEnd(unawaited, parent.argumentList.leftParenthesis),
+          range.startEnd(parent, parent.argumentList.leftParenthesis),
         );
         builder.addDeletion(range.entity(parent.argumentList.rightParenthesis));
       });

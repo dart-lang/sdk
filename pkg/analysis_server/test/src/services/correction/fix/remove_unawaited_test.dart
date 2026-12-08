@@ -105,4 +105,27 @@ void f() async {
 Future<int> g() async => 7;
 ''');
   }
+
+  Future<void> test_unawaited_importPrefixed() async {
+    await resolveTestCode('''
+import 'dart:async' as async;
+import 'package:meta/meta.dart';
+void f() async {
+  async.unawaited(g());
+}
+
+@awaitNotRequired
+Future<int> g() async => 7;
+''');
+    await assertHasFix('''
+import 'dart:async' as async;
+import 'package:meta/meta.dart';
+void f() async {
+  g();
+}
+
+@awaitNotRequired
+Future<int> g() async => 7;
+''');
+  }
 }
