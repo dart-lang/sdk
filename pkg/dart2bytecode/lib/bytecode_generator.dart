@@ -1332,6 +1332,19 @@ class BytecodeGenerator extends RecursiveVisitor {
   void _recordBranchTargetCoverage(TreeNode target) {
     // Synthetic code is not covered.
     if (syntheticErrorHandlerDepth > 0) return;
+    // Statements that wrap another statement are covered at the position
+    // of the statement they wrap.
+    while (true) {
+      if (target is LabeledStatement) {
+        target = target.body;
+      } else if (target is TryCatch) {
+        target = target.body;
+      } else if (target is TryFinally) {
+        target = target.body;
+      } else {
+        break;
+      }
+    }
     // If there is no source position, coverage cannot be recorded.
     if (target.fileOffset == TreeNode.noOffset) return;
     asm.recordCoverage(RecordedCoverageType.branchTarget, target.fileOffset);
@@ -1867,9 +1880,9 @@ class BytecodeGenerator extends RecursiveVisitor {
       if (negated) {
         value = !value;
       }
-      // As in the compiler, a jump on a bool literal, which is only generated
-      // when keeping unreachable code, is not a pause point, as bool literals
-      // have no source position in kernel.
+      // A jump on a bool literal is not a pause point, as bool literals
+      // have no source position in kernel and are only generated when keeping
+      // unreachable code.
       if (condition is! BoolLiteral) {
         asm.emitSourcePosition();
       }
@@ -4823,6 +4836,9 @@ class BytecodeGenerator extends RecursiveVisitor {
     tryBlock.types.add(cp.addType(const DynamicType()));
 
     void generateFinalizer() {
+      // Each instance of the finalizer is a branch target, including
+      // the one run when an exception is thrown.
+      _recordBranchTargetCoverage(node.finalizer);
       _generateNode(node.finalizer);
       // If the finalizer has possible pause points for the debugger, then
       // each instance of the generated finalizer block must have a separate
@@ -4846,7 +4862,6 @@ class BytecodeGenerator extends RecursiveVisitor {
     for (var finallyBlock in finallyBlocks[node]!) {
       asm.bind(finallyBlock.entry);
       _restoreContextForTryBlock(node);
-      _recordBranchTargetCoverage(node.finalizer);
       generateFinalizer();
       finallyBlock.generateContinuation();
     }
