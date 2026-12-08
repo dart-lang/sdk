@@ -1311,7 +1311,6 @@ import 'dart:async';
 ''');
     assertResponse(r'''
 location: compilationUnitStart
-locationOpType: compilationUnitDirective
 suggestions
   import '^';
     kind: keyword

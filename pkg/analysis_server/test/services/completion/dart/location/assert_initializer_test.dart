@@ -23,7 +23,6 @@ class A {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: assertInitializerCondition
-locationOpType: assertInitializerCondition
 suggestions
   v01
     kind: parameter
@@ -49,7 +48,6 @@ class A {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: assertInitializerCondition
-locationOpType: assertInitializerCondition
 suggestions
   v01
     kind: parameter

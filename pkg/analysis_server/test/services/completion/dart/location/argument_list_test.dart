@@ -382,7 +382,6 @@ A a = .new(^);
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListConstructorNamed
-locationOpType: argumentListConstructorNamed
 suggestions
   |foo01: |
     kind: namedArgument
@@ -404,7 +403,6 @@ void f(int v01) {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListConstructorUnnamed
-locationOpType: argumentListConstructorUnnamed
 suggestions
   v01
     kind: parameter
@@ -426,7 +424,6 @@ A a = .foo(^);
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListMethodNamed
-locationOpType: argumentListMethodNamed
 suggestions
   |foo01: |
     kind: namedArgument
@@ -448,7 +445,6 @@ void f(int v01) {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListMethodUnnamed
-locationOpType: argumentListMethodUnnamed
 suggestions
   v01
     kind: parameter
@@ -1019,7 +1015,6 @@ class MyWidget extends Widget {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListWidgetConstructorNamed
-locationOpType: argumentListWidgetConstructorNamed
 suggestions
   |foo01: |
     kind: namedArgument
@@ -1039,7 +1034,6 @@ class MyWidget extends Widget {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListWidgetConstructorUnnamed
-locationOpType: argumentListWidgetConstructorUnnamed
 suggestions
   v01
     kind: parameter
@@ -1059,7 +1053,6 @@ class MyWidget extends Widget {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListWidgetConstructorNamed
-locationOpType: argumentListWidgetConstructorNamed
 suggestions
   foo01: ^,
     kind: namedArgument
@@ -1079,7 +1072,6 @@ class MyWidget extends Widget {
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
 location: argumentListWidgetConstructorUnnamed
-locationOpType: argumentListWidgetConstructorUnnamed
 suggestions
   v01
     kind: parameter

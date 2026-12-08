@@ -295,7 +295,6 @@ void f() {
 ''');
     assertResponse(r'''
 location: listLiteralElement
-locationOpType: listLiteralElement
 replacement
   left: 1
 suggestions
@@ -319,7 +318,6 @@ void f() {
 ''');
     assertResponse(r'''
 location: ifElementThenElement
-locationOpType: ifElementThenElement
 suggestions
   false
     kind: keyword
@@ -348,7 +346,6 @@ void f() {
 ''');
     assertResponse(r'''
 location: ifElementThenElement
-locationOpType: ifElementThenElement
 replacement
   left: 1
 suggestions
@@ -368,7 +365,6 @@ void f() {
 ''');
     assertResponse(r'''
 location: ifElementAfterThen
-locationOpType: listLiteralElement
 replacement
   left: 1
 suggestions

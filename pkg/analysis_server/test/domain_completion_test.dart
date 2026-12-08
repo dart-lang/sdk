@@ -2276,7 +2276,6 @@ suggestions
     return CompletionResponseForTesting(
       requestOffset: completionOffset,
       requestLocationName: dartRequest?.collectorLocation?.name,
-      opTypeLocationName: dartRequest?.opType.completionLocation?.name,
       replacementOffset: result.replacementOffset,
       replacementLength: result.replacementLength,
       isIncomplete: result.isIncomplete,
@@ -2323,7 +2322,6 @@ class RequestWithFutureResponse {
     return CompletionResponseForTesting(
       requestOffset: offset,
       requestLocationName: null,
-      opTypeLocationName: null,
       replacementOffset: result.replacementOffset,
       replacementLength: result.replacementLength,
       isIncomplete: result.isIncomplete,
