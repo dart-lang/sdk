@@ -6778,12 +6778,12 @@ static void CreateAppAOTUnitSnapshot(
                              /*object_callback_data=*/nullptr);
 }
 
-static void Split(Dart_CreateLoadingUnitCallback next_callback,
-                  void* next_callback_data,
-                  bool strip,
-                  Dart_AotBinaryFormat format,
-                  Dart_StreamingWriteCallback write_callback,
-                  Dart_StreamingCloseCallback close_callback) {
+static Dart_Handle Split(Dart_CreateLoadingUnitCallback next_callback,
+                         void* next_callback_data,
+                         bool strip,
+                         Dart_AotBinaryFormat format,
+                         Dart_StreamingWriteCallback write_callback,
+                         Dart_StreamingCloseCallback close_callback) {
   Thread* T = Thread::Current();
   ProgramVisitor::AssignUnits(T);
 
@@ -6813,6 +6813,19 @@ static void Split(Dart_CreateLoadingUnitCallback next_callback,
       next_callback(next_callback_data, id, &write_callback_data,
                     &write_debug_callback_data);
     }
+    if (format == Dart_AotBinaryFormat_PECoff_Obj &&
+        write_debug_callback_data != nullptr) {
+      {
+        TransitionVMToNative transition(T);
+        if (write_callback_data != nullptr) {
+          close_callback(write_callback_data);
+        }
+        close_callback(write_debug_callback_data);
+      }
+      return Api::NewError(
+          "PE/COFF AOT snapshot output does not support separate debugging "
+          "information.");
+    }
     CreateAppAOTUnitSnapshot(write_callback, write_callback_data, strip, format,
                              write_debug_callback_data, &data, data[id],
                              program_hash);
@@ -6824,6 +6837,7 @@ static void Split(Dart_CreateLoadingUnitCallback next_callback,
       }
     }
   }
+  return Api::Success();
 }
 #endif
 
@@ -6871,10 +6885,8 @@ DART_EXPORT Dart_Handle Dart_CreateAppAOTSnapshotAsAssemblies(
   CHECK_NULL(write_callback);
   CHECK_NULL(close_callback);
 
-  Split(next_callback, next_callback_data, strip, Dart_AotBinaryFormat_Assembly,
-        write_callback, close_callback);
-
-  return Api::Success();
+  return Split(next_callback, next_callback_data, strip,
+               Dart_AotBinaryFormat_Assembly, write_callback, close_callback);
 #endif
 }
 
@@ -6943,10 +6955,34 @@ Dart_CreateAppAOTSnapshotAsElfs(Dart_CreateLoadingUnitCallback next_callback,
   CHECK_NULL(write_callback);
   CHECK_NULL(close_callback);
 
-  Split(next_callback, next_callback_data, strip, Dart_AotBinaryFormat_Elf,
-        write_callback, close_callback);
+  return Split(next_callback, next_callback_data, strip,
+               Dart_AotBinaryFormat_Elf, write_callback, close_callback);
+#endif
+}
 
-  return Api::Success();
+DART_EXPORT Dart_Handle Dart_CreateAppAOTSnapshotAsPECoffObjs(
+    Dart_CreateLoadingUnitCallback next_callback,
+    void* next_callback_data,
+    bool strip,
+    Dart_StreamingWriteCallback write_callback,
+    Dart_StreamingCloseCallback close_callback) {
+#if defined(TARGET_ARCH_IA32)
+  return Api::NewError("AOT compilation is not supported on IA32.");
+#elif !defined(DART_PRECOMPILER)
+  return Api::NewError(
+      "This VM was built without support for AOT compilation.");
+#elif !(defined(DART_TARGET_OS_WINDOWS) && defined(TARGET_ARCH_X64))
+  return Api::NewError(
+      "PE/COFF AOT snapshot output is only supported on Windows x64.");
+#else
+  DARTSCOPE(Thread::Current());
+  API_TIMELINE_DURATION(T);
+  CHECK_NULL(next_callback);
+  CHECK_NULL(write_callback);
+  CHECK_NULL(close_callback);
+
+  return Split(next_callback, next_callback_data, strip,
+               Dart_AotBinaryFormat_PECoff_Obj, write_callback, close_callback);
 #endif
 }
 

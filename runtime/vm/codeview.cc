@@ -720,8 +720,14 @@ void CodeViewBuilder::Build() {
     EmitLinesSubsection(info, code);
   }
   EmitInlineeLinesSubsection();
-  EmitFileChecksumsSubsection();
-  EmitStringTableSubsection();
+  // A loading unit without code references no scripts. link.exe rejects an
+  // empty DEBUG_S_FILECHKSMS subsection (LNK1103, "debugging information
+  // corrupt"), so leave it out then, and the string table, which only holds
+  // the names of the scripts, too.
+  if (!dwarf_->scripts().is_empty()) {
+    EmitFileChecksumsSubsection();
+    EmitStringTableSubsection();
+  }
 }
 
 }  // namespace dart

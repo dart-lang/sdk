@@ -1049,7 +1049,8 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
     // Whether or not loading units are used. Mach-O doesn't currently support
     // this, and this isn't done for assembly output to avoid having to handle
     // the assembly of multiple assembly output files.
-    var split = format == GenSnapshotFormat.elf;
+    var split =
+        format == GenSnapshotFormat.elf || format == GenSnapshotFormat.coff;
     var snapshotArguments = _replaceDartFiles(
       arguments,
       tempKernelFile(tempDir),
@@ -1063,7 +1064,7 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
     var args = [
       "--snapshot-kind=${format.snapshotType}",
       "--${format.fileOption}=$output",
-      if (split) "--loading-unit-manifest=$tempDir/ignored.json",
+      if (split) "--loading-unit-manifest=${tempLoadingUnitManifest(tempDir)}",
       if (_isAndroid && (_isArm || _isArmX64)) ...['--no-sim-use-hardfp'],
       if (_configuration.isSimulator) '--use-simulator',
       if (_configuration.isMinified) '--obfuscate',
@@ -1274,22 +1275,26 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
         throw 'Unhandled architecture: ${_configuration.architecture}';
     }
 
+    // gen_snapshot writes one object per loading unit, which are listed in the
+    // loading unit manifest, and each one is linked into its own DLL.
     var args = [
+      'pkg/vm/tool/link_coff.dart',
+      '--linker=buildtools\\win-x64\\clang\\bin\\clang.exe',
+      '--manifest=${tempLoadingUnitManifest(tempDir)}',
+      '--output=${tempAOTFile(tempDir)}',
+      '--',
       ...target,
       '-nostdlib',
       '-Wl,/NOENTRY',
       '-Wl,/DEBUG',
       '-shared',
-      '-o',
-      tempAOTFile(tempDir),
-      tempCoffObjectFile(tempDir),
     ];
 
     return CompilationCommand(
       'link_coff',
       tempDir,
       bootstrapDependencies(),
-      'buildtools\\win-x64\\clang\\bin\\clang.exe',
+      Platform.resolvedExecutable,
       args,
       environmentOverrides,
       alwaysCompile: !_useSdk,
@@ -1305,7 +1310,13 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
 
     if (Platform.isWindows) {
       exec = "cmd.exe";
-      args = ["/c", "del", tempCoffObjectFile(tempDir)];
+      // Also delete the objects of the non-root loading units, if any.
+      args = [
+        "/c",
+        "del",
+        tempCoffObjectFile(tempDir),
+        "${tempCoffObjectFile(tempDir)}-*.part.obj",
+      ];
     } else {
       exec = "rm";
       args = [tempCoffObjectFile(tempDir)];
@@ -1666,6 +1677,8 @@ abstract mixin class VMKernelCompilerMixin {
       Path('$tempDir/out.S').toNativePath();
   String tempCoffObjectFile(String tempDir) =>
       Path('$tempDir/out.obj').toNativePath();
+  String tempLoadingUnitManifest(String tempDir) =>
+      Path('$tempDir/loading_units.json').toNativePath();
   String tempAOTFile(String tempDir) {
     if (_configuration.genSnapshotFormat == GenSnapshotFormat.assembly) {
       switch (_configuration.system) {
