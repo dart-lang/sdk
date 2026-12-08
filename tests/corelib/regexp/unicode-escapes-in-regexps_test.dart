@@ -144,7 +144,7 @@ void TestInvalidEscapes() {
   assertThrows(() => RegExp(r"\ufoo", unicode: true));
   assertThrows(() => RegExp(r"\x", unicode: true));
   assertThrows(() => RegExp(r"\xfoo", unicode: true));
-  assertThrows(() => RegExp(r"\z", unicode: true));
+  assertThrows(() => RegExp(r"[\z]", unicode: true));
   assertThrows(() => RegExp(r"\8", unicode: true));
   assertThrows(() => RegExp(r"\9", unicode: true));
 
@@ -153,7 +153,7 @@ void TestInvalidEscapes() {
   assertThrows(() => RegExp("\\ufoo", unicode: true));
   assertThrows(() => RegExp("\\x", unicode: true));
   assertThrows(() => RegExp("\\xfoo", unicode: true));
-  assertThrows(() => RegExp("\\z", unicode: true));
+  assertThrows(() => RegExp("[\\z]", unicode: true));
   assertThrows(() => RegExp("\\8", unicode: true));
   assertThrows(() => RegExp("\\9", unicode: true));
 }

@@ -163,7 +163,7 @@ vars = {
   # meant to be downloaded by users for local testing. You can self-service
   # update these by following the go/dart-engprod/browsers.md instructions.
   "download_chrome": False,
-  "chrome_tag": "159.0.8154.33",
+  "chrome_tag": "160.0.8195.7",
   "download_firefox": False,
   "firefox_tag": "161.0",
 
