@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -19,6 +20,17 @@ class AvoidUnnecessaryContainersTest extends LintRuleTest {
 
   @override
   String get lintRule => LintNames.avoid_unnecessary_containers;
+
+  test_annotation() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+@Container(child: Row())
+void f() {}
+''',
+      [error(diag.constWithNonConst, 40, 23)],
+    );
+  }
 
   test_childOnly() async {
     await assertDiagnosticsFromMarkup(r'''

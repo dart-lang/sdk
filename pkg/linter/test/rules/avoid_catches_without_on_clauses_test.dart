@@ -205,6 +205,17 @@ void f() {
 ''');
   }
 
+  test_missingOnClause_usedInFuture_value_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  try {} [!catch!] (e) {
+    Future<Object> x = .value(e);
+    x;
+  }
+}
+''');
+  }
+
   test_missingOnClause_usedInNeverReturningFunction() async {
     await assertNoDiagnostics(r'''
 void f() {

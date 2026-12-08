@@ -717,12 +717,16 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     var isQualified = node.period != null;
     switch (node.element) {
       case null:
-        assembler.addNameRelation(
-          node.name.lexeme,
-          IndexRelationKind.IS_READ_BY,
-          node.name.offset,
-          isQualified,
-        );
+        // `void`, allowed as a type argument, has no element, but unlike an
+        // unresolved name, no declaration can ever give it one.
+        if (node.name.keyword != Keyword.VOID) {
+          assembler.addNameRelation(
+            node.name.lexeme,
+            IndexRelationKind.IS_READ_BY,
+            node.name.offset,
+            isQualified,
+          );
+        }
       case ConstructorElement element:
         recordRelationToken(
           element,
@@ -738,6 +742,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
           isQualified: isQualified,
         );
     }
+    node.visitChildren2(this);
   }
 
   @override

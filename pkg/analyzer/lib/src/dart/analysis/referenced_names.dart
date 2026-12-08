@@ -338,6 +338,7 @@ class _ReferencedNamesComputer extends UnifyingAstVisitor2<void> {
         !localScope.contains(name) && !importPrefixNames.contains(name)) {
       names.add(name);
     }
+    node.visitChildren2(this);
   }
 
   @override

@@ -28,6 +28,19 @@ final Foo1 foo = Foo1();
 ''');
   }
 
+  test_annotation_implicitTypeArgument() async {
+    // Known false negative: annotations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C<T> {
+  const C();
+}
+
+@C()
+void f() {}
+''');
+  }
+
   test_catchVariable_omitted() async {
     // https://codereview.chromium.org/1427223002/
     await assertNoDiagnostics(r'''

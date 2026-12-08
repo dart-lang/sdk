@@ -1,0 +1,83 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:13:67: Error: Can't use 'out' type variable 'T' in an 'in' position.
+// class OutCovariantVarContra<out T>(covariant var void Function(T) f);
+//                                                                   ^
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:13:33: Context: This is the type variable which is referenced from an invalid position.
+// class OutCovariantVarContra<out T>(covariant var void Function(T) f);
+//                                 ^
+//
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:15:44: Error: Can't use 'in' type variable 'T' in an 'out' position.
+// class InCovariantVar<in T>(covariant var T x);
+//                                            ^
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:15:25: Context: This is the type variable which is referenced from an invalid position.
+// class InCovariantVar<in T>(covariant var T x);
+//                         ^
+//
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:17:60: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+// class OutCovariantVarInv<out T>(covariant var Invariant<T> x);
+//                                                            ^
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:17:30: Context: This is the type variable which is referenced from an invalid position.
+// class OutCovariantVarInv<out T>(covariant var Invariant<T> x);
+//                              ^
+//
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:19:58: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+// class InCovariantVarInv<in T>(covariant var Invariant<T> x);
+//                                                          ^
+// pkg/front_end/testcases/variance/primary_constructor_covariant.dart:19:28: Context: This is the type variable which is referenced from an invalid position.
+// class InCovariantVarInv<in T>(covariant var Invariant<T> x);
+//                            ^
+//
+import self as self;
+import "dart:core" as core;
+
+class Invariant<invariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Invariant<self::Invariant::T%>
+    : super core::Object::•()
+    ;
+}
+class OutCovariantVar<T extends core::Object? = dynamic> extends core::Object {
+  covariant-by-declaration covariant-by-class field self::OutCovariantVar::T% x;
+  constructor •(covariant-by-declaration initializing-formal self::OutCovariantVar::T% x) → self::OutCovariantVar<self::OutCovariantVar::T%>
+    : self::OutCovariantVar::x = x, super core::Object::•()
+    ;
+}
+class InCovariantVarContra<contravariant T extends core::Object? = dynamic> extends core::Object {
+  covariant-by-declaration covariant-by-class field (self::InCovariantVarContra::T%) → void f;
+  constructor •(covariant-by-declaration initializing-formal (self::InCovariantVarContra::T%) → void f) → self::InCovariantVarContra<self::InCovariantVarContra::T%>
+    : self::InCovariantVarContra::f = f, super core::Object::•()
+    ;
+}
+class InoutCovariantVar<invariant T extends core::Object? = dynamic> extends core::Object {
+  covariant-by-declaration field self::InoutCovariantVar::T% x;
+  constructor •(covariant-by-declaration initializing-formal self::InoutCovariantVar::T% x) → self::InoutCovariantVar<self::InoutCovariantVar::T%>
+    : self::InoutCovariantVar::x = x, super core::Object::•()
+    ;
+}
+class OutCovariantVarContra<T extends core::Object? = dynamic> extends core::Object {
+  covariant-by-declaration field (self::OutCovariantVarContra::T%) → void f;
+  constructor •(covariant-by-declaration initializing-formal (self::OutCovariantVarContra::T%) → void f) → self::OutCovariantVarContra<self::OutCovariantVarContra::T%>
+    : self::OutCovariantVarContra::f = f, super core::Object::•()
+    ;
+}
+class InCovariantVar<contravariant T extends core::Object? = dynamic> extends core::Object {
+  covariant-by-declaration field self::InCovariantVar::T% x;
+  constructor •(covariant-by-declaration initializing-formal self::InCovariantVar::T% x) → self::InCovariantVar<self::InCovariantVar::T%>
+    : self::InCovariantVar::x = x, super core::Object::•()
+    ;
+}
+class OutCovariantVarInv<T extends core::Object? = dynamic> extends core::Object {
+  covariant-by-declaration covariant-by-class field self::Invariant<self::OutCovariantVarInv::T%> x;
+  constructor •(covariant-by-declaration initializing-formal self::Invariant<self::OutCovariantVarInv::T%> x) → self::OutCovariantVarInv<self::OutCovariantVarInv::T%>
+    : self::OutCovariantVarInv::x = x, super core::Object::•()
+    ;
+}
+class InCovariantVarInv<contravariant T extends core::Object? = dynamic> extends core::Object {
+  covariant-by-declaration covariant-by-class field self::Invariant<self::InCovariantVarInv::T%> x;
+  constructor •(covariant-by-declaration initializing-formal self::Invariant<self::InCovariantVarInv::T%> x) → self::InCovariantVarInv<self::InCovariantVarInv::T%>
+    : self::InCovariantVarInv::x = x, super core::Object::•()
+    ;
+}
+static method test() → void {}

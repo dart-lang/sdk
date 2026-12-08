@@ -4,6 +4,8 @@
 
 // dart2wasmOptions=--extra-compiler-option=--cfg
 
+import 'dart:math' as math;
+
 import 'package:expect/expect.dart';
 
 @pragma('wasm:never-inline')
@@ -57,6 +59,67 @@ int intOps(int a, int b) {
 @pragma('wasm:never-inline')
 @pragma('wasm:cfg')
 int greaterOrEqual(int a, int b) => a >= b ? 1 : 0;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleAdd(double a, double b) => a + b;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleSub(double a, double b) => a - b;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleMul(double a, double b) => a * b;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleDiv(double a, double b) => a / b;
+
+// The CFG simplifier rewrites `a * a` to `square`.
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleSquare(double a) => a * a;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleNeg(double a) => -a;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleAbs(double a) => a.abs();
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleSqrt(double a) => math.sqrt(a);
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleFloorToDouble(double a) => a.floorToDouble();
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleCeilToDouble(double a) => a.ceilToDouble();
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double doubleTruncateToDouble(double a) => a.truncateToDouble();
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double intToDouble(int a) => a.toDouble();
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double mixedAdd(int a, double b) => a + b;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double mixedSub(double a, int b) => a - b;
+
+@pragma('wasm:never-inline')
+@pragma('wasm:cfg')
+double intDiv(int a, int b) => a / b;
 
 void main() {
   final int0 = int.parse('0');
@@ -117,4 +180,30 @@ void main() {
   Expect.equals(0, doubleSign(zero));
   Expect.equals(0, doubleSign(negZero));
   Expect.equals(0, doubleSign(nan));
+
+  final negD1 = double.parse('-1.5');
+
+  // Double arithmetic
+  Expect.equals(4.0, doubleAdd(d1, d2));
+  Expect.equals(-1.0, doubleSub(d1, d2));
+  Expect.equals(3.75, doubleMul(d1, d2));
+  Expect.equals(0.6, doubleDiv(d1, d2));
+  Expect.equals(6.25, doubleSquare(d2));
+
+  // Unary double operations
+  Expect.equals(-1.5, doubleNeg(d1));
+  Expect.isTrue(doubleNeg(zero).isNegative); // Not `0.0 - a`.
+  Expect.equals(1.5, doubleAbs(negD1));
+  Expect.isFalse(doubleAbs(negZero).isNegative); // Not `a < 0 ? -a : a`.
+  Expect.equals(1.5, doubleSqrt(double.parse('2.25')));
+  Expect.equals(-2.0, doubleFloorToDouble(negD1));
+  Expect.equals(2.0, doubleCeilToDouble(d1));
+  Expect.equals(1.0, doubleTruncateToDouble(d1));
+  Expect.equals(-1.0, doubleTruncateToDouble(negD1));
+
+  // Int to double conversions
+  Expect.equals(-5.0, intToDouble(negFive));
+  Expect.equals(4.5, mixedAdd(int3, d1));
+  Expect.equals(-3.5, mixedSub(d1, int5));
+  Expect.equals(0.6, intDiv(int3, int5));
 }

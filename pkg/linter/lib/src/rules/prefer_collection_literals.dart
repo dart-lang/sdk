@@ -42,6 +42,12 @@ class _Visitor(final AnalysisRule rule, final TypeProvider typeProvider)
   void visitDotShorthandConstructorInvocation(
     DotShorthandConstructorInvocation node,
   ) {
+    // A dot shorthand creates a `LinkedHashMap` or `LinkedHashSet` only when
+    // its context type is one, so a collection literal, which is a `Map` or a
+    // `Set`, can't replace it.
+    if (node.isHashMap) return;
+    if (node.isHashSet) return;
+
     _check(node, node.constructorName.name, node.argumentList);
   }
 

@@ -31,18 +31,55 @@ class ConvertToMapLiteral extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    //
-    // Ensure that this is the default constructor defined on either `Map` or
-    // `LinkedHashMap`.
-    //
-    var creation = node.thisOrAncestorOfType<InstanceCreationExpression>();
-    if (creation == null) {
+    var invocation = node.thisOrAncestorMatching(
+      (node) =>
+          node is InstanceCreationExpression ||
+          node is DotShorthandConstructorInvocation,
+    );
+    switch (invocation) {
+      case InstanceCreationExpression():
+        await _convertInstanceCreation(builder, invocation);
+      case DotShorthandConstructorInvocation():
+        await _convertDotShorthand(builder, invocation);
+    }
+  }
+
+  /// Converts `.new()` to `{}`.
+  ///
+  /// The context type of the dot shorthand is the `Map` that it creates, so
+  /// the map literal gets the same type arguments from it.
+  Future<void> _convertDotShorthand(
+    ChangeBuilder builder,
+    DotShorthandConstructorInvocation invocation,
+  ) async {
+    // A `LinkedHashMap` is not handled: the context type is `LinkedHashMap`
+    // then, and a map literal is not one.
+    var type = invocation.staticType;
+    if (node.offset > invocation.argumentList.offset ||
+        invocation.constructorName.name != 'new' ||
+        invocation.typeArguments != null ||
+        invocation.argumentList.arguments.isNotEmpty ||
+        type is! InterfaceType ||
+        type.element != typeProvider.mapElement) {
       return;
     }
 
+    await builder.addDartFileEdit(file, (builder) {
+      builder.addSimpleReplacement(range.node(invocation), '{}');
+    });
+  }
+
+  /// Converts `Map()`, `Map.new()`, `LinkedHashMap()`, or
+  /// `LinkedHashMap.new()` to `{}`, with type arguments when needed.
+  Future<void> _convertInstanceCreation(
+    ChangeBuilder builder,
+    InstanceCreationExpression creation,
+  ) async {
+    var constructorName = creation.constructorName.name?.name;
+    var isUnnamed = constructorName == null || constructorName == 'new';
     var type = creation.staticType;
     if (node.offset > creation.argumentList.offset ||
-        creation.constructorName.name != null ||
+        !isUnnamed ||
         creation.argumentList.arguments.isNotEmpty ||
         type is! InterfaceType ||
         !_isMapClass(type.element)) {

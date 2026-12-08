@@ -317,7 +317,7 @@ def _ClangToolPath(name):
         name = name + '.exe'
     else:
         return None
-    path = 'buildtools/%s/clang/bin/%s' % (plat, name)
+    path = os.path.join('buildtools', plat, 'clang', 'bin', name)
     return path if os.path.isfile(path) else None
 
 

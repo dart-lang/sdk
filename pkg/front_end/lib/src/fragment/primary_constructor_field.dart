@@ -264,7 +264,7 @@ class PrimaryConstructorFieldDeclaration
       fieldType: fieldType,
       isInstanceMember: !isStatic,
       hasSetter: hasSetter,
-      isCovariantByDeclaration: false,
+      isCovariantByDeclaration: _fragment.modifiers.isCovariant,
       uriOffset: uriOffset,
     );
   }

@@ -51,6 +51,7 @@ class MixinFullResolution {
   ) {
     if (libraries.isEmpty) return;
 
+    final librariesToBeTransformed = libraries.toSet();
     var transformedClasses = new Set<Class>();
 
     // Desugar all mixin application classes by copying in fields/methods from
@@ -59,7 +60,7 @@ class MixinFullResolution {
     for (var library in libraries) {
       for (var class_ in library.classes) {
         transformClass(
-          libraries,
+          librariesToBeTransformed,
           processedClasses,
           transformedClasses,
           class_,
@@ -76,7 +77,7 @@ class MixinFullResolution {
   }
 
   void transformClass(
-    List<Library> librariesToBeTransformed,
+    Set<Library> librariesToBeTransformed,
     Set<Class> processedClasses,
     Set<Class> transformedClasses,
     Class class_,
@@ -88,8 +89,8 @@ class MixinFullResolution {
 
     Library enclosingLibrary = class_.enclosingLibrary;
 
-    if (!librariesToBeTransformed.contains(enclosingLibrary) &&
-        enclosingLibrary.importUri.isScheme("dart")) {
+    if (enclosingLibrary.importUri.isScheme("dart") &&
+        !librariesToBeTransformed.contains(enclosingLibrary)) {
       // If we're not asked to transform the platform libraries then we expect
       // that they will be already transformed.
       return;

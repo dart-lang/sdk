@@ -6501,7 +6501,7 @@ final class D extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
@@ -6509,16 +6509,16 @@ final class D extends A {}
         interface: #M3
       C: #M4
         interface: #M5
-      D: #M10
-        interface: #M11
+      D: #M10(new)
+        interface: #M11(new)
     declaredFunctions
       foo: #M6
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
       B: #M2
       C: #M4
-      D: #M10
+      D: #M10(new)
       foo: #M6
   requirements
 [operation] reuseLinkedBundle
@@ -6530,7 +6530,7 @@ final class D extends A {}
     interfaceName: A
     childrenPropertyName: allSubtypes
     expectedIds: #M2
-    actualIds: #M2 #M10
+    actualIds: #M2 #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -6540,7 +6540,7 @@ final class D extends A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
           A: #M0
           A=: <null>
@@ -6548,7 +6548,7 @@ final class D extends A {}
           A: false
         interfaces
           A
-            allSubtypes: #M2 #M10
+            allSubtypes: #M2 #M10(new)
 [status] idle
 ''',
     );
@@ -6622,19 +6622,19 @@ class C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
       B: #M2
         interface: #M3
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
       B: #M2
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -6714,19 +6714,19 @@ class C extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
       B: #M2
         interface: #M3
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
       B: #M2
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -6747,7 +6747,7 @@ class C extends A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M9
+        exportMapId: #M9(new)
         exportMap
           A: #M0
           A=: <null>
@@ -6830,19 +6830,19 @@ class C extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
       B: #M2
         interface: #M3
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
       B: #M2
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -6853,7 +6853,7 @@ class C extends A {}
     interfaceName: A
     childrenPropertyName: directSubtypesOfSealed
     expectedIds: #M2
-    actualIds: #M2 #M7
+    actualIds: #M2 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -6863,7 +6863,7 @@ class C extends A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M9
+        exportMapId: #M9(new)
         exportMap
           A: #M0
           A=: <null>
@@ -6871,7 +6871,7 @@ class C extends A {}
           A: false
         interfaces
           A
-            directSubtypesOfSealed: #M2 #M7
+            directSubtypesOfSealed: #M2 #M7(new)
 [status] idle
 ''',
     );
@@ -6971,19 +6971,19 @@ class C extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
       B: #M2
         interface: #M3
-      C: #M8
-        interface: #M9
-    exportMapId: #M10
+      C: #M8(new)
+        interface: #M9(new)
+    exportMapId: #M10(new)
     exportMap
       A: #M0
       B: #M2
-      C: #M8
+      C: #M8(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -6994,7 +6994,7 @@ class C extends A {}
     interfaceName: A
     childrenPropertyName: directSubtypesOfSealed
     expectedIds: #M2
-    actualIds: #M2 #M8
+    actualIds: #M2 #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -7004,7 +7004,7 @@ class C extends A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M10
+        exportMapId: #M10(new)
         exportMap
           A: #M0
           A=: <null>
@@ -7016,7 +7016,7 @@ class C extends A {}
         interfaces
           A
             allSubtypes: <null>
-            directSubtypesOfSealed: #M2 #M8
+            directSubtypesOfSealed: #M2 #M8(new)
           B
             allSubtypes: <null>
 [status] idle
@@ -7100,19 +7100,19 @@ class C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
       B: #M2
         interface: #M3
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
       B: #M2
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -7199,15 +7199,15 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M6
-        interface: #M7
+      A: #M6(new)
+        interface: #M7(new)
       B: #M0
         interface: #M1
-    exportMapId: #M8
+    exportMapId: #M8(new)
     exportMap
-      A: #M6
+      A: #M6(new)
       B: #M0
   requirements
 [operation] checkLinkedBundleRequirements
@@ -7216,21 +7216,21 @@ class B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M9
-    exportMapId: #M10
+      foo: #M9(new)
+    exportMapId: #M10(new)
     exportMap
-      foo: #M9
+      foo: #M9(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          A: #M6
+          A: #M6(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -7240,7 +7240,7 @@ class B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -7255,9 +7255,9 @@ class B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          A: #M6
+          A: #M6(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -7336,16 +7336,16 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M7
-        interface: #M8
-      B: #M9
-        interface: #M10
-    exportMapId: #M11
+      A: #M7(new)
+        interface: #M8(new)
+      B: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M11(new)
     exportMap
-      A: #M7
-      B: #M9
+      A: #M7(new)
+      B: #M9(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -7355,7 +7355,7 @@ class B extends A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -7365,15 +7365,15 @@ class B extends A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          A: #M7
+          A: #M7(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
         interfaces
           A
-            directSubtypesOfSealed: #M9
+            directSubtypesOfSealed: #M9(new)
 [status] idle
 ''',
     );
@@ -7444,22 +7444,22 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M5
+          foo: #M5(new)
         declaredGetters
-          foo: #M6
+          foo: #M6(new)
         declaredSetters
-          foo=: #M7
-        interface: #M8
+          foo=: #M7(new)
+        interface: #M8(new)
           map
-            foo: #M6
-            foo=: #M7
+            foo: #M6(new)
+            foo=: #M7(new)
           implemented
-            foo: #M6
-            foo=: #M7
+            foo: #M6(new)
+            foo=: #M7(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -7585,22 +7585,22 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredGetters
-          foo: #M9
+          foo: #M9(new)
         declaredSetters
-          foo=: #M10
-        interface: #M11
+          foo=: #M10(new)
+        interface: #M11(new)
           map
-            foo: #M9
-            foo=: #M10
+            foo: #M9(new)
+            foo=: #M10(new)
           implemented
-            foo: #M9
-            foo=: #M10
+            foo: #M9(new)
+            foo=: #M10(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -7611,26 +7611,26 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M1
-    actualId: #M11
+    actualId: #M11(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M3
-        interface: #M12
+        interface: #M12(new)
           map
-            foo: #M9
-            foo=: #M10
+            foo: #M9(new)
+            foo=: #M10(new)
           implemented
-            foo: #M9
-            foo=: #M10
+            foo: #M9(new)
+            foo=: #M10(new)
           superImplemented
             [0]
-              foo: #M9
-              foo=: #M10
+              foo: #M9(new)
+              foo=: #M10(new)
           inherited
-            foo: #M9
-            foo=: #M10
+            foo: #M9(new)
+            foo=: #M10(new)
     exportMapId: #M5
     exportMap
       B: #M3
@@ -7645,7 +7645,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M11
+            interfaceId: #M11(new)
             hasNonFinalField: true
             requestedConstructors
               new: #M6
@@ -7656,7 +7656,7 @@ class A {
     instanceName: A
     childrenPropertyName: getters
     expectedIds: []
-    actualIds: #M9
+    actualIds: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -7676,9 +7676,9 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
-            allDeclaredGetters: #M9
-            allDeclaredSetters: #M10
+              foo: #M8(new)
+            allDeclaredGetters: #M9(new)
+            allDeclaredSetters: #M10(new)
             allDeclaredMethods: []
         interfaces
           A
@@ -7780,15 +7780,15 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          _foo: #M8
+          _foo: #M8(new)
         declaredGetters
-          _foo: #M9
+          _foo: #M9(new)
         declaredSetters
-          _foo=: #M10
+          _foo=: #M10(new)
         interface: #M1
     exportMapId: #M2
     exportMap
@@ -7803,7 +7803,7 @@ class A {
     actual: true
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M3
         interface: #M4
@@ -7832,7 +7832,7 @@ class A {
     instanceName: A
     childrenPropertyName: getters
     expectedIds: []
-    actualIds: #M9
+    actualIds: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -7851,8 +7851,8 @@ class A {
           A: false
         instances
           A
-            allDeclaredGetters: #M9
-            allDeclaredSetters: #M10
+            allDeclaredGetters: #M9(new)
+            allDeclaredSetters: #M10(new)
             allDeclaredMethods: []
         interfaces
           A
@@ -7951,18 +7951,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredGetters
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -7976,7 +7976,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -8002,7 +8002,7 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M7
+              foo: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -8107,21 +8107,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
         declaredGetters
-          bar: #M10
+          bar: #M10(new)
           foo: #M4
-        interface: #M11
+        interface: #M11(new)
           map
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
           implemented
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
     exportMapId: #M6
     exportMap
@@ -8230,21 +8230,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M1
         declaredGetters
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
-        interface: #M11
+        interface: #M11(new)
           map
-            bar: #M10
+            bar: #M10(new)
             foo: #M2
           implemented
-            bar: #M10
+            bar: #M10(new)
             foo: #M2
     exportMapId: #M4
     exportMap
@@ -8256,25 +8256,25 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M3
-    actualId: #M11
+    actualId: #M11(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M5
-        interface: #M12
+        interface: #M12(new)
           map
-            bar: #M10
+            bar: #M10(new)
             foo: #M2
           implemented
-            bar: #M10
+            bar: #M10(new)
             foo: #M2
           superImplemented
             [0]
-              bar: #M10
+              bar: #M10(new)
               foo: #M2
           inherited
-            bar: #M10
+            bar: #M10(new)
             foo: #M2
     exportMapId: #M7
     exportMap
@@ -8290,7 +8290,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M11
+            interfaceId: #M11(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M8
@@ -8392,21 +8392,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7
+          bar: #M7(new)
           foo: #M1
         declaredGetters
-          bar: #M8
+          bar: #M8(new)
           foo: #M2
-        interface: #M9
+        interface: #M9(new)
           map
-            bar: #M8
+            bar: #M8(new)
             foo: #M2
           implemented
-            bar: #M8
+            bar: #M8(new)
             foo: #M2
     exportMapId: #M4
     exportMap
@@ -8421,7 +8421,7 @@ class A {
     instanceName: A
     childrenPropertyName: getters
     expectedIds: #M2
-    actualIds: #M2 #M8
+    actualIds: #M2 #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -8446,7 +8446,7 @@ class A {
           A: false
         instances
           A
-            allDeclaredGetters: #M2 #M8
+            allDeclaredGetters: #M2 #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -8571,7 +8571,7 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -8585,30 +8585,30 @@ class C extends B {}
             foo: #M2
       B: #M4
         declaredFields
-          foo: #M11
+          foo: #M11(new)
         declaredGetters
-          foo: #M12
-        interface: #M13
+          foo: #M12(new)
+        interface: #M13(new)
           map
-            foo: #M12
+            foo: #M12(new)
           implemented
-            foo: #M12
+            foo: #M12(new)
           superImplemented
             [0]
               foo: #M2
           inherited
             foo: #M2
       C: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            foo: #M12
+            foo: #M12(new)
           implemented
-            foo: #M12
+            foo: #M12(new)
           superImplemented
             [0]
-              foo: #M12
+              foo: #M12(new)
           inherited
-            foo: #M12
+            foo: #M12(new)
     exportMapId: #M8
     exportMap
       A: #M0
@@ -8624,7 +8624,7 @@ class C extends B {}
     interfaceName: B
     methodName: foo
     expectedId: <null>
-    actualId: #M12
+    actualId: #M12(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -8643,7 +8643,7 @@ class C extends B {}
         instances
           B
             requestedDeclaredGetters
-              foo: #M12
+              foo: #M12(new)
           C
             requestedDeclaredGetters
               foo: <null>
@@ -8775,21 +8775,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M11
+          foo: #M11(new)
         declaredGetters
-          foo: #M12
+          foo: #M12(new)
         declaredSetters
           foo=: #M3
-        interface: #M13
+        interface: #M13(new)
           map
-            foo: #M12
+            foo: #M12(new)
             foo=: #M3
           implemented
-            foo: #M12
+            foo: #M12(new)
             foo=: #M3
     exportMapId: #M5
     exportMap
@@ -8801,25 +8801,25 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M4
-    actualId: #M13
+    actualId: #M13(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            foo: #M12
+            foo: #M12(new)
             foo=: #M3
           implemented
-            foo: #M12
+            foo: #M12(new)
             foo=: #M3
           superImplemented
             [0]
-              foo: #M12
+              foo: #M12(new)
               foo=: #M3
           inherited
-            foo: #M12
+            foo: #M12(new)
             foo=: #M3
     exportMapId: #M8
     exportMap
@@ -8835,7 +8835,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M13
+            interfaceId: #M13(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M9
@@ -8846,7 +8846,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M11
+    actualId: #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -8866,8 +8866,8 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M11
-            allDeclaredGetters: #M12
+              foo: #M11(new)
+            allDeclaredGetters: #M12(new)
             allDeclaredSetters: #M3
             allDeclaredMethods: []
         interfaces
@@ -8974,18 +8974,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredGetters
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -8999,7 +8999,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -9025,9 +9025,9 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M7
+              foo: #M7(new)
             requestedDeclaredGetters
-              foo: #M8
+              foo: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -9126,18 +9126,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredGetters
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -9151,7 +9151,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M2
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -9177,7 +9177,7 @@ class A {
         instances
           A
             requestedDeclaredGetters
-              foo: #M8
+              foo: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -9282,21 +9282,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
         declaredGetters
-          bar: #M10
+          bar: #M10(new)
           foo: #M4
-        interface: #M11
+        interface: #M11(new)
           map
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
           implemented
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
     exportMapId: #M6
     exportMap
@@ -9415,18 +9415,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredGetters
-          foo: #M9
-        interface: #M10
+          foo: #M9(new)
+        interface: #M10(new)
           map
-            foo: #M9
+            foo: #M9(new)
           implemented
-            foo: #M9
+            foo: #M9(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -9440,7 +9440,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -9464,11 +9464,11 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
         interfaces
           A
             methods
-              foo: #M9
+              foo: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -9578,23 +9578,23 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M10
+          foo: #M10(new)
         declaredGetters
-          foo: #M11
+          foo: #M11(new)
         declaredSetters
           foo=: #M3
         declaredConstructors
           foo: #M4
-        interface: #M12
+        interface: #M12(new)
           map
-            foo: #M11
+            foo: #M11(new)
             foo=: #M3
           implemented
-            foo: #M11
+            foo: #M11(new)
             foo=: #M3
     exportMapId: #M6
     exportMap
@@ -9609,7 +9609,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -9628,13 +9628,13 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M10
+              foo: #M10(new)
         interfaces
           A
             requestedConstructors
               foo: #M4
             methods
-              foo: #M11
+              foo: #M11(new)
               foo=: #M3
 [status] idle
 [future] getErrors T2
@@ -9722,18 +9722,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredGetters
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -9747,7 +9747,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M2
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -9766,7 +9766,7 @@ class A {
         instances
           A
             requestedDeclaredGetters
-              foo: #M8
+              foo: #M8(new)
 [status] idle
 ''',
     );
@@ -9865,29 +9865,29 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M9
+          foo: #M9(new)
         declaredGetters
-          foo: #M10
-        interface: #M11
+          foo: #M10(new)
+        interface: #M11(new)
           map
-            foo: #M10
+            foo: #M10(new)
           implemented
-            foo: #M10
+            foo: #M10(new)
       B: #M4
-        interface: #M12
+        interface: #M12(new)
           map
-            foo: #M10
+            foo: #M10(new)
           implemented
-            foo: #M10
+            foo: #M10(new)
           superImplemented
             [0]
-              foo: #M10
+              foo: #M10(new)
           inherited
-            foo: #M10
+            foo: #M10(new)
     exportMapId: #M6
     exportMap
       A: #M0
@@ -9902,7 +9902,7 @@ class B extends A {}
     interfaceName: A
     methodName: foo
     expectedId: #M2
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -9921,7 +9921,7 @@ class B extends A {}
         instances
           A
             requestedDeclaredGetters
-              foo: #M10
+              foo: #M10(new)
           B
             requestedDeclaredGetters
               foo: <null>
@@ -10033,36 +10033,36 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M11
+          bar: #M11(new)
           foo: #M2
         declaredGetters
-          bar: #M12
+          bar: #M12(new)
           foo: #M4
-        interface: #M13
+        interface: #M13(new)
           map
-            bar: #M12
+            bar: #M12(new)
             foo: #M4
           implemented
-            bar: #M12
+            bar: #M12(new)
             foo: #M4
       B: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            bar: #M12
+            bar: #M12(new)
             foo: #M4
           implemented
-            bar: #M12
+            bar: #M12(new)
             foo: #M4
           superImplemented
             [0]
-              bar: #M12
+              bar: #M12(new)
               foo: #M4
           inherited
-            bar: #M12
+            bar: #M12(new)
             foo: #M4
     exportMapId: #M8
     exportMap
@@ -10173,30 +10173,30 @@ class B with M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       B: #M0
-        interface: #M9
+        interface: #M9(new)
           map
-            foo: #M10
+            foo: #M10(new)
           implemented
-            foo: #M10
+            foo: #M10(new)
           superImplemented
             [1]
-              foo: #M10
+              foo: #M10(new)
           inherited
-            foo: #M10
+            foo: #M10(new)
     declaredMixins
       M: #M3
         declaredFields
-          foo: #M11
+          foo: #M11(new)
         declaredGetters
-          foo: #M10
-        interface: #M12
+          foo: #M10(new)
+        interface: #M12(new)
           map
-            foo: #M10
+            foo: #M10(new)
           implemented
-            foo: #M10
+            foo: #M10(new)
     exportMapId: #M6
     exportMap
       B: #M0
@@ -10211,7 +10211,7 @@ class B with M {}
     interfaceName: M
     methodName: foo
     expectedId: #M2
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -10233,7 +10233,7 @@ class B with M {}
               foo: <null>
           M
             requestedDeclaredGetters
-              foo: #M10
+              foo: #M10(new)
 [status] idle
 ''',
     );
@@ -10321,21 +10321,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
         declaredGetters
-          bar: #M10
+          bar: #M10(new)
           foo: #M4
-        interface: #M11
+        interface: #M11(new)
           map
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
           implemented
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
     exportMapId: #M6
     exportMap
@@ -10478,7 +10478,7 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A1: #M0
         declaredFields
@@ -10500,8 +10500,8 @@ class C extends B {}
             foo: #M6
           implemented
             foo: #M6
-      B: #M15
-        interface: #M16
+      B: #M15(new)
+        interface: #M16(new)
           map
             foo: #M6
           implemented
@@ -10511,8 +10511,8 @@ class C extends B {}
               foo: #M6
           inherited
             foo: #M6
-      C: #M17
-        interface: #M18
+      C: #M17(new)
+        interface: #M18(new)
           map
             foo: #M6
           implemented
@@ -10522,12 +10522,12 @@ class C extends B {}
               foo: #M6
           inherited
             foo: #M6
-    exportMapId: #M19
+    exportMapId: #M19(new)
     exportMap
       A1: #M0
       A2: #M4
-      B: #M15
-      C: #M17
+      B: #M15(new)
+      C: #M17(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -10537,7 +10537,7 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M10
-    actualId: #M17
+    actualId: #M17(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -10547,9 +10547,9 @@ class C extends B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M14
-        exportMapId: #M19
+        exportMapId: #M19(new)
         exportMap
-          C: #M17
+          C: #M17(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -10696,10 +10696,10 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      B: #M15
-        interface: #M16
+      B: #M15(new)
+        interface: #M16(new)
           map
             foo: #M10
           implemented
@@ -10709,8 +10709,8 @@ class C extends B {}
               foo: #M10
           inherited
             foo: #M10
-      C: #M17
-        interface: #M18
+      C: #M17(new)
+        interface: #M18(new)
           map
             foo: #M10
           implemented
@@ -10741,10 +10741,10 @@ class C extends B {}
             foo: #M10
           implemented
             foo: #M10
-    exportMapId: #M19
+    exportMapId: #M19(new)
     exportMap
-      B: #M15
-      C: #M17
+      B: #M15(new)
+      C: #M17(new)
       M1: #M5
       M2: #M8
   requirements
@@ -10756,7 +10756,7 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M3
-    actualId: #M17
+    actualId: #M17(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -10766,9 +10766,9 @@ class C extends B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M14
-        exportMapId: #M19
+        exportMapId: #M19(new)
         exportMap
-          C: #M17
+          C: #M17(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -10888,14 +10888,14 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
           foo: #M2
         declaredGetters
           foo: #M4
-        interface: #M10
+        interface: #M10(new)
           map
             foo: #M4
           implemented
@@ -11027,7 +11027,7 @@ class B extends A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -11039,8 +11039,8 @@ class B extends A<double> {}
             foo: #M2
           implemented
             foo: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo: #M2
           implemented
@@ -11050,10 +11050,10 @@ class B extends A<double> {}
               foo: #M2
           inherited
             foo: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -11061,21 +11061,21 @@ class B extends A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -11085,7 +11085,7 @@ class B extends A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -11095,9 +11095,9 @@ class B extends A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -11222,7 +11222,7 @@ class B implements A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -11234,16 +11234,16 @@ class B implements A<double> {}
             foo: #M2
           implemented
             foo: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo: #M2
           inherited
             foo: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -11251,21 +11251,21 @@ class B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -11275,7 +11275,7 @@ class B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -11285,9 +11285,9 @@ class B implements A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -11417,7 +11417,7 @@ class B with A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -11429,8 +11429,8 @@ class B with A<double> {}
             foo: #M2
           implemented
             foo: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo: #M2
           implemented
@@ -11440,10 +11440,10 @@ class B with A<double> {}
               foo: #M2
           inherited
             foo: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -11451,21 +11451,21 @@ class B with A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -11475,7 +11475,7 @@ class B with A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -11485,9 +11485,9 @@ class B with A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -11584,13 +11584,13 @@ void f (B b) {
 [status] working
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H1
+    hashForRequirements: #H1(new)
     declaredClasses
       A: #M0
         declaredFields
-          _foo: #M8
+          _foo: #M8(new)
         declaredGetters
-          _foo: #M9
+          _foo: #M9(new)
         interface: #M3
       B: #M4
         interface: #M5
@@ -11704,18 +11704,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M8
+          bar: #M8(new)
           foo: #M1
-        interface: #M9
+        interface: #M9(new)
           map
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
           implemented
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
     exportMapId: #M3
     exportMap
@@ -11727,25 +11727,25 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M2
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M4
-        interface: #M10
+        interface: #M10(new)
           map
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
           implemented
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
           superImplemented
             [0]
-              bar: #M8
+              bar: #M8(new)
               foo: #M1
           inherited
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
     exportMapId: #M6
     exportMap
@@ -11761,7 +11761,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M9
+            interfaceId: #M9(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M7
@@ -11861,18 +11861,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6
+          bar: #M6(new)
           foo: #M1
-        interface: #M7
+        interface: #M7(new)
           map
-            bar: #M6
+            bar: #M6(new)
             foo: #M1
           implemented
-            bar: #M6
+            bar: #M6(new)
             foo: #M1
     exportMapId: #M3
     exportMap
@@ -11887,7 +11887,7 @@ class A {
     instanceName: A
     childrenPropertyName: methods
     expectedIds: #M1
-    actualIds: #M1 #M6
+    actualIds: #M1 #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -11912,7 +11912,7 @@ class A {
           A: false
         instances
           A
-            allDeclaredMethods: #M1 #M6
+            allDeclaredMethods: #M1 #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -12017,16 +12017,16 @@ abstract class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredGetters
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -12037,17 +12037,17 @@ abstract class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M1
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M3
-        interface: #M10
+        interface: #M10(new)
           map
-            foo: #M8
+            foo: #M8(new)
           inherited
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M5
     exportMap
       B: #M3
@@ -12062,7 +12062,7 @@ abstract class A {
           A: false
         interfaces
           A
-            interfaceId: #M9
+            interfaceId: #M9(new)
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
   instanceChildrenIdsMismatch
@@ -12070,7 +12070,7 @@ abstract class A {
     instanceName: A
     childrenPropertyName: getters
     expectedIds: []
-    actualIds: #M8
+    actualIds: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -12090,8 +12090,8 @@ abstract class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M7
-            allDeclaredGetters: #M8
+              foo: #M7(new)
+            allDeclaredGetters: #M8(new)
             allDeclaredSetters: []
             allDeclaredMethods: []
 [status] idle
@@ -12194,16 +12194,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
           implemented
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -12217,7 +12217,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -12236,7 +12236,7 @@ class A {
         interfaces
           A
             methods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -12359,16 +12359,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M9
-        interface: #M10
+          foo: #M9(new)
+        interface: #M10(new)
           map
-            foo: #M9
+            foo: #M9(new)
           implemented
-            foo: #M9
+            foo: #M9(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -12379,26 +12379,26 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M1
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M3
         declaredMethods
           f: #M4
-        interface: #M11
+        interface: #M11(new)
           map
             f: #M4
-            foo: #M9
+            foo: #M9(new)
           implemented
             f: #M4
-            foo: #M9
+            foo: #M9(new)
           superImplemented
             [0]
-              foo: #M9
+              foo: #M9(new)
           inherited
-            foo: #M9
+            foo: #M9(new)
     exportMapId: #M6
     exportMap
       B: #M3
@@ -12413,7 +12413,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M10
+            interfaceId: #M10(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M7
@@ -12424,7 +12424,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: <null>
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -12578,7 +12578,7 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
@@ -12590,28 +12590,28 @@ class C extends B {}
             foo: #M1
       B: #M3
         declaredMethods
-          foo: #M10
-        interface: #M11
+          foo: #M10(new)
+        interface: #M11(new)
           map
-            foo: #M10
+            foo: #M10(new)
           implemented
-            foo: #M10
+            foo: #M10(new)
           superImplemented
             [0]
               foo: #M1
           inherited
             foo: #M1
       C: #M5
-        interface: #M12
+        interface: #M12(new)
           map
-            foo: #M10
+            foo: #M10(new)
           implemented
-            foo: #M10
+            foo: #M10(new)
           superImplemented
             [0]
-              foo: #M10
+              foo: #M10(new)
           inherited
-            foo: #M10
+            foo: #M10(new)
     exportMapId: #M7
     exportMap
       A: #M0
@@ -12627,7 +12627,7 @@ class C extends B {}
     interfaceName: B
     methodName: foo
     expectedId: <null>
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -12646,7 +12646,7 @@ class C extends B {}
         instances
           B
             requestedDeclaredMethods
-              foo: #M10
+              foo: #M10(new)
           C
             requestedDeclaredMethods
               foo: <null>
@@ -12773,19 +12773,19 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
           bar: #M1
-          foo: #M10
-        interface: #M11
+          foo: #M10(new)
+        interface: #M11(new)
           map
             bar: #M1
-            foo: #M10
+            foo: #M10(new)
           implemented
             bar: #M1
-            foo: #M10
+            foo: #M10(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -12796,26 +12796,26 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M3
-    actualId: #M11
+    actualId: #M11(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M5
-        interface: #M12
+        interface: #M12(new)
           map
             bar: #M1
-            foo: #M10
+            foo: #M10(new)
           implemented
             bar: #M1
-            foo: #M10
+            foo: #M10(new)
           superImplemented
             [0]
               bar: #M1
-              foo: #M10
+              foo: #M10(new)
           inherited
             bar: #M1
-            foo: #M10
+            foo: #M10(new)
     exportMapId: #M7
     exportMap
       B: #M5
@@ -12830,7 +12830,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M11
+            interfaceId: #M11(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M8
@@ -12841,7 +12841,7 @@ class A {
     instanceName: A
     childrenPropertyName: methods
     expectedIds: #M2 #M1
-    actualIds: #M10 #M1
+    actualIds: #M10(new) #M1
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -12862,7 +12862,7 @@ class A {
           A
             allDeclaredGetters: []
             allDeclaredSetters: []
-            allDeclaredMethods: #M10 #M1
+            allDeclaredMethods: #M10(new) #M1
         interfaces
           A
             allDeclaredConstructors: #M8
@@ -13029,14 +13029,14 @@ class C extends B implements A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M15
-        interface: #M16
+          foo: #M15(new)
+        interface: #M16(new)
           map
-            foo: #M15
+            foo: #M15(new)
       B: #M3
         declaredMethods
           foo: #M4
@@ -13046,11 +13046,11 @@ class C extends B implements A {}
           implemented
             foo: #M4
       C: #M6
-        interface: #M17
+        interface: #M17(new)
           map
-            foo: #M18
+            foo: #M18(new)
           combinedIds
-            [#M4, #M15]: #M18
+            [#M4, #M15(new)]: #M18(new)
           implemented
             foo: #M4
           superImplemented
@@ -13070,13 +13070,13 @@ class C extends B implements A {}
     libraryUri: package:test/a.dart
     interfaceName: C
     expectedId: #M7
-    actualId: #M17
+    actualId: #M17(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       X: #M10
-        interface: #M19
+        interface: #M19(new)
           map
             foo: #M4
           implemented
@@ -13100,7 +13100,7 @@ class C extends B implements A {}
           C: false
         interfaces
           C
-            interfaceId: #M17
+            interfaceId: #M17(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M13
@@ -13111,7 +13111,7 @@ class C extends B implements A {}
     instanceName: A
     childrenPropertyName: methods
     expectedIds: #M1
-    actualIds: #M15
+    actualIds: #M15(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -13132,7 +13132,7 @@ class C extends B implements A {}
           A
             allDeclaredGetters: []
             allDeclaredSetters: []
-            allDeclaredMethods: #M15
+            allDeclaredMethods: #M15(new)
           B
             allDeclaredGetters: []
             allDeclaredSetters: []
@@ -13309,16 +13309,16 @@ class C extends A implements B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M15
-        interface: #M16
+          foo: #M15(new)
+        interface: #M16(new)
           map
-            foo: #M15
+            foo: #M15(new)
           implemented
-            foo: #M15
+            foo: #M15(new)
       B: #M3
         declaredMethods
           foo: #M4
@@ -13328,18 +13328,18 @@ class C extends A implements B {}
           implemented
             foo: #M4
       C: #M6
-        interface: #M17
+        interface: #M17(new)
           map
-            foo: #M18
+            foo: #M18(new)
           combinedIds
-            [#M15, #M4]: #M18
+            [#M15(new), #M4]: #M18(new)
           implemented
-            foo: #M15
+            foo: #M15(new)
           superImplemented
             [0]
-              foo: #M15
+              foo: #M15(new)
           inherited
-            foo: #M15
+            foo: #M15(new)
     exportMapId: #M9
     exportMap
       A: #M0
@@ -13352,22 +13352,22 @@ class C extends A implements B {}
     libraryUri: package:test/a.dart
     interfaceName: C
     expectedId: #M7
-    actualId: #M17
+    actualId: #M17(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       X: #M10
-        interface: #M19
+        interface: #M19(new)
           map
-            foo: #M15
+            foo: #M15(new)
           implemented
-            foo: #M15
+            foo: #M15(new)
           superImplemented
             [0]
-              foo: #M15
+              foo: #M15(new)
           inherited
-            foo: #M15
+            foo: #M15(new)
     exportMapId: #M12
     exportMap
       X: #M10
@@ -13382,7 +13382,7 @@ class C extends A implements B {}
           C: false
         interfaces
           C
-            interfaceId: #M17
+            interfaceId: #M17(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M13
@@ -13393,7 +13393,7 @@ class C extends A implements B {}
     instanceName: A
     childrenPropertyName: methods
     expectedIds: #M1
-    actualIds: #M15
+    actualIds: #M15(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -13414,7 +13414,7 @@ class C extends A implements B {}
           A
             allDeclaredGetters: []
             allDeclaredSetters: []
-            allDeclaredMethods: #M15
+            allDeclaredMethods: #M15(new)
           B
             allDeclaredGetters: []
             allDeclaredSetters: []
@@ -13522,20 +13522,20 @@ abstract class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
       B: #M3
-        interface: #M10
+        interface: #M10(new)
           map
-            foo: #M8
+            foo: #M8(new)
           inherited
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M5
     exportMap
       A: #M0
@@ -13550,7 +13550,7 @@ abstract class B extends A {}
     interfaceName: B
     methodName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -13569,7 +13569,7 @@ abstract class B extends A {}
         interfaces
           B
             methods
-              foo: #M8
+              foo: #M8(new)
 [status] idle
 ''',
     );
@@ -13659,16 +13659,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
           implemented
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -13682,7 +13682,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -13708,7 +13708,7 @@ class A {
         instances
           A
             requestedDeclaredMethods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -13810,18 +13810,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M7
+          bar: #M7(new)
           foo: #M2
-        interface: #M8
+        interface: #M8(new)
           map
-            bar: #M7
+            bar: #M7(new)
             foo: #M2
           implemented
-            bar: #M7
+            bar: #M7(new)
             foo: #M2
     exportMapId: #M4
     exportMap
@@ -13932,22 +13932,22 @@ abstract class B extends A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M9
-        interface: #M10
+          foo: #M9(new)
+        interface: #M10(new)
           map
-            foo: #M9
+            foo: #M9(new)
       B: #M3
         declaredMethods
           foo: #M4
-        interface: #M11
+        interface: #M11(new)
           map
             foo: #M4
           inherited
-            foo: #M9
+            foo: #M9(new)
     exportMapId: #M6
     exportMap
       A: #M0
@@ -13961,7 +13961,7 @@ abstract class B extends A {
     libraryUri: package:test/a.dart
     interfaceName: B
     expectedId: #M5
-    actualId: #M11
+    actualId: #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -13979,7 +13979,7 @@ abstract class B extends A {
           B: false
         interfaces
           B
-            interfaceId: #M11
+            interfaceId: #M11(new)
 [status] idle
 ''',
     );
@@ -14084,22 +14084,22 @@ abstract class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M11
-        interface: #M12
+          foo: #M11(new)
+        interface: #M12(new)
           map
-            foo: #M11
+            foo: #M11(new)
       B: #M3
         declaredMethods
           foo: #M4
-        interface: #M13
+        interface: #M13(new)
           map
             foo: #M4
           inherited
-            foo: #M11
+            foo: #M11(new)
       C: #M6
         interface: #M7
           map
@@ -14212,16 +14212,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M7
-        interface: #M8
+          foo: #M7(new)
+        interface: #M8(new)
           map
-            foo: #M7
+            foo: #M7(new)
           implemented
-            foo: #M7
+            foo: #M7(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -14235,7 +14235,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -14259,7 +14259,7 @@ class A {
         interfaces
           A
             methods
-              foo: #M7
+              foo: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -14356,16 +14356,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          +: #M7
-        interface: #M8
+          +: #M7(new)
+        interface: #M8(new)
           map
-            +: #M7
+            +: #M7(new)
           implemented
-            +: #M7
+            +: #M7(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -14379,7 +14379,7 @@ class A {
     interfaceName: A
     methodName: +
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -14398,7 +14398,7 @@ class A {
         interfaces
           A
             methods
-              +: #M7
+              +: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -14493,18 +14493,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M8
+          foo: #M8(new)
         declaredConstructors
           foo: #M2
-        interface: #M9
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -14518,7 +14518,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -14539,7 +14539,7 @@ class A {
             requestedConstructors
               foo: #M2
             methods
-              foo: #M8
+              foo: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -14625,11 +14625,11 @@ void f(B b) {
 [status] working
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H1
+    hashForRequirements: #H1(new)
     declaredClasses
       A: #M0
         declaredMethods
-          _foo: #M7
+          _foo: #M7(new)
         interface: #M2
       B: #M3
         interface: #M4
@@ -14760,11 +14760,11 @@ void f(B b) {
     exportMap
       B: #M0
   package:test/test.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M3
         declaredMethods
-          _bar: #M9
+          _bar: #M9(new)
         interface: #M5
     declaredFunctions
       f: #M6
@@ -14930,16 +14930,16 @@ abstract class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M10
-        interface: #M11
+          foo: #M10(new)
+        interface: #M11(new)
           map
-            foo: #M10
+            foo: #M10(new)
           implemented
-            foo: #M10
+            foo: #M10(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -14950,26 +14950,26 @@ abstract class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M2
-    actualId: #M11
+    actualId: #M11(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M4
         declaredMethods
           f: #M5
-        interface: #M12
+        interface: #M12(new)
           map
             f: #M5
-            foo: #M10
+            foo: #M10(new)
           implemented
             f: #M5
-            foo: #M10
+            foo: #M10(new)
           superImplemented
             [0]
-              foo: #M10
+              foo: #M10(new)
           inherited
-            foo: #M10
+            foo: #M10(new)
     exportMapId: #M7
     exportMap
       B: #M4
@@ -14984,7 +14984,7 @@ abstract class A {
           A: false
         interfaces
           A
-            interfaceId: #M11
+            interfaceId: #M11(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M8
@@ -14995,7 +14995,7 @@ abstract class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -15166,16 +15166,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M10
-        interface: #M11
+          bar: #M10(new)
+        interface: #M11(new)
           map
-            bar: #M10
+            bar: #M10(new)
           implemented
-            bar: #M10
+            bar: #M10(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -15186,26 +15186,26 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M2
-    actualId: #M11
+    actualId: #M11(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M4
         declaredMethods
           f: #M5
-        interface: #M12
+        interface: #M12(new)
           map
-            bar: #M10
+            bar: #M10(new)
             f: #M5
           implemented
-            bar: #M10
+            bar: #M10(new)
             f: #M5
           superImplemented
             [0]
-              bar: #M10
+              bar: #M10(new)
           inherited
-            bar: #M10
+            bar: #M10(new)
     exportMapId: #M7
     exportMap
       B: #M4
@@ -15220,7 +15220,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M11
+            interfaceId: #M11(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M8
@@ -15370,17 +15370,17 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
           _foo: #M1
-          bar: #M11
-        interface: #M12
+          bar: #M11(new)
+        interface: #M12(new)
           map
-            bar: #M11
+            bar: #M11(new)
           implemented
-            bar: #M11
+            bar: #M11(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -15391,26 +15391,26 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     expectedId: #M3
-    actualId: #M12
+    actualId: #M12(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M5
         declaredMethods
           f: #M6
-        interface: #M13
+        interface: #M13(new)
           map
-            bar: #M11
+            bar: #M11(new)
             f: #M6
           implemented
-            bar: #M11
+            bar: #M11(new)
             f: #M6
           superImplemented
             [0]
-              bar: #M11
+              bar: #M11(new)
           inherited
-            bar: #M11
+            bar: #M11(new)
     exportMapId: #M8
     exportMap
       B: #M5
@@ -15425,7 +15425,7 @@ class A {
           A: false
         interfaces
           A
-            interfaceId: #M12
+            interfaceId: #M12(new)
             hasNonFinalField: false
             requestedConstructors
               new: #M9
@@ -15516,14 +15516,14 @@ abstract class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -15537,7 +15537,7 @@ abstract class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -15556,7 +15556,7 @@ abstract class A {
         interfaces
           A
             methods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 ''',
     );
@@ -15636,16 +15636,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
           implemented
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -15659,7 +15659,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -15678,7 +15678,7 @@ class A {
         interfaces
           A
             implementedMethods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 ''',
     );
@@ -15758,14 +15758,14 @@ abstract class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -15876,16 +15876,16 @@ abstract class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
           implemented
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -15899,7 +15899,7 @@ abstract class A {
     interfaceName: A
     methodName: foo
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -15918,7 +15918,7 @@ abstract class A {
         interfaces
           A
             implementedMethods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 ''',
     );
@@ -15999,18 +15999,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6
+          bar: #M6(new)
           foo: #M1
-        interface: #M7
+        interface: #M7(new)
           map
-            bar: #M6
+            bar: #M6(new)
             foo: #M1
           implemented
-            bar: #M6
+            bar: #M6(new)
             foo: #M1
     exportMapId: #M3
     exportMap
@@ -16100,16 +16100,16 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
           implemented
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -16123,7 +16123,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -16142,7 +16142,7 @@ class A {
         instances
           A
             requestedDeclaredMethods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 ''',
     );
@@ -16239,27 +16239,27 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
       B: #M3
-        interface: #M10
+        interface: #M10(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
           superImplemented
             [0]
-              foo: #M8
+              foo: #M8(new)
           inherited
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M5
     exportMap
       A: #M0
@@ -16274,7 +16274,7 @@ class B extends A {}
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -16293,7 +16293,7 @@ class B extends A {}
         instances
           A
             requestedDeclaredMethods
-              foo: #M8
+              foo: #M8(new)
           B
             requestedDeclaredMethods
               foo: <null>
@@ -16402,33 +16402,33 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
-        interface: #M10
+        interface: #M10(new)
           map
-            bar: #M9
+            bar: #M9(new)
             foo: #M2
           implemented
-            bar: #M9
+            bar: #M9(new)
             foo: #M2
       B: #M4
-        interface: #M11
+        interface: #M11(new)
           map
-            bar: #M9
+            bar: #M9(new)
             foo: #M2
           implemented
-            bar: #M9
+            bar: #M9(new)
             foo: #M2
           superImplemented
             [0]
-              bar: #M9
+              bar: #M9(new)
               foo: #M2
           inherited
-            bar: #M9
+            bar: #M9(new)
             foo: #M2
     exportMapId: #M6
     exportMap
@@ -16537,28 +16537,28 @@ class B with M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       B: #M0
-        interface: #M8
+        interface: #M8(new)
           map
-            foo: #M9
+            foo: #M9(new)
           implemented
-            foo: #M9
+            foo: #M9(new)
           superImplemented
             [1]
-              foo: #M9
+              foo: #M9(new)
           inherited
-            foo: #M9
+            foo: #M9(new)
     declaredMixins
       M: #M3
         declaredMethods
-          foo: #M9
-        interface: #M10
+          foo: #M9(new)
+        interface: #M10(new)
           map
-            foo: #M9
+            foo: #M9(new)
           implemented
-            foo: #M9
+            foo: #M9(new)
     exportMapId: #M5
     exportMap
       B: #M0
@@ -16573,7 +16573,7 @@ class B with M {}
     interfaceName: M
     methodName: foo
     expectedId: #M2
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -16595,7 +16595,7 @@ class B with M {}
               foo: <null>
           M
             requestedDeclaredMethods
-              foo: #M9
+              foo: #M9(new)
 [status] idle
 ''',
     );
@@ -16680,18 +16680,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M7
+          bar: #M7(new)
           foo: #M2
-        interface: #M8
+        interface: #M8(new)
           map
-            bar: #M7
+            bar: #M7(new)
             foo: #M2
           implemented
-            bar: #M7
+            bar: #M7(new)
             foo: #M2
     exportMapId: #M4
     exportMap
@@ -16830,7 +16830,7 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A1: #M0
         declaredMethods
@@ -16848,8 +16848,8 @@ class C extends B {}
             foo: #M4
           implemented
             foo: #M4
-      B: #M13
-        interface: #M14
+      B: #M13(new)
+        interface: #M14(new)
           map
             foo: #M4
           implemented
@@ -16859,8 +16859,8 @@ class C extends B {}
               foo: #M4
           inherited
             foo: #M4
-      C: #M15
-        interface: #M16
+      C: #M15(new)
+        interface: #M16(new)
           map
             foo: #M4
           implemented
@@ -16870,12 +16870,12 @@ class C extends B {}
               foo: #M4
           inherited
             foo: #M4
-    exportMapId: #M17
+    exportMapId: #M17(new)
     exportMap
       A1: #M0
       A2: #M3
-      B: #M13
-      C: #M15
+      B: #M13(new)
+      C: #M15(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -16885,7 +16885,7 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M8
-    actualId: #M15
+    actualId: #M15(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -16895,9 +16895,9 @@ class C extends B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M12
-        exportMapId: #M17
+        exportMapId: #M17(new)
         exportMap
-          C: #M15
+          C: #M15(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -17040,10 +17040,10 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      B: #M13
-        interface: #M14
+      B: #M13(new)
+        interface: #M14(new)
           map
             foo: #M8
           implemented
@@ -17053,8 +17053,8 @@ class C extends B {}
               foo: #M8
           inherited
             foo: #M8
-      C: #M15
-        interface: #M16
+      C: #M15(new)
+        interface: #M16(new)
           map
             foo: #M8
           implemented
@@ -17081,10 +17081,10 @@ class C extends B {}
             foo: #M8
           implemented
             foo: #M8
-    exportMapId: #M17
+    exportMapId: #M17(new)
     exportMap
-      B: #M13
-      C: #M15
+      B: #M13(new)
+      C: #M15(new)
       M1: #M5
       M2: #M7
   requirements
@@ -17096,7 +17096,7 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M3
-    actualId: #M15
+    actualId: #M15(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -17106,9 +17106,9 @@ class C extends B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M12
-        exportMapId: #M17
+        exportMapId: #M17(new)
         exportMap
-          C: #M15
+          C: #M15(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -17221,27 +17221,27 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
       B: #M3
-        interface: #M10
+        interface: #M10(new)
           map
-            foo: #M8
+            foo: #M8(new)
           implemented
-            foo: #M8
+            foo: #M8(new)
           superImplemented
             [0]
-              foo: #M8
+              foo: #M8(new)
           inherited
-            foo: #M8
+            foo: #M8(new)
     exportMapId: #M5
     exportMap
       A: #M0
@@ -17257,7 +17257,7 @@ class B extends A {}
     superIndex: 0
     methodName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -17277,7 +17277,7 @@ class B extends A {}
           B
             superMethods
               [0]
-                foo: #M8
+                foo: #M8(new)
 [status] idle
 ''',
     );
@@ -17378,33 +17378,33 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M8
+          bar: #M8(new)
           foo: #M1
-        interface: #M9
+        interface: #M9(new)
           map
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
           implemented
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
       B: #M3
-        interface: #M10
+        interface: #M10(new)
           map
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
           implemented
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
           superImplemented
             [0]
-              bar: #M8
+              bar: #M8(new)
               foo: #M1
           inherited
-            bar: #M8
+            bar: #M8(new)
             foo: #M1
     exportMapId: #M5
     exportMap
@@ -17494,15 +17494,15 @@ abstract class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6
+          bar: #M6(new)
           foo: #M1
-        interface: #M7
+        interface: #M7(new)
           map
-            bar: #M6
+            bar: #M6(new)
             foo: #M1
     exportMapId: #M3
     exportMap
@@ -17613,18 +17613,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M8
+          bar: #M8(new)
           foo: #M2
-        interface: #M9
+        interface: #M9(new)
           map
-            bar: #M8
+            bar: #M8(new)
             foo: #M2
           implemented
-            bar: #M8
+            bar: #M8(new)
             foo: #M2
     exportMapId: #M4
     exportMap
@@ -17763,7 +17763,7 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
@@ -17773,8 +17773,8 @@ class C extends B {}
             foo: #M1
           implemented
             foo: #M1
-      B: #M11
-        interface: #M12
+      B: #M11(new)
+        interface: #M12(new)
           map
             foo: #M1
           implemented
@@ -17784,8 +17784,8 @@ class C extends B {}
               foo: #M1
           inherited
             foo: #M1
-      C: #M13
-        interface: #M14
+      C: #M13(new)
+        interface: #M14(new)
           map
             foo: #M1
           implemented
@@ -17795,11 +17795,11 @@ class C extends B {}
               foo: #M1
           inherited
             foo: #M1
-    exportMapId: #M15
+    exportMapId: #M15(new)
     exportMap
       A: #M0
-      B: #M11
-      C: #M13
+      B: #M11(new)
+      C: #M13(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -17807,21 +17807,21 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M5
-    actualId: #M13
+    actualId: #M13(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M16
-    exportMapId: #M17
+      f: #M16(new)
+    exportMapId: #M17(new)
     exportMap
-      f: #M16
+      f: #M16(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M15
+        exportMapId: #M15(new)
         exportMap
-          C: #M13
+          C: #M13(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -17831,7 +17831,7 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M5
-    actualId: #M13
+    actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -17841,9 +17841,9 @@ class C extends B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M10
-        exportMapId: #M15
+        exportMapId: #M15(new)
         exportMap
-          C: #M13
+          C: #M13(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -17963,7 +17963,7 @@ class B extends A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
@@ -17973,8 +17973,8 @@ class B extends A<double> {}
             foo: #M1
           implemented
             foo: #M1
-      B: #M9
-        interface: #M10
+      B: #M9(new)
+        interface: #M10(new)
           map
             foo: #M1
           implemented
@@ -17984,10 +17984,10 @@ class B extends A<double> {}
               foo: #M1
           inherited
             foo: #M1
-    exportMapId: #M11
+    exportMapId: #M11(new)
     exportMap
       A: #M0
-      B: #M9
+      B: #M9(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -17995,21 +17995,21 @@ class B extends A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M12
-    exportMapId: #M13
+      f: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      f: #M12
+      f: #M12(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -18019,7 +18019,7 @@ class B extends A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -18029,9 +18029,9 @@ class B extends A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -18146,7 +18146,7 @@ class B implements A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
@@ -18156,16 +18156,16 @@ class B implements A<double> {}
             foo: #M1
           implemented
             foo: #M1
-      B: #M9
-        interface: #M10
+      B: #M9(new)
+        interface: #M10(new)
           map
             foo: #M1
           inherited
             foo: #M1
-    exportMapId: #M11
+    exportMapId: #M11(new)
     exportMap
       A: #M0
-      B: #M9
+      B: #M9(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -18173,21 +18173,21 @@ class B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M12
-    exportMapId: #M13
+      f: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      f: #M12
+      f: #M12(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -18197,7 +18197,7 @@ class B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -18207,9 +18207,9 @@ class B implements A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -18329,7 +18329,7 @@ class B with A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
@@ -18339,8 +18339,8 @@ class B with A<double> {}
             foo: #M1
           implemented
             foo: #M1
-      B: #M9
-        interface: #M10
+      B: #M9(new)
+        interface: #M10(new)
           map
             foo: #M1
           implemented
@@ -18350,10 +18350,10 @@ class B with A<double> {}
               foo: #M1
           inherited
             foo: #M1
-    exportMapId: #M11
+    exportMapId: #M11(new)
     exportMap
       A: #M0
-      B: #M9
+      B: #M9(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -18361,21 +18361,21 @@ class B with A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M12
-    exportMapId: #M13
+      f: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      f: #M12
+      f: #M12(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -18385,7 +18385,7 @@ class B with A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -18395,9 +18395,9 @@ class B with A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -18488,11 +18488,11 @@ void f (B b) {
 [status] working
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H1
+    hashForRequirements: #H1(new)
     declaredClasses
       A: #M0
         declaredMethods
-          _foo: #M7
+          _foo: #M7(new)
         interface: #M2
       B: #M3
         interface: #M4
@@ -18606,10 +18606,10 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
-        interface: #M7
+        interface: #M7(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -18780,11 +18780,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          _bar: #M10
+          _bar: #M10(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -18945,18 +18945,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M6
+          foo: #M6(new)
         declaredSetters
-          foo=: #M7
-        interface: #M8
+          foo=: #M7(new)
+        interface: #M8(new)
           map
-            foo=: #M7
+            foo=: #M7(new)
           implemented
-            foo=: #M7
+            foo=: #M7(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -18970,7 +18970,7 @@ class A {
     interfaceName: A
     methodName: foo=
     expectedId: <null>
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -18994,11 +18994,11 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M6
+              foo: #M6(new)
         interfaces
           A
             methods
-              foo=: #M7
+              foo=: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -19121,7 +19121,7 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -19135,30 +19135,30 @@ class C extends B {}
             foo=: #M2
       B: #M4
         declaredFields
-          foo: #M11
+          foo: #M11(new)
         declaredSetters
-          foo=: #M12
-        interface: #M13
+          foo=: #M12(new)
+        interface: #M13(new)
           map
-            foo=: #M12
+            foo=: #M12(new)
           implemented
-            foo=: #M12
+            foo=: #M12(new)
           superImplemented
             [0]
               foo=: #M2
           inherited
             foo=: #M2
       C: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            foo=: #M12
+            foo=: #M12(new)
           implemented
-            foo=: #M12
+            foo=: #M12(new)
           superImplemented
             [0]
-              foo=: #M12
+              foo=: #M12(new)
           inherited
-            foo=: #M12
+            foo=: #M12(new)
     exportMapId: #M8
     exportMap
       A: #M0
@@ -19174,7 +19174,7 @@ class C extends B {}
     interfaceName: B
     methodName: foo=
     expectedId: <null>
-    actualId: #M12
+    actualId: #M12(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -19193,7 +19193,7 @@ class C extends B {}
         instances
           B
             requestedDeclaredSetters
-              foo=: #M12
+              foo=: #M12(new)
           C
             requestedDeclaredSetters
               foo=: <null>
@@ -19296,7 +19296,7 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -19304,14 +19304,14 @@ class A {
         declaredGetters
           foo: #M2
         declaredSetters
-          foo=: #M8
-        interface: #M9
+          foo=: #M8(new)
+        interface: #M9(new)
           map
             foo: #M2
-            foo=: #M8
+            foo=: #M8(new)
           implemented
             foo: #M2
-            foo=: #M8
+            foo=: #M8(new)
     exportMapId: #M5
     exportMap
       A: #M0
@@ -19325,7 +19325,7 @@ class A {
     interfaceName: A
     methodName: foo=
     expectedId: #M3
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -19353,7 +19353,7 @@ class A {
             requestedDeclaredFields
               foo: #M1
             requestedDeclaredSetters
-              foo=: #M8
+              foo=: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -19452,18 +19452,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredSetters
-          foo=: #M8
-        interface: #M9
+          foo=: #M8(new)
+        interface: #M9(new)
           map
-            foo=: #M8
+            foo=: #M8(new)
           implemented
-            foo=: #M8
+            foo=: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -19477,7 +19477,7 @@ class A {
     interfaceName: A
     methodName: foo=
     expectedId: #M2
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -19503,7 +19503,7 @@ class A {
         instances
           A
             requestedDeclaredSetters
-              foo=: #M8
+              foo=: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -19608,21 +19608,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
         declaredSetters
-          bar=: #M10
+          bar=: #M10(new)
           foo=: #M4
-        interface: #M11
+        interface: #M11(new)
           map
-            bar=: #M10
+            bar=: #M10(new)
             foo=: #M4
           implemented
-            bar=: #M10
+            bar=: #M10(new)
             foo=: #M4
     exportMapId: #M6
     exportMap
@@ -19741,18 +19741,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredSetters
-          foo=: #M9
-        interface: #M10
+          foo=: #M9(new)
+        interface: #M10(new)
           map
-            foo=: #M9
+            foo=: #M9(new)
           implemented
-            foo=: #M9
+            foo=: #M9(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -19766,7 +19766,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -19790,11 +19790,11 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
         interfaces
           A
             methods
-              foo=: #M9
+              foo=: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -19904,7 +19904,7 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -19912,16 +19912,16 @@ class A {
         declaredGetters
           foo: #M2
         declaredSetters
-          foo=: #M10
+          foo=: #M10(new)
         declaredConstructors
           foo: #M4
-        interface: #M11
+        interface: #M11(new)
           map
             foo: #M2
-            foo=: #M10
+            foo=: #M10(new)
           implemented
             foo: #M2
-            foo=: #M10
+            foo=: #M10(new)
     exportMapId: #M6
     exportMap
       A: #M0
@@ -19935,7 +19935,7 @@ class A {
     interfaceName: A
     methodName: foo=
     expectedId: #M3
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -19961,7 +19961,7 @@ class A {
               foo: #M4
             methods
               foo: #M2
-              foo=: #M10
+              foo=: #M10(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -20048,18 +20048,18 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredSetters
-          foo=: #M8
-        interface: #M9
+          foo=: #M8(new)
+        interface: #M9(new)
           map
-            foo=: #M8
+            foo=: #M8(new)
           implemented
-            foo=: #M8
+            foo=: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -20073,7 +20073,7 @@ class A {
     interfaceName: A
     methodName: foo=
     expectedId: #M2
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -20092,7 +20092,7 @@ class A {
         instances
           A
             requestedDeclaredSetters
-              foo=: #M8
+              foo=: #M8(new)
 [status] idle
 ''',
     );
@@ -20191,29 +20191,29 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M9
+          foo: #M9(new)
         declaredSetters
-          foo=: #M10
-        interface: #M11
+          foo=: #M10(new)
+        interface: #M11(new)
           map
-            foo=: #M10
+            foo=: #M10(new)
           implemented
-            foo=: #M10
+            foo=: #M10(new)
       B: #M4
-        interface: #M12
+        interface: #M12(new)
           map
-            foo=: #M10
+            foo=: #M10(new)
           implemented
-            foo=: #M10
+            foo=: #M10(new)
           superImplemented
             [0]
-              foo=: #M10
+              foo=: #M10(new)
           inherited
-            foo=: #M10
+            foo=: #M10(new)
     exportMapId: #M6
     exportMap
       A: #M0
@@ -20228,7 +20228,7 @@ class B extends A {}
     interfaceName: A
     methodName: foo=
     expectedId: #M2
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -20247,7 +20247,7 @@ class B extends A {}
         instances
           A
             requestedDeclaredSetters
-              foo=: #M10
+              foo=: #M10(new)
           B
             requestedDeclaredSetters
               foo=: <null>
@@ -20359,36 +20359,36 @@ class B extends A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M11
+          bar: #M11(new)
           foo: #M2
         declaredSetters
-          bar=: #M12
+          bar=: #M12(new)
           foo=: #M4
-        interface: #M13
+        interface: #M13(new)
           map
-            bar=: #M12
+            bar=: #M12(new)
             foo=: #M4
           implemented
-            bar=: #M12
+            bar=: #M12(new)
             foo=: #M4
       B: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            bar=: #M12
+            bar=: #M12(new)
             foo=: #M4
           implemented
-            bar=: #M12
+            bar=: #M12(new)
             foo=: #M4
           superImplemented
             [0]
-              bar=: #M12
+              bar=: #M12(new)
               foo=: #M4
           inherited
-            bar=: #M12
+            bar=: #M12(new)
             foo=: #M4
     exportMapId: #M8
     exportMap
@@ -20499,30 +20499,30 @@ class B with M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       B: #M0
-        interface: #M9
+        interface: #M9(new)
           map
-            foo=: #M10
+            foo=: #M10(new)
           implemented
-            foo=: #M10
+            foo=: #M10(new)
           superImplemented
             [1]
-              foo=: #M10
+              foo=: #M10(new)
           inherited
-            foo=: #M10
+            foo=: #M10(new)
     declaredMixins
       M: #M3
         declaredFields
-          foo: #M11
+          foo: #M11(new)
         declaredSetters
-          foo=: #M10
-        interface: #M12
+          foo=: #M10(new)
+        interface: #M12(new)
           map
-            foo=: #M10
+            foo=: #M10(new)
           implemented
-            foo=: #M10
+            foo=: #M10(new)
     exportMapId: #M6
     exportMap
       B: #M0
@@ -20537,7 +20537,7 @@ class B with M {}
     interfaceName: M
     methodName: foo=
     expectedId: #M2
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -20559,7 +20559,7 @@ class B with M {}
               foo=: <null>
           M
             requestedDeclaredSetters
-              foo=: #M10
+              foo=: #M10(new)
 [status] idle
 ''',
     );
@@ -20647,21 +20647,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
         declaredSetters
-          bar=: #M10
+          bar=: #M10(new)
           foo=: #M4
-        interface: #M11
+        interface: #M11(new)
           map
-            bar=: #M10
+            bar=: #M10(new)
             foo=: #M4
           implemented
-            bar=: #M10
+            bar=: #M10(new)
             foo=: #M4
     exportMapId: #M6
     exportMap
@@ -20804,7 +20804,7 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A1: #M0
         declaredFields
@@ -20826,8 +20826,8 @@ class C extends B {}
             foo=: #M6
           implemented
             foo=: #M6
-      B: #M15
-        interface: #M16
+      B: #M15(new)
+        interface: #M16(new)
           map
             foo=: #M6
           implemented
@@ -20837,8 +20837,8 @@ class C extends B {}
               foo=: #M6
           inherited
             foo=: #M6
-      C: #M17
-        interface: #M18
+      C: #M17(new)
+        interface: #M18(new)
           map
             foo=: #M6
           implemented
@@ -20848,12 +20848,12 @@ class C extends B {}
               foo=: #M6
           inherited
             foo=: #M6
-    exportMapId: #M19
+    exportMapId: #M19(new)
     exportMap
       A1: #M0
       A2: #M4
-      B: #M15
-      C: #M17
+      B: #M15(new)
+      C: #M17(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -20863,7 +20863,7 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M10
-    actualId: #M17
+    actualId: #M17(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -20873,9 +20873,9 @@ class C extends B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M14
-        exportMapId: #M19
+        exportMapId: #M19(new)
         exportMap
-          C: #M17
+          C: #M17(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -21022,10 +21022,10 @@ class C extends B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      B: #M15
-        interface: #M16
+      B: #M15(new)
+        interface: #M16(new)
           map
             foo=: #M10
           implemented
@@ -21035,8 +21035,8 @@ class C extends B {}
               foo=: #M10
           inherited
             foo=: #M10
-      C: #M17
-        interface: #M18
+      C: #M17(new)
+        interface: #M18(new)
           map
             foo=: #M10
           implemented
@@ -21067,10 +21067,10 @@ class C extends B {}
             foo=: #M10
           implemented
             foo=: #M10
-    exportMapId: #M19
+    exportMapId: #M19(new)
     exportMap
-      B: #M15
-      C: #M17
+      B: #M15(new)
+      C: #M17(new)
       M1: #M5
       M2: #M8
   requirements
@@ -21082,7 +21082,7 @@ class C extends B {}
     libraryUri: package:test/a.dart
     name: C
     expectedId: #M3
-    actualId: #M17
+    actualId: #M17(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -21092,9 +21092,9 @@ class C extends B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M14
-        exportMapId: #M19
+        exportMapId: #M19(new)
         exportMap
-          C: #M17
+          C: #M17(new)
           C=: <null>
         reExportDeprecatedOnly
           C: false
@@ -21215,21 +21215,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
         declaredSetters
-          bar=: #M11
+          bar=: #M11(new)
           foo=: #M4
-        interface: #M12
+        interface: #M12(new)
           map
-            bar=: #M11
+            bar=: #M11(new)
             foo=: #M4
           implemented
-            bar=: #M11
+            bar=: #M11(new)
             foo=: #M4
     exportMapId: #M6
     exportMap
@@ -21358,7 +21358,7 @@ class B extends A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -21370,8 +21370,8 @@ class B extends A<double> {}
             foo=: #M2
           implemented
             foo=: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo=: #M2
           implemented
@@ -21381,10 +21381,10 @@ class B extends A<double> {}
               foo=: #M2
           inherited
             foo=: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -21392,21 +21392,21 @@ class B extends A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -21416,7 +21416,7 @@ class B extends A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -21426,9 +21426,9 @@ class B extends A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -21553,7 +21553,7 @@ class B implements A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -21565,16 +21565,16 @@ class B implements A<double> {}
             foo=: #M2
           implemented
             foo=: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo=: #M2
           inherited
             foo=: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -21582,21 +21582,21 @@ class B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -21606,7 +21606,7 @@ class B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -21616,9 +21616,9 @@ class B implements A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -21748,7 +21748,7 @@ class B with A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -21760,8 +21760,8 @@ class B with A<double> {}
             foo=: #M2
           implemented
             foo=: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo=: #M2
           implemented
@@ -21771,10 +21771,10 @@ class B with A<double> {}
               foo=: #M2
           inherited
             foo=: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -21782,21 +21782,21 @@ class B with A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -21806,7 +21806,7 @@ class B with A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -21816,9 +21816,9 @@ class B with A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -21915,13 +21915,13 @@ void f (B b) {
 [status] working
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H1
+    hashForRequirements: #H1(new)
     declaredClasses
       A: #M0
         declaredFields
-          _foo: #M8
+          _foo: #M8(new)
         declaredSetters
-          _foo=: #M9
+          _foo=: #M9(new)
         interface: #M3
       B: #M4
         interface: #M5
@@ -22045,10 +22045,10 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
-        interface: #M8
+        interface: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -22193,21 +22193,21 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7
+          bar: #M7(new)
           foo: #M1
         declaredSetters
-          bar=: #M8
+          bar=: #M8(new)
           foo=: #M2
-        interface: #M9
+        interface: #M9(new)
           map
-            bar=: #M8
+            bar=: #M8(new)
             foo=: #M2
           implemented
-            bar=: #M8
+            bar=: #M8(new)
             foo=: #M2
     exportMapId: #M4
     exportMap
@@ -22222,7 +22222,7 @@ class A {
     instanceName: A
     childrenPropertyName: setters
     expectedIds: #M2
-    actualIds: #M2 #M8
+    actualIds: #M2 #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -22247,7 +22247,7 @@ class A {
           A: false
         instances
           A
-            allDeclaredSetters: #M2 #M8
+            allDeclaredSetters: #M2 #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -22327,13 +22327,13 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M4
-        interface: #M5
-    exportMapId: #M6
+      A: #M4(new)
+        interface: #M5(new)
+    exportMapId: #M6(new)
     exportMap
-      A: #M4
+      A: #M4(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -22341,21 +22341,21 @@ class A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M7
-    exportMapId: #M8
+      foo: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      foo: #M7
+      foo: #M7(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
-          A: #M4
+          A: #M4(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -22365,7 +22365,7 @@ class A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -22382,9 +22382,9 @@ class A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
-          A: #M4
+          A: #M4(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -22479,16 +22479,16 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-      B: #M6
-        interface: #M7
-    exportMapId: #M8
+      B: #M6(new)
+        interface: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       A: #M0
-      B: #M6
+      B: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -22590,15 +22590,15 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M8
-        interface: #M9
+      A: #M8(new)
+        interface: #M9(new)
       B: #M2
         interface: #M3
-    exportMapId: #M10
+    exportMapId: #M10(new)
     exportMap
-      A: #M8
+      A: #M8(new)
       B: #M2
   requirements
 [operation] checkLinkedBundleRequirements
@@ -22607,21 +22607,21 @@ class B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M8
+    actualId: #M8(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M11
-    exportMapId: #M12
+      foo: #M11(new)
+    exportMapId: #M12(new)
     exportMap
-      foo: #M11
+      foo: #M11(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M10
+        exportMapId: #M10(new)
         exportMap
-          A: #M8
+          A: #M8(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -22631,7 +22631,7 @@ class B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -22648,9 +22648,9 @@ class B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M10
+        exportMapId: #M10(new)
         exportMap
-          A: #M8
+          A: #M8(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -22754,18 +22754,18 @@ class C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
       C: #M4
         interface: #M5
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
       C: #M4
   requirements
 [operation] reuseLinkedBundle
@@ -22857,13 +22857,13 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M5
-        interface: #M6
-    exportMapId: #M7
+      A: #M5(new)
+        interface: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      A: #M5
+      A: #M5(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -22871,21 +22871,21 @@ class A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M5
+    actualId: #M5(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M8
-    exportMapId: #M9
+      foo: #M8(new)
+    exportMapId: #M9(new)
     exportMap
-      foo: #M8
+      foo: #M8(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
-          A: #M5
+          A: #M5(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -22895,7 +22895,7 @@ class A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M5
+    actualId: #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -22905,9 +22905,9 @@ class A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
-          A: #M5
+          A: #M5(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -22985,14 +22985,14 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredConflicts
-      A: #M6
-      A=: #M6
-    exportMapId: #M7
+      A: #M6(new)
+      A=: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      A: #M6
-      A=: #M6
+      A: #M6(new)
+      A=: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -23000,22 +23000,22 @@ class A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M6
+    actualId: #M6(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M8
-    exportMapId: #M9
+      foo: #M8(new)
+    exportMapId: #M9(new)
     exportMap
-      foo: #M8
+      foo: #M8(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
-          A: #M6
-          A=: #M6
+          A: #M6(new)
+          A=: #M6(new)
         reExportDeprecatedOnly
           A: false
           A=: false
@@ -23025,7 +23025,7 @@ class A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -23035,10 +23035,10 @@ class A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
-          A: #M6
-          A=: #M6
+          A: #M6(new)
+          A=: #M6(new)
         reExportDeprecatedOnly
           A: false
           A=: false
@@ -23121,18 +23121,18 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredConflicts
-      A: #M5
-      A=: #M5
+      A: #M5(new)
+      A=: #M5(new)
     declaredClasses
-      B: #M6
-        interface: #M7
-    exportMapId: #M8
+      B: #M6(new)
+        interface: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      A: #M5
-      A=: #M5
-      B: #M6
+      A: #M5(new)
+      A=: #M5(new)
+      B: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -23140,22 +23140,22 @@ class B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M5
+    actualId: #M5(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M9
-    exportMapId: #M10
+      foo: #M9(new)
+    exportMapId: #M10(new)
     exportMap
-      foo: #M9
+      foo: #M9(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          A: #M5
-          A=: #M5
+          A: #M5(new)
+          A=: #M5(new)
         reExportDeprecatedOnly
           A: false
           A=: false
@@ -23165,7 +23165,7 @@ class B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M5
+    actualId: #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -23175,10 +23175,10 @@ class B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          A: #M5
-          A=: #M5
+          A: #M5(new)
+          A=: #M5(new)
         reExportDeprecatedOnly
           A: false
           A=: false
@@ -23253,15 +23253,15 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
-      E: #M5
+      E: #M5(new)
         declaredMethods
-          foo: #M6
-    exportMapId: #M7
+          foo: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      E: #M5
-    exportedExtensions: #M5
+      E: #M5(new)
+    exportedExtensions: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -23270,7 +23270,7 @@ extension E on int {
   exportedExtensionsMismatch
     libraryUri: package:test/a.dart
     expectedIds: []
-    actualIds: #M5
+    actualIds: #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -23280,14 +23280,14 @@ extension E on int {
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M7
+        exportMapId: #M7(new)
         instances
           E
             requestedDeclaredFields
               foo: <null>
             requestedDeclaredMethods
-              foo: #M6
-        exportedExtensions: #M5
+              foo: #M6(new)
+        exportedExtensions: #M5(new)
 [status] idle
 ''',
     );
@@ -23366,14 +23366,14 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredConflicts
-      E: #M6
-      E=: #M6
-    exportMapId: #M7
+      E: #M6(new)
+      E=: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      E: #M6
-      E=: #M6
+      E: #M6(new)
+      E=: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -23391,7 +23391,7 @@ extension E on int {
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportedExtensions: []
 [status] idle
 ''',
@@ -23470,8 +23470,8 @@ A foo() => throw 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
-    exportMapId: #M6
+    hashForRequirements: #H2(new)
+    exportMapId: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -23482,16 +23482,16 @@ A foo() => throw 0;
     actualId: <null>
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M7
-    exportMapId: #M8
+      foo: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      foo: #M7
+      foo: #M7(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
           A: <null>
           A=: <null>
@@ -23518,7 +23518,7 @@ A foo() => throw 0;
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
           A: <null>
           A=: <null>
@@ -23612,11 +23612,11 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-    exportMapId: #M8
+    exportMapId: #M8(new)
     exportMap
       A: #M0
   requirements
@@ -23721,12 +23721,12 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
           c1: #M1
-          c2: #M7
+          c2: #M7(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -23741,7 +23741,7 @@ class A {
     interfaceName: A
     constructorName: c2
     expectedId: <null>
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -23760,7 +23760,7 @@ class A {
         interfaces
           A
             requestedConstructors
-              c2: #M7
+              c2: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -23841,11 +23841,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M6
+          named: #M6(new)
         interface: #M1
     exportMapId: #M2
     exportMap
@@ -23860,7 +23860,7 @@ class A {
     interfaceName: A
     childrenPropertyName: declaredConstructors
     expectedIds: #M5
-    actualIds: #M6
+    actualIds: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -23878,7 +23878,7 @@ class A {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M6
+            allDeclaredConstructors: #M6(new)
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -23977,11 +23977,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M7
+          named: #M7(new)
           new: #M2
         interface: #M3
     exportMapId: #M4
@@ -23997,7 +23997,7 @@ class A {
     interfaceName: A
     childrenPropertyName: declaredConstructors
     expectedIds: #M2 #M1
-    actualIds: #M2 #M7
+    actualIds: #M2 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -24022,7 +24022,7 @@ class A {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M2 #M7
+            allDeclaredConstructors: #M2 #M7(new)
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -24116,11 +24116,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          foo: #M6
+          foo: #M6(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -24135,7 +24135,7 @@ class A {
     interfaceName: A
     constructorName: foo
     expectedId: #M1
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -24161,7 +24161,7 @@ class A {
         interfaces
           A
             requestedConstructors
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -24257,11 +24257,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M7
+          bar: #M7(new)
           foo: #M2
         interface: #M3
     exportMapId: #M4
@@ -24370,11 +24370,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M7
+          named: #M7(new)
           new: #M2
         interface: #M3
     exportMapId: #M4
@@ -24472,11 +24472,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M7
+          named: #M7(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -24491,7 +24491,7 @@ class A {
     interfaceName: A
     constructorName: named
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -24510,7 +24510,7 @@ class A {
         interfaces
           A
             requestedConstructors
-              named: #M7
+              named: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -24621,7 +24621,7 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
@@ -24631,7 +24631,7 @@ class A {
         declaredSetters
           foo=: #M3
         declaredConstructors
-          foo: #M10
+          foo: #M10(new)
         interface: #M5
           map
             foo: #M2
@@ -24652,7 +24652,7 @@ class A {
     interfaceName: A
     constructorName: foo
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -24675,7 +24675,7 @@ class A {
         interfaces
           A
             requestedConstructors
-              foo: #M10
+              foo: #M10(new)
             methods
               foo: #M2
               foo=: #M3
@@ -24773,13 +24773,13 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
           foo: #M1
         declaredConstructors
-          foo: #M8
+          foo: #M8(new)
         interface: #M3
           map
             foo: #M1
@@ -24798,7 +24798,7 @@ class A {
     interfaceName: A
     constructorName: foo
     expectedId: #M2
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -24817,7 +24817,7 @@ class A {
         interfaces
           A
             requestedConstructors
-              foo: #M8
+              foo: #M8(new)
             methods
               foo: #M1
 [status] idle
@@ -24929,11 +24929,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M9
+          named: #M9(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -24946,14 +24946,14 @@ class A {
     interfaceName: A
     constructorName: named
     expectedId: #M1
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M4
         declaredConstructors
-          foo: #M10
+          foo: #M10(new)
         interface: #M6
     exportMapId: #M7
     exportMap
@@ -24972,7 +24972,7 @@ class A {
             interfaceId: #M2
             hasNonFinalField: false
             requestedConstructors
-              named: #M9
+              named: #M9(new)
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
   interfaceChildrenIdsMismatch
@@ -24980,7 +24980,7 @@ class A {
     interfaceName: A
     childrenPropertyName: declaredConstructors
     expectedIds: #M1
-    actualIds: #M9
+    actualIds: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -25004,10 +25004,10 @@ class A {
             allDeclaredMethods: []
         interfaces
           A
-            allDeclaredConstructors: #M9
+            allDeclaredConstructors: #M9(new)
             allInheritedConstructors: []
             requestedConstructors
-              named: #M9
+              named: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -25095,12 +25095,12 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
           c1: #M1
-          c2: #M8
+          c2: #M8(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -25197,7 +25197,7 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
@@ -25339,14 +25339,14 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7
+          bar: #M7(new)
           foo: #M1
         declaredGetters
-          bar: #M8
+          bar: #M8(new)
           foo: #M2
         interface: #M3
     exportMapId: #M4
@@ -25362,7 +25362,7 @@ class A {
     instanceName: A
     childrenPropertyName: fields
     expectedIds: #M1
-    actualIds: #M1 #M7
+    actualIds: #M1 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -25387,7 +25387,7 @@ class A {
           A: false
         instances
           A
-            allDeclaredFields: #M1 #M7
+            allDeclaredFields: #M1 #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -25486,13 +25486,13 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredGetters
-          foo: #M9
+          foo: #M9(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -25507,7 +25507,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -25531,9 +25531,9 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
             requestedDeclaredGetters
-              foo: #M9
+              foo: #M9(new)
         interfaces
           A
             requestedConstructors
@@ -25638,14 +25638,14 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
         declaredGetters
-          bar: #M11
+          bar: #M11(new)
           foo: #M4
         interface: #M5
     exportMapId: #M6
@@ -25751,11 +25751,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M7
+          foo: #M7(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -25770,7 +25770,7 @@ class A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -25796,7 +25796,7 @@ class A {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M7
+              foo: #M7(new)
         interfaces
           A
             requestedConstructors
@@ -25898,11 +25898,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M8
+          bar: #M8(new)
           foo: #M2
         interface: #M3
     exportMapId: #M4
@@ -26006,13 +26006,13 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredSetters
-          foo=: #M9
+          foo=: #M9(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26027,7 +26027,7 @@ class A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -26051,9 +26051,9 @@ class A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
             requestedDeclaredSetters
-              foo=: #M9
+              foo=: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -26150,14 +26150,14 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
         declaredSetters
-          bar=: #M11
+          bar=: #M11(new)
           foo=: #M4
         interface: #M5
     exportMapId: #M6
@@ -26264,12 +26264,12 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
           named: #M1
-          new: #M7
+          new: #M7(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26284,7 +26284,7 @@ class A {
     interfaceName: A
     childrenPropertyName: declaredConstructors
     expectedIds: #M2 #M1
-    actualIds: #M7 #M1
+    actualIds: #M7(new) #M1
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -26309,7 +26309,7 @@ class A {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M7 #M1
+            allDeclaredConstructors: #M7(new) #M1
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -26498,11 +26498,11 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          new: #M7
+          new: #M7(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -26517,7 +26517,7 @@ class A {
     interfaceName: A
     constructorName: new
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -26536,7 +26536,7 @@ class A {
         interfaces
           A
             requestedConstructors
-              new: #M7
+              new: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -26626,12 +26626,12 @@ class A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
           named: #M1
-          new: #M8
+          new: #M8(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26739,15 +26739,15 @@ class B = A with M;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M11
+          named: #M11(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          named: #M11
+          named: #M11(new)
         interface: #M4
     declaredMixins
       M: #M5
@@ -26767,7 +26767,7 @@ class B = A with M;
     interfaceName: B
     constructorName: named
     expectedId: #M1
-    actualId: #M11
+    actualId: #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -26786,7 +26786,7 @@ class B = A with M;
         interfaces
           B
             requestedConstructors
-              named: #M11
+              named: #M11(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -26881,16 +26881,16 @@ mixin M {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M10
+          bar: #M10(new)
           foo: #M1
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M10
+          bar: #M10(new)
           foo: #M1
         interface: #M4
     declaredMixins
@@ -26911,7 +26911,7 @@ mixin M {}
     interfaceName: B
     childrenPropertyName: inheritedConstructors
     expectedIds: #M1
-    actualIds: #M1 #M10
+    actualIds: #M1 #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -26930,7 +26930,7 @@ mixin M {}
         interfaces
           B
             allDeclaredConstructors: []
-            allInheritedConstructors: #M1 #M10
+            allInheritedConstructors: #M1 #M10(new)
 [status] idle
 ''',
     );
@@ -27010,11 +27010,11 @@ class B {}
   package:test/test.dart
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       B: #M4
         interface: #M5
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
       B: #M4
   requirements
@@ -27038,7 +27038,7 @@ class B {}
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
           A: <null>
           A=: <null>
@@ -27126,11 +27126,11 @@ class A {}
   package:test/test.dart
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M2
         interface: #M3
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
       A: #M2
   requirements
@@ -27230,11 +27230,11 @@ class B {}
   package:test/test.dart
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       B: #M4
         interface: #M5
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
       B: #M4
   requirements
@@ -27263,7 +27263,7 @@ class B {}
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
           A: <null>
           A=: <null>
@@ -27378,17 +27378,17 @@ int get prefix => 0;
   package:test/test.dart
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       foo: #M3
-      prefix: #M6
+      prefix: #M6(new)
     declaredVariables
       foo: #M4
-      prefix: #M7
-    exportMapId: #M8
+      prefix: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       foo: #M3
-      prefix: #M6
+      prefix: #M6(new)
   requirements
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
@@ -27396,7 +27396,7 @@ int get prefix => 0;
     libraryUri: package:test/a.dart
     name: prefix
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27420,11 +27420,11 @@ int get prefix => 0;
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
           foo: #M3
           foo=: <null>
-          prefix: #M6
+          prefix: #M6(new)
           prefix=: <null>
         reExportDeprecatedOnly
           foo: false
@@ -27538,12 +27538,12 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M11
-          values: #M12
+          foo: #M11(new)
+          values: #M12(new)
         declaredGetters
           foo: #M3
           values: #M4
@@ -27570,7 +27570,7 @@ enum A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M11
+    actualId: #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27594,7 +27594,7 @@ enum A {
         instances
           A
             requestedDeclaredFields
-              foo: #M11
+              foo: #M11(new)
             requestedDeclaredGetters
               foo: #M3
         interfaces
@@ -27720,23 +27720,23 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M13
+          foo: #M13(new)
           v: #M2
           values: #M3
         declaredGetters
-          foo: #M14
+          foo: #M14(new)
           v: #M5
           values: #M6
-        interface: #M15
+        interface: #M15(new)
           map
-            foo: #M14
+            foo: #M14(new)
             index: #M8
           implemented
-            foo: #M14
+            foo: #M14(new)
             index: #M8
           superImplemented
             [0]
@@ -27756,7 +27756,7 @@ enum A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M13
+    actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27780,11 +27780,11 @@ enum A {
         instances
           A
             requestedDeclaredFields
-              foo: #M13
+              foo: #M13(new)
         interfaces
           A
             methods
-              foo: #M14
+              foo: #M14(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -27910,26 +27910,26 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M15
+          bar: #M15(new)
           foo: #M2
           v: #M3
           values: #M4
         declaredGetters
-          bar: #M16
+          bar: #M16(new)
           foo: #M6
           v: #M7
           values: #M8
-        interface: #M17
+        interface: #M17(new)
           map
-            bar: #M16
+            bar: #M16(new)
             foo: #M6
             index: #M10
           implemented
-            bar: #M16
+            bar: #M16(new)
             foo: #M6
             index: #M10
           superImplemented
@@ -28061,7 +28061,7 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
@@ -28071,13 +28071,13 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
-          foo: #M12
-        interface: #M13
+          foo: #M12(new)
+        interface: #M13(new)
           map
-            foo: #M12
+            foo: #M12(new)
             index: #M7
           implemented
-            foo: #M12
+            foo: #M12(new)
             index: #M7
           superImplemented
             [0]
@@ -28097,7 +28097,7 @@ enum A {
     interfaceName: A
     methodName: foo
     expectedId: #M5
-    actualId: #M12
+    actualId: #M12(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -28121,7 +28121,7 @@ enum A {
         interfaces
           A
             methods
-              foo: #M12
+              foo: #M12(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -28242,7 +28242,7 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
@@ -28252,15 +28252,15 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
-          bar: #M13
+          bar: #M13(new)
           foo: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            bar: #M13
+            bar: #M13(new)
             foo: #M6
             index: #M8
           implemented
-            bar: #M13
+            bar: #M13(new)
             foo: #M6
             index: #M8
           superImplemented
@@ -28397,24 +28397,24 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M13
+          foo: #M13(new)
           v: #M2
           values: #M3
         declaredGetters
           v: #M4
           values: #M5
         declaredSetters
-          foo=: #M14
-        interface: #M15
+          foo=: #M14(new)
+        interface: #M15(new)
           map
-            foo=: #M14
+            foo=: #M14(new)
             index: #M8
           implemented
-            foo=: #M14
+            foo=: #M14(new)
             index: #M8
           superImplemented
             [0]
@@ -28434,7 +28434,7 @@ enum A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M13
+    actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -28458,11 +28458,11 @@ enum A {
         instances
           A
             requestedDeclaredFields
-              foo: #M13
+              foo: #M13(new)
         interfaces
           A
             methods
-              foo=: #M14
+              foo=: #M14(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -28589,11 +28589,11 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M15
+          bar: #M15(new)
           foo: #M2
           v: #M3
           values: #M4
@@ -28601,15 +28601,15 @@ enum A {
           v: #M5
           values: #M6
         declaredSetters
-          bar=: #M16
+          bar=: #M16(new)
           foo=: #M8
-        interface: #M17
+        interface: #M17(new)
           map
-            bar=: #M16
+            bar=: #M16(new)
             foo=: #M8
             index: #M10
           implemented
-            bar=: #M16
+            bar=: #M16(new)
             foo=: #M8
             index: #M10
           superImplemented
@@ -28737,15 +28737,15 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M13
+          foo: #M13(new)
           v: #M2
           values: #M3
         declaredGetters
-          foo: #M14
+          foo: #M14(new)
           v: #M5
           values: #M6
         interface: #M7
@@ -28771,7 +28771,7 @@ enum A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M13
+    actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -28795,9 +28795,9 @@ enum A {
         instances
           A
             requestedDeclaredFields
-              foo: #M13
+              foo: #M13(new)
             requestedDeclaredGetters
-              foo: #M14
+              foo: #M14(new)
         interfaces
           A
             requestedConstructors
@@ -28917,16 +28917,16 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M15
+          bar: #M15(new)
           foo: #M2
           v: #M3
           values: #M4
         declaredGetters
-          bar: #M16
+          bar: #M16(new)
           foo: #M6
           v: #M7
           values: #M8
@@ -29060,7 +29060,7 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
@@ -29070,7 +29070,7 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
-          foo: #M12
+          foo: #M12(new)
         interface: #M6
           map
             index: #M7
@@ -29094,7 +29094,7 @@ enum A {
     interfaceName: A
     methodName: foo
     expectedId: #M5
-    actualId: #M12
+    actualId: #M12(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -29120,7 +29120,7 @@ enum A {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M12
+              foo: #M12(new)
         interfaces
           A
             requestedConstructors
@@ -29239,7 +29239,7 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
@@ -29249,7 +29249,7 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
-          bar: #M13
+          bar: #M13(new)
           foo: #M6
         interface: #M7
           map
@@ -29378,18 +29378,18 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M13
+          foo: #M13(new)
           v: #M2
           values: #M3
         declaredGetters
           v: #M4
           values: #M5
         declaredSetters
-          foo=: #M14
+          foo=: #M14(new)
         interface: #M7
           map
             index: #M8
@@ -29413,7 +29413,7 @@ enum A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M13
+    actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -29437,9 +29437,9 @@ enum A {
         instances
           A
             requestedDeclaredFields
-              foo: #M13
+              foo: #M13(new)
             requestedDeclaredSetters
-              foo=: #M14
+              foo=: #M14(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -29552,11 +29552,11 @@ enum A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M15
+          bar: #M15(new)
           foo: #M2
           v: #M3
           values: #M4
@@ -29564,7 +29564,7 @@ enum A {
           v: #M5
           values: #M6
         declaredSetters
-          bar=: #M16
+          bar=: #M16(new)
           foo=: #M8
         interface: #M9
           map
@@ -29658,16 +29658,16 @@ class _B2 {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-      _B2: #M6
-        interface: #M7
-    exportMapId: #M8
+      _B2: #M6(new)
+        interface: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       A: #M0
-      _B2: #M6
+      _B2: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -29767,19 +29767,19 @@ class C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
       B: #M2
         interface: #M3
-      C: #M10
-        interface: #M11
-    exportMapId: #M12
+      C: #M10(new)
+        interface: #M11(new)
+    exportMapId: #M12(new)
     exportMap
       A: #M0
       B: #M2
-      C: #M10
+      C: #M10(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -29881,19 +29881,19 @@ class C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
       B: #M2
         interface: #M3
-      C: #M8
-        interface: #M9
-    exportMapId: #M10
+      C: #M8(new)
+        interface: #M9(new)
+    exportMapId: #M10(new)
     exportMap
       A: #M0
       B: #M2
-      C: #M8
+      C: #M8(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -29902,21 +29902,21 @@ class C {}
     exportedUri: package:test/a.dart
     name: C
     expectedId: <null>
-    actualId: #M8
+    actualId: #M8(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M5
         interface: #M6
-    exportMapId: #M11
+    exportMapId: #M11(new)
     exportMap
       A: #M0
       B: #M5
-      C: #M8
+      C: #M8(new)
     reExportMap
       A: #M0
-      C: #M8
+      C: #M8(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
@@ -29925,7 +29925,7 @@ class C {}
         exports
           package:test/a.dart
             A: #M0
-            C: #M8
+            C: #M8(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -30058,15 +30058,15 @@ class A3 {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
-      A2: #M11
-        interface: #M12
+      A2: #M11(new)
+        interface: #M12(new)
       A3: #M4
         interface: #M5
-    exportMapId: #M13
+    exportMapId: #M13(new)
     exportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
   requirements
 [operation] checkLinkedBundleRequirements
@@ -30076,20 +30076,20 @@ class A3 {}
     exportedUri: package:test/a.dart
     name: A2
     expectedId: #M2
-    actualId: #M11
+    actualId: #M11(new)
 [operation] linkLibraryCycle
   package:test/b.dart
-    hashForRequirements: #H4
+    hashForRequirements: #H4(new)
     declaredClasses
       B: #M7
         interface: #M8
-    exportMapId: #M14
+    exportMapId: #M14(new)
     exportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
       B: #M7
     reExportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
     exportedLibraryUris: package:test/a.dart
   requirements
@@ -30098,7 +30098,7 @@ class A3 {}
         declaredTopNames: B
         exports
           package:test/a.dart
-            A2: #M11
+            A2: #M11(new)
             A3: #M4
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -30107,17 +30107,17 @@ class A3 {}
     exportedUri: package:test/b.dart
     name: A2
     expectedId: #M2
-    actualId: #M11
+    actualId: #M11(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H5
-    exportMapId: #M15
+    hashForRequirements: #H5(new)
+    exportMapId: #M15(new)
     exportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
       B: #M7
     reExportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
       B: #M7
     exportedLibraryUris: package:test/b.dart
@@ -30126,7 +30126,7 @@ class A3 {}
       package:test/test.dart
         exports
           package:test/b.dart
-            A2: #M11
+            A2: #M11(new)
             A3: #M4
             B: #M7
 [status] idle
@@ -30228,39 +30228,39 @@ class A3 {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
-      A2: #M11
-        interface: #M12
+      A2: #M11(new)
+        interface: #M12(new)
       A3: #M4
         interface: #M5
-    exportMapId: #M13
+    exportMapId: #M13(new)
     exportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
   package:test/b.dart
-    hashForRequirements: #H4
+    hashForRequirements: #H4(new)
     declaredClasses
       B: #M7
         interface: #M8
-    exportMapId: #M14
+    exportMapId: #M14(new)
     exportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
       B: #M7
     reExportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
     exportedLibraryUris: package:test/a.dart
   package:test/test.dart
-    hashForRequirements: #H5
-    exportMapId: #M15
+    hashForRequirements: #H5(new)
+    exportMapId: #M15(new)
     exportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
       B: #M7
     reExportMap
-      A2: #M11
+      A2: #M11(new)
       A3: #M4
       B: #M7
     exportedLibraryUris: package:test/b.dart
@@ -30363,16 +30363,16 @@ class A2 {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       A: #M0
         interface: #M1
-      A2: #M7
-        interface: #M8
-    exportMapId: #M9
+      A2: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
-      A2: #M7
+      A2: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/b.dart
@@ -30453,18 +30453,18 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredConflicts
-      A: #M3
-      A=: #M3
+      A: #M3(new)
+      A=: #M3(new)
     declaredClasses
-      B: #M4
-        interface: #M5
-    exportMapId: #M6
+      B: #M4(new)
+        interface: #M5(new)
+    exportMapId: #M6(new)
     exportMap
-      A: #M3
-      A=: #M3
-      B: #M4
+      A: #M3(new)
+      A=: #M3(new)
+      B: #M4(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -30473,25 +30473,25 @@ class B {}
     exportedUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M3
+    actualId: #M3(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
     exportMap
-      A: #M3
-      B: #M4
+      A: #M3(new)
+      B: #M4(new)
     reExportMap
-      A: #M3
-      B: #M4
+      A: #M3(new)
+      B: #M4(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
       package:test/test.dart
         exports
           package:test/a.dart
-            A: #M3
-            B: #M4
+            A: #M3(new)
+            B: #M4(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -30568,13 +30568,13 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      B: #M6
-        interface: #M7
-    exportMapId: #M8
+      B: #M6(new)
+        interface: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      B: #M6
+      B: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -30679,7 +30679,7 @@ enum _E2 {v}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       E: #M0
         declaredFields
@@ -30698,14 +30698,14 @@ enum _E2 {v}
               index: #M6
           inherited
             index: #M6
-      _E2: #M15
+      _E2: #M15(new)
         declaredFields
-          v: #M16
-          values: #M17
+          v: #M16(new)
+          values: #M17(new)
         declaredGetters
-          v: #M18
-          values: #M19
-        interface: #M20
+          v: #M18(new)
+          values: #M19(new)
+        interface: #M20(new)
           map
             index: #M6
           implemented
@@ -30715,10 +30715,10 @@ enum _E2 {v}
               index: #M6
           inherited
             index: #M6
-    exportMapId: #M21
+    exportMapId: #M21(new)
     exportMap
       E: #M0
-      _E2: #M15
+      _E2: #M15(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -30796,14 +30796,14 @@ extension _E2 on int {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
-      _E2: #M4
-    exportMapId: #M5
+      _E2: #M4(new)
+    exportMapId: #M5(new)
     exportMap
       E: #M0
-      _E2: #M4
+      _E2: #M4(new)
     exportedExtensions: #M0
   requirements
 [operation] reuseLinkedBundle
@@ -30894,19 +30894,19 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M5
+          bar: #M5(new)
             flags: isOriginGetterSetter
             type: int @ dart:core
           foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredGetters
-          bar: #M6
+          bar: #M6(new)
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
           foo: #M2
@@ -31012,19 +31012,19 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M7
+          bar: #M7(new)
             flags: isOriginGetterSetter
             type: double @ dart:core
           foo: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredGetters
-          bar: #M8
+          bar: #M8(new)
             flags: isOriginDeclaration isSimplyBounded
             returnType: double @ dart:core
           foo: #M4
@@ -31129,7 +31129,7 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
@@ -31222,17 +31222,17 @@ extension E2 on int {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         extendedType: int @ dart:core
-      E2: #M3
+      E2: #M3(new)
         extendedType: int @ dart:core
-    exportMapId: #M4
+    exportMapId: #M4(new)
     exportMap
       E1: #M0
-      E2: #M3
-    exportedExtensions: #M0 #M3
+      E2: #M3(new)
+    exportedExtensions: #M0 #M3(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -31241,18 +31241,18 @@ extension E2 on int {}
     exportedUri: package:test/a.dart
     name: E2
     expectedId: <null>
-    actualId: #M3
+    actualId: #M3(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M5
+    hashForRequirements: #H3(new)
+    exportMapId: #M5(new)
     exportMap
       E1: #M0
-      E2: #M3
+      E2: #M3(new)
     reExportMap
       E1: #M0
-      E2: #M3
-    exportedExtensions: #M0 #M3
+      E2: #M3(new)
+    exportedExtensions: #M0 #M3(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
@@ -31260,7 +31260,7 @@ extension E2 on int {}
         exports
           package:test/a.dart
             E1: #M0
-            E2: #M3
+            E2: #M3(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -31345,11 +31345,11 @@ extension E1 on int {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         extendedType: int @ dart:core
-    exportMapId: #M4
+    exportMapId: #M4(new)
     exportMap
       E1: #M0
     exportedExtensions: #M0
@@ -31363,8 +31363,8 @@ extension E1 on int {}
     actual: 1
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M5
+    hashForRequirements: #H3(new)
+    exportMapId: #M5(new)
     exportMap
       E1: #M0
     reExportMap
@@ -31460,12 +31460,12 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
         declaredMethods
-          bar: #M4
+          bar: #M4(new)
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
@@ -31568,12 +31568,12 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
         declaredMethods
-          bar: #M5
+          bar: #M5(new)
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
@@ -31677,7 +31677,7 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
@@ -31782,19 +31782,19 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M5
+          bar: #M5(new)
             flags: isOriginGetterSetter
             type: int @ dart:core
           foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredSetters
-          bar=: #M6
+          bar=: #M6(new)
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
@@ -31912,19 +31912,19 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M7
+          bar: #M7(new)
             flags: isOriginGetterSetter
             type: double @ dart:core
           foo: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredSetters
-          bar=: #M8
+          bar=: #M8(new)
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
@@ -32041,7 +32041,7 @@ extension E on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         extendedType: int @ dart:core
@@ -32153,7 +32153,7 @@ extension type _E2(int it) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       E: #M0
         declaredFields
@@ -32165,20 +32165,20 @@ extension type _E2(int it) {}
             it: #M2
           implemented
             it: #M2
-      _E2: #M10
+      _E2: #M10(new)
         declaredFields
-          it: #M11
+          it: #M11(new)
         declaredGetters
-          it: #M12
-        interface: #M13
+          it: #M12(new)
+        interface: #M13(new)
           map
-            it: #M12
+            it: #M12(new)
           implemented
-            it: #M12
-    exportMapId: #M14
+            it: #M12(new)
+    exportMapId: #M14(new)
     exportMap
       E: #M0
-      _E2: #M10
+      _E2: #M10(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -32256,16 +32256,16 @@ mixin _M2 {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       M: #M0
         interface: #M1
-      _M2: #M6
-        interface: #M7
-    exportMapId: #M8
+      _M2: #M6(new)
+        interface: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       M: #M0
-      _M2: #M6
+      _M2: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -32422,17 +32422,17 @@ final b = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M4
+      b: #M4(new)
     declaredVariables
       a: #M1
-      b: #M5
-    exportMapId: #M6
+      b: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -32441,17 +32441,17 @@ final b = 0;
     exportedUri: package:test/a.dart
     name: b
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     reExportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
@@ -32459,7 +32459,7 @@ final b = 0;
         exports
           package:test/a.dart
             a: #M0
-            b: #M4
+            b: #M4(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -32535,17 +32535,17 @@ final b = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M4
+      b: #M4(new)
     declaredVariables
       a: #M1
-      b: #M5
-    exportMapId: #M6
+      b: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -32622,17 +32622,17 @@ final b = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M4
+      b: #M4(new)
     declaredVariables
       a: #M1
-      b: #M5
-    exportMapId: #M6
+      b: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -32641,17 +32641,17 @@ final b = 0;
     exportedUri: package:test/a.dart
     name: b
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     reExportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
@@ -32661,7 +32661,7 @@ final b = 0;
             combinators
               hide c
             a: #M0
-            b: #M4
+            b: #M4(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -32737,17 +32737,17 @@ final b = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M4
+      b: #M4(new)
     declaredVariables
       a: #M1
-      b: #M5
-    exportMapId: #M6
+      b: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -32824,17 +32824,17 @@ final b = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M4
+      b: #M4(new)
     declaredVariables
       a: #M1
-      b: #M5
-    exportMapId: #M6
+      b: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -32843,17 +32843,17 @@ final b = 0;
     exportedUri: package:test/a.dart
     name: b
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     reExportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
@@ -32863,7 +32863,7 @@ final b = 0;
             combinators
               show a, b
             a: #M0
-            b: #M4
+            b: #M4(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -32940,17 +32940,17 @@ final b = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M4
+      b: #M4(new)
     declaredVariables
       a: #M1
-      b: #M5
-    exportMapId: #M6
+      b: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -32959,17 +32959,17 @@ final b = 0;
     exportedUri: package:test/a.dart
     name: b
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
     exportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     reExportMap
       a: #M0
-      b: #M4
+      b: #M4(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
@@ -32980,7 +32980,7 @@ final b = 0;
               show a, b
               hide c
             a: #M0
-            b: #M4
+            b: #M4(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -33054,16 +33054,16 @@ final _b = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      _b: #M4
+      _b: #M4(new)
       a: #M0
     declaredVariables
-      _b: #M5
+      _b: #M5(new)
       a: #M1
-    exportMapId: #M6
+    exportMapId: #M6(new)
     exportMap
-      _b: #M4
+      _b: #M4(new)
       a: #M0
   requirements
 [operation] reuseLinkedBundle
@@ -33147,12 +33147,12 @@ final a = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
     declaredVariables
       a: #M2
-    exportMapId: #M6
+    exportMapId: #M6(new)
     exportMap
       a: #M0
   requirements
@@ -33165,8 +33165,8 @@ final a = 0;
     actual: 1
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
     exportMap
       a: #M0
     reExportMap
@@ -33254,12 +33254,12 @@ final a = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
     declaredVariables
       a: #M2
-    exportMapId: #M6
+    exportMapId: #M6(new)
     exportMap
       a: #M0
   requirements
@@ -33345,17 +33345,17 @@ final c = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      c: #M6
+      c: #M6(new)
     declaredVariables
       a: #M2
-      c: #M7
-    exportMapId: #M8
+      c: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       a: #M0
-      c: #M6
+      c: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -33364,17 +33364,17 @@ final c = 0;
     exportedUri: package:test/a.dart
     name: c
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M9
+    hashForRequirements: #H3(new)
+    exportMapId: #M9(new)
     exportMap
       a: #M0
-      c: #M6
+      c: #M6(new)
     reExportMap
       a: #M0
-      c: #M6
+      c: #M6(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
@@ -33382,7 +33382,7 @@ final c = 0;
         exports
           package:test/a.dart
             a: #M0
-            c: #M6
+            c: #M6(new)
 [status] idle
 [future] getLibraryByUri T2
   library
@@ -33485,14 +33485,14 @@ final a = 1.2;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredGetters
-      a: #M7
+      a: #M7(new)
     declaredVariables
-      a: #M8
-    exportMapId: #M9
+      a: #M8(new)
+    exportMapId: #M9(new)
     exportMap
-      a: #M7
+      a: #M7(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/b.dart
@@ -33501,45 +33501,45 @@ final a = 1.2;
     exportedUri: package:test/a.dart
     name: a
     expectedId: #M0
-    actualId: #M7
+    actualId: #M7(new)
 [operation] linkLibraryCycle
   package:test/b.dart
-    hashForRequirements: #H4
-    exportMapId: #M10
+    hashForRequirements: #H4(new)
+    exportMapId: #M10(new)
     exportMap
-      a: #M7
+      a: #M7(new)
     reExportMap
-      a: #M7
+      a: #M7(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
       package:test/b.dart
         exports
           package:test/a.dart
-            a: #M7
+            a: #M7(new)
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
   topLevelIdMismatch
     libraryUri: package:test/b.dart
     name: a
     expectedId: #M0
-    actualId: #M7
+    actualId: #M7(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H5
+    hashForRequirements: #H5(new)
     declaredGetters
-      x: #M11
+      x: #M11(new)
     declaredVariables
-      x: #M12
-    exportMapId: #M13
+      x: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      x: #M11
+      x: #M11(new)
   requirements
     libraries
       package:test/b.dart
-        exportMapId: #M10
+        exportMapId: #M10(new)
         exportMap
-          a: #M7
+          a: #M7(new)
           a=: <null>
         reExportDeprecatedOnly
           a: false
@@ -33618,14 +33618,14 @@ typedef _A2 = int;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredTypeAliases
       A: #M0
-      _A2: #M4
-    exportMapId: #M5
+      _A2: #M4(new)
+    exportMapId: #M5(new)
     exportMap
       A: #M0
-      _A2: #M4
+      _A2: #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -33706,15 +33706,15 @@ extension E2 on Object {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
-      E2: #M4
-    exportMapId: #M5
+      E2: #M4(new)
+    exportMapId: #M5(new)
     exportMap
       E1: #M0
-      E2: #M4
-    exportedExtensions: #M0 #M4
+      E2: #M4(new)
+    exportedExtensions: #M0 #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -33723,7 +33723,7 @@ extension E2 on Object {}
   exportedExtensionsMismatch
     libraryUri: package:test/a.dart
     expectedIds: #M0
-    actualIds: #M0 #M4
+    actualIds: #M0 #M4(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -33740,8 +33740,8 @@ extension E2 on Object {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M5
-        exportedExtensions: #M0 #M4
+        exportMapId: #M5(new)
+        exportedExtensions: #M0 #M4(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -33820,14 +33820,14 @@ extension _E on Object {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
-      _E: #M4
-    exportMapId: #M5
+      _E: #M4(new)
+    exportMapId: #M5(new)
     exportMap
       E: #M0
-      _E: #M4
+      _E: #M4(new)
     exportedExtensions: #M0
   requirements
 [operation] reuseLinkedBundle
@@ -33915,10 +33915,10 @@ extension E1 on Object {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
-    exportMapId: #M5
+    exportMapId: #M5(new)
     exportMap
       E1: #M0
     exportedExtensions: #M0
@@ -33947,7 +33947,7 @@ extension E1 on Object {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M5
+        exportMapId: #M5(new)
         exportedExtensions: #M0
 [status] idle
 [future] getErrors T2
@@ -34051,14 +34051,14 @@ extension E on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         declaredFields
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
         declaredGetters
-          bar: #M11
+          bar: #M11(new)
           foo: #M4
         declaredSetters
           foo=: #M5
@@ -34168,13 +34168,13 @@ extension E on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredGetters
-          foo: #M9
+          foo: #M9(new)
         declaredSetters
           foo=: #M3
     exportMapId: #M4
@@ -34191,7 +34191,7 @@ extension E on Object {
     interfaceName: E
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -34210,9 +34210,9 @@ extension E on Object {
         instances
           E
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
             requestedDeclaredGetters
-              foo: #M9
+              foo: #M9(new)
             requestedDeclaredSetters
               foo=: #M3
             requestedDeclaredMethods
@@ -34330,13 +34330,13 @@ extension A on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
         declaredFields
-          _foo: #M10
+          _foo: #M10(new)
         declaredGetters
-          _foo: #M11
+          _foo: #M11(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -34450,14 +34450,14 @@ extension E2 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           foo: #M1
       E2: #M2
         declaredMethods
-          bar: #M8
+          bar: #M8(new)
     exportMapId: #M4
     exportMap
       E1: #M0
@@ -34570,11 +34570,11 @@ extension E2 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
-          foo: #M8
+          foo: #M8(new)
       E2: #M2
         declaredMethods
           bar: #M3
@@ -34593,7 +34593,7 @@ extension E2 on Object {
     interfaceName: E1
     methodName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -34614,7 +34614,7 @@ extension E2 on Object {
             requestedDeclaredFields
               foo: <null>
             requestedDeclaredMethods
-              foo: #M8
+              foo: #M8(new)
           E2
             requestedDeclaredFields
               foo: <null>
@@ -34708,11 +34708,11 @@ extension E on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         declaredMethods
-          foo: #M6
+          foo: #M6(new)
     exportMapId: #M2
     exportMap
       E: #M0
@@ -34727,7 +34727,7 @@ extension E on Object {
     interfaceName: E
     methodName: foo
     expectedId: #M1
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -34748,7 +34748,7 @@ extension E on Object {
             requestedDeclaredFields
               foo: <null>
             requestedDeclaredMethods
-              foo: #M6
+              foo: #M6(new)
         exportedExtensions: #M0
 [status] idle
 [future] getErrors T2
@@ -34846,7 +34846,7 @@ extension E on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         declaredFields
@@ -34854,7 +34854,7 @@ extension E on Object {
         declaredGetters
           foo: #M2
         declaredSetters
-          foo=: #M8
+          foo=: #M8(new)
     exportMapId: #M4
     exportMap
       E: #M0
@@ -34869,7 +34869,7 @@ extension E on Object {
     interfaceName: E
     methodName: foo=
     expectedId: #M3
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -34892,7 +34892,7 @@ extension E on Object {
             requestedDeclaredGetters
               foo: #M2
             requestedDeclaredSetters
-              foo=: #M8
+              foo=: #M8(new)
             requestedDeclaredMethods
               foo: <null>
         exportedExtensions: #M0
@@ -34985,19 +34985,19 @@ extension E2 on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           foo: #M1
-      E2: #M6
+      E2: #M6(new)
         declaredMethods
-          bar: #M7
-    exportMapId: #M8
+          bar: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       E1: #M0
-      E2: #M6
-    exportedExtensions: #M0 #M6
+      E2: #M6(new)
+    exportedExtensions: #M0 #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -35006,7 +35006,7 @@ extension E2 on int {
   exportedExtensionsMismatch
     libraryUri: package:test/a.dart
     expectedIds: #M0
-    actualIds: #M0 #M6
+    actualIds: #M0 #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -35021,7 +35021,7 @@ extension E2 on int {
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M8
+        exportMapId: #M8(new)
         instances
           E1
             requestedDeclaredFields
@@ -35033,7 +35033,7 @@ extension E2 on int {
               foo: <null>
             requestedDeclaredMethods
               foo: <null>
-        exportedExtensions: #M0 #M6
+        exportedExtensions: #M0 #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -35121,11 +35121,11 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
-          _bar: #M6
+          _bar: #M6(new)
           foo: #M1
     exportMapId: #M2
     exportMap
@@ -35226,19 +35226,19 @@ extension E2 on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           foo: #M1
-      E2: #M6
+      E2: #M6(new)
         declaredMethods
-          foo: #M7
-    exportMapId: #M8
+          foo: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       E1: #M0
-      E2: #M6
-    exportedExtensions: #M0 #M6
+      E2: #M6(new)
+    exportedExtensions: #M0 #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -35247,7 +35247,7 @@ extension E2 on int {
   exportedExtensionsMismatch
     libraryUri: package:test/a.dart
     expectedIds: #M0
-    actualIds: #M0 #M6
+    actualIds: #M0 #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -35262,7 +35262,7 @@ extension E2 on int {
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M8
+        exportMapId: #M8(new)
         instances
           E1
             requestedDeclaredFields
@@ -35273,8 +35273,8 @@ extension E2 on int {
             requestedDeclaredFields
               foo: <null>
             requestedDeclaredMethods
-              foo: #M7
-        exportedExtensions: #M0 #M6
+              foo: #M7(new)
+        exportedExtensions: #M0 #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -35363,11 +35363,11 @@ extension E on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E: #M0
         declaredMethods
-          foo: #M5
+          foo: #M5(new)
     exportMapId: #M1
     exportMap
       E: #M0
@@ -35382,7 +35382,7 @@ extension E on Object {
     interfaceName: E
     methodName: foo
     expectedId: <null>
-    actualId: #M5
+    actualId: #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -35403,7 +35403,7 @@ extension E on Object {
             requestedDeclaredFields
               foo: <null>
             requestedDeclaredMethods
-              foo: #M5
+              foo: #M5(new)
         exportedExtensions: #M0
 [status] idle
 [future] getErrors T2
@@ -35503,12 +35503,12 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           foo: #M1
-    exportMapId: #M8
+    exportMapId: #M8(new)
     exportMap
       E1: #M0
     exportedExtensions: #M0
@@ -35534,7 +35534,7 @@ extension E1 on Object {
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M8
+        exportMapId: #M8(new)
         instances
           E1
             requestedDeclaredFields
@@ -35640,12 +35640,12 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           foo: #M1
-    exportMapId: #M8
+    exportMapId: #M8(new)
     exportMap
       E1: #M0
     exportedExtensions: #M0
@@ -35671,7 +35671,7 @@ extension E1 on Object {
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M8
+        exportMapId: #M8(new)
         instances
           E1
             requestedDeclaredFields
@@ -35777,12 +35777,12 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           foo: #M1
-    exportMapId: #M8
+    exportMapId: #M8(new)
     exportMap
       E1: #M0
     exportedExtensions: #M0
@@ -35808,7 +35808,7 @@ extension E1 on Object {
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M8
+        exportMapId: #M8(new)
         instances
           E1
             requestedDeclaredFields
@@ -35904,11 +35904,11 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
-          []: #M7
+          []: #M7(new)
           []=: #M2
     exportMapId: #M3
     exportMap
@@ -35924,7 +35924,7 @@ extension E1 on Object {
     interfaceName: E1
     methodName: []
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -35943,7 +35943,7 @@ extension E1 on Object {
         instances
           E1
             requestedDeclaredMethods
-              []: #M7
+              []: #M7(new)
               []=: #M2
         exportedExtensions: #M0
 [status] idle
@@ -36034,11 +36034,11 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
-          []: #M7
+          []: #M7(new)
           []=: #M2
     exportMapId: #M3
     exportMap
@@ -36054,7 +36054,7 @@ extension E1 on Object {
     interfaceName: E1
     methodName: []
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -36073,7 +36073,7 @@ extension E1 on Object {
         instances
           E1
             requestedDeclaredMethods
-              []: #M7
+              []: #M7(new)
               []=: #M2
         exportedExtensions: #M0
 [status] idle
@@ -36164,12 +36164,12 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           []: #M1
-          []=: #M7
+          []=: #M7(new)
     exportMapId: #M3
     exportMap
       E1: #M0
@@ -36184,7 +36184,7 @@ extension E1 on Object {
     interfaceName: E1
     methodName: []=
     expectedId: #M2
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -36204,7 +36204,7 @@ extension E1 on Object {
           E1
             requestedDeclaredMethods
               []: #M1
-              []=: #M7
+              []=: #M7(new)
         exportedExtensions: #M0
 [status] idle
 [future] getErrors T2
@@ -36294,12 +36294,12 @@ extension E1 on Object {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       E1: #M0
         declaredMethods
           []: #M1
-          []=: #M7
+          []=: #M7(new)
     exportMapId: #M3
     exportMap
       E1: #M0
@@ -36314,7 +36314,7 @@ extension E1 on Object {
     interfaceName: E1
     methodName: []=
     expectedId: #M2
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -36334,7 +36334,7 @@ extension E1 on Object {
           E1
             requestedDeclaredMethods
               []: #M1
-              []=: #M7
+              []=: #M7(new)
         exportedExtensions: #M0
 [status] idle
 [future] getErrors T2
@@ -36428,13 +36428,13 @@ extension A on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredGetters
-          foo: #M8
+          foo: #M8(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -36449,7 +36449,7 @@ extension A on int {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -36473,9 +36473,9 @@ extension A on int {
         instances
           A
             requestedDeclaredFields
-              foo: #M7
+              foo: #M7(new)
             requestedDeclaredGetters
-              foo: #M8
+              foo: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -36572,14 +36572,14 @@ extension A on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
         declaredGetters
-          bar: #M10
+          bar: #M10(new)
           foo: #M4
     exportMapId: #M5
     exportMap
@@ -36681,11 +36681,11 @@ extension A on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
         declaredMethods
-          foo: #M6
+          foo: #M6(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -36700,7 +36700,7 @@ extension A on int {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -36726,7 +36726,7 @@ extension A on int {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -36820,11 +36820,11 @@ extension A on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M7
+          bar: #M7(new)
           foo: #M2
     exportMapId: #M3
     exportMap
@@ -36928,13 +36928,13 @@ extension A on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
         declaredFields
-          foo: #M7
+          foo: #M7(new)
         declaredSetters
-          foo=: #M8
+          foo=: #M8(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -36949,7 +36949,7 @@ extension A on int {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -36973,9 +36973,9 @@ extension A on int {
         instances
           A
             requestedDeclaredFields
-              foo: #M7
+              foo: #M7(new)
             requestedDeclaredSetters
-              foo=: #M8
+              foo=: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -37072,14 +37072,14 @@ extension A on int {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
         declaredFields
-          bar: #M9
+          bar: #M9(new)
           foo: #M2
         declaredSetters
-          bar=: #M10
+          bar=: #M10(new)
           foo=: #M4
     exportMapId: #M5
     exportMap
@@ -37201,21 +37201,21 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M10
+          foo: #M10(new)
           it: #M2
         declaredGetters
-          foo: #M11
+          foo: #M11(new)
           it: #M4
-        interface: #M12
+        interface: #M12(new)
           map
-            foo: #M11
+            foo: #M11(new)
             it: #M4
           implemented
-            foo: #M11
+            foo: #M11(new)
             it: #M4
     exportMapId: #M6
     exportMap
@@ -37230,7 +37230,7 @@ extension type A(int it) {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -37254,11 +37254,11 @@ extension type A(int it) {
         instances
           A
             requestedDeclaredFields
-              foo: #M10
+              foo: #M10(new)
         interfaces
           A
             methods
-              foo: #M11
+              foo: #M11(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -37375,24 +37375,24 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12
+          bar: #M12(new)
           foo: #M2
           it: #M3
         declaredGetters
-          bar: #M13
+          bar: #M13(new)
           foo: #M5
           it: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            bar: #M13
+            bar: #M13(new)
             foo: #M5
             it: #M6
           implemented
-            bar: #M13
+            bar: #M13(new)
             foo: #M5
             it: #M6
     exportMapId: #M8
@@ -37510,7 +37510,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -37518,13 +37518,13 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredMethods
-          foo: #M9
-        interface: #M10
+          foo: #M9(new)
+        interface: #M10(new)
           map
-            foo: #M9
+            foo: #M9(new)
             it: #M2
           implemented
-            foo: #M9
+            foo: #M9(new)
             it: #M2
     exportMapId: #M5
     exportMap
@@ -37539,7 +37539,7 @@ extension type A(int it) {
     interfaceName: A
     methodName: foo
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -37563,7 +37563,7 @@ extension type A(int it) {
         interfaces
           A
             methods
-              foo: #M9
+              foo: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -37655,7 +37655,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -37663,13 +37663,13 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredMethods
-          foo: #M8
-        interface: #M9
+          foo: #M8(new)
+        interface: #M9(new)
           map
-            foo: #M8
+            foo: #M8(new)
             it: #M2
           implemented
-            foo: #M8
+            foo: #M8(new)
             it: #M2
     exportMapId: #M5
     exportMap
@@ -37786,7 +37786,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -37794,15 +37794,15 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredMethods
-          bar: #M10
+          bar: #M10(new)
           foo: #M4
-        interface: #M11
+        interface: #M11(new)
           map
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
             it: #M2
           implemented
-            bar: #M10
+            bar: #M10(new)
             foo: #M4
             it: #M2
     exportMapId: #M6
@@ -37925,22 +37925,22 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M10
+          foo: #M10(new)
           it: #M2
         declaredGetters
           it: #M3
         declaredSetters
-          foo=: #M11
-        interface: #M12
+          foo=: #M11(new)
+        interface: #M12(new)
           map
-            foo=: #M11
+            foo=: #M11(new)
             it: #M3
           implemented
-            foo=: #M11
+            foo=: #M11(new)
             it: #M3
     exportMapId: #M6
     exportMap
@@ -37955,7 +37955,7 @@ extension type A(int it) {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -37979,11 +37979,11 @@ extension type A(int it) {
         instances
           A
             requestedDeclaredFields
-              foo: #M10
+              foo: #M10(new)
         interfaces
           A
             methods
-              foo=: #M11
+              foo=: #M11(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -38101,25 +38101,25 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12
+          bar: #M12(new)
           foo: #M2
           it: #M3
         declaredGetters
           it: #M4
         declaredSetters
-          bar=: #M13
+          bar=: #M13(new)
           foo=: #M6
-        interface: #M14
+        interface: #M14(new)
           map
-            bar=: #M13
+            bar=: #M13(new)
             foo=: #M6
             it: #M4
           implemented
-            bar=: #M13
+            bar=: #M13(new)
             foo=: #M6
             it: #M4
     exportMapId: #M8
@@ -38232,7 +38232,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -38240,7 +38240,7 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M9
+          named: #M9(new)
           new: #M4
         interface: #M5
           map
@@ -38260,7 +38260,7 @@ extension type A(int it) {
     interfaceName: A
     childrenPropertyName: declaredConstructors
     expectedIds: #M4 #M3
-    actualIds: #M4 #M9
+    actualIds: #M4 #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -38285,7 +38285,7 @@ extension type A(int it) {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M4 #M9
+            allDeclaredConstructors: #M4 #M9(new)
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -38387,7 +38387,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -38395,7 +38395,7 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M10
+          named: #M10(new)
           new: #M4
         interface: #M5
           map
@@ -38415,7 +38415,7 @@ extension type A(int it) {
     interfaceName: A
     constructorName: named
     expectedId: #M3
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -38439,7 +38439,7 @@ extension type A(int it) {
         interfaces
           A
             requestedConstructors
-              named: #M10
+              named: #M10(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -38538,7 +38538,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -38546,7 +38546,7 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M10
+          named: #M10(new)
           new: #M4
         interface: #M5
           map
@@ -38664,14 +38664,14 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M10
+          foo: #M10(new)
           it: #M2
         declaredGetters
-          foo: #M11
+          foo: #M11(new)
           it: #M4
         interface: #M5
           map
@@ -38691,7 +38691,7 @@ extension type A(int it) {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -38715,9 +38715,9 @@ extension type A(int it) {
         instances
           A
             requestedDeclaredFields
-              foo: #M10
+              foo: #M10(new)
             requestedDeclaredGetters
-              foo: #M11
+              foo: #M11(new)
         interfaces
           A
             requestedConstructors
@@ -38828,15 +38828,15 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12
+          bar: #M12(new)
           foo: #M2
           it: #M3
         declaredGetters
-          bar: #M13
+          bar: #M13(new)
           foo: #M5
           it: #M6
         interface: #M7
@@ -38955,7 +38955,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -38963,7 +38963,7 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredMethods
-          foo: #M9
+          foo: #M9(new)
         interface: #M4
           map
             it: #M2
@@ -38982,7 +38982,7 @@ extension type A(int it) {
     interfaceName: A
     methodName: foo
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -39008,7 +39008,7 @@ extension type A(int it) {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M9
+              foo: #M9(new)
         interfaces
           A
             requestedConstructors
@@ -39118,7 +39118,7 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -39126,7 +39126,7 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredMethods
-          bar: #M10
+          bar: #M10(new)
           foo: #M4
         interface: #M5
           map
@@ -39241,16 +39241,16 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M10
+          foo: #M10(new)
           it: #M2
         declaredGetters
           it: #M3
         declaredSetters
-          foo=: #M11
+          foo=: #M11(new)
         interface: #M5
           map
             it: #M3
@@ -39269,7 +39269,7 @@ extension type A(int it) {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -39293,9 +39293,9 @@ extension type A(int it) {
         instances
           A
             requestedDeclaredFields
-              foo: #M10
+              foo: #M10(new)
             requestedDeclaredSetters
-              foo=: #M11
+              foo=: #M11(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -39399,17 +39399,17 @@ extension type A(int it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12
+          bar: #M12(new)
           foo: #M2
           it: #M3
         declaredGetters
           it: #M4
         declaredSetters
-          bar=: #M13
+          bar=: #M13(new)
           foo=: #M6
         interface: #M7
           map
@@ -39526,24 +39526,24 @@ extension type A(double it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
-      A: #M9
+      A: #M9(new)
         declaredFields
-          it: #M10
+          it: #M10(new)
         declaredGetters
-          it: #M11
+          it: #M11(new)
         declaredConstructors
-          named: #M12
-          new: #M13
-        interface: #M14
+          named: #M12(new)
+          new: #M13(new)
+        interface: #M14(new)
           map
-            it: #M11
+            it: #M11(new)
           implemented
-            it: #M11
-    exportMapId: #M15
+            it: #M11(new)
+    exportMapId: #M15(new)
     exportMap
-      A: #M9
+      A: #M9(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -39553,7 +39553,7 @@ extension type A(double it) {
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -39570,15 +39570,15 @@ extension type A(double it) {
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M15
+        exportMapId: #M15(new)
         exportMap
-          A: #M9
+          A: #M9(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M13 #M12
+            allDeclaredConstructors: #M13(new) #M12(new)
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -39675,23 +39675,23 @@ extension type A(double it) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
-      A: #M9
+      A: #M9(new)
         declaredFields
-          it: #M10
+          it: #M10(new)
         declaredGetters
-          it: #M11
+          it: #M11(new)
         declaredConstructors
-          new: #M12
-        interface: #M13
+          new: #M12(new)
+        interface: #M13(new)
           map
-            it: #M11
+            it: #M11(new)
           implemented
-            it: #M11
-    exportMapId: #M14
+            it: #M11(new)
+    exportMapId: #M14(new)
     exportMap
-      A: #M9
+      A: #M9(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -39701,7 +39701,7 @@ extension type A(double it) {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -39716,16 +39716,16 @@ extension type A(double it) {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M14
+        exportMapId: #M14(new)
         exportMap
-          A: #M9
+          A: #M9(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
         interfaces
           A
             requestedConstructors
-              new: #M12
+              new: #M12(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -39824,24 +39824,24 @@ extension type A(double it) {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
-      A: #M10
+      A: #M10(new)
         declaredFields
-          it: #M11
+          it: #M11(new)
         declaredGetters
-          it: #M12
+          it: #M12(new)
         declaredConstructors
-          named: #M13
-          new: #M14
-        interface: #M15
+          named: #M13(new)
+          new: #M14(new)
+        interface: #M15(new)
           map
-            it: #M12
+            it: #M12(new)
           implemented
-            it: #M12
-    exportMapId: #M16
+            it: #M12(new)
+    exportMapId: #M16(new)
     exportMap
-      A: #M10
+      A: #M10(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -39851,7 +39851,7 @@ extension type A(double it) {
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -39866,16 +39866,16 @@ extension type A(double it) {
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M16
+        exportMapId: #M16(new)
         exportMap
-          A: #M10
+          A: #M10(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
         interfaces
           A
             requestedConstructors
-              named: #M13
+              named: #M13(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -39980,7 +39980,7 @@ export 'x.dart';
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -40129,7 +40129,7 @@ export 'x.dart';
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -40283,7 +40283,7 @@ export 'x.dart';
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     exportMapId: #M3
     exportMap
       foo=: #M0
@@ -40448,7 +40448,7 @@ export 'x.dart';
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     exportMapId: #M3
     exportMap
       foo=: #M0
@@ -40595,8 +40595,8 @@ library;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -40616,7 +40616,7 @@ library;
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
           A: <null>
           A=: <null>
@@ -40693,16 +40693,16 @@ class C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -40712,7 +40712,7 @@ class C {}
     libraryUri: package:test/a.dart
     childrenPropertyName: classes
     expectedIds: #M0 #M2
-    actualIds: #M0 #M7
+    actualIds: #M0 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -40722,8 +40722,8 @@ class C {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M9
-        allDeclaredClasses: #M0 #M7
+        exportMapId: #M9(new)
+        allDeclaredClasses: #M0 #M7(new)
 [status] idle
 ''',
     );
@@ -40820,7 +40820,7 @@ enum C { c }
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
@@ -40839,14 +40839,14 @@ enum C { c }
               index: #M6
           inherited
             index: #M6
-      C: #M16
+      C: #M16(new)
         declaredFields
-          c: #M17
-          values: #M18
+          c: #M17(new)
+          values: #M18(new)
         declaredGetters
-          c: #M19
-          values: #M20
-        interface: #M21
+          c: #M19(new)
+          values: #M20(new)
+        interface: #M21(new)
           map
             index: #M6
           implemented
@@ -40856,10 +40856,10 @@ enum C { c }
               index: #M6
           inherited
             index: #M6
-    exportMapId: #M22
+    exportMapId: #M22(new)
     exportMap
       A: #M0
-      C: #M16
+      C: #M16(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -40869,7 +40869,7 @@ enum C { c }
     libraryUri: package:test/a.dart
     childrenPropertyName: enums
     expectedIds: #M0 #M7
-    actualIds: #M0 #M16
+    actualIds: #M0 #M16(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -40879,8 +40879,8 @@ enum C { c }
     libraries
       package:test/a.dart
         libraryMetadataId: #M15
-        exportMapId: #M22
-        allDeclaredEnums: #M0 #M16
+        exportMapId: #M22(new)
+        allDeclaredEnums: #M0 #M16(new)
 [status] idle
 ''',
     );
@@ -40946,15 +40946,15 @@ extension C on int {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
-      C: #M5
-    exportMapId: #M6
+      C: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       A: #M0
-      C: #M5
-    exportedExtensions: #M0 #M5
+      C: #M5(new)
+    exportedExtensions: #M0 #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -40964,7 +40964,7 @@ extension C on int {}
     libraryUri: package:test/a.dart
     childrenPropertyName: extensions
     expectedIds: #M0 #M1
-    actualIds: #M0 #M5
+    actualIds: #M0 #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -40974,8 +40974,8 @@ extension C on int {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M6
-        allDeclaredExtensions: #M0 #M5
+        exportMapId: #M6(new)
+        allDeclaredExtensions: #M0 #M5(new)
 [status] idle
 ''',
     );
@@ -41058,7 +41058,7 @@ extension type C(int it) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -41070,20 +41070,20 @@ extension type C(int it) {}
             it: #M2
           implemented
             it: #M2
-      C: #M11
+      C: #M11(new)
         declaredFields
-          it: #M12
+          it: #M12(new)
         declaredGetters
-          it: #M13
-        interface: #M14
+          it: #M13(new)
+        interface: #M14(new)
           map
-            it: #M13
+            it: #M13(new)
           implemented
-            it: #M13
-    exportMapId: #M15
+            it: #M13(new)
+    exportMapId: #M15(new)
     exportMap
       A: #M0
-      C: #M11
+      C: #M11(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -41093,7 +41093,7 @@ extension type C(int it) {}
     libraryUri: package:test/a.dart
     childrenPropertyName: extensionTypes
     expectedIds: #M0 #M4
-    actualIds: #M0 #M11
+    actualIds: #M0 #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41103,8 +41103,8 @@ extension type C(int it) {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M10
-        exportMapId: #M15
-        allDeclaredExtensionTypes: #M0 #M11
+        exportMapId: #M15(new)
+        allDeclaredExtensionTypes: #M0 #M11(new)
 [status] idle
 ''',
     );
@@ -41172,16 +41172,16 @@ int get baz => 1;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      baz: #M7
+      baz: #M7(new)
       foo: #M1
     declaredVariables
-      baz: #M8
+      baz: #M8(new)
       foo: #M3
-    exportMapId: #M9
+    exportMapId: #M9(new)
     exportMap
-      baz: #M7
+      baz: #M7(new)
       foo: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -41192,7 +41192,7 @@ int get baz => 1;
     libraryUri: package:test/a.dart
     childrenPropertyName: getters
     expectedIds: #M1 #M0
-    actualIds: #M1 #M7
+    actualIds: #M1 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41202,8 +41202,8 @@ int get baz => 1;
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M9
-        allDeclaredGetters: #M1 #M7
+        exportMapId: #M9(new)
+        allDeclaredGetters: #M1 #M7(new)
 [status] idle
 ''',
     );
@@ -41270,16 +41270,16 @@ mixin C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         interface: #M1
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -41289,7 +41289,7 @@ mixin C {}
     libraryUri: package:test/a.dart
     childrenPropertyName: mixins
     expectedIds: #M0 #M2
-    actualIds: #M0 #M7
+    actualIds: #M0 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41299,8 +41299,8 @@ mixin C {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M9
-        allDeclaredMixins: #M0 #M7
+        exportMapId: #M9(new)
+        allDeclaredMixins: #M0 #M7(new)
 [status] idle
 ''',
     );
@@ -41368,16 +41368,16 @@ set baz(int _) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredSetters
-      baz=: #M7
+      baz=: #M7(new)
       foo=: #M1
     declaredVariables
-      baz: #M8
+      baz: #M8(new)
       foo: #M3
-    exportMapId: #M9
+    exportMapId: #M9(new)
     exportMap
-      baz=: #M7
+      baz=: #M7(new)
       foo=: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -41388,7 +41388,7 @@ set baz(int _) {}
     libraryUri: package:test/a.dart
     childrenPropertyName: setters
     expectedIds: #M1 #M0
-    actualIds: #M1 #M7
+    actualIds: #M1 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41398,8 +41398,8 @@ set baz(int _) {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M9
-        allDeclaredSetters: #M1 #M7
+        exportMapId: #M9(new)
+        allDeclaredSetters: #M1 #M7(new)
 [status] idle
 ''',
     );
@@ -41464,13 +41464,13 @@ void baz() {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredFunctions
-      baz: #M5
+      baz: #M5(new)
       foo: #M1
-    exportMapId: #M6
+    exportMapId: #M6(new)
     exportMap
-      baz: #M5
+      baz: #M5(new)
       foo: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -41481,7 +41481,7 @@ void baz() {}
     libraryUri: package:test/a.dart
     childrenPropertyName: topLevelFunctions
     expectedIds: #M1 #M0
-    actualIds: #M1 #M5
+    actualIds: #M1 #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41491,8 +41491,8 @@ void baz() {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M6
-        allDeclaredFunctions: #M1 #M5
+        exportMapId: #M6(new)
+        allDeclaredFunctions: #M1 #M5(new)
 [status] idle
 ''',
     );
@@ -41565,20 +41565,20 @@ var baz = 1;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      baz: #M9
+      baz: #M9(new)
       foo: #M1
     declaredSetters
-      baz=: #M10
+      baz=: #M10(new)
       foo=: #M3
     declaredVariables
-      baz: #M11
+      baz: #M11(new)
       foo: #M5
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
-      baz: #M9
-      baz=: #M10
+      baz: #M9(new)
+      baz=: #M10(new)
       foo: #M1
       foo=: #M3
   requirements
@@ -41590,7 +41590,7 @@ var baz = 1;
     libraryUri: package:test/a.dart
     childrenPropertyName: topLevelVariables
     expectedIds: #M5 #M4
-    actualIds: #M5 #M11
+    actualIds: #M5 #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41600,8 +41600,8 @@ var baz = 1;
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M12
-        allDeclaredVariables: #M5 #M11
+        exportMapId: #M12(new)
+        allDeclaredVariables: #M5 #M11(new)
 [status] idle
 ''',
     );
@@ -41666,14 +41666,14 @@ typedef C = int;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredTypeAliases
       A: #M0
-      C: #M5
-    exportMapId: #M6
+      C: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       A: #M0
-      C: #M5
+      C: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -41683,7 +41683,7 @@ typedef C = int;
     libraryUri: package:test/a.dart
     childrenPropertyName: typeAliases
     expectedIds: #M0 #M1
-    actualIds: #M0 #M5
+    actualIds: #M0 #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41693,8 +41693,8 @@ typedef C = int;
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M6
-        allDeclaredTypeAliases: #M0 #M5
+        exportMapId: #M6(new)
+        allDeclaredTypeAliases: #M0 #M5(new)
 [status] idle
 ''',
     );
@@ -41757,12 +41757,12 @@ void main() {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredFunctions
-      main: #M4
-    exportMapId: #M5
+      main: #M4(new)
+    exportMapId: #M5(new)
     exportMap
-      main: #M4
+      main: #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -41772,7 +41772,7 @@ void main() {}
     libraryUri: package:test/a.dart
     name: main
     expectedId: #M0
-    actualId: #M4
+    actualId: #M4(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -41782,9 +41782,9 @@ void main() {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M5
+        exportMapId: #M5(new)
         exportMap
-          main: #M4
+          main: #M4(new)
 [status] idle
 ''',
     );
@@ -41857,13 +41857,13 @@ export 'dart:math' show min;
 [operation] linkLibraryCycle SDK
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
-    exportMapId: #M4
+    hashForRequirements: #H2(new)
+    exportMapId: #M4(new)
     exportMap
-      exit: #M5
+      exit: #M5(new)
       min: #M1
     reExportMap
-      exit: #M5
+      exit: #M5(new)
       min: #M1
     exportedLibraryUris: dart:io dart:math
   requirements
@@ -41873,7 +41873,7 @@ export 'dart:math' show min;
           dart:io
             combinators
               show exit
-            exit: #M5
+            exit: #M5(new)
           dart:math
             combinators
               show min
@@ -41895,7 +41895,7 @@ export 'dart:math' show min;
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M4
+        exportMapId: #M4(new)
         exportedLibraryUris: dart:io dart:math
 [status] idle
 ''',
@@ -41991,13 +41991,13 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
-      B: #M9
-        interface: #M10
-    exportMapId: #M11
+      B: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M11(new)
     exportMap
-      B: #M9
+      B: #M9(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -42006,22 +42006,22 @@ class B {}
     exportedUri: package:test/a.dart
     name: B
     expectedId: <null>
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H4
-    exportMapId: #M12
+    hashForRequirements: #H4(new)
+    exportMapId: #M12(new)
     exportMap
-      B: #M9
+      B: #M9(new)
     reExportMap
-      B: #M9
+      B: #M9(new)
     exportedLibraryUris: package:test/a.dart package:test/b.dart
   requirements
     exportRequirements
       package:test/test.dart
         exports
           package:test/a.dart
-            B: #M9
+            B: #M9(new)
           package:test/b.dart
             B: #M3
 [operation] checkLibraryDiagnosticsRequirements
@@ -42040,9 +42040,9 @@ class B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
       package:test/b.dart
         libraryMetadataId: #M8
         exportMapId: #M5
@@ -42149,13 +42149,13 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
-      A: #M9
-        interface: #M10
-    exportMapId: #M11
+      A: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M11(new)
     exportMap
-      A: #M9
+      A: #M9(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -42164,16 +42164,16 @@ class A {}
     exportedUri: package:test/a.dart
     name: A
     expectedId: <null>
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H4
-    exportMapId: #M12
+    hashForRequirements: #H4(new)
+    exportMapId: #M12(new)
     exportMap
-      A: #M9
+      A: #M9(new)
       B: #M3
     reExportMap
-      A: #M9
+      A: #M9(new)
       B: #M3
     exportedLibraryUris: package:test/a.dart package:test/b.dart
   requirements
@@ -42181,7 +42181,7 @@ class A {}
       package:test/test.dart
         exports
           package:test/a.dart
-            A: #M9
+            A: #M9(new)
           package:test/b.dart
             B: #M3
 [operation] checkLibraryDiagnosticsRequirements
@@ -42200,9 +42200,9 @@ class A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          A: #M9
+          A: #M9(new)
       package:test/b.dart
         libraryMetadataId: #M8
         exportMapId: #M5
@@ -42280,11 +42280,11 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
       A: #M0
   requirements
@@ -42306,7 +42306,7 @@ class A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
           A: #M0
 [status] idle
@@ -42378,11 +42378,11 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
       A: #M0
   requirements
@@ -42461,12 +42461,12 @@ void set foo(int _) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredSetters
       foo=: #M1
     declaredVariables
       foo: #M3
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
       foo=: #M1
   requirements
@@ -42537,7 +42537,7 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
@@ -42624,13 +42624,13 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      B: #M5
-        interface: #M6
-    exportMapId: #M7
+      B: #M5(new)
+        interface: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      B: #M5
+      B: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -42650,7 +42650,7 @@ class B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M7
+        exportMapId: #M7(new)
         requestedDeclaredClasses
           A: <null>
 [status] idle
@@ -42720,16 +42720,16 @@ class C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -42813,16 +42813,16 @@ enum B { b }
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
-      B: #M10
+      B: #M10(new)
         declaredFields
-          b: #M11
-          values: #M12
+          b: #M11(new)
+          values: #M12(new)
         declaredGetters
-          b: #M13
-          values: #M14
-        interface: #M15
+          b: #M13(new)
+          values: #M14(new)
+        interface: #M15(new)
           map
             index: #M6
           implemented
@@ -42832,9 +42832,9 @@ enum B { b }
               index: #M6
           inherited
             index: #M6
-    exportMapId: #M16
+    exportMapId: #M16(new)
     exportMap
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -42854,7 +42854,7 @@ enum B { b }
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M16
+        exportMapId: #M16(new)
         requestedDeclaredEnums
           A: <null>
 [status] idle
@@ -42954,7 +42954,7 @@ enum C { c }
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredEnums
       A: #M0
         declaredFields
@@ -42973,14 +42973,14 @@ enum C { c }
               index: #M6
           inherited
             index: #M6
-      C: #M16
+      C: #M16(new)
         declaredFields
-          c: #M17
-          values: #M18
+          c: #M17(new)
+          values: #M18(new)
         declaredGetters
-          c: #M19
-          values: #M20
-        interface: #M21
+          c: #M19(new)
+          values: #M20(new)
+        interface: #M21(new)
           map
             index: #M6
           implemented
@@ -42990,10 +42990,10 @@ enum C { c }
               index: #M6
           inherited
             index: #M6
-    exportMapId: #M22
+    exportMapId: #M22(new)
     exportMap
       A: #M0
-      C: #M16
+      C: #M16(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43062,13 +43062,13 @@ extension B on int {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
-      B: #M4
-    exportMapId: #M5
+      B: #M4(new)
+    exportMapId: #M5(new)
     exportMap
-      B: #M4
-    exportedExtensions: #M4
+      B: #M4(new)
+    exportedExtensions: #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43088,7 +43088,7 @@ extension B on int {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M5
+        exportMapId: #M5(new)
         requestedDeclaredExtensions
           A: <null>
 [status] idle
@@ -43157,15 +43157,15 @@ extension C on int {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensions
       A: #M0
-      C: #M5
-    exportMapId: #M6
+      C: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       A: #M0
-      C: #M5
-    exportedExtensions: #M0 #M5
+      C: #M5(new)
+    exportedExtensions: #M0 #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43242,21 +43242,21 @@ extension type B(int it) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
-      B: #M7
+      B: #M7(new)
         declaredFields
-          it: #M8
+          it: #M8(new)
         declaredGetters
-          it: #M9
-        interface: #M10
+          it: #M9(new)
+        interface: #M10(new)
           map
-            it: #M9
+            it: #M9(new)
           implemented
-            it: #M9
-    exportMapId: #M11
+            it: #M9(new)
+    exportMapId: #M11(new)
     exportMap
-      B: #M7
+      B: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43276,7 +43276,7 @@ extension type B(int it) {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M11
+        exportMapId: #M11(new)
         requestedDeclaredExtensionTypes
           A: <null>
 [status] idle
@@ -43362,7 +43362,7 @@ extension type C(int it) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredExtensionTypes
       A: #M0
         declaredFields
@@ -43374,20 +43374,20 @@ extension type C(int it) {}
             it: #M2
           implemented
             it: #M2
-      C: #M11
+      C: #M11(new)
         declaredFields
-          it: #M12
+          it: #M12(new)
         declaredGetters
-          it: #M13
-        interface: #M14
+          it: #M13(new)
+        interface: #M14(new)
           map
-            it: #M13
+            it: #M13(new)
           implemented
-            it: #M13
-    exportMapId: #M15
+            it: #M13(new)
+    exportMapId: #M15(new)
     exportMap
       A: #M0
-      C: #M11
+      C: #M11(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43457,14 +43457,14 @@ int get bar => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      bar: #M5
+      bar: #M5(new)
     declaredVariables
-      bar: #M6
-    exportMapId: #M7
+      bar: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      bar: #M5
+      bar: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43484,7 +43484,7 @@ int get bar => 0;
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M7
+        exportMapId: #M7(new)
         requestedDeclaredGetters
           foo: <null>
 [status] idle
@@ -43555,16 +43555,16 @@ int get baz => 1;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      baz: #M7
+      baz: #M7(new)
       foo: #M1
     declaredVariables
-      baz: #M8
+      baz: #M8(new)
       foo: #M3
-    exportMapId: #M9
+    exportMapId: #M9(new)
     exportMap
-      baz: #M7
+      baz: #M7(new)
       foo: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -43634,13 +43634,13 @@ mixin B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
-      B: #M5
-        interface: #M6
-    exportMapId: #M7
+      B: #M5(new)
+        interface: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      B: #M5
+      B: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43660,7 +43660,7 @@ mixin B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M7
+        exportMapId: #M7(new)
         requestedDeclaredMixins
           A: <null>
 [status] idle
@@ -43730,16 +43730,16 @@ mixin C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         interface: #M1
-      C: #M7
-        interface: #M8
-    exportMapId: #M9
+      C: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
-      C: #M7
+      C: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43810,7 +43810,7 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     name: bar
     declaredClasses
       A: #M0
@@ -43902,14 +43902,14 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     name: foo
     declaredClasses
-      B: #M5
-        interface: #M6
-    exportMapId: #M7
+      B: #M5(new)
+        interface: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      B: #M5
+      B: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43979,14 +43979,14 @@ set bar(int _) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredSetters
-      bar=: #M5
+      bar=: #M5(new)
     declaredVariables
-      bar: #M6
-    exportMapId: #M7
+      bar: #M6(new)
+    exportMapId: #M7(new)
     exportMap
-      bar=: #M5
+      bar=: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -44006,7 +44006,7 @@ set bar(int _) {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M7
+        exportMapId: #M7(new)
         requestedDeclaredSetters
           foo=: <null>
 [status] idle
@@ -44077,16 +44077,16 @@ set baz(int _) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredSetters
-      baz=: #M7
+      baz=: #M7(new)
       foo=: #M1
     declaredVariables
-      baz: #M8
+      baz: #M8(new)
       foo: #M3
-    exportMapId: #M9
+    exportMapId: #M9(new)
     exportMap
-      baz=: #M7
+      baz=: #M7(new)
       foo=: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -44155,12 +44155,12 @@ void bar() {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredFunctions
-      bar: #M4
-    exportMapId: #M5
+      bar: #M4(new)
+    exportMapId: #M5(new)
     exportMap
-      bar: #M4
+      bar: #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -44180,7 +44180,7 @@ void bar() {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M5
+        exportMapId: #M5(new)
         requestedDeclaredFunctions
           foo: <null>
 [status] idle
@@ -44248,13 +44248,13 @@ void baz() {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredFunctions
-      baz: #M5
+      baz: #M5(new)
       foo: #M1
-    exportMapId: #M6
+    exportMapId: #M6(new)
     exportMap
-      baz: #M5
+      baz: #M5(new)
       foo: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -44328,17 +44328,17 @@ var bar = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      bar: #M6
+      bar: #M6(new)
     declaredSetters
-      bar=: #M7
+      bar=: #M7(new)
     declaredVariables
-      bar: #M8
-    exportMapId: #M9
+      bar: #M8(new)
+    exportMapId: #M9(new)
     exportMap
-      bar: #M6
-      bar=: #M7
+      bar: #M6(new)
+      bar=: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -44358,7 +44358,7 @@ var bar = 0;
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M9
+        exportMapId: #M9(new)
         requestedDeclaredVariables
           foo: <null>
 [status] idle
@@ -44434,20 +44434,20 @@ var baz = 1;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      baz: #M9
+      baz: #M9(new)
       foo: #M1
     declaredSetters
-      baz=: #M10
+      baz=: #M10(new)
       foo=: #M3
     declaredVariables
-      baz: #M11
+      baz: #M11(new)
       foo: #M5
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
-      baz: #M9
-      baz=: #M10
+      baz: #M9(new)
+      baz=: #M10(new)
       foo: #M1
       foo=: #M3
   requirements
@@ -44517,12 +44517,12 @@ typedef B = int;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredTypeAliases
-      B: #M4
-    exportMapId: #M5
+      B: #M4(new)
+    exportMapId: #M5(new)
     exportMap
-      B: #M4
+      B: #M4(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -44542,7 +44542,7 @@ typedef B = int;
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M5
+        exportMapId: #M5(new)
         requestedDeclaredTypeAliases
           A: <null>
 [status] idle
@@ -44610,14 +44610,14 @@ typedef C = int;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredTypeAliases
       A: #M0
-      C: #M5
-    exportMapId: #M6
+      C: #M5(new)
+    exportMapId: #M6(new)
     exportMap
       A: #M0
-      C: #M5
+      C: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -44680,7 +44680,7 @@ import 'a.dart';
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     exportMapId: #M0
   requirements
 [operation] linkLibraryCycle
@@ -44761,7 +44761,7 @@ class A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
@@ -44845,8 +44845,8 @@ library;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
-    libraryMetadata: #M3
+    hashForRequirements: #H2(new)
+    libraryMetadata: #M3(new)
     exportMapId: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -44864,7 +44864,7 @@ library;
     libraries
       package:test/a.dart
         featureSet: <not-null>
-        libraryMetadataId: #M3
+        libraryMetadataId: #M3(new)
         exportMapId: #M1
 [status] idle
 ''',
@@ -44919,8 +44919,8 @@ library;
   topLevelIdMismatch
     libraryUri: dart:core
     name: int
-    expectedId: #M1
-    actualId: #M2
+    expectedId: #M1(new)
+    actualId: #M2(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -44997,22 +44997,22 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          foo: #M5
+          foo: #M5(new)
         declaredGetters
-          foo: #M6
+          foo: #M6(new)
         declaredSetters
-          foo=: #M7
-        interface: #M8
+          foo=: #M7(new)
+        interface: #M8(new)
           map
-            foo: #M6
-            foo=: #M7
+            foo: #M6(new)
+            foo=: #M7(new)
           implemented
-            foo: #M6
-            foo=: #M7
+            foo: #M6(new)
+            foo=: #M7(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -45145,18 +45145,18 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredGetters
-          foo: #M9
-        interface: #M10
+          foo: #M9(new)
+        interface: #M10(new)
           map
-            foo: #M9
+            foo: #M9(new)
           implemented
-            foo: #M9
+            foo: #M9(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -45170,7 +45170,7 @@ mixin A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -45194,11 +45194,11 @@ mixin A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
         interfaces
           A
             methods
-              foo: #M9
+              foo: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -45310,14 +45310,14 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
           foo: #M2
         declaredGetters
           foo: #M4
-        interface: #M10
+        interface: #M10(new)
           map
             foo: #M4
           implemented
@@ -45447,7 +45447,7 @@ mixin B on A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
@@ -45459,8 +45459,8 @@ mixin B on A<double> {}
             foo: #M2
           implemented
             foo: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo: #M2
           superImplemented
@@ -45468,10 +45468,10 @@ mixin B on A<double> {}
               foo: #M2
           inherited
             foo: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -45479,21 +45479,21 @@ mixin B on A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -45503,7 +45503,7 @@ mixin B on A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -45513,9 +45513,9 @@ mixin B on A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -45625,16 +45625,16 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredMethods
-          foo: #M6
-        interface: #M7
+          foo: #M6(new)
+        interface: #M7(new)
           map
-            foo: #M6
+            foo: #M6(new)
           implemented
-            foo: #M6
+            foo: #M6(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -45648,7 +45648,7 @@ mixin A {
     interfaceName: A
     methodName: foo
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -45667,7 +45667,7 @@ mixin A {
         interfaces
           A
             methods
-              foo: #M6
+              foo: #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -45816,19 +45816,19 @@ mixin M {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
     declaredMixins
       M: #M2
         declaredMethods
-          foo: #M11
-        interface: #M12
+          foo: #M11(new)
+        interface: #M12(new)
           map
-            foo: #M11
+            foo: #M11(new)
           implemented
-            foo: #M11
+            foo: #M11(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -45840,26 +45840,26 @@ mixin M {
     libraryUri: package:test/a.dart
     interfaceName: M
     expectedId: #M3
-    actualId: #M12
+    actualId: #M12(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
       B: #M5
         declaredMethods
           f: #M6
-        interface: #M13
+        interface: #M13(new)
           map
             f: #M6
-            foo: #M11
+            foo: #M11(new)
           implemented
             f: #M6
-            foo: #M11
+            foo: #M11(new)
           superImplemented
             [1]
-              foo: #M11
+              foo: #M11(new)
           inherited
-            foo: #M11
+            foo: #M11(new)
     exportMapId: #M8
     exportMap
       B: #M5
@@ -45882,7 +45882,7 @@ mixin M {
             requestedConstructors
               new: #M9
           M
-            interfaceId: #M12
+            interfaceId: #M12(new)
             hasNonFinalField: false
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
@@ -45891,7 +45891,7 @@ mixin M {
     instanceName: M
     childrenPropertyName: methods
     expectedIds: []
-    actualIds: #M11
+    actualIds: #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -45925,7 +45925,7 @@ mixin M {
               f: <null>
             allDeclaredGetters: []
             allDeclaredSetters: []
-            allDeclaredMethods: #M11
+            allDeclaredMethods: #M11(new)
         interfaces
           A
             allDeclaredConstructors: #M9
@@ -46038,16 +46038,16 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredMethods
-          foo: #M7
-        interface: #M8
+          foo: #M7(new)
+        interface: #M8(new)
           map
-            foo: #M7
+            foo: #M7(new)
           implemented
-            foo: #M7
+            foo: #M7(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -46061,7 +46061,7 @@ mixin A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -46085,7 +46085,7 @@ mixin A {
         interfaces
           A
             methods
-              foo: #M7
+              foo: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -46191,18 +46191,18 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M8
+          bar: #M8(new)
           foo: #M2
-        interface: #M9
+        interface: #M9(new)
           map
-            bar: #M8
+            bar: #M8(new)
             foo: #M2
           implemented
-            bar: #M8
+            bar: #M8(new)
             foo: #M2
     exportMapId: #M4
     exportMap
@@ -46320,7 +46320,7 @@ mixin B implements A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredMethods
@@ -46330,16 +46330,16 @@ mixin B implements A<double> {}
             foo: #M1
           implemented
             foo: #M1
-      B: #M9
-        interface: #M10
+      B: #M9(new)
+        interface: #M10(new)
           map
             foo: #M1
           inherited
             foo: #M1
-    exportMapId: #M11
+    exportMapId: #M11(new)
     exportMap
       A: #M0
-      B: #M9
+      B: #M9(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -46347,21 +46347,21 @@ mixin B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M12
-    exportMapId: #M13
+      f: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      f: #M12
+      f: #M12(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -46371,7 +46371,7 @@ mixin B implements A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -46381,9 +46381,9 @@ mixin B implements A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -46501,7 +46501,7 @@ mixin B on A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredMethods
@@ -46511,8 +46511,8 @@ mixin B on A<double> {}
             foo: #M1
           implemented
             foo: #M1
-      B: #M9
-        interface: #M10
+      B: #M9(new)
+        interface: #M10(new)
           map
             foo: #M1
           superImplemented
@@ -46520,10 +46520,10 @@ mixin B on A<double> {}
               foo: #M1
           inherited
             foo: #M1
-    exportMapId: #M11
+    exportMapId: #M11(new)
     exportMap
       A: #M0
-      B: #M9
+      B: #M9(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -46531,21 +46531,21 @@ mixin B on A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M12
-    exportMapId: #M13
+      f: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      f: #M12
+      f: #M12(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -46555,7 +46555,7 @@ mixin B on A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M3
-    actualId: #M9
+    actualId: #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -46565,9 +46565,9 @@ mixin B on A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M8
-        exportMapId: #M11
+        exportMapId: #M11(new)
         exportMap
-          B: #M9
+          B: #M9(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -46669,10 +46669,10 @@ mixin A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
-        interface: #M7
+        interface: #M7(new)
     exportMapId: #M3
     exportMap
       A: #M0
@@ -46818,18 +46818,18 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          foo: #M6
+          foo: #M6(new)
         declaredSetters
-          foo=: #M7
-        interface: #M8
+          foo=: #M7(new)
+        interface: #M8(new)
           map
-            foo=: #M7
+            foo=: #M7(new)
           implemented
-            foo=: #M7
+            foo=: #M7(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -46843,7 +46843,7 @@ mixin A {
     interfaceName: A
     methodName: foo=
     expectedId: <null>
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -46867,11 +46867,11 @@ mixin A {
         instances
           A
             requestedDeclaredFields
-              foo: #M6
+              foo: #M6(new)
         interfaces
           A
             methods
-              foo=: #M7
+              foo=: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -46978,18 +46978,18 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredSetters
-          foo=: #M9
-        interface: #M10
+          foo=: #M9(new)
+        interface: #M10(new)
           map
-            foo=: #M9
+            foo=: #M9(new)
           implemented
-            foo=: #M9
+            foo=: #M9(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -47003,7 +47003,7 @@ mixin A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -47027,11 +47027,11 @@ mixin A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
         interfaces
           A
             methods
-              foo=: #M9
+              foo=: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -47144,21 +47144,21 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
         declaredSetters
-          bar=: #M11
+          bar=: #M11(new)
           foo=: #M4
-        interface: #M12
+        interface: #M12(new)
           map
-            bar=: #M11
+            bar=: #M11(new)
             foo=: #M4
           implemented
-            bar=: #M11
+            bar=: #M11(new)
             foo=: #M4
     exportMapId: #M6
     exportMap
@@ -47285,7 +47285,7 @@ mixin B on A<double> {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
@@ -47297,8 +47297,8 @@ mixin B on A<double> {}
             foo=: #M2
           implemented
             foo=: #M2
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
           map
             foo=: #M2
           superImplemented
@@ -47306,10 +47306,10 @@ mixin B on A<double> {}
               foo=: #M2
           inherited
             foo=: #M2
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -47317,21 +47317,21 @@ mixin B on A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      f: #M13
-    exportMapId: #M14
+      f: #M13(new)
+    exportMapId: #M14(new)
     exportMap
-      f: #M13
+      f: #M13(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -47341,7 +47341,7 @@ mixin B on A<double> {}
     libraryUri: package:test/a.dart
     name: B
     expectedId: #M4
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -47351,9 +47351,9 @@ mixin B on A<double> {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          B: #M10
+          B: #M10(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -47469,10 +47469,10 @@ mixin A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
-        interface: #M8
+        interface: #M8(new)
     exportMapId: #M4
     exportMap
       A: #M0
@@ -47598,13 +47598,13 @@ mixin A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
-      A: #M4
-        interface: #M5
-    exportMapId: #M6
+      A: #M4(new)
+        interface: #M5(new)
+    exportMapId: #M6(new)
     exportMap
-      A: #M4
+      A: #M4(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -47612,21 +47612,21 @@ mixin A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M7
-    exportMapId: #M8
+      foo: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      foo: #M7
+      foo: #M7(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
-          A: #M4
+          A: #M4(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -47636,7 +47636,7 @@ mixin A {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: <null>
-    actualId: #M4
+    actualId: #M4(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -47653,9 +47653,9 @@ mixin A {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M3
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
-          A: #M4
+          A: #M4(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -47750,16 +47750,16 @@ mixin B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         interface: #M1
-      B: #M6
-        interface: #M7
-    exportMapId: #M8
+      B: #M6(new)
+        interface: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       A: #M0
-      B: #M6
+      B: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -47861,15 +47861,15 @@ mixin B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
-      A: #M8
-        interface: #M9
+      A: #M8(new)
+        interface: #M9(new)
       B: #M2
         interface: #M3
-    exportMapId: #M10
+    exportMapId: #M10(new)
     exportMap
-      A: #M8
+      A: #M8(new)
       B: #M2
   requirements
 [operation] checkLinkedBundleRequirements
@@ -47878,21 +47878,21 @@ mixin B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M8
+    actualId: #M8(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M11
-    exportMapId: #M12
+      foo: #M11(new)
+    exportMapId: #M12(new)
     exportMap
-      foo: #M11
+      foo: #M11(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M10
+        exportMapId: #M10(new)
         exportMap
-          A: #M8
+          A: #M8(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -47902,7 +47902,7 @@ mixin B {}
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -47919,9 +47919,9 @@ mixin B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M7
-        exportMapId: #M10
+        exportMapId: #M10(new)
         exportMap
-          A: #M8
+          A: #M8(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -48025,18 +48025,18 @@ mixin C {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         interface: #M1
-      B: #M10
-        interface: #M11
+      B: #M10(new)
+        interface: #M11(new)
       C: #M4
         interface: #M5
-    exportMapId: #M12
+    exportMapId: #M12(new)
     exportMap
       A: #M0
-      B: #M10
+      B: #M10(new)
       C: #M4
   requirements
 [operation] reuseLinkedBundle
@@ -48128,8 +48128,8 @@ A foo() => throw 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
-    exportMapId: #M6
+    hashForRequirements: #H2(new)
+    exportMapId: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -48140,16 +48140,16 @@ A foo() => throw 0;
     actualId: <null>
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M7
-    exportMapId: #M8
+      foo: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      foo: #M7
+      foo: #M7(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
           A: <null>
           A=: <null>
@@ -48176,7 +48176,7 @@ A foo() => throw 0;
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
           A: <null>
           A=: <null>
@@ -48270,11 +48270,11 @@ mixin A {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         interface: #M1
-    exportMapId: #M8
+    exportMapId: #M8(new)
     exportMap
       A: #M0
   requirements
@@ -48379,13 +48379,13 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredGetters
-          foo: #M9
+          foo: #M9(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -48400,7 +48400,7 @@ mixin A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -48424,9 +48424,9 @@ mixin A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
             requestedDeclaredGetters
-              foo: #M9
+              foo: #M9(new)
         interfaces
           A
             requestedConstructors
@@ -48531,14 +48531,14 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
         declaredGetters
-          bar: #M11
+          bar: #M11(new)
           foo: #M4
         interface: #M5
     exportMapId: #M6
@@ -48644,11 +48644,11 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredMethods
-          foo: #M7
+          foo: #M7(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -48663,7 +48663,7 @@ mixin A {
     interfaceName: A
     methodName: foo
     expectedId: #M1
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -48689,7 +48689,7 @@ mixin A {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M7
+              foo: #M7(new)
         interfaces
           A
             requestedConstructors
@@ -48791,11 +48791,11 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M8
+          bar: #M8(new)
           foo: #M2
         interface: #M3
     exportMapId: #M4
@@ -48899,13 +48899,13 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          foo: #M8
+          foo: #M8(new)
         declaredSetters
-          foo=: #M9
+          foo=: #M9(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -48920,7 +48920,7 @@ mixin A {
     interfaceName: A
     fieldName: foo
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -48944,9 +48944,9 @@ mixin A {
         instances
           A
             requestedDeclaredFields
-              foo: #M8
+              foo: #M8(new)
             requestedDeclaredSetters
-              foo=: #M9
+              foo=: #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -49043,14 +49043,14 @@ mixin A {
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M10
+          bar: #M10(new)
           foo: #M2
         declaredSetters
-          bar=: #M11
+          bar=: #M11(new)
           foo=: #M4
         interface: #M5
     exportMapId: #M6
@@ -49154,16 +49154,16 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-      B: #M7
-        interface: #M8
-    exportMapId: #M9
+      B: #M7(new)
+        interface: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       A: #M0
-      B: #M7
+      B: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -49257,16 +49257,16 @@ class B {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         interface: #M1
-      B: #M5
-        interface: #M6
-    exportMapId: #M7
+      B: #M5(new)
+        interface: #M6(new)
+    exportMapId: #M7(new)
     exportMap
       A: #M0
-      B: #M5
+      B: #M5(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -49292,7 +49292,7 @@ class B {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
           A: #M0
           A=: <null>
@@ -49369,12 +49369,12 @@ double foo() {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredFunctions
-      foo: #M5
-    exportMapId: #M6
+      foo: #M5(new)
+    exportMapId: #M6(new)
     exportMap
-      foo: #M5
+      foo: #M5(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -49382,23 +49382,23 @@ double foo() {}
     libraryUri: package:test/a.dart
     name: foo
     expectedId: #M0
-    actualId: #M5
+    actualId: #M5(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredGetters
-      x: #M7
+      x: #M7(new)
     declaredVariables
-      x: #M8
-    exportMapId: #M9
+      x: #M8(new)
+    exportMapId: #M9(new)
     exportMap
-      x: #M7
+      x: #M7(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
-          foo: #M5
+          foo: #M5(new)
           foo=: <null>
         reExportDeprecatedOnly
           foo: false
@@ -49471,13 +49471,13 @@ double bar() {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredFunctions
-      bar: #M6
+      bar: #M6(new)
       foo: #M1
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
-      bar: #M6
+      bar: #M6(new)
       foo: #M1
   requirements
 [operation] reuseLinkedBundle
@@ -49564,17 +49564,17 @@ int get foo => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       bar: #M0
-      foo: #M6
+      foo: #M6(new)
     declaredVariables
       bar: #M1
-      foo: #M7
-    exportMapId: #M8
+      foo: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       bar: #M0
-      foo: #M6
+      foo: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -49584,7 +49584,7 @@ int get foo => 0;
     libraryUri: package:test/a.dart
     name: foo
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -49599,14 +49599,14 @@ int get foo => 0;
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          foo: #M6
+          foo: #M6(new)
           foo=: <null>
         reExportDeprecatedOnly
           foo: false
         requestedDeclaredVariables
-          foo: #M7
+          foo: #M7(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -49696,17 +49696,17 @@ int get baz => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       bar: #M0
-      baz: #M6
+      baz: #M6(new)
     declaredVariables
       bar: #M1
-      baz: #M7
-    exportMapId: #M8
+      baz: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       bar: #M0
-      baz: #M6
+      baz: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -49828,17 +49828,17 @@ int get foo => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/b.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredGetters
       bar: #M3
-      foo: #M10
+      foo: #M10(new)
     declaredVariables
       bar: #M4
-      foo: #M11
-    exportMapId: #M12
+      foo: #M11(new)
+    exportMapId: #M12(new)
     exportMap
       bar: #M3
-      foo: #M10
+      foo: #M10(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -49848,7 +49848,7 @@ int get foo => 0;
     libraryUri: package:test/b.dart
     name: foo
     expectedId: <null>
-    actualId: #M10
+    actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -49873,9 +49873,9 @@ int get foo => 0;
           foo: false
       package:test/b.dart
         libraryMetadataId: #M9
-        exportMapId: #M12
+        exportMapId: #M12(new)
         exportMap
-          foo: #M10
+          foo: #M10(new)
           foo=: <null>
         reExportDeprecatedOnly
           foo: false
@@ -49999,17 +49999,17 @@ int get prefix => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       foo: #M0
-      prefix: #M7
+      prefix: #M7(new)
     declaredVariables
       foo: #M1
-      prefix: #M8
-    exportMapId: #M9
+      prefix: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       foo: #M0
-      prefix: #M7
+      prefix: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -50019,7 +50019,7 @@ int get prefix => 0;
     libraryUri: package:test/a.dart
     name: prefix
     expectedId: <null>
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -50046,13 +50046,13 @@ int get prefix => 0;
     libraries
       package:test/a.dart
         libraryMetadataId: #M6
-        exportMapId: #M9
+        exportMapId: #M9(new)
         exportMap
           foo: #M0
           foo=: <null>
           int: <null>
           int=: <null>
-          prefix: #M7
+          prefix: #M7(new)
           prefix=: <null>
         reExportDeprecatedOnly
           foo: false
@@ -50126,14 +50126,14 @@ double get a => 1.2;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      a: #M6
+      a: #M6(new)
     declaredVariables
-      a: #M7
-    exportMapId: #M8
+      a: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      a: #M6
+      a: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -50141,23 +50141,23 @@ double get a => 1.2;
     libraryUri: package:test/a.dart
     name: a
     expectedId: #M0
-    actualId: #M6
+    actualId: #M6(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredGetters
-      x: #M9
+      x: #M9(new)
     declaredVariables
-      x: #M10
-    exportMapId: #M11
+      x: #M10(new)
+    exportMapId: #M11(new)
     exportMap
-      x: #M9
+      x: #M9(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          a: #M6
+          a: #M6(new)
           a=: <null>
         reExportDeprecatedOnly
           a: false
@@ -50233,17 +50233,17 @@ double get b => 1.2;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M8
+      b: #M8(new)
     declaredVariables
       a: #M2
-      b: #M9
-    exportMapId: #M10
+      b: #M9(new)
+    exportMapId: #M10(new)
     exportMap
       a: #M0
-      b: #M8
+      b: #M8(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -50333,17 +50333,17 @@ set foo(int _) {}
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       foo: #M0
     declaredSetters
-      foo=: #M6
+      foo=: #M6(new)
     declaredVariables
       foo: #M1
-    exportMapId: #M7
+    exportMapId: #M7(new)
     exportMap
       foo: #M0
-      foo=: #M6
+      foo=: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -50353,7 +50353,7 @@ set foo(int _) {}
     libraryUri: package:test/a.dart
     name: foo=
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -50368,10 +50368,10 @@ set foo(int _) {}
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M7
+        exportMapId: #M7(new)
         exportMap
           foo: #M0
-          foo=: #M6
+          foo=: #M6(new)
         reExportDeprecatedOnly
           foo: false
           foo=: false
@@ -50478,16 +50478,16 @@ final _foo = 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      _foo: #M6
+      _foo: #M6(new)
       a: #M0
     declaredVariables
-      _foo: #M7
+      _foo: #M7(new)
       a: #M1
-    exportMapId: #M8
+    exportMapId: #M8(new)
     exportMap
-      _foo: #M6
+      _foo: #M6(new)
       a: #M0
   requirements
 [operation] reuseLinkedBundle
@@ -50498,7 +50498,7 @@ final _foo = 0;
     libraryUri: package:test/a.dart
     name: _foo
     expectedId: <null>
-    actualId: #M6
+    actualId: #M6(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -50515,14 +50515,14 @@ final _foo = 0;
     libraries
       package:test/a.dart
         libraryMetadataId: #M5
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          _foo: #M6
+          _foo: #M6(new)
           _foo=: <null>
         reExportDeprecatedOnly
           _foo: false
         requestedDeclaredGetters
-          _foo: #M6
+          _foo: #M6(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -50612,17 +50612,17 @@ const c = 1;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1
+    hashForRequirements: #H1(new)
     declaredGetters
       a: #M4
-      c: #M7
+      c: #M7(new)
     declaredVariables
       a: #M5
-      c: #M8
+      c: #M8(new)
     exportMapId: #M3
     exportMap
       a: #M4
-      c: #M7
+      c: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -50709,11 +50709,11 @@ const a = m.e;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H1
+    hashForRequirements: #H1(new)
     declaredGetters
       a: #M4
     declaredVariables
-      a: #M7
+      a: #M7(new)
     exportMapId: #M3
     exportMap
       a: #M4
@@ -50724,14 +50724,14 @@ const a = m.e;
     libraryUri: package:test/a.dart
     name: a
     expectedId: #M5
-    actualId: #M7
+    actualId: #M7(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       b: #M0
     declaredVariables
-      b: #M8
+      b: #M8(new)
     exportMapId: #M2
     exportMap
       b: #M0
@@ -50745,14 +50745,14 @@ const a = m.e;
         reExportDeprecatedOnly
           a: false
         requestedDeclaredVariables
-          a: #M7
+          a: #M7(new)
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
   topLevelIdMismatch
     libraryUri: package:test/a.dart
     name: a
     expectedId: #M5
-    actualId: #M7
+    actualId: #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -50770,7 +50770,7 @@ const a = m.e;
         reExportDeprecatedOnly
           a: false
         requestedDeclaredVariables
-          a: #M7
+          a: #M7(new)
 [status] idle
 ''',
     );
@@ -50860,14 +50860,14 @@ final a = 1.2;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredGetters
-      a: #M7
+      a: #M7(new)
     declaredVariables
-      a: #M8
-    exportMapId: #M9
+      a: #M8(new)
+    exportMapId: #M9(new)
     exportMap
-      a: #M7
+      a: #M7(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/b.dart
@@ -50876,45 +50876,45 @@ final a = 1.2;
     exportedUri: package:test/a.dart
     name: a
     expectedId: #M0
-    actualId: #M7
+    actualId: #M7(new)
 [operation] linkLibraryCycle
   package:test/b.dart
-    hashForRequirements: #H4
-    exportMapId: #M10
+    hashForRequirements: #H4(new)
+    exportMapId: #M10(new)
     exportMap
-      a: #M7
+      a: #M7(new)
     reExportMap
-      a: #M7
+      a: #M7(new)
     exportedLibraryUris: package:test/a.dart
   requirements
     exportRequirements
       package:test/b.dart
         exports
           package:test/a.dart
-            a: #M7
+            a: #M7(new)
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
   topLevelIdMismatch
     libraryUri: package:test/b.dart
     name: a
     expectedId: #M0
-    actualId: #M7
+    actualId: #M7(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H5
+    hashForRequirements: #H5(new)
     declaredGetters
-      x: #M11
+      x: #M11(new)
     declaredVariables
-      x: #M12
-    exportMapId: #M13
+      x: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      x: #M11
+      x: #M11(new)
   requirements
     libraries
       package:test/b.dart
-        exportMapId: #M10
+        exportMapId: #M10(new)
         exportMap
-          a: #M7
+          a: #M7(new)
           a=: <null>
         reExportDeprecatedOnly
           a: false
@@ -50987,14 +50987,14 @@ final a = 1.2;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      a: #M6
+      a: #M6(new)
     declaredVariables
-      a: #M7
-    exportMapId: #M8
+      a: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      a: #M6
+      a: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -51002,23 +51002,23 @@ final a = 1.2;
     libraryUri: package:test/a.dart
     name: a
     expectedId: #M0
-    actualId: #M6
+    actualId: #M6(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredGetters
-      x: #M9
+      x: #M9(new)
     declaredVariables
-      x: #M10
-    exportMapId: #M11
+      x: #M10(new)
+    exportMapId: #M11(new)
     exportMap
-      x: #M9
+      x: #M9(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          a: #M6
+          a: #M6(new)
           a=: <null>
         reExportDeprecatedOnly
           a: false
@@ -51109,14 +51109,14 @@ typedef B = double;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredTypeAliases
       A: #M0
-      B: #M6
-    exportMapId: #M7
+      B: #M6(new)
+    exportMapId: #M7(new)
     exportMap
       A: #M0
-      B: #M6
+      B: #M6(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -51206,12 +51206,12 @@ typedef A = double;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredTypeAliases
-      A: #M5
-    exportMapId: #M6
+      A: #M5(new)
+    exportMapId: #M6(new)
     exportMap
-      A: #M5
+      A: #M5(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -51219,21 +51219,21 @@ typedef A = double;
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M5
+    actualId: #M5(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredFunctions
-      foo: #M7
-    exportMapId: #M8
+      foo: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      foo: #M7
+      foo: #M7(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
-          A: #M5
+          A: #M5(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -51243,7 +51243,7 @@ typedef A = double;
     libraryUri: package:test/a.dart
     name: A
     expectedId: #M0
-    actualId: #M5
+    actualId: #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -51258,9 +51258,9 @@ typedef A = double;
     libraries
       package:test/a.dart
         libraryMetadataId: #M4
-        exportMapId: #M6
+        exportMapId: #M6(new)
         exportMap
-          A: #M5
+          A: #M5(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -51357,11 +51357,11 @@ typedef B = A;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M8
+          named: #M8(new)
         interface: #M2
     declaredTypeAliases
       B: #M3
@@ -51379,7 +51379,7 @@ typedef B = A;
     interfaceName: A
     constructorName: named
     expectedId: #M1
-    actualId: #M8
+    actualId: #M8(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -51403,7 +51403,7 @@ typedef B = A;
         interfaces
           A
             requestedConstructors
-              named: #M8
+              named: #M8(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -94407,17 +94407,17 @@ final h = 0;
   package:test/a.dart
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       g: #M3
-      h: #M6
+      h: #M6(new)
     declaredVariables
       g: #M4
-      h: #M7
-    exportMapId: #M8
+      h: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       g: #M3
-      h: #M6
+      h: #M6(new)
 ''');
   }
 
@@ -94514,25 +94514,25 @@ class X extends B {}
 [operation] reuseLinkedBundle SDK
 [operation] linkLibraryCycle
   package:foo/foo.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      A: #M6
-        interface: #M7
-      A2: #M8
-        interface: #M9
-    exportMapId: #M10
+      A: #M6(new)
+        interface: #M7(new)
+      A2: #M8(new)
+        interface: #M9(new)
+    exportMapId: #M10(new)
     exportMap
-      A: #M6
-      A2: #M8
+      A: #M6(new)
+      A2: #M8(new)
 [operation] linkLibraryCycle
   package:bar/bar.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredClasses
-      B: #M11
-        interface: #M12
-    exportMapId: #M13
+      B: #M11(new)
+        interface: #M12(new)
+    exportMapId: #M13(new)
     exportMap
-      B: #M11
+      B: #M11(new)
 ''');
     }
 
@@ -94657,17 +94657,17 @@ import 'package:bar/bar.dart';
   package:foo/foo.dart
 [operation] linkLibraryCycle
   package:bar/bar.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredClasses
-      B: #M4
-        interface: #M5
-    exportMapId: #M6
+      B: #M4(new)
+        interface: #M5(new)
+    exportMapId: #M6(new)
     exportMap
-      B: #M4
+      B: #M4(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
-    exportMapId: #M7
+    hashForRequirements: #H3(new)
+    exportMapId: #M7(new)
 ''');
     }
   }
@@ -104189,13 +104189,13 @@ void bar() {}
 [operation] reuseLinkedBundle SDK
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H1
+    hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2
+      bar: #M2(new)
       foo: #M0
-    exportMapId: #M3
+    exportMapId: #M3(new)
     exportMap
-      bar: #M2
+      bar: #M2(new)
       foo: #M0
 ''');
   }
@@ -110061,8 +110061,8 @@ double get a => 0;
   topLevelIdMismatch
     libraryUri: package:test/a.dart
     name: a
-    expectedId: #M0
-    actualId: #M1
+    expectedId: #M0(new)
+    actualId: #M1(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -110508,8 +110508,8 @@ double get a => 0;
   topLevelIdMismatch
     libraryUri: package:test/a.dart
     name: a
-    expectedId: #M0
-    actualId: #M1
+    expectedId: #M0(new)
+    actualId: #M1(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -110856,17 +110856,17 @@ int get b => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M7
+      b: #M7(new)
     declaredVariables
       a: #M1
-      b: #M8
-    exportMapId: #M9
+      b: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       a: #M0
-      b: #M7
+      b: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -110940,8 +110940,8 @@ double get a => 0;
   topLevelIdMismatch
     libraryUri: package:test/a.dart
     name: a
-    expectedId: #M0
-    actualId: #M1
+    expectedId: #M0(new)
+    actualId: #M1(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -111157,17 +111157,17 @@ int get b => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M7
+      b: #M7(new)
     declaredVariables
       a: #M1
-      b: #M8
-    exportMapId: #M9
+      b: #M8(new)
+    exportMapId: #M9(new)
     exportMap
       a: #M0
-      b: #M7
+      b: #M7(new)
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -111243,14 +111243,14 @@ double get a => 1.2;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      a: #M6
+      a: #M6(new)
     declaredVariables
-      a: #M7
-    exportMapId: #M8
+      a: #M7(new)
+    exportMapId: #M8(new)
     exportMap
-      a: #M6
+      a: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -111258,23 +111258,23 @@ double get a => 1.2;
     libraryUri: package:test/a.dart
     name: a
     expectedId: #M0
-    actualId: #M6
+    actualId: #M6(new)
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H3
+    hashForRequirements: #H3(new)
     declaredGetters
-      x: #M9
+      x: #M9(new)
     declaredVariables
-      x: #M10
-    exportMapId: #M11
+      x: #M10(new)
+    exportMapId: #M11(new)
     exportMap
-      x: #M9
+      x: #M9(new)
   requirements
     libraries
       package:test/a.dart
-        exportMapId: #M8
+        exportMapId: #M8(new)
         exportMap
-          a: #M6
+          a: #M6(new)
           a=: <null>
         reExportDeprecatedOnly
           a: false
@@ -111402,17 +111402,17 @@ int get b => 0;
 [status] working
 [operation] linkLibraryCycle
   package:test/a.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
       a: #M0
-      b: #M6
+      b: #M6(new)
     declaredVariables
       a: #M1
-      b: #M7
-    exportMapId: #M8
+      b: #M7(new)
+    exportMapId: #M8(new)
     exportMap
       a: #M0
-      b: #M6
+      b: #M6(new)
   requirements
 [operation] checkLinkedBundleRequirements
   package:test/test.dart
@@ -111636,14 +111636,14 @@ final v = B();
   package:test/b.dart
 [operation] linkLibraryCycle
   package:test/test.dart
-    hashForRequirements: #H2
+    hashForRequirements: #H2(new)
     declaredGetters
-      v: #M7
+      v: #M7(new)
     declaredVariables
-      v: #M8
-    exportMapId: #M9
+      v: #M8(new)
+    exportMapId: #M9(new)
     exportMap
-      v: #M7
+      v: #M7(new)
   requirements
     libraries
       package:test/b.dart
@@ -111656,7 +111656,7 @@ final v = B();
         interfaces
           B
             requestedConstructors
-              new: #M10
+              new: #M10(new)
 ''');
   }
 
@@ -113351,9 +113351,9 @@ void f(A _) {}
   requirements
     libraries
       package:test/bar.dart
-        exportMapId: #M2
+        exportMapId: #M2(new)
         exportMap
-          A: #M3
+          A: #M3(new)
           A=: <null>
         reExportDeprecatedOnly
           A: false
@@ -113368,7 +113368,7 @@ void f(A _) {}
   Future<void> _runChangeScenario({
     required _FineOperation operation,
     Future<void> Function(AnalysisDriver)? beforeInitialOperation,
-    String? expectedInitialEvents,
+    required String expectedInitialEvents,
     required List<File> Function() updateFiles,
     required String expectedUpdatedEvents,
   }) async {
@@ -113404,13 +113404,8 @@ void f(A _) {}
         collector.getLibraryByUri('T1', 'package:test/test.dart');
     }
 
-    if (expectedInitialEvents != null) {
-      setId('expectedInitialEvents');
-      await assertEventsText(collector, expectedInitialEvents);
-    } else {
-      await collector.nextStatusIdle();
-      collector.take();
-    }
+    setId('expectedInitialEvents');
+    await assertEventsText(collector, expectedInitialEvents);
 
     var updatedFiles = updateFiles();
     for (var updatedFile in updatedFiles) {
@@ -113438,7 +113433,7 @@ void f(A _) {}
     required String testCode,
     required _FineOperation operation,
     Future<void> Function(AnalysisDriver)? beforeInitialOperation,
-    String? expectedInitialEvents,
+    required String expectedInitialEvents,
     required String updatedA,
     required String expectedUpdatedEvents,
   }) async {
@@ -113491,8 +113486,6 @@ void f(A _) {}
     if (expectedInitialDriverState != null) {
       assertDriverStateString(testFile, expectedInitialDriverState);
     }
-
-    idProvider.markBaseline();
 
     if (updateFiles != null) {
       var updatedFiles = updateFiles();
@@ -113578,6 +113571,11 @@ mixin _EventsMixin {
   final DriverEventsPrinterConfiguration configuration =
       DriverEventsPrinterConfiguration();
 
+  /// Prints the events accumulated by [collector], and compares the text with
+  /// [expected].
+  ///
+  /// Manifest IDs and hashes that were not printed by an earlier invocation
+  /// in the same test are printed with `(new)` attached.
   Future<void> assertEventsText(
     DriverEventCollector collector,
     String expected,
@@ -113602,6 +113600,7 @@ mixin _EventsMixin {
       elementPrinter: elementPrinter,
       idProvider: collector.idProvider,
     ).write(events);
+    collector.idProvider.markBaseline();
 
     var actual = buffer.toString();
     if (actual != expected) {

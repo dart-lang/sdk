@@ -616,6 +616,12 @@ abstract class RuleVisitorRegistry2 {
     AstVisitor2 visitor,
   );
 
+  @experimental
+  void addCommentReferenceTypeArgumentList(
+    AbstractAnalysisRule rule,
+    AstVisitor2 visitor,
+  );
+
   void addCompilationUnit(AbstractAnalysisRule rule, AstVisitor2 visitor);
 
   @experimental

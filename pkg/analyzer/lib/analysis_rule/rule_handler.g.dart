@@ -269,6 +269,15 @@ abstract interface class CommentReferenceHandler implements RuleHandler {
   void handleCommentReference(CommentReference node);
 }
 
+/// The handler of [CommentReferenceTypeArgumentList] nodes.
+@experimental
+abstract interface class CommentReferenceTypeArgumentListHandler
+    implements RuleHandler {
+  void handleCommentReferenceTypeArgumentList(
+    CommentReferenceTypeArgumentList node,
+  );
+}
+
 /// The handler of [CompilationUnit] nodes.
 @experimental
 abstract interface class CompilationUnitHandler implements RuleHandler {

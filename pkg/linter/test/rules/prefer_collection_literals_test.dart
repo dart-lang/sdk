@@ -18,6 +18,16 @@ class PreferCollectionLiteralsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.prefer_collection_literals;
 
+  test_annotation() async {
+    await assertDiagnostics(
+      r'''
+@Map()
+void f() {}
+''',
+      [error(diag.constWithNonConst, 1, 5)],
+    );
+  }
+
   test_assignment() async {
     await assertNoDiagnostics(r'''
 import 'dart:collection';
@@ -148,6 +158,44 @@ void f() {
 ''');
   }
 
+  test_linkedHashMap_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+import 'dart:collection';
+LinkedHashMap<int, int> m = .new();
+''');
+  }
+
+  test_linkedHashMap_dotShorthand_asyncExpressionBody() async {
+    await assertNoDiagnostics(r'''
+import 'dart:collection';
+Future<LinkedHashMap<int, int>> f() async => .new();
+''');
+  }
+
+  test_linkedHashMap_dotShorthand_futureOr() async {
+    await assertNoDiagnostics(r'''
+import 'dart:async';
+import 'dart:collection';
+FutureOr<LinkedHashMap<int, int>> m = .new();
+''');
+  }
+
+  test_linkedHashMap_dotShorthand_listElement() async {
+    await assertNoDiagnostics(r'''
+import 'dart:collection';
+var list = <LinkedHashMap<int, int>>[.new()];
+''');
+  }
+
+  test_linkedHashMap_dotShorthand_switchExpression() async {
+    await assertNoDiagnostics(r'''
+import 'dart:collection';
+LinkedHashMap<int, int> f(int x) => switch (x) {
+  _ => .new(),
+};
+''');
+  }
+
   test_linkedHashMap_unnamedConstructor() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'dart:collection';
@@ -174,6 +222,20 @@ void f() {
   g([!LinkedHashMap<int, int>()!]);
 }
 void g(Map<int, int> p) {}
+''');
+  }
+
+  test_linkedHashSet_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+import 'dart:collection';
+LinkedHashSet<int> s = .new();
+''');
+  }
+
+  test_linkedHashSet_dotShorthand_from_listElement() async {
+    await assertNoDiagnostics(r'''
+import 'dart:collection';
+var list = <LinkedHashSet<int>>[.from([1])];
 ''');
   }
 
@@ -347,6 +409,12 @@ Map<int, int> m = [!.new()!];
 ''');
   }
 
+  test_map_dotShorthand_identity() async {
+    await assertNoDiagnostics(r'''
+Map<int, int> m = .identity();
+''');
+  }
+
   test_map_explicitNew() async {
     await assertDiagnosticsFromMarkup(r'''
 var m = [!Map<int, int>.new()!];
@@ -452,9 +520,39 @@ Iterable<LinkedHashSet<int>> f() sync* {
 ''');
   }
 
+  test_set_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+Set<int> s = [!.new()!];
+''');
+  }
+
   test_set_dotShorthand_from() async {
     await assertDiagnosticsFromMarkup(r'''
 Set<int> s = [!.from([1])!];
+''');
+  }
+
+  test_set_dotShorthand_from_iterable() async {
+    await assertNoDiagnostics(r'''
+Set<int> f(Iterable<int> i) => .from(i);
+''');
+  }
+
+  test_set_dotShorthand_identity() async {
+    await assertNoDiagnostics(r'''
+Set<int> s = .identity();
+''');
+  }
+
+  test_set_dotShorthand_of() async {
+    await assertDiagnosticsFromMarkup(r'''
+Set<int> s = [!.of([1])!];
+''');
+  }
+
+  test_set_explicitNew() async {
+    await assertDiagnosticsFromMarkup(r'''
+var s = [!Set<int>.new()!];
 ''');
   }
 

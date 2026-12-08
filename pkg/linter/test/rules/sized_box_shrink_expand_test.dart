@@ -20,6 +20,17 @@ class SizedBoxShrinkExpandTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.sized_box_shrink_expand;
 
+  test_annotation() async {
+    // Known false negative: annotations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+import 'package:flutter/widgets.dart';
+
+@SizedBox(width: 0, height: 0)
+void f() {}
+''');
+  }
+
   test_dotShorthand() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'package:flutter/widgets.dart';

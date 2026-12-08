@@ -33,12 +33,32 @@ void f() {}
     );
   }
 
+  test_dotShorthand_futureNew_null() async {
+    await assertDiagnostics(
+      r'''
+Future<int> f() => .new(null);
+''',
+      [error(diag.argumentTypeNotAssignable, 24, 4), lint(24, 4)],
+    );
+  }
+
   test_dotShorthand_listGenerate_null() async {
     await assertDiagnostics(
       r'''
 List<int> f() => .generate(3, null);
 ''',
       [error(diag.argumentTypeNotAssignable, 30, 4), lint(30, 4)],
+    );
+  }
+
+  test_dotShorthand_timer_null() async {
+    await assertDiagnostics(
+      r'''
+import 'dart:async';
+
+Timer t = .new(Duration.zero, null);
+''',
+      [error(diag.argumentTypeNotAssignable, 52, 4), lint(52, 4)],
     );
   }
 
@@ -65,6 +85,17 @@ void f() {
 }
 ''',
       [error(diag.argumentTypeNotAssignable, 52, 4), lint(52, 4)],
+    );
+  }
+
+  test_futureNew_null() async {
+    await assertDiagnostics(
+      r'''
+void f() {
+  Future.new(null);
+}
+''',
+      [error(diag.argumentTypeNotAssignable, 24, 4), lint(24, 4)],
     );
   }
 

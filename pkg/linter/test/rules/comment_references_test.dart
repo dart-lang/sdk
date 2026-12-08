@@ -124,11 +124,61 @@ class C {}
 ''');
   }
 
+  test_markdown_referenceLink_shortcut_question() async {
+    await assertNoDiagnostics(r'''
+/// A link to [rfc?] hash function.
+///
+/// [rfc?]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
   test_markdown_referenceLink_shortcut_twoPeriods() async {
     await assertNoDiagnostics(r'''
 /// A link to [rfc.rfc.rfc][] hash function.
 ///
 /// [rfc.rfc.rfc]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_typeArguments() async {
+    await assertNoDiagnostics(r'''
+/// A link to [rfc<rfc>], [rfc<rfc,rfc>], and [rfc<rfc, rfc>].
+///
+/// [rfc<rfc>]: http://tools.ietf.org/html/rfc6234
+/// [rfc<rfc,rfc>]: http://tools.ietf.org/html/rfc6234
+/// [rfc<rfc, rfc>]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_typeArguments_differentSpacing() async {
+    // CommonMark collapses runs of whitespace in link labels but does not
+    // remove it, so `[rfc<rfc, rfc>]` does not match the `[rfc<rfc,rfc>]:`
+    // definition, is not a link, and the unresolved `rfc` is reported.
+    await assertDiagnosticsFromMarkup(r'''
+/// A link to [[!rfc!]<rfc, rfc>].
+///
+/// [rfc<rfc,rfc>]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_typeArguments_twoPeriods() async {
+    await assertNoDiagnostics(r'''
+/// A link to [a.b.c<d>].
+///
+/// [a.b.c<d>]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_whitespaceNotRemoved() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// See [Foo Bar] and [[!FooBar!]].
+///
+/// [Foo Bar]: https://example.com
 class C {}
 ''');
   }

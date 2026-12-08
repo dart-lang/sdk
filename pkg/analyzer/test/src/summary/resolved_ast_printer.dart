@@ -509,6 +509,16 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
   }
 
   @override
+  void visitCommentReferenceTypeArgumentList(
+    CommentReferenceTypeArgumentList node,
+  ) {
+    _sink.writeln('CommentReferenceTypeArgumentList');
+    _sink.withIndent(() {
+      _writeNamedChildEntities(node);
+    });
+  }
+
+  @override
   void visitCompilationUnit(covariant CompilationUnitImpl node) {
     _sink.writeln('CompilationUnit');
     _sink.withIndent(() {

@@ -505,6 +505,11 @@ abstract class AstVisitor2<R> {
   @experimental
   R? visitCommentReferenceComponent(CommentReferenceComponent node);
 
+  @experimental
+  R? visitCommentReferenceTypeArgumentList(
+    CommentReferenceTypeArgumentList node,
+  );
+
   R? visitCompilationUnit(CompilationUnit node);
 
   @experimental

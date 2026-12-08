@@ -159,6 +159,16 @@ void f(int? v, int? p) {
 ''');
   }
 
+  test_constructorArgument_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A.value(int? p);
+}
+
+A f(int? i) => .value(i[!!!]);
+''');
+  }
+
   test_constructorCall_optionalPositionalArgument() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {

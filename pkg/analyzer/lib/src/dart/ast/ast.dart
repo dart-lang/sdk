@@ -9621,11 +9621,16 @@ abstract final class CommentReferableExpression implements Expression {}
 sealed class CommentReferableExpressionImpl extends ExpressionImpl
     implements CommentReferableExpression {}
 
-/// A reference to a Dart element that is found within a documentation comment.
+/// A reference to a Dart element that is found within a documentation comment,
+/// written between `[` and `]`, which aren't part of the node.
 ///
 ///     commentReference ::=
-///         '[' [CommentReferenceComponent]
-///             ('.' [CommentReferenceComponent])* ']'
+///         [CommentReferenceComponent] ('.' [CommentReferenceComponent])* '?'?
+///
+/// Any component can have type arguments, such as `[Map<String, int>]` or
+/// `[List<int>.filled]`, and each type argument is itself a
+/// [CommentReference]. Type arguments and `?` don't affect which declarations
+/// the components select.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class CommentReference implements AstNode {
   /// The written names or operators, in source order.
@@ -9633,6 +9638,10 @@ abstract final class CommentReference implements AstNode {
   NodeList<CommentReferenceComponent> get components;
 
   /// The element selected by the final component, or `null` if unresolved.
+  ///
+  /// For a reference with type arguments, this is the generic declaration,
+  /// for example the class `Map` for `[Map<String, int>]`, or the constructor
+  /// `List.filled` for `[List<int>.filled]`.
   @experimental
   Element? get element;
 
@@ -9647,6 +9656,11 @@ abstract final class CommentReference implements AstNode {
   /// created for it.
   @Deprecated("Support for 'new' in comment references has been removed.")
   Token? get newKeyword;
+
+  /// The `?` that makes the referenced type nullable, or `null` if there is
+  /// none.
+  @experimental
+  Token? get question;
 }
 
 /// A written name or operator in a documentation comment reference.
@@ -9658,7 +9672,8 @@ abstract final class CommentReferenceComponent implements AstNode {
   /// This is `null` before resolution or when lookup fails.
   Element? get element;
 
-  /// The identifier, `new`, or user-definable operator token.
+  /// The identifier, `new`, user-definable operator, or, in a type argument,
+  /// `void` token.
   Token get name;
 
   /// The optional `operator` keyword preceding an operator name.
@@ -9666,6 +9681,9 @@ abstract final class CommentReferenceComponent implements AstNode {
 
   /// The preceding period, or `null` for the first component.
   Token? get period;
+
+  /// The type arguments written after [name], or `null` if there are none.
+  CommentReferenceTypeArgumentList? get typeArguments;
 }
 
 @GenerateNodeImpl(
@@ -9674,6 +9692,7 @@ abstract final class CommentReferenceComponent implements AstNode {
     GenerateNodeProperty('period'),
     GenerateNodeProperty('operatorKeyword'),
     GenerateNodeProperty('name'),
+    GenerateNodeProperty('typeArguments'),
   ],
 )
 final class CommentReferenceComponentImpl extends AstNodeImpl
@@ -9690,6 +9709,9 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
   @override
   final Token name;
 
+  @generated
+  CommentReferenceTypeArgumentListImpl? _typeArguments;
+
   Element? _element;
 
   ScopeLookupResult? scopeLookupResult;
@@ -9702,7 +9724,10 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
     required this.period,
     required this.operatorKeyword,
     required this.name,
-  });
+    required CommentReferenceTypeArgumentListImpl? typeArguments,
+  }) : _typeArguments = typeArguments {
+    _becomeParentOf2(typeArguments);
+  }
 
   @generated
   @override
@@ -9726,11 +9751,23 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
   @generated
   @override
   Token get endToken {
+    if (typeArguments case var typeArguments?) {
+      return typeArguments.endToken;
+    }
     return name;
   }
 
   @override
   bool get isSynthetic => name.isSynthetic;
+
+  @generated
+  @override
+  CommentReferenceTypeArgumentListImpl? get typeArguments => _typeArguments;
+
+  @generated
+  set typeArguments(CommentReferenceTypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf2(typeArguments);
+  }
 
   @V1Ast()
   SimpleIdentifierImpl get v1Projection {
@@ -9757,7 +9794,8 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
   ChildEntities get _childEntities2 => ChildEntities()
     ..addToken('period', period)
     ..addToken('operatorKeyword', operatorKeyword)
-    ..addToken('name', name);
+    ..addToken('name', name)
+    ..addNode('typeArguments', typeArguments);
 
   @generated
   @V1Ast('The V2 counterpart is accept2.')
@@ -9773,6 +9811,26 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
       visitor.visitCommentReferenceComponent(this);
 
   @generated
+  @override
+  void removeChild(AstNodeImpl oldNode) {
+    if (identical(typeArguments, oldNode)) {
+      typeArguments = null;
+      return;
+    }
+    super.removeChild(oldNode);
+  }
+
+  @generated
+  @override
+  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
+    if (identical(typeArguments, oldNode)) {
+      typeArguments = newNode as CommentReferenceTypeArgumentListImpl?;
+      return;
+    }
+    super.replaceChild(oldNode, newNode);
+  }
+
+  @generated
   @V1Ast('The V2 counterpart is visitChildren2.')
   @override
   void visitChildren(AstVisitor visitor) {
@@ -9782,12 +9840,29 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
   @generated
   @experimental
   @override
-  void visitChildren2(AstVisitor2 visitor) {}
+  void visitChildren2(AstVisitor2 visitor) {
+    typeArguments?.accept2(visitor);
+  }
 
   /// Visits the children of this node.
+  ///
+  /// If a specific hook is provided for a child, it is called instead of
+  /// dispatching the [visitor] to the child. It is the responsibility of the
+  /// hook to visit the child.
   @generated
   @experimental
-  void visitChildrenWithHooks(AstVisitor2 visitor) {}
+  void visitChildrenWithHooks(
+    AstVisitor2 visitor, {
+    void Function(CommentReferenceTypeArgumentListImpl)? visitTypeArguments,
+  }) {
+    if (typeArguments case var typeArguments?) {
+      if (visitTypeArguments != null) {
+        visitTypeArguments(typeArguments);
+      } else {
+        typeArguments.accept2(visitor);
+      }
+    }
+  }
 
   @generated
   @V1Ast('The V2 counterpart is _childContainingRange2.')
@@ -9799,6 +9874,11 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
   @generated
   @override
   AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
+    if (typeArguments case var typeArguments?) {
+      if (typeArguments._containsOffset(rangeOffset, rangeEnd)) {
+        return typeArguments;
+      }
+    }
     return null;
   }
 }
@@ -9806,6 +9886,7 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
 @GenerateNodeImpl(
   childEntitiesOrder: [
     GenerateNodeProperty('components'),
+    GenerateNodeProperty('question'),
     GenerateNodeProperty('isSynthetic'),
   ],
 )
@@ -9818,6 +9899,10 @@ final class CommentReferenceImpl extends AstNodeImpl
 
   @generated
   @override
+  final Token? question;
+
+  @generated
+  @override
   final bool isSynthetic;
 
   @V1Ast()
@@ -9826,6 +9911,7 @@ final class CommentReferenceImpl extends AstNodeImpl
   @generated
   new({
     required List<CommentReferenceComponentImpl> components,
+    required this.question,
     required this.isSynthetic,
   }) {
     this.components._initialize(this, components);
@@ -9837,6 +9923,9 @@ final class CommentReferenceImpl extends AstNodeImpl
     if (components.beginToken case var result?) {
       return result;
     }
+    if (question case var question?) {
+      return question;
+    }
     throw StateError('Expected at least one non-null');
   }
 
@@ -9846,6 +9935,9 @@ final class CommentReferenceImpl extends AstNodeImpl
   @generated
   @override
   Token get endToken {
+    if (question case var question?) {
+      return question;
+    }
     if (components.endToken case var result?) {
       return result;
     }
@@ -9889,8 +9981,9 @@ final class CommentReferenceImpl extends AstNodeImpl
 
   @generated
   @override
-  ChildEntities get _childEntities2 =>
-      ChildEntities()..addNodeList('components', components);
+  ChildEntities get _childEntities2 => ChildEntities()
+    ..addNodeList('components', components)
+    ..addToken('question', question);
 
   @generated
   @V1Ast('The V2 counterpart is accept2.')
@@ -9968,6 +10061,175 @@ final class CommentReferenceImpl extends AstNodeImpl
   @override
   AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
     if (components._elementContainingRange(rangeOffset, rangeEnd)
+        case var result?) {
+      return result;
+    }
+    return null;
+  }
+}
+
+/// The type arguments of a component of a documentation comment reference.
+///
+///     commentReferenceTypeArgumentList ::=
+///         '<' [CommentReference] (',' [CommentReference])* '>'
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+abstract final class CommentReferenceTypeArgumentList implements AstNode {
+  /// The type arguments, each a reference to a type.
+  NodeList<CommentReference> get arguments;
+
+  /// The left angle bracket.
+  Token get leftBracket;
+
+  /// The right angle bracket.
+  Token get rightBracket;
+}
+
+@GenerateNodeImpl(
+  api: AstNodeApi.v2,
+  childEntitiesOrder: [
+    GenerateNodeProperty('leftBracket'),
+    GenerateNodeProperty('arguments'),
+    GenerateNodeProperty('rightBracket'),
+  ],
+)
+final class CommentReferenceTypeArgumentListImpl extends AstNodeImpl
+    implements CommentReferenceTypeArgumentList {
+  @generated
+  @override
+  final Token leftBracket;
+
+  @generated
+  @override
+  final NodeListImpl<CommentReferenceImpl> arguments = NodeListImpl._();
+
+  @generated
+  @override
+  final Token rightBracket;
+
+  @generated
+  new({
+    required this.leftBracket,
+    required List<CommentReferenceImpl> arguments,
+    required this.rightBracket,
+  }) {
+    this.arguments._initialize(this, arguments);
+  }
+
+  @generated
+  @override
+  Token get beginToken {
+    return leftBracket;
+  }
+
+  @generated
+  @override
+  Token get endToken {
+    return rightBracket;
+  }
+
+  @generated
+  @override
+  AstNodeApi get _astNodeApi => AstNodeApi.v2;
+
+  @generated
+  @V1Ast('The V2 counterpart is _childEntities2.')
+  @override
+  ChildEntities get _childEntities {
+    throw StateError(
+      'CommentReferenceTypeArgumentList is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @override
+  ChildEntities get _childEntities2 => ChildEntities()
+    ..addToken('leftBracket', leftBracket)
+    ..addNodeList('arguments', arguments)
+    ..addToken('rightBracket', rightBracket);
+
+  @generated
+  @V1Ast('The V2 counterpart is accept2.')
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    throw StateError(
+      'CommentReferenceTypeArgumentList is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @experimental
+  @override
+  E? accept2<E>(AstVisitor2<E> visitor) =>
+      visitor.visitCommentReferenceTypeArgumentList(this);
+
+  @generated
+  @override
+  void removeChild(AstNodeImpl oldNode) {
+    if (arguments.containsChild(oldNode)) {
+      throw UnsupportedError(
+        "Cannot remove child 'arguments' because NodeList cannot be resized.",
+      );
+    }
+    super.removeChild(oldNode);
+  }
+
+  @generated
+  @override
+  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
+    if (arguments.replaceChild(oldNode, newNode)) {
+      return;
+    }
+    super.replaceChild(oldNode, newNode);
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is visitChildren2.')
+  @override
+  void visitChildren(AstVisitor visitor) {
+    throw StateError(
+      'CommentReferenceTypeArgumentList is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @experimental
+  @override
+  void visitChildren2(AstVisitor2 visitor) {
+    arguments.accept2(visitor);
+  }
+
+  /// Visits the children of this node.
+  ///
+  /// If a specific hook is provided for a child, it is called instead of
+  /// dispatching the [visitor] to the child. It is the responsibility of the
+  /// hook to visit the child.
+  @generated
+  @experimental
+  void visitChildrenWithHooks(
+    AstVisitor2 visitor, {
+    void Function(NodeListImpl<CommentReferenceImpl>)? visitArguments,
+  }) {
+    if (visitArguments != null) {
+      visitArguments(arguments);
+    } else {
+      arguments.accept2(visitor);
+    }
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is _childContainingRange2.')
+  @override
+  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
+    throw StateError(
+      'CommentReferenceTypeArgumentList is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @override
+  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
+    if (arguments._elementContainingRange(rangeOffset, rangeEnd)
         case var result?) {
       return result;
     }

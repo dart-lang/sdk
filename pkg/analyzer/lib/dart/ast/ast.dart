@@ -96,6 +96,7 @@ export 'package:analyzer/src/dart/ast/ast.dart'
         CommentReferableExpression,
         CommentReference,
         CommentReferenceComponent,
+        CommentReferenceTypeArgumentList,
         CompilationUnit,
         CompilationUnitMember,
         CompoundAssignment,

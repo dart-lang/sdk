@@ -17,16 +17,33 @@ class CommentReferenceResolver {
   void resolve(CommentReferenceImpl commentReference) {
     _typeAnalyzer.diagnosticReporter.lockLevel++;
     try {
-      var components = commentReference.components;
-      if (components.length == 1) {
-        components.single.element = _resolveUnqualified(components.single);
-      } else if (components.length == 2) {
-        _resolveTwoComponents(components[0], components[1]);
-      } else if (components.length == 3) {
-        _resolveThreeComponents(components[0], components[1], components[2]);
-      }
+      _resolve(commentReference);
     } finally {
       _typeAnalyzer.diagnosticReporter.lockLevel--;
+    }
+  }
+
+  /// Resolves the components of [reference], and then the type arguments of
+  /// each component, which are references themselves.
+  ///
+  /// Type arguments don't affect which declarations the components select:
+  /// `[List<int>.filled]` selects the same constructor as `[List.filled]`.
+  void _resolve(CommentReferenceImpl reference) {
+    var components = reference.components;
+    if (components.length == 1) {
+      components.single.element = _resolveUnqualified(components.single);
+    } else if (components.length == 2) {
+      _resolveTwoComponents(components[0], components[1]);
+    } else if (components.length == 3) {
+      _resolveThreeComponents(components[0], components[1], components[2]);
+    }
+
+    for (var component in components) {
+      if (component.typeArguments case var typeArguments?) {
+        for (var argument in typeArguments.arguments) {
+          _resolve(argument);
+        }
+      }
     }
   }
 
