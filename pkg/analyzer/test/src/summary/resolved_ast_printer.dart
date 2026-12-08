@@ -505,6 +505,9 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
       _writeElement('element', node.element);
+      if (node.lookupInterface case var lookupInterface?) {
+        _writeElement('lookupInterface', lookupInterface);
+      }
     });
   }
 

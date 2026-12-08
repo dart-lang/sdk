@@ -2019,6 +2019,7 @@ package:analyzer/dart/ast/ast.dart:
     question (getter: Token?, experimental)
   CommentReferenceComponent (class extends Object implements AstNode, abstract, final, experimental):
     element (getter: Element?)
+    lookupInterface (getter: InterfaceElement?)
     name (getter: Token)
     operatorKeyword (getter: Token?)
     period (getter: Token?)
