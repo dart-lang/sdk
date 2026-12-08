@@ -20,6 +20,12 @@
   `jsAny as FutureOr<JSObject>` or `futureOrJSString is FutureOr<JSString>`,
   and to report type tests involving nested `FutureOr`s, e.g.
   `futureOrFutureOrJSString is FutureOr<JSAny>`.
+- update `invalid_runtime_check_with_js_interop_types` to report invalid type
+  tests between a class whose supertypes contain JS interop types and a type
+  that doesn't, e.g. `d is R<String>` where `class D extends R<JSString> {}`.
+- update `invalid_runtime_check_with_js_interop_types` to report `is` checks
+  against unrelated user JS interop types that are nested in other types, e.g.
+  `List<JSObject> l; l is List<A>` with `extension type A(JSObject _) {}`.
 
 # 3.13.0
 
