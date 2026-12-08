@@ -15,7 +15,7 @@ typedef BodyBuilderCreator = BodyBuilder Function({
   InternalVariable? thisVariable,
   List<TypeParameter>? thisTypeParameters,
   required Uri uri,
-  required AssignedVariablesImpl assignedVariables,
+  required FlowAnalysisPrePassImpl flowAnalysisPrePass,
   required TypeEnvironment typeEnvironment,
   required ConstantContext constantContext,
 });
@@ -54,7 +54,7 @@ class ResolverForTesting extends Resolver {
       thisVariable: thisVariable,
       thisTypeParameters: thisTypeParameters,
       uri: context.fileUri,
-      assignedVariables: context.assignedVariables,
+      flowAnalysisPrePass: context.flowAnalysisPrePass,
       typeEnvironment: context.typeEnvironment,
       constantContext: constantContext,
     );
@@ -65,7 +65,7 @@ class _ResolverContext {
   final SourceLibraryBuilder libraryBuilder;
   final TypeInferrer typeInferrer;
   final TypeEnvironment typeEnvironment;
-  final AssignedVariablesImpl assignedVariables;
+  final FlowAnalysisPrePassImpl flowAnalysisPrePass;
   final ExtensionScope extensionScope;
   final Uri fileUri;
 
@@ -76,7 +76,7 @@ class _ResolverContext {
     required this.libraryBuilder,
     required this.typeInferrer,
     required this.typeEnvironment,
-    required this.assignedVariables,
+    required this.flowAnalysisPrePass,
     required this.extensionScope,
     required this.fileUri,
   });
@@ -96,12 +96,13 @@ class _ResolverContext {
       dataForTesting: inferenceDataForTesting,
     );
     TypeEnvironment typeEnvironment = typeInferrer.typeSchemaEnvironment;
-    AssignedVariablesImpl assignedVariables = typeInferrer.assignedVariables;
+    FlowAnalysisPrePassImpl flowAnalysisPrePass =
+        typeInferrer.flowAnalysisPrePass;
     return new _ResolverContext._(
       libraryBuilder: libraryBuilder,
       typeInferrer: typeInferrer,
       typeEnvironment: typeEnvironment,
-      assignedVariables: assignedVariables,
+      flowAnalysisPrePass: flowAnalysisPrePass,
       extensionScope: extensionScope,
       fileUri: fileUri,
     );

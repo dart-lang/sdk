@@ -1,4 +1,4 @@
-// Copyright (c) 2019, the Dart project authors. Please see the AUTHORS file
+// Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
@@ -11,7 +11,7 @@ tryCatch(int a, int b) {
   } on String {
     // Note: flow analysis doesn't need to track variables assigned, captured,
     // or declared inside of catch blocks.  So we don't create an
-    // AssignedVariables node for this catch block, and consequently the
+    // FlowAnalysisPrePass node for this catch block, and consequently the
     // assignment to `b` and declaration of `d` are considered to belong to the
     // enclosing function.
     b = 0;

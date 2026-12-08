@@ -51,12 +51,12 @@ import '../type_inference/type_inferrer.dart'
 import '../type_inference/type_schema.dart';
 import '../util/expression_evaluation_helpers.dart';
 import '../util/helpers.dart';
-import 'assigned_variables_impl.dart';
 import 'benchmarker.dart' show Benchmarker, BenchmarkSubdivides;
 import 'body_builder.dart';
 import 'body_builder_context.dart';
 import 'expression_compilation_data.dart';
 import 'external_ast_helper.dart' as extern;
+import 'flow_analysis_pre_pass_impl.dart';
 import 'internal_ast.dart';
 import 'internal_ast_helper.dart' as intern;
 
@@ -495,7 +495,7 @@ class Resolver {
       List<FormalParameterBuilder>? formals = bodyBuilderContext.formals;
       _SuperParameterArguments? superParameterArguments =
           _createSuperParameterArguments(
-            assignedVariables: context.typeInferrer.assignedVariables,
+            flowAnalysisPrePass: context.typeInferrer.flowAnalysisPrePass,
             formals: formals,
           );
       _declareFormals(
@@ -956,7 +956,7 @@ class Resolver {
               );
               // We don't actually pass it to the body builder which would
               // declares the normal parameters so do it here.
-              context.assignedVariables.declare(result.variable);
+              context.flowAnalysisPrePass.declare(result.variable);
 
               // Register it in the expression evaluation helper too so it can
               // actually be used on otherwise failed lookups.
@@ -1231,7 +1231,7 @@ class Resolver {
       thisVariable: thisVariable,
       thisTypeParameters: thisTypeParameters,
       uri: context.fileUri,
-      assignedVariables: context.assignedVariables,
+      flowAnalysisPrePass: context.flowAnalysisPrePass,
       typeEnvironment: context.typeEnvironment,
       constantContext: constantContext,
       internalThisVariable: internalThisVariable,
@@ -1239,7 +1239,7 @@ class Resolver {
   }
 
   _SuperParameterArguments? _createSuperParameterArguments({
-    required AssignedVariablesImpl assignedVariables,
+    required FlowAnalysisPrePassImpl flowAnalysisPrePass,
     required List<FormalParameterBuilder>? formals,
   }) {
     if (formals == null) {
@@ -1257,7 +1257,7 @@ class Resolver {
               intern.createNamedExpression(
                 formal.name,
                 _createVariableGet(
-                  assignedVariables: assignedVariables,
+                  flowAnalysisPrePass: flowAnalysisPrePass,
                   variable: formal.variable,
                   fileOffset: formal.fileOffset,
                 ),
@@ -1271,7 +1271,7 @@ class Resolver {
           (superParametersAsArguments ??= []).add(
             new SuperPositionalArgument(
               _createVariableGet(
-                assignedVariables: assignedVariables,
+                flowAnalysisPrePass: flowAnalysisPrePass,
                 variable: formal.variable,
                 fileOffset: formal.fileOffset,
               ),
@@ -1293,12 +1293,12 @@ class Resolver {
   /// Helper method to create a [VariableGet] of the [variable] using
   /// [fileOffset] as the file offset.
   InternalExpression _createVariableGet({
-    required AssignedVariablesImpl assignedVariables,
+    required FlowAnalysisPrePassImpl flowAnalysisPrePass,
     required InternalVariable variable,
     required int fileOffset,
   }) {
     if (variable is! InternalLocalFunctionVariable && !variable.isWildcard) {
-      assignedVariables.read(variable);
+      flowAnalysisPrePass.read(variable);
     }
     return intern.createVariableGet(variable, fileOffset: fileOffset);
   }
@@ -1426,17 +1426,17 @@ class Resolver {
     required InternalThisVariable? internalThisVariable,
     required bool forPrimaryConstructor,
   }) {
-    AssignedVariablesImpl assignedVariables = context.assignedVariables;
+    FlowAnalysisPrePassImpl flowAnalysisPrePass = context.flowAnalysisPrePass;
 
     // Create variable get expressions for super parameters before finishing
     // the analysis of the assigned variables. Creating the expressions later
     // that point results in a flow analysis error.
     _SuperParameterArguments? superParameterArguments =
         _createSuperParameterArguments(
-          assignedVariables: assignedVariables,
+          flowAnalysisPrePass: flowAnalysisPrePass,
           formals: bodyBuilderContext.formals,
         );
-    assignedVariables.finish();
+    flowAnalysisPrePass.finish();
 
     _declareFormals(
       typeInferrer: context.typeInferrer,

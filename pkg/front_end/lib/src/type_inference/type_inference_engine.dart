@@ -3,7 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_operations.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/type_analyzer_operations.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/type_constraint.dart'
     as shared;
@@ -20,9 +20,9 @@ import 'package:kernel/type_algebra.dart';
 import 'package:kernel/type_environment.dart';
 
 import '../base/extension_scope.dart';
-import '../kernel/assigned_variables_impl.dart';
 import '../kernel/benchmarker.dart' show Benchmarker;
 import '../kernel/exhaustiveness.dart';
+import '../kernel/flow_analysis_pre_pass_impl.dart';
 import '../kernel/hierarchy/hierarchy_builder.dart' show ClassHierarchyBuilder;
 import '../kernel/hierarchy/members_builder.dart' show ClassMembersBuilder;
 import '../kernel/implicit_field_type.dart';
@@ -388,20 +388,20 @@ class TypeInferenceEngineImpl extends TypeInferenceEngine {
     required ExtensionScope extensionScope,
     InferenceDataForTesting? dataForTesting,
   }) {
-    AssignedVariablesImpl assignedVariables;
+    FlowAnalysisPrePassImpl flowAnalysisPrePass;
     bool isClosureContextLoweringEnabled =
         libraryBuilder.loader.isClosureContextLoweringEnabled;
     if (dataForTesting != null) {
       // Coverage-ignore-block(suite): Not run.
-      dataForTesting.flowAnalysisResult.assignedVariables =
-          new AssignedVariablesForTesting<InternalNode, InternalVariable>();
-      assignedVariables = new AssignedVariablesImpl(
-        dataForTesting.flowAnalysisResult.assignedVariables!,
+      dataForTesting.flowAnalysisResult.flowAnalysisPrePass =
+          new FlowAnalysisPrePassForTesting<InternalNode, InternalVariable>();
+      flowAnalysisPrePass = new FlowAnalysisPrePassImpl(
+        dataForTesting.flowAnalysisResult.flowAnalysisPrePass!,
         isClosureContextLoweringEnabled: isClosureContextLoweringEnabled,
       );
     } else {
-      assignedVariables = new AssignedVariablesImpl(
-        new AssignedVariables<InternalNode, InternalVariable>(),
+      flowAnalysisPrePass = new FlowAnalysisPrePassImpl(
+        new FlowAnalysisPrePass<InternalNode, InternalVariable>(),
         isClosureContextLoweringEnabled: isClosureContextLoweringEnabled,
       );
     }
@@ -411,7 +411,7 @@ class TypeInferenceEngineImpl extends TypeInferenceEngine {
         thisType,
         libraryBuilder,
         extensionScope,
-        assignedVariables,
+        flowAnalysisPrePass,
         dataForTesting,
       );
     }
@@ -421,7 +421,7 @@ class TypeInferenceEngineImpl extends TypeInferenceEngine {
       thisType,
       libraryBuilder,
       extensionScope,
-      assignedVariables,
+      flowAnalysisPrePass,
       dataForTesting,
       benchmarker!,
     );
@@ -460,8 +460,8 @@ class FlowAnalysisResult {
   final List<InternalNode> definitelyUnassignedNodes = [];
 
   /// The assigned variables information that computed for the member.
-  AssignedVariablesForTesting<InternalNode, InternalVariable>?
-  assignedVariables;
+  FlowAnalysisPrePassForTesting<InternalNode, InternalVariable>?
+  flowAnalysisPrePass;
 
   /// For each expression that led to an error because it was not promoted, a
   /// string describing the reason it was not promoted.

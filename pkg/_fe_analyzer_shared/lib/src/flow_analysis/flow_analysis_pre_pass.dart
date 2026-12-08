@@ -1,10 +1,10 @@
-// Copyright (c) 2022, the Dart project authors. Please see the AUTHORS file
+// Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'promotion_key_store.dart';
+import '../type_inference/promotion_key_store.dart';
 
-/// [AssignedVariables] is a helper class capable of computing the set of
+/// [FlowAnalysisPrePass] is a helper class capable of computing the set of
 /// variables that are potentially written to, and potentially captured by
 /// closures, at various locations inside the code being analyzed.  This class
 /// should be used prior to running flow analysis, to compute the sets of
@@ -31,31 +31,32 @@ import 'promotion_key_store.dart';
 /// write, and later pass the result to [write].
 ///
 /// Then, in the second phase, the client may make queries using
-/// [AssignedVariablesForTesting.capturedAnywhere],
-/// [AssignedVariablesForTesting.writtenInNode],
-/// [AssignedVariablesForTesting.capturedInNode], and [writtenAfter].
+/// [FlowAnalysisPrePassForTesting.capturedAnywhere],
+/// [FlowAnalysisPrePassForTesting.writtenInNode],
+/// [FlowAnalysisPrePassForTesting.capturedInNode], and [writtenAfter].
 ///
 /// We use the term "node" to refer generally to a loop statement, switch
 /// statement, try statement, loop collection element, local function, or
 /// closure.
-class AssignedVariables<Node extends Object, Variable extends Object> {
+class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   /// Mapping from a node to the info for that node.
-  final Map<Node, AssignedVariablesNodeInfo> _info =
-      new Map<Node, AssignedVariablesNodeInfo>.identity();
+  final Map<Node, FlowAnalysisPrePassNodeInfo> _info =
+      new Map<Node, FlowAnalysisPrePassNodeInfo>.identity();
 
   /// Info for the variables written or captured anywhere in the code being
   /// analyzed.
-  final AssignedVariablesNodeInfo anywhere = new AssignedVariablesNodeInfo();
+  final FlowAnalysisPrePassNodeInfo anywhere =
+      new FlowAnalysisPrePassNodeInfo();
 
   /// Stack of info for nodes that have been entered but not yet left.
-  final List<AssignedVariablesNodeInfo> _stack = [
-    new AssignedVariablesNodeInfo(),
+  final List<FlowAnalysisPrePassNodeInfo> _stack = [
+    new FlowAnalysisPrePassNodeInfo(),
   ];
 
   /// When assertions are enabled, the set of info objects that have been
   /// retrieved by [deferNode] but not yet sent to [storeInfo].
-  final Set<AssignedVariablesNodeInfo> _deferredInfos =
-      new Set<AssignedVariablesNodeInfo>.identity();
+  final Set<FlowAnalysisPrePassNodeInfo> _deferredInfos =
+      new Set<FlowAnalysisPrePassNodeInfo>.identity();
 
   /// Keeps track of whether [finish] has been called.
   bool _isFinished = false;
@@ -150,7 +151,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   /// switch expression should not.
   void beginNode() {
     assert(!_isFinished);
-    _stack.add(new AssignedVariablesNodeInfo().._parent = _stack.last);
+    _stack.add(new FlowAnalysisPrePassNodeInfo().._parent = _stack.last);
   }
 
   /// This method should be called after [finish], to record that the function
@@ -166,7 +167,9 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   ///
   /// Must be called before [writtenAfter] is queried for [info] or for
   /// anything nested inside it.
-  void confirmDeferredFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+  void confirmDeferredFunctionLiteralArgument(
+    FlowAnalysisPrePassNodeInfo info,
+  ) {
     assert(_isFinished);
     assert(
       info._writeCountAtArgumentListEnd != null,
@@ -216,17 +219,17 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   /// time, the caller should pass the returned data to [storeInfo].
   ///
   /// See [beginNode] for more details.
-  AssignedVariablesNodeInfo deferNode({
+  FlowAnalysisPrePassNodeInfo deferNode({
     bool isClosureOrLateVariableInitializer = false,
     bool isLoop = false,
   }) {
     assert(!_isFinished);
-    AssignedVariablesNodeInfo info = _stack.removeLast();
+    FlowAnalysisPrePassNodeInfo info = _stack.removeLast();
     info.read.removeAll(info.declared);
     info.written.removeAll(info.declared);
     info.readCaptured.removeAll(info.declared);
     info.captured.removeAll(info.declared);
-    AssignedVariablesNodeInfo last = _stack.last;
+    FlowAnalysisPrePassNodeInfo last = _stack.last;
     last.read.addAll(info.read);
     last.written.addAll(info.written);
     last.readCaptured.addAll(info.readCaptured);
@@ -258,8 +261,8 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   /// calls.
   void discardNode() {
     assert(!_isFinished);
-    AssignedVariablesNodeInfo discarded = _stack.removeLast();
-    AssignedVariablesNodeInfo last = _stack.last;
+    FlowAnalysisPrePassNodeInfo discarded = _stack.removeLast();
+    FlowAnalysisPrePassNodeInfo last = _stack.last;
     last.declared.addAll(discarded.declared);
     last.read.addAll(discarded.read);
     last.written.addAll(discarded.written);
@@ -341,7 +344,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
       Set<Variable?> vars(Set<PromotionKey> keys) => {
         for (PromotionKey key in keys) promotionKeyStore.variableForKey(key),
       };
-      AssignedVariablesNodeInfo last = _stack.last;
+      FlowAnalysisPrePassNodeInfo last = _stack.last;
       Set<PromotionKey> undeclaredReads = last.read.difference(last.declared);
       assert(
         undeclaredReads.isEmpty,
@@ -365,7 +368,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   }
 
   /// Queries the information stored for the given [node].
-  AssignedVariablesNodeInfo getInfoForNode(Node node) {
+  FlowAnalysisPrePassNodeInfo getInfoForNode(Node node) {
     return _info[node] ??
         (throw new StateError(
           'No information for $node (${node.hashCode}) in '
@@ -394,8 +397,8 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     assert(!_isFinished);
     assert(_stack.length >= 2);
     PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
-    AssignedVariablesNodeInfo enclosing = _stack[_stack.length - 2];
-    AssignedVariablesNodeInfo current = _stack.last;
+    FlowAnalysisPrePassNodeInfo enclosing = _stack[_stack.length - 2];
+    FlowAnalysisPrePassNodeInfo current = _stack.last;
     bool wasDeclared = enclosing.declared.remove(variableKey);
     assert(wasDeclared, 'Variable not declared in the enclosing node');
     current.declared.add(variableKey);
@@ -416,13 +419,13 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   /// This is used by the front end when building for-elements in lists, maps,
   /// and sets; their initializers are partially built after building their
   /// loop conditions but before completely building their bodies.
-  AssignedVariablesNodeInfo popNode() {
+  FlowAnalysisPrePassNodeInfo popNode() {
     assert(!_isFinished);
     return _stack.removeLast();
   }
 
   /// Call this method to un-do the effect of [popNode].
-  void pushNode(AssignedVariablesNodeInfo node) {
+  void pushNode(FlowAnalysisPrePassNodeInfo node) {
     assert(!_isFinished);
     _stack.add(node);
   }
@@ -441,7 +444,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   ///
   /// If type inference later defers the function literal, it should call
   /// [confirmDeferredFunctionLiteralArgument].
-  void recordFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+  void recordFunctionLiteralArgument(FlowAnalysisPrePassNodeInfo info) {
     assert(!_isFinished);
     assert(
       info._writeCountAtEnd != null,
@@ -472,7 +475,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   // as recording it for [writtenAfter]. That would prevent clients from
   // doing only half of the work.
   void recordImplicitLoopWrite(
-    AssignedVariablesNodeInfo loopInfo,
+    FlowAnalysisPrePassNodeInfo loopInfo,
     Variable variable,
   ) {
     assert(!_isFinished);
@@ -492,7 +495,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
 
   /// This method may be called at any time between a call to [deferNode] and
   /// the call to [finish], to store assigned variable info for the node.
-  void storeInfo(Node node, AssignedVariablesNodeInfo info) {
+  void storeInfo(Node node, FlowAnalysisPrePassNodeInfo info) {
     assert(!_isFinished);
     // Caller should not try to store the same piece of info more than once.
     assert(_deferredInfos.remove(info));
@@ -502,7 +505,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   @override
   String toString() {
     StringBuffer sb = new StringBuffer();
-    sb.write('AssignedVariables(');
+    sb.write('FlowAnalysisPrePass(');
     _printOn(sb);
     sb.write(')');
     return sb.toString();
@@ -544,8 +547,8 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   ///
   /// (Writes in other functions don't need to be accounted for, because a
   /// variable that's written in a function other than the one that declares
-  /// it is in the [AssignedVariablesNodeInfo.captured] set of [anywhere]. So
-  /// this query doesn't need to account for closures being invoked at
+  /// it is in the [FlowAnalysisPrePassNodeInfo.captured] set of [anywhere].
+  /// So this query doesn't need to account for closures being invoked at
   /// arbitrary times. The result may nonetheless include some variables that
   /// are only written after the node in other functions.)
   ///
@@ -567,12 +570,12 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   /// iteration, since each loop iteration has fresh copies of them.
   ///
   /// May only be called after [finish].
-  Set<PromotionKey> writtenAfter(AssignedVariablesNodeInfo info) {
+  Set<PromotionKey> writtenAfter(FlowAnalysisPrePassNodeInfo info) {
     assert(_isFinished);
     return info._writtenAfter ??= _computeWrittenAfter(info);
   }
 
-  Set<PromotionKey> _computeWrittenAfter(AssignedVariablesNodeInfo info) {
+  Set<PromotionKey> _computeWrittenAfter(FlowAnalysisPrePassNodeInfo info) {
     int? writeCountAtEnd = info._writeCountAtEnd;
     assert(
       writeCountAtEnd != null,
@@ -594,7 +597,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
       // function literal is created (see
       // [confirmDeferredFunctionLiteralArgument]).
       for (
-        AssignedVariablesNodeInfo? node = info;
+        FlowAnalysisPrePassNodeInfo? node = info;
         node != null;
         node = node._parent
       )
@@ -642,7 +645,7 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
     // for-in loop, only when the "closure-creation-order" feature is enabled,
     // since otherwise `writtenAfter` isn't used.)
     for (
-      AssignedVariablesNodeInfo? ancestor = info._parent;
+      FlowAnalysisPrePassNodeInfo? ancestor = info._parent;
       ancestor != null;
       ancestor = ancestor._parent
     ) {
@@ -663,11 +666,14 @@ class AssignedVariables<Node extends Object, Variable extends Object> {
   }
 }
 
-/// Extension of [AssignedVariables] intended for use in tests.  This class
+/// Extension of [FlowAnalysisPrePass] intended for use in tests.  This class
 /// exposes the results of the analysis so that they can be tested directly.
 /// Not intended to be used by clients of flow analysis.
-class AssignedVariablesForTesting<Node extends Object, Variable extends Object>
-    extends AssignedVariables<Node, Variable> {
+class FlowAnalysisPrePassForTesting<
+  Node extends Object,
+  Variable extends Object
+>
+    extends FlowAnalysisPrePass<Node, Variable> {
   Set<PromotionKey> get capturedAnywhere => anywhere.captured;
 
   Set<PromotionKey> get declaredAtTopLevel => _stack.first.declared;
@@ -695,7 +701,7 @@ class AssignedVariablesForTesting<Node extends Object, Variable extends Object>
   @override
   String toString() {
     StringBuffer sb = new StringBuffer();
-    sb.write('AssignedVariablesForTesting(');
+    sb.write('FlowAnalysisPrePassForTesting(');
     _printOn(sb);
     sb.write(')');
     return sb.toString();
@@ -707,7 +713,7 @@ class AssignedVariablesForTesting<Node extends Object, Variable extends Object>
   /// Queries [writtenAfter] for [node], or returns `null` if [node] is not a
   /// closure, local function, or late variable initializer.
   Set<PromotionKey>? writtenAfterNode(Node node) {
-    AssignedVariablesNodeInfo info = getInfoForNode(node);
+    FlowAnalysisPrePassNodeInfo info = getInfoForNode(node);
     if (info._writeCountAtEnd == null) return null;
     return writtenAfter(info);
   }
@@ -715,8 +721,8 @@ class AssignedVariablesForTesting<Node extends Object, Variable extends Object>
   Set<PromotionKey> writtenInNode(Node node) => getInfoForNode(node).written;
 }
 
-/// Information tracked by [AssignedVariables] for a single node.
-class AssignedVariablesNodeInfo {
+/// Information tracked by [FlowAnalysisPrePass] for a single node.
+class FlowAnalysisPrePassNodeInfo {
   /// The set of local variables that are potentially read in the node.
   final Set<PromotionKey> read = {};
 
@@ -736,19 +742,19 @@ class AssignedVariablesNodeInfo {
 
   /// The info for the node that was on top of the stack when this node was
   /// begun, or `null` for the outermost node.
-  AssignedVariablesNodeInfo? _parent;
+  FlowAnalysisPrePassNodeInfo? _parent;
 
   /// Whether this node is a loop (or a switch statement containing a labeled
-  /// case). See the `isLoop` parameter of [AssignedVariables.endNode].
+  /// case). See the `isLoop` parameter of [FlowAnalysisPrePass.endNode].
   bool _isLoop = false;
 
   /// Variables that are implicitly written at the start of each iteration of
   /// this loop, or `null` if there are none. See
-  /// [AssignedVariables.recordImplicitLoopWrite].
+  /// [FlowAnalysisPrePass.recordImplicitLoopWrite].
   Set<PromotionKey>? _implicitLoopWrites;
 
   /// If this node is a closure, local function, or late variable initializer,
-  /// the innermost arm (see [AssignedVariables.beginArm]) enclosing it, or
+  /// the innermost arm (see [FlowAnalysisPrePass.beginArm]) enclosing it, or
   /// `null` if there is no such arm. Note that this arm need not belong to the
   /// innermost exclusive group enclosing the node (e.g. if the node is in a
   /// switch case guard, and the switch is in the "then" branch of an if
@@ -757,29 +763,29 @@ class AssignedVariablesNodeInfo {
 
   /// Whether this node is a function literal argument that has been deferred
   /// by type inference. See
-  /// [AssignedVariables.confirmDeferredFunctionLiteralArgument].
+  /// [FlowAnalysisPrePass.confirmDeferredFunctionLiteralArgument].
   bool _isDeferredFunctionLiteralArgument = false;
 
   /// If this node is a function literal argument, the number of writes that
   /// had been recorded at the end of the enclosing argument list. See
-  /// [AssignedVariables.recordFunctionLiteralArgument].
+  /// [FlowAnalysisPrePass.recordFunctionLiteralArgument].
   int? _writeCountAtArgumentListEnd;
 
   /// If this node is a closure, local function, or late variable initializer,
   /// the number of writes that had been recorded at the end of it.
   int? _writeCountAtEnd;
 
-  /// Cached result of [AssignedVariables.writtenAfter].
+  /// Cached result of [FlowAnalysisPrePass.writtenAfter].
   Set<PromotionKey>? _writtenAfter;
 
   @override
   String toString() =>
-      'AssignedVariablesNodeInfo(written=$written, captured=$captured, '
+      'FlowAnalysisPrePassNodeInfo(written=$written, captured=$captured, '
       'declared=$declared)';
 }
 
-/// Information tracked by [AssignedVariables] for a single arm of an
-/// exclusive group (see [AssignedVariables.beginArm]).
+/// Information tracked by [FlowAnalysisPrePass] for a single arm of an
+/// exclusive group (see [FlowAnalysisPrePass.beginArm]).
 class _Arm {
   /// The exclusive group containing this arm.
   final _ExclusiveGroup group;
@@ -787,17 +793,17 @@ class _Arm {
   /// The innermost arm enclosing this one, or `null` if there is no such arm.
   final _Arm? parent;
 
-  /// The value of [AssignedVariables._writeCount] at the end of this arm, or
+  /// The value of [FlowAnalysisPrePass._writeCount] at the end of this arm, or
   /// `null` if the arm hasn't ended yet.
   int? end;
 
   new({required this.group, required this.parent});
 }
 
-/// Information tracked by [AssignedVariables] for a single exclusive group
-/// (see [AssignedVariables.beginExclusiveGroup]).
+/// Information tracked by [FlowAnalysisPrePass] for a single exclusive group
+/// (see [FlowAnalysisPrePass.beginExclusiveGroup]).
 class _ExclusiveGroup {
-  /// The value of [AssignedVariables._writeCount] at the end of this group,
+  /// The value of [FlowAnalysisPrePass._writeCount] at the end of this group,
   /// or `null` if the group hasn't ended yet.
   int? end;
 }

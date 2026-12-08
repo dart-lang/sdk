@@ -626,7 +626,7 @@ class VariableUseGenerator extends Generator {
     // Note: the write to [variable] is registered by
     // `BodyBuilder.handlePatternAssignment`, after the right hand side of the
     // pattern assignment has been built, so that the order of writes seen by
-    // [AssignedVariables] matches evaluation order.
+    // [FlowAnalysisPrePass] matches evaluation order.
     return intern.createAssignedVariablePattern(token.charOffset, variable);
   }
 
@@ -6110,7 +6110,7 @@ class DelayedAssignment extends ContextAwareGenerator {
   ///
   /// This generator may not be built until after code that executes later
   /// has been visited, so the write must be registered at the reserved
-  /// position in order for `AssignedVariables.writtenAfter` to be accurate.
+  /// position in order for `FlowAnalysisPrePass.writtenAfter` to be accurate.
   final int _writeCount;
 
   new(

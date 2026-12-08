@@ -1,12 +1,12 @@
-// Copyright (c) 2019, the Dart project authors. Please see the AUTHORS file
+// Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:io';
 
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/testing/id.dart' show ActualDataMap, Id;
 import 'package:_fe_analyzer_shared/src/testing/id_testing.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/analysis/testing_data.dart';
@@ -19,7 +19,7 @@ import '../util/id_testing_helper.dart';
 main(List<String> args) {
   Directory dataDir = Directory.fromUri(
     Platform.script.resolve(
-      '../../../_fe_analyzer_shared/test/flow_analysis/assigned_variables/'
+      '../../../_fe_analyzer_shared/test/flow_analysis/flow_analysis_pre_pass/'
       'data',
     ),
   );
@@ -28,18 +28,44 @@ main(List<String> args) {
     args: args,
     createUriForFileName: createUriForFileName,
     onFailure: onFailure,
-    runTest: runTestFor(const _AssignedVariablesDataComputer(), [
+    runTest: runTestFor(const _FlowAnalysisPrePassDataComputer(), [
       analyzerDefaultConfig,
     ]),
   );
 }
 
-class _AssignedVariablesDataComputer extends DataComputer<_Data> {
+class _Data {
+  final Set<String> declared;
+
+  final Set<String> read;
+
+  final Set<String> readCaptured;
+
+  final Set<String> assigned;
+
+  final Set<String> captured;
+
+  /// For closures, local functions, and late variable initializers, the
+  /// variables that might be written after the node is created; otherwise
+  /// `null`.
+  final Set<String>? writtenAfter;
+
+  new(
+    this.declared,
+    this.read,
+    this.readCaptured,
+    this.assigned,
+    this.captured, {
+    this.writtenAfter,
+  });
+}
+
+class _FlowAnalysisPrePassDataComputer extends DataComputer<_Data> {
   const new();
 
   @override
   DataInterpreter<_Data> get dataValidator =>
-      const _AssignedVariablesDataInterpreter();
+      const _FlowAnalysisPrePassDataInterpreter();
 
   @override
   void computeUnitData(
@@ -50,41 +76,41 @@ class _AssignedVariablesDataComputer extends DataComputer<_Data> {
     var unitElement = unit.declaredFragment!.element;
     var uri = unitElement.firstFragment.source.uri;
     var flowResult = testingData.uriToFlowAnalysisData[uri]!;
-    _AssignedVariablesDataExtractor(uri, actualMap, flowResult).run(unit);
+    _FlowAnalysisPrePassDataExtractor(uri, actualMap, flowResult).run(unit);
   }
 }
 
-class _AssignedVariablesDataExtractor extends AstDataExtractor<_Data> {
+class _FlowAnalysisPrePassDataExtractor extends AstDataExtractor<_Data> {
   final FlowAnalysisDataForTesting _flowResult;
 
   AstNode? _currentDeclaration;
 
-  AssignedVariablesForTesting<AstNode, PromotableElementImpl>?
-  _currentAssignedVariables;
+  FlowAnalysisPrePassForTesting<AstNode, PromotableElementImpl>?
+  _currentFlowAnalysisPrePass;
 
   new(super.uri, super.actualMap, this._flowResult);
 
   @override
   _Data? computeNodeValue(Id id, AstNode node) {
-    var currentAssignedVariables = _currentAssignedVariables;
-    if (currentAssignedVariables == null) return null;
+    var currentFlowAnalysisPrePass = _currentFlowAnalysisPrePass;
+    if (currentFlowAnalysisPrePass == null) return null;
     if (node == _currentDeclaration) {
       return _Data(
-        _convertVars(currentAssignedVariables.declaredAtTopLevel),
-        _convertVars(currentAssignedVariables.readAnywhere),
-        _convertVars(currentAssignedVariables.readCapturedAnywhere),
-        _convertVars(currentAssignedVariables.writtenAnywhere),
-        _convertVars(currentAssignedVariables.capturedAnywhere),
+        _convertVars(currentFlowAnalysisPrePass.declaredAtTopLevel),
+        _convertVars(currentFlowAnalysisPrePass.readAnywhere),
+        _convertVars(currentFlowAnalysisPrePass.readCapturedAnywhere),
+        _convertVars(currentFlowAnalysisPrePass.writtenAnywhere),
+        _convertVars(currentFlowAnalysisPrePass.capturedAnywhere),
       );
     }
-    if (!currentAssignedVariables.isTracked(node)) return null;
-    var writtenAfter = currentAssignedVariables.writtenAfterNode(node);
+    if (!currentFlowAnalysisPrePass.isTracked(node)) return null;
+    var writtenAfter = currentFlowAnalysisPrePass.writtenAfterNode(node);
     return _Data(
-      _convertVars(currentAssignedVariables.declaredInNode(node)),
-      _convertVars(currentAssignedVariables.readInNode(node)),
-      _convertVars(currentAssignedVariables.readCapturedInNode(node)),
-      _convertVars(currentAssignedVariables.writtenInNode(node)),
-      _convertVars(currentAssignedVariables.capturedInNode(node)),
+      _convertVars(currentFlowAnalysisPrePass.declaredInNode(node)),
+      _convertVars(currentFlowAnalysisPrePass.readInNode(node)),
+      _convertVars(currentFlowAnalysisPrePass.readCapturedInNode(node)),
+      _convertVars(currentFlowAnalysisPrePass.writtenInNode(node)),
+      _convertVars(currentFlowAnalysisPrePass.capturedInNode(node)),
       writtenAfter: writtenAfter == null ? null : _convertVars(writtenAfter),
     );
   }
@@ -118,8 +144,9 @@ class _AssignedVariablesDataExtractor extends AstDataExtractor<_Data> {
     );
   }
 
-  Set<String> _convertVars(Iterable<PromotionKey> x) =>
-      x.map((e) => _currentAssignedVariables!.variableForKey(e).name!).toSet();
+  Set<String> _convertVars(Iterable<PromotionKey> x) => x
+      .map((e) => _currentFlowAnalysisPrePass!.variableForKey(e).name!)
+      .toSet();
 
   void _handlePossibleTopLevelDeclaration(
     AstNode node,
@@ -127,17 +154,17 @@ class _AssignedVariablesDataExtractor extends AstDataExtractor<_Data> {
   ) {
     if (_currentDeclaration == null) {
       _currentDeclaration = node;
-      _currentAssignedVariables = _flowResult.assignedVariables[node];
+      _currentFlowAnalysisPrePass = _flowResult.flowAnalysisPrePass[node];
       callback();
       _currentDeclaration = null;
-      _currentAssignedVariables = null;
+      _currentFlowAnalysisPrePass = null;
     } else {
       callback();
     }
   }
 }
 
-class _AssignedVariablesDataInterpreter implements DataInterpreter<_Data> {
+class _FlowAnalysisPrePassDataInterpreter implements DataInterpreter<_Data> {
   const new();
 
   @override
@@ -186,30 +213,4 @@ class _AssignedVariablesDataInterpreter implements DataInterpreter<_Data> {
     List<String> sortedValues = values.toList()..sort();
     return '{${sortedValues.join(', ')}}';
   }
-}
-
-class _Data {
-  final Set<String> declared;
-
-  final Set<String> read;
-
-  final Set<String> readCaptured;
-
-  final Set<String> assigned;
-
-  final Set<String> captured;
-
-  /// For closures, local functions, and late variable initializers, the
-  /// variables that might be written after the node is created; otherwise
-  /// `null`.
-  final Set<String>? writtenAfter;
-
-  new(
-    this.declared,
-    this.read,
-    this.readCaptured,
-    this.assigned,
-    this.captured, {
-    this.writtenAfter,
-  });
 }

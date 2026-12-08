@@ -1,14 +1,14 @@
-// Copyright (c) 2019, the Dart project authors.  Please see the AUTHORS file
+// Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:io' show Directory, Platform;
 
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/testing/id.dart'
     show Id, IdKind, ActualDataMap;
 import 'package:_fe_analyzer_shared/src/testing/id_testing.dart'
     show DataInterpreter, runTests;
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
 import 'package:front_end/src/kernel/internal_ast.dart';
 import 'package:front_end/src/source/source_loader.dart';
@@ -20,7 +20,7 @@ import 'package:kernel/ast.dart';
 Future<void> main(List<String> args) async {
   Directory dataDir = new Directory.fromUri(
     Platform.script.resolve(
-      '../../../_fe_analyzer_shared/test/flow_analysis/assigned_variables/'
+      '../../../_fe_analyzer_shared/test/flow_analysis/flow_analysis_pre_pass/'
       'data',
     ),
   );
@@ -29,18 +29,18 @@ Future<void> main(List<String> args) async {
     args: args,
     createUriForFileName: createUriForFileName,
     onFailure: onFailure,
-    runTest: runTestFor<_Data>(const AssignedVariablesDataComputer(), [
+    runTest: runTestFor<_Data>(const FlowAnalysisPrePassDataComputer(), [
       defaultCfeConfig,
     ]),
   );
 }
 
-class AssignedVariablesDataComputer extends CfeDataComputer<_Data> {
+class FlowAnalysisPrePassDataComputer extends CfeDataComputer<_Data> {
   const new();
 
   @override
   DataInterpreter<_Data> get dataValidator =>
-      const _AssignedVariablesDataInterpreter();
+      const _FlowAnalysisPrePassDataInterpreter();
 
   /// Function that computes a data mapping for [member].
   ///
@@ -56,45 +56,46 @@ class AssignedVariablesDataComputer extends CfeDataComputer<_Data> {
       testResultData.compilerResult,
       member,
     ) as SourceMemberBuilder;
-    AssignedVariablesForTesting<InternalNode, InternalVariable>?
-    assignedVariables = memberBuilder
+    FlowAnalysisPrePassForTesting<InternalNode, InternalVariable>?
+    flowAnalysisPrePass = memberBuilder
         .dataForTesting!
         .inferenceData
         .flowAnalysisResult
-        .assignedVariables;
-    if (assignedVariables == null) return;
+        .flowAnalysisPrePass;
+    if (flowAnalysisPrePass == null) return;
     member.accept(
-      new AssignedVariablesDataExtractor(
+      new FlowAnalysisPrePassDataExtractor(
         testResultData.compilerResult,
         actualMap,
-        assignedVariables,
+        flowAnalysisPrePass,
       ),
     );
   }
 }
 
-class AssignedVariablesDataExtractor extends CfeDataExtractor<_Data> {
+class FlowAnalysisPrePassDataExtractor extends CfeDataExtractor<_Data> {
   final SourceLoaderDataForTesting _sourceLoaderDataForTesting;
-  final AssignedVariablesForTesting<InternalNode, InternalVariable>
-  _assignedVariables;
+  final FlowAnalysisPrePassForTesting<InternalNode, InternalVariable>
+  _flowAnalysisPrePass;
 
-  new(super.compilerResult, super.actualMap, this._assignedVariables)
+  new(super.compilerResult, super.actualMap, this._flowAnalysisPrePass)
     : _sourceLoaderDataForTesting =
           compilerResult.kernelTargetForTesting!.loader.dataForTesting!;
 
   @override
   _Data computeMemberValue(Id id, Member member) {
     return new _Data(
-      _convertVars(_assignedVariables.declaredAtTopLevel),
-      _convertVars(_assignedVariables.readAnywhere),
-      _convertVars(_assignedVariables.readCapturedAnywhere),
-      _convertVars(_assignedVariables.writtenAnywhere),
-      _convertVars(_assignedVariables.capturedAnywhere),
+      _convertVars(_flowAnalysisPrePass.declaredAtTopLevel),
+      _convertVars(_flowAnalysisPrePass.readAnywhere),
+      _convertVars(_flowAnalysisPrePass.readCapturedAnywhere),
+      _convertVars(_flowAnalysisPrePass.writtenAnywhere),
+      _convertVars(_flowAnalysisPrePass.capturedAnywhere),
     );
   }
 
-  Set<String> _convertVars(Iterable<PromotionKey> x) =>
-      x.map((e) => _assignedVariables.variableForKey(e).cosmeticName!).toSet();
+  Set<String> _convertVars(Iterable<PromotionKey> x) => x
+      .map((e) => _flowAnalysisPrePass.variableForKey(e).cosmeticName!)
+      .toSet();
 
   @override
   _Data? computeNodeValue(Id id, TreeNode node) {
@@ -106,22 +107,22 @@ class AssignedVariablesDataExtractor extends CfeDataExtractor<_Data> {
       default:
     }
     InternalNode? alias = _sourceLoaderDataForTesting.toInternalNode(node);
-    if (alias == null || !_assignedVariables.isTracked(alias)) return null;
-    Set<PromotionKey>? writtenAfter = _assignedVariables.writtenAfterNode(
+    if (alias == null || !_flowAnalysisPrePass.isTracked(alias)) return null;
+    Set<PromotionKey>? writtenAfter = _flowAnalysisPrePass.writtenAfterNode(
       alias,
     );
     return new _Data(
-      _convertVars(_assignedVariables.declaredInNode(alias)),
-      _convertVars(_assignedVariables.readInNode(alias)),
-      _convertVars(_assignedVariables.readCapturedInNode(alias)),
-      _convertVars(_assignedVariables.writtenInNode(alias)),
-      _convertVars(_assignedVariables.capturedInNode(alias)),
+      _convertVars(_flowAnalysisPrePass.declaredInNode(alias)),
+      _convertVars(_flowAnalysisPrePass.readInNode(alias)),
+      _convertVars(_flowAnalysisPrePass.readCapturedInNode(alias)),
+      _convertVars(_flowAnalysisPrePass.writtenInNode(alias)),
+      _convertVars(_flowAnalysisPrePass.capturedInNode(alias)),
       writtenAfter: writtenAfter == null ? null : _convertVars(writtenAfter),
     );
   }
 }
 
-class _AssignedVariablesDataInterpreter implements DataInterpreter<_Data> {
+class _FlowAnalysisPrePassDataInterpreter implements DataInterpreter<_Data> {
   const new();
 
   @override

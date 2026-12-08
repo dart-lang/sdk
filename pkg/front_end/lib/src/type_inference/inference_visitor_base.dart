@@ -32,9 +32,9 @@ import '../base/messages.dart';
 import '../base/problems.dart' show internalProblem, unhandled;
 import '../builder/declaration_builders.dart';
 import '../builder/member_builder.dart';
-import '../kernel/assigned_variables_impl.dart';
 import '../kernel/constructor_tearoff_lowering.dart';
 import '../kernel/external_ast_helper.dart' as extern;
+import '../kernel/flow_analysis_pre_pass_impl.dart';
 import '../kernel/hierarchy/class_member.dart';
 import '../kernel/internal_ast.dart';
 import '../kernel/kernel_helper.dart';
@@ -83,7 +83,8 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   bool get isClosureContextLoweringEnabled =>
       _inferrer.libraryBuilder.loader.isClosureContextLoweringEnabled;
 
-  AssignedVariablesImpl get assignedVariables => _inferrer.assignedVariables;
+  FlowAnalysisPrePassImpl get flowAnalysisPrePass =>
+      _inferrer.flowAnalysisPrePass;
 
   InterfaceType? get thisType => _inferrer.thisType;
 

@@ -6,7 +6,7 @@
 // "nulled out".
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/null_shorting.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/type_analysis_result.dart';
@@ -14339,17 +14339,19 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
   List<VariableBase> _capturedVariablesForNode(InternalNode node) {
     List<VariableBase> capturedVariables = [];
-    AssignedVariablesNodeInfo nodeInfo = assignedVariables.getInfoForNode(node);
+    FlowAnalysisPrePassNodeInfo nodeInfo = flowAnalysisPrePass.getInfoForNode(
+      node,
+    );
     for (PromotionKey variableKey in nodeInfo.read) {
       capturedVariables.add(
-        assignedVariables.promotionKeyStore
+        flowAnalysisPrePass.promotionKeyStore
             .variableForKey(variableKey)!
             .astVariable,
       );
     }
     for (PromotionKey variableKey in nodeInfo.written) {
       capturedVariables.add(
-        assignedVariables.promotionKeyStore
+        flowAnalysisPrePass.promotionKeyStore
             .variableForKey(variableKey)!
             .astVariable,
       );

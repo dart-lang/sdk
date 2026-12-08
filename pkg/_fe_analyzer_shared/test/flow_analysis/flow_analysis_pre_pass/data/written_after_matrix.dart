@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// Systematic tests of the `writtenAfter` set computed by `AssignedVariables`.
+// Systematic tests of the `writtenAfter` set computed by `FlowAnalysisPrePass`.
 // (See `written_after.dart` for tests targeting specific constructs where a
 // front end's pre-traversal order might not match evaluation order.)
 //

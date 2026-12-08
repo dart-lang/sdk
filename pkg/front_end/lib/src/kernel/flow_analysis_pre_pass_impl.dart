@@ -2,40 +2,40 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
 
 import 'internal_ast.dart';
 
-class AssignedVariablesImpl
-    implements AssignedVariables<InternalNode, InternalVariable> {
-  final AssignedVariables<InternalNode, InternalVariable> _delegate;
-  final AssignedVariables<InternalNode, InternalVariable>? _insideAsserts;
-  final AssignedVariables<InternalNode, InternalVariable>? _outsideAsserts;
+class FlowAnalysisPrePassImpl
+    implements FlowAnalysisPrePass<InternalNode, InternalVariable> {
+  final FlowAnalysisPrePass<InternalNode, InternalVariable> _delegate;
+  final FlowAnalysisPrePass<InternalNode, InternalVariable>? _insideAsserts;
+  final FlowAnalysisPrePass<InternalNode, InternalVariable>? _outsideAsserts;
   int _assertDepth = 0;
-  final Map<AssignedVariablesNodeInfo, AssignedVariablesNodeInfo>?
+  final Map<FlowAnalysisPrePassNodeInfo, FlowAnalysisPrePassNodeInfo>?
   _deferredInsideAssertsByDeferredDelegate;
-  final Map<AssignedVariablesNodeInfo, AssignedVariablesNodeInfo>?
+  final Map<FlowAnalysisPrePassNodeInfo, FlowAnalysisPrePassNodeInfo>?
   _deferredOutsideAssertsByDeferredDelegate;
 
   new(this._delegate, {required bool isClosureContextLoweringEnabled})
     : _insideAsserts = isClosureContextLoweringEnabled
-          ? new AssignedVariables()
+          ? new FlowAnalysisPrePass()
           : null,
       _outsideAsserts = isClosureContextLoweringEnabled
-          ? new AssignedVariables()
+          ? new FlowAnalysisPrePass()
           : null,
       _deferredInsideAssertsByDeferredDelegate = isClosureContextLoweringEnabled
           ? new Map<
-              AssignedVariablesNodeInfo,
-              AssignedVariablesNodeInfo
+              FlowAnalysisPrePassNodeInfo,
+              FlowAnalysisPrePassNodeInfo
             >.identity()
           : null,
       _deferredOutsideAssertsByDeferredDelegate =
           isClosureContextLoweringEnabled
           ? new Map<
-              AssignedVariablesNodeInfo,
-              AssignedVariablesNodeInfo
+              FlowAnalysisPrePassNodeInfo,
+              FlowAnalysisPrePassNodeInfo
             >.identity()
           : null;
 
@@ -50,15 +50,15 @@ class AssignedVariablesImpl
   }
 
   @override
-  AssignedVariablesNodeInfo get anywhere {
+  FlowAnalysisPrePassNodeInfo get anywhere {
     return _delegate.anywhere;
   }
 
-  AssignedVariablesNodeInfo get insideAsserts {
+  FlowAnalysisPrePassNodeInfo get insideAsserts {
     return _insideAsserts!.anywhere;
   }
 
-  AssignedVariablesNodeInfo get outsideAsserts {
+  FlowAnalysisPrePassNodeInfo get outsideAsserts {
     return _outsideAsserts!.anywhere;
   }
 
@@ -82,7 +82,9 @@ class AssignedVariablesImpl
   }
 
   @override
-  void confirmDeferredFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+  void confirmDeferredFunctionLiteralArgument(
+    FlowAnalysisPrePassNodeInfo info,
+  ) {
     // [writtenAfter] only uses the info stored in [_delegate].
     _delegate.confirmDeferredFunctionLiteralArgument(info);
   }
@@ -95,11 +97,11 @@ class AssignedVariablesImpl
   }
 
   @override
-  AssignedVariablesNodeInfo deferNode({
+  FlowAnalysisPrePassNodeInfo deferNode({
     bool isClosureOrLateVariableInitializer = false,
     bool isLoop = false,
   }) {
-    AssignedVariablesNodeInfo delegateDeferred = _delegate.deferNode(
+    FlowAnalysisPrePassNodeInfo delegateDeferred = _delegate.deferNode(
       isClosureOrLateVariableInitializer: isClosureOrLateVariableInitializer,
       isLoop: isLoop,
     );
@@ -172,7 +174,7 @@ class AssignedVariablesImpl
   }
 
   @override
-  AssignedVariablesNodeInfo getInfoForNode(InternalNode node) {
+  FlowAnalysisPrePassNodeInfo getInfoForNode(InternalNode node) {
     return _delegate.getInfoForNode(node);
   }
 
@@ -189,7 +191,7 @@ class AssignedVariablesImpl
   }
 
   @override
-  AssignedVariablesNodeInfo popNode() {
+  FlowAnalysisPrePassNodeInfo popNode() {
     _insideAsserts?.popNode();
     _outsideAsserts?.popNode();
     return _delegate.popNode();
@@ -201,7 +203,7 @@ class AssignedVariablesImpl
   }
 
   @override
-  void pushNode(AssignedVariablesNodeInfo node) {
+  void pushNode(FlowAnalysisPrePassNodeInfo node) {
     _delegate.pushNode(node);
     _insideAsserts?.pushNode(node);
     _outsideAsserts?.pushNode(node);
@@ -218,14 +220,14 @@ class AssignedVariablesImpl
   }
 
   @override
-  void recordFunctionLiteralArgument(AssignedVariablesNodeInfo info) {
+  void recordFunctionLiteralArgument(FlowAnalysisPrePassNodeInfo info) {
     // [writtenAfter] only uses the info stored in [_delegate].
     _delegate.recordFunctionLiteralArgument(info);
   }
 
   @override
   void recordImplicitLoopWrite(
-    AssignedVariablesNodeInfo loopInfo,
+    FlowAnalysisPrePassNodeInfo loopInfo,
     InternalVariable variable,
   ) {
     // [writtenAfter] only uses the info stored in [_delegate].
@@ -239,7 +241,7 @@ class AssignedVariablesImpl
   }
 
   @override
-  void storeInfo(InternalNode node, AssignedVariablesNodeInfo info) {
+  void storeInfo(InternalNode node, FlowAnalysisPrePassNodeInfo info) {
     assert(_deferredInsideAssertsByDeferredDelegate?.containsKey(info) ?? true);
     assert(
       _deferredOutsideAssertsByDeferredDelegate?.containsKey(info) ?? true,
@@ -271,7 +273,7 @@ class AssignedVariablesImpl
   }
 
   @override
-  Set<PromotionKey> writtenAfter(AssignedVariablesNodeInfo info) {
+  Set<PromotionKey> writtenAfter(FlowAnalysisPrePassNodeInfo info) {
     return _delegate.writtenAfter(info);
   }
 }

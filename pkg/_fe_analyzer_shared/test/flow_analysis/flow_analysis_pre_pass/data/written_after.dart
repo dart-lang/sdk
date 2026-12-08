@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// Tests of the `writtenAfter` set computed by `AssignedVariables` for
+// Tests of the `writtenAfter` set computed by `FlowAnalysisPrePass` for
 // closures, local functions, and late variable initializers. This set should
 // contain the variables that might be written after the closure is created.
 //

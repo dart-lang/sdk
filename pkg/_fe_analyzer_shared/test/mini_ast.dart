@@ -20,7 +20,7 @@ import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart'
         PromotionInfo;
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_log.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_operations.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/body_inference_context.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/null_shorting.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
@@ -1125,10 +1125,10 @@ class CatchClause {
 
   void _preVisit(PreVisitor visitor) {
     if (exception case var exception?) {
-      visitor._assignedVariables.declare(exception);
+      visitor._flowAnalysisPrePass.declare(exception);
     }
     if (stackTrace case var stackTrace?) {
-      visitor._assignedVariables.declare(stackTrace);
+      visitor._flowAnalysisPrePass.declare(stackTrace);
     }
     _syntheticAfterOpenBraceOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
@@ -1337,17 +1337,17 @@ class Conditional extends Expression {
   void preVisitInternal(PreVisitor visitor) {
     condition.preVisit(visitor);
     _syntheticAfterQuestionOffset = visitor.generateSyntheticOffset();
-    visitor._assignedVariables.beginExclusiveGroup();
-    visitor._assignedVariables.beginArm();
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginExclusiveGroup();
+    visitor._flowAnalysisPrePass.beginArm();
+    visitor._flowAnalysisPrePass.beginNode();
     ifTrue.preVisit(visitor);
     _syntheticAfterColonOffset = visitor.generateSyntheticOffset();
-    visitor._assignedVariables.endNode(this);
-    visitor._assignedVariables.endArm();
+    visitor._flowAnalysisPrePass.endNode(this);
+    visitor._flowAnalysisPrePass.endArm();
     // Since the "else" branch is last, it doesn't need to be marked as an arm
-    // (see [AssignedVariables.beginExclusiveGroup]).
+    // (see [FlowAnalysisPrePass.beginExclusiveGroup]).
     ifFalse.preVisit(visitor);
-    visitor._assignedVariables.endExclusiveGroup();
+    visitor._flowAnalysisPrePass.endExclusiveGroup();
   }
 
   @override
@@ -1458,12 +1458,12 @@ class Do extends Statement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
     _syntheticConditionBeginOffset = visitor.generateSyntheticOffset();
     condition.preVisit(visitor);
-    visitor._assignedVariables.endNode(this, isLoop: true);
+    visitor._flowAnalysisPrePass.endNode(this, isLoop: true);
   }
 
   @override
@@ -1641,9 +1641,9 @@ class ExpressionCase extends Node {
     _syntheticEndAlternativeOffset = visitor.generateSyntheticOffset();
     // The guard is not part of the arm, since it may execute before later
     // cases.
-    visitor._assignedVariables.beginArm();
+    visitor._flowAnalysisPrePass.beginArm();
     expression.preVisit(visitor);
-    visitor._assignedVariables.endArm();
+    visitor._flowAnalysisPrePass.endArm();
     _syntheticEndOffset = visitor.generateSyntheticOffset();
   }
 }
@@ -1752,14 +1752,14 @@ class For extends Statement {
   @override
   void preVisitInternal(PreVisitor visitor) {
     initializer?.preVisit(visitor);
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     _syntheticConditionBeginOffset = visitor.generateSyntheticOffset();
     condition?.preVisit(visitor);
     _syntheticUpdaterBeginOffset = visitor.generateSyntheticOffset();
     updater?.preVisit(visitor);
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this, isLoop: true);
+    visitor._flowAnalysisPrePass.endNode(this, isLoop: true);
   }
 
   @override
@@ -1844,20 +1844,20 @@ class ForEach extends Statement {
   void preVisitInternal(PreVisitor visitor) {
     iterable.preVisit(visitor);
     if (variable != null && !declaresVariable) {
-      visitor._assignedVariables.write(variable!);
+      visitor._flowAnalysisPrePass.write(variable!);
     }
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     if (variable != null && declaresVariable) {
       // As in both front ends, the loop variable is declared inside the loop
       // node, since each iteration gets a fresh copy of it.
-      visitor._assignedVariables.declare(variable!);
+      visitor._flowAnalysisPrePass.declare(variable!);
     }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this, isLoop: true);
+    visitor._flowAnalysisPrePass.endNode(this, isLoop: true);
     if (variable != null && !declaresVariable) {
-      visitor._assignedVariables.recordImplicitLoopWrite(
-        visitor._assignedVariables.getInfoForNode(this),
+      visitor._flowAnalysisPrePass.recordImplicitLoopWrite(
+        visitor._flowAnalysisPrePass.getInfoForNode(this),
         variable!,
       );
     }
@@ -2242,7 +2242,7 @@ class Harness {
       b.preVisit(visitor);
       flow = FlowAnalysis<Node, Statement, Expression, Var>(
         operations,
-        visitor._assignedVariables,
+        visitor._flowAnalysisPrePass,
         typeAnalyzerOptions: computeTypeAnalyzerOptions(),
         enableLog: true,
       );
@@ -2369,18 +2369,18 @@ abstract class IfBase extends Statement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
-    visitor._assignedVariables.beginExclusiveGroup();
-    visitor._assignedVariables.beginArm();
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginExclusiveGroup();
+    visitor._flowAnalysisPrePass.beginArm();
+    visitor._flowAnalysisPrePass.beginNode();
     _syntheticThenBeginOffset = visitor.generateSyntheticOffset();
     ifTrue.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
-    visitor._assignedVariables.endArm();
+    visitor._flowAnalysisPrePass.endNode(this);
+    visitor._flowAnalysisPrePass.endArm();
     _syntheticElseBeginOffset = visitor.generateSyntheticOffset();
     // Since the "else" branch is last, it doesn't need to be marked as an arm
-    // (see [AssignedVariables.beginExclusiveGroup]).
+    // (see [FlowAnalysisPrePass.beginExclusiveGroup]).
     ifFalse?.preVisit(visitor);
-    visitor._assignedVariables.endExclusiveGroup();
+    visitor._flowAnalysisPrePass.endExclusiveGroup();
   }
 
   @override
@@ -2568,18 +2568,18 @@ abstract class IfElementBase extends CollectionElement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
-    visitor._assignedVariables.beginExclusiveGroup();
-    visitor._assignedVariables.beginArm();
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginExclusiveGroup();
+    visitor._flowAnalysisPrePass.beginArm();
+    visitor._flowAnalysisPrePass.beginNode();
     _syntheticThenBeginOffset = visitor.generateSyntheticOffset();
     ifTrue.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
-    visitor._assignedVariables.endArm();
+    visitor._flowAnalysisPrePass.endNode(this);
+    visitor._flowAnalysisPrePass.endArm();
     _syntheticElseBeginOffset = visitor.generateSyntheticOffset();
     // Since the "else" branch is last, it doesn't need to be marked as an arm
-    // (see [AssignedVariables.beginExclusiveGroup]).
+    // (see [FlowAnalysisPrePass.beginExclusiveGroup]).
     ifFalse?.preVisit(visitor);
-    visitor._assignedVariables.endExclusiveGroup();
+    visitor._flowAnalysisPrePass.endExclusiveGroup();
   }
 
   @override
@@ -2685,7 +2685,7 @@ class InvokeAnonymousMethod extends Expression {
   void preVisitInternal(PreVisitor visitor) {
     target.preVisit(visitor);
     if (parameter != null) {
-      visitor._assignedVariables.declare(parameter!);
+      visitor._flowAnalysisPrePass.declare(parameter!);
     }
     _syntheticOperatorOffset = visitor.generateSyntheticOffset();
     _syntheticOpenBraceOffset = visitor.generateSyntheticOffset();
@@ -2812,8 +2812,8 @@ class InvokeMethod extends Expression {
     if (deferFunctionLiterals) {
       for (var argument in arguments) {
         if (argument is LocalFunction) {
-          visitor._assignedVariables.recordFunctionLiteralArgument(
-            visitor._assignedVariables.getInfoForNode(argument),
+          visitor._flowAnalysisPrePass.recordFunctionLiteralArgument(
+            visitor._flowAnalysisPrePass.getInfoForNode(argument),
           );
         }
       }
@@ -3033,10 +3033,10 @@ class LocalFunction extends Expression {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     _syntheticAfterOpenBraceOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(
+    visitor._flowAnalysisPrePass.endNode(
       this,
       isClosureOrLateVariableInitializer: true,
     );
@@ -3075,9 +3075,9 @@ class Logical extends Expression {
   void preVisitInternal(PreVisitor visitor) {
     lhs.preVisit(visitor);
     _syntheticAfterOperatorOffset = visitor.generateSyntheticOffset();
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     rhs.preVisit(visitor);
-    visitor._assignedVariables.endNode(this);
+    visitor._flowAnalysisPrePass.endNode(this);
   }
 
   @override
@@ -4600,7 +4600,7 @@ class PatternAssignment extends Expression {
     _syntheticBeforeRhsOffset = visitor.generateSyntheticOffset();
     rhs.preVisit(visitor);
     for (var variable in pendingWrites) {
-      visitor._assignedVariables.write(variable);
+      visitor._flowAnalysisPrePass.write(variable);
     }
   }
 
@@ -4651,18 +4651,18 @@ class PatternForIn extends Statement {
     _syntheticBeforeExpressionOffset = visitor.generateSyntheticOffset();
     expression.preVisit(visitor);
 
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     if (visitor.closureCreationOrderEnabled) {
       // As in both front ends, with the "closure-creation-order" feature, the
       // pattern's variables are considered to be declared inside the loop,
       // since each iteration gets fresh copies of them.
       for (var variable in variables.values) {
-        visitor._assignedVariables.moveDeclarationIntoCurrentNode(variable);
+        visitor._flowAnalysisPrePass.moveDeclarationIntoCurrentNode(variable);
       }
     }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this, isLoop: true);
+    visitor._flowAnalysisPrePass.endNode(this, isLoop: true);
   }
 
   @override
@@ -4725,18 +4725,18 @@ class PatternForInElement extends CollectionElement {
     _syntheticBeforeExpressionOffset = visitor.generateSyntheticOffset();
     expression.preVisit(visitor);
 
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     if (visitor.closureCreationOrderEnabled) {
       // As in both front ends, with the "closure-creation-order" feature, the
       // pattern's variables are considered to be declared inside the loop,
       // since each iteration gets fresh copies of them.
       for (var variable in variables.values) {
-        visitor._assignedVariables.moveDeclarationIntoCurrentNode(variable);
+        visitor._flowAnalysisPrePass.moveDeclarationIntoCurrentNode(variable);
       }
     }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this, isLoop: true);
+    visitor._flowAnalysisPrePass.endNode(this, isLoop: true);
   }
 
   @override
@@ -4890,7 +4890,7 @@ class PatternVariableJoin extends Var {
     expect(components, expectedComponents, reason: 'at $location');
     this.inconsistency = inconsistency;
     this.isJoined = true;
-    visitor._assignedVariables.declare(this);
+    visitor._flowAnalysisPrePass.declare(this);
   }
 }
 
@@ -5018,8 +5018,8 @@ class PreIncDec extends Expression {
 /// Data structure holding information needed during the "pre-visit" phase of
 /// type analysis.
 class PreVisitor {
-  final AssignedVariables<Node, Var> _assignedVariables =
-      AssignedVariables<Node, Var>();
+  final FlowAnalysisPrePass<Node, Var> _flowAnalysisPrePass =
+      FlowAnalysisPrePass<Node, Var>();
 
   final VariableBinderErrors<Node, Var>? errors;
 
@@ -5028,7 +5028,7 @@ class PreVisitor {
   /// If a pattern assignment's left hand side is being pre-visited, the
   /// variables it assigns to.
   ///
-  /// The writes are recorded in [_assignedVariables] after the right hand
+  /// The writes are recorded in [_flowAnalysisPrePass] after the right hand
   /// side has been pre-visited, since that's when they are executed.
   List<Var>? _pendingPatternAssignmentWrites;
 
@@ -5049,7 +5049,7 @@ mixin Promotable on Node {
     _syntheticEndOffset = visitor.generateSyntheticOffset();
   }
 
-  /// Makes the appropriate calls to [AssignedVariables] and [VariableBinder]
+  /// Makes the appropriate calls to [FlowAnalysisPrePass] and [VariableBinder]
   /// for this syntactic construct.
   void preVisitInternal(PreVisitor visitor);
 
@@ -5310,9 +5310,8 @@ mixin ProtoExpression
       asExpression(location: location),
       [
         for (var section in sections)
-          section(
-            CascadePlaceholder._(location: location),
-          ).asExpression(location: location),
+          section(CascadePlaceholder._(location: location))
+              .asExpression(location: location),
       ],
       isNullAware: isNullAware,
       location: location,
@@ -5835,12 +5834,12 @@ class SwitchExpression extends Expression {
     scrutinee.preVisit(visitor);
     _syntheticScrutineeEndOffset = visitor.generateSyntheticOffset();
     // The case bodies are mutually exclusive (see
-    // [AssignedVariables.beginExclusiveGroup]).
-    visitor._assignedVariables.beginExclusiveGroup();
+    // [FlowAnalysisPrePass.beginExclusiveGroup]).
+    visitor._flowAnalysisPrePass.beginExclusiveGroup();
     for (var case_ in cases) {
       case_._preVisit(visitor);
     }
-    visitor._assignedVariables.endExclusiveGroup();
+    visitor._flowAnalysisPrePass.endExclusiveGroup();
   }
 
   @override
@@ -5938,15 +5937,15 @@ class SwitchStatement extends Statement {
   void preVisitInternal(PreVisitor visitor) {
     scrutinee.preVisit(visitor);
     _syntheticScrutineeEndOffset = visitor.generateSyntheticOffset();
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     // The bodies of the cases are mutually exclusive (see
-    // [AssignedVariables.beginExclusiveGroup]).
-    visitor._assignedVariables.beginExclusiveGroup();
+    // [FlowAnalysisPrePass.beginExclusiveGroup]).
+    visitor._flowAnalysisPrePass.beginExclusiveGroup();
     for (var case_ in cases) {
       case_._preVisit(visitor);
     }
-    visitor._assignedVariables.endExclusiveGroup();
-    visitor._assignedVariables.endNode(
+    visitor._flowAnalysisPrePass.endExclusiveGroup();
+    visitor._flowAnalysisPrePass.endNode(
       this,
       isLoop: cases.any((case_) => case_.hasLabels),
     );
@@ -6068,9 +6067,9 @@ class SwitchStatementMember extends Node {
     );
     // The case heads and guards are not part of the arm, since they may
     // execute before later cases.
-    visitor._assignedVariables.beginArm();
+    visitor._flowAnalysisPrePass.beginArm();
     body.preVisit(visitor);
-    visitor._assignedVariables.endArm();
+    visitor._flowAnalysisPrePass.endArm();
     _syntheticEndOffset = visitor.generateSyntheticOffset();
   }
 }
@@ -6283,32 +6282,32 @@ class TryStatementImpl extends TryStatement {
   void preVisitInternal(PreVisitor visitor) {
     if (catches.isNotEmpty) {
       // The catch clauses are mutually exclusive (see
-      // [AssignedVariables.beginExclusiveGroup]). The try body is not an arm,
+      // [FlowAnalysisPrePass.beginExclusiveGroup]). The try body is not an arm,
       // since a catch clause may execute after it.
-      visitor._assignedVariables.beginExclusiveGroup();
+      visitor._flowAnalysisPrePass.beginExclusiveGroup();
     }
     if (finallyStatement != null) {
-      visitor._assignedVariables.beginNode();
+      visitor._flowAnalysisPrePass.beginNode();
     }
     if (catches.isNotEmpty) {
-      visitor._assignedVariables.beginNode();
+      visitor._flowAnalysisPrePass.beginNode();
     }
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(body);
+    visitor._flowAnalysisPrePass.endNode(body);
     for (var catch_ in catches) {
-      visitor._assignedVariables.beginArm();
+      visitor._flowAnalysisPrePass.beginArm();
       catch_._preVisit(visitor);
-      visitor._assignedVariables.endArm();
+      visitor._flowAnalysisPrePass.endArm();
     }
     _syntheticAfterCatchesOffset = visitor.generateSyntheticOffset();
     _syntheticAfterFinallyKeywordOffset = visitor.generateSyntheticOffset();
     if (finallyStatement != null && catches.isNotEmpty) {
-      visitor._assignedVariables.endNode(this);
+      visitor._flowAnalysisPrePass.endNode(this);
     }
     if (catches.isNotEmpty) {
       // The finally block is not part of the group, since it may execute after
       // any of the catch clauses.
-      visitor._assignedVariables.endExclusiveGroup();
+      visitor._flowAnalysisPrePass.endExclusiveGroup();
     }
     if (finallyStatement != null) {
       finallyStatement!.preVisit(visitor);
@@ -6494,14 +6493,14 @@ class VariableDeclaration extends Statement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
-    visitor._assignedVariables.declare(variable);
+    visitor._flowAnalysisPrePass.declare(variable);
     if (isLate) {
-      visitor._assignedVariables.beginNode();
+      visitor._flowAnalysisPrePass.beginNode();
     }
     _syntheticOperatorOffset = visitor.generateSyntheticOffset();
     initializer?.preVisit(visitor);
     if (isLate) {
-      visitor._assignedVariables.endNode(
+      visitor._flowAnalysisPrePass.endNode(
         this,
         isClosureOrLateVariableInitializer: true,
       );
@@ -6640,7 +6639,7 @@ class VariablePattern extends Pattern {
     var variable = this.variable;
     isAssignedVariable = isInAssignment;
     if (!isAssignedVariable && variableBinder.add(variable.name, variable)) {
-      visitor._assignedVariables.declare(variable);
+      visitor._flowAnalysisPrePass.declare(variable);
     }
     if (isAssignedVariable) {
       assert(
@@ -6707,10 +6706,10 @@ class VariableReference extends LValue {
     _LValueDisposition disposition = _LValueDisposition.read,
   }) {
     if (disposition != _LValueDisposition.write) {
-      visitor._assignedVariables.read(variable);
+      visitor._flowAnalysisPrePass.read(variable);
     }
     if (disposition != _LValueDisposition.read) {
-      visitor._assignedVariables.write(variable);
+      visitor._flowAnalysisPrePass.write(variable);
     }
   }
 
@@ -6765,12 +6764,12 @@ class While extends Statement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
-    visitor._assignedVariables.beginNode();
+    visitor._flowAnalysisPrePass.beginNode();
     _syntheticConditionBeginOffset = visitor.generateSyntheticOffset();
     condition.preVisit(visitor);
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
-    visitor._assignedVariables.endNode(this, isLoop: true);
+    visitor._flowAnalysisPrePass.endNode(this, isLoop: true);
   }
 
   @override

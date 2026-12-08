@@ -10,7 +10,9 @@ import 'package:_fe_analyzer_shared/src/testing/id_testing.dart';
 
 main() {
   testDir('pkg/_fe_analyzer_shared/test/constants/data');
-  testDir('pkg/_fe_analyzer_shared/test/flow_analysis/assigned_variables/data');
+  testDir(
+    'pkg/_fe_analyzer_shared/test/flow_analysis/flow_analysis_pre_pass/data',
+  );
   testDir(
     'pkg/_fe_analyzer_shared/test/flow_analysis/definite_assignment/data',
   );

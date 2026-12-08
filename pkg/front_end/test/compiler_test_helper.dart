@@ -19,9 +19,9 @@ import 'package:front_end/src/base/uri_translator.dart';
 import 'package:front_end/src/compute_platform_binaries_location.dart'
     show computePlatformBinariesLocation;
 import 'package:front_end/src/dill/dill_target.dart';
-import 'package:front_end/src/kernel/assigned_variables_impl.dart';
 import 'package:front_end/src/kernel/body_builder.dart';
 import 'package:front_end/src/kernel/body_builder_context.dart';
+import 'package:front_end/src/kernel/flow_analysis_pre_pass_impl.dart';
 import 'package:front_end/src/kernel/internal_ast.dart';
 import 'package:front_end/src/kernel/kernel_target.dart';
 import 'package:front_end/src/kernel/resolver.dart';
@@ -296,7 +296,7 @@ class BodyBuilderTest extends BodyBuilderImpl {
     InternalVariable? thisVariable,
     List<TypeParameter>? thisTypeParameters,
     required Uri uri,
-    required AssignedVariablesImpl assignedVariables,
+    required FlowAnalysisPrePassImpl flowAnalysisPrePass,
     required TypeEnvironment typeEnvironment,
     required ConstantContext constantContext,
   }) : super(
@@ -310,7 +310,7 @@ class BodyBuilderTest extends BodyBuilderImpl {
          thisVariable: thisVariable,
          thisTypeParameters: thisTypeParameters,
          uri: uri,
-         assignedVariables: assignedVariables,
+         flowAnalysisPrePass: flowAnalysisPrePass,
          typeEnvironment: typeEnvironment,
          constantContext: constantContext,
          internalThisVariable: null,

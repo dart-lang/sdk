@@ -20,9 +20,9 @@ import 'package:_fe_analyzer_shared/src/type_inference/type_analyzer.dart';
 import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
 import 'package:meta/meta.dart';
 
-import '../type_inference/assigned_variables.dart';
 import '../type_inference/promotion_key_store.dart';
 import 'flow_analysis_operations.dart';
+import 'flow_analysis_pre_pass.dart';
 import 'flow_analysis_pre_pass_checker.dart';
 import 'flow_link.dart';
 
@@ -260,13 +260,13 @@ abstract class FlowAnalysis<
     implements FlowAnalysisNullShortingInterface<Expression, Variable> {
   factory(
     FlowAnalysisOperations<Variable> operations,
-    AssignedVariables<Node, Variable> assignedVariables, {
+    FlowAnalysisPrePass<Node, Variable> flowAnalysisPrePass, {
     required TypeAnalyzerOptions typeAnalyzerOptions,
     required bool enableLog,
   }) {
     return new _FlowAnalysisImpl(
       operations,
-      assignedVariables,
+      flowAnalysisPrePass,
       typeAnalyzerOptions: typeAnalyzerOptions,
       enableLog: enableLog,
     );
@@ -659,13 +659,13 @@ abstract class FlowAnalysis<
   /// visiting the function literal.
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the function literal, and its info must
-  /// have been passed to [AssignedVariables.recordFunctionLiteralArgument].
+  /// [FlowAnalysisPrePass.endNode] for the function literal, and its info must
+  /// have been passed to [FlowAnalysisPrePass.recordFunctionLiteralArgument].
   ///
   /// This narrows the set of variables considered to be written after the
   /// function literal (and any closures nested within it) is created; see
-  /// [AssignedVariables.confirmDeferredFunctionLiteralArgument]. That set only
-  /// affects flow analysis if the `closure-creation-order` experiment is
+  /// [FlowAnalysisPrePass.confirmDeferredFunctionLiteralArgument]. That set
+  /// only affects flow analysis if the `closure-creation-order` experiment is
   /// enabled, but it's narrowed regardless, so that it can be checked either
   /// way.
   void deferredFunctionLiteralArgument(Node node);
@@ -673,7 +673,7 @@ abstract class FlowAnalysis<
   /// Call this method before visiting the body of a "do-while" statement.
   ///
   /// [doStatement] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the do-while statement.
+  /// [FlowAnalysisPrePass.endNode] for the do-while statement.
   ///
   /// [offset] is the last source offset that should be considered to be prior
   /// to entry into the loop. The offset of either character of the `do` keyword
@@ -782,7 +782,7 @@ abstract class FlowAnalysis<
   /// - Call [for_end].
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the for statement.
+  /// [FlowAnalysisPrePass.endNode] for the for statement.
   ///
   /// [offset] is the last source offset that should be considered to be prior
   /// to entry into the loop condition. The offset of the first `;` in the
@@ -834,7 +834,7 @@ abstract class FlowAnalysis<
   /// - Call [forEach_end].
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the for statement.
+  /// [FlowAnalysisPrePass.endNode] for the for statement.
   ///
   /// [offset] is the last source offset that should be considered prior to
   /// entry into the loop body. The offset of the `)` is probably the best
@@ -855,7 +855,7 @@ abstract class FlowAnalysis<
   /// local function.
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the function expression.
+  /// [FlowAnalysisPrePass.endNode] for the function expression.
   ///
   /// [offset] is the last source offset that should be considered to be before
   /// the body of the function expression. The offset of the `{` or `=>` that
@@ -1347,7 +1347,7 @@ abstract class FlowAnalysis<
   /// the pattern or body.
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the for statement.
+  /// [FlowAnalysisPrePass.endNode] for the for statement.
   ///
   /// [elementType] is the element type of the `Iterable`, or `dynamic`.
   ///
@@ -1373,7 +1373,7 @@ abstract class FlowAnalysis<
   /// See [forEach_bodyBegin] for details.
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the for statement.
+  /// [FlowAnalysisPrePass.endNode] for the for statement.
   ///
   /// [offset] is the last source offset that should be considered prior to
   /// entry into the loop body. The offset of the `)` is probably the best
@@ -1764,7 +1764,7 @@ abstract class FlowAnalysis<
   /// See [switch_scrutineeEnd] for details.
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the switch statement.
+  /// [FlowAnalysisPrePass.endNode] for the switch statement.
   ///
   /// [hasLabels] indicates whether the case has any labels.
   ///
@@ -1903,7 +1903,8 @@ abstract class FlowAnalysis<
   /// See [tryCatchStatement_bodyBegin] for details.
   ///
   /// [body] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the "try" part of the try/catch statement.
+  /// [FlowAnalysisPrePass.endNode] for the "try" part of the try/catch
+  /// statement.
   void tryCatchStatement_bodyEnd(Node body);
 
   /// Call this method just before visiting a catch clause of a "try/catch"
@@ -1967,7 +1968,7 @@ abstract class FlowAnalysis<
   /// See [tryFinallyStatement_bodyBegin] for details.
   ///
   /// [body] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the "try" part of the try/finally
+  /// [FlowAnalysisPrePass.endNode] for the "try" part of the try/finally
   /// statement.
   ///
   /// [offset] is the last source offset that should be considered to be prior
@@ -2019,7 +2020,7 @@ abstract class FlowAnalysis<
   /// statement.
   ///
   /// [node] should be the same node that was passed to
-  /// [AssignedVariables.endNode] for the while statement.
+  /// [FlowAnalysisPrePass.endNode] for the while statement.
   ///
   /// [offset] is the last source offset that should be considered to be prior
   /// to entry into the while statement. The offset of any character in the
@@ -2140,7 +2141,7 @@ class FlowAnalysisDebug<
 
   factory(
     FlowAnalysisOperations<Variable> operations,
-    AssignedVariables<Node, Variable> assignedVariables, {
+    FlowAnalysisPrePass<Node, Variable> flowAnalysisPrePass, {
     required TypeAnalyzerOptions typeAnalyzerOptions,
     required bool enableLog,
   }) {
@@ -2148,7 +2149,7 @@ class FlowAnalysisDebug<
     return new FlowAnalysisDebug._(
       new _FlowAnalysisImpl(
         operations,
-        assignedVariables,
+        flowAnalysisPrePass,
         typeAnalyzerOptions: typeAnalyzerOptions,
         enableLog: enableLog,
       ),
@@ -6544,7 +6545,7 @@ class _FlowAnalysisImpl<
   /// correspond to the current matched value.  Otherwise `null`.
   _Reference? _correspondingScrutineeReference;
 
-  final AssignedVariables<Node, Variable> _assignedVariables;
+  final FlowAnalysisPrePass<Node, Variable> _flowAnalysisPrePass;
 
   @override
   final PromotionKeyStore<Variable> promotionKeyStore;
@@ -6572,11 +6573,11 @@ class _FlowAnalysisImpl<
   /// anonymous method, if there is one. Otherwise `null`.
   _AnonymousBlockContext? _anonymousBlockContext;
 
-  /// Stack of [AssignedVariablesNodeInfo] for any local function, function
+  /// Stack of [FlowAnalysisPrePassNodeInfo] for any local function, function
   /// expression, or late variable initializer expression that encloses the
   /// point in flow control that's currently being analyzed.
-  final List<AssignedVariablesNodeInfo> _enclosingFunctionExpressionInfoStack =
-      [];
+  final List<FlowAnalysisPrePassNodeInfo>
+  _enclosingFunctionExpressionInfoStack = [];
 
   /// Stack of source offsets at which the out of order regions covering
   /// patterns should end.
@@ -6598,8 +6599,8 @@ class _FlowAnalysisImpl<
   final FlowAnalysisLogBuilder? _logBuilder;
 
   /// Debugging aid that checks the pre-traversal's computation of
-  /// [AssignedVariables.writtenAfter] against the order in which flow analysis
-  /// visits the code.
+  /// [FlowAnalysisPrePass.writtenAfter] against the order in which flow
+  /// analysis visits the code.
   ///
   /// The two must match exactly: a variable missing from the pre-traversal's
   /// result is a soundness bug, and an extra variable is a precision bug (see
@@ -6610,7 +6611,7 @@ class _FlowAnalysisImpl<
   /// field is only assigned a non-null value in those circumstances, AOT
   /// compilation (with assertions disabled) can prove that calls through it are
   /// never executed, and remove them.
-  FlowAnalysisPrePassChecker<AssignedVariablesNodeInfo>? _prePassChecker;
+  FlowAnalysisPrePassChecker<FlowAnalysisPrePassNodeInfo>? _prePassChecker;
 
   /// The number of irrefutable patterns (of pattern variable declarations,
   /// pattern assignments, and pattern for-in loops) enclosing the code
@@ -6621,13 +6622,13 @@ class _FlowAnalysisImpl<
 
   new(
     this.operations,
-    this._assignedVariables, {
+    this._flowAnalysisPrePass, {
     required this.typeAnalyzerOptions,
     required bool enableLog,
-  }) : promotionKeyStore = _assignedVariables.promotionKeyStore,
+  }) : promotionKeyStore = _flowAnalysisPrePass.promotionKeyStore,
        _logBuilder = enableLog ? new FlowAnalysisLogBuilder() : null {
-    if (!_assignedVariables.isFinished) {
-      _assignedVariables.finish();
+    if (!_flowAnalysisPrePass.isFinished) {
+      _flowAnalysisPrePass.finish();
     }
     if (forceFlowAnalysisPrePassCheck) {
       _prePassChecker = new FlowAnalysisPrePassChecker();
@@ -7032,14 +7033,14 @@ class _FlowAnalysisImpl<
 
   @override
   void deferredFunctionLiteralArgument(Node node) {
-    _assignedVariables.confirmDeferredFunctionLiteralArgument(
-      _assignedVariables.getInfoForNode(node),
+    _flowAnalysisPrePass.confirmDeferredFunctionLiteralArgument(
+      _flowAnalysisPrePass.getInfoForNode(node),
     );
   }
 
   @override
   void doStatement_bodyBegin(Statement doStatement, {int offset = 0}) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(
+    FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
       doStatement,
     );
     _BranchTargetContext context = new _BranchTargetContext(_current.reachable);
@@ -7151,9 +7152,9 @@ class _FlowAnalysisImpl<
     assert(_outOfOrderPatternEndOffsets.isEmpty);
     assert(_irrefutablePatternDepth == 0);
     if (_prePassChecker case var prePassChecker?) {
-      List<WrittenAfterMismatch<AssignedVariablesNodeInfo>> mismatches =
+      List<WrittenAfterMismatch<FlowAnalysisPrePassNodeInfo>> mismatches =
           prePassChecker.check(
-            _assignedVariables.writtenAfter,
+            _flowAnalysisPrePass.writtenAfter,
             requireEquality: true,
           );
       if (mismatches.isNotEmpty) {
@@ -7191,7 +7192,9 @@ class _FlowAnalysisImpl<
 
   @override
   void for_conditionBegin(Node node, {int offset = 0}) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+    FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+      node,
+    );
     _setCurrent(
       _current.split().conservativeJoin(this, info.written, info.captured),
       offset: offset,
@@ -7931,7 +7934,9 @@ class _FlowAnalysisImpl<
       // `info.captured`, and in valid code, the join would be a no-op anyway.
       // The main difference is that the pre-pass checker is told about the
       // loop in [patternForIn_beforePattern] instead of here.)
-      AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+      FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+        node,
+      );
       _setCurrent(
         _current.conservativeJoin(this, info.written, info.captured),
         offset: offset,
@@ -8406,7 +8411,9 @@ class _FlowAnalysisImpl<
         _stack.removeLast() as _SwitchAlternativesContext<Variable>;
     _SwitchContext switchContext = _stack.last as _SwitchContext;
     if (hasLabels) {
-      AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node!);
+      FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+        node!,
+      );
       _setCurrent(
         switchContext._previous.conservativeJoin(
           this,
@@ -8522,7 +8529,9 @@ class _FlowAnalysisImpl<
     _TryContext context = _stack.last as _TryContext;
     FlowModel beforeBody = context._previous;
 
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(body);
+    FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+      body,
+    );
     FlowModel beforeCatch = beforeBody.conservativeJoin(
       this,
       info.written,
@@ -8628,7 +8637,9 @@ class _FlowAnalysisImpl<
 
   @override
   void tryFinallyStatement_finallyBegin(Node body, {int offset = 0}) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(body);
+    FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+      body,
+    );
     _TryFinallyContext context = _stack.last as _TryFinallyContext;
     context._afterTry = _current;
     _setCurrent(
@@ -8701,7 +8712,9 @@ class _FlowAnalysisImpl<
 
   @override
   void whileStatement_conditionBegin(Node node, {int offset = 0}) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+    FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+      node,
+    );
     _setCurrent(
       _current.split().conservativeJoin(this, info.written, info.captured),
       offset: offset,
@@ -9098,7 +9111,9 @@ class _FlowAnalysisImpl<
   /// The caller is responsible for notifying [_prePassChecker] that the
   /// loop has begun.
   void _forEach_bodyBegin(Node node, {required int offset}) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+    FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+      node,
+    );
     _setCurrent(
       _current.split().conservativeJoin(this, info.written, info.captured),
       offset: offset,
@@ -9111,7 +9126,9 @@ class _FlowAnalysisImpl<
   }
 
   void _functionExpression_begin(Node node, {required int offset}) {
-    AssignedVariablesNodeInfo info = _assignedVariables.getInfoForNode(node);
+    FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
+      node,
+    );
     _enclosingFunctionExpressionInfoStack.add(info);
     FlowModel current = _current.conservativeJoin(this, const [], info.written);
     _stack.add(new _FunctionExpressionContext(current, _anonymousBlockContext));
@@ -9147,7 +9164,7 @@ class _FlowAnalysisImpl<
       current.conservativeJoin(
         this,
         _variablesWrittenAfterCreation(info),
-        _assignedVariables.anywhere.captured,
+        _flowAnalysisPrePass.anywhere.captured,
       ),
       offset: offset,
     );
@@ -9966,14 +9983,14 @@ class _FlowAnalysisImpl<
   /// might have changed by the time it executes.
   ///
   /// If the `closure-creation-order` experiment is enabled, this is
-  /// [AssignedVariables.writtenAfter]. Otherwise, it's conservatively
+  /// [FlowAnalysisPrePass.writtenAfter]. Otherwise, it's conservatively
   /// approximated as every variable written anywhere in the code being
   /// analyzed.
   Set<PromotionKey> _variablesWrittenAfterCreation(
-    AssignedVariablesNodeInfo info,
+    FlowAnalysisPrePassNodeInfo info,
   ) => typeAnalyzerOptions.closureCreationOrderEnabled
-      ? _assignedVariables.writtenAfter(info)
-      : _assignedVariables.anywhere.written;
+      ? _flowAnalysisPrePass.writtenAfter(info)
+      : _flowAnalysisPrePass.anywhere.written;
 
   /// Common logic for handling writes to variables, whether they occur as part
   /// of an ordinary assignment or a pattern assignment.
