@@ -806,8 +806,17 @@ class AsyncStateVisitor extends SimpleAstVisitor<AsyncState> {
   /// attempted mounted check (using an unrelated element).
   AsyncState? _visitIdentifier(SimpleIdentifier node) {
     if (node.name != mountedName) return null;
-    if (node.element?.baseElement == _mountedElement) {
+    var element = node.element;
+    if (element?.baseElement == _mountedElement) {
       return AsyncState.mountedCheck;
+    }
+
+    // A type or an import prefix named `mounted` is not a value, so it is not
+    // a check, for example in `mounted.m()`.
+    if (element is InstanceElement ||
+        element is PrefixElement ||
+        element is TypeAliasElement) {
+      return null;
     }
 
     // This is an attempted mounted check, but it is using the wrong element.
