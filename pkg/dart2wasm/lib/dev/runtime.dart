@@ -18,6 +18,22 @@ class DevRuntime {
     const w.RefType.func(nullable: true),
     0,
   );
+
+  /// The tag of Dart exceptions, which take the exception object and its stack
+  /// trace.
+  ///
+  /// Keep in sync with `pkg/dart2wasm/bin/run_wasm_dev.js`.
+  /// Currently `eqref` due to
+  ///   a) not able to express non-nullable types in JS
+  ///   b) not able to define & export tag in Dart
+  late final w.Tag dartExceptionTag = module.tags.import(
+    'wasm_dev_rt',
+    'dartExceptionTag',
+    module.types.defineFunction(const [
+      w.RefType.eq(nullable: true),
+      w.RefType.eq(nullable: true),
+    ], const []),
+  );
   late final w.BaseFunction print = _import('print', [_jsString]);
   late final w.BaseFunction staticId = _import(
     'staticId',

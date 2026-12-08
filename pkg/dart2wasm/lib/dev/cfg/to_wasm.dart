@@ -53,9 +53,10 @@ final class DevCfgToWasm extends CfgToWasm {
       moduleCompiler.convertType(b, from, to);
 
   @override
-  w.Tag get dartExceptionTag =>
-      throw UnimplementedError('try/catch is not supported yet');
+  w.Tag get dartExceptionTag => moduleCompiler.runtime.dartExceptionTag;
 
+  // TODO(wasmdev): Once we have JS interop in wasm dev compiler, support
+  // catching JS exceptions.
   @override
   bool canCatchJSException(CatchBlock catchBlock) => false;
 
@@ -120,7 +121,17 @@ final class DevWasmInstructionLowerer
 
   @override
   void emitThrowException(Definition operand) {
-    throw UnimplementedError('throw is not supported yet');
+    final operandLocal = gen.getLocal(operand);
+    b.local_get(operandLocal);
+    // The exception is thrown as a non-nullable object (boxed if necessary).
+    gen.convertType(operandLocal.type, gen.translateType(const ObjectType()));
+    // TODO(wasmdev): Capture the stack trace once dart:core is compiled. For
+    // now the stack trace is a placeholder object without contents.
+    gen.moduleCompiler.allocateObject(
+      b,
+      GlobalContext.instance.coreTypes.stackTraceClass,
+    );
+    b.throw_(gen.dartExceptionTag);
   }
 
   /// Pushes constant [value] as [expectedType].
