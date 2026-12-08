@@ -194,6 +194,17 @@ void f() {
     );
   }
 
+  test_missingOnClause_usedInFuture_error_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  try {} catch (e) {
+    Future<void> x = .error(e);
+    x;
+  }
+}
+''');
+  }
+
   test_missingOnClause_usedInNeverReturningFunction() async {
     await assertNoDiagnostics(r'''
 void f() {

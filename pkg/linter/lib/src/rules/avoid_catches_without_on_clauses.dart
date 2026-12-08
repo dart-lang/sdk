@@ -68,6 +68,18 @@ class _ValidUseVisitor extends RecursiveAstVisitor<void> {
   }
 
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _checkConstructorInvocation(
+      node,
+      node.constructorName.name,
+      node.argumentList,
+    );
+    super.visitDotShorthandConstructorInvocation(node);
+  }
+
+  @override
   void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) {
     if (node.staticType is NeverType) {
       _checkUseInArgument(node.argumentList);
@@ -79,10 +91,11 @@ class _ValidUseVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (node.constructorName.name?.name == 'error' &&
-        node.staticType.isSameAs('Future', 'dart.async')) {
-      _checkUseInArgument(node.argumentList);
-    }
+    _checkConstructorInvocation(
+      node,
+      node.constructorName.name?.name,
+      node.argumentList,
+    );
     super.visitInstanceCreationExpression(node);
   }
 
@@ -122,6 +135,18 @@ class _ValidUseVisitor extends RecursiveAstVisitor<void> {
       hasValidUse = true;
     }
     super.visitThrowExpression(node);
+  }
+
+  /// Checks the arguments of [node] if it invokes `Future.error`.
+  void _checkConstructorInvocation(
+    Expression node,
+    String? constructorName,
+    ArgumentList argumentList,
+  ) {
+    if (constructorName == 'error' &&
+        node.staticType.isSameAs('Future', 'dart.async')) {
+      _checkUseInArgument(argumentList);
+    }
   }
 
   void _checkUseInArgument(ArgumentList node) {

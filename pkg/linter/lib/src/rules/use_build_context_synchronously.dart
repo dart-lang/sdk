@@ -331,6 +331,11 @@ class AsyncStateVisitor extends SimpleAstVisitor<AsyncState> {
   }
 
   @override
+  AsyncState? visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) => _asynchronousIfAnyIsAsync(node.argumentList.arguments);
+
+  @override
   AsyncState? visitExpressionFunctionBody(ExpressionFunctionBody node) =>
       // Stop visiting when we arrive at a function body.
       // Awaits and mounted checks inside it don't matter.
@@ -958,6 +963,7 @@ class UseBuildContextSynchronously extends MultiAnalysisRule {
     if (!context.isInTestDirectory) {
       var visitor = _Visitor(this);
       registry.addMethodInvocation(this, visitor);
+      registry.addDotShorthandConstructorInvocation(this, visitor);
       registry.addInstanceCreationExpression(this, visitor);
       registry.addFunctionExpressionInvocation(this, visitor);
       registry.addPrefixedIdentifier(this, visitor);
@@ -1157,8 +1163,23 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
         grandparent = grandparent.parent;
       }
       if (grandparent is ArgumentList) {
-        if (grandparent.parent case InstanceCreationExpression invocation) {
-          checkConstructorCallback(invocation, parent, node);
+        switch (grandparent.parent) {
+          case DotShorthandConstructorInvocation invocation:
+            checkConstructorCallback(
+              invocation,
+              invocation.constructorName.name,
+              invocation.argumentList,
+              parent,
+              node,
+            );
+          case InstanceCreationExpression invocation:
+            checkConstructorCallback(
+              invocation,
+              invocation.constructorName.name?.name,
+              invocation.argumentList,
+              parent,
+              node,
+            );
         }
 
         if (grandparent.parent case MethodInvocation invocation) {
@@ -1168,26 +1189,29 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
     }
   }
 
-  /// Checks whether [invocation] involves a [callback] argument for a protected
-  /// constructor.
+  /// Checks whether [invocation], which invokes the constructor named
+  /// [constructorName] with [argumentList], involves a [callback] argument for
+  /// a protected constructor.
   ///
   /// The code inside a callback argument for a protected constructor must not
   /// contain any references to a `BuildContext` without a guarding mounted
   /// check.
   void checkConstructorCallback(
-    InstanceCreationExpression invocation,
+    Expression invocation,
+    String? constructorName,
+    ArgumentList argumentList,
     FunctionExpression callback,
     Expression errorNode,
   ) {
     var staticType = invocation.staticType;
     if (staticType == null) return;
-    var arguments = invocation.argumentList.arguments;
+    var arguments = argumentList.arguments;
     var positionalArguments = arguments
         .where((a) => a is! NamedArgument)
         .toList();
     var namedArguments = arguments.whereType<NamedArgument>().toList();
     for (var constructor in protectedConstructors) {
-      if (invocation.constructorName.name?.name == constructor.name &&
+      if (constructorName == constructor.name &&
           staticType.isSameAs(constructor.type, constructor.library)) {
         checkPositionalArguments(
           constructor.positional,
@@ -1305,6 +1329,13 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
         );
       }
     }
+  }
+
+  @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _visitArgumentList(node.argumentList);
   }
 
   @override

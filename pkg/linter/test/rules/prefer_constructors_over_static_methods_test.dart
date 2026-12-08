@@ -72,6 +72,15 @@ class A {
 ''');
   }
 
+  test_staticMethod_expressionBody_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A.named();
+  static A [!staticM!]() => .named();
+}
+''');
+  }
+
   test_staticMethod_expressionBody_extensionType() async {
     // Since the check logic is shared, one test should be sufficient to verify
     // extension types are supported.

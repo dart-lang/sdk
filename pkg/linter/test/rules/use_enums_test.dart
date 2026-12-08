@@ -147,6 +147,19 @@ _E get e => _E();
 ''');
   }
 
+  test_no_lint_constructorUsedOutsideClass_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+class _E {
+  static const _E a = _E();
+  static const _E b = _E();
+
+  const _E();
+}
+
+_E get e => .new();
+''');
+  }
+
   test_no_lint_extended() async {
     await assertNoDiagnostics(r'''
 class A {
