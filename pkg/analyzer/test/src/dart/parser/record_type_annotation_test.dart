@@ -43,7 +43,7 @@ RecordTypeAnnotation
       metadata
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: A
@@ -104,7 +104,7 @@ RecordTypeAnnotation
       metadata
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: A

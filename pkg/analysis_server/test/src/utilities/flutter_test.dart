@@ -612,7 +612,7 @@ void f() {
   prefix.A.named();
 }
 ''');
-    var invocation = findNode.singleConstructorInvocation;
+    var invocation = findNode.singleTypeQualifiedConstructorInvocation;
     var constructorReference = invocation.constructorReference;
     var typeReference = constructorReference.typeReference;
     expect(invocation.findConstructorInvocation, invocation);
@@ -808,7 +808,7 @@ void f() {
     expect(assignment.findWidgetExpression2, isNull);
     expect(assignment.target.findWidgetExpression2, isNull);
 
-    var value = findNode.singleConstructorInvocation;
+    var value = findNode.singleTypeQualifiedConstructorInvocation;
     expect(value.findWidgetExpression2, value);
   }
 
@@ -827,7 +827,7 @@ void useWidget(Widget w) {}
     expect(assignment.findWidgetExpression2, isNull);
     expect(assignment.target.findWidgetExpression2, isNull);
 
-    var value = findNode.singleConstructorInvocation;
+    var value = findNode.singleTypeQualifiedConstructorInvocation;
     expect(value.findWidgetExpression2, value);
   }
 
@@ -853,7 +853,7 @@ void f(Holder holder) {
     expect(receiver.isWidgetExpression2, isTrue);
     expect(receiver.findWidgetExpression2, isNull);
 
-    var value = findNode.singleConstructorInvocation;
+    var value = findNode.singleTypeQualifiedConstructorInvocation;
     expect(value.findWidgetExpression2, value);
   }
 
@@ -878,7 +878,7 @@ void f() {
   ];
 }
 ''');
-    var expression = findNode.singleConstructorInvocation;
+    var expression = findNode.singleTypeQualifiedConstructorInvocation;
     expect(expression.findWidgetExpression2, expression);
   }
 
@@ -914,7 +914,7 @@ void f(Widget? text) {
     expect(assignment.findWidgetExpression2, isNull);
     expect(assignment.target.findWidgetExpression2, isNull);
 
-    var value = findNode.singleConstructorInvocation;
+    var value = findNode.singleTypeQualifiedConstructorInvocation;
     expect(value.findWidgetExpression2, value);
   }
 
@@ -964,7 +964,7 @@ Widget f() => switch (1) {
   _ => Container(),
 };
 ''');
-    var expression = findNode.singleConstructorInvocation;
+    var expression = findNode.singleTypeQualifiedConstructorInvocation;
     expect(expression.findWidgetExpression2, expression);
   }
 
@@ -976,7 +976,7 @@ void f() {
   var text = Text('abc');
 }
 ''');
-    var expression = findNode.singleConstructorInvocation;
+    var expression = findNode.singleTypeQualifiedConstructorInvocation;
     expect(expression.findWidgetExpression2, expression);
   }
 

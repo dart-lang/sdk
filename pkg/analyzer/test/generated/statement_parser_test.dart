@@ -3227,7 +3227,7 @@ Block
   leftBracket: {
   statements2
     ExpressionStatement
-      expression2: ConstructorInvocation
+      expression2: TypeQualifiedConstructorInvocation
         keyword: const
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
@@ -3260,7 +3260,7 @@ Block
   leftBracket: {
   statements2
     ExpressionStatement
-      expression2: ConstructorInvocation
+      expression2: TypeQualifiedConstructorInvocation
         keyword: const
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
@@ -3313,7 +3313,7 @@ Block
   leftBracket: {
   statements2
     ExpressionStatement
-      expression2: ConstructorInvocation
+      expression2: TypeQualifiedConstructorInvocation
         keyword: const
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
@@ -3378,7 +3378,7 @@ Block
     ExpressionStatement
       expression2: ParsedValueArguments
         operand: ParsedNameAccess
-          operand: ConstructorInvocation
+          operand: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference

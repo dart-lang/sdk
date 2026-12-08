@@ -1049,7 +1049,7 @@ CompilationUnit
             token: A
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: B
@@ -1069,7 +1069,7 @@ CompilationUnit
             rightParenthesis: )
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 importPrefix: ImportPrefixReference
@@ -1096,7 +1096,7 @@ CompilationUnit
             rightParenthesis: )
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 importPrefix: ImportPrefixReference
@@ -1645,7 +1645,7 @@ CompilationUnit
         TopLevelVariable
           name: _abstract
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -1790,7 +1790,7 @@ CompilationUnit
         TopLevelVariable
           name: _export
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -1851,7 +1851,7 @@ CompilationUnit
         TopLevelVariable
           name: _export
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -1915,7 +1915,7 @@ CompilationUnit
         TopLevelVariable
           name: _operator
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -2100,7 +2100,7 @@ CompilationUnit
         TopLevelVariable
           name: _typedef
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -2157,7 +2157,7 @@ CompilationUnit
         TopLevelVariable
           name: _abstract
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -4970,7 +4970,7 @@ CompilationUnit
             metadata
               Annotation
                 atSign: @
-                expression: ConstructorInvocation
+                expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: B
@@ -4998,7 +4998,7 @@ CompilationUnit
               metadata
                 Annotation
                   atSign: @
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         importPrefix: ImportPrefixReference
@@ -5032,7 +5032,7 @@ CompilationUnit
               metadata
                 Annotation
                   atSign: @
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         importPrefix: ImportPrefixReference

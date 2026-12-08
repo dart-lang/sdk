@@ -1010,7 +1010,7 @@ f() {
 
     var node = result.findNode.constructorInvocation('A<int, String>(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1218,7 +1218,7 @@ void f() {
 ''');
     var node = result.findNode.constructorInvocation('X<int, String>(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: X
@@ -1314,7 +1314,7 @@ f() {
 ''');
     var node = result.findNode.constructorInvocation('A.named(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -1393,7 +1393,7 @@ f() {
 ''');
     var node = result.findNode.constructorInvocation('named<int>(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -1488,7 +1488,7 @@ f() {
 ''');
     var node = result.findNode.constructorInvocation('new<int>(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -1583,7 +1583,7 @@ void f() {
 ''');
     var node = result.findNode.constructorInvocation('X.named(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -1657,7 +1657,7 @@ f() {
 
     var node = result.findNode.constructorInvocation('A.named(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1725,7 +1725,7 @@ f() {
 
     var node = result.findNode.constructorInvocation('named<int, String>(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1817,7 +1817,7 @@ f() {
 
     var node = result.findNode.constructorInvocation('new<int, String>(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1910,7 +1910,7 @@ f() {
 ''');
     var node = result.findNode.constructorInvocation('A<int, String>(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -2149,7 +2149,7 @@ void f() {
 
     var node = result.findNode.constructorInvocation('X.named(0);');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: X

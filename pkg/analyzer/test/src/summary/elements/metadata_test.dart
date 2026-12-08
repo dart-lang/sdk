@@ -50,7 +50,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @35
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @36
@@ -138,7 +138,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @35
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @36
@@ -283,7 +283,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @46
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @47
@@ -385,7 +385,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @48
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @49
@@ -494,7 +494,7 @@ library
               metadata
                 annotation_0: Annotation
                   atSign: @ @43
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         name: A @44
@@ -593,7 +593,7 @@ library
               metadata
                 annotation_0: Annotation
                   atSign: @ @45
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         name: A @46
@@ -673,7 +673,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @0
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @1
@@ -781,7 +781,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @0
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @1
@@ -890,7 +890,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @46
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @47
@@ -1877,7 +1877,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @37
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @38
@@ -1978,7 +1978,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @38
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @39
@@ -2087,7 +2087,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @35
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @36
@@ -2195,7 +2195,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @35
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @36
@@ -2300,7 +2300,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -2393,7 +2393,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -2492,7 +2492,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -2612,7 +2612,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @68
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: C @69
@@ -2743,7 +2743,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @31
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @32
@@ -2831,7 +2831,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @34
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @35
@@ -2860,7 +2860,7 @@ library
               element: <testLibrary>::@class::A::@constructor::new
             annotation_1: Annotation
               atSign: @ @41
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @42
@@ -2944,7 +2944,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @32
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @33
@@ -3037,7 +3037,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @29
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @30
@@ -3132,7 +3132,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -3217,7 +3217,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -3306,7 +3306,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -3415,7 +3415,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @62
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: C @63
@@ -3523,7 +3523,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @28
@@ -3605,7 +3605,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @18
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @19
@@ -3866,7 +3866,7 @@ library
             #F3 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:39) (firstTokenOffset:39) (offset:39)
               element: <testLibrary>::@enum::A::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: A @-1
@@ -6183,7 +6183,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @9
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: f @10
@@ -8259,7 +8259,7 @@ library
                     staticType: null
                   element: <testLibrary>::@getter::foo
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -8286,7 +8286,7 @@ library
             #F4 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic e2 (nameOffset:45) (firstTokenOffset:45) (offset:45)
               element: <testLibrary>::@enum::E::@field::e2
               constantInitializer2: expression_2
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -8327,7 +8327,7 @@ library
                     staticType: null
                   element: <testLibrary>::@getter::foo
               constantInitializer2: expression_4
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -12617,7 +12617,7 @@ library
             #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -14045,7 +14045,7 @@ library
             #F3 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:30) (firstTokenOffset:30) (offset:30)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -14598,7 +14598,7 @@ library
             #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -15412,7 +15412,7 @@ library
             #F4 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic a (nameOffset:9) (firstTokenOffset:9) (offset:9)
               element: <testLibrary>::@enum::E::@field::a
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -15439,7 +15439,7 @@ library
             #F6 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic b (nameOffset:12) (firstTokenOffset:12) (offset:12)
               element: <testLibrary>::@enum::E::@field::b
               constantInitializer2: expression_2
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -15466,7 +15466,7 @@ library
             #F8 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic c (nameOffset:15) (firstTokenOffset:15) (offset:15)
               element: <testLibrary>::@enum::E::@field::c
               constantInitializer2: expression_4
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -15889,7 +15889,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @28
@@ -15980,7 +15980,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @27
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @28
@@ -16052,7 +16052,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @0
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -16117,7 +16117,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @0
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: String @1
@@ -16302,7 +16302,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @0
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -16382,7 +16382,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @29
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -16462,7 +16462,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @29
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -16535,7 +16535,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @0
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -16607,7 +16607,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @29
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     importPrefix: ImportPrefixReference
@@ -16780,7 +16780,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @0
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: foo @1

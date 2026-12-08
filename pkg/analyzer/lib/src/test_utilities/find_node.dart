@@ -317,8 +317,6 @@ class FindNode2 extends _FindNodeBase {
 
   ConstructorDeclaration2 get singleConstructorDeclaration => _single();
 
-  ConstructorInvocation get singleConstructorInvocation => _single();
-
   ConstructorTearOff get singleConstructorTearOff => _single();
 
   ConstructorTypeReference get singleConstructorTypeReference => _single();
@@ -406,6 +404,9 @@ class FindNode2 extends _FindNodeBase {
   TopLevelVariable2 get singleTopLevelVariable => _single();
 
   TopLevelVariablesDeclaration get singleTopLevelVariablesDeclaration =>
+      _single();
+
+  ConstructorInvocation get singleTypeQualifiedConstructorInvocation =>
       _single();
 
   UnaryOperatorInvocation get singleUnaryOperatorInvocation => _single();

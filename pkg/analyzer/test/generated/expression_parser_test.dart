@@ -2320,7 +2320,7 @@ var v = const A();
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3633,7 +3633,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3660,7 +3660,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3688,7 +3688,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3715,7 +3715,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3742,7 +3742,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3769,7 +3769,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3796,7 +3796,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3823,7 +3823,7 @@ var v = new a.b.c<C>();
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -3874,7 +3874,7 @@ var v = new $token;
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -4541,7 +4541,7 @@ var v = new A();
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -4808,7 +4808,7 @@ var v = const A();
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -5102,7 +5102,7 @@ var v = new A();
 ''');
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference

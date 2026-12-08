@@ -33,7 +33,7 @@ void f() {
     var node = result.findNode.singleReceiverPropertyExtraction;
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -86,7 +86,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 CompoundAssignment
   target: ReceiverPropertyAssignmentTarget
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: A
@@ -162,7 +162,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 DirectAssignment
   target: ReceiverPropertyAssignmentTarget
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: A
@@ -639,7 +639,7 @@ int Function() foo() {
     var node = result.findNode.receiverPropertyExtraction('a; // ref');
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -1367,7 +1367,7 @@ main() {
     var node = result.findNode.singleCascadeExpression;
     assertResolvedNodeText(node, r'''
 CascadeExpression
-  target2: ConstructorInvocation
+  target2: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1441,7 +1441,7 @@ main() {
     var node = result.findNode.singleCascadeExpression;
     assertResolvedNodeText(node, r'''
 CascadeExpression
-  target2: ConstructorInvocation
+  target2: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -2418,7 +2418,7 @@ void f(A a) {
     var node = result.findNode.singleReceiverPropertyExtraction;
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -2474,7 +2474,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 CompoundAssignment
   target: ReceiverPropertyAssignmentTarget
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: A
@@ -2552,7 +2552,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 DirectAssignment
   target: ReceiverPropertyAssignmentTarget
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: A
@@ -3720,7 +3720,7 @@ void f() {
     var node = result.findNode.singleReceiverPropertyExtraction;
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -3776,7 +3776,7 @@ void f() {
     var node = result.findNode.singleReceiverPropertyExtraction;
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -5312,7 +5312,7 @@ bar() {
     var node = result.findNode.receiverPropertyExtraction('foo;');
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A

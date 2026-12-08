@@ -1143,7 +1143,7 @@ DotShorthandConstructorInvocation2
   argumentList: ArgumentList
     leftParenthesis: (
     arguments2
-      ConstructorInvocation
+      TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
             name: D

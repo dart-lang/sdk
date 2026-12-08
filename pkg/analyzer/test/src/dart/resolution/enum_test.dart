@@ -3362,7 +3362,7 @@ FieldsDeclaration
               element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
               type: int
             staticType: int
-          ConstructorInvocation
+          TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: B

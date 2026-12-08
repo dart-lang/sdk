@@ -1948,7 +1948,7 @@ library
                 #F7 optionalNamed hasImplicitType isOriginDeclaration a (nameOffset:51) (firstTokenOffset:51) (offset:51)
                   element: <testLibrary>::@class::B::@method::foo::@formalParameter::a
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @54
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2573,7 +2573,7 @@ library
                 #F8 optionalPositional isOriginDeclaration b (nameOffset:71) (firstTokenOffset:56) (offset:71)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @75
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2677,7 +2677,7 @@ library
                 #F7 optionalPositional isOriginDeclaration b (nameOffset:58) (firstTokenOffset:53) (offset:58)
                   element: <testLibrary>::@class::C::@constructor::new::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @62
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2788,7 +2788,7 @@ library
                 #F10 optionalPositional isOriginDeclaration a (nameOffset:124) (firstTokenOffset:119) (offset:124)
                   element: <testLibrary>::@class::C::@constructor::new::@formalParameter::a
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @128
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2896,7 +2896,7 @@ library
             #F6 optionalPositional isOriginDeclaration b (nameOffset:47) (firstTokenOffset:42) (offset:47)
               element: <testLibrary>::@function::foo::@formalParameter::b
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   keyword: const @51
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
@@ -2996,7 +2996,7 @@ library
                 #F8 optionalPositional isOriginDeclaration b (nameOffset:59) (firstTokenOffset:54) (offset:59)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @63
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -3108,7 +3108,7 @@ library
                 #F10 optionalPositional isOriginDeclaration b (nameOffset:74) (firstTokenOffset:64) (offset:74)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @78
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -3220,7 +3220,7 @@ library
                 #F8 optionalPositional isOriginDeclaration b (nameOffset:59) (firstTokenOffset:54) (offset:59)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @63
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference

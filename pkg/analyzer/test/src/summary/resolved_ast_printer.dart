@@ -590,7 +590,7 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
 
   @override
   void visitConstructorInvocation(ConstructorInvocation node) {
-    _sink.writeln('ConstructorInvocation');
+    _sink.writeln('TypeQualifiedConstructorInvocation');
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
       _writeParameterElement(node);

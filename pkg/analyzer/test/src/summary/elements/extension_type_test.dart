@@ -142,7 +142,7 @@ library
               metadata
                 annotation_0: Annotation
                   atSign: @ @35
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         name: Deprecated @36

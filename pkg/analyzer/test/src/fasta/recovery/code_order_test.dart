@@ -1052,14 +1052,14 @@ CompilationUnit
             metadata
               Annotation
                 atSign: @
-                expression: ConstructorInvocation
+                expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: A
                   argumentList: ArgumentList
                     leftParenthesis: (
                     arguments2
-                      ConstructorInvocation
+                      TypeQualifiedConstructorInvocation
                         keyword: const
                         constructorReference: ConstructorReference2
                           typeReference: ConstructorTypeReference

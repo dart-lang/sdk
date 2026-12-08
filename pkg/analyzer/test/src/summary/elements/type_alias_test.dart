@@ -61,7 +61,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @88
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @89
@@ -86,7 +86,7 @@ library
           metadata
             annotation_1: Annotation
               atSign: @ @124
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @125
@@ -111,7 +111,7 @@ library
           metadata
             annotation_2: Annotation
               atSign: @ @228
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @229
@@ -136,7 +136,7 @@ library
           metadata
             annotation_3: Annotation
               atSign: @ @287
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @288
@@ -239,7 +239,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @94
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @95
@@ -264,7 +264,7 @@ library
           metadata
             annotation_1: Annotation
               atSign: @ @141
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @142
@@ -289,7 +289,7 @@ library
           metadata
             annotation_2: Annotation
               atSign: @ @256
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @257
@@ -314,7 +314,7 @@ library
           metadata
             annotation_3: Annotation
               atSign: @ @326
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @327

@@ -8123,7 +8123,7 @@ CompilationUnit
           equals: =
           initializer: DirectAssignment
             target: InvalidExpressionAssignmentTarget
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference

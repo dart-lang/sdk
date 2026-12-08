@@ -12418,7 +12418,7 @@ main() {
     var node = result.findNode.cascade('A()..');
     assertResolvedNodeText(node, r'''
 CascadeExpression
-  target2: ConstructorInvocation
+  target2: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -13060,7 +13060,7 @@ void g() {
     assertResolvedNodeText(node, r'''
 ImplicitCallTearOff
   operand: ReceiverMethodInvocation
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: C2
@@ -14119,7 +14119,7 @@ var x = C().id(0);
     var node = result.findNode.singleReceiverMethodInvocation;
     assertResolvedNodeText(node, r'''
 ReceiverMethodInvocation
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: C

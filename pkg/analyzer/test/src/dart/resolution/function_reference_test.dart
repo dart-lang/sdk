@@ -2003,7 +2003,7 @@ foo() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ImplicitCallTearOff
-    operand: ConstructorInvocation
+    operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: C
@@ -2536,7 +2536,7 @@ foo() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ImplicitCallTearOff
-    operand: ConstructorInvocation
+    operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: C
@@ -2606,7 +2606,7 @@ foo() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ImplicitCallTearOff
-    operand: ConstructorInvocation
+    operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: C
@@ -7857,7 +7857,7 @@ var x = missing<int>.call();
 
     var node = result.findNode.singleTopLevelVariable.initializer!;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: missing
@@ -8038,7 +8038,7 @@ var x = p.missing<int>.call();
 
     var node = result.findNode.singleTopLevelVariable.initializer!;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference

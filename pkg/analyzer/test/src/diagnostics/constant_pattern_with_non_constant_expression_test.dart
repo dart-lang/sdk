@@ -236,7 +236,7 @@ void f(x) {
 GuardedPattern
   pattern: ConstantPattern
     constKeyword: const
-    expression2: ConstructorInvocation
+    expression2: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: A

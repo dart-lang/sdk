@@ -620,7 +620,7 @@ void main() {
     var node = result.findNode.singleReceiverPropertyExtraction;
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -1358,7 +1358,7 @@ void main() {
     var node4 = result.findNode.singleReceiverMethodInvocation;
     assertResolvedNodeText(node4, r'''
 ReceiverMethodInvocation
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -1465,7 +1465,7 @@ void main() {
     var node6 = result.findNode.singleReceiverMethodInvocation;
     assertResolvedNodeText(node6, r'''
 ReceiverMethodInvocation
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference

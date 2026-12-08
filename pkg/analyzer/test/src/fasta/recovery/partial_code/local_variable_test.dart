@@ -36,7 +36,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -158,7 +158,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -222,7 +222,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -287,7 +287,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -375,7 +375,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -443,7 +443,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -526,7 +526,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -608,7 +608,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -891,7 +891,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -956,7 +956,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -1043,7 +1043,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -1130,7 +1130,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -1579,7 +1579,7 @@ CompilationUnit
           leftBracket: {
           statements2
             ExpressionStatement
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
