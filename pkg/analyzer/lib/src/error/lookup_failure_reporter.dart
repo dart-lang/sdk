@@ -616,7 +616,9 @@ enum ReadPosition {
         case TopLevelVariablesDeclarationImpl(:var constKeyword):
           return constKeyword != null ? constant : other;
         // An explicitly constant expression makes its parts constant.
-        case ConstructorInvocationImpl(keyword: Token(keyword: Keyword.CONST)):
+        case TypeQualifiedConstructorInvocationImpl(
+          keyword: Token(keyword: Keyword.CONST),
+        ):
         case DotShorthandConstructorInvocation2Impl(constKeyword: _?):
         case RecordLiteralImpl(constKeyword: _?):
         case TypedLiteralImpl(constKeyword: _?):

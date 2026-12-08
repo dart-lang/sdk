@@ -528,7 +528,7 @@ void f() {
   new B(1);
 }
 ''');
-    _assertReplacementForChildren<ConstructorInvocation>(
+    _assertReplacementForChildren<TypeQualifiedConstructorInvocation>(
       destination: parseResult.findNode.constructorInvocation('A('),
       source: parseResult.findNode.constructorInvocation('B('),
       childAccessors: [

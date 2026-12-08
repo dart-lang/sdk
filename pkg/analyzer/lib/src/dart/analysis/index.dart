@@ -43,7 +43,7 @@ Element? declaredNamedArgumentParameter(
   var argumentList = namedArgument.parent2;
   if (argumentList is ArgumentList) {
     var invocation = argumentList.parent2;
-    if (invocation is ConstructorInvocation) {
+    if (invocation is TypeQualifiedConstructorInvocation) {
       return namedParameterElement(invocation.constructorReference.element);
     } else if (invocation is NamedFunctionInvocation) {
       var executable = switch (invocation.resolution) {
@@ -810,7 +810,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     var element = node.element?.baseElement.actualConstructor;
 
     var kind = switch (node.parent2) {
-      ConstructorInvocation() => IndexRelationKind.IS_INVOKED_BY,
+      TypeQualifiedConstructorInvocation() => IndexRelationKind.IS_INVOKED_BY,
       ConstructorDeclaration2() => IndexRelationKind.IS_REFERENCED_BY,
       _ => throw StateError('Unexpected ConstructorReference2 parent'),
     };

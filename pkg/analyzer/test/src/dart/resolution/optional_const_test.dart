@@ -21,7 +21,7 @@ class OptionalConstResolutionTest extends PubPackageResolutionTest {
   test_instantiateToBounds_notPrefixed_named() async {
     var node = await _resolveImplicitConst('B.named()');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: B
@@ -63,7 +63,7 @@ V1: InstanceCreationExpression
   test_instantiateToBounds_notPrefixed_unnamed() async {
     var node = await _resolveImplicitConst('B()');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: B
@@ -95,7 +95,7 @@ V1: InstanceCreationExpression
   test_instantiateToBounds_prefixed_named() async {
     var node = await _resolveImplicitConst('p.B.named()', prefix: 'p');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -145,7 +145,7 @@ V1: InstanceCreationExpression
   test_instantiateToBounds_prefixed_unnamed() async {
     var node = await _resolveImplicitConst('p.B()', prefix: 'p');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -185,7 +185,7 @@ V1: InstanceCreationExpression
   test_notPrefixed_named() async {
     var node = await _resolveImplicitConst('A.named()');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -221,7 +221,7 @@ V1: InstanceCreationExpression
   test_notPrefixed_unnamed() async {
     var node = await _resolveImplicitConst('A()');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -249,7 +249,7 @@ V1: InstanceCreationExpression
   test_prefixed_named() async {
     var node = await _resolveImplicitConst('p.A.named()', prefix: 'p');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -293,7 +293,7 @@ V1: InstanceCreationExpression
   test_prefixed_unnamed() async {
     var node = await _resolveImplicitConst('p.A()', prefix: 'p');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -341,7 +341,7 @@ const x = p.C<int>();
 
     var node = result.findNode.constructorInvocation('p.C<int>()');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -394,7 +394,7 @@ V1: InstanceCreationExpression
 ''');
   }
 
-  Future<ConstructorInvocation> _resolveImplicitConst(
+  Future<TypeQualifiedConstructorInvocation> _resolveImplicitConst(
     String expr, {
     String? prefix,
   }) async {
@@ -434,6 +434,6 @@ var v = a;
 
     // The initializer of an imported variable is in the element model.
     nodeTextConfiguration.withCheckingTokenStream = false;
-    return variable.constantInitializer2 as ConstructorInvocation;
+    return variable.constantInitializer2 as TypeQualifiedConstructorInvocation;
   }
 }

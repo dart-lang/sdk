@@ -104,9 +104,9 @@ class CallInvocationInferrer
 }
 
 /// Specialization of [InvocationInferrer] for performing type inference on AST
-/// nodes of type [ConstructorInvocation].
+/// nodes of type [TypeQualifiedConstructorInvocation].
 class ConstructorInvocationInferrer
-    extends FullInvocationInferrer<ConstructorInvocationImpl> {
+    extends FullInvocationInferrer<TypeQualifiedConstructorInvocationImpl> {
   new({
     required super.typeAnalyzer,
     required super.node,

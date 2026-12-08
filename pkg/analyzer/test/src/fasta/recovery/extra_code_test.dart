@@ -73,7 +73,7 @@ CompilationUnit
               rightParenthesis: )
             body: ExpressionFunctionBody
               functionDefinition: =>
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: new
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -877,7 +877,7 @@ CompilationUnit
                     rightParenthesis: )
                   body: ExpressionFunctionBody
                     functionDefinition: =>
-                    expression2: ConstructorInvocation
+                    expression2: TypeQualifiedConstructorInvocation
                       keyword: new
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -903,7 +903,7 @@ CompilationUnit
                     rightParenthesis: )
                   body: ExpressionFunctionBody
                     functionDefinition: =>
-                    expression2: ConstructorInvocation
+                    expression2: TypeQualifiedConstructorInvocation
                       keyword: new
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference

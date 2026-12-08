@@ -288,7 +288,7 @@ ClassDeclaration2
                 name: meta
             Annotation
               atSign: @
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Foo

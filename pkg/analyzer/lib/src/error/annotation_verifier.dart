@@ -302,7 +302,8 @@ class AnnotationVerifier {
 
     // Returns `true` for expressions like `new Foo()` or `null`.
     bool factoryExpression(Expression? expression) =>
-        expression is ConstructorInvocation || expression is NullLiteral;
+        expression is TypeQualifiedConstructorInvocation ||
+        expression is NullLiteral;
 
     if (body is ExpressionFunctionBody && factoryExpression(body.expression2)) {
       return;
@@ -693,7 +694,7 @@ class AnnotationVerifier {
     AstNode parent,
   ) {
     var isUnless = switch (node.expression) {
-      ConstructorInvocation(
+      TypeQualifiedConstructorInvocation(
         constructorReference: ConstructorReference2(
           selector: ConstructorSelector(:var name2),
         ),

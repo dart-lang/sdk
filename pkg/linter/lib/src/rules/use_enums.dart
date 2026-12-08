@@ -43,14 +43,12 @@ class _BaseVisitor extends RecursiveAstVisitor<void> {
 
   new(this.classElement);
 
-  /// Return `true` if the given [node] is an invocation of a generative
-  /// constructor from the class being converted.
-  bool invokesGenerativeConstructor(InstanceCreationExpression node) {
-    var constructorElement = node.constructorName.element;
-    return constructorElement != null &&
-        !constructorElement.isFactory &&
-        constructorElement.enclosingElement == classElement;
-  }
+  /// Whether [constructorElement] is a generative constructor of the class
+  /// being converted.
+  bool invokesGenerativeConstructor(ConstructorElement? constructorElement) =>
+      constructorElement != null &&
+      !constructorElement.isFactory &&
+      constructorElement.enclosingElement == classElement;
 }
 
 /// A visitor used to visit the class being linted. This visitor throws an
@@ -68,13 +66,16 @@ class _EnumVisitor extends _BaseVisitor {
   new(super.classElement, this.variableDeclarations);
 
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _visitConstructorInvocation(node.element);
+    super.visitDotShorthandConstructorInvocation(node);
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (!inConstantDeclaration) {
-      if (invokesGenerativeConstructor(node)) {
-        throw _InvalidEnumException();
-      }
-    }
-    inConstantDeclaration = false;
+    _visitConstructorInvocation(node.constructorName.element);
     super.visitInstanceCreationExpression(node);
   }
 
@@ -84,6 +85,15 @@ class _EnumVisitor extends _BaseVisitor {
       inConstantDeclaration = true;
     }
     super.visitVariableDeclaration(node);
+    inConstantDeclaration = false;
+  }
+
+  void _visitConstructorInvocation(ConstructorElement? constructorElement) {
+    if (!inConstantDeclaration) {
+      if (invokesGenerativeConstructor(constructorElement)) {
+        throw _InvalidEnumException();
+      }
+    }
     inConstantDeclaration = false;
   }
 }
@@ -126,8 +136,18 @@ class _NonEnumVisitor extends _BaseVisitor {
   }
 
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    if (invokesGenerativeConstructor(node.element)) {
+      throw _InvalidEnumException();
+    }
+    super.visitDotShorthandConstructorInvocation(node);
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (invokesGenerativeConstructor(node)) {
+    if (invokesGenerativeConstructor(node.constructorName.element)) {
       throw _InvalidEnumException();
     }
     super.visitInstanceCreationExpression(node);

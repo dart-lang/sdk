@@ -7,6 +7,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
@@ -35,7 +36,6 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (!node.isUnawaitedFunction) return;
-    if (node.target != null) return;
 
     // If there are 0 or more than 1 arguments, then a different error is
     // reported.
@@ -58,7 +58,12 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 }
 
 extension on MethodInvocation {
-  bool get isUnawaitedFunction =>
-      methodName.name == 'unawaited' &&
-      methodName.element?.library?.name == 'dart.async';
+  /// Whether this invokes the top-level function `unawaited` from
+  /// `dart:async`, which can have only an import prefix as its target.
+  bool get isUnawaitedFunction {
+    var element = methodName.element;
+    return element is TopLevelFunctionElement &&
+        element.name == 'unawaited' &&
+        element.library.name == 'dart.async';
+  }
 }

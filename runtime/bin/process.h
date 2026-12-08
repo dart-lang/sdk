@@ -115,21 +115,22 @@ class Process {
                    ProcessResult* result);
 
   // Exec process.
-  // On systems that support 'exec' it will use it to replace
-  // the current process image with the image corresponding to 'path'
-  // On systems that do not support it (Windows) it will start in a
-  // child process in the same group as the parent so that when the parent
-  // is killed the child also dies.
-  // Returns 0 if the process could be execed successfully
-  // Returns -1 if the exec could not be done successfully and 'errmsg'
-  // points to the error message
+  // On systems that support 'exec', the current process image will be replaced
+  // with the image corresponding to 'path' and this function will not return.
+  // On systems that do not support exec (Fuchsia and Windows), it will start in
+  // a child process in the same job as the parent so that when the parent is
+  // killed the child also dies.
+  // On success, either does not return or returns with 0 and the child's exit
+  // code in 'exit_code'.
+  // On failure, returns -1 and 'errmsg' contains an error message.
   static int Exec(Namespace* namespc,
                   const char* path,
                   const char* arguments[],
                   intptr_t arguments_length,
                   const char* working_directory,
                   char* errmsg,
-                  intptr_t errmsg_len);
+                  intptr_t errmsg_len,
+                  int* exit_code);
 
   // Kill a process with a given pid.
   static bool Kill(intptr_t id, int signal);

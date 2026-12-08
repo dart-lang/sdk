@@ -386,7 +386,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
     );
     var body = constructor.body as BlockFunctionBody;
     var stmt = body.block.statements2[0] as ReturnStatement;
-    var exp = stmt.expression2 as ConstructorInvocation;
+    var exp = stmt.expression2 as TypeQualifiedConstructorInvocation;
     ClassElement elementB = AstFinder.getClass(
       result.unit,
       "B",
@@ -5531,7 +5531,7 @@ class C<T> {
     var node1 = result.findNode.receiverMethodInvocation('f<int>(3);');
     assertResolvedNodeText(node1, r'''
 ReceiverMethodInvocation
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -5655,7 +5655,7 @@ class C<T> {
     var node1 = result.findNode.receiverMethodInvocation('f<int>(3);');
     assertResolvedNodeText(node1, r'''
 ReceiverMethodInvocation
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -5763,7 +5763,7 @@ V1: MethodInvocation
     var node2 = result.findNode.receiverPropertyExtraction('f; // tear-off');
     assertResolvedNodeText(node2, r'''
 ReceiverPropertyExtraction
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference

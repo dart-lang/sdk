@@ -8,6 +8,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
@@ -31,6 +32,7 @@ class PreferForElementsToMapFromIterable extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this, context);
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
@@ -38,8 +40,24 @@ class PreferForElementsToMapFromIterable extends AnalysisRule {
 class _Visitor(final AnalysisRule rule, final RuleContext context)
     extends SimpleAstVisitor<void> {
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression creation) {
-    var element = creation.constructorName.element;
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _check(node, node.element, node.argumentList);
+  }
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    _check(node, node.constructorName.element, node.argumentList);
+  }
+
+  /// Reports [creation] if it invokes `Map.fromIterable` with simple key and
+  /// value closures.
+  void _check(
+    Expression creation,
+    ConstructorElement? element,
+    ArgumentList argumentList,
+  ) {
     if (element == null ||
         element.name != 'fromIterable' ||
         element.enclosingElement != context.typeProvider.mapElement) {
@@ -49,7 +67,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     //
     // Ensure that the arguments have the right form.
     //
-    var arguments = creation.argumentList.arguments;
+    var arguments = argumentList.arguments;
     if (arguments.length != 3) {
       return;
     }

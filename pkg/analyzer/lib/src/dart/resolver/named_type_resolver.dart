@@ -159,7 +159,8 @@ class NamedTypeResolver with ScopeHelpers {
                 .at(typeArguments),
           );
           node.typeArguments = null;
-          if (reference.parent2 case ConstructorInvocationImpl invocation) {
+          if (reference.parent2
+              case TypeQualifiedConstructorInvocationImpl invocation) {
             invocation.typeArguments = typeArguments;
           }
         }
@@ -267,12 +268,14 @@ class NamedTypeResolver with ScopeHelpers {
             switch (node.parent2) {
               ConstructorTearOff() => true,
               ConstructorReference2(
-                parent2: ConstructorInvocation(parent2: Annotation()),
+                parent2: TypeQualifiedConstructorInvocation(
+                  parent2: Annotation(),
+                ),
               ) =>
                 false,
               ConstructorReference2(
                 selector: ConstructorSelector(),
-                parent2: ConstructorInvocation(keyword: null),
+                parent2: TypeQualifiedConstructorInvocation(keyword: null),
               ) =>
                 true,
               _ => false,
@@ -284,7 +287,7 @@ class NamedTypeResolver with ScopeHelpers {
         } else {
           var invocation = node.parent2?.parent2;
           var isConst = switch (invocation) {
-            ConstructorInvocation(:var isConst) => isConst,
+            TypeQualifiedConstructorInvocation(:var isConst) => isConst,
             _ => false,
           };
           diagnosticReporter.report(
@@ -318,7 +321,7 @@ class NamedTypeResolver with ScopeHelpers {
     if (!node.name.isSynthetic) {
       var invocation = node.parent2?.parent2;
       var isConst = switch (invocation) {
-        ConstructorInvocation(:var isConst) => isConst,
+        TypeQualifiedConstructorInvocation(:var isConst) => isConst,
         _ => false,
       };
       var diagnostic = (isConst ? diag.constWithNonType : diag.newWithNonType)

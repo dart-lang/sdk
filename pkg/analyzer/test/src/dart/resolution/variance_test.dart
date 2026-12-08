@@ -76,7 +76,7 @@ main() {
     var node = result.findNode.constructorInvocation('B(<num>');
     nodeTextConfiguration.skipArgumentList = true;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: B

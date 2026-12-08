@@ -67,7 +67,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R

@@ -37,7 +37,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: F
@@ -107,7 +107,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: R

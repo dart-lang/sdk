@@ -53,6 +53,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     // looking for parent instance creation to check if class is immutable
     AstNode? node = literal;
     while (node is! InstanceCreationExpression &&
+        node is! DotShorthandConstructorInvocation &&
         (node is ParenthesizedExpression ||
             node is ArgumentList ||
             node is ListLiteral ||
@@ -61,8 +62,12 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
             node is NamedArgument)) {
       node = node?.parent;
     }
-    if (!(node is InstanceCreationExpression &&
-        _hasImmutableAnnotation(node.staticType))) {
+    var type = switch (node) {
+      DotShorthandConstructorInvocation() => node.staticType,
+      InstanceCreationExpression() => node.staticType,
+      _ => null,
+    };
+    if (!_hasImmutableAnnotation(type)) {
       return;
     }
 

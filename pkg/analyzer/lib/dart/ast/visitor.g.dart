@@ -174,6 +174,10 @@ class GeneralizingAstVisitor<R> implements AstVisitor<R> {
   R? visitConstructorInitializer(ConstructorInitializer node) =>
       visitNode(node);
 
+  @experimental
+  R? visitConstructorInvocation(ConstructorInvocation node) =>
+      visitExpression(node);
+
   @override
   R? visitConstructorName(ConstructorName node) => visitNode(node);
 
@@ -2211,13 +2215,6 @@ class RecursiveAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
-  R? visitConstructorInvocation(ConstructorInvocation node) {
-    node.visitChildren2(this);
-    return null;
-  }
-
-  @experimental
-  @override
   R? visitConstructorReference2(ConstructorReference2 node) {
     node.visitChildren2(this);
     return null;
@@ -3363,6 +3360,15 @@ class RecursiveAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
+  R? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    node.visitChildren2(this);
+    return null;
+  }
+
+  @experimental
+  @override
   R? visitUnaryOperatorInvocation(UnaryOperatorInvocation node) {
     node.visitChildren2(this);
     return null;
@@ -4169,10 +4175,6 @@ class SimpleAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
-  R? visitConstructorInvocation(ConstructorInvocation node) => null;
-
-  @experimental
-  @override
   R? visitConstructorReference2(ConstructorReference2 node) => null;
 
   @override
@@ -4803,6 +4805,12 @@ class SimpleAstVisitor2<R> implements AstVisitor2<R> {
 
   @override
   R? visitTypeParameterList(TypeParameterList node) => null;
+
+  @experimental
+  @override
+  R? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) => null;
 
   @experimental
   @override
@@ -5613,10 +5621,6 @@ class ThrowingAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
-  R? visitConstructorInvocation(ConstructorInvocation node) => _throw(node);
-
-  @experimental
-  @override
   R? visitConstructorReference2(ConstructorReference2 node) => _throw(node);
 
   @override
@@ -6264,6 +6268,12 @@ class ThrowingAstVisitor2<R> implements AstVisitor2<R> {
 
   @override
   R? visitTypeParameterList(TypeParameterList node) => _throw(node);
+
+  @experimental
+  @override
+  R? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) => _throw(node);
 
   @experimental
   @override
@@ -8186,15 +8196,6 @@ class TimedAstVisitor2<T> implements AstVisitor2<T> {
 
   @experimental
   @override
-  T? visitConstructorInvocation(ConstructorInvocation node) {
-    stopwatch.start();
-    T? result = _baseVisitor.visitConstructorInvocation(node);
-    stopwatch.stop();
-    return result;
-  }
-
-  @experimental
-  @override
   T? visitConstructorReference2(ConstructorReference2 node) {
     stopwatch.start();
     T? result = _baseVisitor.visitConstructorReference2(node);
@@ -9692,6 +9693,17 @@ class TimedAstVisitor2<T> implements AstVisitor2<T> {
 
   @experimental
   @override
+  T? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    stopwatch.start();
+    T? result = _baseVisitor.visitTypeQualifiedConstructorInvocation(node);
+    stopwatch.stop();
+    return result;
+  }
+
+  @experimental
+  @override
   T? visitUnaryOperatorInvocation(UnaryOperatorInvocation node) {
     stopwatch.start();
     T? result = _baseVisitor.visitUnaryOperatorInvocation(node);
@@ -10570,10 +10582,6 @@ class UnifyingAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
-  R? visitConstructorInvocation(ConstructorInvocation node) => visitNode(node);
-
-  @experimental
-  @override
   R? visitConstructorReference2(ConstructorReference2 node) => visitNode(node);
 
   @override
@@ -11241,6 +11249,12 @@ class UnifyingAstVisitor2<R> implements AstVisitor2<R> {
 
   @override
   R? visitTypeParameterList(TypeParameterList node) => visitNode(node);
+
+  @experimental
+  @override
+  R? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) => visitNode(node);
 
   @experimental
   @override

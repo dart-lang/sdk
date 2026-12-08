@@ -1053,7 +1053,7 @@ ReceiverIndexExpression
             name: _
             matchedValueType: Object?
         arrow: =>
-        expression2: ConstructorInvocation
+        expression2: TypeQualifiedConstructorInvocation
           constructorReference: ConstructorReference2
             typeReference: ConstructorTypeReference
               name: A
@@ -2207,7 +2207,7 @@ DirectAssignment
               name: _
               matchedValueType: Object?
           arrow: =>
-          expression2: ConstructorInvocation
+          expression2: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: A

@@ -67,7 +67,7 @@ CompilationUnit
                   ExpressionStatement
                     expression2: ParsedValueArguments
                       operand: ParsedNameAccess
-                        operand: ConstructorInvocation
+                        operand: TypeQualifiedConstructorInvocation
                           keyword: new
                           constructorReference: ConstructorReference2
                             typeReference: ConstructorTypeReference
@@ -1878,7 +1878,7 @@ FieldsDeclaration
     Field
       name: _allComponents
       equals: =
-      initializer: ConstructorInvocation
+      initializer: TypeQualifiedConstructorInvocation
         keyword: new
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference

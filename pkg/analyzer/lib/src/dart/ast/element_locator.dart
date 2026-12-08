@@ -371,11 +371,6 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
   }
 
   @override
-  Element? visitConstructorInvocation(ConstructorInvocation node) {
-    return node.constructorReference.element;
-  }
-
-  @override
   Element? visitConstructorSelector(ConstructorSelector node) {
     var parent = node.parent2;
     if (parent is ConstructorReference2) {
@@ -582,6 +577,13 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
   @override
   Element? visitRelationalPattern(RelationalPattern node) {
     return node.element;
+  }
+
+  @override
+  Element? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    return node.constructorReference.element;
   }
 
   @override

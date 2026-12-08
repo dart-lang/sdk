@@ -1104,18 +1104,17 @@ if (!self.dart_library) {
     //
     // Should always be called after a script is loaded or errors.
     processAfterLoadOrErrorEvent() {
-      if (this.scriptsActivelyBeingLoaded()) {
-        if (this.numFailed == 0) {
-          this.loadOneMore();
-        } else if (this.attemptCount > this.loadConfig.maxAttempts) {
-          // Some scripts have failed to load. Continue loading the rest.
-          this.loadOneMore();
-        } else {
-          // Some scripts have failed to load, but we can still make another
-          // load attempt. Wait for scheduled scripts to finish.
-        }
+      // Request the next script if we can.
+      // After a failure, stop requesting new scripts until the next attempt
+      // (unless we've hit max attempts).
+      const canRequestMore =
+        this.numFailed == 0 || this.attemptCount > this.loadConfig.maxAttempts;
+      if (canRequestMore && this.queue.length > 0) {
+        this.loadOneMore();
         return;
       }
+      // Wait for the requests in flight to finish.
+      if (this.scriptsActivelyBeingLoaded()) return;
 
       // Retry failed scripts to a limit, then load the bootstrap script.
       if (this.numFailed == 0) {

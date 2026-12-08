@@ -289,12 +289,12 @@ class AstBinaryReader {
     )..fieldElement = fieldElement;
   }
 
-  ConstructorInvocation _readConstructorInvocation() {
+  TypeQualifiedConstructorInvocation _readConstructorInvocation() {
     var flags = _readByte();
     var constructorReference = _readNode() as ConstructorReference2Impl;
     var argumentList = _readNode() as ArgumentListImpl;
 
-    var node = ConstructorInvocationImpl(
+    var node = TypeQualifiedConstructorInvocationImpl(
       keyword: Tokens.choose(
         AstBinaryFlags.isConst(flags),
         Tokens.const_(),
@@ -1306,7 +1306,7 @@ class AstBinaryReader {
         return _readNullAssertionExpression();
       case AstNodeTag.NullLiteral:
         return _readNullLiteral();
-      case AstNodeTag.ConstructorInvocation:
+      case AstNodeTag.TypeQualifiedConstructorInvocation:
         return _readConstructorInvocation();
       case AstNodeTag.ParenthesizedExpression:
         return _readParenthesizedExpression();

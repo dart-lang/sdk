@@ -5052,7 +5052,7 @@ main() {
     assertResolvedNodeText(node, r'''
 DirectAssignment
   target: ReceiverPropertyAssignmentTarget
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       keyword: new
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
@@ -9046,7 +9046,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 DirectAssignment
   target: ReceiverPropertyAssignmentTarget
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       keyword: new
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
@@ -10071,7 +10071,7 @@ IfNullAssignment
       element: <testLibrary>::@function::f::@formalParameter::x
       acceptedType: B?
   operator: ??=
-  value: ConstructorInvocation
+  value: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: C
@@ -11027,7 +11027,7 @@ IfNullAssignment
       element: <testLibrary>::@setter::x
       acceptedType: B?
   operator: ??=
-  value: ConstructorInvocation
+  value: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: C

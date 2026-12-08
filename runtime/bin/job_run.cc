@@ -37,6 +37,7 @@ int main(int argc, char** argv) {
   size_t cpu_mask_limit = 0;
   bool has_process_limit = false;
   size_t process_limit = 0;
+  bool has_handle_checks = false;
 
   int argi = 1;
   for (;;) {
@@ -60,6 +61,9 @@ int main(int argc, char** argv) {
       has_process_limit = true;
       process_limit = std::stoll(argv[argi + 1]);
       argi += 2;
+    } else if (strcmp(argv[argi], "--handle-checks") == 0) {
+      has_handle_checks = true;
+      argi += 1;
     } else if (strcmp(argv[argi], "--") == 0) {
       argi += 1;
       break;
@@ -137,6 +141,12 @@ int main(int argc, char** argv) {
     }
   }
 
+  DWORD64 mitigation_policy = 0;
+  if (has_handle_checks) {
+    mitigation_policy |=
+        PROCESS_CREATION_MITIGATION_POLICY_STRICT_HANDLE_CHECKS_ALWAYS_ON;
+  }
+
   STARTUPINFOEXW startup_info;
   ZeroMemory(&startup_info, sizeof(startup_info));
   startup_info.StartupInfo.cb = sizeof(startup_info);
@@ -145,8 +155,9 @@ int main(int argc, char** argv) {
   startup_info.StartupInfo.hStdError = GetStdHandle(STD_ERROR_HANDLE);
   startup_info.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
 
+  const DWORD kNumAttributes = 3;
   SIZE_T size = 0;
-  if (!InitializeProcThreadAttributeList(nullptr, 2, 0, &size) &&
+  if (!InitializeProcThreadAttributeList(nullptr, kNumAttributes, 0, &size) &&
       (GetLastError() != ERROR_INSUFFICIENT_BUFFER)) {
     fprintf(stderr, "job_run: InitializeProcThreadAttributeList %lu\n",
             GetLastError());
@@ -155,7 +166,8 @@ int main(int argc, char** argv) {
   LPPROC_THREAD_ATTRIBUTE_LIST attribute_list =
       reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(malloc(size));
   ZeroMemory(attribute_list, size);
-  if (!InitializeProcThreadAttributeList(attribute_list, 2, 0, &size)) {
+  if (!InitializeProcThreadAttributeList(attribute_list, kNumAttributes, 0,
+                                         &size)) {
     fprintf(stderr, "job_run: InitializeProcThreadAttributeList %lu\n",
             GetLastError());
     abort();
@@ -163,7 +175,8 @@ int main(int argc, char** argv) {
   if (!UpdateProcThreadAttribute(attribute_list, 0,
                                  PROC_THREAD_ATTRIBUTE_JOB_LIST, &job,
                                  sizeof(job), nullptr, nullptr)) {
-    fprintf(stderr, "job_run: UpdateProcThreadAttribute %lu\n", GetLastError());
+    fprintf(stderr, "job_run: UpdateProcThreadAttribute(JobList) %lu\n",
+            GetLastError());
     abort();
   }
   HANDLE inherited_handles[3] = {
@@ -174,9 +187,21 @@ int main(int argc, char** argv) {
   if (!UpdateProcThreadAttribute(
           attribute_list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
           &inherited_handles, sizeof(inherited_handles), nullptr, nullptr)) {
-    fprintf(stderr, "job_run: UpdateProcThreadAttribute %lu\n", GetLastError());
+    fprintf(stderr, "job_run: UpdateProcThreadAttribute(HandleList) %lu\n",
+            GetLastError());
     abort();
   }
+  if (mitigation_policy != 0) {
+    if (!UpdateProcThreadAttribute(
+            attribute_list, 0, PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY,
+            &mitigation_policy, sizeof(mitigation_policy), nullptr, nullptr)) {
+      fprintf(stderr,
+              "job_run: UpdateProcThreadAttribute(MitigationPolicy) %lu\n",
+              GetLastError());
+      abort();
+    }
+  }
+
   startup_info.lpAttributeList = attribute_list;
 
   PROCESS_INFORMATION process_info;

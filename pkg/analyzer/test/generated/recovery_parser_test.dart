@@ -2307,7 +2307,7 @@ CompilationUnit
                   LocalVariable
                     name: result
                     equals: =
-                    initializer: ConstructorInvocation
+                    initializer: TypeQualifiedConstructorInvocation
                       keyword: new
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2360,7 +2360,7 @@ CompilationUnit
                                   receiver: ParsedUnqualifiedName
                                     name: result
                                   leftBracket: [
-                                  index: ConstructorInvocation
+                                  index: TypeQualifiedConstructorInvocation
                                     keyword: new
                                     constructorReference: ConstructorReference2
                                       typeReference: ConstructorTypeReference

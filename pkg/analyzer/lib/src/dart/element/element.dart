@@ -1858,7 +1858,7 @@ class ElementAnnotationImpl
   @override
   Element? get element {
     return switch (annotationAst.expression) {
-      ConstructorInvocationImpl(:var constructorReference) =>
+      TypeQualifiedConstructorInvocationImpl(:var constructorReference) =>
         constructorReference.element,
       ConstructorTearOffImpl(:var element) => element,
       // TODO(scheglov): `@C` resolves to the class, not to a constructor.

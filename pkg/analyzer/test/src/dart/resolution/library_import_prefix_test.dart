@@ -33,9 +33,9 @@ main() {
 }
 ''');
 
-    var node = result.findNode.singleConstructorInvocation;
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference

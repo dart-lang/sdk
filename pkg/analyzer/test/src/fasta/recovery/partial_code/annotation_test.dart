@@ -562,7 +562,7 @@ CompilationUnit
             metadata
               Annotation
                 atSign: @
-                expression: ConstructorInvocation
+                expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: a
@@ -681,7 +681,7 @@ CompilationUnit
             metadata
               Annotation
                 atSign: @
-                expression: ConstructorInvocation
+                expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: a
@@ -794,7 +794,7 @@ CompilationUnit
             metadata
               Annotation
                 atSign: @
-                expression: ConstructorInvocation
+                expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: a
@@ -885,7 +885,7 @@ CompilationUnit
             metadata
               Annotation
                 atSign: @
-                expression: ConstructorInvocation
+                expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: a
@@ -2530,7 +2530,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -2668,7 +2668,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -2778,7 +2778,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -2892,7 +2892,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3005,7 +3005,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3141,7 +3141,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3230,7 +3230,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3378,7 +3378,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3508,7 +3508,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3630,7 +3630,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3756,7 +3756,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3879,7 +3879,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -3985,7 +3985,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -4088,7 +4088,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -4215,7 +4215,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -4346,7 +4346,7 @@ CompilationUnit
                 metadata
                   Annotation
                     atSign: @
-                    expression: ConstructorInvocation
+                    expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
                           name: a
@@ -5055,7 +5055,7 @@ CompilationUnit
       metadata
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: a
@@ -5227,7 +5227,7 @@ CompilationUnit
       metadata
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: a

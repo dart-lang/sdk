@@ -381,13 +381,6 @@ class ToSourceVisitor implements AstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _visitToken(node.keyword, suffix: ' ');
-    _visitNode(node.constructorReference);
-    _visitNode(node.argumentList);
-  }
-
-  @override
   @experimental
   void visitConstructorReference2(ConstructorReference2 node) {
     _visitNode(node.typeReference);
@@ -1812,6 +1805,15 @@ class ToSourceVisitor implements AstVisitor2<void> {
     sink.write('<');
     _visitNodeList(node.typeParameters, separator: ', ');
     sink.write('>');
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _visitToken(node.keyword, suffix: ' ');
+    _visitNode(node.constructorReference);
+    _visitNode(node.argumentList);
   }
 
   @override

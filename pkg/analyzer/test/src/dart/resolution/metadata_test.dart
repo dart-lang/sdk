@@ -243,7 +243,7 @@ class B {
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -253,7 +253,7 @@ Annotation
     argumentList: ArgumentList
       leftParenthesis: (
       arguments2
-        ConstructorInvocation
+        TypeQualifiedConstructorInvocation
           constructorReference: ConstructorReference2
             typeReference: ConstructorTypeReference
               name: A
@@ -416,7 +416,7 @@ void f() {
     assertResolvedNodeText(node, '''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -541,7 +541,7 @@ class A {
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -594,7 +594,7 @@ class A {
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -671,7 +671,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -737,7 +737,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -809,7 +809,7 @@ void f(int named) {
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -911,7 +911,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -970,7 +970,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1040,7 +1040,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1130,7 +1130,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1225,7 +1225,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: D
@@ -1235,7 +1235,7 @@ Annotation
     argumentList: ArgumentList
       leftParenthesis: (
       arguments2
-        ConstructorInvocation
+        TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
             typeReference: ConstructorTypeReference
@@ -1314,7 +1314,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1374,7 +1374,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1426,7 +1426,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1508,7 +1508,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1575,7 +1575,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1655,7 +1655,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1763,7 +1763,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1889,7 +1889,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -1980,7 +1980,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -2062,7 +2062,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -2131,7 +2131,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -2210,7 +2210,7 @@ mixin E {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -2287,7 +2287,7 @@ typedef T F<T>();
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -2363,7 +2363,7 @@ f(@B(42) g()) {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -2439,7 +2439,7 @@ typedef F = void Function();
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -2517,7 +2517,7 @@ class C {
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -2593,7 +2593,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -2865,7 +2865,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -3008,7 +3008,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -3204,7 +3204,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -3341,7 +3341,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -3519,7 +3519,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -3611,7 +3611,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -3693,7 +3693,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -3801,7 +3801,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -3954,7 +3954,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4062,7 +4062,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4159,7 +4159,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4241,7 +4241,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4308,7 +4308,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4401,7 +4401,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4484,7 +4484,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4566,7 +4566,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4633,7 +4633,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B
@@ -4701,7 +4701,7 @@ void f() {}
     assertResolvedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: B

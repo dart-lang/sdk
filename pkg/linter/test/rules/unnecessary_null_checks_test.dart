@@ -194,6 +194,12 @@ void f(int? i) => Future<int>.value(i!);
 ''');
   }
 
+  test_futureValue_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+Future<int> f(int? i) => .value(i!);
+''');
+  }
+
   test_listPattern() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(int? a, int? b) {

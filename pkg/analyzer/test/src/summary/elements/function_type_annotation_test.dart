@@ -340,7 +340,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @29
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @30
@@ -497,7 +497,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @29
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @30
@@ -676,7 +676,7 @@ library
         #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:35) (firstTokenOffset:35) (offset:35)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @39
@@ -835,7 +835,7 @@ library
         #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:35) (firstTokenOffset:35) (offset:35)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @39
@@ -994,7 +994,7 @@ library
         #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:35) (firstTokenOffset:35) (offset:35)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @39
@@ -1153,7 +1153,7 @@ library
         #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:35) (firstTokenOffset:35) (offset:35)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @39

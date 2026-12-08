@@ -403,6 +403,7 @@ export 'package:analyzer/src/dart/ast/ast.dart'
         TypeLiteral,
         TypeParameter,
         TypeParameterList,
+        TypeQualifiedConstructorInvocation,
         TypedLiteral,
         UnaryOperator,
         UnaryOperatorInvocation,

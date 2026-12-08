@@ -202,6 +202,7 @@ class NullClosures extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
     registry.addMethodInvocation(this, visitor);
   }
@@ -209,20 +210,23 @@ class NullClosures extends AnalysisRule {
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _checkConstructorInvocation(
+      node,
+      node.constructorName.name,
+      node.argumentList,
+    );
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    var constructorName = node.constructorName;
-    var type = node.staticType;
-    for (var constructor in _constructorsWithNonNullableArguments) {
-      if (constructorName.name?.name == constructor.name) {
-        if (type.extendsClass(constructor.type, constructor.library)) {
-          _checkNullArgForClosure(
-            node.argumentList,
-            constructor.positional,
-            constructor.named,
-          );
-        }
-      }
-    }
+    _checkConstructorInvocation(
+      node,
+      node.constructorName.name?.name,
+      node.argumentList,
+    );
   }
 
   @override
@@ -254,6 +258,28 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
         method.positional,
         method.named,
       );
+    }
+  }
+
+  /// Checks an invocation of the constructor named [name], or of the unnamed
+  /// constructor, written without a name or as `new`, if [name] is `null`.
+  void _checkConstructorInvocation(
+    Expression node,
+    String? name,
+    ArgumentList argumentList,
+  ) {
+    var constructorName = name == 'new' ? null : name;
+    var type = node.staticType;
+    for (var constructor in _constructorsWithNonNullableArguments) {
+      if (constructorName == constructor.name) {
+        if (type.extendsClass(constructor.type, constructor.library)) {
+          _checkNullArgForClosure(
+            argumentList,
+            constructor.positional,
+            constructor.named,
+          );
+        }
+      }
     }
   }
 

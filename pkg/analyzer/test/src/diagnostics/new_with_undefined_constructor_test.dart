@@ -170,7 +170,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -232,7 +232,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -382,7 +382,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -456,7 +456,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -530,7 +530,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -598,7 +598,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -666,7 +666,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: F
@@ -735,7 +735,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -803,7 +803,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -871,7 +871,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -939,7 +939,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -1007,7 +1007,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1069,7 +1069,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1140,7 +1140,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -1219,7 +1219,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       importPrefix: ImportPrefixReference
@@ -1301,7 +1301,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -1393,7 +1393,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -1485,7 +1485,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -1577,7 +1577,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1669,7 +1669,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: F
@@ -1761,7 +1761,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -1853,7 +1853,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -1945,7 +1945,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -2035,7 +2035,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -2109,7 +2109,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: F
@@ -2183,7 +2183,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -2257,7 +2257,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R
@@ -2331,7 +2331,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: A
@@ -2399,7 +2399,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: F
@@ -2467,7 +2467,7 @@ void f() {
 
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
       name: R

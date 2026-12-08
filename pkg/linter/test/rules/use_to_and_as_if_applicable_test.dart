@@ -152,6 +152,20 @@ class A {
 ''');
   }
 
+  test_namedOtherwise_argumentIsThis_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class B {
+  A [!foo!]() {
+    return .from(this);
+  }
+}
+
+class A {
+  A.from(B _);
+}
+''');
+  }
+
   test_namedOtherwise_private_argumentIsThis() async {
     await assertDiagnosticsFromMarkup(r'''
 class B {

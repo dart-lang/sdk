@@ -114,7 +114,7 @@ CompilationUnit
         TopLevelVariable
           name: default
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: const
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference

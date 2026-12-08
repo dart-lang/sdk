@@ -2695,6 +2695,26 @@ void g(BuildContext context) {}
 ''');
   }
 
+  test_awaitInDotShorthandConstructorInvocation() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+void f(BuildContext context) async {
+  A a = .new(await c());
+  a;
+  g([!context!]);
+}
+
+Future<int> c() async => 0;
+
+void g(BuildContext context) {}
+
+class A {
+  A(int i);
+}
+''');
+  }
+
   test_awaitInExtensionOverride() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'package:flutter/widgets.dart';
@@ -3069,6 +3089,24 @@ class B {
 ''');
   }
 
+  test_contextInDotShorthandConstructorInvocation() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+void f(BuildContext context) async {
+  await c();
+  A a = .new([!context!]);
+  a;
+}
+
+Future<void> c() async {}
+
+class A {
+  A(BuildContext context);
+}
+''');
+  }
+
   test_contextInFutureThen_cascade() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'package:flutter/widgets.dart';
@@ -3180,6 +3218,19 @@ void foo(BuildContext context) async {
         error(diag.argumentTypeNotAssignable, 95, 36),
       ],
     );
+  }
+
+  test_future_new_dotShorthand_referenceToContextInArgument() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+void foo(BuildContext context) async {
+  Future<void> f = .new(() {
+    Navigator.of([!context!]);
+  });
+  f;
+}
+''');
   }
 
   test_future_new_referenceToContextInArgument() async {
@@ -3497,6 +3548,109 @@ void foo(BuildContext context, StreamSubscription<void> s) async {
   });
 }
 ''');
+  }
+
+  test_unrelatedMounted_classNamedMounted() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+void f(BuildContext context) async {
+  await c();
+  mounted.m();
+  g(context);
+}
+
+Future<int> c() async => 0;
+
+void g(BuildContext context) {}
+
+class mounted {
+  static void m() {}
+}
+''',
+      [
+        lint(109, 7, messageContainsAll: ['across async gaps.']),
+      ],
+    );
+  }
+
+  test_unrelatedMounted_importPrefixedClassNamedMounted() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class mounted {
+  static void m() {}
+}
+''');
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+import 'a.dart' as p;
+
+void f(BuildContext context) async {
+  await c();
+  p.mounted.m();
+  g(context);
+}
+
+Future<int> c() async => 0;
+
+void g(BuildContext context) {}
+''',
+      [
+        lint(134, 7, messageContainsAll: ['across async gaps.']),
+      ],
+    );
+  }
+
+  test_unrelatedMounted_importPrefixNamedMounted() async {
+    await assertDiagnostics(
+      r'''
+import 'dart:math' as mounted;
+
+import 'package:flutter/widgets.dart';
+
+void f(BuildContext context) async {
+  await c();
+  mounted.max(1, 2);
+  g(context);
+}
+
+Future<int> c() async => 0;
+
+void g(BuildContext context) {}
+''',
+      [
+        lint(147, 7, messageContainsAll: ['across async gaps.']),
+      ],
+    );
+  }
+
+  test_unrelatedMounted_typedefNamedMounted() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+void f(BuildContext context) async {
+  await c();
+  mounted.m();
+  g(context);
+}
+
+Future<int> c() async => 0;
+
+void g(BuildContext context) {}
+
+class C {
+  static void m() {}
+}
+
+typedef mounted = C;
+''',
+      [
+        lint(109, 7, messageContainsAll: ['across async gaps.']),
+      ],
+    );
   }
 }
 

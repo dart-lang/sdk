@@ -300,7 +300,7 @@ CompilationUnit
         TopLevelVariable
           name: a
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: A
@@ -406,7 +406,7 @@ CompilationUnit
         TopLevelVariable
           name: a
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: A
@@ -622,7 +622,7 @@ CompilationUnit
         TopLevelVariable
           name: a
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: A

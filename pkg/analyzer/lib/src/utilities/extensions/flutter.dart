@@ -201,7 +201,7 @@ extension AstNodeExtension2 on AstNode? {
   ///
   /// This node may be the constructor invocation itself or a node in its
   /// constructor reference.
-  ConstructorInvocation? get findConstructorInvocation {
+  TypeQualifiedConstructorInvocation? get findConstructorInvocation {
     var node = this;
     if (node is ImportPrefixReference) {
       node = node.parent2;
@@ -215,7 +215,7 @@ extension AstNodeExtension2 on AstNode? {
     if (node is ConstructorReference2) {
       node = node.parent2;
     }
-    if (node is ConstructorInvocation) {
+    if (node is TypeQualifiedConstructorInvocation) {
       return node;
     }
     return null;
@@ -290,7 +290,8 @@ extension AstNodeExtension2 on AstNode? {
     }
 
     var invocation = argument.parent2?.parent2;
-    if (invocation is! ConstructorInvocation || !invocation.isWidgetCreation) {
+    if (invocation is! TypeQualifiedConstructorInvocation ||
+        !invocation.isWidgetCreation) {
       return null;
     }
     return argument;
@@ -309,7 +310,7 @@ extension ClassElementExtension2 on ClassElement {
   bool get isStatefulWidgetDeclaration => supertype.isExactlyStatefulWidgetType;
 }
 
-extension ConstructorInvocationExtension on ConstructorInvocation {
+extension ConstructorInvocationExtension on TypeQualifiedConstructorInvocation {
   /// The named expression representing the `builder` argument, or `null` if
   /// there is none.
   NamedArgument? get builderArgument => argumentList.arguments2

@@ -5936,7 +5936,7 @@ library
         #F4 hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:42) (firstTokenOffset:42) (offset:42)
           element: <testLibrary>::@topLevelVariable::a
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @46

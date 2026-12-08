@@ -110,18 +110,6 @@ class ElementResolver {
     }
   }
 
-  void visitConstructorInvocation(covariant ConstructorInvocationImpl node) {
-    var invokedConstructor = node.constructorReference.element;
-    var argumentList = node.argumentList;
-    var parameters = _resolveArgumentsToFunction(
-      argumentList,
-      invokedConstructor,
-    );
-    if (parameters != null) {
-      argumentList.correspondingStaticParameters = parameters;
-    }
-  }
-
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
     var type = node.typeReference.type;
     if (type is InterfaceTypeImpl) {
@@ -280,6 +268,20 @@ class ElementResolver {
         _diagnosticReporter.report(diag.superInExtension.at(node));
       case SuperContext.extensionType:
         _diagnosticReporter.report(diag.superInExtensionType.at(node));
+    }
+  }
+
+  void visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node,
+  ) {
+    var invokedConstructor = node.constructorReference.element;
+    var argumentList = node.argumentList;
+    var parameters = _resolveArgumentsToFunction(
+      argumentList,
+      invokedConstructor,
+    );
+    if (parameters != null) {
+      argumentList.correspondingStaticParameters = parameters;
     }
   }
 

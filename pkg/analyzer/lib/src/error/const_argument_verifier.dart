@@ -78,15 +78,6 @@ class ConstArgumentsVerifier extends SimpleAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    if (node.inConstantContext) return;
-    _check(
-      arguments: node.argumentList.arguments2,
-      errorNode: node.constructorReference,
-    );
-  }
-
-  @override
   void visitConstructorTearOff(ConstructorTearOff node) {
     _checkTearoff(node, node.element);
   }
@@ -142,6 +133,17 @@ class ConstArgumentsVerifier extends SimpleAstVisitor2<void> {
   }
 
   @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    if (node.inConstantContext) return;
+    _check(
+      arguments: node.argumentList.arguments2,
+      errorNode: node.constructorReference,
+    );
+  }
+
+  @override
   void visitUnqualifiedFunctionInvocation(UnqualifiedFunctionInvocation node) {
     verifyNamedFunctionInvocation(node);
   }
@@ -192,7 +194,8 @@ class ConstArgumentsVerifier extends SimpleAstVisitor2<void> {
   bool _isConst(Expression expression) {
     if (expression.inConstantContext) {
       return true;
-    } else if (expression is ConstructorInvocation && expression.isConst) {
+    } else if (expression is TypeQualifiedConstructorInvocation &&
+        expression.isConst) {
       return true;
     } else if (expression is Literal) {
       return switch (expression) {

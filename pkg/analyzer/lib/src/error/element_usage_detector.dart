@@ -652,7 +652,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
     );
   }
 
-  void constructorInvocation(ConstructorInvocation node) {
+  void constructorInvocation(TypeQualifiedConstructorInvocation node) {
     _invocationArguments(node.constructorReference.element, node.argumentList);
   }
 

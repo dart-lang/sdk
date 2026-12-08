@@ -17,6 +17,12 @@ class ValidRegexpsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.valid_regexps;
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+RegExp r = .new([!'('!]);
+''');
+  }
+
   test_emojis() async {
     // https://stackoverflow.com/questions/61151471/regexp-for-unicode-13-emojis
     await assertNoDiagnostics(r'''

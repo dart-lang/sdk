@@ -2513,7 +2513,7 @@ class AstBuilder extends StackListener {
     if (argumentList != null) {
       // An annotation with arguments can only invoke a constructor, so it is
       // built as if written with `const`, except that there is no keyword.
-      expression = ConstructorInvocationImpl(
+      expression = TypeQualifiedConstructorInvocationImpl(
         keyword: null,
         constructorReference: ConstructorReference2Impl(
           typeReference: ConstructorTypeReferenceImpl(
@@ -6669,7 +6669,7 @@ class AstBuilder extends StackListener {
       return;
     }
     push(
-      ConstructorInvocationImpl(
+      TypeQualifiedConstructorInvocationImpl(
         keyword: token,
         constructorReference: constructorReference,
         argumentList: argumentList,
@@ -6705,7 +6705,7 @@ class AstBuilder extends StackListener {
     switch (receiver) {
       case LiteralImpl():
       case ParenthesizedExpressionImpl():
-      case ConstructorInvocationImpl():
+      case TypeQualifiedConstructorInvocationImpl():
       case ReceiverIndexExpressionImpl():
       case ThisExpressionImpl():
         return true;

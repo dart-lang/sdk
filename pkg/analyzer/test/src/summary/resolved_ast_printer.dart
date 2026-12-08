@@ -588,16 +588,6 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     });
   }
 
-  @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _sink.writeln('ConstructorInvocation');
-    _sink.withIndent(() {
-      _writeNamedChildEntities(node);
-      _writeParameterElement(node);
-      _writeType('staticType', node.staticType);
-    });
-  }
-
   @V1Ast('Prints a V1 node.')
   @override
   void visitConstructorName(ConstructorName node) {
@@ -2670,6 +2660,18 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     _sink.writeln('TypeParameterList');
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
+    });
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _sink.writeln('TypeQualifiedConstructorInvocation');
+    _sink.withIndent(() {
+      _writeNamedChildEntities(node);
+      _writeParameterElement(node);
+      _writeType('staticType', node.staticType);
     });
   }
 

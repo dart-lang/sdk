@@ -325,7 +325,7 @@ abstract final class Annotation implements AstNode {
   ///
   /// The syntax of an annotation is fixed:
   /// `identifier ('.' identifier)? typeArguments? ('.' identifier)? arguments?`.
-  /// With arguments, the expression is always a [ConstructorInvocation], even
+  /// With arguments, the expression is always a [TypeQualifiedConstructorInvocation], even
   /// before resolution. Without arguments, the parser produces a chain of
   /// [ParsedUnqualifiedName], [ParsedNameAccess], and [ParsedTypeArguments],
   /// which resolution replaces, depending on what the names denote, with:
@@ -12630,297 +12630,48 @@ sealed class ConstructorInitializer implements AstNode {}
 sealed class ConstructorInitializerImpl extends AstNodeImpl
     implements ConstructorInitializer {}
 
-/// An invocation of a constructor.
+/// An expression that invokes a constructor.
 ///
-///     constructorInvocation ::=
-///         ('new' | 'const')? [ConstructorReference2] [ArgumentList]
+/// For example, `C()`, `const p.C<int>.named()`, and `.new()`.
+///
+/// The invocations of a superclass constructor and of a constructor in the
+/// same class in a constructor's initializer list are not expressions, see
+/// [SuperConstructorInvocation] and [RedirectingConstructorInvocation].
+///
+/// The expression of an annotation with arguments, such as `@C()`, is also a
+/// constructor invocation, resolved like the same invocation in a constant
+/// context. To skip annotations, check whether [parent2] is an [Annotation].
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class ConstructorInvocation implements Expression {
   /// The list of arguments to the constructor.
   ArgumentList get argumentList;
 
-  /// The constructor being invoked.
-  ConstructorReference2 get constructorReference;
+  /// The element associated with the invoked constructor based on static type
+  /// information.
+  ///
+  /// This is the constructor element after applying any inferred type
+  /// arguments. Use [ConstructorElement.baseElement] to access the declaration
+  /// element.
+  ///
+  /// Returns `null` if the AST structure hasn't been resolved or if the
+  /// constructor couldn't be resolved.
+  ConstructorElement? get element;
 
   /// Whether this invocation will be evaluated at compile-time, either because
   /// the keyword `const` was explicitly provided or because no keyword was
   /// provided and this expression is in a constant context.
   bool get isConst;
-
-  /// The `new` or `const` keyword, or `null` if no keyword was written.
-  Token? get keyword;
 }
 
-@GenerateNodeImpl(
-  api: AstNodeApi.v2,
-  childEntitiesOrder: [
-    GenerateNodeProperty('keyword', isTokenFinal: false),
-    GenerateNodeProperty('constructorReference'),
-    GenerateNodeProperty(
-      'typeArguments',
-      withOverride: false,
-      type: _TypeLiteral<TypeArgumentList?>,
-    ),
-    GenerateNodeProperty('argumentList'),
-  ],
-)
-final class ConstructorInvocationImpl extends ExpressionImpl
+sealed class ConstructorInvocationImpl extends ExpressionImpl
     implements ConstructorInvocation {
-  @generated
   @override
-  Token? keyword;
-
-  @generated
-  ConstructorReference2Impl _constructorReference;
-
-  @generated
-  TypeArgumentListImpl? _typeArguments;
-
-  @generated
-  ArgumentListImpl _argumentList;
-
-  @V1Ast()
-  InstanceCreationExpressionImpl? _instanceCreationExpression;
-
-  @generated
-  new({
-    required this.keyword,
-    required ConstructorReference2Impl constructorReference,
-    required TypeArgumentListImpl? typeArguments,
-    required ArgumentListImpl argumentList,
-  }) : _constructorReference = constructorReference,
-       _typeArguments = typeArguments,
-       _argumentList = argumentList {
-    _becomeParentOf2(constructorReference);
-    _becomeParentOf2(typeArguments);
-    _becomeParentOf2(argumentList);
-  }
-
-  @generated
-  @override
-  ArgumentListImpl get argumentList => _argumentList;
-
-  @generated
-  set argumentList(ArgumentListImpl argumentList) {
-    _argumentList = _becomeParentOf2(argumentList);
-  }
-
-  @generated
-  @override
-  Token get beginToken {
-    if (keyword case var keyword?) {
-      return keyword;
-    }
-    return constructorReference.beginToken;
-  }
+  ArgumentListImpl get argumentList;
 
   @override
-  bool get canBeConst {
-    var element = constructorReference.element;
-    if (element == null || !element.isConst) return false;
-
-    element.baseElement.computeConstantDependencies();
-
-    var oldKeyword = keyword;
-    try {
-      keyword = KeywordToken(Keyword.CONST, offset);
-      return !hasConstantVerifierError;
-    } finally {
-      keyword = oldKeyword;
-    }
-  }
-
-  @generated
-  @override
-  ConstructorReference2Impl get constructorReference => _constructorReference;
-
-  @generated
-  set constructorReference(ConstructorReference2Impl constructorReference) {
-    _constructorReference = _becomeParentOf2(constructorReference);
-  }
-
-  @generated
-  @override
-  Token get endToken {
-    return argumentList.endToken;
-  }
-
-  /// The cached V1 compatibility projection for this invocation.
-  @V1Ast()
-  InstanceCreationExpressionImpl get instanceCreationExpression =>
-      _instanceCreationExpression ??= InstanceCreationExpressionImpl._(this);
-
-  @override
-  bool get isConst {
-    if (!isImplicit) {
-      return keyword!.keyword == Keyword.CONST;
-    } else {
-      return inConstantContext;
-    }
-  }
-
-  /// Whether this is an implicit constructor invocation.
-  bool get isImplicit => keyword == null;
-
-  @override
-  Precedence get precedence => Precedence.primary;
-
-  @generated
-  TypeArgumentListImpl? get typeArguments => _typeArguments;
-
-  @generated
-  set typeArguments(TypeArgumentListImpl? typeArguments) {
-    _typeArguments = _becomeParentOf2(typeArguments);
-  }
-
-  @generated
-  @override
-  AstNodeApi get _astNodeApi => AstNodeApi.v2;
-
-  @generated
-  @V1Ast('The V2 counterpart is _childEntities2.')
-  @override
-  ChildEntities get _childEntities {
-    throw StateError('ConstructorInvocation is not in the V1 AST view.');
-  }
-
-  @generated
-  @override
-  ChildEntities get _childEntities2 => ChildEntities()
-    ..addToken('keyword', keyword)
-    ..addNode('constructorReference', constructorReference)
-    ..addNode('typeArguments', typeArguments)
-    ..addNode('argumentList', argumentList);
-
-  @generated
-  @V1Ast('The V2 counterpart is accept2.')
-  @override
-  E? accept<E>(AstVisitor<E> visitor) {
-    throw StateError('ConstructorInvocation is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  E? accept2<E>(AstVisitor2<E> visitor) =>
-      visitor.visitConstructorInvocation(this);
-
-  @generated
-  @override
-  void removeChild(AstNodeImpl oldNode) {
-    if (identical(constructorReference, oldNode)) {
-      throw UnsupportedError(
-        "Cannot remove required child 'constructorReference'.",
-      );
-    }
-    if (identical(typeArguments, oldNode)) {
-      typeArguments = null;
-      return;
-    }
-    if (identical(argumentList, oldNode)) {
-      throw UnsupportedError("Cannot remove required child 'argumentList'.");
-    }
-    super.removeChild(oldNode);
-  }
-
-  @generated
-  @override
-  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
-    if (identical(constructorReference, oldNode)) {
-      constructorReference = newNode as ConstructorReference2Impl;
-      return;
-    }
-    if (identical(typeArguments, oldNode)) {
-      typeArguments = newNode as TypeArgumentListImpl?;
-      return;
-    }
-    if (identical(argumentList, oldNode)) {
-      argumentList = newNode as ArgumentListImpl;
-      return;
-    }
-    super.replaceChild(oldNode, newNode);
-  }
-
-  @DoNotGenerate(
-    reason: 'Dispatches the canonical V2 node to the type analyzer',
-  )
-  @override
-  void resolveExpression(TypeAnalyzer typeAnalyzer, TypeImpl contextType) {
-    typeAnalyzer.visitConstructorInvocation(this, contextType: contextType);
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is visitChildren2.')
-  @override
-  void visitChildren(AstVisitor visitor) {
-    throw StateError('ConstructorInvocation is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  void visitChildren2(AstVisitor2 visitor) {
-    constructorReference.accept2(visitor);
-    typeArguments?.accept2(visitor);
-    argumentList.accept2(visitor);
-  }
-
-  /// Visits the children of this node.
-  ///
-  /// If a specific hook is provided for a child, it is called instead of
-  /// dispatching the [visitor] to the child. It is the responsibility of the
-  /// hook to visit the child.
-  @generated
-  @experimental
-  void visitChildrenWithHooks(
-    AstVisitor2 visitor, {
-    void Function(ConstructorReference2Impl)? visitConstructorReference,
-    void Function(TypeArgumentListImpl)? visitTypeArguments,
-    void Function(ArgumentListImpl)? visitArgumentList,
-  }) {
-    if (visitConstructorReference != null) {
-      visitConstructorReference(constructorReference);
-    } else {
-      constructorReference.accept2(visitor);
-    }
-    if (typeArguments case var typeArguments?) {
-      if (visitTypeArguments != null) {
-        visitTypeArguments(typeArguments);
-      } else {
-        typeArguments.accept2(visitor);
-      }
-    }
-    if (visitArgumentList != null) {
-      visitArgumentList(argumentList);
-    } else {
-      argumentList.accept2(visitor);
-    }
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is _childContainingRange2.')
-  @override
-  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
-    throw StateError('ConstructorInvocation is not in the V1 AST view.');
-  }
-
-  @generated
-  @override
-  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
-    if (constructorReference._containsOffset(rangeOffset, rangeEnd)) {
-      return constructorReference;
-    }
-    if (typeArguments case var typeArguments?) {
-      if (typeArguments._containsOffset(rangeOffset, rangeEnd)) {
-        return typeArguments;
-      }
-    }
-    if (argumentList._containsOffset(rangeOffset, rangeEnd)) {
-      return argumentList;
-    }
-    return null;
-  }
+  InternalConstructorElement? get element;
 }
 
 /// The name of a constructor.
@@ -15571,26 +15322,9 @@ abstract final class DotShorthandConstructorInvocation
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class DotShorthandConstructorInvocation2
-    implements DotShorthandExpression {
-  /// The list of arguments to the constructor.
-  ArgumentList get argumentList;
-
+    implements ConstructorInvocation, DotShorthandExpression {
   /// The `const` keyword, or `null` if it wasn't written.
   Token? get constKeyword;
-
-  /// The element associated with the invoked constructor based on static type
-  /// information.
-  ///
-  /// This is the constructor element after applying any inferred type
-  /// arguments. Use [ConstructorElement.baseElement] to access the declaration
-  /// element.
-  ///
-  /// Returns `null` if the AST structure hasn't been resolved or if the
-  /// constructor couldn't be resolved.
-  ConstructorElement? get element;
-
-  /// Whether this invocation is evaluated at compile time.
-  bool get isConst;
 
   /// The explicitly written type arguments, or `null` if none were written.
   TypeArgumentList? get typeArguments;
@@ -15606,7 +15340,8 @@ abstract final class DotShorthandConstructorInvocation2
     GenerateNodeProperty('argumentList'),
   ],
 )
-final class DotShorthandConstructorInvocation2Impl extends ExpressionImpl
+final class DotShorthandConstructorInvocation2Impl
+    extends ConstructorInvocationImpl
     implements DotShorthandConstructorInvocation2 {
   @generated
   @override
@@ -19479,7 +19214,7 @@ sealed class ExpressionImpl extends InstanceReceiverImpl
           ThisExpression() ||
           ThrowExpression():
         return null;
-      case ConstructorInvocation(isConst: false) ||
+      case TypeQualifiedConstructorInvocation(isConst: false) ||
               DotShorthandConstructorInvocation2(isConst: false)
           when !inConstantContext:
         return null;
@@ -19681,7 +19416,7 @@ sealed class ExpressionImpl extends InstanceReceiverImpl
           }
         case EnumConstantArguments():
           return (current, null);
-        case ConstructorInvocation():
+        case TypeQualifiedConstructorInvocation():
           var keyword = current.keyword;
           if (keyword != null && keyword.keyword == Keyword.CONST) {
             return (current, keyword);
@@ -33869,7 +33604,7 @@ sealed class IndexWriteResolutionImpl extends WriteResolutionImpl
 ///     newExpression ::=
 ///         ('new' | 'const')? [NamedType] ('.' [SimpleIdentifier])?
 ///         [ArgumentList]
-@V1Ast('The V2 counterpart is ConstructorInvocation.')
+@V1Ast('The V2 counterpart is TypeQualifiedConstructorInvocation.')
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InstanceCreationExpression implements Expression {
   /// The list of arguments to the constructor.
@@ -33902,10 +33637,10 @@ abstract final class InstanceCreationExpression implements Expression {
     GenerateNodeProperty('argumentList'),
   ],
 )
-@V1Ast('The V2 counterpart is ConstructorInvocationImpl.')
+@V1Ast('The V2 counterpart is TypeQualifiedConstructorInvocationImpl.')
 final class InstanceCreationExpressionImpl extends ExpressionImpl
     implements InstanceCreationExpression {
-  final ConstructorInvocationImpl? _constructorInvocation;
+  final TypeQualifiedConstructorInvocationImpl? _constructorInvocation;
 
   final ParsedExpressionImpl? _parsedExpression;
 
@@ -61262,6 +60997,311 @@ final class TypeParameterListImpl extends AstNodeImpl
   }
 }
 
+/// An invocation of a constructor that is qualified by an explicitly written
+/// type.
+///
+/// For example, `C()`, `new C()`, and `const p.C<int>.named()`. It is also the
+/// [Annotation.expression] of an annotation with arguments, such as `@C()`.
+///
+///     typeQualifiedConstructorInvocation ::=
+///         ('new' | 'const')? [ConstructorReference2] [ArgumentList]
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+abstract final class TypeQualifiedConstructorInvocation
+    implements ConstructorInvocation {
+  /// The constructor being invoked.
+  ConstructorReference2 get constructorReference;
+
+  /// The `new` or `const` keyword, or `null` if no keyword was written.
+  Token? get keyword;
+}
+
+@GenerateNodeImpl(
+  api: AstNodeApi.v2,
+  childEntitiesOrder: [
+    GenerateNodeProperty('keyword', isTokenFinal: false),
+    GenerateNodeProperty('constructorReference'),
+    GenerateNodeProperty(
+      'typeArguments',
+      withOverride: false,
+      type: _TypeLiteral<TypeArgumentList?>,
+    ),
+    GenerateNodeProperty('argumentList'),
+  ],
+)
+final class TypeQualifiedConstructorInvocationImpl
+    extends ConstructorInvocationImpl
+    implements TypeQualifiedConstructorInvocation {
+  @generated
+  @override
+  Token? keyword;
+
+  @generated
+  ConstructorReference2Impl _constructorReference;
+
+  @generated
+  TypeArgumentListImpl? _typeArguments;
+
+  @generated
+  ArgumentListImpl _argumentList;
+
+  @V1Ast()
+  InstanceCreationExpressionImpl? _instanceCreationExpression;
+
+  @generated
+  new({
+    required this.keyword,
+    required ConstructorReference2Impl constructorReference,
+    required TypeArgumentListImpl? typeArguments,
+    required ArgumentListImpl argumentList,
+  }) : _constructorReference = constructorReference,
+       _typeArguments = typeArguments,
+       _argumentList = argumentList {
+    _becomeParentOf2(constructorReference);
+    _becomeParentOf2(typeArguments);
+    _becomeParentOf2(argumentList);
+  }
+
+  @generated
+  @override
+  ArgumentListImpl get argumentList => _argumentList;
+
+  @generated
+  set argumentList(ArgumentListImpl argumentList) {
+    _argumentList = _becomeParentOf2(argumentList);
+  }
+
+  @generated
+  @override
+  Token get beginToken {
+    if (keyword case var keyword?) {
+      return keyword;
+    }
+    return constructorReference.beginToken;
+  }
+
+  @override
+  bool get canBeConst {
+    var element = constructorReference.element;
+    if (element == null || !element.isConst) return false;
+
+    element.baseElement.computeConstantDependencies();
+
+    var oldKeyword = keyword;
+    try {
+      keyword = KeywordToken(Keyword.CONST, offset);
+      return !hasConstantVerifierError;
+    } finally {
+      keyword = oldKeyword;
+    }
+  }
+
+  @generated
+  @override
+  ConstructorReference2Impl get constructorReference => _constructorReference;
+
+  @generated
+  set constructorReference(ConstructorReference2Impl constructorReference) {
+    _constructorReference = _becomeParentOf2(constructorReference);
+  }
+
+  @override
+  InternalConstructorElement? get element => constructorReference.element;
+
+  @generated
+  @override
+  Token get endToken {
+    return argumentList.endToken;
+  }
+
+  /// The cached V1 compatibility projection for this invocation.
+  @V1Ast()
+  InstanceCreationExpressionImpl get instanceCreationExpression =>
+      _instanceCreationExpression ??= InstanceCreationExpressionImpl._(this);
+
+  @override
+  bool get isConst {
+    if (!isImplicit) {
+      return keyword!.keyword == Keyword.CONST;
+    } else {
+      return inConstantContext;
+    }
+  }
+
+  /// Whether this is an implicit constructor invocation.
+  bool get isImplicit => keyword == null;
+
+  @override
+  Precedence get precedence => Precedence.primary;
+
+  @generated
+  TypeArgumentListImpl? get typeArguments => _typeArguments;
+
+  @generated
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf2(typeArguments);
+  }
+
+  @generated
+  @override
+  AstNodeApi get _astNodeApi => AstNodeApi.v2;
+
+  @generated
+  @V1Ast('The V2 counterpart is _childEntities2.')
+  @override
+  ChildEntities get _childEntities {
+    throw StateError(
+      'TypeQualifiedConstructorInvocation is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @override
+  ChildEntities get _childEntities2 => ChildEntities()
+    ..addToken('keyword', keyword)
+    ..addNode('constructorReference', constructorReference)
+    ..addNode('typeArguments', typeArguments)
+    ..addNode('argumentList', argumentList);
+
+  @generated
+  @V1Ast('The V2 counterpart is accept2.')
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    throw StateError(
+      'TypeQualifiedConstructorInvocation is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @experimental
+  @override
+  E? accept2<E>(AstVisitor2<E> visitor) =>
+      visitor.visitTypeQualifiedConstructorInvocation(this);
+
+  @generated
+  @override
+  void removeChild(AstNodeImpl oldNode) {
+    if (identical(constructorReference, oldNode)) {
+      throw UnsupportedError(
+        "Cannot remove required child 'constructorReference'.",
+      );
+    }
+    if (identical(typeArguments, oldNode)) {
+      typeArguments = null;
+      return;
+    }
+    if (identical(argumentList, oldNode)) {
+      throw UnsupportedError("Cannot remove required child 'argumentList'.");
+    }
+    super.removeChild(oldNode);
+  }
+
+  @generated
+  @override
+  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
+    if (identical(constructorReference, oldNode)) {
+      constructorReference = newNode as ConstructorReference2Impl;
+      return;
+    }
+    if (identical(typeArguments, oldNode)) {
+      typeArguments = newNode as TypeArgumentListImpl?;
+      return;
+    }
+    if (identical(argumentList, oldNode)) {
+      argumentList = newNode as ArgumentListImpl;
+      return;
+    }
+    super.replaceChild(oldNode, newNode);
+  }
+
+  @DoNotGenerate(
+    reason: 'Dispatches the canonical V2 node to the type analyzer',
+  )
+  @override
+  void resolveExpression(TypeAnalyzer typeAnalyzer, TypeImpl contextType) {
+    typeAnalyzer.visitTypeQualifiedConstructorInvocation(
+      this,
+      contextType: contextType,
+    );
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is visitChildren2.')
+  @override
+  void visitChildren(AstVisitor visitor) {
+    throw StateError(
+      'TypeQualifiedConstructorInvocation is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @experimental
+  @override
+  void visitChildren2(AstVisitor2 visitor) {
+    constructorReference.accept2(visitor);
+    typeArguments?.accept2(visitor);
+    argumentList.accept2(visitor);
+  }
+
+  /// Visits the children of this node.
+  ///
+  /// If a specific hook is provided for a child, it is called instead of
+  /// dispatching the [visitor] to the child. It is the responsibility of the
+  /// hook to visit the child.
+  @generated
+  @experimental
+  void visitChildrenWithHooks(
+    AstVisitor2 visitor, {
+    void Function(ConstructorReference2Impl)? visitConstructorReference,
+    void Function(TypeArgumentListImpl)? visitTypeArguments,
+    void Function(ArgumentListImpl)? visitArgumentList,
+  }) {
+    if (visitConstructorReference != null) {
+      visitConstructorReference(constructorReference);
+    } else {
+      constructorReference.accept2(visitor);
+    }
+    if (typeArguments case var typeArguments?) {
+      if (visitTypeArguments != null) {
+        visitTypeArguments(typeArguments);
+      } else {
+        typeArguments.accept2(visitor);
+      }
+    }
+    if (visitArgumentList != null) {
+      visitArgumentList(argumentList);
+    } else {
+      argumentList.accept2(visitor);
+    }
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is _childContainingRange2.')
+  @override
+  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
+    throw StateError(
+      'TypeQualifiedConstructorInvocation is not in the V1 AST view.',
+    );
+  }
+
+  @generated
+  @override
+  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
+    if (constructorReference._containsOffset(rangeOffset, rangeEnd)) {
+      return constructorReference;
+    }
+    if (typeArguments case var typeArguments?) {
+      if (typeArguments._containsOffset(rangeOffset, rangeEnd)) {
+        return typeArguments;
+      }
+    }
+    if (argumentList._containsOffset(rangeOffset, rangeEnd)) {
+      return argumentList;
+    }
+    return null;
+  }
+}
+
 /// The semantic operation selected by a [UnaryOperatorInvocation].
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
@@ -62356,7 +62396,7 @@ enum V1Projection {
           ? node.prefixedIdentifier
           : node._prefixedIdentifier;
     }
-    if (node is ConstructorInvocationImpl) {
+    if (node is TypeQualifiedConstructorInvocationImpl) {
       return createIfAbsent
           ? node.instanceCreationExpression
           : node._instanceCreationExpression;
@@ -64557,7 +64597,7 @@ final class _AnnotationV1Children {
           expression.element,
           token,
         );
-      case ConstructorInvocationImpl(:var constructorReference):
+      case TypeQualifiedConstructorInvocationImpl(:var constructorReference):
         return _constructorTokenElement(
           constructorReference.typeReference,
           constructorReference.selector,

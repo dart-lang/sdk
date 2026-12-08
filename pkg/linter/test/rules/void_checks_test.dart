@@ -61,6 +61,17 @@ void f(FutureOr<void> x) {
 ''');
   }
 
+  test_constructorArgument_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+A<void> f(dynamic p) => .c([!p!]);
+
+class A<T> {
+  T value;
+  A.c(this.value);
+}
+''');
+  }
+
   test_constructorArgument_genericParameter() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(dynamic p) {

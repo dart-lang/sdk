@@ -118,9 +118,9 @@ void f() {
 }
 ''');
 
-    var node = result.findNode.singleConstructorInvocation;
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -170,9 +170,9 @@ void f() {
 }
 ''');
 
-    var node = result.findNode.singleConstructorInvocation;
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference

@@ -132,12 +132,6 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _addParametersForArguments(node.argumentList);
-    super.visitConstructorInvocation(node);
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _useIdentifierElement(node.typeReference.element);
     _useIdentifierElement(node.element);
@@ -411,6 +405,14 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
     } finally {
       _enclosingExec = enclosingExecOld;
     }
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _addParametersForArguments(node.argumentList);
+    super.visitTypeQualifiedConstructorInvocation(node);
   }
 
   @override

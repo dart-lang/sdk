@@ -147,7 +147,9 @@ class _Visitor extends GeneralizingElementVisitor2<void> {
     for (var annotation in metadata.annotations) {
       var ast = (annotation as ElementAnnotationImpl).annotationAst;
       _detachNode(ast);
-      if (ast.expression case ConstructorInvocationImpl(:var argumentList)) {
+      if (ast.expression case TypeQualifiedConstructorInvocationImpl(
+        :var argumentList,
+      )) {
         _sanitizeArguments(argumentList.arguments2);
       }
     }

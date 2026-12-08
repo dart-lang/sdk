@@ -39,15 +39,6 @@
 #include "platform/syslog.h"
 #include "platform/utils.h"
 
-// #define PROCESS_LOGGING 1
-#if defined(PROCESS_LOGGING)
-#define LOG_ERR(msg, ...) Syslog::PrintErr("Dart Process: " msg, ##__VA_ARGS__)
-#define LOG_INFO(msg, ...) Syslog::Print("Dart Process: " msg, ##__VA_ARGS__)
-#else
-#define LOG_ERR(msg, ...)
-#define LOG_INFO(msg, ...)
-#endif  // defined(PROCESS_LOGGING)
-
 namespace dart {
 namespace bin {
 
@@ -64,10 +55,7 @@ class ProcessInfo {
   ProcessInfo(zx_handle_t process, intptr_t fd)
       : process_(process), exit_pipe_fd_(fd) {}
   ~ProcessInfo() {
-    int closed = NO_RETRY_EXPECTED(close(exit_pipe_fd_));
-    if (closed != 0) {
-      LOG_ERR("Failed to close process exit code pipe");
-    }
+    NO_RETRY_EXPECTED(close(exit_pipe_fd_));
     zx_handle_close(process_);
   }
   zx_handle_t process() const { return process_; }
@@ -109,8 +97,20 @@ class ProcessInfoList {
     return 0;
   }
 
-  static bool Exists(zx_handle_t process) {
-    return LookupProcessExitFd(process) != 0;
+  static int Kill(zx_handle_t process) {
+    MutexLocker locker(mutex_);
+    ProcessInfo* current = active_processes_;
+    while (current != nullptr) {
+      if (current->process() == process) {
+        zx_status_t status = zx_task_kill(process);
+        if (status != ZX_OK) {
+          return EPERM;  // TODO(zra): Figure out what it really should be.
+        }
+        return 0;  // Success.
+      }
+      current = current->next();
+    }
+    return ESRCH;  // No such process.
   }
 
   static void RemoveProcess(zx_handle_t process) {
@@ -164,7 +164,6 @@ class ExitCodeHandler {
     if (running_) {
       return;
     }
-    LOG_INFO("ExitCodeHandler Starting\n");
 
     zx_status_t status = zx_port_create(0, &port_);
     if (status != ZX_OK) {
@@ -181,7 +180,6 @@ class ExitCodeHandler {
 
   static zx_status_t Add(zx_handle_t process) {
     MonitorLocker locker(monitor_);
-    LOG_INFO("ExitCodeHandler Adding Process: %u\n", process);
     return zx_object_wait_async(process, port_, static_cast<uint64_t>(process),
                                 ZX_TASK_TERMINATED, ZX_WAIT_ASYNC_ONCE);
   }
@@ -193,14 +191,12 @@ class ExitCodeHandler {
     }
     running_ = false;
 
-    LOG_INFO("ExitCodeHandler Terminating\n");
     SendShutdownMessage();
 
     while (!terminate_done_) {
       monitor_->Wait(Monitor::kNoTimeout);
     }
     zx_handle_close(port_);
-    LOG_INFO("ExitCodeHandler Terminated\n");
   }
 
  private:
@@ -219,8 +215,6 @@ class ExitCodeHandler {
   // Entry point for the separate exit code handler thread started by
   // the ExitCodeHandler.
   static void ExitCodeHandlerEntry(uword param) {
-    LOG_INFO("ExitCodeHandler Entering ExitCodeHandler thread\n");
-
     zx_port_packet_t pkt;
     while (true) {
       zx_status_t status = zx_port_wait(port_, ZX_TIME_INFINITE, &pkt);
@@ -233,21 +227,14 @@ class ExitCodeHandler {
         break;
       }
       zx_handle_t process = static_cast<zx_handle_t>(pkt.key);
-      zx_signals_t observed = pkt.signal.observed;
-      if ((observed & ZX_TASK_TERMINATED) == ZX_SIGNAL_NONE) {
-        LOG_ERR("ExitCodeHandler: Unexpected signals, process %u: %ux\n",
-                process, observed);
-      }
       SendProcessStatus(process);
     }
 
-    LOG_INFO("ExitCodeHandler thread shutting down\n");
     terminate_done_ = true;
     monitor_->Notify();
   }
 
   static void SendProcessStatus(zx_handle_t process) {
-    LOG_INFO("ExitCodeHandler thread getting process status: %u\n", process);
     int return_code = -1;
     zx_info_process_t proc_info;
     zx_status_t status =
@@ -259,13 +246,8 @@ class ExitCodeHandler {
     } else {
       return_code = proc_info.return_code;
     }
-    zx_handle_close(process);
-    LOG_INFO("ExitCodeHandler thread process %u exited with %d\n", process,
-             return_code);
 
     const intptr_t exit_code_fd = ProcessInfoList::LookupProcessExitFd(process);
-    LOG_INFO("ExitCodeHandler thread sending %u code %d on fd %ld\n", process,
-             return_code, exit_code_fd);
     if (exit_code_fd != 0) {
       int exit_message[2];
       exit_message[0] = abs(return_code);
@@ -278,13 +260,9 @@ class ExitCodeHandler {
         Syslog::PrintErr("Failed to write exit code for process %d: errno=%d\n",
                          process, err);
       }
-      LOG_INFO("ExitCodeHandler thread wrote %ld bytes to fd %ld\n", result,
-               exit_code_fd);
-      LOG_INFO("ExitCodeHandler thread removing process %u from list\n",
-               process);
       ProcessInfoList::RemoveProcess(process);
     } else {
-      LOG_ERR("ExitCodeHandler: Process %u not found\n", process);
+      zx_handle_close(process);
     }
   }
 
@@ -475,35 +453,23 @@ bool Process::Wait(intptr_t pid,
   }
   result->set_exit_code(exit_code);
 
-  // Close the process handle.
-  zx_handle_t process = static_cast<zx_handle_t>(pid);
-  zx_handle_close(process);
   return true;
 }
 
 bool Process::Kill(intptr_t id, int signal) {
-  LOG_INFO("Sending signal %d to process with id %ld\n", signal, id);
   // zx_task_kill is definitely going to kill the process.
   if ((signal != SIGTERM) && (signal != SIGKILL)) {
-    LOG_ERR("Signal %d not supported\n", signal);
     errno = ENOSYS;
     return false;
   }
   // We can only use zx_task_kill if we know id is a process handle, and we only
   // know that for sure if it's in our list.
   zx_handle_t process = static_cast<zx_handle_t>(id);
-  if (!ProcessInfoList::Exists(process)) {
-    LOG_ERR("Process %ld wasn't in the ProcessInfoList\n", id);
-    errno = ESRCH;  // No such process.
+  int error = ProcessInfoList::Kill(process);
+  if (error != 0) {
+    errno = error;
     return false;
   }
-  zx_status_t status = zx_task_kill(process);
-  if (status != ZX_OK) {
-    LOG_ERR("zx_task_kill failed: %s\n", zx_status_get_string(status));
-    errno = EPERM;  // TODO(zra): Figure out what it really should be.
-    return false;
-  }
-  LOG_INFO("Signal %d sent successfully to process %ld\n", signal, id);
   return true;
 }
 
@@ -533,9 +499,6 @@ class ProcessStarter {
         id_(id),
         exit_event_(exit_event),
         os_error_message_(os_error_message) {
-    LOG_INFO("ProcessStarter: ctor %s with %ld args, mode = %d\n", path,
-             arguments_length, mode);
-
     read_in_ = -1;
     read_err_ = -1;
     write_out_ = -1;
@@ -572,7 +535,6 @@ class ProcessStarter {
   }
 
   int Start() {
-    LOG_INFO("ProcessStarter: Start()\n");
     int exit_pipe_fds[2];
     intptr_t result = NO_RETRY_EXPECTED(pipe(exit_pipe_fds));
     if (result != 0) {
@@ -580,8 +542,6 @@ class ProcessStarter {
           "Failed to create exit code pipe for process start.");
       return result;
     }
-    LOG_INFO("ProcessStarter: Start() set up exit_pipe_fds (%d, %d)\n",
-             exit_pipe_fds[0], exit_pipe_fds[1]);
 
     NamespaceScope ns(namespc_, path_);
     int pathfd = -1;
@@ -631,7 +591,6 @@ class ProcessStarter {
     // TODO(zra): Use the supplied working directory when fdio_spawn_vmo adds an
     // API to set it.
 
-    LOG_INFO("ProcessStarter: Start() Calling fdio_spawn_vmo\n");
     zx_handle_t process = ZX_HANDLE_INVALID;
     char err_msg[FDIO_SPAWN_ERR_MSG_MAX_LENGTH];
     uint32_t flags = FDIO_SPAWN_CLONE_JOB | FDIO_SPAWN_DEFAULT_LDSVC |
@@ -642,21 +601,16 @@ class ProcessStarter {
     // Handles are consumed by fdio_spawn_vmo even if it fails.
     delete[] actions;
     if (status != ZX_OK) {
-      LOG_ERR("ProcessStarter: Start() fdio_spawn_vmo failed\n");
       close(exit_pipe_fds[0]);
       close(exit_pipe_fds[1]);
       ReportStartError("Process start failed: %s\n", err_msg);
       return status;
     }
 
-    LOG_INFO("ProcessStarter: Start() adding %u to list with exit_pipe %d\n",
-             process, exit_pipe_fds[1]);
     ProcessInfoList::AddProcess(process, exit_pipe_fds[1]);
     ExitCodeHandler::Start();
     status = ExitCodeHandler::Add(process);
     if (status != ZX_OK) {
-      LOG_ERR("ProcessStarter: ExitCodeHandler: Add failed: %s\n",
-              zx_status_get_string(status));
       close(exit_pipe_fds[0]);
       close(exit_pipe_fds[1]);
       zx_task_kill(process);
@@ -717,8 +671,6 @@ class ProcessStarter {
     if (ns != nullptr) {
       status = fdio_ns_export(ns, &flat_ns);
       if (status != ZX_OK) {
-        LOG_ERR("ProcessStarter: BuildSpawnActions: fdio_ns_export: %s\n",
-                zx_status_get_string(status));
         return -1;
       }
       ns_cnt = flat_ns->count;
@@ -732,8 +684,6 @@ class ProcessStarter {
     // name.
     status = AddPipe(0, &write_out_, &actions[0]);
     if (status != ZX_OK) {
-      LOG_ERR("ProcessStarter: BuildSpawnActions: stdout AddPipe failed: %s\n",
-              zx_status_get_string(status));
       if (flat_ns != nullptr) {
         fdio_ns_free_flat_ns(flat_ns);
       }
@@ -741,8 +691,6 @@ class ProcessStarter {
     }
     status = AddPipe(1, &read_in_, &actions[1]);
     if (status != ZX_OK) {
-      LOG_ERR("ProcessStarter: BuildSpawnActions: stdin AddPipe failed: %s\n",
-              zx_status_get_string(status));
       if (flat_ns != nullptr) {
         fdio_ns_free_flat_ns(flat_ns);
       }
@@ -750,8 +698,6 @@ class ProcessStarter {
     }
     status = AddPipe(2, &read_err_, &actions[2]);
     if (status != ZX_OK) {
-      LOG_ERR("ProcessStarter: BuildSpawnActions: stderr AddPipe failed: %s\n",
-              zx_status_get_string(status));
       if (flat_ns != nullptr) {
         fdio_ns_free_flat_ns(flat_ns);
       }
@@ -843,7 +789,8 @@ int Process::Exec(Namespace* namespc,
                   intptr_t arguments_length,
                   const char* working_directory,
                   char* errmsg,
-                  intptr_t errmsg_len) {
+                  intptr_t errmsg_len,
+                  int* exit_code) {
   snprintf(errmsg, errmsg_len,
            "Process::Exec is not supported on this platform");
   return -1;

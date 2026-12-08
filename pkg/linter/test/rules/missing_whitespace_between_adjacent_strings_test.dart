@@ -42,6 +42,12 @@ var x = RegExp('(\n)+' '(\n)+' '(\n)+');
 ''');
   }
 
+  test_argumentToRegExpConstructor_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+RegExp x = .new('(\n)+' '(\n)+' '(\n)+');
+''');
+  }
+
   test_extraPositionalArgument() async {
     await assertDiagnostics(
       r'''

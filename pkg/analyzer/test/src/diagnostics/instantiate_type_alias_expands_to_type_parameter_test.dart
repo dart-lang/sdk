@@ -109,7 +109,7 @@ void f() {
 
     var node = result.findNode.constructorInvocation('new B()');
     assertResolvedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference

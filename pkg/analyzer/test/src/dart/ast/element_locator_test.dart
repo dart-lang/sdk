@@ -1106,7 +1106,7 @@ class Class {
 }
 void main(@Class() parameter) {}
 ''');
-    var node = result.findNode.singleConstructorInvocation;
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
     var element = ElementLocatorV2.locate(node);
     _assertElement(element, r'''
 <testLibrary>::@class::Class::@constructor::new

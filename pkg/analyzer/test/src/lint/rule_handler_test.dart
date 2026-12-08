@@ -107,6 +107,28 @@ void f(List<int> a) {
     expect(log, ['AssignmentTarget []']);
   }
 
+  test_category_constructorInvocation_dotShorthand() async {
+    await resolveWithRule(_ConstructorInvocationHandler.new, r'''
+class A {
+  A.named();
+}
+
+A f() => .named();
+''');
+    expect(log, ['ConstructorInvocation named']);
+  }
+
+  test_category_constructorInvocation_typeQualified() async {
+    await resolveWithRule(_ConstructorInvocationHandler.new, r'''
+class A {
+  A.named();
+}
+
+A f() => A.named();
+''');
+    expect(log, ['ConstructorInvocation named']);
+  }
+
   test_category_leafFirst_thenMostSpecific_invocation() async {
     await resolveWithRule(_InvocationHandler.new, r'''
 void f(Object a) {
@@ -240,6 +262,17 @@ class _AssignmentTargetHandler implements AssignmentTargetHandler {
       _ => '[]',
     };
     log.add('AssignmentTarget $name');
+  }
+}
+
+class _ConstructorInvocationHandler implements ConstructorInvocationHandler {
+  final List<String> log;
+
+  new(this.log);
+
+  @override
+  void handleConstructorInvocation(ConstructorInvocation node) {
+    log.add('ConstructorInvocation ${node.element!.name}');
   }
 }
 

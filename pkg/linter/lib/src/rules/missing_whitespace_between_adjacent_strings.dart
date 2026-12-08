@@ -69,11 +69,12 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   }
 
   static bool _isRegExpInstanceCreation(AstNode? node) {
-    if (node is InstanceCreationExpression) {
-      var constructorElement = node.constructorName.element;
-      return constructorElement?.enclosingElement.name == 'RegExp';
-    }
-    return false;
+    var constructorElement = switch (node) {
+      DotShorthandConstructorInvocation() => node.element,
+      InstanceCreationExpression() => node.constructorName.element,
+      _ => null,
+    };
+    return constructorElement?.enclosingElement.name == 'RegExp';
   }
 }
 

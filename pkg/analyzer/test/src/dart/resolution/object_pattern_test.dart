@@ -1309,7 +1309,7 @@ PatternVariableDeclaration
     rightParenthesis: )
     matchedValueType: A<int>
   equals: =
-  expression2: ConstructorInvocation
+  expression2: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -1385,7 +1385,7 @@ PatternVariableDeclaration
     rightParenthesis: )
     matchedValueType: A<dynamic>
   equals: =
-  expression2: ConstructorInvocation
+  expression2: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference

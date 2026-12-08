@@ -984,7 +984,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @28
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Annotation @29
@@ -1012,7 +1012,7 @@ library
           metadata
             annotation_1: Annotation
               atSign: @ @91
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Annotation @92
@@ -1051,7 +1051,7 @@ library
           metadata
             annotation_2: Annotation
               atSign: @ @137
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Annotation @138
@@ -1079,7 +1079,7 @@ library
           metadata
             annotation_3: Annotation
               atSign: @ @213
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Annotation @214
@@ -1107,7 +1107,7 @@ library
           metadata
             annotation_4: Annotation
               atSign: @ @279
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Annotation @280
@@ -7581,7 +7581,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:24) (firstTokenOffset:24) (offset:24)
           element: <testLibrary>::@topLevelVariable::x
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: B @28
@@ -10096,7 +10096,7 @@ library
               metadata
                 annotation_0: Annotation
                   atSign: @ @35
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         name: Deprecated @36
@@ -24905,7 +24905,7 @@ library
               argumentList: ArgumentList
                 leftParenthesis: ( @81
                 arguments2
-                  ConstructorInvocation
+                  TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         name: A @82
@@ -28383,7 +28383,7 @@ library
                 element: <testLibrary>::@class::C::@field::x
                 staticType: null
               equals: = @37
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const @39
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -28435,7 +28435,7 @@ library
                 element: <testLibrary>::@class::D::@field::x
                 staticType: null
               equals: = @90
-              expression2: ConstructorInvocation
+              expression2: TypeQualifiedConstructorInvocation
                 keyword: const @92
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -32293,7 +32293,7 @@ library
             #F5 hasImplicitType hasInitializer isFinal isOriginDeclaration f (nameOffset:47) (firstTokenOffset:47) (offset:47)
               element: <testLibrary>::@class::B::@field::f
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   keyword: const @51
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
@@ -39308,7 +39308,7 @@ library
         #F6 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:62) (firstTokenOffset:62) (offset:62)
           element: <testLibrary>::@topLevelVariable::x
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: C @66

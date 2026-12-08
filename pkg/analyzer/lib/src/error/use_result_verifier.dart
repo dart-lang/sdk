@@ -20,7 +20,7 @@ class UseResultVerifier {
     }
   }
 
-  void checkConstructorInvocation(ConstructorInvocation node) {
+  void checkConstructorInvocation(TypeQualifiedConstructorInvocation node) {
     var element = node.constructorReference.element;
     if (element == null) {
       return;

@@ -196,22 +196,6 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _sink.writeEnum(AstNodeTag.ConstructorInvocation);
-
-    _writeByte(
-      AstBinaryFlags.encode(
-        isConst: node.keyword?.type == Keyword.CONST,
-        isNew: node.keyword?.type == Keyword.NEW,
-      ),
-    );
-
-    _writeNode(node.constructorReference);
-    _writeNode(node.argumentList);
-    _storeExpression(node);
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _sink.writeEnum(AstNodeTag.ConstructorReference2);
     _writeNode(node.typeReference);
@@ -1018,6 +1002,24 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   void visitTypeParameterList(TypeParameterList node) {
     _sink.writeEnum(AstNodeTag.TypeParameterList);
     _writeNodeList(node.typeParameters);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _sink.writeEnum(AstNodeTag.TypeQualifiedConstructorInvocation);
+
+    _writeByte(
+      AstBinaryFlags.encode(
+        isConst: node.keyword?.type == Keyword.CONST,
+        isNew: node.keyword?.type == Keyword.NEW,
+      ),
+    );
+
+    _writeNode(node.constructorReference);
+    _writeNode(node.argumentList);
+    _storeExpression(node);
   }
 
   @override

@@ -40,6 +40,19 @@ int e() => 7;
 ''');
   }
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:meta/meta.dart';
+
+@immutable
+class A {
+  const A(List<int> l);
+}
+
+A a = .new([![1]!]);
+''');
+  }
+
   test_extensionType() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'package:meta/meta.dart';

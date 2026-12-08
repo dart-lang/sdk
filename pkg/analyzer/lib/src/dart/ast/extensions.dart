@@ -105,7 +105,7 @@ extension AnnotationExtension on Annotation {
   /// the annotation is not a constructor invocation.
   ArgumentList? get argumentList {
     return switch (expression) {
-      ConstructorInvocation(:var argumentList) => argumentList,
+      TypeQualifiedConstructorInvocation(:var argumentList) => argumentList,
       _ => null,
     };
   }

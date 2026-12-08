@@ -198,13 +198,6 @@ class _ValidUseVisitor extends RecursiveAstVisitor<void> {
         containsValidUse = true;
         return;
       }
-      // Assignment to VariableDeclaration as setter.
-      var leftHandSide = node.leftHandSide;
-      if (leftHandSide is PropertyAccess &&
-          leftHandSide.propertyName.token.lexeme == variableElement.name) {
-        containsValidUse = true;
-        return;
-      }
       // Assigned element is instance member.
       if (assignedElement == null &&
           _isSimpleIdentifierElementEqualToVariable(

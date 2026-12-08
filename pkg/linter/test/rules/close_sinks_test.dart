@@ -103,7 +103,35 @@ class C {
 ''');
   }
 
+  test_field_initializedFromExistingSink_notClosed_cascadeOnThis() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+class C {
+  // ignore: unused_field
+  late IOSink _sink;
+
+  void m(IOSink sink) {
+    this.._sink = sink;
+  }
+}
+''');
+  }
+
   test_field_initializedFromExistingSink_notClosed_explicitThis() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+class C {
+  // ignore: unused_field
+  late IOSink _sink;
+
+  void m(IOSink sink) {
+    this._sink = sink;
+  }
+}
+''');
+  }
+
+  test_field_initializedFromExistingSink_notClosed_explicitThis_fieldFormalParameter() async {
     await assertNoDiagnostics(r'''
 import 'dart:io';
 class C {
@@ -114,6 +142,20 @@ class C {
 
   void m(IOSink sink) {
     this._sink = sink;
+  }
+}
+''');
+  }
+
+  test_field_initializedFromExistingSink_notClosed_parenthesizedThis() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+class C {
+  // ignore: unused_field
+  late IOSink _sink;
+
+  void m(IOSink sink) {
+    (this)._sink = sink;
   }
 }
 ''');
@@ -222,13 +264,10 @@ class C(var IOSink _sink) {
   }
 
   test_field_sameNameAsAssignedProperty_cascade() async {
-    // Known false negative: the assignment to the unrelated `B.sink` is
-    // matched by name, so the unclosed `A.sink` is not reported.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
+    await assertDiagnosticsFromMarkup(r'''
 import 'dart:io';
 class A {
-  IOSink sink = File('').openWrite();
+  IOSink [!sink = File('').openWrite()!];
 }
 class B {
   IOSink? sink;
@@ -240,13 +279,10 @@ void f(B b, IOSink other) {
   }
 
   test_field_sameNameAsAssignedProperty_parenthesizedReceiver() async {
-    // Known false negative: the assignment to the unrelated `B.sink` is
-    // matched by name, so the unclosed `A.sink` is not reported.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
+    await assertDiagnosticsFromMarkup(r'''
 import 'dart:io';
 class A {
-  IOSink sink = File('').openWrite();
+  IOSink [!sink = File('').openWrite()!];
 }
 class B {
   IOSink? sink;
@@ -403,6 +439,19 @@ void f(C c) {
 }
 class C {
   void m(IOSink sink) {}
+}
+''');
+  }
+
+  test_localVariable_sameNameAsAssignedProperty_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:io';
+class B {
+  IOSink? sink;
+}
+void f(B b, IOSink other) {
+  IOSink [!sink = File('').openWrite()!];
+  b..sink = other;
 }
 ''');
   }
