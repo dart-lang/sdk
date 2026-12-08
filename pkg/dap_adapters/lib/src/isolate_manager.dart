@@ -50,6 +50,7 @@ class IsolateManager {
   /// `stderr` is processed after `IsolateExit`).
   final Map<String, Uri> _cachedPackageLibPaths = {};
 
+  final _isolateGroups = <String, _IsolateGroupInfo>{};
   int _nextThreadNumber = 1;
 
   /// Whether debugging is enabled for this session.
@@ -181,18 +182,53 @@ class IsolateManager {
     return null;
   }
 
-  /// Re-applies debug options to all isolates/libraries.
+  static const _noRunningIsolateErrorMessage =
+      'No running isolate (inspector is not set).';
+
+  /// Re-applies debug options to all runnable isolates/libraries.
   ///
   /// This is required if options like debugSdkLibraries are modified, but is a
   /// separate step to batch together changes to multiple options.
   Future<void> applyDebugOptions() async {
     await Future.wait(
-      _threadsByThreadId.values.map(
-        // debuggable libraries is the only thing currently affected by these
-        // changable options.
-        _sendLibraryDebuggables,
+      _isolateGroups.values.toList().map(
+        (group) => group.awaitAndResetLibraryDebuggables(),
       ),
     );
+    await Future.wait(
+      _threadsByThreadId.values.where((thread) => thread.runnable).map((
+        thread,
+      ) async {
+        try {
+          // debuggable libraries is the only thing currently affected by
+          // these changable options.
+          await _sendLibraryDebuggables(thread);
+        } on Object catch (e) {
+          if (!_isIsolateExitedError(e)) {
+            rethrow;
+          }
+        }
+      }),
+    );
+  }
+
+  static bool _isIsolateExitedError(Object e) => switch (e) {
+    vm.SentinelException() => true,
+    vm.RPCError(code: RpcErrorCodes.kInternalError, :final message) =>
+      message.contains(_noRunningIsolateErrorMessage),
+    _ => false,
+  };
+
+  /// Returns a key identifying the isolate group for [isolate].
+  ///
+  /// Falls back to a per-isolate key when [vm.IsolateRef.isolateGroupId] is
+  /// missing or empty (for example on older VMs or mocks).
+  String _isolateGroupKey(vm.IsolateRef isolate) {
+    final groupId = isolate.isolateGroupId;
+    if (groupId != null && groupId.isNotEmpty) {
+      return groupId;
+    }
+    return 'isolate:${isolate.id!}';
   }
 
   Future<T> getObject<T extends vm.Response>(
@@ -275,6 +311,10 @@ class IsolateManager {
       // The first time we see an isolate, start tracking it.
       final info = ThreadInfo(this, _nextThreadNumber++, isolate);
       _threadsByThreadId[info.threadId] = info;
+      _isolateGroups
+          .putIfAbsent(_isolateGroupKey(isolate), _IsolateGroupInfo.new)
+          .isolateIds
+          .add(isolate.id!);
       // And notify the client about it.
       _adapter.sendEvent(
         ThreadEventBody(reason: 'started', threadId: info.threadId),
@@ -702,6 +742,14 @@ class IsolateManager {
       );
       _threadsByIsolateId.remove(isolateId);
       _threadsByThreadId.remove(thread.threadId);
+      final groupKey = _isolateGroupKey(thread.isolate);
+      final group = _isolateGroups[groupKey];
+      if (group != null) {
+        group.isolateIds.remove(isolateId);
+        if (group.isolateIds.isEmpty) {
+          _isolateGroups.remove(groupKey);
+        }
+      }
     }
   }
 
@@ -735,6 +783,8 @@ class IsolateManager {
     // For PausePostRequest we need to re-send all breakpoints; this happens
     // after a hot restart.
     if (eventKind == vm.EventKind.kPausePostRequest) {
+      await _isolateGroups[_isolateGroupKey(thread.isolate)]
+          ?.awaitAndResetLibraryDebuggables();
       await _configureIsolate(thread);
 
       // We always want to resume here regardless of whether startupHandled was
@@ -1213,14 +1263,63 @@ class IsolateManager {
     );
   }
 
-  /// Calls setLibraryDebuggable for all libraries in the given isolate based
-  /// on the debug settings.
+  /// Calls `setLibraryDebuggable` for all libraries in [thread]'s isolate group
+  /// based on the debug settings.
+  ///
+  /// Because libraries and their debuggable flags are shared by all isolates in
+  /// an isolate group in the Dart VM, this memoizes the configuration future on
+  /// the group until cleared (for example by [applyDebugOptions],
+  /// `PausePostRequest`, or an error).
   Future<void> _sendLibraryDebuggables(ThreadInfo thread) async {
     final service = _adapter.vmService;
     if (!debug || service == null) {
       return;
     }
 
+    final group = _isolateGroups[_isolateGroupKey(thread.isolate)];
+    if (group == null) {
+      // The isolate (and its group) has already exited, so there is nothing
+      // left to configure.
+      return;
+    }
+
+    while (true) {
+      if (group.libraryDebuggablesFuture case final existing?) {
+        try {
+          await existing;
+          return;
+        } on Object catch (e) {
+          // If the in-flight request belonged to another isolate that exited,
+          // clear the failed future and retry using this isolate.
+          if (_isIsolateExitedError(e)) {
+            if (identical(group.libraryDebuggablesFuture, existing)) {
+              group.resetLibraryDebuggables();
+            }
+            continue;
+          }
+          rethrow;
+        }
+      }
+
+      final future = _sendLibraryDebuggablesImpl(service, thread, group);
+      group.libraryDebuggablesFuture = future;
+      try {
+        await future;
+        return;
+      } on Object {
+        if (identical(group.libraryDebuggablesFuture, future)) {
+          group.resetLibraryDebuggables();
+        }
+        rethrow;
+      }
+    }
+  }
+
+  Future<void> _sendLibraryDebuggablesImpl(
+    vm.VmService service,
+    ThreadInfo thread,
+    _IsolateGroupInfo group,
+  ) async {
     final isolateId = thread.isolate.id!;
 
     final isolate = await service.getIsolate(isolateId);
@@ -1245,10 +1344,10 @@ class IsolateManager {
         final isDebuggableNew = libraryUri != null
             ? await _adapter.libraryIsDebuggable(thread, Uri.parse(libraryUri))
             : false;
-        final isDebuggableCurrent = thread.getIsLibraryCurrentlyDebuggable(
+        final isDebuggableCurrent = group.getIsLibraryCurrentlyDebuggable(
           library,
         );
-        thread.setIsLibraryCurrentlyDebuggable(library, isDebuggableNew);
+        group.setIsLibraryCurrentlyDebuggable(library, isDebuggableNew);
         if (isDebuggableNew == isDebuggableCurrent) {
           return;
         }
@@ -1258,17 +1357,17 @@ class IsolateManager {
             library.id!,
             isDebuggableNew,
           );
-        } on vm.RPCError catch (e) {
+        } on Object catch (e) {
           // DWDS does not currently support `setLibraryDebuggable` so instead
-          // of
-          // failing (because this code runs in a VM event handler where there's
-          // no incoming request to fail/reject), just log this error.
+          // of failing (because this code runs in a VM event handler where
+          // there's no incoming request to fail/reject), just log this error.
           // https://github.com/dart-lang/webdev/issues/606
-          if (e.code == RpcErrorCodes.kMethodNotFound) {
+          if (e case vm.RPCError(code: RpcErrorCodes.kMethodNotFound)) {
             _adapter.logger?.call(
               'setLibraryDebuggable not available ($libraryUri, $e)',
             );
           } else {
+            group.setIsLibraryCurrentlyDebuggable(library, isDebuggableCurrent);
             rethrow;
           }
         }
@@ -1674,46 +1773,6 @@ class ThreadInfo with FileUtils {
     return Future.wait(futures);
   }
 
-  /// Returns whether [library] is currently debuggable according to the VM
-  /// (or there is a request in-flight to set it).
-  bool getIsLibraryCurrentlyDebuggable(vm.LibraryRef library) {
-    return _libraryIsDebuggableById[library.id!] ??
-        _getIsLibraryDebuggableByDefault(library);
-  }
-
-  /// Records whether [library] is currently debuggable for this isolate.
-  ///
-  /// This should be called whenever a `setLibraryDebuggable` request is made
-  /// to the VM.
-  void setIsLibraryCurrentlyDebuggable(
-    vm.LibraryRef library,
-    bool isDebuggable,
-  ) {
-    if (isDebuggable == _getIsLibraryDebuggableByDefault(library)) {
-      _libraryIsDebuggableById.remove(library.id!);
-    } else {
-      _libraryIsDebuggableById[library.id!] = isDebuggable;
-    }
-  }
-
-  /// Returns whether [library] is debuggable by default.
-  ///
-  /// This value is _assumed_ to avoid having to fetch each library for each
-  /// isolate.
-  bool _getIsLibraryDebuggableByDefault(vm.LibraryRef library) {
-    final isSdkLibrary = library.uri?.startsWith('dart:') ?? false;
-    return !isSdkLibrary;
-  }
-
-  /// Tracks whether libraries are currently marked as debuggable in the VM.
-  ///
-  /// If a library ID is not in the map, it is set to the default (which is
-  /// debuggable for non-SDK sources, and not-debuggable for SDK sources).
-  ///
-  /// This can be used to avoid calling setLibraryDebuggable where the value
-  /// would not be changed.
-  final _libraryIsDebuggableById = <String, bool>{};
-
   /// Resolves a source URI to a file URI for the lib folder of its
   /// package.
   ///
@@ -1959,4 +2018,78 @@ class StoredData {
   StoredData(this.thread, this.data);
   final ThreadInfo thread;
   final Object data;
+}
+
+/// Holds state shared across all isolates in a single VM IsolateGroup.
+class _IsolateGroupInfo {
+  /// The IDs of currently active isolates belonging to this group.
+  final isolateIds = <String>{};
+
+  /// The memoized future configuring library debuggable flags for this group,
+  /// cleared by [resetLibraryDebuggables] on error, `applyDebugOptions`, or
+  /// `PausePostRequest`.
+  Future<void>? libraryDebuggablesFuture;
+
+  /// Clears [libraryDebuggablesFuture] so the next configuration refreshes
+  /// library debuggable flags for this group.
+  void resetLibraryDebuggables() {
+    libraryDebuggablesFuture = null;
+  }
+
+  /// Waits for any in-flight [libraryDebuggablesFuture] to finish before
+  /// clearing it so earlier requests do not race with a subsequent refresh.
+  Future<void> awaitAndResetLibraryDebuggables() async {
+    final inFlight = libraryDebuggablesFuture;
+    if (inFlight != null) {
+      try {
+        await inFlight;
+      } on Object {
+        // Errors from the in-flight request are reported by its original
+        // caller.
+      }
+    }
+    if (identical(libraryDebuggablesFuture, inFlight)) {
+      resetLibraryDebuggables();
+    }
+  }
+
+  /// Tracks whether libraries are currently marked as debuggable in the VM.
+  ///
+  /// If a library ID is not in the map, it is set to the default (which is
+  /// debuggable for non-SDK sources, and not-debuggable for SDK sources).
+  ///
+  /// This can be used to avoid calling `setLibraryDebuggable` where the value
+  /// would not be changed.
+  final _libraryIsDebuggableById = <String, bool>{};
+
+  /// Returns whether [library] is currently debuggable according to the VM
+  /// (or there is a request in-flight to set it).
+  bool getIsLibraryCurrentlyDebuggable(vm.LibraryRef library) {
+    return _libraryIsDebuggableById[library.id!] ??
+        _getIsLibraryDebuggableByDefault(library);
+  }
+
+  /// Records whether [library] is currently debuggable for this isolate group.
+  ///
+  /// This should be called whenever a `setLibraryDebuggable` request is made
+  /// to the VM.
+  void setIsLibraryCurrentlyDebuggable(
+    vm.LibraryRef library,
+    bool isDebuggable,
+  ) {
+    if (isDebuggable == _getIsLibraryDebuggableByDefault(library)) {
+      _libraryIsDebuggableById.remove(library.id!);
+    } else {
+      _libraryIsDebuggableById[library.id!] = isDebuggable;
+    }
+  }
+
+  /// Returns whether [library] is debuggable by default.
+  ///
+  /// This value is _assumed_ to avoid having to fetch each library for each
+  /// isolate group.
+  bool _getIsLibraryDebuggableByDefault(vm.LibraryRef library) {
+    final isSdkLibrary = library.uri?.startsWith('dart:') ?? false;
+    return !isSdkLibrary;
+  }
 }
