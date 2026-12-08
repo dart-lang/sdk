@@ -5036,6 +5036,10 @@ class BytecodeGenerator extends RecursiveVisitor {
         break;
       }
     }
+    if (node.isSynthetic) {
+      // Implicit super constructor calls are not pause points.
+      asm.currentSourcePositionFlags |= SourcePositions.syntheticFlag;
+    }
     _genDirectCallWithArgs(target!, args, hasReceiver: true, node: node);
     asm.emitDrop1();
   }
