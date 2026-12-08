@@ -20,6 +20,7 @@ import 'package:analyzer/src/fine/requirements.dart';
 import 'package:analyzer/src/summary/api_signature.dart';
 import 'package:analyzer/src/summary2/linked_element_factory.dart';
 import 'package:analyzer/src/util/performance/operation_performance.dart';
+import 'package:analyzer/src/utilities/extensions/collection.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 import 'package:collection/collection.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -1436,12 +1437,20 @@ class LibraryManifestBuilder {
   void _fillItemMapFromInputManifests({
     required OperationPerformanceImpl performance,
   }) {
-    // Compare structures of the elements against the existing manifests.
-    // At the end `affectedElements` is filled with mismatched by structure.
-    // And for matched by structure we have reference maps.
-    var refElementsMap = Map<Element, List<Element>>.identity();
+    // Key: an element of this bundle, or of an external bundle.
+    // Value: the elements of this bundle, matched by structure, that
+    // reference the key.
+    var referencingElementsMap = Map<Element, List<Element>>.identity();
+
+    // Key: an element of an external bundle.
+    // Value: the ID of the key when the input manifest was built.
     var refExternalIds = Map<Element, ManifestItemId>.identity();
+
+    // Elements of this bundle that will get new IDs.
     var affectedElements = Set<Element>.identity();
+
+    // Compare structures of the elements against the existing manifests.
+    // Mismatched elements are added to `affectedElements`.
     for (var libraryElement in libraryElements) {
       var libraryUri = libraryElement.uri;
       var manifest = _getInputManifest(libraryUri);
@@ -1450,7 +1459,7 @@ class LibraryManifestBuilder {
         library: libraryElement,
         itemMap: declaredItems,
         structureMismatched: affectedElements,
-        refElementsMap: refElementsMap,
+        referencingElementsMap: referencingElementsMap,
         refExternalIds: refExternalIds,
       ).compareStructures();
     }
@@ -1459,34 +1468,28 @@ class LibraryManifestBuilder {
       ..getDataInt('structureMatchedCount').add(declaredItems.length)
       ..getDataInt('structureMismatchedCount').add(affectedElements.length);
 
-    // Propagate invalidation from referenced elements.
-    // Both from external elements, and from input library elements.
-    for (var element in refElementsMap.keys.toList()) {
-      var refElements = refElementsMap[element];
-      if (refElements != null) {
-        for (var referencedElement in refElements) {
-          // If the referenced element is from this bundle, and is determined
-          // to be affected, this makes the current element affected.
-          if (affectedElements.contains(referencedElement)) {
-            // Move the element to affected.
-            // Its dependencies are not interesting anymore.
-            affectedElements.add(element);
-            declaredItems.remove(element);
-            refElementsMap.remove(element);
-            break;
-          }
-          // Maybe has a different external id.
-          var requiredExternalId = refExternalIds[referencedElement];
-          if (requiredExternalId != null) {
-            var currentId = elementFactory.getElementId(referencedElement);
-            if (currentId != requiredExternalId) {
-              // Move the element to affected.
-              // Its dependencies are not interesting anymore.
-              affectedElements.add(element);
-              declaredItems.remove(element);
-              refElementsMap.remove(element);
-              break;
-            }
+    // Initially, the worklist has the affected elements of this bundle and
+    // the external elements that got a new ID.
+    var worklist = affectedElements.toList();
+    for (var entry in refExternalIds.entries) {
+      var currentId = elementFactory.getElementId(entry.key);
+      if (currentId != entry.value) {
+        worklist.add(entry.key);
+      }
+    }
+
+    // An element gets a new ID when an element that it references gets a
+    // new ID, so an element that references an element from the worklist,
+    // directly or through other elements, is affected too, whatever the
+    // order of the declarations.
+    while (worklist.isNotEmpty) {
+      var element = worklist.removeLast();
+      var referencingElements = referencingElementsMap[element];
+      if (referencingElements != null) {
+        for (var referencingElement in referencingElements) {
+          if (affectedElements.add(referencingElement)) {
+            declaredItems.remove(referencingElement);
+            worklist.add(referencingElement);
           }
         }
       }
@@ -1785,28 +1788,27 @@ class _LibraryMatch {
   /// These elements will get new identifiers.
   final Set<Element> structureMismatched;
 
-  /// Key: an element of [library].
-  /// Value: the elements that the key references.
+  /// Key: an element of this bundle, or of an external bundle.
+  /// Value: the elements of this bundle, matched by structure, that
+  /// reference the key.
   ///
-  /// This includes references to elements of this bundle, and of external
-  /// bundles. This information allows propagating invalidation from affected
-  /// elements to their dependents.
-  // TODO(scheglov): hm... maybe store it? And reverse it.
-  final Map<Element, List<Element>> refElementsMap;
+  /// This information allows propagating invalidation from affected elements
+  /// to the elements that reference them.
+  final Map<Element, List<Element>> referencingElementsMap;
 
   /// Key: an element from an external bundle.
   /// Value: the identifier at the time when [manifest] was built.
   ///
   /// If [LibraryManifestBuilder] later finds that some of these elements now
   /// have different identifiers, it propagates invalidation using
-  /// [refElementsMap].
+  /// [referencingElementsMap].
   final Map<Element, ManifestItemId> refExternalIds;
 
   new({
     required this.manifest,
     required this.library,
     required this.itemMap,
-    required this.refElementsMap,
+    required this.referencingElementsMap,
     required this.refExternalIds,
     required this.structureMismatched,
   });
@@ -1865,7 +1867,9 @@ class _LibraryMatch {
     }
   }
 
-  /// Records [item] as matching [element], and stores dependencies.
+  /// Records [item] as matching [element], records [element] as referencing
+  /// the elements in [matchContext], and records the IDs of the external
+  /// ones.
   ///
   /// The fact that it does match is checked outside.
   void _addMatchingElementItem(
@@ -1874,7 +1878,9 @@ class _LibraryMatch {
     MatchContext matchContext,
   ) {
     itemMap[element] = item;
-    refElementsMap[element] = matchContext.elementList;
+    for (var referencedElement in matchContext.elements) {
+      referencingElementsMap.add(referencedElement, element);
+    }
     refExternalIds.addAll(matchContext.externalIds);
   }
 

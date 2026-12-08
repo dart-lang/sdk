@@ -331,9 +331,6 @@ class MatchContext {
 
   new({required this.parent});
 
-  /// Any referenced elements, from this bundle or not.
-  List<Element> get elementList => elements.toList(growable: false);
-
   void addTypeParameters(List<TypeParameterElement> typeParameters) {
     for (var typeParameter in typeParameters) {
       _typeParameters[typeParameter] = _typeParameters.length;
