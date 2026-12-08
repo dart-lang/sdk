@@ -578,6 +578,15 @@ A f(B b) {}
     expect(names, unorderedEquals(['A', 'B', 'C', 'd']));
   }
 
+  test_unit_function_doc_typeArguments() {
+    var names = _computeReferencedNames('''
+import 'a.dart' as p;
+/// [C<D>.e<p.F>]
+A f(B b) {}
+''');
+    expect(names, unorderedEquals(['A', 'B', 'C', 'D', 'e', 'F']));
+  }
+
   test_unit_function_dontHideQualified() {
     var names = _computeReferencedNames('''
 class U {

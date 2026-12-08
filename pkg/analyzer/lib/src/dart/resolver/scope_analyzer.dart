@@ -323,6 +323,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   void visitCommentReference(covariant CommentReferenceImpl node) {
     var first = node.components.first;
     first.scopeLookupResult = nameScope.lookup(first.name.lexeme);
+    node.visitChildren2(this);
   }
 
   @override

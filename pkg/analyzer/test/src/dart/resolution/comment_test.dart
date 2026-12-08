@@ -6083,6 +6083,49 @@ CommentReference
 ''');
   }
 
+  test_docImport_typeArguments_class() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// @docImport 'a.dart';
+library;
+
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
   test_enum_constructor_named_qualified_preferredOverMethod() async {
     var result = await resolveTestCodeWithDiagnostics('''
 enum E {
@@ -10217,6 +10260,115 @@ CommentReference
 ''');
   }
 
+  test_question_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+/// [A?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+  question: ?
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_question_class_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+/// [p.A?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p.A?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: package:test/a.dart::@class::A
+  question: ?
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: p
+      element: <testLibraryFragment>::@prefix::p
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: A
+      element: package:test/a.dart::@class::A
+      staticType: null
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
+  test_question_invalid_unresolved() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [A?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <null>
+  question: ?
+  expression: SimpleIdentifier
+    token: A
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_question_topLevelFunction() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void foo() {}
+
+/// [foo?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('foo?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@function::foo
+  question: ?
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@function::foo
+    staticType: null
+  element: <testLibrary>::@function::foo
+''');
+  }
+
   test_setter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -10257,6 +10409,1813 @@ CommentReference
     element: <testLibrary>::@class::A::@setter::x
     staticType: null
   element: <testLibrary>::@class::A::@setter::x
+''');
+  }
+
+  test_typeArguments_argument_class_importPrefix() async {
+    newFile('$testPackageLibPath/b.dart', r'''
+class B {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'b.dart' as p;
+
+class A<T> {}
+
+/// [A<p.B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<p.B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: p
+                element: <testLibraryFragment>::@prefix::p
+              CommentReferenceComponent
+                period: .
+                name: B
+                element: package:test/b.dart::@class::B
+            expression: PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: p
+                element: <testLibraryFragment>::@prefix::p
+                staticType: null
+              period: .
+              identifier: SimpleIdentifier
+                token: B
+                element: package:test/b.dart::@class::B
+                staticType: null
+              element: package:test/b.dart::@class::B
+              staticType: null
+            element: package:test/b.dart::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_class_instanceGetter_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {
+  int get foo => 0;
+}
+
+/// [A<B.foo>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B.foo>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+              CommentReferenceComponent
+                period: .
+                name: foo
+                element: <testLibrary>::@class::B::@getter::foo
+            expression: PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: B
+                element: <testLibrary>::@class::B
+                staticType: null
+              period: .
+              identifier: SimpleIdentifier
+                token: foo
+                element: <testLibrary>::@class::B::@getter::foo
+                staticType: null
+              element: <testLibrary>::@class::B::@getter::foo
+              staticType: null
+            element: <testLibrary>::@class::B::@getter::foo
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_class_question() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {}
+
+/// [A<B?>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B?>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            question: ?
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_dynamic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<dynamic>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<dynamic>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: dynamic
+                element: dynamic
+            expression: SimpleIdentifier
+              token: dynamic
+              element: dynamic
+              staticType: null
+            element: dynamic
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+enum E { v }
+
+/// [A<E>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<E>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: E
+                element: <testLibrary>::@enum::E
+            expression: SimpleIdentifier
+              token: E
+              element: <testLibrary>::@enum::E
+              staticType: null
+            element: <testLibrary>::@enum::E
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+extension E on int {}
+
+/// [A<E>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<E>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: E
+                element: <testLibrary>::@extension::E
+            expression: SimpleIdentifier
+              token: E
+              element: <testLibrary>::@extension::E
+              staticType: null
+            element: <testLibrary>::@extension::E
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+extension type B(int it) {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@extensionType::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@extensionType::B
+              staticType: null
+            element: <testLibrary>::@extensionType::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'dart:math' as p;
+
+class A<T> {}
+
+/// [A<p>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<p>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: p
+                element: <testLibraryFragment>::@prefix::p
+            expression: SimpleIdentifier
+              token: p
+              element: <testLibraryFragment>::@prefix::p
+              staticType: null
+            element: <testLibraryFragment>::@prefix::p
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_importPrefix_invalid_ambiguous() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+class B {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+class C<T> {}
+
+/// [C<p>]
+//     ^
+// [diag.ambiguousCommentReferencePrefix] The prefix 'p' can't be used to reference a library, because it's used to import more than one library: 'package:test/a.dart' and 'package:test/b.dart'.
+void f(p.A a, p.B b) {}
+''');
+
+    var node = result.findNode.commentReference('C<p>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: C
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: p
+                element: <testLibraryFragment>::@prefix::p
+            expression: SimpleIdentifier
+              token: p
+              element: <testLibraryFragment>::@prefix::p
+              staticType: null
+            element: <testLibraryFragment>::@prefix::p
+        rightBracket: >
+      element: <testLibrary>::@class::C
+  expression: SimpleIdentifier
+    token: C
+    element: <testLibrary>::@class::C
+    staticType: null
+  element: <testLibrary>::@class::C
+''');
+  }
+
+  test_typeArguments_argument_invalid_ambiguous() async {
+    newFile('$testPackageLibPath/a1.dart', r'''
+class A {}
+''');
+    newFile('$testPackageLibPath/a2.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a1.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a1.dart'.
+import 'a2.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a2.dart'.
+
+class C<T> {}
+
+/// [C<A>]
+//     ^
+// [diag.ambiguousCommentReferenceName] The name 'A' is ambiguous because it is defined in the libraries 'package:test/a1.dart' and 'package:test/a2.dart'.
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('C<A>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: C
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: A
+                element: multiplyDefinedElement
+                  package:test/a1.dart::@class::A
+                  package:test/a2.dart::@class::A
+            expression: SimpleIdentifier
+              token: A
+              element: multiplyDefinedElement
+                package:test/a1.dart::@class::A
+                package:test/a2.dart::@class::A
+              staticType: null
+            element: multiplyDefinedElement
+              package:test/a1.dart::@class::A
+              package:test/a2.dart::@class::A
+        rightBracket: >
+      element: <testLibrary>::@class::C
+  expression: SimpleIdentifier
+    token: C
+    element: <testLibrary>::@class::C
+    staticType: null
+  element: <testLibrary>::@class::C
+''');
+  }
+
+  test_typeArguments_argument_invalid_unresolved() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <null>
+            expression: SimpleIdentifier
+              token: B
+              element: <null>
+              staticType: null
+            element: <null>
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+mixin M {}
+
+/// [A<M>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<M>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: M
+                element: <testLibrary>::@mixin::M
+            expression: SimpleIdentifier
+              token: M
+              element: <testLibrary>::@mixin::M
+              staticType: null
+            element: <testLibrary>::@mixin::M
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_never() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<Never>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<Never>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: Never
+                element: Never
+            expression: SimpleIdentifier
+              token: Never
+              element: Never
+              staticType: null
+            element: Never
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_topLevelFunction() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+void foo() {}
+
+/// [A<foo>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<foo>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: foo
+                element: <testLibrary>::@function::foo
+            expression: SimpleIdentifier
+              token: foo
+              element: <testLibrary>::@function::foo
+              staticType: null
+            element: <testLibrary>::@function::foo
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+typedef B = int;
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@typeAlias::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@typeAlias::B
+              staticType: null
+            element: <testLibrary>::@typeAlias::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [A<T>]
+class A<T> {}
+''');
+
+    var node = result.findNode.commentReference('A<T>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: T
+                element: #E0 T
+            expression: SimpleIdentifier
+              token: T
+              element: #E0 T
+              staticType: null
+            element: #E0 T
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeParameter_invalid_notInScope() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<T>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<T>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: T
+                element: <null>
+            expression: SimpleIdentifier
+              token: T
+              element: <null>
+              staticType: null
+            element: <null>
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeParameter_ofMethod() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  /// [A<U>]
+  void foo<U>() {}
+}
+''');
+
+    var node = result.findNode.commentReference('A<U>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: U
+                element: #E0 U
+            expression: SimpleIdentifier
+              token: U
+              element: #E0 U
+              staticType: null
+            element: #E0 U
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_void() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<void>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<void>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: void
+                element: <null>
+            expression: SimpleIdentifier
+              token: void
+              element: <null>
+              staticType: null
+            element: <null>
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_constructor_named_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.named();
+}
+class B {}
+
+/// [A<B>.named]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.named]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: named
+      element: <testLibrary>::@class::A::@constructor::named
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@class::A::@constructor::named
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::named
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::named
+''');
+  }
+
+  test_typeArguments_class_constructor_unnamed_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+}
+class B {}
+
+/// [A<B>.new]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.new]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: new
+      element: <testLibrary>::@class::A::@constructor::new
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: new
+      element: <testLibrary>::@class::A::@constructor::new
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::new
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new
+''');
+  }
+
+  test_typeArguments_class_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+class B {}
+
+/// [p.A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p.A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: p
+      element: <testLibraryFragment>::@prefix::p
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: A
+      element: package:test/a.dart::@class::A
+      staticType: null
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  void foo() {}
+}
+class B {}
+
+/// [A<B>.foo]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.foo]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_qualified_onClassAndMethod() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  void foo<U>() {}
+}
+class B {}
+
+/// [A<B>.foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A::@method::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_qualified_onMethod() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  void foo<T>() {}
+}
+class B {}
+
+/// [A.foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A.foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A::@method::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  void foo<T>() {}
+
+  /// [foo<B>]
+  void bar() {}
+}
+class B {}
+''');
+
+    var node = result.findNode.commentReference('foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A::@method::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_multiple() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+class B {}
+class C {}
+
+/// [A<B, C>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B, C>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: C
+                element: <testLibrary>::@class::C
+            expression: SimpleIdentifier
+              token: C
+              element: <testLibrary>::@class::C
+              staticType: null
+            element: <testLibrary>::@class::C
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_nested() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B<T> {}
+class C {}
+
+/// [A<B<C>>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B<C>>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                typeArguments: CommentReferenceTypeArgumentList
+                  leftBracket: <
+                  arguments
+                    CommentReference
+                      components
+                        CommentReferenceComponent
+                          name: C
+                          element: <testLibrary>::@class::C
+                      expression: SimpleIdentifier
+                        token: C
+                        element: <testLibrary>::@class::C
+                        staticType: null
+                      element: <testLibrary>::@class::C
+                  rightBracket: >
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_question() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {}
+
+/// [A<B>?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  question: ?
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_staticMethod_qualified_importPrefix_onEach() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  static void foo<U>() {}
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+class B {}
+
+/// [p<B>.A<B>.foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p<B>.A<B>.foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A::@method::foo
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: package:test/a.dart::@class::A
+        staticType: null
+      element: package:test/a.dart::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: package:test/a.dart::@class::A::@method::foo
+      staticType: null
+    staticType: null
+  element: package:test/a.dart::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_staticMethod_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static void foo() {}
+}
+class B {}
+
+/// [A<B>.foo]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.foo]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T> { v }
+class B {}
+
+/// [E<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('E<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: E
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@enum::E
+  expression: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@enum::E
+    staticType: null
+  element: <testLibrary>::@enum::E
+''');
+  }
+
+  test_typeArguments_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A<T>(T it) {}
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@extensionType::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@extensionType::A
+    staticType: null
+  element: <testLibrary>::@extensionType::A
+''');
+  }
+
+  test_typeArguments_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+class B {}
+
+/// [p<B>.A]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p<B>.A]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: package:test/a.dart::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: p
+      element: <testLibraryFragment>::@prefix::p
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: A
+      element: package:test/a.dart::@class::A
+      staticType: null
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
+  test_typeArguments_importPrefix_unqualified_invalid_ambiguousArgument() async {
+    newFile('$testPackageLibPath/a1.dart', r'''
+class A {}
+''');
+    newFile('$testPackageLibPath/a2.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'dart:math' as p;
+import 'a1.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a1.dart'.
+import 'a2.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a2.dart'.
+
+/// [p<A>]
+//     ^
+// [diag.ambiguousCommentReferenceName] The name 'A' is ambiguous because it is defined in the libraries 'package:test/a1.dart' and 'package:test/a2.dart'.
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p<A>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: A
+                element: multiplyDefinedElement
+                  package:test/a1.dart::@class::A
+                  package:test/a2.dart::@class::A
+            expression: SimpleIdentifier
+              token: A
+              element: multiplyDefinedElement
+                package:test/a1.dart::@class::A
+                package:test/a2.dart::@class::A
+              staticType: null
+            element: multiplyDefinedElement
+              package:test/a1.dart::@class::A
+              package:test/a2.dart::@class::A
+        rightBracket: >
+      element: <testLibraryFragment>::@prefix::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibraryFragment>::@prefix::p
+    staticType: null
+  element: <testLibraryFragment>::@prefix::p
+''');
+  }
+
+  test_typeArguments_invalid_unresolved() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <null>
+  expression: SimpleIdentifier
+    token: A
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_typeArguments_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+mixin M<T> {}
+class B {}
+
+/// [M<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('M<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: M
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@mixin::M
+  expression: SimpleIdentifier
+    token: M
+    element: <testLibrary>::@mixin::M
+    staticType: null
+  element: <testLibrary>::@mixin::M
+''');
+  }
+
+  test_typeArguments_topLevelFunction() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void foo<T>() {}
+class B {}
+
+/// [foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@function::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@function::foo
+    staticType: null
+  element: <testLibrary>::@function::foo
+''');
+  }
+
+  test_typeArguments_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A<T> = List<T>;
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@typeAlias::A
+    staticType: null
+  element: <testLibrary>::@typeAlias::A
 ''');
   }
 }

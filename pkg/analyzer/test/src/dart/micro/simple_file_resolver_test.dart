@@ -1138,6 +1138,50 @@ void f() {
     expect(result, unorderedEquals(expected));
   }
 
+  test_findReferences_constructor_comment() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class B {
+  B.named();
+}
+
+/// [B.named]
+void f() {}
+''');
+    var resolved = await resolveFile(a);
+    var element = resolved.libraryElement
+        .getClass('B')!
+        .getNamedConstructor('named')!;
+    var result = await fileResolver.findReferences(element);
+    expect(result, [
+      CiderSearchMatch(a.path, [
+        CiderSearchInfo(CharacterLocation(2, 4), 6, MatchKind.DECLARATION),
+        CiderSearchInfo(CharacterLocation(5, 7), 6, MatchKind.REFERENCE),
+      ]),
+    ]);
+  }
+
+  test_findReferences_constructor_comment_typeArguments() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class B<T> {
+  B.named();
+}
+
+/// [B<int>.named]
+void f() {}
+''');
+    var resolved = await resolveFile(a);
+    var element = resolved.libraryElement
+        .getClass('B')!
+        .getNamedConstructor('named')!;
+    var result = await fileResolver.findReferences(element);
+    expect(result, [
+      CiderSearchMatch(a.path, [
+        CiderSearchInfo(CharacterLocation(2, 4), 6, MatchKind.DECLARATION),
+        CiderSearchInfo(CharacterLocation(5, 12), 6, MatchKind.REFERENCE),
+      ]),
+    ]);
+  }
+
   test_findReferences_constructor_primary_unnamed() async {
     var a = newFile('$testPackageLibPath/a.dart', r'''
 class A(int x) {}

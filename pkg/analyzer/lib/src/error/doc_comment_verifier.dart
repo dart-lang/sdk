@@ -18,46 +18,49 @@ class DocCommentVerifier {
 
   new(this._diagnosticReporter);
 
-  /// Verifies that [commentReference] references a single element.
+  /// Verifies that [reference], and each reference in its type arguments,
+  /// references a single element.
   ///
   /// A prefix alone, such as `[p]`, references the library imported with
   /// this prefix, so it is ambiguous if there is more than one.
-  void commentReference(CommentReference commentReference) {
+  void commentReference(CommentReference reference) {
     String libraryNames(Iterable<LibraryElement> libraries) {
       var uris = {for (var library in libraries) library.uri.toString()};
       return (uris.toList()..sort()).quotedAndCommaSeparatedWithAnd;
     }
 
-    var components = commentReference.components;
-    if (components case [var component]) {
-      if (component.element case PrefixElement prefix) {
-        var libraries = prefix.scopeLibraries;
-        if (libraries.length > 1) {
+    var components = reference.components;
+    for (var component in components) {
+      switch (component.element) {
+        case PrefixElement prefix when components.length == 1:
+          var libraries = prefix.scopeLibraries;
+          if (libraries.length > 1) {
+            _diagnosticReporter.report(
+              diag.ambiguousCommentReferencePrefix
+                  .withArguments(
+                    prefix: component.name.lexeme,
+                    libraries: libraryNames(libraries),
+                  )
+                  .at(component.name),
+            );
+          }
+        case MultiplyDefinedElementImpl element:
           _diagnosticReporter.report(
-            diag.ambiguousCommentReferencePrefix
+            diag.ambiguousCommentReferenceName
                 .withArguments(
-                  prefix: component.name.lexeme,
-                  libraries: libraryNames(libraries),
+                  name: component.name.lexeme,
+                  libraries: libraryNames(
+                    element.conflictingElements.map((e) => e.library).nonNulls,
+                  ),
                 )
                 .at(component.name),
           );
-        }
-        return;
       }
-    }
 
-    for (var component in components) {
-      if (component.element case MultiplyDefinedElementImpl element) {
-        _diagnosticReporter.report(
-          diag.ambiguousCommentReferenceName
-              .withArguments(
-                name: component.name.lexeme,
-                libraries: libraryNames(
-                  element.conflictingElements.map((e) => e.library).nonNulls,
-                ),
-              )
-              .at(component.name),
-        );
+      if (component.typeArguments case var typeArguments?) {
+        for (var argument in typeArguments.arguments) {
+          commentReference(argument);
+        }
       }
     }
   }

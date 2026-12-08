@@ -368,7 +368,7 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   visitCommentReference(CommentReference node) {
     var components = node.components;
     if (components.length == 2 && node.element is ConstructorElement) {
-      var offset = components.first.name.end;
+      var offset = components.last.period!.offset;
       references.add(
         MatchInfo(
           offset,

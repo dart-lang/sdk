@@ -540,6 +540,65 @@ void f() {}
 ''');
   }
 
+  test_ClassElement_reference_comment_typeArguments() async {
+    var result = await _indexTestCode(r'''
+import 'test.dart' as p;
+
+class A<T> {
+  A();
+}
+
+/// [A<A>] and [p.A<p.A<A>>?] and [A<A?>].
+/// [A<A>.new] and [p<A>.A<A>.new].
+void f() {}
+''');
+
+    var element = result.findElement.class_('A');
+
+    assertElementIndexText(result, element, r'''
+import 'test.dart' as p;
+
+class A<T> {
+  A();
+  ^ IS_REFERENCED_BY
+}
+
+/// [A<A>] and [p.A<p.A<A>>?] and [A<A?>].
+     ^ IS_REFERENCED_BY
+       ^ IS_REFERENCED_BY
+                  ^ IS_REFERENCED_BY qualified
+                      ^ IS_REFERENCED_BY qualified
+                        ^ IS_REFERENCED_BY
+                                   ^ IS_REFERENCED_BY
+                                     ^ IS_REFERENCED_BY
+/// [A<A>.new] and [p<A>.A<A>.new].
+     ^ IS_REFERENCED_BY
+       ^ IS_REFERENCED_BY
+                      ^ IS_REFERENCED_BY
+                         ^ IS_REFERENCED_BY qualified
+                           ^ IS_REFERENCED_BY
+void f() {}
+''');
+
+    assertElementIndexText(
+      result,
+      result.findElement.unnamedConstructor('A'),
+      r'''
+import 'test.dart' as p;
+
+class A<T> {
+  A();
+}
+
+/// [A<A>] and [p.A<p.A<A>>?] and [A<A?>].
+/// [A<A>.new] and [p<A>.A<A>.new].
+          ^^^ IS_REFERENCED_BY_CONSTRUCTOR_COMMENT_REFERENCE qualified
+                              ^^^ IS_REFERENCED_BY_CONSTRUCTOR_COMMENT_REFERENCE qualified
+void f() {}
+''',
+    );
+  }
+
   test_ClassElement_reference_constructorDeclaration() async {
     var result = await _indexTestCode(r'''
 class A {
@@ -8153,6 +8212,26 @@ void f(p) {
   p.x();
     ^ x IS_INVOKED_BY qualified
 }
+''',
+    );
+  }
+
+  test_usedName_unqualified_comment_typeArguments() async {
+    var result = await _indexTestCode('''
+class A<T> {}
+
+/// [A<B>] and [A<void>]
+void f() {}
+''');
+    assertNamesIndexText(
+      result,
+      {'B', 'void'},
+      r'''
+class A<T> {}
+
+/// [A<B>] and [A<void>]
+       ^ B IS_READ_BY
+void f() {}
 ''',
     );
   }

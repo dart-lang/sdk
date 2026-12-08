@@ -1240,6 +1240,51 @@ void f() {}
     expect(propertyV1.toSource(), code);
   }
 
+  void test_commentReference_question() {
+    var code = 'x?';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.singleCommentReference);
+  }
+
+  void test_commentReference_typeArguments() {
+    var code = 'Map<String, int>';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
+  void test_commentReference_typeArguments_nested() {
+    var code = 'List<List<int>>';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
+  void test_commentReference_typeArguments_qualified() {
+    var code = 'p.A<B>.c<D>?';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
+  void test_commentReference_typeArguments_void() {
+    var code = 'Future<void>';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
   void test_compilationUnit_declaration() {
     var code = 'var a;';
     var parseResult = parseTestCodeWithDiagnostics(code);

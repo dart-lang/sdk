@@ -299,6 +299,7 @@ class ToSourceVisitor implements AstVisitor2<void> {
     for (var component in node.components) {
       component.accept2(this);
     }
+    _visitToken(node.question);
   }
 
   @override
@@ -306,6 +307,16 @@ class ToSourceVisitor implements AstVisitor2<void> {
     _visitToken(node.period);
     _visitToken(node.operatorKeyword, suffix: ' ');
     _visitToken(node.name);
+    node.typeArguments?.accept2(this);
+  }
+
+  @override
+  void visitCommentReferenceTypeArgumentList(
+    CommentReferenceTypeArgumentList node,
+  ) {
+    _visitToken(node.leftBracket);
+    _visitNodeList(node.arguments, separator: ', ');
+    _visitToken(node.rightBracket);
   }
 
   @override
