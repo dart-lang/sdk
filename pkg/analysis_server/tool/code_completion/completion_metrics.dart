@@ -16,7 +16,6 @@ import 'package:analysis_server/src/services/completion/dart/candidate_suggestio
 import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
-import 'package:analysis_server/src/services/completion/dart/optype.dart';
 import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
@@ -952,7 +951,6 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
         offset: expectedCompletion.offset + options.prefixLength,
       );
 
-      var opType = OpType.forCompletion(request.target, request.offset);
       var suggestions = await _computeCompletionSuggestions(
         listener,
         OperationPerformanceImpl('<root>'),
@@ -965,7 +963,7 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
         request,
         listener,
         expectedCompletion,
-        opType.completionLocation?.name,
+        request.collectorLocation?.name,
         suggestions,
         metrics,
         stopwatch.elapsedMilliseconds,

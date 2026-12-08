@@ -510,7 +510,7 @@ class SuggestionBuilder {
     );
     var keywordFeature = request.featureComputer.keywordFeature(
       keyword,
-      request.opType.completionLocation,
+      relevanceComputer.completionLocation,
     );
     relevance ??= relevanceComputer.computeScore(
       contextType: contextType,
@@ -1357,7 +1357,7 @@ class SuggestionBuilder {
   /// Compute the value of the _element kind_ feature for the given [element] in
   /// the completion context.
   double _computeElementKind(Element element, {double? distance}) {
-    var location = request.opType.completionLocation;
+    var location = relevanceComputer.completionLocation;
     var elementKind = request.featureComputer.elementKindFeature(
       element,
       location,
