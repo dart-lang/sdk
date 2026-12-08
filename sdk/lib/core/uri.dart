@@ -3187,8 +3187,12 @@ final class _Uri implements _PlatformUri {
       if (char == _COLON) {
         int end = path.indexOf("/", i + 1);
         if (end < 0) end = path.length;
-        return path.substring(0, end).replaceAll(":", "%3A") +
-            path.substring(end);
+        // No colon before `i`, so only `i..end` needs escaping.
+        return path.replaceRange(
+          i,
+          end,
+          path.substring(i, end).replaceAll(":", "%3A"),
+        );
       }
     }
     return path;
