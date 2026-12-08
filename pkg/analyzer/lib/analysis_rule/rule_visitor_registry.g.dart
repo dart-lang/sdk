@@ -639,9 +639,6 @@ abstract class RuleVisitorRegistry2 {
   );
 
   @experimental
-  void addConstructorInvocation(AbstractAnalysisRule rule, AstVisitor2 visitor);
-
-  @experimental
   void addConstructorReference2(AbstractAnalysisRule rule, AstVisitor2 visitor);
 
   void addConstructorSelector(AbstractAnalysisRule rule, AstVisitor2 visitor);
@@ -1234,6 +1231,12 @@ abstract class RuleVisitorRegistry2 {
   void addTypeParameter(AbstractAnalysisRule rule, AstVisitor2 visitor);
 
   void addTypeParameterList(AbstractAnalysisRule rule, AstVisitor2 visitor);
+
+  @experimental
+  void addTypeQualifiedConstructorInvocation(
+    AbstractAnalysisRule rule,
+    AstVisitor2 visitor,
+  );
 
   @experimental
   void addUnaryOperatorInvocation(

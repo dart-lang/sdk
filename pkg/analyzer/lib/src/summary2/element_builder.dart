@@ -1498,7 +1498,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
         var constructorSelector = constantArguments?.constructorSelector;
         var constructorName = constructorSelector?.name2.lexeme;
 
-        var initializer = ConstructorInvocationImpl(
+        var initializer = TypeQualifiedConstructorInvocationImpl(
           keyword: null,
           constructorReference: ConstructorReference2Impl(
             typeReference: ConstructorTypeReferenceImpl(

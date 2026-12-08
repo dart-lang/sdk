@@ -312,12 +312,6 @@ abstract interface class ConstructorFieldInitializerHandler
   void handleConstructorFieldInitializer(ConstructorFieldInitializer node);
 }
 
-/// The handler of [ConstructorInvocation] nodes.
-@experimental
-abstract interface class ConstructorInvocationHandler implements RuleHandler {
-  void handleConstructorInvocation(ConstructorInvocation node);
-}
-
 /// The handler of [ConstructorReference2] nodes.
 @experimental
 abstract interface class ConstructorReference2Handler implements RuleHandler {
@@ -1601,6 +1595,15 @@ abstract interface class TypeParameterHandler implements RuleHandler {
 @experimental
 abstract interface class TypeParameterListHandler implements RuleHandler {
   void handleTypeParameterList(TypeParameterList node);
+}
+
+/// The handler of [TypeQualifiedConstructorInvocation] nodes.
+@experimental
+abstract interface class TypeQualifiedConstructorInvocationHandler
+    implements RuleHandler {
+  void handleTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  );
 }
 
 /// The handler of [UnaryOperatorInvocation] nodes.

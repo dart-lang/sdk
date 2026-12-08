@@ -522,9 +522,6 @@ abstract class AstVisitor2<R> {
   R? visitConstructorFieldInitializer(ConstructorFieldInitializer node);
 
   @experimental
-  R? visitConstructorInvocation(ConstructorInvocation node);
-
-  @experimental
   R? visitConstructorReference2(ConstructorReference2 node);
 
   R? visitConstructorSelector(ConstructorSelector node);
@@ -966,6 +963,11 @@ abstract class AstVisitor2<R> {
   R? visitTypeParameter(TypeParameter node);
 
   R? visitTypeParameterList(TypeParameterList node);
+
+  @experimental
+  R? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  );
 
   @experimental
   R? visitUnaryOperatorInvocation(UnaryOperatorInvocation node);

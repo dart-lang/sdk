@@ -386,7 +386,7 @@ class StrongModeLocalInferenceTest extends PubPackageResolutionTest {
     );
     var body = constructor.body as BlockFunctionBody;
     var stmt = body.block.statements2[0] as ReturnStatement;
-    var exp = stmt.expression2 as ConstructorInvocation;
+    var exp = stmt.expression2 as TypeQualifiedConstructorInvocation;
     ClassElement elementB = AstFinder.getClass(
       result.unit,
       "B",

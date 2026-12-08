@@ -342,15 +342,6 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(covariant ConstructorInvocationImpl node) {
-    _elementUsageFrontierDetector.constructorInvocation(node);
-    _deprecatedFunctionalityVerifier.constructorInvocation(node);
-    _nullSafeApiVerifier.constructorInvocation(node);
-    _checkForLiteralConstructorUse(node);
-    super.visitConstructorInvocation(node);
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _elementUsageFrontierDetector.constructorReference2(node);
     _deprecatedFunctionalityVerifier.constructorReference2(node);
@@ -929,6 +920,17 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   @override
+  void visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node,
+  ) {
+    _elementUsageFrontierDetector.constructorInvocation(node);
+    _deprecatedFunctionalityVerifier.constructorInvocation(node);
+    _nullSafeApiVerifier.constructorInvocation(node);
+    _checkForLiteralConstructorUse(node);
+    super.visitTypeQualifiedConstructorInvocation(node);
+  }
+
+  @override
   void visitUnaryOperatorInvocation(UnaryOperatorInvocation node) {
     _elementUsageFrontierDetector.unaryOperatorInvocation(node);
     super.visitUnaryOperatorInvocation(node);
@@ -1291,7 +1293,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
 
   /// Check that the constructor invocation is const if the constructor is
   /// marked with [literal].
-  void _checkForLiteralConstructorUse(ConstructorInvocation node) {
+  void _checkForLiteralConstructorUse(TypeQualifiedConstructorInvocation node) {
     var constructor = node.constructorReference.element;
     if (constructor == null) {
       return;

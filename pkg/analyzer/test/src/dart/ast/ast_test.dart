@@ -111,7 +111,10 @@ class ConstructorInvocationImplTest extends PubPackageResolutionTest {
     bool expectedResult,
   ) {
     var node = result.findNode.constructorInvocation(search);
-    expect((node as ConstructorInvocationImpl).isConst, expectedResult);
+    expect(
+      (node as TypeQualifiedConstructorInvocationImpl).isConst,
+      expectedResult,
+    );
   }
 
   test_isConst_notInContext_constructor_const_constParam_identifier() async {
@@ -301,7 +304,7 @@ class C<E> {
     var node = result.unit.nodeCovering(offset: offset, length: 5);
     var invocation = result.findNode.constructorInvocation(
       'C.named<int>',
-    ) as ConstructorInvocationImpl;
+    ) as TypeQualifiedConstructorInvocationImpl;
 
     expect(node, isA<TypeArgumentListImpl>());
     expect(invocation.constructorReference.typeReference.typeArguments, null);
@@ -319,7 +322,7 @@ class C<T> {
 ''');
     var v2 = result.findNode.constructorInvocation(
       'C<int>',
-    ) as ConstructorInvocationImpl;
+    ) as TypeQualifiedConstructorInvocationImpl;
     var reference = v2.constructorReference;
     var v1 = v2.instanceCreationExpression;
 
@@ -695,7 +698,7 @@ var x = const C(0);
 
     var context = expression.constantContext2(includeSelf: false);
 
-    expect(context?.$1, isA<ConstructorInvocation>());
+    expect(context?.$1, isA<TypeQualifiedConstructorInvocation>());
     expect(context?.$2?.lexeme, 'const');
   }
 
@@ -1319,7 +1322,7 @@ void f() {
     var parts = forStatement.forLoopParts as ForEachPartsWithDeclaration;
 
     expect(parts.iterable, isA<InstanceCreationExpression>());
-    expect(parts.iterable2, isA<ConstructorInvocation>());
+    expect(parts.iterable2, isA<TypeQualifiedConstructorInvocation>());
 
     result.unit.accept(RecursiveAstVisitor<void>());
     result.unit.accept2(RecursiveAstVisitor2<void>());

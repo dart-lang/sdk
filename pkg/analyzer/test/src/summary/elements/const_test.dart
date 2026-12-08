@@ -1072,11 +1072,11 @@ library
       variable: <testLibrary>::@topLevelVariable::y
 ''');
     var x = library.firstFragment.topLevelVariables[0];
-    var xExpr = x.constantInitializer2 as ConstructorInvocation;
+    var xExpr = x.constantInitializer2 as TypeQualifiedConstructorInvocation;
     var xType = xExpr.constructorReference.element!.returnType;
     _assertTypeStr(xType, 'C<int>');
     var y = library.firstFragment.topLevelVariables[0];
-    var yExpr = y.constantInitializer2 as ConstructorInvocation;
+    var yExpr = y.constantInitializer2 as TypeQualifiedConstructorInvocation;
     var yType = yExpr.constructorReference.element!.returnType;
     _assertTypeStr(yType, 'C<int>');
   }

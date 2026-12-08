@@ -34,7 +34,7 @@ class AstBinaryFlags {
   static final _isConst = _checkBit(
     3,
     DeclaredIdentifier,
-    ConstructorInvocation,
+    TypeQualifiedConstructorInvocation,
     TypedLiteral,
   );
 
@@ -42,7 +42,7 @@ class AstBinaryFlags {
 
   static final _isNamed = _checkBit(0, DelimitedFormalParameters);
 
-  static final _isNew = _checkBit(0, ConstructorInvocation);
+  static final _isNew = _checkBit(0, TypeQualifiedConstructorInvocation);
 
   static final _isPositional = _checkBit(1, FormalParameter);
 

@@ -58,7 +58,7 @@ class DeprecatedFunctionalityVerifier {
     // constructor.
   }
 
-  void constructorInvocation(ConstructorInvocation node) {
+  void constructorInvocation(TypeQualifiedConstructorInvocation node) {
     var constructor = node.constructorReference.element;
     if (constructor == null) return;
     _checkForDeprecatedOptional(

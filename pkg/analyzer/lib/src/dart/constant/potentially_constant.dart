@@ -131,7 +131,7 @@ class _Collector {
       return;
     }
 
-    if (node is ConstructorInvocation) {
+    if (node is TypeQualifiedConstructorInvocation) {
       if (!node.isConst) {
         nodes.add(node);
       }

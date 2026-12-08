@@ -273,11 +273,6 @@ class _ElementCollector extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    node.visitChildren2(this);
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     node.visitChildren2(this);
     _addElement(node.element);
@@ -511,6 +506,13 @@ class _ElementCollector extends UnifyingAstVisitor2<void> {
 
   @override
   void visitTypeParameterList(TypeParameterList node) {
+    node.visitChildren2(this);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
     node.visitChildren2(this);
   }
 

@@ -25,7 +25,7 @@ enum AstNodeTag {
   CompoundAssignment,
   ConditionalExpression,
   ConstructorFieldInitializer,
-  ConstructorInvocation,
+  TypeQualifiedConstructorInvocation,
   ConstructorReference2,
   ConstructorSelector,
   ConstructorTearOff,

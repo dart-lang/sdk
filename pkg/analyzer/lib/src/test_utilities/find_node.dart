@@ -406,8 +406,8 @@ class FindNode2 extends _FindNodeBase {
   TopLevelVariablesDeclaration get singleTopLevelVariablesDeclaration =>
       _single();
 
-  ConstructorInvocation get singleTypeQualifiedConstructorInvocation =>
-      _single();
+  TypeQualifiedConstructorInvocation
+  get singleTypeQualifiedConstructorInvocation => _single();
 
   UnaryOperatorInvocation get singleUnaryOperatorInvocation => _single();
 
@@ -444,8 +444,8 @@ class FindNode2 extends _FindNodeBase {
     return _node(search, (n) => n is ConstructorDeclaration2);
   }
 
-  ConstructorInvocation constructorInvocation(String search) {
-    return _node(search, (node) => node is ConstructorInvocation);
+  TypeQualifiedConstructorInvocation constructorInvocation(String search) {
+    return _node(search, (node) => node is TypeQualifiedConstructorInvocation);
   }
 
   ConstructorTearOff constructorTearOff(String search) {

@@ -135,7 +135,7 @@ bool hasDependentDotShorthand2(AstNode node) {
       default:
         return false;
     }
-  } else if (node case ConstructorInvocationImpl(
+  } else if (node case TypeQualifiedConstructorInvocationImpl(
     constructorReference: ConstructorReference2(typeReference: var type),
     :var argumentList,
   )) {

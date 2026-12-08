@@ -394,7 +394,7 @@ V1: InstanceCreationExpression
 ''');
   }
 
-  Future<ConstructorInvocation> _resolveImplicitConst(
+  Future<TypeQualifiedConstructorInvocation> _resolveImplicitConst(
     String expr, {
     String? prefix,
   }) async {
@@ -434,6 +434,6 @@ var v = a;
 
     // The initializer of an imported variable is in the element model.
     nodeTextConfiguration.withCheckingTokenStream = false;
-    return variable.constantInitializer2 as ConstructorInvocation;
+    return variable.constantInitializer2 as TypeQualifiedConstructorInvocation;
   }
 }

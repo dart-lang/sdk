@@ -197,33 +197,6 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(covariant ConstructorInvocationImpl node) {
-    if (node.isConst) {
-      var typeReference = node.constructorReference.typeReference;
-      if (typeReference.element is TypeParameterElement) {
-        _diagnosticReporter.report(
-          diag.constWithTypeParameters.at(typeReference),
-        );
-      }
-      if (typeReference.typeArguments case var typeArguments?) {
-        for (var argument in typeArguments.arguments) {
-          _checkForConstWithTypeParameters(
-            argument,
-            diag.constWithTypeParameters,
-          );
-        }
-      }
-
-      var constructor = node.constructorReference.element;
-      if (constructor != null) {
-        _validateConstructorInvocation(node, constructor, node.argumentList);
-      }
-    } else {
-      super.visitConstructorInvocation(node);
-    }
-  }
-
-  @override
   void visitConstructorTearOff(ConstructorTearOff node) {
     super.visitConstructorTearOff(node);
     if (node.inConstantContext || node.inConstantExpression) {
@@ -569,6 +542,35 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   void visitTopLevelVariable2(covariant TopLevelVariable2Impl node) {
     super.visitTopLevelVariable2(node);
     _checkVariableInitializer(node);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node,
+  ) {
+    if (node.isConst) {
+      var typeReference = node.constructorReference.typeReference;
+      if (typeReference.element is TypeParameterElement) {
+        _diagnosticReporter.report(
+          diag.constWithTypeParameters.at(typeReference),
+        );
+      }
+      if (typeReference.typeArguments case var typeArguments?) {
+        for (var argument in typeArguments.arguments) {
+          _checkForConstWithTypeParameters(
+            argument,
+            diag.constWithTypeParameters,
+          );
+        }
+      }
+
+      var constructor = node.constructorReference.element;
+      if (constructor != null) {
+        _validateConstructorInvocation(node, constructor, node.argumentList);
+      }
+    } else {
+      super.visitTypeQualifiedConstructorInvocation(node);
+    }
   }
 
   /// Returns `false` if we can prove that `constant == value` always returns

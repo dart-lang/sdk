@@ -854,46 +854,6 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    var constructorReference = node.constructorReference;
-    var typeReference =
-        constructorReference.typeReference as ConstructorTypeReferenceImpl;
-    var type = typeReference.type;
-    if (type case InterfaceType type) {
-      _checkForConstOrNewWithAbstractClass(type, node, typeReference);
-      _checkForInvalidGenerativeConstructorReference(
-        constructorReference,
-        constructorReference.element,
-      );
-      _checkForConstOrNewWithMixin(type, node, typeReference);
-      _requiredParametersVerifier.visitConstructorInvocation(node);
-      _constArgumentsVerifier.visitConstructorInvocation(node);
-      _checkUseVerifier.checkConstructorInvocation(node);
-      if (node.isConst) {
-        _checkForConstWithNonConst(
-          node.constructorReference.element,
-          node,
-          node.keyword,
-        );
-        _checkForConstWithUndefinedConstructor(
-          node,
-          constructorReference,
-          typeReference,
-        );
-        _checkForConstDeferredClass(node, constructorReference, typeReference);
-      } else {
-        _checkForNewWithUndefinedConstructor(
-          node,
-          constructorReference,
-          typeReference,
-          type,
-        );
-      }
-    }
-    super.visitConstructorInvocation(node);
-  }
-
-  @override
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
     var typeReference = node.typeReference;
     _checkForAmbiguousImport(
@@ -2540,6 +2500,48 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     _duplicateDefinitionVerifier.checkTypeParameters(node);
     _checkForTypeParameterBoundRecursion(node.typeParameters);
     super.visitTypeParameterList(node);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    var constructorReference = node.constructorReference;
+    var typeReference =
+        constructorReference.typeReference as ConstructorTypeReferenceImpl;
+    var type = typeReference.type;
+    if (type case InterfaceType type) {
+      _checkForConstOrNewWithAbstractClass(type, node, typeReference);
+      _checkForInvalidGenerativeConstructorReference(
+        constructorReference,
+        constructorReference.element,
+      );
+      _checkForConstOrNewWithMixin(type, node, typeReference);
+      _requiredParametersVerifier.visitTypeQualifiedConstructorInvocation(node);
+      _constArgumentsVerifier.visitTypeQualifiedConstructorInvocation(node);
+      _checkUseVerifier.checkConstructorInvocation(node);
+      if (node.isConst) {
+        _checkForConstWithNonConst(
+          node.constructorReference.element,
+          node,
+          node.keyword,
+        );
+        _checkForConstWithUndefinedConstructor(
+          node,
+          constructorReference,
+          typeReference,
+        );
+        _checkForConstDeferredClass(node, constructorReference, typeReference);
+      } else {
+        _checkForNewWithUndefinedConstructor(
+          node,
+          constructorReference,
+          typeReference,
+          type,
+        );
+      }
+    }
+    super.visitTypeQualifiedConstructorInvocation(node);
   }
 
   @override
@@ -4529,7 +4531,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ///
   /// See [diag.constDeferredClass].
   void _checkForConstDeferredClass(
-    ConstructorInvocation expression,
+    TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
     ConstructorTypeReference typeReference,
   ) {
@@ -4557,7 +4559,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// The [typeNode] is the AST node where the diagnostic is reported.
   void _checkForConstOrNewWithAbstractClass(
     InterfaceType type,
-    ConstructorInvocation expression,
+    TypeQualifiedConstructorInvocation expression,
     AstNode typeNode,
   ) {
     var element = type.element;
@@ -4573,7 +4575,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// [typeNode] is the AST node where the diagnostic is reported.
   void _checkForConstOrNewWithMixin(
     InterfaceType type,
-    ConstructorInvocation expression,
+    TypeQualifiedConstructorInvocation expression,
     AstNode typeNode,
   ) {
     if (type.element is MixinElement) {
@@ -4684,7 +4686,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// See [diag.constWithUndefinedConstructor], and
   /// [diag.constWithUndefinedConstructorDefault].
   void _checkForConstWithUndefinedConstructor(
-    ConstructorInvocation expression,
+    TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
     ConstructorTypeReference typeReference,
   ) {
@@ -6707,7 +6709,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ///
   /// See [diag.newWithUndefinedConstructor].
   void _checkForNewWithUndefinedConstructor(
-    ConstructorInvocation expression,
+    TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
     ConstructorTypeReference typeReference,
     InterfaceType type,

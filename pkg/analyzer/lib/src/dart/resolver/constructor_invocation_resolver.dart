@@ -13,7 +13,7 @@ import 'package:analyzer/src/dart/type_instantiation_target.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
 
-/// A resolver for [ConstructorInvocation] and
+/// A resolver for [TypeQualifiedConstructorInvocation] and
 /// [DotShorthandConstructorInvocation2] nodes.
 class ConstructorInvocationResolver {
   /// The type analyzer driving this participant.
@@ -22,7 +22,7 @@ class ConstructorInvocationResolver {
   new(this._typeAnalyzer);
 
   void resolve(
-    ConstructorInvocationImpl node, {
+    TypeQualifiedConstructorInvocationImpl node, {
     required TypeImpl contextType,
   }) {
     _resolveConstructorInvocation(node, contextType: contextType);
@@ -94,7 +94,7 @@ class ConstructorInvocationResolver {
   }
 
   void _resolveConstructorInvocation(
-    ConstructorInvocationImpl node, {
+    TypeQualifiedConstructorInvocationImpl node, {
     required TypeImpl contextType,
   }) {
     var whyNotPromotedArguments = <WhyNotPromotedGetter>[];
@@ -124,7 +124,7 @@ class ConstructorInvocationResolver {
           definingLibrary: _typeAnalyzer.definingLibrary,
         );
     constructorReference.element = elementToInfer?.element;
-    _typeAnalyzer.elementResolver.visitConstructorInvocation(node);
+    _typeAnalyzer.elementResolver.visitTypeQualifiedConstructorInvocation(node);
     var target = elementToInfer == null
         ? null
         : InvocationTargetConstructorElement(
