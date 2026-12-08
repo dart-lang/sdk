@@ -9088,7 +9088,7 @@ bool FunctionType::IsRequiredAt(intptr_t index) const {
 }
 
 void FunctionType::SetIsRequiredAt(intptr_t index) const {
-#if defined(DART_PRECOMPILER_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
+#if defined(DART_PRECOMPILED_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
   UNREACHABLE();
 #else
   intptr_t flag_mask;
@@ -9103,7 +9103,7 @@ void FunctionType::SetIsRequiredAt(intptr_t index) const {
 }
 
 void FunctionType::FinalizeNameArray() const {
-#if defined(DART_PRECOMPILER_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
+#if defined(DART_PRECOMPILED_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
   UNREACHABLE();
 #else
   const intptr_t num_named_parameters = NumOptionalNamedParameters();
@@ -16330,7 +16330,7 @@ void ObjectPool::DebugPrint() const {
     THR_Print("  %" Pd "(pp) ", offset);  // PP is untagged
 #elif defined(TARGET_ARCH_ARM64)
     THR_Print("  [pp, #%" Pd "] ", offset);  // PP is untagged
-#elif defined(TARGET_ARCH_ARM32)
+#elif defined(TARGET_ARCH_ARM)
     THR_Print("  [pp, #%" Pd "] ", offset - kHeapObjectTag);  // PP is tagged
 #else
     THR_Print("  [pp+0x%" Px "] ", offset - kHeapObjectTag);  // PP is tagged
