@@ -1832,7 +1832,9 @@ class alignas(8) UntaggedScript : public UntaggedObject {
 #endif  // !defined(PRODUCT) && !defined(DART_PRECOMPILED_RUNTIME)
   COMPRESSED_POINTER_FIELD(ArrayPtr, debug_positions)
   COMPRESSED_POINTER_FIELD(KernelProgramInfoPtr, kernel_program_info)
-  COMPRESSED_POINTER_FIELD(StringPtr, source)
+  // Either a StringPtr, a TypedDataViewPtr (lazy UTF-8 bytes in the kernel
+  // binary), or null.
+  COMPRESSED_POINTER_FIELD(ObjectPtr, source)
   VISIT_TO(source)
   CompressedObjectPtr* to_snapshot(Snapshot::Kind kind) {
     switch (kind) {

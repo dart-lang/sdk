@@ -1381,6 +1381,8 @@ class KernelReaderHelper {
   intptr_t GetOffsetForSourceInfo(intptr_t index);
   String& SourceTableUriFor(intptr_t index);
   const String& GetSourceFor(intptr_t index);
+  TypedDataViewPtr GetSourceViewFor(intptr_t index);
+  bool SourceEquals(intptr_t index, const TypedDataView& other);
   TypedDataPtr GetLineStartsFor(intptr_t index);
   String& SourceTableImportUriFor(intptr_t index);
   TypedDataViewPtr GetConstantCoverageFor(intptr_t index);

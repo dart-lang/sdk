@@ -501,7 +501,7 @@ class ScriptDeserializationCluster : public DeserializationCluster {
       script->untag()->debug_positions_ = static_cast<ArrayPtr>(d.null());
       script->untag()->kernel_program_info_ =
           static_cast<KernelProgramInfoPtr>(d.null());
-      script->untag()->source_ = static_cast<StringPtr>(d.null());
+      script->untag()->source_ = d.null();
       script->untag()->load_timestamp_ = 0;
       script->untag()->kernel_script_index_ = -1;
       script->untag()->flags_and_max_position_ = 0;

@@ -13575,11 +13575,40 @@ StringPtr Script::resolved_url() const {
 }
 
 bool Script::HasSource() const {
-  return untag()->source() != String::null();
+  return untag()->source<std::memory_order_acquire>() != Object::null();
+}
+
+ObjectPtr Script::raw_source() const {
+  return untag()->source<std::memory_order_acquire>();
 }
 
 StringPtr Script::Source() const {
-  return untag()->source();
+  ObjectPtr raw = untag()->source<std::memory_order_acquire>();
+  if (raw == Object::null()) {
+    return String::null();
+  }
+  if (IsStringClassId(raw->GetClassId())) {
+    return String::RawCast(raw);
+  }
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  ASSERT(IsTypedDataViewClassId(raw->GetClassId()));
+  Zone* zone = Thread::Current()->zone();
+  const TypedDataView& view =
+      TypedDataView::Handle(zone, TypedDataView::RawCast(raw));
+  ASSERT(view.IsExternalOrExternalView());
+  const intptr_t length = view.LengthInBytes();
+  const String& str = String::Handle(
+      zone,
+      length == 0
+          ? Symbols::Empty().ptr()
+          : String::FromUTF8(reinterpret_cast<const uint8_t*>(view.DataAddr(0)),
+                             length, Heap::kOld));
+  untag()->set_source<std::memory_order_release>(str.ptr());
+  return str.ptr();
+#else
+  UNREACHABLE();
+  return String::null();
+#endif
 }
 
 bool Script::IsPartOfDartColonLibrary() const {
@@ -13689,8 +13718,15 @@ void Script::set_resolved_url(const String& value) const {
   untag()->set_resolved_url(value.ptr());
 }
 
-void Script::set_source(const String& value) const {
-  untag()->set_source(value.ptr());
+void Script::set_source(const Object& value) const {
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  ASSERT(value.IsNull() || value.IsString() ||
+         (IsTypedDataViewClassId(value.GetClassId()) &&
+          TypedDataView::Cast(value).IsExternalOrExternalView()));
+#else
+  ASSERT(value.IsNull() || value.IsString());
+#endif
+  untag()->set_source<std::memory_order_release>(value.ptr());
 }
 
 #if !defined(PRODUCT) && !defined(DART_PRECOMPILED_RUNTIME)
@@ -13879,6 +13915,7 @@ intptr_t Script::GetTokenLength(const TokenPosition& token_pos) const {
   auto const zone = Thread::Current()->zone();
   // We don't explicitly save this data: Load the source and find it from there.
   const String& source = String::Handle(zone, Source());
+  if (source.IsNull()) return -1;
   const intptr_t start = token_pos.Pos();
   if (start >= source.Length()) return -1;  // Can't determine token_len.
   intptr_t end = start;
@@ -13911,14 +13948,14 @@ bool Script::TokenRangeAtLine(intptr_t line_number,
   }
 #if defined(DEBUG)
   intptr_t source_length;
-  if (!HasSource()) {
+  const String& source = String::Handle(zone, Source());
+  if (source.IsNull()) {
     Smi& value = Smi::Handle(zone);
     const Array& debug_positions_array = Array::Handle(zone, debug_positions());
     ASSERT(!debug_positions_array.IsNull());
     value ^= debug_positions_array.At(debug_positions_array.Length() - 1);
     source_length = value.Value();
   } else {
-    const String& source = String::Handle(zone, Source());
     source_length = source.Length();
   }
   ASSERT(last_token_index->Serialize() <= source_length);
@@ -13987,6 +14024,9 @@ StringPtr Script::GetLine(intptr_t line_number, Heap::Space space) const {
     return Symbols::OptimizedOut().ptr();
   }
   const String& src = String::Handle(Source());
+  if (src.IsNull()) {
+    return Symbols::OptimizedOut().ptr();
+  }
   const intptr_t start =
       GetRelativeSourceIndex(src, line_number, line_offset());
   if (start < 0) {
@@ -14010,6 +14050,9 @@ StringPtr Script::GetSnippet(intptr_t from_line,
     return Symbols::OptimizedOut().ptr();
   }
   const String& src = String::Handle(Source());
+  if (src.IsNull()) {
+    return Symbols::OptimizedOut().ptr();
+  }
   const intptr_t start = GetRelativeSourceIndex(src, from_line, line_offset(),
                                                 from_column, col_offset());
   // Lines and columns are 1-based, so need to subtract one to get offsets.
@@ -14028,7 +14071,7 @@ ScriptPtr Script::New(const String& url, const String& source) {
 
 ScriptPtr Script::New(const String& url,
                       const String& resolved_url,
-                      const String& source) {
+                      const Object& source) {
   ASSERT(IsolateGroup::Current()->class_table()->At(kScriptCid) !=
          Class::null());
   Thread* thread = Thread::Current();
