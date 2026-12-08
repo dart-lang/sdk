@@ -2,8 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:math' show max, min;
-import 'dart:typed_data';
+import 'dart:math' show min;
 
 import 'package:kernel/ast.dart';
 import 'package:kernel/names.dart';
@@ -974,15 +973,13 @@ ParameterInfo _parameterInfoFromReferences(
   return paramInfo;
 }
 
-/// Build a row-displacement table based on fitting the [rows].
+/// Builds a row-displacement table by greedily packing [rows] in order.
 ///
-/// The returned list is the resulting row displacement table with `null`
-/// entries representing unused space.
+/// Sets [Row.offset] on each row so `table[row.offset + index] == value` for
+/// every entry; offsets may be negative. Unused slots are `null`, and no entry
+/// is placed at an index below non-negative [firstAvailable].
 ///
-/// If [uniqueOffsets] is `true` then no two rows will be assigned the same
-/// offset.
-///
-/// The offset of all [Row]s will be initialized.
+/// If [uniqueOffsets] is `true`, no two rows receive the same offset.
 List<V?> buildRowDisplacementTable<V extends Object>(
   List<Row<V>> rows, {
   int firstAvailable = 0,
@@ -990,48 +987,68 @@ List<V?> buildRowDisplacementTable<V extends Object>(
 }) {
   final offsetsTaken = <int>{};
   final table = <V?>[];
-  final occupied = _OccupancyBitSet();
+  // `nextFree[i]` is 0 when slot `i` is free; otherwise an index `j > i` with
+  // slots `i..j - 1` occupied. Trailing 0 at `table.length` terminates walks.
+  final nextFree = <int>[0];
   for (final row in rows) {
     final values = row.values;
-    final int firstIndex = values.first.index;
+    final firstIndex = values[0].index;
     int offset = firstAvailable - firstIndex;
-    while (true) {
-      // The first entry must land on a free slot, so jump past occupied runs.
-      offset = occupied.nextFree(offset + firstIndex) - firstIndex;
-      if (uniqueOffsets && offsetsTaken.contains(offset)) {
-        offset++;
-        continue;
+    bool fits;
+    do {
+      fits = true;
+      if (uniqueOffsets) {
+        while (offsetsTaken.contains(offset)) {
+          offset++;
+        }
       }
-      bool fits = true;
-      for (int i = 1; i < values.length; i++) {
-        final int entry = offset + values[i].index;
+      int runStart = firstIndex;
+      int previousIndex = firstIndex - 1;
+      for (int i = 0; i < values.length; i++) {
+        final int index = values[i].index;
+        if (index != previousIndex + 1) runStart = index;
+        previousIndex = index;
+        final int entry = offset + index;
         if (entry >= table.length) {
-          // Fits
+          // Row fits since row elements are sorted by index.
           break;
         }
-        if (table[entry] != null) {
+        int free = nextFree[entry];
+        if (free != 0) {
+          while (nextFree[free] != 0) {
+            final next = nextFree[free];
+            // Tarjan path splitting; do not write 0 when `next` is free.
+            if (nextFree[next] != 0) nextFree[free] = nextFree[next];
+            free = next;
+          }
+          nextFree[entry] = free;
+          // Indices `runStart..index` are contiguous and slots `entry..free - 1`
+          // are occupied, so no smaller offset clears the block.
+          offset = free - runStart;
           fits = false;
           break;
         }
       }
-      if (fits) break;
-      offset++;
-    }
+    } while (!fits);
     row.offset = offset;
     if (uniqueOffsets) offsetsTaken.add(offset);
 
-    final int maxIndex = offset + values.last.index;
+    final int maxIndex = offset + values[values.length - 1].index;
     if (maxIndex >= table.length) {
       table.length = maxIndex + 1;
-      occupied.ensureCapacity(table.length);
+      while (nextFree.length <= table.length) {
+        nextFree.add(0);
+      }
     }
     for (final (:index, :value) in values) {
       final int tableIndex = offset + index;
       assert(table[tableIndex] == null);
       table[tableIndex] = value;
-      occupied.set(tableIndex);
+      nextFree[tableIndex] = tableIndex + 1;
     }
-    firstAvailable = occupied.nextFree(firstAvailable);
+    while (nextFree[firstAvailable] != 0) {
+      firstAvailable = nextFree[firstAvailable];
+    }
   }
   return table;
 }
@@ -1067,7 +1084,7 @@ class Row<V extends Object> {
   /// The values of the table row, represented sparsely as (index, value) tuples.
   final List<({int index, V value})> values;
 
-  /// The given [values] must not be empty and should be sorted by index.
+  /// The given [values] must be non-empty with strictly ascending indices.
   Row(this.values) {
     assert(values.isNotEmpty);
     assert(() {
@@ -1080,50 +1097,11 @@ class Row<V extends Object> {
     }());
   }
 
-  /// The selected offset of this row.
+  /// Displacement assigned by [buildRowDisplacementTable]; may be negative.
   late final int offset;
 
   int get width => values.last.index - values.first.index + 1;
   int get holes => width - values.length;
   int get density => (100 * values.length) ~/ width;
   int get sparsity => 100 - density;
-}
-
-/// Compact bitset tracking which slots in a row-displacement table are
-/// occupied, allowing O(1)-per-64-slots skipping over dense occupied runs.
-class _OccupancyBitSet {
-  Int64List _words = Int64List(32);
-
-  void ensureCapacity(int length) {
-    final int neededWords = (length + 63) >> 6;
-    if (neededWords <= _words.length) return;
-    final next = Int64List(max(neededWords, _words.length * 2));
-    next.setRange(0, _words.length, _words);
-    _words = next;
-  }
-
-  @pragma('vm:prefer-inline')
-  void set(int index) {
-    _words[index >> 6] |= 1 << (index & 63);
-  }
-
-  /// Returns the smallest index `>= start` that is not marked occupied.
-  int nextFree(int start) {
-    assert(start >= 0);
-    int wordIndex = start >> 6;
-    final int wordCount = _words.length;
-    if (wordIndex >= wordCount) return start;
-
-    int freeBits = (~_words[wordIndex]) >>> (start & 63);
-    if (freeBits != 0) {
-      return start + freeBits.trailingZeroBitCount;
-    }
-    while (++wordIndex < wordCount) {
-      freeBits = ~_words[wordIndex];
-      if (freeBits != 0) {
-        return (wordIndex << 6) + freeBits.trailingZeroBitCount;
-      }
-    }
-    return wordCount << 6;
-  }
 }
