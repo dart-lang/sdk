@@ -10,9 +10,9 @@ extension Extension on core::int {
   method asyncStarMethod = self::Extension|asyncStarMethod;
   method tearoff asyncStarMethod = self::Extension|get#asyncStarMethod;
 }
-static extension-member method Extension|syncStarMethod(lowered final core::int #this) → dynamic sync* /* emittedValueType= dynamic */ {}
 static extension-member method Extension|get#syncStarMethod(lowered final core::int #this) → () → dynamic
   return () → dynamic => self::Extension|syncStarMethod(#this);
+static extension-member method Extension|syncStarMethod(lowered final core::int #this) → dynamic sync* /* emittedValueType= dynamic */ {}
 static extension-member method Extension|asyncMethod(lowered final core::int #this) → dynamic async /* emittedValueType= dynamic */ {}
 static extension-member method Extension|get#asyncMethod(lowered final core::int #this) → () → dynamic
   return () → dynamic => self::Extension|asyncMethod(#this);

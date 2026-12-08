@@ -30,11 +30,11 @@ extension Extension on core::int {
   static field _field = self2::Extension|_field;
 }
 static field core::int Extension|_field /* from org-dartlang-testcase:///patch_lib.dart */;
+static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#method(lowered final core::int #this) → () → core::int
+  return () → core::int => self2::Extension|method(#this);
 @_in::patch
 static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|method(lowered final core::int #this) → core::int
   ;
-static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#method(lowered final core::int #this) → () → core::int
-  return () → core::int => self2::Extension|method(#this);
 
 library;
 import self as self3;

@@ -2,268 +2,358 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-/// The names of the locations at which completions can be requested.
-///
-/// These are the keys of the relevance tables in `relevance_tables.g.dart`.
-/// They are shared by the completion passes that select a location and by
-/// `tool/code_completion/relevance_table_generator.dart` that generates the
-/// tables, so that the two can't get out of sync.
-abstract final class CompletionLocation {
-  static const String annotationName = 'Annotation_name';
-  static const String asExpressionType = 'AsExpression_type';
-  static const String assertInitializerCondition =
-      'AssertInitializer_condition';
-  static const String assertInitializerMessage = 'AssertInitializer_message';
-  static const String assertStatementCondition = 'AssertStatement_condition';
-  static const String assertStatementMessage = 'AssertStatement_message';
+import 'package:analyzer/dart/ast/token.dart';
+
+/// The locations at which completions can be requested.
+enum CompletionLocation {
+  annotationName,
+  argumentListAnnotationNamed,
+  argumentListAnnotationUnnamed,
+  argumentListConstructorNamed,
+  argumentListConstructorRedirectNamed,
+  argumentListConstructorRedirectUnnamed,
+  argumentListConstructorUnnamed,
+  argumentListEnumConstantArgumentsNamed,
+  argumentListEnumConstantArgumentsUnnamed,
+  argumentListExtensionOverrideNamed,
+  argumentListExtensionOverrideUnnamed,
+  argumentListFunctionNamed,
+  argumentListFunctionUnnamed,
+  argumentListMethodNamed,
+  argumentListMethodUnnamed,
+  argumentListWidgetConstructorNamed,
+  argumentListWidgetConstructorUnnamed,
+  asExpressionType,
+  assertInitializerCondition,
+  assertInitializerMessage,
+  assertStatementCondition,
+  assertStatementMessage,
   // TODO(dantup): This is only used in the table generator.
-  static const String assignedVariablePatternIdentifier =
-      'AssignedVariablePattern_identifier';
-  static const String assignmentExpressionRightHandSide =
-      'AssignmentExpression_rightHandSide';
-  static const String awaitExpressionExpression = 'AwaitExpression_expression';
-  static const String blockStatement = 'Block_statement';
+  assignedVariablePatternIdentifier,
+  assignmentExpressionRightHandSide,
+  awaitExpressionExpression,
+  binaryExpressionAmpersandAmpersandRightOperand,
+  binaryExpressionAmpersandRightOperand,
+  binaryExpressionBangEqRightOperand,
+  binaryExpressionBarBarRightOperand,
+  binaryExpressionBarRightOperand,
+  binaryExpressionCaretRightOperand,
+  binaryExpressionEqEqRightOperand,
+  binaryExpressionGtEqRightOperand,
+  binaryExpressionGtGtGtRightOperand,
+  binaryExpressionGtGtRightOperand,
+  binaryExpressionGtRightOperand,
+  binaryExpressionLtEqRightOperand,
+  binaryExpressionLtLtRightOperand,
+  binaryExpressionLtRightOperand,
+  binaryExpressionMinusRightOperand,
+  binaryExpressionPercentRightOperand,
+  binaryExpressionPlusRightOperand,
+  binaryExpressionQuestionQuestionRightOperand,
+  binaryExpressionSlashRightOperand,
+  binaryExpressionStarRightOperand,
+  binaryExpressionTildeSlashRightOperand,
   // TODO(dantup): This is only used in the table generator.
-  static const String blockFunctionBodyStart = 'BlockFunctionBody_start';
+  blockFunctionBodyStart,
+  blockStatement,
   // TODO(dantup): This is only used in the table generator.
-  static const String booleanLiteralStart = 'BooleanLiteral_start';
-  static const String cascadeExpressionCascadeSection =
-      'CascadeExpression_cascadeSection';
-  static const String caseClausePattern = 'CaseClause_pattern';
-  static const String castPatternType = 'CastPattern_type';
-  static const String catchClauseExceptionType = 'CatchClause_exceptionType';
-  static const String classDeclarationExtends = 'ClassDeclaration_extends';
-  static const String classDeclarationMember = 'ClassDeclaration_member';
-  static const String classDeclarationName = 'ClassDeclaration_name';
-  static const String classDeclarationWith = 'ClassDeclaration_with';
+  booleanLiteralStart,
+  cascadeExpressionCascadeSection,
+  caseClausePattern,
+  castPatternType,
+  catchClauseExceptionType,
+  classDeclarationExtends,
+  classDeclarationMember,
+  classDeclarationName,
+  classDeclarationWith,
   // TODO(dantup): This is only used in the table generator.
-  static const String classTypeAliasSuperclass = 'ClassTypeAlias_superclass';
+  classTypeAliasSuperclass,
   // TODO(dantup): This is only used in the table generator.
-  static const String classTypeAliasWith = 'ClassTypeAlias_with';
-  static const String commentReferenceIdentifier =
-      'CommentReference_identifier';
-  static const String compilationUnitDeclaration =
-      'CompilationUnit_declaration';
+  classTypeAliasWith,
+  commentReferenceIdentifier,
+  compilationUnitDeclaration,
 
   /// The location after at least one directive and before the first
   /// declaration in a file.
-  static const String compilationUnitDirective = 'CompilationUnit_directive';
+  compilationUnitDirective,
 
   /// The location at the start of a file, before any directives or
   /// declarations.
-  static const String compilationUnitStart = 'CompilationUnit_start';
+  compilationUnitStart,
 
-  static const String conditionalExpressionElseExpression =
-      'ConditionalExpression_elseExpression';
-  static const String conditionalExpressionThenExpression =
-      'ConditionalExpression_thenExpression';
-  static const String constantPatternExpression = 'ConstantPattern_expression';
-  static const String constructorDeclarationInitializer =
-      'ConstructorDeclaration_initializer';
+  conditionalExpressionElseExpression,
+  conditionalExpressionThenExpression,
+  constantPatternExpression,
+  constructorDeclarationInitializer,
   // TODO(dantup): This is only used in the table generator.
-  static const String constructorDeclarationReturnType =
-      'ConstructorDeclaration_returnType';
-  static const String constructorFieldInitializerExpression =
-      'ConstructorFieldInitializer_expression';
+  constructorDeclarationReturnType,
+  constructorFieldInitializerExpression,
   // This is only used in the completion code (no relevance data).
-  static const String constructorSelectorName = 'ConstructorSelector_name';
-  static const String declaredVariablePatternType =
-      'DeclaredVariablePattern_type';
-  static const String defaultFormalParameterDefaultValue =
-      'DefaultFormalParameter_defaultValue';
-  static const String doStatementBody = 'DoStatement_body';
-  static const String doStatementCondition = 'DoStatement_condition';
-  static const String dotShorthandConstructorInvocationConstructorName =
-      'DotShorthandConstructorInvocation_constructorName';
-  static const String dotShorthandInvocationMemberName =
-      'DotShorthandInvocation_memberName';
-  static const String dotShorthandPropertyAccessPropertyName =
-      'DotShorthandPropertyAccess_propertyName';
-  static const String enumDeclarationMember = 'EnumDeclaration_member';
-  static const String enumDeclarationName = 'EnumDeclaration_name';
-  static const String expressionFunctionBodyExpression =
-      'ExpressionFunctionBody_expression';
+  constructorSelectorName,
+  declaredVariablePatternType,
+  defaultFormalParameterDefaultValue,
+  doStatementBody,
+  doStatementCondition,
+  dotShorthandConstructorInvocationConstructorName,
+  dotShorthandInvocationMemberName,
+  dotShorthandPropertyAccessPropertyName,
+  enumDeclarationMember,
+  enumDeclarationName,
   // TODO(dantup): This is only used in the table generator.
-  static const String expressionFunctionBodyStart =
-      'ExpressionFunctionBody_start';
-  static const String expressionStatementExpression =
-      'ExpressionStatement_expression';
-  static const String extendsClauseSuperclass = 'ExtendsClause_superclass';
-  static const String extensionDeclarationMember =
-      'ExtensionDeclaration_member';
-  static const String extensionOnClauseExtendedType =
-      'ExtensionOnClause_extendedType';
-  static const String extensionTypeDeclarationMember =
-      'ExtensionTypeDeclaration_member';
-  static const String fieldDeclarationFields = 'FieldDeclaration_fields';
-  static const String forEachPartsIterable = 'ForEachParts_iterable';
-  static const String forEachPartsWithDeclarationLoopVariable =
-      'ForEachPartsWithDeclaration_loopVariable';
-  static const String forEachPartsWithIdentifierIdentifier =
-      'ForEachPartsWithIdentifier_identifier';
-  static const String forEachPartsWithPatternIterable =
-      'ForEachPartsWithPattern_iterable';
+  expression,
+  expressionFunctionBodyExpression,
   // TODO(dantup): This is only used in the table generator.
-  static const String forEachPartsWithPatternPattern =
-      'ForEachPartsWithPattern_pattern';
-  static const String forElementBody = 'ForElement_body';
+  expressionFunctionBodyStart,
+  expressionStatementExpression,
+  extendsClauseSuperclass,
+  extensionDeclarationMember,
+  extensionOnClauseExtendedType,
+  extensionTypeDeclarationMember,
+  fieldDeclarationFields,
+  forEachPartsIterable,
+  forEachPartsWithDeclarationLoopVariable,
+  forEachPartsWithIdentifierIdentifier,
+  forEachPartsWithPatternIterable,
   // TODO(dantup): This is only used in the table generator.
-  static const String forElementForLoopParts = 'ForElement_forLoopParts';
-  static const String formalParameterListParameter =
-      'FormalParameterList_parameter';
-  static const String forPartsCondition = 'ForParts_condition';
-  static const String forPartsUpdater = 'ForParts_updater';
-  static const String forStatementBody = 'ForStatement_body';
-  static const String forStatementForLoopParts = 'ForStatement_forLoopParts';
-  static const String functionDeclarationReturnType =
-      'FunctionDeclaration_returnType';
-  static const String genericTypeAliasType = 'GenericTypeAlias_type';
-  static const String hideCombinatorHiddenName = 'HideCombinator_hiddenName';
+  forEachPartsWithPatternPattern,
+  forElementBody,
+  // TODO(dantup): This is only used in the table generator.
+  forElementForLoopParts,
+  forPartsCondition,
+  forPartsUpdater,
+  forStatementBody,
+  forStatementForLoopParts,
+  formalParameterListParameter,
+  functionDeclarationReturnType,
+  genericTypeAliasType,
+  hideCombinatorHiddenName,
 
   /// The location immediately after the `then` element of an `if` element
   /// that does not yet have an `else` clause (`[if (c) a ^]`).
-  static const String ifElementAfterThen = 'IfElement_afterThen';
+  ifElementAfterThen,
 
-  static const String ifElementCondition = 'IfElement_condition';
-  static const String ifElementElseElement = 'IfElement_elseElement';
-  static const String ifElementThenElement = 'IfElement_thenElement';
+  ifElementCondition,
+  ifElementElseElement,
+  ifElementThenElement,
 
   /// The location immediately after the `then` statement of an `if` statement
   /// that does not yet have an `else` clause (`if (c) {} ^`), where either
   /// `else` or the next statement can appear.
-  static const String ifStatementAfterThen = 'IfStatement_afterThen';
+  ifStatementAfterThen,
 
-  static const String ifStatementCondition = 'IfStatement_condition';
-  static const String ifStatementElseStatement = 'IfStatement_elseStatement';
-  static const String ifStatementThenStatement = 'IfStatement_thenStatement';
-  static const String implementsClauseInterface = 'ImplementsClause_interface';
+  ifStatementCondition,
+  ifStatementElseStatement,
+  ifStatementThenStatement,
+  implementsClauseInterface,
   // TODO(dantup): This is only used in the table generator.
-  static const String importDirectiveCombinator = 'ImportDirective_combinator';
-  static const String importDirectiveConfigurations =
-      'ImportDirective_configurations';
-  static const String importDirectiveDeferred = 'ImportDirective_deferred';
-  static const String importDirectivePrefix = 'ImportDirective_prefix';
-  static const String importDirectiveUri = 'ImportDirective_uri';
-  static const String indexExpressionIndex = 'IndexExpression_index';
-  static const String instanceCreationExpressionConstructorName =
-      'InstanceCreationExpression_constructorName';
-  static const String interpolationExpressionExpression =
-      'InterpolationExpression_expression';
-  static const String isExpressionType = 'IsExpression_type';
-  static const String labeledStatementStatement = 'LabeledStatement_statement';
-  static const String listLiteralElement = 'ListLiteral_element';
-  static const String listPatternElement = 'ListPattern_element';
-  static const String logicalAndPatternRightOperand =
-      'LogicalAndPattern_rightOperand';
-  static const String logicalOrPatternRightOperand =
-      'LogicalOrPattern_rightOperand';
-  static const String mapLiteralEntryValue = 'MapLiteralEntry_value';
-  static const String mapPatternEntryKey = 'MapPatternEntry_key';
-  static const String mapPatternEntryValue = 'MapPatternEntry_value';
+  importDirectiveCombinator,
+  importDirectiveConfigurations,
+  importDirectiveDeferred,
+  importDirectivePrefix,
+  importDirectiveUri,
+  indexExpressionIndex,
+  instanceCreationExpressionConstructorName,
+  interpolationExpressionExpression,
+  isExpressionType,
+  labeledStatementStatement,
+  listLiteralElement,
+  listPatternElement,
+  logicalAndPatternRightOperand,
+  logicalOrPatternRightOperand,
+  mapLiteralEntryValue,
+  mapPatternEntryKey,
+  mapPatternEntryValue,
   // TODO(dantup): This is only used in the table generator.
-  static const String methodDeclarationReturnType =
-      'MethodDeclaration_returnType';
-  static const String mixinDeclarationMember = 'MixinDeclaration_member';
-  static const String mixinDeclarationName = 'MixinDeclaration_name';
-  static const String mixinDeclarationOn = 'MixinDeclaration_on';
-  static const String nullAwareElementValue = 'NullAwareElement_value';
+  methodDeclarationReturnType,
+  mixinDeclarationMember,
+  mixinDeclarationName,
+  mixinDeclarationOn,
+  nullAwareElementValue,
   // This is only used in the completion code (no relevance data).
-  static const String objectPatternFieldName = 'ObjectPattern_fieldName';
-  static const String objectPatternType = 'ObjectPattern_type';
-  static const String onClauseSuperclassConstraint =
-      'OnClause_superclassConstraint';
-  static const String parenthesizedExpressionExpression =
-      'ParenthesizedExpression_expression';
-  static const String parenthesizedPatternPattern =
-      'ParenthesizedPattern_pattern';
-  static const String patternAssignmentExpression =
-      'PatternAssignment_expression';
-  static const String patternFieldPattern = 'PatternField_pattern';
-  static const String patternVariableDeclarationExpression =
-      'PatternVariableDeclaration_expression';
+  objectPatternFieldName,
+  objectPatternType,
+  onClauseSuperclassConstraint,
+  parenthesizedExpressionExpression,
+  parenthesizedPatternPattern,
+  patternAssignmentExpression,
+  patternFieldPattern,
+  patternVariableDeclarationExpression,
   // TODO(dantup): This is only used in the table generator.
-  static const String patternVariableDeclarationPattern =
-      'PatternVariableDeclaration_pattern';
+  patternVariableDeclarationPattern,
+  prefixExpressionBangOperand,
+  prefixExpressionMinusMinusOperand,
+  prefixExpressionMinusOperand,
+  prefixExpressionPlusPlusOperand,
+  prefixExpressionTildeOperand,
   // This is only used in the completion code (no relevance data).
-  static const String primaryConstructorDeclarationFieldName =
-      'PrimaryConstructorDeclaration_fieldName';
-  static const String primaryConstructorDeclarationFieldType =
-      'PrimaryConstructorDeclaration_fieldType';
-  static const String propertyAccessPropertyName =
-      'PropertyAccess_propertyName';
-  static const String recordLiteralFields = 'RecordLiteral_fields';
-  static const String recordTypeAnnotationFields =
-      'RecordTypeAnnotation_fields';
+  primaryConstructorDeclarationFieldName,
+  primaryConstructorDeclarationFieldType,
+  propertyAccessPropertyName,
+  recordLiteralFields,
+  recordTypeAnnotationFields,
   // This is only used in the completion code (no relevance data).
-  static const String recordTypeAnnotationNamedFieldName =
-      'RecordTypeAnnotationNamedField_name';
-  static const String restPatternElementPattern = 'RestPatternElement_pattern';
-  static const String returnStatementExpression = 'ReturnStatement_expression';
-  static const String setOrMapLiteralElement = 'SetOrMapLiteral_element';
-  static const String showCombinatorShownName = 'ShowCombinator_shownName';
+  recordTypeAnnotationNamedFieldName,
+  relationalPatternBangEqOperand,
+  relationalPatternEqEqOperand,
+  relationalPatternGtEqOperand,
+  relationalPatternGtOperand,
+  relationalPatternLtEqOperand,
+  relationalPatternLtOperand,
+  restPatternElementPattern,
+  returnStatementExpression,
+  setOrMapLiteralElement,
+  showCombinatorShownName,
   // TODO(dantup): This is only used in the table generator.
-  static const String simpleFormalParameterType = 'SimpleFormalParameter_type';
-  static const String spreadElementExpression = 'SpreadElement_expression';
+  simpleFormalParameterType,
+  spreadElementExpression,
   // TODO(dantup): This is only used in the table generator.
-  static const String switchCaseExpression = 'SwitchCase_expression';
-  static const String switchExpressionPattern = 'SwitchExpression_pattern';
-  static const String switchExpressionExpression =
-      'SwitchExpression_expression';
+  statement,
+  // TODO(dantup): This is only used in the table generator.
+  switchCaseExpression,
 
   /// The expression of a `switch` expression case whose pattern does not
   /// declare any pattern variables.
-  static const String switchExpressionCaseExpression =
-      'SwitchExpressionCase_expression';
+  switchExpressionCaseExpression,
 
   /// The expression of a `switch` expression case whose pattern declares at
   /// least one pattern variable.
-  static const String switchExpressionCaseExpressionWithPatternVariables =
-      'SwitchExpressionCase_expression_withPatternVariables';
+  switchExpressionCaseExpressionWithPatternVariables,
 
-  static const String switchMemberStatement = 'SwitchMember_statement';
-  static const String switchPatternCasePattern = 'SwitchPatternCase_pattern';
-  static const String switchStatementExpression = 'SwitchStatement_expression';
-  static const String throwExpressionExpression = 'ThrowExpression_expression';
+  switchExpressionExpression,
+  switchExpressionPattern,
+  switchMemberStatement,
+  switchPatternCasePattern,
+  switchStatementExpression,
+  throwExpressionExpression,
 
   /// The location after at least one `on` or `catch` clause of a `try`
   /// statement (before any `finally` clause, e.g. `try {} catch (e) {} ^`),
   /// where another `on`/`catch`, `finally`, or the next statement can appear.
-  static const String tryStatementCatch = 'TryStatement_catch';
+  tryStatementCatch,
 
   /// The location immediately after the `try` block before any `on`, `catch`,
   /// or `finally` clause (`try {} ^`), where a clause keyword is required.
-  static const String tryStatementTry = 'TryStatement_try';
-  static const String typeArgumentListArgument = 'TypeArgumentList_argument';
-  static const String typeParameterBound = 'TypeParameter_bound';
-  static const String variableDeclarationInitializer =
-      'VariableDeclaration_initializer';
-  static const String variableDeclarationListType =
-      'VariableDeclarationList_type';
-  static const String whenClauseExpression = 'WhenClause_expression';
-  static const String whileStatementBody = 'WhileStatement_body';
-  static const String whileStatementCondition = 'WhileStatement_condition';
-  static const String wildcardPatternType = 'WildcardPattern_type';
-  static const String withClauseMixinType = 'WithClause_mixinType';
-  static const String yieldStatementExpression = 'YieldStatement_expression';
+  tryStatementTry,
 
-  /// Returns the location of an argument in an argument list.
-  ///
-  /// The [context] is the kind of node that contains the argument list.
-  static String argumentList(String context, {required bool isNamed}) =>
-      'ArgumentList_${context}_${isNamed ? 'named' : 'unnamed'}';
+  typeArgumentListArgument,
+  typeParameterBound,
+  variableDeclarationInitializer,
+  variableDeclarationListType,
+  whenClauseExpression,
+  whileStatementBody,
+  whileStatementCondition,
+  wildcardPatternType,
+  withClauseMixinType,
+  yieldStatementExpression;
+
+  static CompletionLocation argumentListAnnotation({required bool isNamed}) =>
+      isNamed
+      ? CompletionLocation.argumentListAnnotationNamed
+      : CompletionLocation.argumentListAnnotationUnnamed;
+
+  static CompletionLocation argumentListConstructor({required bool isNamed}) =>
+      isNamed
+      ? CompletionLocation.argumentListConstructorNamed
+      : CompletionLocation.argumentListConstructorUnnamed;
+
+  static CompletionLocation argumentListConstructorRedirect({
+    required bool isNamed,
+  }) => isNamed
+      ? CompletionLocation.argumentListConstructorRedirectNamed
+      : CompletionLocation.argumentListConstructorRedirectUnnamed;
+
+  static CompletionLocation argumentListEnumConstantArguments({
+    required bool isNamed,
+  }) => isNamed
+      ? CompletionLocation.argumentListEnumConstantArgumentsNamed
+      : CompletionLocation.argumentListEnumConstantArgumentsUnnamed;
+
+  static CompletionLocation argumentListExtensionOverride({
+    required bool isNamed,
+  }) => isNamed
+      ? CompletionLocation.argumentListExtensionOverrideNamed
+      : CompletionLocation.argumentListExtensionOverrideUnnamed;
+
+  static CompletionLocation argumentListFunction({required bool isNamed}) =>
+      isNamed
+      ? CompletionLocation.argumentListFunctionNamed
+      : CompletionLocation.argumentListFunctionUnnamed;
+
+  static CompletionLocation argumentListMethod({required bool isNamed}) =>
+      isNamed
+      ? CompletionLocation.argumentListMethodNamed
+      : CompletionLocation.argumentListMethodUnnamed;
+
+  static CompletionLocation argumentListWidgetConstructor({
+    required bool isNamed,
+  }) => isNamed
+      ? CompletionLocation.argumentListWidgetConstructorNamed
+      : CompletionLocation.argumentListWidgetConstructorUnnamed;
 
   /// Returns the location of the right operand of a binary expression whose
-  /// operator is [operator].
-  static String binaryExpressionRightOperand(String operator) =>
-      'BinaryExpression_${operator}_rightOperand';
+  /// operator is [operator], or `null` if [operator] does not have a location.
+  static CompletionLocation? binaryExpressionRightOperand(TokenType operator) {
+    return switch (operator) {
+      TokenType.AMPERSAND =>
+        CompletionLocation.binaryExpressionAmpersandRightOperand,
+      TokenType.AMPERSAND_AMPERSAND =>
+        CompletionLocation.binaryExpressionAmpersandAmpersandRightOperand,
+      TokenType.BANG_EQ =>
+        CompletionLocation.binaryExpressionBangEqRightOperand,
+      TokenType.BAR => CompletionLocation.binaryExpressionBarRightOperand,
+      TokenType.BAR_BAR =>
+        CompletionLocation.binaryExpressionBarBarRightOperand,
+      TokenType.CARET => CompletionLocation.binaryExpressionCaretRightOperand,
+      TokenType.EQ_EQ => CompletionLocation.binaryExpressionEqEqRightOperand,
+      TokenType.GT => CompletionLocation.binaryExpressionGtRightOperand,
+      TokenType.GT_EQ => CompletionLocation.binaryExpressionGtEqRightOperand,
+      TokenType.GT_GT => CompletionLocation.binaryExpressionGtGtRightOperand,
+      TokenType.GT_GT_GT =>
+        CompletionLocation.binaryExpressionGtGtGtRightOperand,
+      TokenType.LT => CompletionLocation.binaryExpressionLtRightOperand,
+      TokenType.LT_EQ => CompletionLocation.binaryExpressionLtEqRightOperand,
+      TokenType.LT_LT => CompletionLocation.binaryExpressionLtLtRightOperand,
+      TokenType.MINUS => CompletionLocation.binaryExpressionMinusRightOperand,
+      TokenType.PERCENT =>
+        CompletionLocation.binaryExpressionPercentRightOperand,
+      TokenType.PLUS => CompletionLocation.binaryExpressionPlusRightOperand,
+      TokenType.QUESTION_QUESTION =>
+        CompletionLocation.binaryExpressionQuestionQuestionRightOperand,
+      TokenType.SLASH => CompletionLocation.binaryExpressionSlashRightOperand,
+      TokenType.STAR => CompletionLocation.binaryExpressionStarRightOperand,
+      TokenType.TILDE_SLASH =>
+        CompletionLocation.binaryExpressionTildeSlashRightOperand,
+      _ => null,
+    };
+  }
 
   /// Returns the location of the operand of a prefix expression whose operator
-  /// is [operator].
-  static String prefixExpressionOperand(String operator) =>
-      'PrefixExpression_${operator}_operand';
+  /// is [operator], or `null` if [operator] does not have a location.
+  static CompletionLocation? prefixExpressionOperand(TokenType operator) {
+    return switch (operator) {
+      TokenType.BANG => CompletionLocation.prefixExpressionBangOperand,
+      TokenType.MINUS => CompletionLocation.prefixExpressionMinusOperand,
+      TokenType.MINUS_MINUS =>
+        CompletionLocation.prefixExpressionMinusMinusOperand,
+      TokenType.PLUS_PLUS => CompletionLocation.prefixExpressionPlusPlusOperand,
+      TokenType.TILDE => CompletionLocation.prefixExpressionTildeOperand,
+      _ => null,
+    };
+  }
 
   /// Returns the location of the operand of a relational pattern whose operator
-  /// is [operator].
-  static String relationalPatternOperatorOperand(String operator) =>
-      'RelationalPattern_${operator}_operand';
+  /// is [operator], or `null` if [operator] does not have a location.
+  static CompletionLocation? relationalPatternOperatorOperand(
+    TokenType operator,
+  ) {
+    return switch (operator) {
+      TokenType.BANG_EQ => CompletionLocation.relationalPatternBangEqOperand,
+      TokenType.EQ_EQ => CompletionLocation.relationalPatternEqEqOperand,
+      TokenType.GT => CompletionLocation.relationalPatternGtOperand,
+      TokenType.GT_EQ => CompletionLocation.relationalPatternGtEqOperand,
+      TokenType.LT => CompletionLocation.relationalPatternLtOperand,
+      TokenType.LT_EQ => CompletionLocation.relationalPatternLtEqOperand,
+      _ => null,
+    };
+  }
 }

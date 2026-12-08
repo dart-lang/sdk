@@ -393,10 +393,10 @@ static extension-type-member method ET7|constructor#(initializing-formal self::B
   ;
 static extension-type-member synthetic method ET7|constructor#_#new#tearOff(self::Bar i) → self::ET7% /* erasure=self::Bar, declared=! */
   return self::ET7|constructor#(i);
-static extension-type-member synthetic method ET8|constructor#_#new#tearOff(self::Baz i) → self::ET8% /* erasure=self::Baz, declared=! */
-  return self::ET8|constructor#(i);
 static extension-type-member method ET8|constructor#(initializing-formal self::Baz i) → self::ET8% /* erasure=self::Baz, declared=! */
   ;
+static extension-type-member synthetic method ET8|constructor#_#new#tearOff(self::Baz i) → self::ET8% /* erasure=self::Baz, declared=! */
+  return self::ET8|constructor#(i);
 static extension-type-member method ET9|constructor#(initializing-formal self::Baz i) → self::ET9% /* erasure=self::Baz, declared=! */
   ;
 static extension-type-member synthetic method ET9|constructor#_#new#tearOff(self::Baz i) → self::ET9% /* erasure=self::Baz, declared=! */

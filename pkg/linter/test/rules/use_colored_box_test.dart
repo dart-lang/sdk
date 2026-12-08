@@ -80,6 +80,17 @@ Widget f(Color? myColor) {
 ''');
   }
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+Container f() => .[!new!](
+  color: Color(0xffffffff),
+  child: SizedBox(),
+);
+''');
+  }
+
   test_keyArgument() async {
     await assertNoDiagnostics(r'''
 import 'package:flutter/widgets.dart';

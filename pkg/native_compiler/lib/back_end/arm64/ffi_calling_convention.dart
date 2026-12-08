@@ -47,9 +47,20 @@ final class Arm64FfiCallingConvention {
     var numCpuArgRegs = 0;
     var numFpuArgRegs = 0;
     var stackOffset = 0;
-    for (final type in instr.argumentTypes) {
+    final argumentTypes = instr.argumentTypes;
+    for (var i = 0, n = argumentTypes.length; i < n; ++i) {
+      final type = argumentTypes[i];
       assert(type != FfiType.voidType);
-      // TODO: compound types, varargs
+      // TODO: compound types
+      if (instr.isVarArg(i)) {
+        // Apple arm64 ABI: variadic arguments are always passed on the
+        // stack, each occupying a separate 8-byte aligned stack slot.
+        argumentLocations.add(null);
+        stackOffset = roundUp(stackOffset, wordSize);
+        stackArgumentOffsets.add(stackOffset);
+        stackOffset += wordSize;
+        continue;
+      }
       if (type.isFloatingPoint) {
         if (numFpuArgRegs < abiArgumentFPRegisters.length) {
           argumentLocations.add(abiArgumentFPRegisters[numFpuArgRegs++]);

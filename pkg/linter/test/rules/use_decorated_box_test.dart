@@ -138,4 +138,15 @@ Widget f() {
 }
 ''');
   }
+
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+Container f() => .[!new!](
+  decoration: BoxDecoration(),
+  child: SizedBox(),
+);
+''');
+  }
 }

@@ -397,10 +397,10 @@ static extension-type-member method E6|constructor#(initializing-formal(self::E6
   ;
 static extension-type-member synthetic method E6|constructor#_#new#tearOff((self::E6% /* erasure=invalid-type, declared=! */, core::int) it) → self::E6% /* erasure=invalid-type, declared=! */
   return self::E6|constructor#(it);
-static extension-type-member synthetic method E7|constructor#_#new#tearOff(<T extends self::E7% /* erasure=invalid-type, declared=! */ = dynamic>() → void it) → self::E7% /* erasure=invalid-type, declared=! */
-  return self::E7|constructor#(it);
 static extension-type-member method E7|constructor#(initializing-formal <T extends self::E7% /* erasure=invalid-type, declared=! */ = dynamic>() → void it) → self::E7% /* erasure=invalid-type, declared=! */
   ;
+static extension-type-member synthetic method E7|constructor#_#new#tearOff(<T extends self::E7% /* erasure=invalid-type, declared=! */ = dynamic>() → void it) → self::E7% /* erasure=invalid-type, declared=! */
+  return self::E7|constructor#(it);
 static extension-type-member method E8|constructor#<T extends core::Object? = dynamic>(initializing-formal core::List<self::E8<dynamic>% /* erasure=invalid-type, declared=! */> it) → self::E8<self::E8|constructor#::T%>% /* erasure=invalid-type, declared=! */
   ;
 static extension-type-member synthetic method E8|constructor#_#new#tearOff<T extends core::Object? = dynamic>(core::List<self::E8<dynamic>% /* erasure=invalid-type, declared=! */> it) → self::E8<self::E8|constructor#_#new#tearOff::T%>% /* erasure=invalid-type, declared=! */

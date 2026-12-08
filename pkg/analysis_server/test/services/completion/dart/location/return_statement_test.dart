@@ -23,19 +23,19 @@ class A { foo() {return ^}}
 ''');
     assertResponse(r'''
 suggestions
-  true
-    kind: keyword
   null
     kind: keyword
   false
     kind: keyword
-  this
+  true
     kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }

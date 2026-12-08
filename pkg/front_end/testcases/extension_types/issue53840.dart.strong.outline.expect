@@ -235,10 +235,10 @@ static extension-type-member method E12|constructor#(initializing-formal(core::i
   ;
 static extension-type-member synthetic method E12|constructor#_#new#tearOff((core::int, core::Object?) it) → self::E12% /* erasure=(core::int, core::Object?), declared=! */
   return self::E12|constructor#(it);
-static extension-type-member synthetic method E13|constructor#_#new#tearOff((Null, core::num) it) → self::E13% /* erasure=(Null, core::num), declared=! */
-  return self::E13|constructor#(it);
 static extension-type-member method E13|constructor#(initializing-formal(Null, core::num) it) → self::E13% /* erasure=(Null, core::num), declared=! */
   ;
+static extension-type-member synthetic method E13|constructor#_#new#tearOff((Null, core::num) it) → self::E13% /* erasure=(Null, core::num), declared=! */
+  return self::E13|constructor#(it);
 static extension-type-member method E14|constructor#(initializing-formal Null it) → self::E14% /* erasure=Null, declared=! */
   ;
 static extension-type-member synthetic method E14|constructor#_#new#tearOff(Null it) → self::E14% /* erasure=Null, declared=! */

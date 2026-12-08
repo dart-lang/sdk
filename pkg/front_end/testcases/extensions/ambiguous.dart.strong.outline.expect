@@ -26,10 +26,10 @@ extension B on self::C {
   operator unary- = self::B|unary-;
   operator []= = self::B|[]=;
 }
-static extension-member method A|method(lowered final self::C #this) → void
-  ;
 static extension-member method A|get#method(lowered final self::C #this) → () → void
   return () → void => self::A|method(#this);
+static extension-member method A|method(lowered final self::C #this) → void
+  ;
 static extension-member method A|get#getter(lowered final self::C #this) → core::int
   ;
 static extension-member method A|set#setter(lowered final self::C #this, core::int value) → void
@@ -42,10 +42,10 @@ static extension-member method A|unary-(lowered final self::C #this) → core::i
   ;
 static extension-member method A|[](lowered final self::C #this, core::int i) → core::int
   ;
-static extension-member method B|method(lowered final self::C #this) → void
-  ;
 static extension-member method B|get#method(lowered final self::C #this) → () → void
   return () → void => self::B|method(#this);
+static extension-member method B|method(lowered final self::C #this) → void
+  ;
 static extension-member method B|get#getter(lowered final self::C #this) → core::int
   ;
 static extension-member method B|set#setter(lowered final self::C #this, core::int value) → void

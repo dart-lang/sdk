@@ -70,16 +70,16 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -116,16 +116,16 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -162,14 +162,14 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 replacement
   left: 1
 suggestions
-  g01
-    kind: getter
   g11
+    kind: getter
+  g01
     kind: getter
 ''');
   }
@@ -202,16 +202,16 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -248,16 +248,16 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -294,14 +294,14 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 replacement
   left: 1
 suggestions
-  g01
-    kind: getter
   g11
+    kind: getter
+  g01
     kind: getter
 ''');
   }
@@ -333,8 +333,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 suggestions
   f01
     kind: field
@@ -378,8 +378,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 replacement
   left: 1
 suggestions
@@ -399,8 +399,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 replacement
   left: 2
 suggestions
@@ -421,8 +421,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 replacement
   left: 2
 suggestions
@@ -440,8 +440,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 suggestions
   A01
     kind: class
@@ -459,8 +459,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 suggestions
   A01
     kind: class
@@ -475,8 +475,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 replacement
   left: 3
 suggestions
@@ -494,8 +494,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 replacement
   left: 2
 suggestions
@@ -515,8 +515,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 replacement
   left: 2
 suggestions
@@ -534,8 +534,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 suggestions
   A01
     kind: class
@@ -553,8 +553,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 suggestions
   A01
     kind: class
@@ -580,19 +580,19 @@ extension on A1 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 suggestions
-  final
-    kind: keyword
-  var
-    kind: keyword
   var f01
     kind: field
   var g01
     kind: getter
   var g11
     kind: getter
+  final
+    kind: keyword
+  var
+    kind: keyword
   var m01
     kind: method
   var m11
@@ -630,16 +630,16 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 suggestions
-  f01
-    kind: field
   f11
     kind: field
-  g01
-    kind: getter
   g11
+    kind: getter
+  f01
+    kind: field
+  g01
     kind: getter
   m01
     kind: method
@@ -775,15 +775,15 @@ abstract class MyClassWithReallyBigName {
 }
 ''');
     assertResponse(r'''
-location: PatternField_pattern
-locationOpType: PatternField_pattern
+location: patternFieldPattern
+locationOpType: patternFieldPattern
 suggestions
+  var g01
+    kind: getter
   final
     kind: keyword
   var
     kind: keyword
-  var g01
-    kind: getter
 ''');
   }
 
@@ -816,8 +816,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 suggestions
   f01
     kind: field
@@ -863,8 +863,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 replacement
   left: 1
 suggestions
@@ -905,8 +905,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 replacement
   left: 1
 suggestions
@@ -947,8 +947,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 replacement
   right: 1
 suggestions
@@ -996,8 +996,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 suggestions
   f11
     kind: field
@@ -1028,8 +1028,8 @@ class A1 extends A0 {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_fieldName
-locationOpType: ObjectPattern_fieldName
+location: objectPatternFieldName
+locationOpType: objectPatternFieldName
 suggestions
   f02
     kind: field
@@ -1049,8 +1049,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 replacement
   left: 2
 suggestions
@@ -1073,8 +1073,8 @@ void f(Object? x) {
 }
 ''');
     assertResponse(r'''
-location: ObjectPattern_type
-locationOpType: ObjectPattern_type
+location: objectPatternType
+locationOpType: objectPatternType
 replacement
   left: 2
 suggestions

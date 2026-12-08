@@ -5,11 +5,11 @@ library from "org-dartlang-test:///lib1.dart" as lib1 {
     method parseInt = lib1::NumberParsing|parseInt;
     method tearoff parseInt = lib1::NumberParsing|get#parseInt;
   }
+  static extension-member method NumberParsing|get#parseInt(lowered final dart.core::String #this) → () → dart.core::int
+    return () → dart.core::int => lib1::NumberParsing|parseInt(#this);
   static extension-member method NumberParsing|parseInt(lowered final dart.core::String #this) → dart.core::int {
     return dart.core::int::parse(#this);
   }
-  static extension-member method NumberParsing|get#parseInt(lowered final dart.core::String #this) → () → dart.core::int
-    return () → dart.core::int => lib1::NumberParsing|parseInt(#this);
 }
 library from "org-dartlang-test:///lib2.dart" as lib2 {
 

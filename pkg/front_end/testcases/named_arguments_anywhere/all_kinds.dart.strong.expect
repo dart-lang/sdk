@@ -51,17 +51,17 @@ static method t(core::int value) → core::int {
   return value;
 }
 static method foo(core::int x, core::int y, {required core::int z}) → dynamic {}
+static extension-member method E|get#method1(lowered final core::int #this) → () → dynamic
+  return () → dynamic => self::E|method1(#this);
 static extension-member method E|method1(lowered final core::int #this) → dynamic {
   self::reset();
   let final core::int #t7 = self::t(1) in self::E|method2(#this, self::t(2), foo: #t7);
   self::reset();
   let final core::int #t8 = self::t(1) in self::E|staticMethod2(self::t(2), foo: #t8);
 }
-static extension-member method E|get#method1(lowered final core::int #this) → () → dynamic
-  return () → dynamic => self::E|method1(#this);
-static extension-member method E|method2(lowered final core::int #this, core::int bar, {core::int? foo = #C1}) → dynamic {}
 static extension-member method E|get#method2(lowered final core::int #this) → (core::int, {foo: core::int?}) → dynamic
   return (core::int bar, {core::int? foo = #C1}) → dynamic => self::E|method2(#this, bar, foo: foo);
+static extension-member method E|method2(lowered final core::int #this, core::int bar, {core::int? foo = #C1}) → dynamic {}
 static extension-member method E|staticMethod2(core::int bar, {core::int? foo = #C1}) → dynamic {}
 static method test(dynamic d, core::Function f, self::A a) → dynamic {
   function local(core::int x, core::int y, {required core::int z}) → void {}

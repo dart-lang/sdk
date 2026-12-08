@@ -123,6 +123,29 @@ external int nativeManyArgsLeaf(
   int a9,
 );
 
+@Native<Int32 Function(Pointer<Void>, VarArgs<(Int32, Double, Int8)>)>(
+  symbol: 'varargs',
+)
+external int nativeVarArgs(Pointer<Void> a, int b, double c, int d);
+
+@Native<Void Function(Int64, VarArgs<()>)>(symbol: 'emptyVarargs')
+external void nativeEmptyVarArgs(int a);
+
+int Function(int, int, int, int, int, int, int, int, int, double)
+asFunctionVarArgs(
+  Pointer<
+    NativeFunction<
+      Int64 Function(
+        Int64,
+        VarArgs<
+          (Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int32, Double)
+        >,
+      )
+    >
+  >
+  ptr,
+) => ptr.asFunction(isLeaf: true);
+
 @Packed(1)
 final class PackedStruct extends Struct {
   @Int8()

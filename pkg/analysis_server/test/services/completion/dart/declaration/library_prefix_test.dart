@@ -96,8 +96,6 @@ class Z {}
 suggestions
   g0.G
     kind: class
-  D2
-    kind: functionInvocation
   T1
     kind: topLevelVariable
   T5
@@ -108,6 +106,8 @@ suggestions
     kind: setter
   _T6
     kind: topLevelVariable
+  D2
+    kind: functionInvocation
   g0
     kind: prefix
   g0.G
@@ -315,12 +315,12 @@ suggestions
     kind: constructorInvocation
   p0.fromA
     kind: constructorInvocation
-  t0
-    kind: prefix
   t0.B0
     kind: constructorInvocation
   t0.X0.fromB
     kind: constructorInvocation
+  t0
+    kind: prefix
 ''');
   }
 
@@ -354,20 +354,20 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  m0
-    kind: prefix
   m0.Point
     kind: constructorInvocation
   m0.Random
     kind: constructorInvocation
-  t0
-    kind: prefix
   t0.A
     kind: constructorInvocation
   t0.B
     kind: constructorInvocation
   t0.C.bar
     kind: constructorInvocation
+  m0
+    kind: prefix
+  t0
+    kind: prefix
 ''');
   }
 
@@ -412,20 +412,20 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  m0
-    kind: prefix
   m0.Point
     kind: constructorInvocation
   m0.Random
     kind: constructorInvocation
-  t0
-    kind: prefix
   t0.A
     kind: constructorInvocation
   t0.B
     kind: constructorInvocation
   t0.C.bar
     kind: constructorInvocation
+  m0
+    kind: prefix
+  t0
+    kind: prefix
 ''');
   }
 
@@ -538,18 +538,18 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  m0
-    kind: prefix
   m0.Point
     kind: constructorInvocation
   m0.Random
     kind: constructorInvocation
-  t0
-    kind: prefix
   t0.A
     kind: constructorInvocation
   t0.C.bar
     kind: constructorInvocation
+  m0
+    kind: prefix
+  t0
+    kind: prefix
 ''');
   }
 
@@ -589,12 +589,12 @@ suggestions
     kind: constructorInvocation
   X0.fromA
     kind: constructorInvocation
-  p0
-    kind: prefix
   p0.B0
     kind: constructorInvocation
   p0.X0.fromB
     kind: constructorInvocation
+  p0
+    kind: prefix
 ''');
   }
 
@@ -623,12 +623,12 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  t0
-    kind: prefix
   t0.A
     kind: constructorInvocation
   t0.C.bar
     kind: constructorInvocation
+  t0
+    kind: prefix
 ''');
   }
 
@@ -645,12 +645,12 @@ void f() {
 replacement
   left: 1
 suggestions
-  j0
-    kind: prefix
   j0.JsonCodec
     kind: constructorInvocation
   j0.JsonDecoder
     kind: constructorInvocation
+  j0
+    kind: prefix
 ''');
   }
 

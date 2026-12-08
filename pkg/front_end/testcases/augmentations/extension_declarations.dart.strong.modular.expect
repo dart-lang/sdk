@@ -25,9 +25,9 @@ extension Extension on core::int {
   static get staticGetter3 = get self::Extension|staticGetter3;
   static set staticSetter3 = set self::Extension|staticSetter3;
 }
-static extension-member method Extension|instanceMethod1(lowered final core::int #this) → void {}
 static extension-member method Extension|get#instanceMethod1(lowered final core::int #this) → () → void
   return () → void => self::Extension|instanceMethod1(#this);
+static extension-member method Extension|instanceMethod1(lowered final core::int #this) → void {}
 static extension-member method Extension|get#instanceGetter1(lowered final core::int #this) → core::int
   return 0;
 static extension-member method Extension|set#instanceSetter1(lowered final core::int #this, core::int value) → void {}
@@ -35,15 +35,15 @@ static extension-member method Extension|staticMethod1() → void {}
 static extension-member get Extension|staticGetter1() → core::int
   return 0;
 static extension-member set Extension|staticSetter1(core::int value) → void {}
-static extension-member method Extension|instanceMethod2(lowered final core::int #this) → void {}
 static extension-member method Extension|get#instanceMethod2(lowered final core::int #this) → () → void
   return () → void => self::Extension|instanceMethod2(#this);
+static extension-member method Extension|instanceMethod2(lowered final core::int #this) → void {}
 static extension-member method Extension|get#instanceGetter2(lowered final core::int #this) → core::int
   return 0;
 static extension-member method Extension|set#instanceSetter2(lowered final core::int #this, core::int value) → void {}
-static extension-member method Extension|instanceMethod3(lowered final core::int #this) → void {}
 static extension-member method Extension|get#instanceMethod3(lowered final core::int #this) → () → void
   return () → void => self::Extension|instanceMethod3(#this);
+static extension-member method Extension|instanceMethod3(lowered final core::int #this) → void {}
 static extension-member method Extension|get#instanceGetter3(lowered final core::int #this) → core::int
   return 0;
 static extension-member method Extension|set#instanceSetter3(lowered final core::int #this, core::int value) → void {}

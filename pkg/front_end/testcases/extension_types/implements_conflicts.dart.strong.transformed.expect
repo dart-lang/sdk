@@ -324,21 +324,21 @@ static extension-type-member method ExtensionType1b|constructor#(initializing-fo
 }
 static extension-type-member synthetic method ExtensionType1b|constructor#_#new#tearOff(imp::ClassA c) → self::ExtensionType1b /* erasure=imp::ClassA */
   return self::ExtensionType1b|constructor#(c);
-static extension-type-member method ExtensionType1b|method1(lowered final self::ExtensionType1b /* erasure=imp::ClassA */ #this) → void {}
 static extension-type-member method ExtensionType1b|get#method1(lowered final self::ExtensionType1b /* erasure=imp::ClassA */ #this) → () → void
   return () → void => self::ExtensionType1b|method1(#this);
+static extension-type-member method ExtensionType1b|method1(lowered final self::ExtensionType1b /* erasure=imp::ClassA */ #this) → void {}
 static extension-type-member method ExtensionType2a|constructor#(initializing-formal imp::ClassC c) → self::ExtensionType2a /* erasure=imp::ClassC */ {
   lowered final self::ExtensionType2a /* erasure=imp::ClassC */ #this = c;
   return #this;
 }
 static extension-type-member synthetic method ExtensionType2a|constructor#_#new#tearOff(imp::ClassC c) → self::ExtensionType2a /* erasure=imp::ClassC */
   return self::ExtensionType2a|constructor#(c);
-static extension-type-member synthetic method ExtensionType2b|constructor#_#new#tearOff(imp::ClassC c) → self::ExtensionType2b /* erasure=imp::ClassC */
-  return self::ExtensionType2b|constructor#(c);
 static extension-type-member method ExtensionType2b|constructor#(initializing-formal imp::ClassC c) → self::ExtensionType2b /* erasure=imp::ClassC */ {
   lowered final self::ExtensionType2b /* erasure=imp::ClassC */ #this = c;
   return #this;
 }
+static extension-type-member synthetic method ExtensionType2b|constructor#_#new#tearOff(imp::ClassC c) → self::ExtensionType2b /* erasure=imp::ClassC */
+  return self::ExtensionType2b|constructor#(c);
 static extension-type-member method ExtensionType2b|get#method1(lowered final self::ExtensionType2b /* erasure=imp::ClassC */ #this) → () → void
   return () → void => self::ExtensionType2b|method1(#this);
 static extension-type-member method ExtensionType2b|method1(lowered final self::ExtensionType2b /* erasure=imp::ClassC */ #this) → void {}
@@ -354,9 +354,9 @@ static extension-type-member method ExtensionType3b|constructor#(initializing-fo
 }
 static extension-type-member synthetic method ExtensionType3b|constructor#_#new#tearOff(imp::ClassC c) → self::ExtensionType3b /* erasure=imp::ClassC */
   return self::ExtensionType3b|constructor#(c);
-static extension-type-member method ExtensionType3b|method1(lowered final self::ExtensionType3b /* erasure=imp::ClassC */ #this) → void {}
 static extension-type-member method ExtensionType3b|get#method1(lowered final self::ExtensionType3b /* erasure=imp::ClassC */ #this) → () → void
   return () → void => self::ExtensionType3b|method1(#this);
+static extension-type-member method ExtensionType3b|method1(lowered final self::ExtensionType3b /* erasure=imp::ClassC */ #this) → void {}
 static extension-type-member method ExtensionType4a|constructor#(initializing-formal imp::ClassC c) → self::ExtensionType4a% /* erasure=imp::ClassC, declared=! */ {
   lowered final self::ExtensionType4a% /* erasure=imp::ClassC, declared=! */ #this = c;
   return #this;
@@ -369,9 +369,9 @@ static extension-type-member method ExtensionType4b|constructor#(initializing-fo
 }
 static extension-type-member synthetic method ExtensionType4b|constructor#_#new#tearOff(imp::ClassC c) → self::ExtensionType4b% /* erasure=imp::ClassC, declared=! */
   return self::ExtensionType4b|constructor#(c);
-static extension-type-member method ExtensionType4b|method1(lowered final self::ExtensionType4b% /* erasure=imp::ClassC, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType4b|get#method1(lowered final self::ExtensionType4b% /* erasure=imp::ClassC, declared=! */ #this) → () → void
   return () → void => self::ExtensionType4b|method1(#this);
+static extension-type-member method ExtensionType4b|method1(lowered final self::ExtensionType4b% /* erasure=imp::ClassC, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType5|constructor#(initializing-formal imp::ClassC c) → self::ExtensionType5% /* erasure=imp::ClassC, declared=! */ {
   lowered final self::ExtensionType5% /* erasure=imp::ClassC, declared=! */ #this = c;
   return #this;
@@ -390,9 +390,9 @@ static extension-type-member method ExtensionType6b|constructor#(initializing-fo
 }
 static extension-type-member synthetic method ExtensionType6b|constructor#_#new#tearOff(imp::ClassF c) → self::ExtensionType6b /* erasure=imp::ClassF */
   return self::ExtensionType6b|constructor#(c);
-static extension-type-member method ExtensionType6b|method2(lowered final self::ExtensionType6b /* erasure=imp::ClassF */ #this) → void {}
 static extension-type-member method ExtensionType6b|get#method2(lowered final self::ExtensionType6b /* erasure=imp::ClassF */ #this) → () → void
   return () → void => self::ExtensionType6b|method2(#this);
+static extension-type-member method ExtensionType6b|method2(lowered final self::ExtensionType6b /* erasure=imp::ClassF */ #this) → void {}
 static extension-type-member method ExtensionType7a|constructor#(initializing-formal imp::ClassF c) → self::ExtensionType7a /* erasure=imp::ClassF */ {
   lowered final self::ExtensionType7a /* erasure=imp::ClassF */ #this = c;
   return #this;
@@ -405,9 +405,9 @@ static extension-type-member method ExtensionType7b|constructor#(initializing-fo
 }
 static extension-type-member synthetic method ExtensionType7b|constructor#_#new#tearOff(imp::ClassF c) → self::ExtensionType7b /* erasure=imp::ClassF */
   return self::ExtensionType7b|constructor#(c);
-static extension-type-member method ExtensionType7b|method2(lowered final self::ExtensionType7b /* erasure=imp::ClassF */ #this) → void {}
 static extension-type-member method ExtensionType7b|get#method2(lowered final self::ExtensionType7b /* erasure=imp::ClassF */ #this) → () → void
   return () → void => self::ExtensionType7b|method2(#this);
+static extension-type-member method ExtensionType7b|method2(lowered final self::ExtensionType7b /* erasure=imp::ClassF */ #this) → void {}
 static extension-type-member method ExtensionType8a|constructor#(initializing-formal imp::ClassI c) → self::ExtensionType8a /* erasure=imp::ClassI */ {
   lowered final self::ExtensionType8a /* erasure=imp::ClassI */ #this = c;
   return #this;
@@ -426,9 +426,9 @@ static extension-type-member method ExtensionType9|constructor#(initializing-for
 }
 static extension-type-member synthetic method ExtensionType9|constructor#_#new#tearOff(core::int i) → self::ExtensionType9% /* erasure=core::int, declared=! */
   return self::ExtensionType9|constructor#(i);
-static extension-type-member method ExtensionType9|method4(lowered final self::ExtensionType9% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType9|get#method4(lowered final self::ExtensionType9% /* erasure=core::int, declared=! */ #this) → () → void
   return () → void => self::ExtensionType9|method4(#this);
+static extension-type-member method ExtensionType9|method4(lowered final self::ExtensionType9% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType9a|constructor#(initializing-formal imp::ClassJK n) → self::ExtensionType9a /* erasure=imp::ClassJK */ {
   lowered final self::ExtensionType9a /* erasure=imp::ClassJK */ #this = n;
   return #this;
@@ -504,12 +504,12 @@ static extension-type-member method ExtensionType13a|constructor#(initializing-f
 }
 static extension-type-member synthetic method ExtensionType13a|constructor#_#new#tearOff(imp::ClassLM i) → self::ExtensionType13a% /* erasure=imp::ClassLM, declared=! */
   return self::ExtensionType13a|constructor#(i);
-static extension-type-member synthetic method ExtensionType13b|constructor#_#new#tearOff(imp::ClassL i) → self::ExtensionType13b% /* erasure=imp::ClassL, declared=! */
-  return self::ExtensionType13b|constructor#(i);
 static extension-type-member method ExtensionType13b|constructor#(initializing-formal imp::ClassL i) → self::ExtensionType13b% /* erasure=imp::ClassL, declared=! */ {
   lowered final self::ExtensionType13b% /* erasure=imp::ClassL, declared=! */ #this = i;
   return #this;
 }
+static extension-type-member synthetic method ExtensionType13b|constructor#_#new#tearOff(imp::ClassL i) → self::ExtensionType13b% /* erasure=imp::ClassL, declared=! */
+  return self::ExtensionType13b|constructor#(i);
 static extension-type-member method ExtensionType13b|set#property(lowered final self::ExtensionType13b% /* erasure=imp::ClassL, declared=! */ #this, core::bool value) → void {}
 static extension-type-member method ExtensionType13c|constructor#(initializing-formal imp::ClassM i) → self::ExtensionType13c% /* erasure=imp::ClassM, declared=! */ {
   lowered final self::ExtensionType13c% /* erasure=imp::ClassM, declared=! */ #this = i;
@@ -534,12 +534,12 @@ static extension-type-member method ExtensionType14a|constructor#(initializing-f
 }
 static extension-type-member synthetic method ExtensionType14a|constructor#_#new#tearOff(imp::ExtensionTypeLN /* erasure=imp::ClassLN */ n) → self::ExtensionType14a /* erasure=imp::ClassLN */
   return self::ExtensionType14a|constructor#(n);
-static extension-type-member synthetic method ExtensionType14b|constructor#_#new#tearOff(imp::ExtensionTypeLN /* erasure=imp::ClassLN */ n) → self::ExtensionType14b /* erasure=imp::ClassLN */
-  return self::ExtensionType14b|constructor#(n);
 static extension-type-member method ExtensionType14b|constructor#(initializing-formal imp::ExtensionTypeLN /* erasure=imp::ClassLN */ n) → self::ExtensionType14b /* erasure=imp::ClassLN */ {
   lowered final self::ExtensionType14b /* erasure=imp::ClassLN */ #this = n;
   return #this;
 }
+static extension-type-member synthetic method ExtensionType14b|constructor#_#new#tearOff(imp::ExtensionTypeLN /* erasure=imp::ClassLN */ n) → self::ExtensionType14b /* erasure=imp::ClassLN */
+  return self::ExtensionType14b|constructor#(n);
 static extension-type-member method ExtensionType14c|constructor#(initializing-formal imp::ClassL n) → self::ExtensionType14c /* erasure=imp::ClassL */ {
   lowered final self::ExtensionType14c /* erasure=imp::ClassL */ #this = n;
   return #this;
@@ -830,17 +830,17 @@ static extension-type-member method ExtensionTypeB|constructor#(initializing-for
 }
 static extension-type-member synthetic method ExtensionTypeB|constructor#_#new#tearOff(imp::ClassB c) → imp::ExtensionTypeB% /* erasure=imp::ClassB, declared=! */
   return imp::ExtensionTypeB|constructor#(c);
+static extension-type-member method ExtensionTypeB|get#method1(lowered final imp::ExtensionTypeB% /* erasure=imp::ClassB, declared=! */ #this) → () → void
+  return () → void => imp::ExtensionTypeB|method1(#this);
 static extension-type-member method ExtensionTypeB|method1(lowered final imp::ExtensionTypeB% /* erasure=imp::ClassB, declared=! */ #this) → void {
   (#this as{Unchecked} imp::ClassB).{imp::ClassB::method1}(){() → void};
 }
-static extension-type-member method ExtensionTypeB|get#method1(lowered final imp::ExtensionTypeB% /* erasure=imp::ClassB, declared=! */ #this) → () → void
-  return () → void => imp::ExtensionTypeB|method1(#this);
-static extension-type-member synthetic method ExtensionTypeC|constructor#_#new#tearOff(imp::ClassC c) → imp::ExtensionTypeC% /* erasure=imp::ClassC, declared=! */
-  return imp::ExtensionTypeC|constructor#(c);
 static extension-type-member method ExtensionTypeC|constructor#(initializing-formal imp::ClassC c) → imp::ExtensionTypeC% /* erasure=imp::ClassC, declared=! */ {
   lowered final imp::ExtensionTypeC% /* erasure=imp::ClassC, declared=! */ #this = c;
   return #this;
 }
+static extension-type-member synthetic method ExtensionTypeC|constructor#_#new#tearOff(imp::ClassC c) → imp::ExtensionTypeC% /* erasure=imp::ClassC, declared=! */
+  return imp::ExtensionTypeC|constructor#(c);
 static extension-type-member method ExtensionTypeC|get#method1(lowered final imp::ExtensionTypeC% /* erasure=imp::ClassC, declared=! */ #this) → () → void
   return () → void => imp::ExtensionTypeC|method1(#this);
 static extension-type-member method ExtensionTypeC|method1(lowered final imp::ExtensionTypeC% /* erasure=imp::ClassC, declared=! */ #this) → void {
@@ -876,9 +876,9 @@ static extension-type-member method ExtensionTypeJ|constructor#(initializing-for
 }
 static extension-type-member synthetic method ExtensionTypeJ|constructor#_#new#tearOff(imp::ClassJ i) → imp::ExtensionTypeJ% /* erasure=imp::ClassJ, declared=! */
   return imp::ExtensionTypeJ|constructor#(i);
-static extension-type-member method ExtensionTypeJ|method4(lowered final imp::ExtensionTypeJ% /* erasure=imp::ClassJ, declared=! */ #this) → void {}
 static extension-type-member method ExtensionTypeJ|get#method4(lowered final imp::ExtensionTypeJ% /* erasure=imp::ClassJ, declared=! */ #this) → () → void
   return () → void => imp::ExtensionTypeJ|method4(#this);
+static extension-type-member method ExtensionTypeJ|method4(lowered final imp::ExtensionTypeJ% /* erasure=imp::ClassJ, declared=! */ #this) → void {}
 static extension-type-member method ExtensionTypeK|constructor#(initializing-formal imp::ClassK i) → imp::ExtensionTypeK% /* erasure=imp::ClassK, declared=! */ {
   lowered final imp::ExtensionTypeK% /* erasure=imp::ClassK, declared=! */ #this = i;
   return #this;
@@ -908,12 +908,12 @@ static extension-type-member method ExtensionTypeN|constructor#(initializing-for
 static extension-type-member synthetic method ExtensionTypeN|constructor#_#new#tearOff(imp::ClassN i) → imp::ExtensionTypeN% /* erasure=imp::ClassN, declared=! */
   return imp::ExtensionTypeN|constructor#(i);
 static extension-type-member method ExtensionTypeN|set#property(lowered final imp::ExtensionTypeN% /* erasure=imp::ClassN, declared=! */ #this, core::int value) → void {}
-static extension-type-member synthetic method ExtensionTypeLN|constructor#_#new#tearOff(imp::ClassLN i) → imp::ExtensionTypeLN /* erasure=imp::ClassLN */
-  return imp::ExtensionTypeLN|constructor#(i);
 static extension-type-member method ExtensionTypeLN|constructor#(initializing-formal imp::ClassLN i) → imp::ExtensionTypeLN /* erasure=imp::ClassLN */ {
   lowered final imp::ExtensionTypeLN /* erasure=imp::ClassLN */ #this = i;
   return #this;
 }
+static extension-type-member synthetic method ExtensionTypeLN|constructor#_#new#tearOff(imp::ClassLN i) → imp::ExtensionTypeLN /* erasure=imp::ClassLN */
+  return imp::ExtensionTypeLN|constructor#(i);
 
 
 Extra constant evaluation status:

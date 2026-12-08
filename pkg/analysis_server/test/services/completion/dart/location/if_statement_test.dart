@@ -35,6 +35,10 @@ int f01() => 0;
 ''');
     assertResponse(r'''
 suggestions
+  final
+    kind: keyword
+  var
+    kind: keyword
   A1
     kind: class
   c01
@@ -43,13 +47,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  final
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -79,12 +79,12 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: topLevelVariable
   A03
     kind: topLevelVariable
+  A01
+    kind: constructorInvocation
   A04
     kind: functionInvocation
   false
@@ -104,8 +104,6 @@ void f() { if (true) {} else ^ }
 suggestions
   if
     kind: keyword
-  return
-    kind: keyword
   assert
     kind: keyword
   const
@@ -123,6 +121,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  return
     kind: keyword
   switch
     kind: keyword
@@ -187,13 +187,13 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -582,16 +582,16 @@ suggestions
 void f() { if (true) {} e^ }
 ''');
     assertResponse(r'''
-location: IfStatement_afterThen
-locationOpType: Block_statement
+location: ifStatementAfterThen
+locationOpType: blockStatement
 replacement
   left: 1
 suggestions
   return
     kind: keyword
-  assert
-    kind: keyword
   else
+    kind: keyword
+  assert
     kind: keyword
   false
     kind: keyword
@@ -651,28 +651,28 @@ void f(bool b) {
 }
 ''');
     assertResponse(r'''
-location: Block_statement
-locationOpType: Block_statement
+location: blockStatement
+locationOpType: blockStatement
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -703,24 +703,24 @@ void f(bool a, bool b) {
 }
 ''');
     assertResponse(r'''
-location: IfStatement_afterThen
-locationOpType: Block_statement
+location: ifStatementAfterThen
+locationOpType: blockStatement
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  else
+    kind: keyword
+  try
     kind: keyword
   var
     kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
-    kind: keyword
-  try
+  throw
     kind: keyword
   assert
     kind: keyword
@@ -730,13 +730,13 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  else
-    kind: keyword
   false
     kind: keyword
   late
     kind: keyword
   null
+    kind: keyword
+  switch
     kind: keyword
   true
     kind: keyword
@@ -755,24 +755,24 @@ void f(bool b) {
 }
 ''');
     assertResponse(r'''
-location: IfStatement_afterThen
-locationOpType: Block_statement
+location: ifStatementAfterThen
+locationOpType: blockStatement
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  else
+    kind: keyword
+  try
     kind: keyword
   var
     kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
-    kind: keyword
-  try
+  throw
     kind: keyword
   assert
     kind: keyword
@@ -782,13 +782,13 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  else
-    kind: keyword
   false
     kind: keyword
   late
     kind: keyword
   null
+    kind: keyword
+  switch
     kind: keyword
   true
     kind: keyword

@@ -23,9 +23,9 @@ extension Extension1 on core::int {
   method method1 = mai::Extension1|method1;
   method tearoff method1 = mai::Extension1|get#method1;
 }
-static extension-member method Extension1|method1(lowered final core::int #this) → dynamic {}
 static extension-member method Extension1|get#method1(lowered final core::int #this) → () → dynamic
   return () → dynamic => mai::Extension1|method1(#this);
+static extension-member method Extension1|method1(lowered final core::int #this) → dynamic {}
 
 library;
 import self as test;
@@ -35,6 +35,6 @@ extension Extension2 on core::String {
   method method2 = test::Extension2|method2;
   method tearoff method2 = test::Extension2|get#method2;
 }
-static extension-member method Extension2|method2(lowered final core::String #this) → dynamic {}
 static extension-member method Extension2|get#method2(lowered final core::String #this) → () → dynamic
   return () → dynamic => test::Extension2|method2(#this);
+static extension-member method Extension2|method2(lowered final core::String #this) → dynamic {}

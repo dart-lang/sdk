@@ -30,11 +30,11 @@ suggestions
     kind: parameter
   b0
     kind: parameter
-  true
+  null
     kind: keyword
   false
     kind: keyword
-  null
+  true
     kind: keyword
   this
     kind: keyword

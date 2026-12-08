@@ -19,17 +19,17 @@ f() => [for (var e in c) ^];
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
     kind: keyword
-  if
+  for
     kind: keyword
   const
-    kind: keyword
-  for
     kind: keyword
   switch
     kind: keyword

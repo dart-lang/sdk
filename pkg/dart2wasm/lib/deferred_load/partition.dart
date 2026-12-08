@@ -26,6 +26,7 @@ export 'import_set.dart' show Part;
 Partitioning partitionAppplication(
   CoreTypes coreTypes,
   Component component,
+  ClosedWorldClassHierarchy classHierarchy,
   bool assertsEnabled,
   DeferredModuleLoadingMap loadingMap,
   Set<Reference> roots, {
@@ -66,8 +67,6 @@ Partitioning partitionAppplication(
     }
   }
 
-  final classHierarchy =
-      ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy;
   final devirtualizionOracle = DevirtualizionOracle(
     directCallMetadata,
     procedureAttributeMetadata,

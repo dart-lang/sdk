@@ -20,6 +20,17 @@ class SizedBoxForWhitespaceTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.sized_box_for_whitespace;
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+Container f() => .[!new!](
+  height: 10,
+  child: Row(),
+);
+''');
+  }
+
   test_hasChild() async {
     await assertNoDiagnostics(r'''
 import 'package:flutter/widgets.dart';

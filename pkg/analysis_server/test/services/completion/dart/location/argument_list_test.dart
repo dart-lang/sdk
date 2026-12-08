@@ -25,11 +25,11 @@ void f() {foo(bar: ^);}
 ''');
     assertResponse(r'''
 suggestions
-  const
-    kind: keyword
   true
     kind: keyword
   false
+    kind: keyword
+  const
     kind: keyword
   null
     kind: keyword
@@ -116,13 +116,13 @@ void f() {foo(^);}
 suggestions
   const
     kind: keyword
-  true
-    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   switch
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -234,13 +234,13 @@ void f(dynamic o) => f(^);
 suggestions
   const
     kind: keyword
-  true
-    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   switch
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -251,11 +251,11 @@ void f(Object? o) => f(^);
 ''');
     assertResponse(r'''
 suggestions
-  true
-    kind: keyword
   false
     kind: keyword
   null
+    kind: keyword
+  true
     kind: keyword
   const
     kind: keyword
@@ -270,9 +270,9 @@ void f(Object o) => f(^);
 ''');
     assertResponse(r'''
 suggestions
-  true
-    kind: keyword
   false
+    kind: keyword
+  true
     kind: keyword
   const
     kind: keyword
@@ -506,13 +506,13 @@ void f() {foo(^);}
 suggestions
   const
     kind: keyword
-  true
-    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   switch
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -658,15 +658,15 @@ suggestions
     kind: class
   this
     kind: keyword
+  required
+    kind: keyword
+  super
+    kind: keyword
   void
     kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  required
-    kind: keyword
-  super
     kind: keyword
 ''');
   }
@@ -705,17 +705,17 @@ class C<LocalType> {
 suggestions
   this
     kind: keyword
-  void
-    kind: keyword
-  LocalType
-    kind: typeParameter
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
   required
     kind: keyword
   super
+    kind: keyword
+  LocalType
+    kind: typeParameter
+  void
+    kind: keyword
+  covariant
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }

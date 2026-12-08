@@ -358,6 +358,27 @@ int value = 1.twice;
 ''');
   }
 
+  test_library_extension_sameNameAsClassInOtherImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+extension E on int {
+  void foo() {}
+}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+class E {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+//     ^^^^^^^^
+// [diag.unusedImport] Unused import: 'b.dart'.
+
+void f() {
+  0.foo();
+}
+''');
+  }
+
   test_library_extension_static_field() async {
     newFile('$testPackageLibPath/lib1.dart', r'''
 extension E on String {

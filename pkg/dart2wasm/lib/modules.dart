@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:kernel/ast.dart';
+import 'package:kernel/class_hierarchy.dart';
 import 'package:kernel/core_types.dart';
 
 import 'compiler_options.dart';
@@ -204,6 +205,7 @@ class DefaultModuleStrategy extends ModuleStrategy {
   @override
   Future<void> processComponentAfterTfa(
     DeferredModuleLoadingMap loadingMap,
+    ClosedWorldClassHierarchy classHierarchy,
   ) async {}
 }
 
@@ -219,7 +221,10 @@ bool containsWasmExport(CoreTypes coreTypes, Library lib) {
 abstract class ModuleStrategy {
   void addEntryPoints();
   void prepareComponent();
-  Future<void> processComponentAfterTfa(DeferredModuleLoadingMap loadingMap);
+  Future<void> processComponentAfterTfa(
+    DeferredModuleLoadingMap loadingMap,
+    ClosedWorldClassHierarchy classHierarchy,
+  );
   ModuleOutputData buildModuleOutputData();
 }
 

@@ -126,10 +126,10 @@ extension type ET<X4 extends dynamic>(X4% x4) {
 static field dynamic topLevelField;
 static field dynamic Extension|staticField;
 static field dynamic ExtensionType|staticField;
-static extension-member method Extension|instanceMethod<T13 extends dynamic, T14 extends dynamic>(lowered final self::Class<self::Extension|instanceMethod::T13%> #this, self::Extension|instanceMethod::T13% t13, self::Extension|instanceMethod::T14% t14) → void
-  ;
 static extension-member method Extension|get#instanceMethod<T13 extends dynamic>(lowered final self::Class<self::Extension|get#instanceMethod::T13%> #this) → <T14 extends dynamic>(self::Extension|get#instanceMethod::T13%, T14%) → void
   return <T14 extends dynamic>(self::Extension|get#instanceMethod::T13% t13, T14% t14) → void => self::Extension|instanceMethod<self::Extension|get#instanceMethod::T13%, T14%>(#this, t13, t14);
+static extension-member method Extension|instanceMethod<T13 extends dynamic, T14 extends dynamic>(lowered final self::Class<self::Extension|instanceMethod::T13%> #this, self::Extension|instanceMethod::T13% t13, self::Extension|instanceMethod::T14% t14) → void
+  ;
 static extension-member method Extension|staticMethod<T15 extends dynamic>(self::Extension|staticMethod::T15% t15) → void
   ;
 static extension-type-member method ExtensionType|constructor#<T16 extends dynamic>(initializing-formal self::ExtensionType|constructor#::T16% t16) → self::ExtensionType<self::ExtensionType|constructor#::T16%>% /* erasure=self::ExtensionType|constructor#::T16%, declared=! */
@@ -144,10 +144,10 @@ static extension-type-member method ExtensionType|constructor#fact<T16 extends d
   return self::ExtensionType|constructor#<self::ExtensionType|constructor#fact::T16%>(t16);
 static extension-type-member synthetic method ExtensionType|constructor#_#fact#tearOff<T16 extends dynamic>(self::ExtensionType|constructor#_#fact#tearOff::T16% t16) → self::ExtensionType<self::ExtensionType|constructor#_#fact#tearOff::T16%>% /* erasure=self::ExtensionType|constructor#_#fact#tearOff::T16%, declared=! */
   return self::ExtensionType|constructor#<self::ExtensionType|constructor#_#fact#tearOff::T16%>(t16);
-static extension-type-member method ExtensionType|instanceMethod<T16 extends dynamic, T17 extends dynamic>(lowered final self::ExtensionType<self::ExtensionType|instanceMethod::T16%>% /* erasure=self::ExtensionType|instanceMethod::T16%, declared=! */ #this, self::ExtensionType|instanceMethod::T16% t16, self::ExtensionType|instanceMethod::T17% t17) → void
-  ;
 static extension-type-member method ExtensionType|get#instanceMethod<T16 extends dynamic>(lowered final self::ExtensionType<self::ExtensionType|get#instanceMethod::T16%>% /* erasure=self::ExtensionType|get#instanceMethod::T16%, declared=! */ #this) → <T17 extends dynamic>(self::ExtensionType|get#instanceMethod::T16%, T17%) → void
   return <T17 extends dynamic>(self::ExtensionType|get#instanceMethod::T16% t16, T17% t17) → void => self::ExtensionType|instanceMethod<self::ExtensionType|get#instanceMethod::T16%, T17%>(#this, t16, t17);
+static extension-type-member method ExtensionType|instanceMethod<T16 extends dynamic, T17 extends dynamic>(lowered final self::ExtensionType<self::ExtensionType|instanceMethod::T16%>% /* erasure=self::ExtensionType|instanceMethod::T16%, declared=! */ #this, self::ExtensionType|instanceMethod::T16% t16, self::ExtensionType|instanceMethod::T17% t17) → void
+  ;
 static extension-type-member method ExtensionType|staticMethod<T18 extends dynamic>(self::ExtensionType|staticMethod::T18% t18) → void
   ;
 static method topLevelMethod<T19 extends dynamic>(self::topLevelMethod::T19% t19) → void

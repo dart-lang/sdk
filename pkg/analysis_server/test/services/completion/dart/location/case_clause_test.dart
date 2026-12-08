@@ -23,17 +23,17 @@ var v = [ if (o case ^) ];
 ''');
     assertResponse(r'''
 suggestions
+  final
+    kind: keyword
+  var
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
-  final
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -46,17 +46,17 @@ void f(Object o) {
 ''');
     assertResponse(r'''
 suggestions
+  final
+    kind: keyword
+  var
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
-  final
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -80,10 +80,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -105,10 +105,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -132,10 +132,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -241,17 +241,17 @@ void f() {switch(1) {case 1:^}}
 suggestions
   return
     kind: keyword
+  break
+    kind: keyword
   if
     kind: keyword
   final
     kind: keyword
-  for
-    kind: keyword
   throw
     kind: keyword
-  assert
+  var
     kind: keyword
-  break
+  assert
     kind: keyword
   case
     kind: keyword
@@ -265,6 +265,8 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  for
+    kind: keyword
   late
     kind: keyword
   null
@@ -274,8 +276,6 @@ suggestions
   true
     kind: keyword
   try
-    kind: keyword
-  var
     kind: keyword
   void
     kind: keyword
@@ -320,17 +320,17 @@ class A{foo() {switch(1) {case 1:^}}}
 suggestions
   return
     kind: keyword
+  break
+    kind: keyword
   if
     kind: keyword
   final
     kind: keyword
-  for
-    kind: keyword
   throw
     kind: keyword
-  assert
+  var
     kind: keyword
-  break
+  assert
     kind: keyword
   case
     kind: keyword
@@ -343,6 +343,8 @@ suggestions
   dynamic
     kind: keyword
   false
+    kind: keyword
+  for
     kind: keyword
   late
     kind: keyword
@@ -357,8 +359,6 @@ suggestions
   true
     kind: keyword
   try
-    kind: keyword
-  var
     kind: keyword
   void
     kind: keyword

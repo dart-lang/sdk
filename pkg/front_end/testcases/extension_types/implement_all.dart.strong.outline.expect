@@ -270,10 +270,10 @@ static extension-type-member method ET_FutureOr|constructor#(initializing-formal
   ;
 static extension-type-member synthetic method ET_FutureOr|constructor#_#new#tearOff(FutureOr<core::int>it) → self::ET_FutureOr% /* erasure=FutureOr<core::int>, declared=! */
   return self::ET_FutureOr|constructor#(it);
-static extension-type-member synthetic method ET_Extension|constructor#_#new#tearOff(core::int it) → self::ET_Extension% /* erasure=core::int, declared=! */
-  return self::ET_Extension|constructor#(it);
 static extension-type-member method ET_Extension|constructor#(initializing-formal core::int it) → self::ET_Extension% /* erasure=core::int, declared=! */
   ;
+static extension-type-member synthetic method ET_Extension|constructor#_#new#tearOff(core::int it) → self::ET_Extension% /* erasure=core::int, declared=! */
+  return self::ET_Extension|constructor#(it);
 static extension-type-member method ET_TypeVariable|constructor#<T extends core::Object? = dynamic>(initializing-formal self::ET_TypeVariable|constructor#::T% it) → self::ET_TypeVariable<self::ET_TypeVariable|constructor#::T%>% /* erasure=self::ET_TypeVariable|constructor#::T%, declared=! */
   ;
 static extension-type-member synthetic method ET_TypeVariable|constructor#_#new#tearOff<T extends core::Object? = dynamic>(self::ET_TypeVariable|constructor#_#new#tearOff::T% it) → self::ET_TypeVariable<self::ET_TypeVariable|constructor#_#new#tearOff::T%>% /* erasure=self::ET_TypeVariable|constructor#_#new#tearOff::T%, declared=! */

@@ -1664,6 +1664,8 @@ static extension-member method Extension|get#extensionStringProperty(lowered fin
 static extension-member method Extension|set#extensionStringProperty(lowered final self::Class #this, core::String value) → void {}
 static extension-member method Extension|get#extensionReadOnlyProperty(lowered final self::Class #this) → core::int
   return 0;
+static extension-member method Extension|get#test(lowered final self::Class #this) → () → dynamic
+  return () → dynamic => self::Extension|test(#this);
 static extension-member method Extension|test(lowered final self::Class #this) → dynamic {
   for (final core::int #t154 in <core::int>[1]) {
     invalid-expression "pkg/front_end/testcases/general/for_in.dart:504:15: Error: The element in a for-in loop must be an identifier or a local variable declaration.
@@ -1818,8 +1820,6 @@ Try using an existing variable or a variable declaration.
     core::print(self::Extension|lateFinalStaticField);
   }
 }
-static extension-member method Extension|get#test(lowered final self::Class #this) → () → dynamic
-  return () → dynamic => self::Extension|test(#this);
 static extension-member method Extension|extensionMethod(lowered final self::Class #this) → dynamic {
   for (final core::int #t185 in <core::int>[1]) {
     #this.{self::Class::intField} = #t185;

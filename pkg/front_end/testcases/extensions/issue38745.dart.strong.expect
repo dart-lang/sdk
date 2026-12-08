@@ -74,6 +74,8 @@ static abstract extension-member method ext|set#field<T extends core::Object? = 
 static abstract extension-member method ext|get#property<T extends core::Object? = dynamic>(lowered self::C<self::ext|get#property::T%> #this) → core::int;
 static extension-member method ext|set#property<T extends core::Object? = dynamic>(lowered final self::C<self::ext|set#property::T%> #this, core::int value) → void {}
 static abstract extension-member method ext|get#property2<T extends core::Object? = dynamic>(lowered self::C<self::ext|get#property2::T%> #this) → core::int;
+static extension-member method ext|get#method<T extends core::Object? = dynamic>(lowered final self::C<self::ext|get#method::T%> #this) → () → dynamic
+  return () → dynamic => self::ext|method<self::ext|get#method::T%>(#this);
 static extension-member method ext|method<T extends core::Object? = dynamic>(lowered final self::C<self::ext|method::T%> #this) → dynamic {
   invalid-expression "pkg/front_end/testcases/extensions/issue38745.dart:19:5: Error: Undefined name 'field'.
     field;
@@ -94,8 +96,6 @@ static extension-member method ext|method<T extends core::Object? = dynamic>(low
     property2 = 23;
     ^^^^^^^^^";
 }
-static extension-member method ext|get#method<T extends core::Object? = dynamic>(lowered final self::C<self::ext|get#method::T%> #this) → () → dynamic
-  return () → dynamic => self::ext|method<self::ext|get#method::T%>(#this);
 static method main() → dynamic {}
 static method errors() → dynamic {
   self::C<core::int> c = new self::C::•<core::int>();

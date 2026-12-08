@@ -28,15 +28,15 @@ static extension-member method _extension#0|get#getter(lowered final core::int #
   ;
 static extension-member method _extension#0|set#setter(lowered final core::int #this, wildcard dynamic _#wc0#formal) → void
   ;
-static extension-member method _extension#0|method(lowered final core::int #this) → dynamic
-  ;
 static extension-member method _extension#0|get#method(lowered final core::int #this) → () → dynamic
   return () → dynamic => self::_extension#0|method(#this);
+static extension-member method _extension#0|method(lowered final core::int #this) → dynamic
+  ;
 static extension-member method _extension#1|get#getter(lowered final self::Class #this) → core::String
   ;
 static extension-member method _extension#1|set#setter(lowered final self::Class #this, wildcard core::String _#wc2#formal) → void
   ;
-static extension-member method _extension#1|method(lowered final self::Class #this) → void
-  ;
 static extension-member method _extension#1|get#method(lowered final self::Class #this) → () → void
   return () → void => self::_extension#1|method(#this);
+static extension-member method _extension#1|method(lowered final self::Class #this) → void
+  ;

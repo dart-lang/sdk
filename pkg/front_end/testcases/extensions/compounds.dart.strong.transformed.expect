@@ -71,6 +71,8 @@ static extension-member method ClassExtension|get#property(lowered final self::C
 static extension-member method ClassExtension|set#property(lowered final self::Class #this, self::Number value) → void {
   #this.{self::Class::field} = value;
 }
+static extension-member method ClassExtension|get#testImplicitProperties(lowered final self::Class #this) → () → dynamic
+  return () → dynamic => self::ClassExtension|testImplicitProperties(#this);
 static extension-member method ClassExtension|testImplicitProperties(lowered final self::Class #this) → dynamic {
   self::Number n0 = new self::Number::•(0);
   self::Number n1 = new self::Number::•(1);
@@ -106,13 +108,13 @@ static extension-member method ClassExtension|testImplicitProperties(lowered fin
   self::ClassExtension|set#property(#this, self::NumberExtension|-(self::ClassExtension|get#property(#this), 1));
   self::expect(n0, self::ClassExtension|get#property(#this));
 }
-static extension-member method ClassExtension|get#testImplicitProperties(lowered final self::Class #this) → () → dynamic
-  return () → dynamic => self::ClassExtension|testImplicitProperties(#this);
 static extension-member method IntClassExtension|get#property(lowered final self::IntClass #this) → core::int
   return #this.{self::IntClass::field}{core::int};
 static extension-member method IntClassExtension|set#property(lowered final self::IntClass #this, core::int value) → void {
   #this.{self::IntClass::field} = value;
 }
+static extension-member method IntClassExtension|get#testImplicitProperties(lowered final self::IntClass #this) → () → dynamic
+  return () → dynamic => self::IntClassExtension|testImplicitProperties(#this);
 static extension-member method IntClassExtension|testImplicitProperties(lowered final self::IntClass #this) → dynamic {
   core::int n0 = 0;
   core::int n1 = 1;
@@ -148,8 +150,6 @@ static extension-member method IntClassExtension|testImplicitProperties(lowered 
   self::IntClassExtension|set#property(#this, self::IntClassExtension|get#property(#this).{core::num::-}(1){(core::num) → core::int});
   self::expect(n0, self::IntClassExtension|get#property(#this));
 }
-static extension-member method IntClassExtension|get#testImplicitProperties(lowered final self::IntClass #this) → () → dynamic
-  return () → dynamic => self::IntClassExtension|testImplicitProperties(#this);
 static method main() → dynamic {
   self::testLocals();
   self::testProperties();

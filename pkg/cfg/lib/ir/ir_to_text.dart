@@ -251,9 +251,17 @@ final class IrToText extends VoidInstructionVisitor {
     AllocateRecord() => 'AllocateRecord ${instr.type}',
     FfiNativeAddress() => 'FfiNativeAddress ${instr.nativeAnnotation}',
     FfiCall() =>
-      'FfiCall ${instr.function} ${instr.isLeaf ? 'leaf ' : ''}${instr.returnType.name}(${instr.argumentTypes.map((t) => t.name).join(', ')})',
+      'FfiCall ${instr.function} ${instr.isLeaf ? 'leaf ' : ''}${_ffiCallSignature(instr)}',
     _ => instr.runtimeType.toString(),
   };
+
+  String _ffiCallSignature(FfiCall instr) {
+    final args = [
+      for (var i = 0; i < instr.argumentTypes.length; ++i)
+        '${i == instr.varArgsIndex ? 'varargs ' : ''}${instr.argumentTypes[i].name}',
+    ];
+    return '${instr.returnType.name}(${args.join(', ')})';
+  }
 }
 
 /// Line and column positions of an [Instruction] in textual IR output.

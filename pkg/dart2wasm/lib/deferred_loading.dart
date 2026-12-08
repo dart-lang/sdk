@@ -48,6 +48,7 @@ class DeferredLoadingModuleStrategy extends ModuleStrategy {
   @override
   Future<void> processComponentAfterTfa(
     DeferredModuleLoadingMap loadingMap,
+    ClosedWorldClassHierarchy classHierarchy,
   ) async {
     if (loadingMap.moduleMap.length == 1) {
       // No deferred imports, use a monolithic module.
@@ -67,6 +68,7 @@ class DeferredLoadingModuleStrategy extends ModuleStrategy {
     final partition = partitionAppplication(
       coreTypes,
       component,
+      classHierarchy,
       options.translatorOptions.enableAsserts,
       loadingMap,
       findWasmRoots(coreTypes, component),
@@ -216,6 +218,7 @@ class StressTestModuleStrategy extends ModuleStrategy {
   @override
   Future<void> processComponentAfterTfa(
     DeferredModuleLoadingMap loadingMap,
+    ClosedWorldClassHierarchy classHierarchy,
   ) async {
     final moduleBuilder = ModuleMetadataBuilder(options);
     final mainModule = moduleBuilder.buildModuleMetadata();

@@ -185,8 +185,8 @@ To accept the current state change the expectation to
 
     response = CompletionResponseForTesting(
       requestOffset: driver.completionOffset,
-      requestLocationName: dartRequest?.collectorLocationName,
-      opTypeLocationName: dartRequest?.opType.completionLocation,
+      requestLocationName: dartRequest?.collectorLocation?.name,
+      opTypeLocationName: dartRequest?.opType.completionLocation?.name,
       replacementOffset: driver.replacementOffset,
       replacementLength: driver.replacementLength,
       isIncomplete: false, // TODO(scheglov): not correct

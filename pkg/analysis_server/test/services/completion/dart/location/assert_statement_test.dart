@@ -22,8 +22,8 @@ void f(int v01) {
 ''');
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
-location: AssertStatement_condition
-locationOpType: AssertStatement_condition
+location: assertStatementCondition
+locationOpType: assertStatementCondition
 suggestions
   v01
     kind: parameter
@@ -48,8 +48,8 @@ void f(int v01) {
 ''');
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
-location: AssertStatement_condition
-locationOpType: AssertStatement_condition
+location: assertStatementCondition
+locationOpType: assertStatementCondition
 suggestions
   v01
     kind: parameter
@@ -74,7 +74,7 @@ void f(int v01) {
 ''');
     printerConfiguration.withLocationName = true;
     assertResponse(r'''
-location: AssertStatement_condition
+location: assertStatementCondition
 suggestions
   v01
     kind: parameter

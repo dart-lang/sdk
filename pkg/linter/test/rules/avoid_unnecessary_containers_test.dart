@@ -29,6 +29,22 @@ Widget f() {
 ''');
   }
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+Container f() => .[!new!](child: Row());
+''');
+  }
+
+  test_dotShorthand_notContainer() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/widgets.dart';
+
+SizedBox f() => .new(child: Row());
+''');
+  }
+
   test_noArguments() async {
     await assertNoDiagnostics(r'''
 import 'package:flutter/widgets.dart';

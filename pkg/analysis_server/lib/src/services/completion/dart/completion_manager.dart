@@ -9,10 +9,12 @@ import 'package:analysis_server/src/computer/computer_documentation.dart';
 import 'package:analysis_server/src/protocol_server.dart';
 import 'package:analysis_server/src/provisional/completion/completion_core.dart';
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_state.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/in_scope_completion_pass.dart';
 import 'package:analysis_server/src/services/completion/dart/not_imported_completion_pass.dart';
+import 'package:analysis_server/src/services/completion/dart/optype.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_collector.dart';
@@ -39,7 +41,6 @@ import 'package:analyzer/src/util/performance/operation_performance.dart';
 import 'package:analyzer/src/utilities/completion_matcher.dart';
 import 'package:analyzer/src/utilities/fuzzy_matcher.dart';
 import 'package:analyzer_plugin/src/utilities/completion/completion_target.dart';
-import 'package:analyzer_plugin/src/utilities/completion/optype.dart';
 
 /// Class that tracks how much time budget we have left.
 class CompletionBudget {
@@ -130,7 +131,7 @@ class DartCompletionManager {
           suggestUris: suggestUris,
         );
         pass.computeSuggestions();
-        state.request.collectorLocationName = collector.completionLocation;
+        state.request.collectorLocation = collector.completionLocation;
         return pass.notImportedOperations;
       });
 
@@ -289,8 +290,8 @@ class DartCompletionRequest {
   /// The compilation unit in which completion is being requested.
   final CompilationUnit unit;
 
-  /// The location name from [SuggestionCollector].
-  String? collectorLocationName;
+  /// The location from [SuggestionCollector].
+  CompletionLocation? collectorLocation;
 
   bool _aborted = false;
 

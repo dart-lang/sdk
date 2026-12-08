@@ -72,17 +72,17 @@ class C0 {}
 suggestions
   C0
     kind: class
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
   final
     kind: keyword
   super
     kind: keyword
+  var
+    kind: keyword
   this
     kind: keyword
-  var
+  covariant
+    kind: keyword
+  dynamic
     kind: keyword
   void
     kind: keyword
@@ -146,9 +146,9 @@ void f() {
     assertResponse(r'''
 suggestions
   E0
-    kind: extensionType
-  E0
     kind: constructorInvocation
+  E0
+    kind: extensionType
 ''');
   }
 

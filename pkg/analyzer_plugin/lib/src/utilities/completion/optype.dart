@@ -14,16 +14,19 @@ import 'package:analyzer_plugin/src/utilities/completion/completion_target.dart'
 import 'package:analyzer_plugin/src/utilities/extensions/token.dart';
 import 'package:collection/collection.dart';
 
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 typedef SuggestionsFilter = int? Function(DartType dartType, int relevance);
 
 /// We are in a [PatternField] without the getter name specified, e.g.
 /// `if (x case A(: ^))`, we want to start a [PatternVariableDeclaration],
 /// and to do this we want `final` or `var`.
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 class NamedPatternFieldWantsFinalOrVar {}
 
 /// We are in a [PatternField], inside a [PatternVariableDeclaration]
 /// `if (x case A(: var ^))`, or in the name of it `if (x case A(^: 0))`.
 /// So, we want a name of a getter from [matchedType].
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 class NamedPatternFieldWantsName {
   /// The type from which getters should be suggested.
   final DartType matchedType;
@@ -37,6 +40,7 @@ class NamedPatternFieldWantsName {
 /// An [AstVisitor] for determining whether top level suggestions or invocation
 /// suggestions should be made based upon the type of node in which the
 /// suggestions were requested.
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 class OpType {
   /// Indicates whether constructor suggestions should be included.
   bool includeConstructorSuggestions = false;

@@ -9755,7 +9755,7 @@ class UnaryDoubleOpInstr
   DISALLOW_COPY_AND_ASSIGN(UnaryDoubleOpInstr);
 };
 
-class CheckStackOverflowInstr : public TemplateInstruction<0, NoThrow> {
+class CheckStackOverflowInstr : public TemplateInstruction<0, Throws> {
  public:
   enum Kind {
     // kOsrAndPreemption stack overflow checks are emitted in both unoptimized
@@ -9796,6 +9796,11 @@ class CheckStackOverflowInstr : public TemplateInstruction<0, NoThrow> {
   virtual Instruction* Canonicalize(FlowGraph* flow_graph);
 
   virtual bool HasUnknownSideEffects() const { return false; }
+
+  // Stack overflow checks may throw, but they do not have visible effects
+  // that should block hoisting loop-invariant instructions over them.
+  // CanEliminate() below prevents DCE from removing them.
+  virtual bool MayHaveVisibleEffect() const { return false; }
 
   virtual bool CanEliminate(const BlockEntryInstr* block) const {
     return false;

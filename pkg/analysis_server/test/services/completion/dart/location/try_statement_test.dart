@@ -23,18 +23,18 @@ mixin TryStatementTestCases on AbstractCompletionDriverTest {
 void f() {try {} catch (e) {} c^}
 ''');
     assertResponse(r'''
-location: TryStatement_catch
-locationOpType: Block_statement
+location: tryStatementCatch
+locationOpType: blockStatement
 replacement
   left: 1
 suggestions
-  switch
-    kind: keyword
   catch
     kind: keyword
   const
     kind: keyword
   dynamic
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -47,13 +47,13 @@ void f() {try {} on SomeException {} c^}
 replacement
   left: 1
 suggestions
-  switch
-    kind: keyword
   catch
     kind: keyword
   const
     kind: keyword
   dynamic
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -68,21 +68,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -92,13 +92,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -115,28 +115,28 @@ suggestions
 void f() {try {} catch (e) {} ^}
 ''');
     assertResponse(r'''
-location: TryStatement_catch
-locationOpType: Block_statement
+location: tryStatementCatch
+locationOpType: blockStatement
 suggestions
   return
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -146,13 +146,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -173,21 +173,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -197,13 +197,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -224,21 +224,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -248,13 +248,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -275,21 +275,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -299,13 +299,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -327,21 +327,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -351,13 +351,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -413,8 +413,8 @@ suggestions
 void f() {try {} ^}
 ''');
     assertResponse(r'''
-location: TryStatement_try
-locationOpType: Block_statement
+location: tryStatementTry
+locationOpType: blockStatement
 suggestions
   catch
     kind: keyword
@@ -457,7 +457,7 @@ suggestions
 void f() {try {} ^ finally {}}
 ''');
     assertResponse(r'''
-location: TryStatement_try
+location: tryStatementTry
 suggestions
   catch
     kind: keyword
@@ -521,7 +521,7 @@ suggestions
 void f() {try {} catch (e) {} ^ finally {}}
 ''');
     assertResponse(r'''
-location: TryStatement_catch
+location: tryStatementCatch
 suggestions
   catch
     kind: keyword
@@ -536,28 +536,28 @@ suggestions
 void f() {try {} catch (e) {} finally {} ^}
 ''');
     assertResponse(r'''
-location: Block_statement
-locationOpType: Block_statement
+location: blockStatement
+locationOpType: blockStatement
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword

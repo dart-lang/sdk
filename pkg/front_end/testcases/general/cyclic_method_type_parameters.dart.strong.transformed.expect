@@ -61,9 +61,9 @@ extension type ExtensionType(core::int i) {
   constructor tearoff • = self::ExtensionType|constructor#_#new#tearOff;
 }
 static method topLevelMethod<T extends self::topLevelMethod::S% = dynamic, S extends invalid-type = dynamic>() → void {}
-static extension-member method Extension|instanceMethod<T extends self::Extension|instanceMethod::S% = dynamic, S extends invalid-type = dynamic>(lowered final core::int #this) → void {}
 static extension-member method Extension|get#instanceMethod(lowered final core::int #this) → <T extends S% = dynamic, S extends invalid-type = dynamic>() → void
   return <T extends S% = dynamic, S extends invalid-type = dynamic>() → void => self::Extension|instanceMethod<T%, S%>(#this);
+static extension-member method Extension|instanceMethod<T extends self::Extension|instanceMethod::S% = dynamic, S extends invalid-type = dynamic>(lowered final core::int #this) → void {}
 static extension-member method Extension|staticMethod<T extends self::Extension|staticMethod::S% = dynamic, S extends invalid-type = dynamic>() → void {}
 static extension-type-member method ExtensionType|constructor#(initializing-formal core::int i) → self::ExtensionType% /* erasure=core::int, declared=! */ {
   lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this = i;
@@ -71,7 +71,7 @@ static extension-type-member method ExtensionType|constructor#(initializing-form
 }
 static extension-type-member synthetic method ExtensionType|constructor#_#new#tearOff(core::int i) → self::ExtensionType% /* erasure=core::int, declared=! */
   return self::ExtensionType|constructor#(i);
-static extension-type-member method ExtensionType|instanceMethod<T extends self::ExtensionType|instanceMethod::S% = dynamic, S extends invalid-type = dynamic>(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType|get#instanceMethod(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → <T extends S% = dynamic, S extends invalid-type = dynamic>() → void
   return <T extends S% = dynamic, S extends invalid-type = dynamic>() → void => self::ExtensionType|instanceMethod<T%, S%>(#this);
+static extension-type-member method ExtensionType|instanceMethod<T extends self::ExtensionType|instanceMethod::S% = dynamic, S extends invalid-type = dynamic>(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType|staticMethod<T extends self::ExtensionType|staticMethod::S% = dynamic, S extends invalid-type = dynamic>() → void {}

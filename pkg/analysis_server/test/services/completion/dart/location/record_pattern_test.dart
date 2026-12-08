@@ -224,17 +224,17 @@ void f(Object o) {
 ''');
     assertResponse(r'''
 suggestions
+  null
+    kind: keyword
+  true
+    kind: keyword
   const
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -252,15 +252,15 @@ List<({int f01})> f() {
 suggestions
   |f01: |
     kind: namedArgument
-  const
+  null
     kind: keyword
   false
     kind: keyword
-  null
+  true
+    kind: keyword
+  const
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -278,15 +278,15 @@ List<({int f01})> f() {
 suggestions
   |f01: |
     kind: namedArgument
-  const
+  null
     kind: keyword
   false
     kind: keyword
-  null
+  true
+    kind: keyword
+  const
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -397,16 +397,16 @@ void f(({int f01, int f02, int g01}) x0) {
 ''');
     assertResponse(r'''
 suggestions
-  final
-    kind: keyword
-  var
-    kind: keyword
   var f01
     kind: identifier
   var f02
     kind: identifier
   var g01
     kind: identifier
+  final
+    kind: keyword
+  var
+    kind: keyword
 ''');
   }
 
@@ -459,14 +459,14 @@ void f(({int f01, int f02, int g01}) x0) {
 ''');
     assertResponse(r'''
 suggestions
-  final
-    kind: keyword
   final f01
     kind: identifier
   final f02
     kind: identifier
   final g01
     kind: identifier
+  final
+    kind: keyword
   var
     kind: keyword
 ''');
@@ -489,10 +489,10 @@ suggestions
     kind: identifier
   double g01
     kind: identifier
-  final
-    kind: keyword
   int f01
     kind: identifier
+  final
+    kind: keyword
   var
     kind: keyword
 ''');
@@ -513,14 +513,14 @@ void f(({int f01, String f02, double g01}) x0) {
 ''');
     assertResponse(r'''
 suggestions
-  final
-    kind: keyword
   final String f02
     kind: identifier
   final double g01
     kind: identifier
   final int f01
     kind: identifier
+  final
+    kind: keyword
   var
     kind: keyword
 ''');

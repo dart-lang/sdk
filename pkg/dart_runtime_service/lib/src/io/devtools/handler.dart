@@ -222,6 +222,21 @@ FutureOr<Handler> defaultHandler({
   };
 }
 
+/// Describes a failure to read the DevTools asset [file].
+///
+/// A DevTools build that is absent from the SDK is the common case. The
+/// exception on its own does not say so, and for a request to the DevTools
+/// root request.url.path is empty, so a 404 that quotes the request path
+/// names nothing at all.
+String _readFailureMessage(File file, Object error) {
+  final directory = file.parent;
+  if (!directory.existsSync()) {
+    return 'Could not read ${file.path}: ${directory.path} does not exist. '
+        'Has DevTools been built into this SDK?';
+  }
+  return 'Could not read ${file.path}: $error';
+}
+
 /// Serves [file] for all requests.
 ///
 /// For files with [contentType] 'text/html' and a provided [baseHref] value,
@@ -246,9 +261,7 @@ Future<Response> _serveStaticFile(
       try {
         fileBytes = file.readAsBytesSync();
       } catch (e) {
-        return Response.notFound(
-          'could not read file as bytes: ${request.url.path}',
-        );
+        return Response.notFound(_readFailureMessage(file, e));
       }
     }
     return Response.ok(fileBytes, headers: headers);
@@ -258,9 +271,7 @@ Future<Response> _serveStaticFile(
   try {
     contents = file.readAsStringSync();
   } catch (e) {
-    return Response.notFound(
-      'could not read file as String: ${request.url.path}',
-    );
+    return Response.notFound(_readFailureMessage(file, e));
   }
 
   if (baseHref != null) {

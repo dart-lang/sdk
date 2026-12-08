@@ -29,6 +29,18 @@ class Color {
 ''');
   }
 
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+library dart.ui;
+
+Color c = .new([!0x000000!]);
+
+class Color {
+  Color(int v);
+}
+''');
+  }
+
   test_dynamicArgument() async {
     await assertNoDiagnostics(r'''
 library dart.ui;

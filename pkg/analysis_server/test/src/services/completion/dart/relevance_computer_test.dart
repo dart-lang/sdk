@@ -4,6 +4,7 @@
 
 import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
@@ -71,7 +72,7 @@ class RelevanceComputerTest extends SingleUnitTest
     // Use basic relevance tables so we can test both included and missing
     // locations/element kinds.
     elementKindRelevance = {
-      'TestLocation': {
+      .blockStatement: {
         protocol.ElementKind.ENUM: const ProbabilityRange(
           lower: 0.1,
           upper: 0.5,
@@ -84,7 +85,7 @@ class RelevanceComputerTest extends SingleUnitTest
     };
     // The test file relevance is inverted so we can test the difference.
     testElementKindRelevance = {
-      'TestLocation': {
+      .blockStatement: {
         protocol.ElementKind.ENUM: const ProbabilityRange(
           lower: 0.0,
           upper: 0.0,
@@ -96,13 +97,13 @@ class RelevanceComputerTest extends SingleUnitTest
       },
     };
     keywordRelevance = {
-      'TestLocation': {
+      .blockStatement: {
         'return': const ProbabilityRange(lower: 0.1, upper: 0.5),
         'await': const ProbabilityRange(lower: 0.0, upper: 0.1),
       },
     };
     testKeywordRelevance = {
-      'TestLocation': {
+      .blockStatement: {
         'return': const ProbabilityRange(lower: 0.0, upper: 0.1),
         'await': const ProbabilityRange(lower: 0.1, upper: 0.5),
       },
@@ -142,7 +143,7 @@ void f() {
 }
 ''');
     var (computer, listener) = _createComputer(
-      completionLocation: 'TestLocation',
+      completionLocation: .blockStatement,
     );
     var relevance = computer.computeRelevance(_enumSuggestion);
 
@@ -163,13 +164,13 @@ void f() {
     await resolveTestCode('''
 class C {}
 extension E on int {}
-// extension type ET(int i) {}
+extension type ET(int i) {}
 void f() {
   ^
 }
 ''');
     var (computer, listener) = _createComputer(
-      completionLocation: 'TestLocation',
+      completionLocation: .blockStatement,
     );
     computer.computeRelevance(_classSuggestion);
     computer.computeRelevance(
@@ -179,22 +180,20 @@ void f() {
         matcherScore: 0.0,
       ),
     );
-    // TODO(dantup): Enable this when `EXTENSION_TYPE` is enabled in
-    //  `FeatureComputer`.
-    // computer.computeRelevance(
-    //   ExtensionTypeSuggestion(
-    //     importData: null,
-    //     element: findElement.extensionType('ET'),
-    //     matcherScore: 0.0,
-    //   ),
-    // );
+    computer.computeRelevance(
+      ExtensionTypeSuggestion(
+        importData: null,
+        element: findElement.extensionType('ET'),
+        matcherScore: 0.0,
+      ),
+    );
 
     expect(listener.missingLocations, isEmpty);
     expect(listener.missingTables, isEmpty);
     expect(listener.missingEntries, [
-      ('TestLocation', protocol.ElementKind.CLASS),
-      ('TestLocation', protocol.ElementKind.EXTENSION),
-      // ('TestLocation', protocol.ElementKind.EXTENSION_TYPE),
+      (CompletionLocation.blockStatement, protocol.ElementKind.CLASS),
+      (CompletionLocation.blockStatement, protocol.ElementKind.EXTENSION),
+      (CompletionLocation.blockStatement, protocol.ElementKind.EXTENSION_TYPE),
     ]);
   }
 
@@ -209,7 +208,7 @@ void f() {
 }
 ''');
     var (computer, listener) = _createComputer(
-      completionLocation: 'TestLocation',
+      completionLocation: .blockStatement,
     );
     var enumRelevance = computer.computeRelevance(_enumSuggestion);
     var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
@@ -231,12 +230,12 @@ void f() {
 }
 ''');
     var (computer, listener) = _createComputer(
-      completionLocation: 'MissingLocation',
+      completionLocation: .annotationName,
     );
     computer.computeRelevance(_classSuggestion);
 
     expect(listener.missingLocations, isEmpty);
-    expect(listener.missingTables, ['MissingLocation']);
+    expect(listener.missingTables, [CompletionLocation.annotationName]);
     expect(listener.missingEntries, isEmpty);
   }
 
@@ -248,7 +247,7 @@ void f() {
 }
 ''');
     var (computer, listener) = _createComputer(
-      completionLocation: 'TestLocation',
+      completionLocation: .blockStatement,
     );
     var relevance = computer.computeRelevance(_enumSuggestion);
 
@@ -259,7 +258,7 @@ void f() {
     // Only compare relative relevances, not exact values, which change whenever
     // the feature weights or relevance tables are tuned.
     var (missingTableComputer, _) = _createComputer(
-      completionLocation: 'MissingLocation',
+      completionLocation: .annotationName,
     );
     var missingTableRelevance = missingTableComputer.computeRelevance(
       _enumSuggestion,
@@ -279,7 +278,7 @@ void f() {
   /// [PreciseRelevance] values directly.
   Future<void> test_inheritanceDistance_preservesPrecision() async {
     elementKindRelevance = {
-      'TestLocation': {
+      .blockStatement: {
         protocol.ElementKind.FIELD: const ProbabilityRange(
           // Use a small range so the effect of the inheritance distance effect
           // is less than 1.
@@ -305,7 +304,7 @@ class A extends B {
   }
 }
 ''');
-    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var (computer, _) = _createComputer(completionLocation: .blockStatement);
     var classA = findElement.class_('A');
 
     /// Helper to get the relevance of a field by name.
@@ -333,7 +332,7 @@ class A extends B {
 
   Future<void> test_localFunction_distance() async {
     elementKindRelevance = {
-      'TestLocation': {
+      .blockStatement: {
         protocol.ElementKind.FUNCTION: const ProbabilityRange(
           lower: 0.1,
           upper: 0.2,
@@ -349,7 +348,7 @@ void outer() {
   ^
 }
 ''');
-    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var (computer, _) = _createComputer(completionLocation: .blockStatement);
 
     var closerRelevance = computer.computeRelevance(
       LocalFunctionSuggestion(
@@ -388,7 +387,7 @@ void f() {
   ^
 }
 ''');
-    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var (computer, _) = _createComputer(completionLocation: .blockStatement);
     var enumRelevance = computer.computeRelevance(_enumSuggestion);
     var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
     var returnRelevance = computer.computeRelevance(_returnSuggestion);
@@ -409,7 +408,7 @@ void f() {
   ^
 }
 ''');
-    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var (computer, _) = _createComputer(completionLocation: .blockStatement);
     var enumRelevance = computer.computeRelevance(_enumSuggestion);
     var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
     var returnRelevance = computer.computeRelevance(_returnSuggestion);
@@ -430,7 +429,7 @@ void f() {
   ^
 }
 ''');
-    var (computer, _) = _createComputer(completionLocation: 'TestLocation');
+    var (computer, _) = _createComputer(completionLocation: .blockStatement);
     var enumRelevance = computer.computeRelevance(_enumSuggestion);
     var mixinRelevance = computer.computeRelevance(_mixinSuggestion);
     var returnRelevance = computer.computeRelevance(_returnSuggestion);
@@ -442,7 +441,7 @@ void f() {
   }
 
   (RelevanceComputer, _RecordingSuggestionListener) _createComputer({
-    required String? completionLocation,
+    required CompletionLocation? completionLocation,
   }) {
     var request = DartCompletionRequest.forResolvedUnit(
       resolvedUnit: testAnalysisResult,
@@ -457,8 +456,8 @@ void f() {
 
 class _RecordingSuggestionListener implements SuggestionListener {
   final List<(AstNode, SyntacticEntity)> missingLocations = [];
-  final List<String> missingTables = [];
-  final List<(String, protocol.ElementKind)> missingEntries = [];
+  final List<CompletionLocation> missingTables = [];
+  final List<(CompletionLocation, protocol.ElementKind)> missingEntries = [];
 
   @override
   void builtCandidate(CandidateSuggestion candidate) {}
@@ -491,14 +490,14 @@ class _RecordingSuggestionListener implements SuggestionListener {
 
   @override
   void missingElementKindEntryFor(
-    String completionLocation,
+    CompletionLocation completionLocation,
     protocol.ElementKind elementKind,
   ) {
     missingEntries.add((completionLocation, elementKind));
   }
 
   @override
-  void missingElementKindTableFor(String completionLocation) {
+  void missingElementKindTableFor(CompletionLocation completionLocation) {
     missingTables.add(completionLocation);
   }
 }

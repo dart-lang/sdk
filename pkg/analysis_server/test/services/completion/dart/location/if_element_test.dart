@@ -43,17 +43,17 @@ f() => [if (true) 1 else ^];
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
     kind: keyword
-  if
+  const
     kind: keyword
   for
-    kind: keyword
-  const
     kind: keyword
   switch
     kind: keyword
@@ -70,11 +70,11 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }
@@ -110,6 +110,8 @@ void f(int i, int j) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -117,8 +119,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -139,11 +139,11 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }
@@ -156,8 +156,10 @@ void f(int i) {
 }
 ''');
     assertResponse(r'''
-location: IfElement_afterThen
+location: ifElementAfterThen
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -165,8 +167,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -185,6 +185,8 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -192,8 +194,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -212,6 +212,8 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -219,8 +221,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -239,6 +239,8 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -246,8 +248,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -266,19 +266,19 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: ListLiteral_element
+location: listLiteralElement
 suggestions
+  const
+    kind: keyword
+  if
+    kind: keyword
   false
+    kind: keyword
+  for
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  const
-    kind: keyword
-  for
-    kind: keyword
-  if
     kind: keyword
   switch
     kind: keyword
@@ -294,8 +294,8 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: ListLiteral_element
-locationOpType: ListLiteral_element
+location: listLiteralElement
+locationOpType: listLiteralElement
 replacement
   left: 1
 suggestions
@@ -318,8 +318,8 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_thenElement
-locationOpType: IfElement_thenElement
+location: ifElementThenElement
+locationOpType: ifElementThenElement
 suggestions
   false
     kind: keyword
@@ -347,8 +347,8 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_thenElement
-locationOpType: IfElement_thenElement
+location: ifElementThenElement
+locationOpType: ifElementThenElement
 replacement
   left: 1
 suggestions
@@ -367,16 +367,16 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_afterThen
-locationOpType: ListLiteral_element
+location: ifElementAfterThen
+locationOpType: listLiteralElement
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }
@@ -397,11 +397,11 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }
@@ -414,8 +414,10 @@ void f() {
 }
 ''');
     assertResponse(r'''
-location: IfElement_afterThen
+location: ifElementAfterThen
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -423,8 +425,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -451,11 +451,11 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }

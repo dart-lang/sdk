@@ -32,9 +32,9 @@ static extension-type-member method I|constructor#(core::int x, [core::int? y = 
 }
 static extension-type-member synthetic method I|constructor#_#new#tearOff(core::int x, [core::int? y = #C1]) → self::I% /* erasure=core::int, declared=! */
   return self::I|constructor#(x, y);
-static extension-type-member method I|m(lowered final self::I% /* erasure=core::int, declared=! */ #this, core::String s, [core::int i = #C2]) → void {}
 static extension-type-member method I|get#m(lowered final self::I% /* erasure=core::int, declared=! */ #this) → (core::String, [core::int]) → void
   return (core::String s, [core::int i = #C2]) → void => self::I|m(#this, s, i);
+static extension-type-member method I|m(lowered final self::I% /* erasure=core::int, declared=! */ #this, core::String s, [core::int i = #C2]) → void {}
 static extension-type-member method I2|constructor#_(initializing-formal core::int it) → self::I2% /* erasure=core::int, declared=! */ {
   lowered final self::I2% /* erasure=core::int, declared=! */ #this = it;
   return #this;
@@ -47,9 +47,9 @@ static extension-type-member method I2|constructor#(core::int x, {core::int? y =
 }
 static extension-type-member synthetic method I2|constructor#_#new#tearOff(core::int x, {core::int? y = #C1}) → self::I2% /* erasure=core::int, declared=! */
   return self::I2|constructor#(x, y: y);
-static extension-type-member method I2|m(lowered final self::I2% /* erasure=core::int, declared=! */ #this, core::String s, {core::int i = #C2}) → void {}
 static extension-type-member method I2|get#m(lowered final self::I2% /* erasure=core::int, declared=! */ #this) → (core::String, {i: core::int}) → void
   return (core::String s, {core::int i = #C2}) → void => self::I2|m(#this, s, i: i);
+static extension-type-member method I2|m(lowered final self::I2% /* erasure=core::int, declared=! */ #this, core::String s, {core::int i = #C2}) → void {}
 static method main() → dynamic {
   self::expect(42, self::I|constructor#(0));
   self::expect(0, self::I|constructor#(0, 0));

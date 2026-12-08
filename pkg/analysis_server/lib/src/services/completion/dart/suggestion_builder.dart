@@ -8,6 +8,7 @@ import 'package:analysis_server/src/protocol_server.dart'
     hide Element, ElementKind;
 import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/dart_completion_suggestion.dart';
 import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
@@ -1622,14 +1623,14 @@ abstract class SuggestionListener {
   /// no entry for [elementKind] in the active element kind relevance table
   /// associated with the [completionLocation].
   void missingElementKindEntryFor(
-    String completionLocation,
+    CompletionLocation completionLocation,
     protocol.ElementKind elementKind,
   );
 
   /// Invoked when an element kind feature cannot be produced because there is
   /// no active element kind relevance table associated with the
   /// [completionLocation].
-  void missingElementKindTableFor(String completionLocation);
+  void missingElementKindTableFor(CompletionLocation completionLocation);
 }
 
 /// [CompletionSuggestionBuilder] that is based on a [CompletionSuggestion].

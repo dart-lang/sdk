@@ -39,11 +39,11 @@ extension GenericExtension<T extends core::Object? = dynamic> on T% {
   static get staticProperty = get self2::GenericExtension|staticProperty;
   static set staticProperty = set self2::GenericExtension|staticProperty;
 }
+static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#instanceMethod(lowered final core::String #this) → () → core::int
+  return () → core::int => self2::Extension|instanceMethod(#this);
 @_in::patch
 static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|instanceMethod(lowered final core::String #this) → core::int
   ;
-static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#instanceMethod(lowered final core::String #this) → () → core::int
-  return () → core::int => self2::Extension|instanceMethod(#this);
 @_in::patch
 static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|genericInstanceMethod<T extends core::Object? = dynamic>(lowered final core::String #this, self2::Extension|genericInstanceMethod::T% t) → self2::Extension|genericInstanceMethod::T%
   ;
@@ -67,11 +67,11 @@ static extension-member get /* from org-dartlang-testcase:///patch_lib.dart */ E
 @_in::patch
 static extension-member set /* from org-dartlang-testcase:///patch_lib.dart */ Extension|staticProperty(core::int value) → void
   ;
+static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ GenericExtension|get#instanceMethod<T extends core::Object? = dynamic>(lowered final self2::GenericExtension|get#instanceMethod::T% #this) → () → core::int
+  return () → core::int => self2::GenericExtension|instanceMethod<self2::GenericExtension|get#instanceMethod::T%>(#this);
 @_in::patch
 static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ GenericExtension|instanceMethod<T extends core::Object? = dynamic>(lowered final self2::GenericExtension|instanceMethod::T% #this) → core::int
   ;
-static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ GenericExtension|get#instanceMethod<T extends core::Object? = dynamic>(lowered final self2::GenericExtension|get#instanceMethod::T% #this) → () → core::int
-  return () → core::int => self2::GenericExtension|instanceMethod<self2::GenericExtension|get#instanceMethod::T%>(#this);
 @_in::patch
 static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ GenericExtension|genericInstanceMethod<#T extends core::Object? = dynamic, T extends core::Object? = dynamic>(lowered final self2::GenericExtension|genericInstanceMethod::#T% #this, self2::GenericExtension|genericInstanceMethod::T% t) → self2::GenericExtension|genericInstanceMethod::T%
   ;

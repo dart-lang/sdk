@@ -12,9 +12,9 @@ extension A2 on self::A1 {
   method method2 = self::A2|method2;
   method tearoff method2 = self::A2|get#method2;
 }
-static extension-member method A2|method2(lowered final self::A1 #this) → dynamic
-  ;
 static extension-member method A2|get#method2(lowered final self::A1 #this) → () → dynamic
   return () → dynamic => self::A2|method2(#this);
+static extension-member method A2|method2(lowered final self::A1 #this) → dynamic
+  ;
 static method main() → dynamic
   ;

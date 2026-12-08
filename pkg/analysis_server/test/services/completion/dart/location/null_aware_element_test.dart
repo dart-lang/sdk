@@ -421,15 +421,15 @@ f() => <String, int>{^?: 0, "one": 1};
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword
@@ -444,15 +444,15 @@ f() => <String, int>{"one": 1, ^?: 0};
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword
@@ -467,15 +467,15 @@ f() => <String, int>{"one": 1, ^?: 0, "two": 2};
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword
@@ -490,15 +490,15 @@ f() => <String, int>{^?: 0};
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
+  for
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  if
-    kind: keyword
-  for
     kind: keyword
   const
     kind: keyword

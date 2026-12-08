@@ -25,6 +25,43 @@ class ReplaceWithDecoratedBoxBulkTest extends BulkFixProcessorTest {
   @override
   String get lintCode => LintNames.use_decorated_box;
 
+  Future<void> test_dotShorthand_insideContainer() async {
+    await resolveTestCode('''
+import 'package:flutter/material.dart';
+
+Widget wrap({required Container c}) => c;
+
+Widget f() {
+  return Container(
+    decoration: BoxDecoration(),
+    child: wrap(
+      c: .new(
+        decoration: BoxDecoration(),
+        child: Text(''),
+      ),
+    ),
+  );
+}
+''');
+    await assertHasFix('''
+import 'package:flutter/material.dart';
+
+Widget wrap({required Container c}) => c;
+
+Widget f() {
+  return DecoratedBox(
+    decoration: BoxDecoration(),
+    child: wrap(
+      c: .new(
+        decoration: BoxDecoration(),
+        child: Text(''),
+      ),
+    ),
+  );
+}
+''');
+  }
+
   Future<void> test_singleFile() async {
     await resolveTestCode('''
 import 'package:flutter/material.dart';
@@ -296,6 +333,43 @@ void f() {
   );
 }
 ''');
+  }
+
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+import 'package:flutter/material.dart';
+
+Container f() {
+  return .new(
+    decoration: BoxDecoration(),
+    child: Text(''),
+  );
+}
+''');
+    await assertNoFix();
+  }
+
+  Future<void> test_dotShorthand_insideContainer() async {
+    await resolveTestCode('''
+import 'package:flutter/material.dart';
+
+Widget wrap({required Container c}) => c;
+
+Widget f() {
+  return Container(
+    decoration: BoxDecoration(),
+    child: wrap(
+      c: .new(
+        decoration: BoxDecoration(),
+        child: Text(''),
+      ),
+    ),
+  );
+}
+''');
+    await assertNoFix(
+      filter: (error) => error.offset == testCode.indexOf('new('),
+    );
   }
 
   Future<void> test_hierarchy() async {

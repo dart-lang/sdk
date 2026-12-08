@@ -41,9 +41,9 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  const
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   switch
     kind: keyword
@@ -71,11 +71,11 @@ suggestions
     kind: enum
   E0.v0
     kind: enumConstant
-  false
-    kind: keyword
   null
     kind: keyword
   true
+    kind: keyword
+  false
     kind: keyword
 ''');
   }
@@ -97,11 +97,11 @@ replacement
 suggestions
   c0
     kind: topLevelVariable
-  false
-    kind: keyword
   null
     kind: keyword
   true
+    kind: keyword
+  false
     kind: keyword
 ''');
   }
@@ -170,15 +170,15 @@ suggestions
     kind: enumConstant
   E02
     kind: enum
-  false
-    kind: keyword
   null
+    kind: keyword
+  false
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   super
     kind: keyword
@@ -235,10 +235,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -262,10 +262,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -291,10 +291,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -386,15 +386,15 @@ suggestions
     kind: enum
   E0.v0
     kind: enumConstant
-  false
-    kind: keyword
   null
+    kind: keyword
+  false
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   switch
     kind: keyword
@@ -422,15 +422,15 @@ suggestions
     kind: enum
   E0.v0
     kind: enumConstant
-  false
-    kind: keyword
   null
+    kind: keyword
+  false
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   switch
     kind: keyword
@@ -497,21 +497,21 @@ class A01 {}
 suggestions
   return
     kind: keyword
+  break
+    kind: keyword
   if
     kind: keyword
-  A01
-    kind: class
   final
-    kind: keyword
-  for
     kind: keyword
   throw
     kind: keyword
   A01
+    kind: class
+  var
+    kind: keyword
+  A01
     kind: constructorInvocation
   assert
-    kind: keyword
-  break
     kind: keyword
   case
     kind: keyword
@@ -525,6 +525,8 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  for
+    kind: keyword
   late
     kind: keyword
   null
@@ -534,8 +536,6 @@ suggestions
   true
     kind: keyword
   try
-    kind: keyword
-  var
     kind: keyword
   void
     kind: keyword

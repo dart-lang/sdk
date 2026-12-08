@@ -220,9 +220,9 @@ static extension-type-member synthetic method ExtensionType|constructor#_#new#te
   return self::ExtensionType|constructor#(it);
 static extension-type-member method ExtensionType|get#getter(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → core::int
   return 42;
-static extension-type-member method ExtensionType|method(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType|get#method(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → () → void
   return () → void => self::ExtensionType|method(#this);
+static extension-type-member method ExtensionType|method(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType|<(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this, core::int i) → core::bool
   return true;
 static extension-type-member method ExtensionType|>(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this, core::int i) → core::int

@@ -193,4 +193,69 @@ ISOLATE_UNIT_TEST_CASE(BecomeForwardRememberedCards) {
   }
 }
 
+static void ExpectViewInto(const TypedDataView& view,
+                           const TypedDataBase& backing,
+                           intptr_t offset) {
+  EXPECT(view.typed_data() == backing.ptr());
+  NoSafepointScope no_safepoint;
+  EXPECT_EQ(backing.DataAddr(offset), view.DataAddr(0));
+}
+
+// Check that forwarding the backing store of a typed data view updates the
+// view's inner pointer.
+static void TestBecomeForwardTypedDataView(Heap::Space before_space,
+                                           const TypedDataBase& after) {
+  const intptr_t length = after.LengthInBytes();
+  const intptr_t offset = 4;
+  const auto& before = TypedData::Handle(
+      TypedData::New(kTypedDataUint8ArrayCid, length, before_space));
+  for (intptr_t i = 0; i < length; i++) {
+    before.SetUint8(i, 0);
+    after.SetUint8(i, i);
+  }
+
+  const auto& view = TypedDataView::Handle(
+      TypedDataView::New(kTypedDataUint8ArrayViewCid, before, offset,
+                         length - offset, Heap::kOld));
+  ExpectViewInto(view, before, offset);
+
+  Become become;
+  become.Add(before, after);
+  become.Forward();
+
+  ExpectViewInto(view, after, offset);
+  EXPECT_EQ(offset, static_cast<intptr_t>(view.GetUint8(0)));
+
+  GCTestHelper::CollectAllGarbage();
+
+  ExpectViewInto(view, after, offset);
+  EXPECT_EQ(offset, static_cast<intptr_t>(view.GetUint8(0)));
+}
+
+ISOLATE_UNIT_TEST_CASE(BecomeForwardTypedDataViewNewToNew) {
+  TestBecomeForwardTypedDataView(
+      Heap::kNew, TypedData::Handle(TypedData::New(kTypedDataUint8ArrayCid,
+                                                   /*len=*/16, Heap::kNew)));
+}
+
+ISOLATE_UNIT_TEST_CASE(BecomeForwardTypedDataViewNewToOld) {
+  TestBecomeForwardTypedDataView(
+      Heap::kNew, TypedData::Handle(TypedData::New(kTypedDataUint8ArrayCid,
+                                                   /*len=*/16, Heap::kOld)));
+}
+
+ISOLATE_UNIT_TEST_CASE(BecomeForwardTypedDataViewOldToOld) {
+  TestBecomeForwardTypedDataView(
+      Heap::kOld, TypedData::Handle(TypedData::New(kTypedDataUint8ArrayCid,
+                                                   /*len=*/16, Heap::kOld)));
+}
+
+ISOLATE_UNIT_TEST_CASE(BecomeForwardTypedDataViewToExternal) {
+  uint8_t data[16];
+  TestBecomeForwardTypedDataView(
+      Heap::kNew, ExternalTypedData::Handle(ExternalTypedData::New(
+                      kExternalTypedDataUint8ArrayCid, data,
+                      /*len=*/ARRAY_SIZE(data), Heap::kOld)));
+}
+
 }  // namespace dart

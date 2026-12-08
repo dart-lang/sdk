@@ -77,6 +77,20 @@ class ReplaceContainerWithColoredBoxTest
     createAnalysisOptionsFile(lints: [LintNames.use_colored_box]);
   }
 
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+import 'package:flutter/material.dart';
+
+Container buildRow() {
+  return .new(
+    color: Colors.red,
+    child: Row(),
+  );
+}
+''');
+    await assertNoFix();
+  }
+
   Future<void> test_simple() async {
     await resolveTestCode('''
 import 'package:flutter/material.dart';

@@ -1420,14 +1420,30 @@ mixin DeferredResolutionReadingMixin {
 
     if (_readResolutionCallback case var callback?) {
       _readResolutionCallback = null;
-      callback();
-
-      // The callback read all AST nodes, apply offsets.
-      if (_applyResolutionConstantOffsets case var callback?) {
-        _applyResolutionConstantOffsets = null;
-        callback();
-      }
+      _readResolution(callback);
     }
+  }
+
+  /// Reads the resolution with [callback].
+  ///
+  /// Separate from [_ensureReadResolution], which is called very often, so
+  /// that only actual reading allocates the closure below.
+  void _readResolution(void Function() callback) {
+    // What the reader uses to restore the data is not a dependency of the
+    // library being analyzed: the dependencies of the data were recorded
+    // when the element model was built.
+    globalResultRequirements.untracked(
+      reason: 'Reading resolution from a bundle',
+      operation: () {
+        callback();
+
+        // The callback read all AST nodes, apply offsets.
+        if (_applyResolutionConstantOffsets case var callback?) {
+          _applyResolutionConstantOffsets = null;
+          callback();
+        }
+      },
+    );
   }
 }
 
@@ -5600,47 +5616,32 @@ sealed class InstanceElementImpl extends ElementImpl
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   GetterElement? lookUpGetter({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpGetter,
-      target: this,
-      method: 'lookUpGetter',
-    );
     return _implementationsOfGetter(name)
             .firstWhereOrNull((getter) => getter.isAccessibleIn(library))
         as GetterElement?;
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   MethodElement? lookUpMethod({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpMethod,
-      target: this,
-      method: 'lookUpMethod',
-    );
     return _implementationsOfMethod(name)
         .firstWhereOrNull((method) => method.isAccessibleIn(library));
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   SetterElement? lookUpSetter({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpSetter,
-      target: this,
-      method: 'lookUpSetter',
-    );
     return _implementationsOfSetter(name)
             .firstWhereOrNull((setter) => setter.isAccessibleIn(library))
         as SetterElement?;
@@ -6951,8 +6952,15 @@ class LibraryElementImpl extends ElementImpl
   @trackedIndirectly
   late TypeSystemImpl typeSystem;
 
+  /// Set once, when the library is linked, or read from its bundle.
   @trackedInternal
-  late List<ExportEntry> exportEntries;
+  late final List<ExportEntry> exportEntries;
+
+  /// The [exportEntries] indexed by name, built on first use.
+  @trackedInternal
+  late final ExportEntryIndex exportEntryIndex = ExportEntryIndex(
+    exportEntries,
+  );
 
   /// The union of names for all searchable elements in this library.
   @trackedInternal

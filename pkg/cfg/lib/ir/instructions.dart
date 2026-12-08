@@ -2609,6 +2609,13 @@ final class FfiCall extends Definition with HasSideEffects, BackendInstruction {
   /// into native state (and cannot call back into Dart).
   final bool isLeaf;
 
+  /// Index of the first variadic argument in [argumentTypes],
+  /// or `null` if target native function is not variadic.
+  ///
+  /// Arguments starting from [varArgsIndex] are passed
+  /// as variadic arguments (`...` in C).
+  final int? varArgsIndex;
+
   FfiCall(
     super.graph,
     super.sourcePosition,
@@ -2616,7 +2623,12 @@ final class FfiCall extends Definition with HasSideEffects, BackendInstruction {
     this.argumentTypes,
     this.returnType, {
     required this.isLeaf,
+    this.varArgsIndex,
   }) : assert(!argumentTypes.contains(FfiType.voidType)),
+       assert(
+         varArgsIndex == null ||
+             (0 <= varArgsIndex && varArgsIndex <= argumentTypes.length),
+       ),
        // Leaf calls cannot have handle arguments or return value.
        assert(!isLeaf || !argumentTypes.contains(FfiType.handle)),
        assert(!isLeaf || returnType != FfiType.handle),
@@ -2624,6 +2636,12 @@ final class FfiCall extends Definition with HasSideEffects, BackendInstruction {
 
   Definition get address => inputDefAt(0);
   Definition argumentAt(int i) => inputDefAt(i + 1);
+
+  /// Whether [i]-th argument is passed as a variadic argument.
+  bool isVarArg(int i) {
+    final varArgsIndex = this.varArgsIndex;
+    return varArgsIndex != null && i >= varArgsIndex;
+  }
 
   /// Number of arguments with [FfiType.handle] type.
   int get numberOfHandleArguments =>

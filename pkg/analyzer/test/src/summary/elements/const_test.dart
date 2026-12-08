@@ -14991,6 +14991,261 @@ library
 ''');
   }
 
+  test_const_topLevel_importPrefixed_inNestedPart() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+part 'b.dart';
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+part of 'a.dart';
+const v = m.pi;
+''');
+
+    var library = await buildLibrary(r'''
+import 'dart:math' as m;
+part 'a.dart';
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      nextFragment: #F1
+      libraryImports
+        dart:math as m (nameOffset:22) (firstTokenOffset:<null>) (offset:22)
+      prefixes
+        <testLibraryFragment>::@prefix::m
+          fragments: @22
+      parts
+        part_0
+          uri: package:test/a.dart
+          partKeywordOffset: 25
+          unit: #F1
+    #F1 package:test/a.dart
+      element: <testLibrary>
+      enclosingFragment: #F0
+      previousFragment: #F0
+      nextFragment: #F2
+      parts
+        part_1
+          uri: package:test/b.dart
+          partKeywordOffset: 21
+          unit: #F2
+    #F2 package:test/b.dart
+      element: <testLibrary>
+      enclosingFragment: #F1
+      previousFragment: #F1
+      topLevelVariables
+        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:24) (firstTokenOffset:24) (offset:24)
+          element: <testLibrary>::@topLevelVariable::v
+          constantInitializer2: expression_0
+            ImportPrefixedNameExpression
+              importPrefix: ImportPrefixReference
+                name: m @28
+                period: . @29
+                element: <testLibraryFragment>::@prefix::m
+              name: pi @30
+              resolution: GetterInvocationResolution
+                element: dart:math::@getter::pi
+                type: double
+              staticType: double
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: m @28
+                element: <testLibraryFragment>::@prefix::m
+                staticType: null
+              period: . @29
+              identifier: SimpleIdentifier
+                token: pi @30
+                element: dart:math::@getter::pi
+                staticType: double
+              element: dart:math::@getter::pi
+              staticType: double
+          inducedGetter: #F4
+      getters
+        #F4 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)
+          element: <testLibrary>::@getter::v
+          inducingVariable: #F3
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v
+      reference: <testLibrary>::@topLevelVariable::v
+      firstFragment: #F3
+      type: double
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::v
+  getters
+    isOriginVariable isStatic v
+      reference: <testLibrary>::@getter::v
+      firstFragment: #F4
+      returnType: double
+      variable: <testLibrary>::@topLevelVariable::v
+''');
+  }
+
+  test_const_topLevel_importPrefixed_inPart() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+const v = m.pi;
+''');
+
+    var library = await buildLibrary(r'''
+import 'dart:math' as m;
+part 'a.dart';
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      nextFragment: #F1
+      libraryImports
+        dart:math as m (nameOffset:22) (firstTokenOffset:<null>) (offset:22)
+      prefixes
+        <testLibraryFragment>::@prefix::m
+          fragments: @22
+      parts
+        part_0
+          uri: package:test/a.dart
+          partKeywordOffset: 25
+          unit: #F1
+    #F1 package:test/a.dart
+      element: <testLibrary>
+      enclosingFragment: #F0
+      previousFragment: #F0
+      topLevelVariables
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:27) (firstTokenOffset:27) (offset:27)
+          element: <testLibrary>::@topLevelVariable::v
+          constantInitializer2: expression_0
+            ImportPrefixedNameExpression
+              importPrefix: ImportPrefixReference
+                name: m @31
+                period: . @32
+                element: <testLibraryFragment>::@prefix::m
+              name: pi @33
+              resolution: GetterInvocationResolution
+                element: dart:math::@getter::pi
+                type: double
+              staticType: double
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: m @31
+                element: <testLibraryFragment>::@prefix::m
+                staticType: null
+              period: . @32
+              identifier: SimpleIdentifier
+                token: pi @33
+                element: dart:math::@getter::pi
+                staticType: double
+              element: dart:math::@getter::pi
+              staticType: double
+          inducedGetter: #F3
+      getters
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:27)
+          element: <testLibrary>::@getter::v
+          inducingVariable: #F2
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v
+      reference: <testLibrary>::@topLevelVariable::v
+      firstFragment: #F2
+      type: double
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::v
+  getters
+    isOriginVariable isStatic v
+      reference: <testLibrary>::@getter::v
+      firstFragment: #F3
+      returnType: double
+      variable: <testLibrary>::@topLevelVariable::v
+''');
+  }
+
+  test_const_topLevel_importPrefixed_inPart_importInPart() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+import 'dart:math' as m;
+const v = m.pi;
+''');
+
+    var library = await buildLibrary(r'''
+part 'a.dart';
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      nextFragment: #F1
+      parts
+        part_0
+          uri: package:test/a.dart
+          partKeywordOffset: 0
+          unit: #F1
+    #F1 package:test/a.dart
+      element: <testLibrary>
+      enclosingFragment: #F0
+      previousFragment: #F0
+      libraryImports
+        dart:math as m (nameOffset:43) (firstTokenOffset:<null>) (offset:43)
+      prefixes
+        <testLibrary>::@fragment::package:test/a.dart::@prefix::m
+          fragments: @43
+      topLevelVariables
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:52) (firstTokenOffset:52) (offset:52)
+          element: <testLibrary>::@topLevelVariable::v
+          constantInitializer2: expression_0
+            ImportPrefixedNameExpression
+              importPrefix: ImportPrefixReference
+                name: m @56
+                period: . @57
+                element: <testLibrary>::@fragment::package:test/a.dart::@prefix::m
+              name: pi @58
+              resolution: GetterInvocationResolution
+                element: dart:math::@getter::pi
+                type: double
+              staticType: double
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: m @56
+                element: <testLibrary>::@fragment::package:test/a.dart::@prefix::m
+                staticType: null
+              period: . @57
+              identifier: SimpleIdentifier
+                token: pi @58
+                element: dart:math::@getter::pi
+                staticType: double
+              element: dart:math::@getter::pi
+              staticType: double
+          inducedGetter: #F3
+      getters
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+          element: <testLibrary>::@getter::v
+          inducingVariable: #F2
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v
+      reference: <testLibrary>::@topLevelVariable::v
+      firstFragment: #F2
+      type: double
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::v
+  getters
+    isOriginVariable isStatic v
+      reference: <testLibrary>::@getter::v
+      firstFragment: #F3
+      returnType: double
+      variable: <testLibrary>::@topLevelVariable::v
+''');
+  }
+
   test_const_topLevel_instanceGetter_combinedSignature() async {
     var library = await buildLibrary(r'''
 abstract class A {

@@ -138,10 +138,10 @@ static extension-type-member method Fa|constructor#(initializing-formal self::E%
   ;
 static extension-type-member synthetic method Fa|constructor#_#new#tearOff(self::E% /* erasure=core::int?, declared=! */ it) → self::Fa% /* erasure=core::int?, declared=! */
   return self::Fa|constructor#(it);
-static extension-type-member synthetic method Fb|constructor#_#new#tearOff(self::E? /* erasure=core::int? */ it) → self::Fb% /* erasure=core::int?, declared=! */
-  return self::Fb|constructor#(it);
 static extension-type-member method Fb|constructor#(initializing-formal self::E? /* erasure=core::int? */ it) → self::Fb% /* erasure=core::int?, declared=! */
   ;
+static extension-type-member synthetic method Fb|constructor#_#new#tearOff(self::E? /* erasure=core::int? */ it) → self::Fb% /* erasure=core::int?, declared=! */
+  return self::Fb|constructor#(it);
 static extension-type-member method G|constructor#<T extends core::Object? = dynamic>(initializing-formal self::G|constructor#::T? it) → self::G<self::G|constructor#::T%>% /* erasure=self::G|constructor#::T?, declared=! */
   ;
 static extension-type-member synthetic method G|constructor#_#new#tearOff<T extends core::Object? = dynamic>(self::G|constructor#_#new#tearOff::T? it) → self::G<self::G|constructor#_#new#tearOff::T%>% /* erasure=self::G|constructor#_#new#tearOff::T?, declared=! */

@@ -320,7 +320,7 @@ out/ReleaseX64/dart-sdk/bin/dart \
   pkg/analysis_server/tool/benchmark_tools/single_benchmarks/dart_analyze_packages.dart
 ```
 
-It accepts only `--dart=<path>`, `--baseline-dart=<path>`, and `--json`; the scenarios are fixed in code, so every run produces the same comparable report. It takes about 1 minute, or about 4 minutes with `--baseline-dart`.
+It accepts `--dart=<path>`, `--baseline-dart=<path>`, `--json`, and `--scenario-names=<names>`, separated with commas, to run only some of the scenarios. The scenarios are fixed in code, so every run produces the same comparable report. It takes about 1 minute, or about 4 minutes with `--baseline-dart`.
 
 ### What it simulates
 
@@ -330,6 +330,8 @@ Running `dart analyze` in this repository, with the sources as they are in `pkg/
 - `several_packages`: 7 related packages, `analyzer`, `analysis_server`, and the smaller packages around them.
 
 Each scenario runs one cold `dart analyze` process with a new cache (`--cache`) in a temp directory under `.dart_tool` of the repository, then 5 warm ones with the filled cache. The measured time is the whole process, including launch, because this is what the user waits for. The benchmark does not use the cache in the home directory. It does not use the temp directory of the system either, because that can be in memory: on one Linux machine, with the caches in `/tmp` (tmpfs), cold `analyzer` took about 1 s (7%) less, and a server with `EvictingFileByteStore` looked 4% to 6% slower cold than one with `SingleFileByteStore`, while on ext4 there was no difference. It fails if the cold run did not write the cache, because the server then uses a cache in memory, and every warm run would be cold.
+
+Each run is `dart analyze` as users run it, with only these options: `--cache`, as above; `--format=machine`, which changes only the output; `--suppress-analytics`, which only stops sending analytics, because the server collects the data of its analysis analytics either way; and for `--baseline-dart`, `--sdk-path`, as described below. The baselines and the tables of results of this benchmark and of the one below are of these runs; the profiles and other breakdowns under them only show where a change comes from.
 
 ### Who is affected
 
@@ -352,6 +354,7 @@ The sources change with almost every commit, and they are also what is analyzed:
 
 - Run the benchmark with `--dart` of the SDK with the change, and `--baseline-dart` of the SDK without it, both built in the same way. Each is the `dart` executable in a whole SDK directory, because `dart analyze` runs the analysis server of its SDK. Both analyze the same sources, and the `lib` of the SDK of `--dart` (`--sdk-path`), so differences in `lib` and in the lengths of SDK paths are not measured; do not edit the sources while it runs.
 - For each scenario it runs cold in the order baseline, change, change, baseline, each with a new cache, and then warm 5 times in the same order, each SDK with its last cache. This gives 2 cold and 10 warm runs of each SDK. Four separately built caches gave the same mean warm time, so one cache for each SDK is enough.
+- These runs are one invocation of the benchmark. The ranges below show only the noise between the runs of one invocation; differences between invocations, such as the state of the machine, are not in them. So confirm a change that matters with a second invocation, which has new processes and caches.
 - For warm it prints the means, and the change with its approximate 95% range (Student's t, with the same variance of both SDKs). A range that includes 0 means that no change was shown. It assumes independent runs, but neighboring runs are slightly similar (correlation 0.24 of the times), and other differences between invocations are not included. One of 20 ranges does not include the true change even without a problem, so in a table of 6 warm cells one wrong cell is not unusual. Comparing an SDK to itself in 3 invocations gave warm time ranges that include 0 in all 6 cells. Instructions differ more between invocations than between runs, so their ranges are too narrow: for warm `several_packages` one invocation gave +0.5% ± 0.4. Changes of that size are not shown, whatever their ranges.
 - For cold it prints both runs of each SDK, without a range, because 2 runs say too little about their spread. To see a small change of cold, run the benchmark several times.
 - For peak memory it prints the means (cold: the runs), without a change. Its differences between invocations are larger than its range: comparing an SDK to itself gave warm `several_packages` from −1.2% to +1.2%, with ranges that did not include 0, and cold from −4.3% to +3.4%.
@@ -455,6 +458,56 @@ Cold profile of `analyzer`, mean of 2 runs of each SDK, because warm runs analyz
 
 `AnalysisDriverResolvedUnitBuilder.finish` serializes the result of a file, which included its index. The 0.10G that remains in the index row is not indexing: it is a closure that identical code folding labels `_IndexAssembler.assemble.<anonymous closure>`, called from `_LinkedHashMapMixin._rehash` and `InheritanceManager3`. The analysis cache that cold `analyzer` writes takes 162 MiB of disk instead of 196 MiB (−17%). Warm time did not change, and the warm peak memory is 27 and 35 MiB lower (−5.8%, −5.4%), probably because the cached results that warm runs read are smaller; this is more than the differences of warm peak memory between invocations above, but it is from one invocation.
 
+#### [CL 587580](https://dart-review.googlesource.com/c/sdk/+/587580): Resolve imported names on first lookup in `PrefixScope`
+
+Described in the benchmark of Flutter code below. Measured in the same way as the entry above, analyzing the sources of `6b28d26892b` with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 15137, 15004 → 14734, 14779 ms (−2.1%) | 149.65, 149.23 → 147.36, 146.72 G (−1.6%) | 1440, 1474 → 1433, 1372 MiB |
+| analyzer | warm | 1378 → 1385 ms (+0.5% ± 0.5) | 14.19 → 14.17 G (−0.1% ± 0.1) | 441 → 436 MiB |
+| several_packages | cold | 26193, 26094 → 25348, 25713 ms (−2.3%) | 250.52, 249.64 → 245.46, 245.85 G (−1.8%) | 2392, 2423 → 2228, 2319 MiB |
+| several_packages | warm | 2312 → 2324 ms (+0.5% ± 1.0) | 23.58 → 23.74 G (+0.7% ± 0.8) | 614 → 614 MiB |
+
+The libraries of this repository import fewer names that they don't use, so cold analysis saves less than in Flutter code.
+
+#### [CL 587620](https://dart-review.googlesource.com/c/sdk/+/587620): Find the package of a path from its ancestors in `Packages.packageForPath`
+
+Described in the benchmark of Flutter code below. Measured in the same way as the entry above, analyzing the sources of its parent with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 14910, 14864 → 14730, 14764 ms (−0.9%) | 147.35, 147.49 → 146.28, 145.74 G (−1.0%) | 1421, 1438 → 1371, 1377 MiB |
+| analyzer | warm | 1377 → 1314 ms (−4.5% ± 0.4) | 14.19 → 13.21 G (−6.9% ± 0.2) | 434 → 437 MiB |
+| several_packages | cold | 25668, 25535 → 25165, 25212 ms (−1.6%) | 244.84, 243.87 → 242.00, 241.41 G (−1.1%) | 2239, 2375 → 2403, 2363 MiB |
+| several_packages | warm | 2361 → 2185 ms (−7.5% ± 1.1) | 23.91 → 21.56 G (−9.8% ± 0.8) | 616 → 613 MiB |
+
+A second invocation gave warm −3.8% for `analyzer`, and −6.3% for `several_packages`.
+
+#### [CL 587740](https://dart-review.googlesource.com/c/sdk/+/587740): Track the lookups of `InterfaceElement` instead of marking them opaque
+
+Described in the benchmark of Flutter code below. Here 2 libraries of `pkg/analyzer` and 3 of `pkg/analysis_server` were analyzed again in every warm run. Measured in the same way as the entry above, analyzing the sources of its parent with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 15258, 14879 → 14912, 14851 ms (−1.2%) | 144.59, 146.69 → 147.36, 146.47 G (+0.9%) | 1383, 1410 → 1341, 1374 MiB |
+| analyzer | warm | 1329 → 1166 ms (−12.3% ± 0.6) | 13.26 → 11.19 G (−15.6% ± 0.7) | 438 → 396 MiB |
+| several_packages | cold | 25708, 25547 → 25498, 25436 ms (−0.6%) | 241.24, 243.68 → 242.70, 241.97 G (−0.1%) | 2376, 2308 → 2372, 2358 MiB |
+| several_packages | warm | 2166 → 1955 ms (−9.8% ± 0.7) | 21.59 → 18.69 G (−13.4% ± 0.9) | 617 → 554 MiB |
+
+A second invocation gave warm −12.2% for `analyzer`, and −9.8% for `several_packages`.
+
+#### [CL 587780](https://dart-review.googlesource.com/c/sdk/+/587780): Record no requirements while reading resolution from a bundle
+
+Described in the benchmark of Flutter code below. No library of these scenarios was analyzed again because of it, so nothing changes. Measured in the same way as the entry above, analyzing the sources of its parent with the change:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| analyzer | cold | 15147, 15043 → 14919, 14887 ms (−1.3%) | 146.65, 146.32 → 146.25, 146.48 G (−0.1%) | 1381, 1433 → 1374, 1388 MiB |
+| analyzer | warm | 1190 → 1176 ms (−1.2% ± 0.7) | 11.19 → 11.19 G (−0.1% ± 0.1) | 396 → 397 MiB |
+| several_packages | cold | 25889, 26121 → 25633, 25851 ms (−1.0%) | 242.09, 243.82 → 243.28, 243.44 G (+0.2%) | 2355, 2318 → 2262, 2333 MiB |
+| several_packages | warm | 1979 → 1958 ms (−1.1% ± 0.5) | 18.70 → 18.74 G (+0.2% ± 0.4) | 553 → 555 MiB |
+
 ### Limitations
 
 - It measures peak memory, not how much memory the analysis server retains, which is what matters in an IDE. `dart analyze` uses the product AOT runtime, which has no VM service, so it cannot run a full garbage collection and report the live heap.
@@ -463,3 +516,194 @@ Cold profile of `analyzer`, mean of 2 runs of each SDK, because warm runs analyz
 - Peak memory is of one process, so it does not include the `dart` process that starts the server.
 - It analyzes this repository, which has much generated and test code, and no errors. Code with many diagnostics spends more on them.
 - The number of nested configs, so also the time, depends on the checkout.
+
+## `dart analyze` of Flutter code
+
+`single_benchmarks/dart_analyze_flutter.dart`
+
+```bash
+out/ReleaseX64/dart-sdk/bin/dart \
+  pkg/analysis_server/tool/benchmark_tools/single_benchmarks/dart_analyze_flutter.dart \
+  --flutter-repository=<path> --apps-directory=<path>
+```
+
+`--flutter-repository` is a checkout of Flutter, and `--apps-directory` is a directory with a checkout of each application, set up as described below; both are required, as absolute normalized paths, so that a recorded command means the same in any working directory. With `--scenario-names=<names>`, separated with commas, it runs only these scenarios. It accepts the other options of the benchmark above, and runs, compares, and reports in the same way, except that each scenario has its own repository, whose commit the report prints. All scenarios take about 3 minutes, or about 11.5 minutes with `--baseline-dart`; `flutter` and `server_box` take about 5 minutes with `--baseline-dart`, and `flutter_api_samples` about 1 minute.
+
+### What it simulates
+
+Running `dart analyze` of Flutter code, cold and warm. The scenarios are named after their packages:
+
+- `flutter`: `packages/flutter` of a recent checkout of Flutter, its `lib` and `test`, 1,697 files. Every application links `lib`, and Flutter contributors analyze both. The API samples are a separate package under it, so the scenario names `lib` and `test`, and leaves out the 7 files of `test_private`, `test_profile`, and `test_release`.
+- `flutter_api_samples`: `packages/flutter/examples/api` of the same checkout, the code samples of the API documentation, 1,168 small libraries and their tests. Almost every library imports `package:flutter/material.dart`, or another library that exports more than a thousand names, and uses a few dozen of them. It is not an application: it is an upper bound for costs per library and per imported name, which weigh more here than in any application. Quote its change as this bound, not as what applications get.
+- `server_box`: [ServerBox](https://github.com/lollipopkit/flutter_server_box), a toolbox application for servers, 2,383 files: 953 in `lib`, 505 tests, and 907 in packages of its own, in Git submodules. It uses Riverpod, Freezed, `json_serializable`, and Drift, and has their generated code in its repository.
+- `lotti`: [Lotti](https://github.com/matthiasn/lotti), a personal logbook application, 6,597 files: 3,175 in `lib`, and 3,355 tests. It uses the same kinds of packages and generated code as `server_box`, and has 2.8 times as many files.
+
+The code of this repository has another shape. Most code that `dart analyze` sees is Flutter code, so both shapes are measured. Counted in the text of the files of each scenario in the checkouts below:
+
+| Scenario | Files | Lines per file, median | Imports per file | Imports of the same package per file | Files that import `material`, `widgets`, `cupertino`, `material_ui`, or `cupertino_ui` | Distinct identifiers per file, median |
+|---|---:|---:|---:|---:|---:|---:|
+| `flutter` | 1,697 | 317 | 4.9 | 3.7 | 57% | 102 |
+| `flutter_api_samples` | 1,168 | 62 | 2.2 | 0.5 | 96% | 44 |
+| `server_box` | 2,383 | 142 | 6.1 | 3.7 | 32% | 80 |
+| `lotti` | 6,597 | 208 | 9.3 | 6.9 | 38% | 97 |
+
+Flutter libraries import libraries that export many names, such as `package:flutter/material.dart`, which exports 1,895 names, and use a few dozen of them; the explicit imports of a library in `lib` of `flutter_api_samples` provide 1,974 names on average. Work that depends on the number of imported names, and not on the number of used ones, costs much more here than in the code of this repository.
+
+The applications are open source, changed recently, and have their generated code in their repositories, so the benchmark needs no code generator, which would run code of the application, and uses the published `package:analyzer`, which may not support the SDK under test. Other applications that were tried:
+
+- [Ente](https://github.com/ente-io/ente): needs bindings generated from Rust.
+- [Kelivo](https://github.com/Chevey339/kelivo): has an error with every tried version of Flutter.
+- [Lichess](https://github.com/lichess-org/mobile) and [Boorusama](https://github.com/khoadng/Boorusama): need `build_runner`.
+- [Invoice Ninja](https://github.com/invoiceninja/admin-portal): its cold profile has the same shares of linking, parsing, resolution, and garbage collection as `server_box`, within 2 points; the rest is one file with a map literal of 132,770 lines, 4% of the instructions.
+- [DevTools](https://github.com/flutter/devtools): needs `build_runner` for its tests, and has test data of about 40 MB in Dart files.
+
+### Setting up the applications
+
+Applications are built with stable releases of Flutter, and many do not build with `master`. So each application is resolved with the release that its developers use, in a worktree of the checkout of Flutter, named after the release. Its `package_config.json` then points to that worktree, so the benchmark does not need to know the release.
+
+```bash
+git -C <flutter> worktree add --detach <flutter>_3.50.2 3.50.2
+git -C <flutter> worktree add --detach <flutter>_3.47.9 3.47.9
+
+git clone https://github.com/lollipopkit/flutter_server_box.git <apps>/server_box
+git -C <apps>/server_box checkout ecd7cb8e8ff
+git -C <apps>/server_box submodule update --init
+(cd <apps>/server_box && <flutter>_3.50.2/bin/flutter pub get)
+
+git clone https://github.com/matthiasn/lotti.git <apps>/lotti
+git -C <apps>/lotti checkout 2d526b260be
+(cd <apps>/lotti && <flutter>_3.47.9/bin/flutter pub get)
+```
+
+- `server_box` requires Flutter 3.50 or later. `flutter pub get` regenerates its `lib/generated/l10n/l10n.dart`, so the report shows that its repository has local changes; its developers get the same file.
+- `lotti` names Flutter 3.47.9 in its `.fvmrc`, and does not resolve with `master`.
+
+Refresh the applications at each stable release of Flutter, or when they changed much: add a worktree for each release that an application needs, check out the latest commit of each application, run `flutter pub get` with its release, and run the benchmark once. Remove the worktrees that no application uses. Replace an application that has errors, or is no longer developed. Then record the commits and a new baseline here. Between refreshes the applications do not change, so their results can be compared; the commit of Flutter of `flutter` changes with every update of the checkout.
+
+### Who is affected
+
+- Cold: CI jobs of Flutter applications without a kept cache, the first `dart analyze` or IDE startup after a new checkout or an update of Flutter.
+- Warm: people and scripts that run `dart analyze` repeatedly with a kept cache.
+- `flutter`: Flutter contributors.
+
+### Metrics
+
+The same as for the benchmark above.
+
+### How to compare
+
+- While working on a change, run `--scenario-names=flutter,server_box`, and also `flutter_api_samples` if the change is about costs per library or per imported name. Before sending it, run all scenarios once. State what applications get with `flutter`, `server_box`, and `lotti`. For a prototype for [issue 65078](https://github.com/dart-lang/sdk/issues/65078), `server_box` and `lotti` changed by about the same percentages of cold time and instructions, −4% to −5%, but cold peak memory by −4% and −10%. `lotti` is the only scenario with thousands of libraries, so costs that grow faster than the number of files show only there.
+- The benchmark analyzes the checkout of Flutter as it is, so the results of `flutter` change with Flutter, which has about 140 commits a week. Measure a change with `--baseline-dart`, so that both SDKs analyze the same checkouts, and record the commits, which the report prints. Do not compare the results of different commits.
+- Run `bin/flutter update-packages` in the checkout of Flutter after every update. With an out-of-date package config, analysis reports errors, does other work, and still finishes. So the benchmark fails if any run reports an error.
+- Otherwise, compare as described for the benchmark above.
+
+### Baseline
+
+Linux x64, AMD Ryzen 9 PRO 8945HS, 2026-12-05, product AOT server compiled from `a6d2f8955b0` (VM and `lib` from `3662148bfa6`), caches on ext4, no desktop session, the baseline of 3 invocations (cold: mean of 6 runs, warm: mean of 30 runs). Flutter `master` at `9faf759c45e` (2026-12-05 00:56 UTC), `server_box` at `ecd7cb8e8ff` with Flutter 3.50.2, `lotti` at `2d526b260be` with Flutter 3.47.9.
+
+| Scenario | Files | Lines | Nested configs | Issues |
+|---|---:|---:|---:|---:|
+| flutter | 1697 | 1,330,296 | 0 | 0 |
+| flutter_api_samples | 1168 | 90,309 | 0 | 0 |
+| server_box | 2383 | 889,996 | 1 | 0 |
+| lotti | 6597 | 2,676,505 | 1 | 503 |
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | **23413 ms** | 240.94G | 1481 MiB |
+| flutter | warm | **2035 ms** | 22.04G | 507 MiB |
+| flutter_api_samples | cold | **7241 ms** | 72.07G | 895 MiB |
+| flutter_api_samples | warm | **839 ms** | 8.49G | 275 MiB |
+| server_box | cold | **25235 ms** | 274.74G | 3277 MiB |
+| server_box | warm | **2445 ms** | 24.98G | 750 MiB |
+| lotti | cold | **61595 ms** | 601.02G | 4829 MiB |
+| lotti | warm | **5376 ms** | 63.91G | 1177 MiB |
+
+The issues of `lotti` are warnings and infos.
+
+### Optimizations
+
+Each entry is measured against its parent commit, with the same checkouts, on the machine of the baseline above (product AOT, `--baseline-dart`), in one invocation.
+
+#### [CL 587580](https://dart-review.googlesource.com/c/sdk/+/587580): Resolve imported names on first lookup in `PrefixScope`
+
+Proposed by Vasilii Novozhilov in [issue 65078](https://github.com/dart-lang/sdk/issues/65078). When it was created, `PrefixScope` created the element of every name that its imports provide, and put it into maps of getters and setters, and `ImportsTrackingOfPrefix` built a map from each of these elements to the imports that provide it. A library that imports `package:flutter/material.dart` and uses a few dozen of its 1,895 names paid for all of them. Now the scope resolves a name when it is first looked up, through an index by name of the export entries of each imported library, and keeps the result, also for names that the imports don't provide. The extensions of the imports are collected when they are first used, and the imports tracking finds the imports of a used element in the result of its name.
+
+Measured with servers compiled from the change and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 23496, 23274 → 22395, 22355 ms (−4.3%) | 240.18, 239.51 → 234.55, 234.45 G (−2.2%) | 1445, 1486 → 1442, 1441 MiB |
+| flutter | warm | 2043 → 2017 ms (−1.3% ± 0.6) | 22.04 → 21.73 G (−1.4% ± 0.5) | 507 → 508 MiB |
+| flutter_api_samples | cold | 7171, 7372 → 6570, 6645 ms (−9.1%) | 71.31, 72.52 → 64.12, 64.16 G (−10.8%) | 896, 885 → 836, 826 MiB |
+| flutter_api_samples | warm | 836 → 839 ms (+0.3% ± 0.9) | 8.45 → 8.47 G (+0.2% ± 1.4) | 275 → 273 MiB |
+| server_box | cold | 25301, 25187 → 24116, 24152 ms (−4.4%) | 274.68, 272.64 → 263.68, 261.34 G (−4.1%) | 3234, 3356 → 3091, 3099 MiB |
+| server_box | warm | 2462 → 2451 ms (−0.4% ± 0.9) | 25.04 → 25.02 G (−0.1% ± 0.5) | 750 → 750 MiB |
+| lotti | cold | 61645, 61818 → 58224, 58498 ms (−5.5%) | 598.93, 597.52 → 565.94, 575.57 G (−4.6%) | 4904, 4920 → 4422, 4419 MiB |
+| lotti | warm | 5406 → 5451 ms (+0.8% ± 0.7) | 63.88 → 63.87 G (0.0% ± 0.4) | 1176 → 1177 MiB |
+
+`flutter_api_samples` was measured in a separate invocation; as the upper bound for this kind of change, it saves about twice as much cold time as the applications. Cold peak memory of `lotti` is 10% lower, probably because the scopes of each library no longer keep maps of all imported names; most imported elements exist anyway, because linking creates them. The warm time of `lotti` changed by −0.2% to +1.3% in 7 invocations of this and of earlier versions of the change, always with the same instructions, so it differs between builds of the server, and is not work that the change adds.
+
+#### [CL 587620](https://dart-review.googlesource.com/c/sdk/+/587620): Find the package of a path from its ancestors in `Packages.packageForPath`
+
+`FeatureSetProvider` finds the package of every file whose URI is not a `package:` URI, such as a test, with `Packages.packageForPath`. It checked the root folder of every package of the package config with `Folder.contains`: for `lotti`, 434 packages for each of its 3,422 files outside `lib`. Now `Packages` indexes the packages by the paths of their root folders, compared as paths, and the lookup checks the ancestors of the path. A warm run analyzes no files, but still finds the package of every file, so it saves about as many instructions as a cold run, which are a much larger share of it.
+
+Measured with servers compiled from the change and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 22372, 22615 → 22486, 22278 ms (−0.5%) | 231.65, 234.36 → 233.63, 229.92 G (−0.5%) | 1382, 1442 → 1446, 1431 MiB |
+| flutter | warm | 2012 → 1945 ms (−3.3% ± 0.6) | 21.86 → 20.59 G (−5.8% ± 0.8) | 507 → 505 MiB |
+| flutter_api_samples | cold | 6579, 6644 → 6547, 6565 ms (−0.8%) | 64.04, 63.96 → 64.45, 64.09 G (+0.4%) | 802, 840 → 822, 847 MiB |
+| flutter_api_samples | warm | 841 → 788 ms (−6.3% ± 0.7) | 8.48 → 7.60 G (−10.4% ± 0.6) | 273 → 272 MiB |
+| server_box | cold | 23911, 24171 → 24031, 24101 ms (+0.1%) | 259.45, 263.32 → 260.19, 260.79 G (−0.3%) | 3156, 3077 → 3129, 3122 MiB |
+| server_box | warm | 2438 → 2381 ms (−2.3% ± 1.0) | 25.04 → 24.34 G (−2.8% ± 0.5) | 750 → 750 MiB |
+| lotti | cold | 58038, 57739 → 57747, 57310 ms (−0.6%) | 572.69, 573.42 → 559.98, 564.04 G (−1.9%) | 4352, 4319 → 4485, 4327 MiB |
+| lotti | warm | 5415 → 4991 ms (−7.8% ± 0.5) | 63.86 → 56.88 G (−10.9% ± 0.3) | 1175 → 1179 MiB |
+
+Two more invocations gave the same warm changes: `flutter` −2.9% and −3.3%, `flutter_api_samples` −6.4% and −5.4%, `server_box` −2.6% and −2.0%, `lotti` −7.9% and −7.8%. In a cold profile of `lotti`, `Packages.packageForPath` took 1.22% of all instructions before, and 0.05% after.
+
+#### [CL 587740](https://dart-review.googlesource.com/c/sdk/+/587740): Track the lookups of `InterfaceElement` instead of marking them opaque
+
+`InterfaceElementImpl.lookUpGetter`, `lookUpMethod`, and `lookUpSetter` recorded an opaque API use, so the cached diagnostics of a library that used them for a class from another library never matched its requirements, and the library was analyzed again in every warm run. `prefer_is_not_empty` looks up `isNotEmpty` in the class that declares the `isEmpty` it reports on, often a class of `dart:ui`. Because of it, every warm run analyzed again 20 libraries of `flutter`, 1 of `flutter_api_samples`, 3 of `server_box`, and 8 of `lotti`. Now the lookups are tracked: they record the declared member of each class that they visit, and a change to the superclasses or mixins of these classes changes the ID of the class where the lookup starts. Only the getter lookup is used in these scenarios.
+
+Measured with servers compiled from the change to `lookUpGetter` and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 22925, 22327 → 22310, 22470 ms (−1.0%) | 233.35, 229.89 → 229.47, 233.62 G (0.0%) | 1440, 1431 → 1437, 1444 MiB |
+| flutter | warm | 1969 → 1335 ms (−32.2% ± 0.4) | 20.74 → 13.78 G (−33.5% ± 0.4) | 505 → 436 MiB |
+| flutter_api_samples | cold | 6595, 6546 → 6565, 6738 ms (+1.2%) | 63.97, 64.07 → 64.01, 65.26 G (+1.0%) | 830, 834 → 836, 820 MiB |
+| flutter_api_samples | warm | 792 → 697 ms (−12.0% ± 0.7) | 7.61 → 6.50 G (−14.6% ± 1.0) | 272 → 235 MiB |
+| server_box | cold | 26508, 25395 → 25330, 25058 ms (−2.9%) | 260.61, 261.07 → 260.35, 261.76 G (+0.1%) | 3118, 3080 → 3106, 3068 MiB |
+| server_box | warm | 2377 → 2189 ms (−7.9% ± 0.5) | 24.36 → 22.11 G (−9.2% ± 0.5) | 749 → 687 MiB |
+| lotti | cold | 62706, 60868 → 61814, 61715 ms (0.0%) | 565.72, 564.73 → 565.62, 565.26 G (0.0%) | 4236, 4316 → 4316, 4336 MiB |
+| lotti | warm | 5010 → 4495 ms (−10.3% ± 0.5) | 56.76 → 51.04 G (−10.1% ± 0.3) | 1182 → 1043 MiB |
+
+A second invocation gave the same warm changes: `flutter` −31.9%, `flutter_api_samples` −12.3%, `server_box` −8.4%, `lotti` −10.4%. The 20 libraries of `flutter` are 3.5% of its lines, but among its largest, such as `rendering/object.dart` and `widgets/widget_inspector.dart`, so analyzing them again took a third of a warm run. 12 test libraries of `flutter` are still analyzed again in every warm run, with the failure `opaqueFragments`.
+
+#### [CL 587780](https://dart-review.googlesource.com/c/sdk/+/587780): Record no requirements while reading resolution from a bundle
+
+The 12 test libraries of `flutter` above evaluate constants of the framework whose initializers use an import prefix, such as `ui.BoxHeightStyle.tight` in `painting/text_painter.dart`. A getter like `constantInitializer` reads the resolution of an element from its bundle on first use, and to restore an import prefix the reader found the `PrefixElement` through `LibraryElement.fragments`, which records an opaque API use, so the libraries were analyzed again in every warm run. But how the reader restores the data is not a dependency of the analyzed library: the getter that asked for it records what the library depends on. Now `DeferredResolutionReadingMixin` reads under `globalResultRequirements.untracked`, so nothing that the reader uses is recorded. After this change no library of the six `dart analyze` scenarios is analyzed again in a warm run.
+
+Warm `flutter` is 35% faster (1357 → 886 ms), with 24% less peak memory; the other scenarios, and cold runs, don't change. Measured with servers compiled from the change and its parent, both with the VM and `lib` from `3662148bfa6`:
+
+| Scenario | Mode | Time | Instructions | Peak memory |
+|---|---|---:|---:|---:|
+| flutter | cold | 23051, 23110 → 22619, 22513 ms (−2.2%) | 234.22, 233.76 → 233.43, 229.39 G (−1.1%) | 1440, 1446 → 1438, 1438 MiB |
+| **flutter** | **warm** | **1357 → 886 ms (−34.7% ± 0.4)** | **13.80 → 9.00 G (−34.8% ± 0.4)** | **436 → 332 MiB** |
+| flutter_api_samples | cold | 6694, 6681 → 6757, 6659 ms (+0.3%) | 64.09, 63.79 → 64.21, 63.97 G (+0.2%) | 820, 827 → 841, 827 MiB |
+| flutter_api_samples | warm | 703 → 704 ms (+0.1% ± 1.2) | 6.45 → 6.52 G (+1.1% ± 1.1) | 234 → 235 MiB |
+| server_box | cold | 24743, 24800 → 24470, 24311 ms (−1.5%) | 261.89, 260.82 → 260.89, 260.36 G (−0.3%) | 3087, 3138 → 3129, 3121 MiB |
+| server_box | warm | 2208 → 2191 ms (−0.8% ± 0.7) | 22.12 → 22.12 G (0.0% ± 0.7) | 687 → 688 MiB |
+| lotti | cold | 59330, 58963 → 58931, 58307 ms (−0.9%) | 565.05, 564.91 → 566.51, 563.56 G (0.0%) | 4326, 4316 → 4297, 4361 MiB |
+| lotti | warm | 4524 → 4492 ms (−0.7% ± 0.6) | 51.01 → 51.06 G (+0.1% ± 0.4) | 1044 → 1047 MiB |
+
+The 12 libraries are 15.7K lines; at the cold rate, analyzing them costs about 2.7G instructions, but the warm run saves 4.8G, and 104 MiB of peak memory. Probably the rest is loading the element models of the framework that their analysis needed, which a warm run that analyzes nothing does not do; this was not checked. Cold analysis without GC (`stable_analysis`, `--new_gen_semi_max_size=30000`) changed by −0.05% on the Golem tarball and on `flutter_api_samples`, and by −0.06% on `packages/flutter/lib`.
+
+### Limitations
+
+- The applications are open source. Large proprietary applications can have tens of thousands of files, in workspaces of many packages, which none of the scenarios has.
+- The applications are analyzed with stable releases of Flutter, and `flutter` with `master`.
+- The results depend on the state of the checkouts and of the pub cache, which `bin/flutter update-packages` and `flutter pub get` update.
+- The limitations of the benchmark above apply too.

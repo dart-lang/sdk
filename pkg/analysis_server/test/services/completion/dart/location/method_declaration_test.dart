@@ -26,13 +26,13 @@ class A { @override ^ foo() {}}
 suggestions
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -42,11 +42,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -74,21 +74,21 @@ class A { foo() async => ^ Foo foo;}
 ''');
     assertResponse(r'''
 suggestions
+  const
+    kind: keyword
+  switch
+    kind: keyword
   null
     kind: keyword
-  false
+  true
     kind: keyword
   this
     kind: keyword
   await
     kind: keyword
-  const
+  false
     kind: keyword
   super
-    kind: keyword
-  switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -99,19 +99,19 @@ class A { foo() => ^ Foo foo;}
 ''');
     assertResponse(r'''
 suggestions
-  null
-    kind: keyword
-  false
-    kind: keyword
-  this
-    kind: keyword
   const
-    kind: keyword
-  super
     kind: keyword
   switch
     kind: keyword
+  null
+    kind: keyword
   true
+    kind: keyword
+  this
+    kind: keyword
+  false
+    kind: keyword
+  super
     kind: keyword
 ''');
   }
@@ -122,21 +122,21 @@ class A { foo() async => ^}
 ''');
     assertResponse(r'''
 suggestions
+  const
+    kind: keyword
+  switch
+    kind: keyword
   null
     kind: keyword
-  false
+  true
     kind: keyword
   this
     kind: keyword
   await
     kind: keyword
-  const
+  false
     kind: keyword
   super
-    kind: keyword
-  switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -147,19 +147,19 @@ class A { foo() => ^}
 ''');
     assertResponse(r'''
 suggestions
-  null
-    kind: keyword
-  false
-    kind: keyword
-  this
-    kind: keyword
   const
-    kind: keyword
-  super
     kind: keyword
   switch
     kind: keyword
+  null
+    kind: keyword
   true
+    kind: keyword
+  this
+    kind: keyword
+  false
+    kind: keyword
+  super
     kind: keyword
 ''');
   }
@@ -170,21 +170,21 @@ class A { foo() async => ^;}
 ''');
     assertResponse(r'''
 suggestions
+  const
+    kind: keyword
+  switch
+    kind: keyword
   null
     kind: keyword
-  false
+  true
     kind: keyword
   this
     kind: keyword
   await
     kind: keyword
-  const
+  false
     kind: keyword
   super
-    kind: keyword
-  switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -195,19 +195,19 @@ class A { foo() => ^;}
 ''');
     assertResponse(r'''
 suggestions
-  null
-    kind: keyword
-  false
-    kind: keyword
-  this
-    kind: keyword
   const
-    kind: keyword
-  super
     kind: keyword
   switch
     kind: keyword
+  null
+    kind: keyword
   true
+    kind: keyword
+  this
+    kind: keyword
+  false
+    kind: keyword
+  super
     kind: keyword
 ''');
   }
@@ -222,13 +222,13 @@ replacement
 suggestions
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -238,11 +238,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   var
     kind: keyword
@@ -298,13 +298,13 @@ class A { foo() ^ Foo foo;}
 suggestions
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -318,11 +318,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   sync*
     kind: keyword
@@ -344,6 +344,8 @@ suggestions
     kind: keyword
   static
     kind: keyword
+  late
+    kind: keyword
   abstract
     kind: keyword
   async
@@ -353,8 +355,6 @@ suggestions
   covariant
     kind: keyword
   external
-    kind: keyword
-  late
     kind: keyword
   var
     kind: keyword
@@ -369,13 +369,13 @@ class A { foo() ^}
 suggestions
   final
     kind: keyword
-  static
-    kind: keyword
   void
+    kind: keyword
+  static
     kind: keyword
   const
     kind: keyword
-  set
+  late
     kind: keyword
   factory
     kind: keyword
@@ -389,11 +389,11 @@ suggestions
     kind: keyword
   get
     kind: keyword
-  late
-    kind: keyword
   new
     kind: keyword
   operator
+    kind: keyword
+  set
     kind: keyword
   sync*
     kind: keyword
@@ -434,19 +434,19 @@ extension type C(int v0) {
 suggestions
   v0
     kind: field
+  true
+    kind: keyword
   null
     kind: keyword
   false
     kind: keyword
-  true
+  const
+    kind: keyword
+  switch
     kind: keyword
   this
     kind: keyword
-  const
-    kind: keyword
   super
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }

@@ -74,26 +74,26 @@ extension type B(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) imp
   static factory namedParams = self::B|constructor#namedParams;
   static factory tearoff namedParams = self::B|constructor#_#namedParams#tearOff;
 }
-static extension-type-member synthetic method B|constructor#_#_#tearOff(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */
-  return self::B|constructor#_(a);
 static extension-type-member method B|constructor#_(initializing-formal js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */ {
   lowered final self::B /* erasure=dart._interceptors::JSObject */ #this = a;
   return #this;
 }
+static extension-type-member synthetic method B|constructor#_#_#tearOff(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */
+  return self::B|constructor#_(a);
+external static extension-type-member method B|constructor#(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#new#tearOff(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */
   return self::B|constructor#(a);
-external static extension-type-member method B|constructor#(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */;
+external static extension-type-member method B|constructor#named(core::int i) → self::B /* erasure=dart._interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#named#tearOff(core::int i) → self::B /* erasure=dart._interceptors::JSObject */
   return self::B|constructor#named(i);
-external static extension-type-member method B|constructor#named(core::int i) → self::B /* erasure=dart._interceptors::JSObject */;
+external static extension-type-member method B|constructor#factory(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#factory#tearOff(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */
   return self::B|constructor#factory(a);
-external static extension-type-member method B|constructor#factory(js_::JSObject /* erasure=dart._interceptors::JSObject */ a) → self::B /* erasure=dart._interceptors::JSObject */;
+external static extension-type-member method B|constructor#namedParams({js_::JSObject /* erasure=dart._interceptors::JSObject */ a = #C1}) → self::B /* erasure=dart._interceptors::JSObject */;
 static extension-type-member synthetic method B|constructor#_#namedParams#tearOff({js_::JSObject /* erasure=dart._interceptors::JSObject */ a = #C1}) → self::B /* erasure=dart._interceptors::JSObject */
   return self::B|constructor#namedParams(a: a);
-external static extension-type-member method B|constructor#namedParams({js_::JSObject /* erasure=dart._interceptors::JSObject */ a = #C1}) → self::B /* erasure=dart._interceptors::JSObject */;
-external static extension-type-member method B|set#field(lowered js_::JSObject /* erasure=dart._interceptors::JSObject */ #this, synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
 external static extension-type-member method B|get#field(lowered js_::JSObject /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
+external static extension-type-member method B|set#field(lowered js_::JSObject /* erasure=dart._interceptors::JSObject */ #this, synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
 external static extension-type-member method B|get#finalField(lowered js_::JSObject /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
 @#C4
 external static extension-type-member method B|get#renamedField(lowered js_::JSObject /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
@@ -110,18 +110,18 @@ external static extension-type-member method B|set#renamedField3(lowered js_::JS
 static extension-type-member method B|get#method(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=dart._interceptors::JSObject */
   return () → js_::JSObject /* erasure=dart._interceptors::JSObject */ => self::B|method(#this);
 external static extension-type-member method B|method(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
-@#C10
-external static extension-type-member method B|renamedMethod(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
 static extension-type-member method B|get#renamedMethod(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=dart._interceptors::JSObject */
   return () → js_::JSObject /* erasure=dart._interceptors::JSObject */ => self::B|renamedMethod(#this);
-@#C12
-external static extension-type-member method B|renamedMethod2(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
+@#C10
+external static extension-type-member method B|renamedMethod(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
 static extension-type-member method B|get#renamedMethod2(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=dart._interceptors::JSObject */
   return () → js_::JSObject /* erasure=dart._interceptors::JSObject */ => self::B|renamedMethod2(#this);
-@#C14
-external static extension-type-member method B|renamedMethod3(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
+@#C12
+external static extension-type-member method B|renamedMethod2(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
 static extension-type-member method B|get#renamedMethod3(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → () → js_::JSObject /* erasure=dart._interceptors::JSObject */
   return () → js_::JSObject /* erasure=dart._interceptors::JSObject */ => self::B|renamedMethod3(#this);
+@#C14
+external static extension-type-member method B|renamedMethod3(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → js_::JSObject /* erasure=dart._interceptors::JSObject */;
 external static extension-type-member method B|genericMethod<T extends self::B /* erasure=dart._interceptors::JSObject */>(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this, self::B|genericMethod::T t) → self::B|genericMethod::T;
 static extension-type-member method B|get#genericMethod(lowered final self::B /* erasure=dart._interceptors::JSObject */ #this) → <T extends self::B /* erasure=dart._interceptors::JSObject */>(T) → T
   return <T extends self::B /* erasure=dart._interceptors::JSObject */>(T t) → T => self::B|genericMethod<T>(#this, t);
@@ -147,17 +147,17 @@ external static extension-type-member method B|set#renamedSetter3(lowered final 
 external static extension-type-member get B|staticField() → js_::JSObject /* erasure=dart._interceptors::JSObject */;
 external static extension-type-member set B|staticField(synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
 @#C28
-external static extension-type-member set B|renamedStaticField(synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
-@#C28
 external static extension-type-member get B|renamedStaticField() → js_::JSObject /* erasure=dart._interceptors::JSObject */;
-@#C30
-external static extension-type-member set B|renamedStaticField2(synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
+@#C28
+external static extension-type-member set B|renamedStaticField(synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
 @#C30
 external static extension-type-member get B|renamedStaticField2() → js_::JSObject /* erasure=dart._interceptors::JSObject */;
-@#C32
-external static extension-type-member set B|renamedStaticField3(synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
+@#C30
+external static extension-type-member set B|renamedStaticField2(synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
 @#C32
 external static extension-type-member get B|renamedStaticField3() → js_::JSObject /* erasure=dart._interceptors::JSObject */;
+@#C32
+external static extension-type-member set B|renamedStaticField3(synthesized js_::JSObject /* erasure=dart._interceptors::JSObject */ #externalFieldValue) → void;
 external static extension-type-member method B|staticMethod() → js_::JSObject /* erasure=dart._interceptors::JSObject */;
 @#C34
 external static extension-type-member method B|renamedStaticMethod() → js_::JSObject /* erasure=dart._interceptors::JSObject */;

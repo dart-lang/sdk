@@ -13,8 +13,10 @@ import 'dart:math' as math;
 import 'package:_fe_analyzer_shared/src/base/syntactic_entity.dart';
 import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/optype.dart';
 import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
@@ -43,7 +45,6 @@ import 'package:analyzer/dart/element/element.dart'
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:analyzer/src/util/performance/operation_performance.dart';
-import 'package:analyzer_plugin/src/utilities/completion/optype.dart';
 import 'package:args/args.dart';
 import 'package:collection/collection.dart';
 
@@ -396,11 +397,11 @@ class CompletionMetrics {
   final Set<String> missingCompletionLocations = {};
 
   /// The completion locations for which no relevance table was available.
-  final Set<String> missingCompletionLocationTables = {};
+  final Set<CompletionLocation> missingCompletionLocationTables = {};
 
   /// The element kinds missing from the relevance table for each completion
   /// location.
-  final Map<String, Set<protocol.ElementKind>>
+  final Map<CompletionLocation, Set<protocol.ElementKind>>
   missingCompletionLocationTableEntries = {};
 
   /// A map, keyed by completion location of the missed completions at those
@@ -476,12 +477,15 @@ class CompletionMetrics {
     }
     for (var element
         in map['missingCompletionLocationTables'] as List<dynamic>) {
-      metrics.missingCompletionLocationTables.add(element as String);
+      metrics.missingCompletionLocationTables.add(
+        CompletionLocation.values.byName(element as String),
+      );
     }
     if (map['missingCompletionLocationTableEntries']
         case Map<String, Object?> entries) {
       for (var entry in entries.entries) {
-        metrics.missingCompletionLocationTableEntries[entry.key] = {
+        var location = CompletionLocation.values.byName(entry.key);
+        metrics.missingCompletionLocationTableEntries[location] = {
           for (var kind in entry.value as List<Object?>)
             protocol.ElementKind.values.byName(kind as String),
         };
@@ -624,11 +628,12 @@ class CompletionMetrics {
       'insertionLengthTheoretical': insertionLengthTheoretical.toJson(),
       'missingCompletionLocations': missingCompletionLocations.toList(),
       'missingCompletionLocationTables': missingCompletionLocationTables
+          .map((location) => location.name)
           .toList(),
       'missingCompletionLocationTableEntries':
           missingCompletionLocationTableEntries.map(
             (key, value) =>
-                MapEntry(key, value.map((kind) => kind.name).toList()),
+                MapEntry(key.name, value.map((kind) => kind.name).toList()),
           ),
       'slowestResults': slowestResults
           .map((result) => result.toJson())
@@ -645,20 +650,16 @@ class CompletionMetrics {
   /// If the completion location was requested but missing when computing the
   /// [result], then record where that happened.
   void _recordMissingInformation(MetricsSuggestionListener listener) {
-    var location = listener.missingCompletionLocation;
-    if (location != null) {
+    if (listener.missingCompletionLocation case var location?) {
       missingCompletionLocations.add(location);
+    } else if (listener.missingCompletionLocationTable case var table?) {
+      missingCompletionLocationTables.add(table);
     } else {
-      location = listener.missingCompletionLocationTable;
-      if (location != null) {
-        missingCompletionLocationTables.add(location);
-      } else {
-        for (var entry
-            in listener.missingCompletionLocationTableEntries.entries) {
-          missingCompletionLocationTableEntries
-              .putIfAbsent(entry.key, () => {})
-              .addAll(entry.value);
-        }
+      for (var entry
+          in listener.missingCompletionLocationTableEntries.entries) {
+        missingCompletionLocationTableEntries
+            .putIfAbsent(entry.key, () => {})
+            .addAll(entry.value);
       }
     }
   }
@@ -957,7 +958,7 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
         request,
         listener,
         expectedCompletion,
-        opType.completionLocation,
+        opType.completionLocation?.name,
         suggestions,
         metrics,
         stopwatch.elapsedMilliseconds,
@@ -1312,7 +1313,7 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
     if (tables.isNotEmpty) {
       print('');
       printHeading(2, 'Missing tables for the following completion locations');
-      for (var table in tables.toList()..sort()) {
+      for (var table in tables.map((table) => table.name).toList()..sort()) {
         print('- $table');
       }
     }
@@ -1326,10 +1327,10 @@ class CompletionQualityMetricsComputer extends CompletionMetricsComputer {
         'locations',
       );
       var entries = tableEntries.entries.toList()
-        ..sort((first, second) => first.key.compareTo(second.key));
+        ..sort((first, second) => first.key.name.compareTo(second.key.name));
       for (var entry in entries) {
         var kinds = entry.value.map((kind) => kind.name).toList()..sort();
-        print('- ${entry.key}: ${kinds.join(', ')}');
+        print('- ${entry.key.name}: ${kinds.join(', ')}');
       }
     }
   }
@@ -1938,9 +1939,9 @@ class MetricsSuggestionListener implements SuggestionListener {
 
   String? missingCompletionLocation;
 
-  String? missingCompletionLocationTable;
+  CompletionLocation? missingCompletionLocationTable;
 
-  final Map<String, Set<protocol.ElementKind>>
+  final Map<CompletionLocation, Set<protocol.ElementKind>>
   missingCompletionLocationTableEntries = {};
 
   @override
@@ -2007,7 +2008,7 @@ class MetricsSuggestionListener implements SuggestionListener {
   //  contents.
   @override
   void missingElementKindEntryFor(
-    String completionLocation,
+    CompletionLocation completionLocation,
     protocol.ElementKind elementKind,
   ) {
     missingCompletionLocationTableEntries
@@ -2016,7 +2017,7 @@ class MetricsSuggestionListener implements SuggestionListener {
   }
 
   @override
-  void missingElementKindTableFor(String completionLocation) {
+  void missingElementKindTableFor(CompletionLocation completionLocation) {
     missingCompletionLocationTable = completionLocation;
   }
 }
@@ -2027,18 +2028,19 @@ class RelevanceTables {
   final String name;
 
   /// The relevance table used for element kinds.
-  final Map<String, Map<protocol.ElementKind, ProbabilityRange>>
+  final Map<CompletionLocation, Map<protocol.ElementKind, ProbabilityRange>>
   elementKindRelevance;
 
   /// The relevance table used for keywords.
-  final Map<String, Map<String, ProbabilityRange>> keywordRelevance;
+  final Map<CompletionLocation, Map<String, ProbabilityRange>> keywordRelevance;
 
   /// The relevance table used for element kinds in test files.
-  final Map<String, Map<protocol.ElementKind, ProbabilityRange>>
+  final Map<CompletionLocation, Map<protocol.ElementKind, ProbabilityRange>>
   testElementKindRelevance;
 
   /// The relevance table used for keywords in test files.
-  final Map<String, Map<String, ProbabilityRange>> testKeywordRelevance;
+  final Map<CompletionLocation, Map<String, ProbabilityRange>>
+  testKeywordRelevance;
 
   /// Initialize a newly created description of a set of relevance tables.
   new(

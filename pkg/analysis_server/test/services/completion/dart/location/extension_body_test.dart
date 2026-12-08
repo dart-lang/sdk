@@ -25,6 +25,8 @@ extension E on int {foo() {} ^}
 suggestions
   void
     kind: keyword
+  static
+    kind: keyword
   const
     kind: keyword
   dynamic
@@ -36,8 +38,6 @@ suggestions
   operator
     kind: keyword
   set
-    kind: keyword
-  static
     kind: keyword
   var
     kind: keyword
@@ -52,6 +52,8 @@ extension E on int {foo() {} ^ void bar() {}}
 suggestions
   void
     kind: keyword
+  static
+    kind: keyword
   const
     kind: keyword
   dynamic
@@ -63,8 +65,6 @@ suggestions
   operator
     kind: keyword
   set
-    kind: keyword
-  static
     kind: keyword
   var
     kind: keyword
@@ -79,6 +79,8 @@ extension E on int {^}
 suggestions
   void
     kind: keyword
+  static
+    kind: keyword
   const
     kind: keyword
   dynamic
@@ -90,8 +92,6 @@ suggestions
   operator
     kind: keyword
   set
-    kind: keyword
-  static
     kind: keyword
   var
     kind: keyword
@@ -106,6 +106,8 @@ extension E on int {^ foo() {}}
 suggestions
   void
     kind: keyword
+  static
+    kind: keyword
   const
     kind: keyword
   dynamic
@@ -117,8 +119,6 @@ suggestions
   operator
     kind: keyword
   set
-    kind: keyword
-  static
     kind: keyword
   var
     kind: keyword

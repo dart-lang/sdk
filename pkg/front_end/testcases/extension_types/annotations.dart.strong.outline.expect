@@ -22,11 +22,11 @@ static extension-type-member method A|constructor#constructor(initializing-forma
   ;
 static extension-type-member synthetic method A|constructor#_#constructor#tearOff(core::int i) → self::A% /* erasure=core::int, declared=! */
   return self::A|constructor#constructor(i);
+static extension-type-member method A|get#m(lowered final self::A% /* erasure=core::int, declared=! */ #this) → () → void
+  return () → void => self::A|m(#this);
 @core::Deprecated::•("")
 static extension-type-member method A|m(lowered final self::A% /* erasure=core::int, declared=! */ #this) → void
   ;
-static extension-type-member method A|get#m(lowered final self::A% /* erasure=core::int, declared=! */ #this) → () → void
-  return () → void => self::A|m(#this);
 
 
 Extra constant evaluation status:

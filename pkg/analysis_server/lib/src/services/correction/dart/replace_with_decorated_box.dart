@@ -27,8 +27,10 @@ class ReplaceWithDecoratedBox extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    var instanceCreation = node
-        .thisOrAncestorOfType<InstanceCreationExpression>();
+    // The diagnostic is on the constructor name of `Container(...)`. There is
+    // none for a dot shorthand, such as `.new()`, whose class comes from its
+    // context type, which is `Container`.
+    var instanceCreation = node.thisOrAncestorOfType<ConstructorName>()?.parent;
     if (instanceCreation is! InstanceCreationExpression) return;
 
     if (applyingBulkFixes) {
