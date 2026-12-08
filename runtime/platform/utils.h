@@ -6,11 +6,13 @@
 #define RUNTIME_PLATFORM_UTILS_H_
 
 #include <bit>
+#include <cstdio>
 #include <cstdlib>
 #include <limits>
 #include <memory>
 #include <type_traits>
 
+#include "platform/allocation.h"
 #include "platform/assert.h"
 #include "platform/globals.h"
 #include "platform/undefined_behavior_sanitizer.h"
@@ -31,6 +33,50 @@ class CAllocUniquePtr : public std::unique_ptr<T, decltype(std::free)*> {
 };
 
 using CStringUniquePtr = CAllocUniquePtr<char>;
+
+#if defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)
+// A memory mapping of the current process.
+struct MemoryMapping {
+  enum Flags {
+    kRead = 1 << 0,
+    kWrite = 1 << 1,
+    kExec = 1 << 2,
+  };
+
+  uword start = 0;
+  uword end = 0;
+  intptr_t flags = 0;  // Combination of Flags.
+  uint64_t offset = 0;
+  uint64_t inode = 0;
+  CStringUniquePtr path;  // nullptr for mappings without a name.
+};
+
+// Iterates over entries in /proc/self/maps.
+class ProcMapsIterator : public ValueObject {
+ public:
+  ProcMapsIterator();
+  ~ProcMapsIterator();
+
+  // Advances to the next entry. Returns false when there are no more entries
+  // or /proc/self/maps cannot be read.
+  bool MoveNext();
+
+  uword CurrentStart() const { return current_start_; }
+  uword CurrentEnd() const { return current_end_; }
+
+  // Parses the whole current entry.
+  MemoryMapping Current() const;
+
+ private:
+  FILE* file_ = nullptr;
+  char* line_ = nullptr;
+  size_t line_capacity_ = 0;
+  uword current_start_ = 0;
+  uword current_end_ = 0;
+  // The rest of the current line after the address range.
+  const char* current_details_ = nullptr;
+};
+#endif
 
 class Utils {
  public:
@@ -611,6 +657,14 @@ class Utils {
 
 #if defined(DART_HOST_OS_LINUX)
   static bool IsWindowsSubsystemForLinux();
+#endif
+
+#if defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)
+  // Populates |mapping_info| with the mapping containing |address| obtained
+  // using the PROCMAP_QUERY ioctl (Linux 6.11+). Returns false if PROCMAP_QUERY
+  // is not supported or permitted, or if |address| is not mapped.
+  static bool QueryProcessMemoryMapping(uword address,
+                                        MemoryMapping& mapping_info);
 #endif
 };
 

@@ -169,7 +169,7 @@ bool VirtualMemory::FreeSubSegment(void* address, intptr_t size) {
   return true;
 }
 
-void VirtualMemory::Protect(void* address, intptr_t size, Protection mode) {
+int VirtualMemory::TryProtect(void* address, intptr_t size, Protection mode) {
 #if defined(DEBUG)
   Thread* thread = Thread::Current();
   ASSERT(thread == nullptr || thread->IsDartMutatorThread() ||
@@ -197,11 +197,18 @@ void VirtualMemory::Protect(void* address, intptr_t size, Protection mode) {
       prot = ZX_VM_PERM_READ | ZX_VM_PERM_WRITE | ZX_VM_PERM_EXECUTE;
       break;
   }
-  zx_status_t status = zx_vmar_protect(zx_vmar_root_self(), prot, page_address,
-                                       end_address - page_address);
+  return zx_vmar_protect(zx_vmar_root_self(), prot, page_address,
+                         end_address - page_address);
+}
+
+void VirtualMemory::Protect(void* address, intptr_t size, Protection mode) {
+  const zx_status_t status = TryProtect(address, size, mode);
   if (status != ZX_OK) {
+    const uword page_address =
+        Utils::RoundDown(reinterpret_cast<uword>(address), PageSize());
     FATAL("zx_vmar_protect(0x%lx, 0x%lx) failed: %s\n", page_address,
-          end_address - page_address, zx_status_get_string(status));
+          reinterpret_cast<uword>(address) + size - page_address,
+          zx_status_get_string(status));
   }
 }
 
