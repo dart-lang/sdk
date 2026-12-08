@@ -761,21 +761,78 @@ abstract base class WasmInstructionLowerer<T extends CfgToWasm>
   @nonVirtual
   void visitUnaryIntOp(UnaryIntOp instr) {
     final operandLocal = gen.getLocal(instr.operand);
-
+    w.ValueType resultType;
     switch (instr.op) {
       case UnaryIntOpcode.neg:
         b.i64_const(0);
         b.local_get(operandLocal);
         b.i64_sub();
+        resultType = w.NumType.i64;
       case UnaryIntOpcode.bitNot:
         b.local_get(operandLocal);
         b.i64_const(-1);
         b.i64_xor();
+        resultType = w.NumType.i64;
+      case UnaryIntOpcode.toDouble:
+        b.local_get(operandLocal);
+        b.f64_convert_i64_s();
+        resultType = w.NumType.f64;
       default:
         throw UnimplementedError('UnaryIntOp ${instr.op}');
     }
 
-    storeResult(instr, w.NumType.i64);
+    storeResult(instr, resultType);
+  }
+
+  @override
+  @nonVirtual
+  void visitBinaryDoubleOp(BinaryDoubleOp instr) {
+    b.local_get(gen.getLocal(instr.left));
+    b.local_get(gen.getLocal(instr.right));
+
+    switch (instr.op) {
+      case BinaryDoubleOpcode.add:
+        b.f64_add();
+      case BinaryDoubleOpcode.sub:
+        b.f64_sub();
+      case BinaryDoubleOpcode.mul:
+        b.f64_mul();
+      case BinaryDoubleOpcode.div:
+        b.f64_div();
+      default:
+        throw UnimplementedError('BinaryDoubleOp ${instr.op}');
+    }
+
+    storeResult(instr, w.NumType.f64);
+  }
+
+  @override
+  @nonVirtual
+  void visitUnaryDoubleOp(UnaryDoubleOp instr) {
+    final operandLocal = gen.getLocal(instr.operand);
+    b.local_get(operandLocal);
+
+    switch (instr.op) {
+      case UnaryDoubleOpcode.neg:
+        b.f64_neg();
+      case UnaryDoubleOpcode.abs:
+        b.f64_abs();
+      case UnaryDoubleOpcode.square:
+        b.local_get(operandLocal);
+        b.f64_mul();
+      case UnaryDoubleOpcode.sqrt:
+        b.f64_sqrt();
+      case UnaryDoubleOpcode.floorToDouble:
+        b.f64_floor();
+      case UnaryDoubleOpcode.ceilToDouble:
+        b.f64_ceil();
+      case UnaryDoubleOpcode.truncateToDouble:
+        b.f64_trunc();
+      default:
+        throw UnimplementedError('UnaryDoubleOp ${instr.op}');
+    }
+
+    storeResult(instr, w.NumType.f64);
   }
 
   @override

@@ -225,7 +225,26 @@ final class ProdWasmInstructionLowerer
             op != BinaryIntOpcode.mod &&
             op != BinaryIntOpcode.rem,
       UnaryIntOp(:final op) =>
-        op == UnaryIntOpcode.neg || op == UnaryIntOpcode.bitNot,
+        op == UnaryIntOpcode.neg ||
+            op == UnaryIntOpcode.bitNot ||
+            op == UnaryIntOpcode.toDouble,
+      BinaryDoubleOp(:final op) => switch (op) {
+        BinaryDoubleOpcode.add ||
+        BinaryDoubleOpcode.sub ||
+        BinaryDoubleOpcode.mul ||
+        BinaryDoubleOpcode.div => true,
+        _ => false,
+      },
+      UnaryDoubleOp(:final op) => switch (op) {
+        UnaryDoubleOpcode.neg ||
+        UnaryDoubleOpcode.abs ||
+        UnaryDoubleOpcode.square ||
+        UnaryDoubleOpcode.sqrt ||
+        UnaryDoubleOpcode.floorToDouble ||
+        UnaryDoubleOpcode.ceilToDouble ||
+        UnaryDoubleOpcode.truncateToDouble => true,
+        _ => false,
+      },
       UnaryBoolOp() => true,
       TypeCast(:final isChecked) => !isChecked,
       LoadInstanceField() => _canHandleInstanceField(instr.field),

@@ -3107,6 +3107,18 @@ class InstructionsBuilder with Builder<ir.Instructions> {
     _add(const ir.F32Sub());
   }
 
+  /// Emit an `f64.abs` instruction.
+  void f64_abs() {
+    assert(
+      _verifyTypes(
+        const [ir.NumType.f64],
+        const [ir.NumType.f64],
+        trace: const ['f64.abs'],
+      ),
+    );
+    _add(const ir.F64Abs());
+  }
+
   /// Emit an `f64.neg` instruction.
   void f64_neg() {
     assert(
