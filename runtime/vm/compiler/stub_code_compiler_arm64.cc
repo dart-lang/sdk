@@ -3752,12 +3752,31 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
 
   Label cid_loaded;
   __ Bind(&cid_loaded);
-  __ ldr(R1,
-         FieldAddress(IC_DATA_REG, target::MegamorphicCache::mask_offset()));
-  __ ldr(R2,
-         FieldAddress(IC_DATA_REG, target::MegamorphicCache::buckets_offset()));
-  // R1: mask as a smi - load first to support insertion w/o stopping Dart code.
-  // R2: cache buckets array.
+  // Load buckets first. Under TSAN use LoadAcquire to pair with
+  // set_buckets<release> in MegamorphicCache::InsertLocked; otherwise rely on
+  // the architectural address dependency from R2 to length_ and bucket
+  // elements. Deriving mask from buckets->length_ keeps buckets and mask
+  // consistent across resizes and avoids a second acquire barrier.
+  if (FLAG_target_thread_sanitizer) {
+    __ LoadAcquire(
+        R2,
+        FieldAddress(IC_DATA_REG, target::MegamorphicCache::buckets_offset()));
+  } else {
+    __ ldr(R2, FieldAddress(IC_DATA_REG,
+                            target::MegamorphicCache::buckets_offset()));
+  }
+  __ ldr(ARGS_DESC_REG,
+         FieldAddress(IC_DATA_REG,
+                      target::CallSiteData::arguments_descriptor_offset()));
+  // buckets->length_ is Smi(2 * capacity) where capacity is a power of two.
+  ASSERT(MegamorphicCache::kEntryLength == 2);
+  __ LoadCompressedSmi(R1, FieldAddress(R2, target::Array::length_offset()));
+  __ LsrImmediate(R1, 1);
+  __ sub(R1, R1, Operand(target::ToRawSmi(1)));
+  // Pre-add data offset so LoadAcquire in the probe loop takes a zero offset.
+  __ AddImmediate(R2, target::Array::data_offset() - kHeapObjectTag);
+  // R1: mask as a smi.
+  // R2: cache buckets data start (untagged).
 
   // Make the cid into a smi.
   __ SmiTag(R8);
@@ -3773,10 +3792,12 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
   __ Bind(&loop);
   __ and_(R3, R3, Operand(R1));
 
-  const intptr_t base = target::Array::data_offset();
-  // R3 is smi tagged, but table entries are 16 bytes, so LSL 3.
-  __ add(TMP, R2, Operand(R3, LSL, kCompressedWordSizeLog2));
-  __ LoadCompressedSmiFieldFromOffset(R6, TMP, base);
+  // R3 is smi tagged, and table entries are two compressed words, so LSL by
+  // kCompressedWordSizeLog2.
+  __ add(R7, R2, Operand(R3, LSL, kCompressedWordSizeLog2));
+  // Load class id with acquire to pair with release store in
+  // MegamorphicCache::InsertEntryLocked.
+  __ LoadAcquire(R6, Address(R7, 0), kObjectBytes);
   Label probe_failed;
   __ CompareObjectRegisters(R6, R8);
   __ b(&probe_failed, NE);
@@ -3787,13 +3808,9 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
   // proper target for the given name and arguments descriptor.  If the
   // illegal class id was found, the target is a cache miss handler that can
   // be invoked as a normal Dart function.
-  __ LoadCompressed(FUNCTION_REG,
-                    FieldAddress(TMP, base + target::kCompressedWordSize));
+  __ LoadCompressed(FUNCTION_REG, Address(R7, target::kCompressedWordSize));
   __ ldr(R1,
          FieldAddress(FUNCTION_REG, target::Function::entry_point_offset()));
-  __ ldr(ARGS_DESC_REG,
-         FieldAddress(IC_DATA_REG,
-                      target::CallSiteData::arguments_descriptor_offset()));
   if (!FLAG_precompiled_mode) {
     __ LoadCompressed(
         CODE_REG, FieldAddress(FUNCTION_REG, target::Function::code_offset()));

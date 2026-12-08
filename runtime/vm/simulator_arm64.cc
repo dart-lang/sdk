@@ -2032,6 +2032,15 @@ void Simulator::DecodeSystem(Instr* instr) {
     StoreStoreFence();
     return;
   }
+  if (instr->InstructionBits() == kDMB_ISHLD) {
+    // Format(instr, "dmb ishld");
+    memory_.FlushAll();
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic ignored "-Wtsan"
+#endif
+    std::atomic_thread_fence(std::memory_order_acquire);
+    return;
+  }
 
   if (instr->Bits(12, 20) == 0xD5032 && instr->Bits(0, 5) == 0x1f) {
     // Format(instr, "hint");

@@ -1394,6 +1394,7 @@ class Assembler : public AssemblerBase {
   void Breakpoint() override { int3(); }
 
   void StoreStoreFence() override {}
+  void ReadReadFence() override {}
 
   static bool AddressCanHoldConstantIndex(const Object& constant,
                                           bool is_external,

@@ -1202,6 +1202,7 @@ class Assembler : public AssemblerBase {
   void Breakpoint() override { int3(); }
 
   void StoreStoreFence() override {}
+  void ReadReadFence() override {}
 
   // Check if the given value is an integer value that can be directly
   // embedded into the code without additional XORing with jit_cookie.

@@ -567,6 +567,7 @@ class Assembler : public AssemblerBase {
   void Breakpoint() override { brk(0); }
 
   void StoreStoreFence() override { dmb_ishst(); }
+  void ReadReadFence() override { dmb_ishld(); }
 
   void SetPrologueOffset() {
     if (prologue_offset_ == -1) {
@@ -1285,6 +1286,7 @@ class Assembler : public AssemblerBase {
 
   void dmb_ish() { Emit(kDMB_ISH); }
   void dmb_ishst() { Emit(kDMB_ISHST); }
+  void dmb_ishld() { Emit(kDMB_ISHLD); }
 
   // Double floating point.
   bool fmovdi(VRegister vd, double immd) {

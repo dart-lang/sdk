@@ -1122,6 +1122,7 @@ class Assembler : public MicroAssembler {
   void Breakpoint() override { trap(); }
 
   void StoreStoreFence() override { fence(kWrite, kWrite); }
+  void ReadReadFence() override { fence(kRead, kRead); }
 
   void SetPrologueOffset() {
     if (prologue_offset_ == -1) {
