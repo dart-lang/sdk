@@ -1264,10 +1264,21 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
   void visitLocalFunctionDeclaration(
     covariant LocalFunctionDeclarationImpl node,
   ) {
+    // The metadata and return type are resolved in the enclosing function,
+    // before the local function's own flow analysis begins (see
+    // [TypeAnalyzer.visitLocalFunctionDeclaration]). In valid code, they
+    // contain only constant expressions, but in invalid code they may contain
+    // writes, closures, and suspension points, which need to be visited outside
+    // the local function's node.
+    node.documentationComment?.accept2(this);
+    node.metadata.accept2(this);
+    node.returnType?.accept2(this);
     flowAnalysisPrePass.beginNode();
     var element = node.declaredFragment!.element;
     _declareParameters(element.formalParameters);
-    super.visitLocalFunctionDeclaration(node);
+    node.typeParameters?.accept2(this);
+    node.formalParameters.accept2(this);
+    node.body.accept2(this);
     flowAnalysisPrePass.endNode(node, isClosureOrLateVariableInitializer: true);
   }
 
@@ -1466,6 +1477,21 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
       case ForEachPartsImpl():
         var iterable = forLoopParts.iterable2;
 
+        // The loop variable's (or pattern's) metadata and type are resolved
+        // before the iterable (see [ForResolver]). In valid code, they contain
+        // only constant expressions, but in invalid code they may contain
+        // writes, closures, and suspension points, which need to be visited
+        // in the same order (see [FlowAnalysisPrePass.writtenAfter]). (The loop
+        // variable itself is declared below, inside the loop node.)
+        switch (forLoopParts) {
+          case ForEachPartsWithDeclarationImpl():
+            forLoopParts.loopVariable.accept2(this);
+          case ForEachPartsWithPatternImpl():
+            forLoopParts.metadata.accept2(this);
+          case ForEachPartsWithIdentifierImpl():
+            break;
+        }
+
         iterable.accept2(this);
 
         PromotableElementImpl? implicitlyWrittenElement;
@@ -1481,7 +1507,6 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
               implicitlyWrittenElement = element;
             }
           case ForEachPartsWithDeclarationImpl():
-            forLoopParts.loopVariable.accept2(this);
             loopVariable = forLoopParts.loopVariable.declaredFragment!.element;
             // The loop variable is declared here, and then moved into the loop
             // node (see below). This way, if the loop variable's metadata
@@ -1490,7 +1515,6 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
             // moved into the loop node too.
             flowAnalysisPrePass.declare(loopVariable);
           case ForEachPartsWithPatternImpl():
-            forLoopParts.metadata.accept2(this);
             if (!typeAnalyzerOptions.closureCreationOrderEnabled) {
               // Without the "closure-creation-order" feature, the pattern's
               // variables are declared outside the loop node, so the pattern
