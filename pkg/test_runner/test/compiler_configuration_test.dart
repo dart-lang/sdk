@@ -19,6 +19,7 @@ void main() {
   testDeprecatedJsInteropInjectionForDart2js();
   testDeprecatedJsInteropInjectionForDdc();
   testDeprecatedJsInteropNotInjectedForDart2wasm();
+  testFastaPrecompiledCfe();
 }
 
 void testCoffFiltersSaveDebuggingInfo() {
@@ -312,4 +313,55 @@ void testDeprecatedJsInteropNotInjectedForDart2wasm() {
     testFile.path.toNativePath(),
   ]);
   Expect.isFalse(args.contains('--deprecated-js-interop'), '$args');
+}
+
+void testFastaPrecompiledCfe() {
+  final sep = Platform.pathSeparator;
+  FastaCompilationCommand commandFor(List<String> extraOptions) {
+    final config = makeConfiguration([
+      '--compiler=fasta',
+      '--runtime=none',
+      ...extraOptions,
+    ], 'language');
+    final artifact = config.compilerConfiguration.computeCompilationArtifact(
+      '/tmp/out',
+      ['--enable-experiment=records', 'foo.dart'],
+      {},
+    );
+    return artifact.commands.single as FastaCompilationCommand;
+  }
+
+  // Precompiled batch: uses dartaotruntime, omits VM experiment flags,
+  // and keeps `dart` in reproductionCommand.
+  final batch = commandFor(['--arch=x64', '--use-sdk', '--precompiled-cfe']);
+  Expect.isTrue(
+    batch.executable.endsWith('dart-sdk${sep}bin${sep}dartaotruntime'),
+    batch.executable,
+  );
+  Expect.equals(1, batch.batchArguments.length);
+  Expect.isTrue(
+    batch.batchArguments.single.endsWith('gen${sep}cfe_batch.dart.snapshot'),
+    '${batch.batchArguments}',
+  );
+  Expect.isTrue(
+    batch.reproductionCommand.contains('dart-sdk${sep}bin${sep}dart '),
+    batch.reproductionCommand,
+  );
+
+  // Fallbacks to JIT batch.dart (--no-batch and ia32).
+  for (final options in [
+    ['--arch=x64', '--use-sdk', '--precompiled-cfe', '--no-batch'],
+    ['--arch=ia32', '--use-sdk', '--precompiled-cfe'],
+  ]) {
+    final jit = commandFor(options);
+    Expect.isTrue(
+      jit.executable.endsWith('dart-sdk${sep}bin${sep}dart'),
+      jit.executable,
+    );
+    Expect.equals('--enable-experiment=records', jit.batchArguments.first);
+    Expect.isTrue(
+      jit.batchArguments.last.endsWith('batch.dart'),
+      '${jit.batchArguments}',
+    );
+  }
 }

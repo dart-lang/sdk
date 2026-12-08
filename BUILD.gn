@@ -254,7 +254,11 @@ group("dart2wasm_bot") {
 }
 
 group("front-end_bot") {
+  import("runtime/runtime_args.gni")
   deps = [ "sdk:create_most_sdk" ]
+  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
+    deps += [ "utils/front_end" ]
+  }
 }
 
 group("analyzer_bot") {

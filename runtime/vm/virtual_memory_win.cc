@@ -225,7 +225,7 @@ bool VirtualMemory::FreeSubSegment(void* address, intptr_t size) {
   return true;
 }
 
-void VirtualMemory::Protect(void* address, intptr_t size, Protection mode) {
+int VirtualMemory::TryProtect(void* address, intptr_t size, Protection mode) {
 #if defined(DEBUG)
   Thread* thread = Thread::Current();
   ASSERT(thread == nullptr || thread->IsDartMutatorThread() ||
@@ -256,7 +256,14 @@ void VirtualMemory::Protect(void* address, intptr_t size, Protection mode) {
   DWORD old_prot = 0;
   if (VirtualProtect(reinterpret_cast<void*>(page_address),
                      end_address - page_address, prot, &old_prot) == 0) {
-    int error = GetLastError();
+    return GetLastError();
+  }
+  return 0;
+}
+
+void VirtualMemory::Protect(void* address, intptr_t size, Protection mode) {
+  const int error = TryProtect(address, size, mode);
+  if (error != 0) {
     char buffer[1024];
     FATAL("VirtualProtect failed %d (%s)\n", error,
           Utils::StrError(error, buffer, sizeof(buffer)));

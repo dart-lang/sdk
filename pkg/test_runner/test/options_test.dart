@@ -19,6 +19,7 @@ void testDefaults() {
   // TODO(rnystrom): Test other options.
   var configuration = parseConfiguration([]);
   Expect.equals(Progress.line, configuration.progress);
+  Expect.isFalse(configuration.precompiledCfe);
 }
 
 void testOptions() {
@@ -78,6 +79,10 @@ void testOptions() {
   Expect.equals(1, configurations.length);
   Expect.equals("dart_precompiled", configurations.first.runtime.name);
   Expect.equals("dartkp", configurations.first.compiler.name);
+
+  // --precompiled-cfe flag and alias.
+  Expect.isTrue(parseConfiguration(['--precompiled-cfe']).precompiledCfe);
+  Expect.isTrue(parseConfiguration(['--precompiled_cfe']).precompiledCfe);
 }
 
 void testValidation() {

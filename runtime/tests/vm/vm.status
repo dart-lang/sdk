@@ -27,6 +27,7 @@ dart/byte_array_test: Pass, Slow # Uses --opt-counter-threshold=10
 dart/data_uri_import_test/none: SkipByDesign
 dart/disassemble_aot_test: Pass, Slow # Spawns several subprocesses
 dart/emit_aot_size_info_flag_test: Pass, Slow # Spawns several subprocesses
+dart/ffi_trampoline_overwritten_snapshot_linux_test: Pass, Slow # Spawns several subprocesses
 dart/gc/*: Pass, Slow # Tests that involve expensive heap verification steps
 dart/gen_snapshot_include_resolved_urls_test: Pass, Slow # Spawns several subprocesses
 dart/hash_map_probes_limit_test: Pass, Slow # Test includes large program compilation.
@@ -157,6 +158,7 @@ dart/base_il_serialization: SkipByDesign # Serialization currently supported onl
 dart/disassemble_aot_test: SkipByDesign # runs gen snapshot.
 dart/elf_eh_frame_hdr_backtrace_test: SkipByDesign # Tests AOT ELF unwinding.
 dart/entrypoints/aot/*: SkipByDesign # These tests should only run on AOT.
+dart/ffi_trampoline_overwritten_snapshot_linux_test: SkipByDesign # runs gen snapshot.
 
 [ $compiler == fasta ]
 dart/data_uri_import_test/badencodeddate: CompileTimeError
@@ -181,6 +183,7 @@ dart/spawn_shutdown_test: Pass, Slow # VM Shutdown test, It can take some time f
 cc/CoreSnapshotSize: SkipByDesign # Imports dart:mirrors
 cc/CreateMirrorSystem: SkipByDesign # Imports dart:mirrors
 cc/StandaloneSnapshotSize: SkipByDesign # Imports dart:mirrors
+dart/ffi_callbacks_must_remap_test: SkipByDesign # Uses non-product flag --ffi_callbacks_must_remap.
 dart/gen_snapshot_include_resolved_urls_test: SkipByDesign # Script URLs not included in product gen_snapshot
 dart/stream_timeline_to_test: SkipByDesign # VM service isn't supported in PRODUCT mode.
 dart/symbolized_crash_test: Skip # Stack dump code excluded from product mode
@@ -454,6 +457,7 @@ dart/entrypoints_verification_test: SkipByDesign # Enough to test on x64 Linux.
 
 [ $builder_tag == crossword || $builder_tag == crossword_ast ]
 dart/emit_aot_size_info_flag_test: SkipByDesign # The test itself cannot determine the location of gen_snapshot (only tools/test.py knows where it is).
+dart/ffi_trampoline_overwritten_snapshot_linux_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot.
 dart/gen_snapshot_include_resolved_urls_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot.
 dart/sdk_hash_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot
 dart/split_aot_kernel_generation2_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot
@@ -482,6 +486,9 @@ dart/data_uri_spawn_test: SkipByDesign # Isolate.spawnUri
 dart/finalizer/finalizer_isolate_groups_run_gc_test: SkipByDesign # uses spawnUri.
 dart/isolates/send_object_to_spawn_uri_isolate_test: SkipByDesign # uses spawnUri
 dart/issue32950_test: SkipByDesign # uses spawnUri.
+
+[ $system != linux || $simulator ]
+dart/ffi_trampoline_overwritten_snapshot_linux_test: SkipByDesign
 
 [ $system != macos || $simulator ]
 dart/thread_priority_macos_test: SkipByDesign

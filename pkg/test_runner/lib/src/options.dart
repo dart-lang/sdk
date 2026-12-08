@@ -417,6 +417,7 @@ class OptionsParser {
         printPassingStdout: data["print-passing-stdout"] as bool,
         noSandbox: data["no-sandbox"] as bool,
         headless: data["headless"] as bool,
+        precompiledCfe: data["precompiled-cfe"] as bool,
       );
 
       if (configuration.validate()) {
@@ -780,6 +781,12 @@ test options, specifying how tests should be run.''',
     aliases: ['use_cfe'],
     hide: !verbose,
     help: 'Pass the --use-cfe flag to analyzer',
+  )
+  ..addFlag(
+    'precompiled-cfe',
+    aliases: ['precompiled_cfe'],
+    hide: !verbose,
+    help: 'Run the precompiled CFE batch snapshot in batch mode.',
   )
   ..addFlag(
     'analyzer-use-fasta-parser',

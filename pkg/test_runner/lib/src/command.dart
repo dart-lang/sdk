@@ -499,6 +499,8 @@ class DevCompilerCompilationCommand extends CompilationCommand {
 
 class FastaCompilationCommand extends CompilationCommand {
   final Uri _compilerLocation;
+  final Uri? _precompiledBatchSnapshot;
+  final String? _reproductionExecutable;
 
   FastaCompilationCommand(
     this._compilerLocation,
@@ -509,6 +511,8 @@ class FastaCompilationCommand extends CompilationCommand {
     Map<String, String> environmentOverrides,
     String? workingDirectory, {
     super.index = 0,
+    this._precompiledBatchSnapshot,
+    this._reproductionExecutable,
   }) : super(
          "fasta",
          outputFile,
@@ -530,6 +534,8 @@ class FastaCompilationCommand extends CompilationCommand {
     environmentOverrides,
     workingDirectory,
     index: index,
+    precompiledBatchSnapshot: _precompiledBatchSnapshot,
+    reproductionExecutable: _reproductionExecutable,
   );
 
   @override
@@ -553,6 +559,13 @@ class FastaCompilationCommand extends CompilationCommand {
 
   @override
   List<String> get batchArguments {
+    var snapshot = _precompiledBatchSnapshot;
+    if (snapshot != null) {
+      // Omit `super.batchArguments` (`--enable-experiment`): `dartaotruntime`
+      // does not accept `--enable-experiment`, and the precompiled batch
+      // compiler receives each test's flags over stdin.
+      return <String>[snapshot.toFilePath()];
+    }
     return <String>[
       ...super.batchArguments,
       '--enable-asserts',
@@ -592,7 +605,7 @@ class FastaCompilationCommand extends CompilationCommand {
     });
     buffer.writeAll(
       [
-        executable,
+        _reproductionExecutable ?? executable,
         _compilerLocation.toFilePath(),
         ...arguments,
       ].map(relativizeAndEscape),
@@ -612,11 +625,16 @@ class FastaCompilationCommand extends CompilationCommand {
   void _buildHashCode(HashCodeBuilder builder) {
     super._buildHashCode(builder);
     builder.addJson(_compilerLocation);
+    builder.addJson(_precompiledBatchSnapshot);
+    builder.addJson(_reproductionExecutable);
   }
 
   @override
   bool _equal(FastaCompilationCommand other) {
-    return super._equal(other) && _compilerLocation == other._compilerLocation;
+    return super._equal(other) &&
+        _compilerLocation == other._compilerLocation &&
+        _precompiledBatchSnapshot == other._precompiledBatchSnapshot &&
+        _reproductionExecutable == other._reproductionExecutable;
   }
 }
 

@@ -854,16 +854,21 @@ class StandardTestSuite extends TestSuite {
       // If a compile-time error is expected, and we're testing a
       // compiler, we never need to attempt to run the program (in a
       // browser or otherwise).
-      _enqueueStandardTest(testFile, expectationSet, onTest);
+      _enqueueStandardTest(testFile, expectations, expectationSet, onTest);
     } else if (configuration.runtime.isBrowser) {
       _enqueueBrowserTest(testFile, expectationSet, onTest);
     } else {
-      _enqueueStandardTest(testFile, expectationSet, onTest);
+      _enqueueStandardTest(testFile, expectations, expectationSet, onTest);
     }
   }
 
+  /// Enqueues a test for each VMOptions variant of [testFile].
+  ///
+  /// The [expectations] for [testFile] apply to all variants. Each variant
+  /// also has the expectations from [statusExpectations] for its own name.
   void _enqueueStandardTest(
     TestFile testFile,
+    ExpectationSet statusExpectations,
     Set<Expectation> expectations,
     TestCaseEvent onTest,
   ) {
@@ -877,8 +882,14 @@ class StandardTestSuite extends TestSuite {
       vmOptionsVariant < vmOptionsList.length;
       vmOptionsVariant++
     ) {
+      var variantTestName = testFile.name;
+      var variantExpectations = expectations;
+      if (vmOptionsList.length > 1) {
+        variantTestName = "${testFile.name}/$vmOptionsVariant";
+        variantExpectations = statusExpectations.expectations(variantTestName);
+      }
       var vmOptions = [...vmOptionsList[vmOptionsVariant], ...extraVmOptions];
-      var isCrashExpected = expectations.contains(Expectation.crash);
+      var isCrashExpected = variantExpectations.contains(Expectation.crash);
       var commands = _makeCommands(
         testFile,
         vmOptionsVariant,
@@ -886,12 +897,14 @@ class StandardTestSuite extends TestSuite {
         commonArguments,
         isCrashExpected,
       );
-      var variantTestName = testFile.name;
-      if (vmOptionsList.length > 1) {
-        variantTestName = "${testFile.name}/$vmOptionsVariant";
-      }
 
-      _addTestCase(testFile, variantTestName, commands, expectations, onTest);
+      _addTestCase(
+        testFile,
+        variantTestName,
+        commands,
+        variantExpectations,
+        onTest,
+      );
     }
   }
 

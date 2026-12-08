@@ -20,6 +20,18 @@
 #include <zircon/status.h>
 #endif
 
+#if defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)
+#include <errno.h>
+#include <fcntl.h>
+#include <inttypes.h>
+#include <limits.h>
+#include <stdio.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+
+#include "platform/signal_blocker.h"
+#endif
+
 namespace dart {
 
 uint64_t Utils::ReverseBits64(uint64_t x) {
@@ -447,5 +459,125 @@ char* Utils::Basename(const char* path) {
   return result;
 #endif
 }
+
+#if defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)
+ProcMapsIterator::ProcMapsIterator() : file_(fopen("/proc/self/maps", "re")) {}
+
+ProcMapsIterator::~ProcMapsIterator() {
+  free(line_);
+  if (file_ != nullptr) {
+    fclose(file_);
+  }
+}
+
+bool ProcMapsIterator::MoveNext() {
+  if (file_ == nullptr) {
+    return false;
+  }
+  ssize_t length;
+  while ((length = getline(&line_, &line_capacity_, file_)) > 0) {
+    if (line_[length - 1] == '\n') {
+      line_[length - 1] = '\0';
+    }
+    char* p;
+    current_start_ = strtoul(line_, &p, 16);
+    if (*p != '-') {
+      continue;
+    }
+    current_end_ = strtoul(p + 1, &p, 16);
+    if (*p != ' ') {
+      continue;
+    }
+    current_details_ = p + 1;
+    return true;
+  }
+  return false;
+}
+
+MemoryMapping ProcMapsIterator::Current() const {
+  ASSERT(current_details_ != nullptr);
+  MemoryMapping mapping;
+  mapping.start = current_start_;
+  mapping.end = current_end_;
+  // perms offset major:minor inode [path]
+  char perms[5];
+  int path_pos = 0;
+  if (sscanf(current_details_, "%4s %" SCNx64 " %*x:%*x %" SCNu64 "%n", perms,
+             &mapping.offset, &mapping.inode, &path_pos) < 3 ||
+      path_pos == 0) {
+    mapping.offset = 0;
+    mapping.inode = 0;
+    return mapping;
+  }
+  mapping.flags = (perms[0] == 'r' ? MemoryMapping::kRead : 0) |
+                  (perms[1] == 'w' ? MemoryMapping::kWrite : 0) |
+                  (perms[2] == 'x' ? MemoryMapping::kExec : 0);
+  const char* path = current_details_ + path_pos;
+  while (*path == ' ') {
+    ++path;
+  }
+  if (*path != '\0') {
+    mapping.path.reset(Utils::StrDup(path));
+  }
+  return mapping;
+}
+
+bool Utils::QueryProcessMemoryMapping(uword address,
+                                      MemoryMapping& mapping_info) {
+  // struct procmap_query and PROCMAP_QUERY from include/uapi/linux/fs.h,
+  // which might be missing from the system headers.
+  struct ProcmapQuery {
+    uint64_t size;
+    uint64_t query_flags;
+    uint64_t query_addr;
+    uint64_t vma_start;
+    uint64_t vma_end;
+    uint64_t vma_flags;
+    uint64_t vma_page_size;
+    uint64_t vma_offset;
+    uint64_t inode;
+    uint32_t dev_major;
+    uint32_t dev_minor;
+    uint32_t vma_name_size;
+    uint32_t build_id_size;
+    uint64_t vma_name_addr;
+    uint64_t build_id_addr;
+  };
+  const unsigned long kProcmapQuery =  // NOLINT
+      _IOWR('f', 17, struct ProcmapQuery);
+  const uint64_t kReadable = 0x01;
+  const uint64_t kWritable = 0x02;
+  const uint64_t kExecutable = 0x04;
+
+  const int fd = static_cast<int>(
+      TEMP_FAILURE_RETRY(open("/proc/self/maps", O_RDONLY | O_CLOEXEC)));
+  if (fd < 0) {
+    return false;
+  }
+  char path[PATH_MAX];
+  ProcmapQuery query = {};
+  query.size = sizeof(query);
+  query.query_addr = address;
+  query.vma_name_addr = reinterpret_cast<uword>(path);
+  query.vma_name_size = sizeof(path);
+  const bool success =
+      TEMP_FAILURE_RETRY(ioctl(fd, kProcmapQuery, &query)) == 0;
+  Utils::Close(fd);
+  if (!success) {
+    return false;
+  }
+  mapping_info.start = query.vma_start;
+  mapping_info.end = query.vma_end;
+  mapping_info.flags =
+      ((query.vma_flags & kReadable) != 0 ? MemoryMapping::kRead : 0) |
+      ((query.vma_flags & kWritable) != 0 ? MemoryMapping::kWrite : 0) |
+      ((query.vma_flags & kExecutable) != 0 ? MemoryMapping::kExec : 0);
+  mapping_info.offset = query.vma_offset;
+  mapping_info.inode = query.inode;
+  mapping_info.path.reset(query.vma_name_size > 0 ? Utils::StrDup(path)
+                                                  : nullptr);
+  return true;
+}
+#endif
 
 }  // namespace dart

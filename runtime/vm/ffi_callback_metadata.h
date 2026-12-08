@@ -16,6 +16,11 @@
 #include "vm/lockers.h"
 #include "vm/virtual_memory.h"
 
+#if (defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)) &&          \
+    defined(DART_PRECOMPILED_RUNTIME)
+#define DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE 1
+#endif
+
 namespace dart {
 
 class ApiState;
@@ -390,6 +395,15 @@ class FfiCallbackMetadata {
   void DeleteCallbackLocked(MetadataEntry* entry);
   void FillRuntimeFunction(VirtualMemory* page, uword index, void* function);
   VirtualMemory* AllocateTrampolinePage();
+  VirtualMemory* AllocateTrampolinePageImpl();
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+  // Tries to open the file backing the stub page using the method selected by
+  // |next_stub_page_source_|. Returns true if |stub_fd_| is open.
+  bool TryFindStubFile();
+  // Maps the file backing the stub page as RX into |page|. Deletes |page| on
+  // failure.
+  bool MapStubBackingFileInto(VirtualMemory* page);
+#endif
   void EnsureFreeListNotEmptyLocked();
   Trampoline CreateMetadataEntry(Isolate* target_isolate,
                                  IsolateGroup* target_isolate_group,
@@ -413,6 +427,22 @@ class FfiCallbackMetadata {
 
   mutable Mutex lock_;
   VirtualMemory* stub_page_ = nullptr;
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+  enum class StubPageSource {
+    // First try PROCMAP_QUERY ioctl.
+    kProcQuery,
+    // Next try just copying and flipping protection.
+    kCopyAndProtect,
+    // Next try to parse /proc/self/maps (which is slow).
+    kProcMaps,
+    // Unable to clone stub page.
+    kEverythingFailed,
+  };
+
+  int stub_fd_ = -1;
+  uint64_t stub_file_offset_ = 0;
+  StubPageSource next_stub_page_source_ = StubPageSource::kProcQuery;
+#endif
   MallocGrowableArray<VirtualMemory*> trampoline_pages_;
   uword offset_of_first_trampoline_in_page_ = 0;
   MetadataEntry* free_list_head_ = nullptr;

@@ -1,0 +1,27 @@
+# Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+import("../../runtime/runtime_args.gni")
+import("../aot_snapshot.gni")
+
+group("front_end") {
+  public_deps = [ ":cfe_batch_snapshot" ]
+}
+
+aot_snapshot("cfe_batch_snapshot") {
+  main_dart = "../../pkg/front_end/tool/batch.dart"
+  name = "cfe_batch"
+
+  output = "$root_gen_dir/cfe_batch.dart.snapshot"
+
+  gen_kernel_args = [ "--enable-asserts" ]
+  gen_snapshot_args = [ "--enable-asserts" ]
+
+  # dartaotruntime has dart_product_config applied to it, so it is built in
+  # product mode in both release and product builds, and is only built in debug
+  # mode in debug builds. The following line ensures that the dartaotruntime and
+  # cfe_batch.dart.snapshot in an SDK build are always compatible with
+  # each other.
+  force_product_mode = !dart_debug
+}

@@ -845,6 +845,7 @@
           "name": "front_end strong tests",
           "arguments": [
             "-ncfe-strong-${system}",
+            "--precompiled-cfe",
             "co19",
             "corelib",
             "ffi",

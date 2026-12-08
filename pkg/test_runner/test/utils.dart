@@ -44,11 +44,14 @@ TestConfiguration makeConfiguration(List<String> arguments, String suite) {
 }
 
 /// Creates a [StandardTestSuite] hardcoded to contain [testFiles].
+///
+/// The [statusFilePaths] are relative to the repository.
 StandardTestSuite makeTestSuite(
   TestConfiguration configuration,
   List<TestFile> testFiles,
-  String suite,
-) => _MockTestSuite(configuration, testFiles, suite);
+  String suite, {
+  List<String> statusFilePaths = const [],
+}) => _MockTestSuite(configuration, testFiles, suite, statusFilePaths);
 
 /// Creates a [StaticError].
 ///
@@ -103,8 +106,12 @@ StaticError makeError({
 class _MockTestSuite extends StandardTestSuite {
   final List<TestFile> _testFiles;
 
-  _MockTestSuite(TestConfiguration configuration, this._testFiles, String suite)
-    : super(configuration, suite, Path(suite), []);
+  _MockTestSuite(
+    TestConfiguration configuration,
+    this._testFiles,
+    String suite,
+    List<String> statusFilePaths,
+  ) : super(configuration, suite, Path(suite), statusFilePaths);
 
   @override
   Iterable<TestFile> findTests() => _testFiles;

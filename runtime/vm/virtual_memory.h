@@ -99,6 +99,9 @@ class VirtualMemory {
 
   // Changes the protection of the virtual memory area.
   static void Protect(void* address, intptr_t size, Protection mode);
+  // Same as Protect, but returns the platform error code (errno, GetLastError()
+  // or zx_status_t) instead of failing. Returns 0 on success.
+  static int TryProtect(void* address, intptr_t size, Protection mode);
   void Protect(Protection mode) { return Protect(address(), size(), mode); }
 
   static void DontNeed(void* address, intptr_t size);
@@ -131,6 +134,16 @@ class VirtualMemory {
 #if defined(DART_HOST_OS_MACOS)
   bool DuplicateRX(VirtualMemory* target);
 #endif  // defined(DART_HOST_OS_MACOS)
+
+#if defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)
+  // Maps [file_offset, file_offset + size) from |fd| privately at |address|,
+  // replacing the existing mapping in [address, address + size).
+  static bool MapFileInto(void* address,
+                          intptr_t size,
+                          int fd,
+                          uint64_t file_offset,
+                          Protection mode);
+#endif
 
   // Returns the cached page size. Use only if Init() has been called.
   static intptr_t PageSize() {
