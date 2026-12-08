@@ -51,16 +51,18 @@ class CommentReferenceResolver {
       return declaredElement;
     }
 
+    // An inherited member of a generic supertype is a substitution of its
+    // declaration, but a reference names the declaration.
     if (container is InterfaceElement) {
       var inheritance = _typeAnalyzer.inheritance;
       var memberName = Name(container.library.uri, name);
       if (inheritance.getMember(container, memberName) case var member?) {
-        return member;
+        return member.baseElement;
       }
       // `[foo]` can also name the setter `foo=`, and only a setter.
       if (inheritance.getMember(container, memberName.forSetter)
           case SetterElement setter) {
-        return setter;
+        return setter.baseElement;
       }
     }
 
@@ -213,6 +215,8 @@ class CommentReferenceResolver {
       component,
       Name(_typeAnalyzer.definingLibrary.uri, name),
     );
-    component.element = extensionResult.getter2 ?? extensionResult.setter2;
+    // A member of a generic extension is a substitution of its declaration.
+    var extensionMember = extensionResult.getter2 ?? extensionResult.setter2;
+    component.element = extensionMember?.baseElement;
   }
 }

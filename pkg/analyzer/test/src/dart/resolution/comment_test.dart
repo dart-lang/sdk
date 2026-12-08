@@ -2004,6 +2004,46 @@ CommentReference
 ''');
   }
 
+  test_class_instanceGetter_qualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  T get foo => throw 0;
+}
+
+class B extends A<int> {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
   test_class_instanceGetter_qualified_onTypedef() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -2074,6 +2114,34 @@ class A {
 }
 
 class B extends A {
+  /// [foo]
+  void bar() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_class_instanceGetter_unqualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  T get foo => throw 0;
+}
+
+class B extends A<int> {
   /// [foo]
   void bar() {}
 }
@@ -2676,6 +2744,46 @@ CommentReference
 ''');
   }
 
+  test_class_instanceSetter_qualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  set foo(T value) {}
+}
+
+class B extends A<int> {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@setter::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@setter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@setter::foo
+''');
+  }
+
   test_class_instanceSetter_qualified_preferredOverInheritedGetter() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -2896,6 +3004,33 @@ class A {
 
 extension E on A {
   void foo() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@extension::E::@method::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: null
+  element: <testLibrary>::@extension::E::@method::foo
+''');
+  }
+
+  test_class_member_extensionMethod_unqualified_generic() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  /// [foo]
+  void bar() {}
+}
+
+extension E<T> on A<T> {
+  void foo(T value) {}
 }
 ''');
 
