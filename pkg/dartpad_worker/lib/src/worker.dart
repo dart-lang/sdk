@@ -35,6 +35,8 @@ final class Worker {
     NullByteStore(),
     128 * 1024 * 1024,
   );
+  // Track active sessions (may help Firefox cycle collector performance).
+  final _sessions = <_Session>{};
   int _nextLanguageServerId = 1;
   int _nextWorkspaceId = 1;
   int _nextWatcherId = 1;
@@ -234,18 +236,23 @@ class _Session {
         });
       }
     });
+    _worker._sessions.add(this);
     unawaited(() async {
       try {
         await _rpc.listen();
       } catch (e, st) {
         _onUnhandledError(e, st);
       } finally {
-        idleTimer.cancel();
-        confirmTimer?.cancel();
-        // Delete all workspaces to cleanup resources
-        await Future.wait(
-          _workspaces.values.toList().map((ws) => ws._closeWorkspace()),
-        );
+        try {
+          idleTimer.cancel();
+          confirmTimer?.cancel();
+          // Delete all workspaces to cleanup resources
+          await Future.wait(
+            _workspaces.values.toList().map((ws) => ws._closeWorkspace()),
+          );
+        } finally {
+          _worker._sessions.remove(this);
+        }
       }
     }());
   }
