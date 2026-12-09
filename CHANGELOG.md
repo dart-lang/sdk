@@ -181,9 +181,20 @@ of 3.15 or greater. For more details, see
 - A validation check is added to `domain` of class `Cookie`. Setting it to a
   string containing characters other than ASCII letters, digits, `-` and `.`,
   or to a string ending with `.`, now throws a `FormatException`.
+- On macOS, `File.copy` and `File.copySync` clone the file instead of writing
+  a full copy when the file system supports it (APFS does). The copy shares
+  storage with the original until either is modified, so it is nearly free to
+  make, but it reserves no space: a later write to either file can fail for
+  lack of space even though the copy succeeded. Only plain files are cloned;
+  a copy to another volume or over an existing file, and a file with an ACL,
+  file flags, setuid or setgid bits, or a quarantine attribute, is copied as
+  before. A clone can succeed where a full copy would have failed partway,
+  such as when the copy's extended attributes could not be written. See
+  [#65000][].
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
 [#64806]: https://github.com/dart-lang/sdk/issues/64806
+[#65000]: https://github.com/dart-lang/sdk/issues/65000
 
 #### `dart:math`
 
