@@ -2529,11 +2529,12 @@ final class Arm64CodeGenerator extends CodeGenerator {
           ? instantiatorTypeArgsReg
           : functionTypeArgsReg;
       final done = Label();
-      if (resultReg != typeArgsReg) {
-        _asm.mov(resultReg, nullReg);
-      }
+      final slowPath = addSlowPath(() {
+        _asm.loadFromPool(resultReg, const ast.DynamicType());
+        _asm.b(done);
+      });
       _asm.cmp(typeArgsReg, nullReg);
-      _asm.b(done, .equal);
+      _asm.b(slowPath, .equal);
       _asm.ldr(
         resultReg,
         _asm.fieldAddress(
