@@ -375,12 +375,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     return libraryBuilder;
   }
 
-  // Coverage-ignore(suite): Not run.
-  void clearLibraryBuilders() {
-    _compilationUnits.clear();
-    _loadedLibraryBuilders.clear();
-  }
-
   /// Run [f] with [uri] and [fileOffset] as the current uri/offset used for
   /// reporting crashes.
   T withUriForCrashReporting<T>(Uri uri, int fileOffset, T Function() f) {
@@ -1590,7 +1584,6 @@ severity: $severity
           _readRoot(uri);
         }
       }
-      _entryPointWasParts.clear();
       while (_unparsedLibraries.isNotEmpty) {
         SourceCompilationUnit compilationUnit = _unparsedLibraries
             .removeFirst();
@@ -1601,6 +1594,10 @@ severity: $severity
         await buildOutline(compilationUnit, onlyDirectives: onlyDirectives);
       }
     }
+    _partCompilationUnits.clear();
+    _seenPartCompilationUnits.clear();
+    _entryPointWasParts.clear();
+
     currentUriForCrashReporting = null;
     logSummary(outlineSummaryTemplate);
     if (_unavailableDartLibraries.isNotEmpty) {
