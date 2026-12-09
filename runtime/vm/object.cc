@@ -14449,8 +14449,7 @@ void Library::RehashDictionary(const Array& old_dict,
 
 void Library::AddObject(const Object& obj, const String& name) const {
   ASSERT(Thread::Current()->IsDartMutatorThread());
-  ASSERT(obj.IsClass() || obj.IsFunction() || obj.IsField() ||
-         obj.IsLibraryPrefix());
+  ASSERT(obj.IsClass() || obj.IsFunction() || obj.IsField());
   ASSERT(name.Equals(String::Handle(obj.DictionaryName())));
   ASSERT(LookupLocalObject(name) == Object::null());
   const Array& dict = Array::Handle(dictionary());
@@ -14730,14 +14729,6 @@ ClassPtr Library::LookupClassAllowPrivate(const String& name) const {
     return Class::Cast(obj).ptr();
   }
   return Class::null();
-}
-
-LibraryPrefixPtr Library::LookupLocalLibraryPrefix(const String& name) const {
-  const Object& obj = Object::Handle(LookupLocalObject(name));
-  if (obj.IsLibraryPrefix()) {
-    return LibraryPrefix::Cast(obj).ptr();
-  }
-  return LibraryPrefix::null();
 }
 
 void Library::set_toplevel_class(const Class& value) const {
@@ -15621,7 +15612,7 @@ ObjectPtr Namespace::Lookup(const String& name,
   // Lookup the name in the library's symbols.
   Object& obj = Object::Handle(zone, lib.LookupEntry(name, &ignore));
   if (!Field::IsGetterName(name) && !Field::IsSetterName(name) &&
-      (obj.IsNull() || obj.IsLibraryPrefix())) {
+      obj.IsNull()) {
     String& accessor_name = String::Handle(zone);
     accessor_name = Field::LookupGetterSymbol(name);
     if (!accessor_name.IsNull()) {
@@ -15635,7 +15626,7 @@ ObjectPtr Namespace::Lookup(const String& name,
     }
   }
 
-  if (obj.IsNull() || HidesName(name) || obj.IsLibraryPrefix()) {
+  if (obj.IsNull() || HidesName(name)) {
     return Object::null();
   }
   return obj.ptr();

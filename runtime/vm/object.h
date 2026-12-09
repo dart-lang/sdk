@@ -5385,7 +5385,6 @@ class Library : public Object {
   // more regular.
   void AddClass(const Class& cls) const;
   void AddObject(const Object& obj, const String& name) const;
-  LibraryPrefixPtr LookupLocalLibraryPrefix(const String& name) const;
 
   // These lookups are local within the library.
   ClassPtr LookupClass(const String& name) const;
@@ -8949,7 +8948,6 @@ class Instance : public Object {
 class LibraryPrefix : public Instance {
  public:
   StringPtr name() const { return untag()->name(); }
-  virtual StringPtr DictionaryName() const { return name(); }
 
   ArrayPtr imports() const { return untag()->imports(); }
   intptr_t num_imports() const { return untag()->num_imports_; }

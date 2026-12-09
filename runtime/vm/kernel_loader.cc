@@ -1181,33 +1181,20 @@ void KernelLoader::LoadLibraryImportsAndExports(Library* library,
     ns = Namespace::New(target_library, show_names, hide_names, *library);
     if ((dependency_helper.flags_ & LibraryDependencyHelper::Export) != 0) {
       library->AddExport(ns);
+      deps.SetAt(dep, ns);
+    } else if (prefix.IsNull() || prefix.Length() == 0) {
+      library->AddImport(ns);
+      deps.SetAt(dep, ns);
     } else {
-      if (prefix.IsNull() || prefix.Length() == 0) {
-        library->AddImport(ns);
-      } else {
-        library_prefix = library->LookupLocalLibraryPrefix(prefix);
-        if (!library_prefix.IsNull()) {
-          library_prefix.AddImport(ns);
-        } else {
-          library_prefix = LibraryPrefix::New(
-              prefix, ns,
-              (dependency_helper.flags_ & LibraryDependencyHelper::Deferred) !=
-                  0,
-              *library);
-          library->AddObject(library_prefix, prefix);
-        }
-      }
+      const bool is_deferred =
+          (dependency_helper.flags_ & LibraryDependencyHelper::Deferred) != 0;
+      library_prefix = LibraryPrefix::New(prefix, ns, is_deferred, *library);
+      deps.SetAt(dep, library_prefix);
     }
 
     if (FLAG_enable_mirrors && dependency_helper.annotation_count_ > 0) {
       ASSERT(annotations_kernel_offset > 0);
       library->AddMetadata(ns, annotations_kernel_offset);
-    }
-
-    if (prefix.IsNull()) {
-      deps.SetAt(dep, ns);
-    } else {
-      deps.SetAt(dep, library_prefix);
     }
   }
 

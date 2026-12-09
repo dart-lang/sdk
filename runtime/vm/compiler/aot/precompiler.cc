@@ -2762,8 +2762,6 @@ void Precompiler::DropLibraryEntries() {
           used++;
           continue;
         }
-      } else if (entry.IsLibraryPrefix()) {
-        // Always drop.
       } else {
         FATAL("Unexpected library entry: %s", entry.ToCString());
       }

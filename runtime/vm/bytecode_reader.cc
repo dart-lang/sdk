@@ -790,14 +790,12 @@ intptr_t BytecodeReaderHelper::ReadConstantPool(const Function& function,
         const auto& enclosing_library = Library::CheckedHandle(Z, ReadObject());
         const intptr_t dependency_index = reader_.ReadUInt();
         // As in the compiler, the prefix is found by the index of the deferred
-        // import in the dependencies of the enclosing library. As in the
-        // kernel loader, a deferred import can share a prefix with a
-        // non-deferred import with the same name in another part, in which
-        // case the prefix is not deferred.
+        // import in the dependencies of the enclosing library.
         const auto& deps = Array::Handle(Z, enclosing_library.dependencies());
         ASSERT(!deps.IsNull());
         obj = deps.At(dependency_index);
         ASSERT(obj.IsLibraryPrefix());
+        ASSERT(LibraryPrefix::Cast(obj).is_deferred_load());
       } break;
       case ConstantPoolTag::kAllocateClosure: {
         const intptr_t closure_index = reader_.ReadUInt();
@@ -2642,21 +2640,13 @@ void BytecodeReaderHelper::ReadLibraryDependencies(const Library& library) {
     if ((flags & kIsExportFlag) != 0) {
       library.AddExport(ns);
       deps.SetAt(i, ns);
-    } else if (prefix_name.IsNull()) {
+    } else if (prefix_name.IsNull() || prefix_name.Length() == 0) {
       library.AddImport(ns);
       deps.SetAt(i, ns);
     } else {
-      // As in the kernel loader, imports with the same prefix name share a
-      // prefix. Parts can import with the same prefix name.
-      library_prefix = library.LookupLocalLibraryPrefix(prefix_name);
-      if (!library_prefix.IsNull()) {
-        library_prefix.AddImport(ns);
-      } else {
-        const bool is_deferred = (flags & kIsDeferredFlag) != 0;
-        library_prefix =
-            LibraryPrefix::New(prefix_name, ns, is_deferred, library);
-        library.AddObject(library_prefix, prefix_name);
-      }
+      const bool is_deferred = (flags & kIsDeferredFlag) != 0;
+      library_prefix =
+          LibraryPrefix::New(prefix_name, ns, is_deferred, library);
       deps.SetAt(i, library_prefix);
     }
   }

@@ -492,20 +492,23 @@ DEFINE_NATIVE_ENTRY(LibraryMirror_libraryDependencies, 0, 2) {
   }
 
   // Prefixed imports.
-  DictionaryIterator entries(lib);
-  Object& entry = Object::Handle();
-  while (entries.HasNext()) {
-    entry = entries.GetNext();
-    if (entry.IsLibraryPrefix()) {
-      prefix ^= entry.ptr();
-      ports = prefix.imports();
-      for (intptr_t i = 0; i < ports.Length(); i++) {
-        ns ^= ports.At(i);
-        if (!ns.IsNull()) {
-          dep = CreateLibraryDependencyMirror(thread, lib_mirror, ns, prefix,
+  const Array& library_deps = Array::Handle(lib.dependencies());
+  if (!library_deps.IsNull()) {
+    Object& entry = Object::Handle();
+    for (intptr_t i = 0; i < library_deps.Length(); i++) {
+      entry = library_deps.At(i);
+      if (entry.IsLibraryPrefix()) {
+        prefix ^= entry.ptr();
+        ports = prefix.imports();
+        for (intptr_t j = 0; j < ports.Length(); j++) {
+          ns ^= ports.At(j);
+          if (!ns.IsNull()) {
+            dep =
+                CreateLibraryDependencyMirror(thread, lib_mirror, ns, prefix,
                                               true, prefix.is_deferred_load());
-          if (!dep.IsNull()) {
-            deps.Add(dep);
+            if (!dep.IsNull()) {
+              deps.Add(dep);
+            }
           }
         }
       }

@@ -780,22 +780,25 @@ bool Class::CanReloadPreFinalized(const Class& replacement,
 void Library::CheckReload(const Library& replacement,
                           ProgramReloadContext* context) const {
   // Carry over the loaded bit of any deferred prefixes.
+  const Array& deps = Array::Handle(replacement.dependencies());
+  const Array& original_deps = Array::Handle(this->dependencies());
+  if (deps.IsNull() || original_deps.IsNull()) {
+    return;
+  }
   Object& object = Object::Handle();
   LibraryPrefix& prefix = LibraryPrefix::Handle();
   LibraryPrefix& original_prefix = LibraryPrefix::Handle();
   String& name = String::Handle();
   String& original_name = String::Handle();
-  DictionaryIterator it(replacement);
-  while (it.HasNext()) {
-    object = it.GetNext();
+  for (intptr_t i = 0, n = deps.Length(); i < n; ++i) {
+    object = deps.At(i);
     if (!object.IsLibraryPrefix()) continue;
     prefix ^= object.ptr();
     if (!prefix.is_deferred_load()) continue;
 
     name = prefix.name();
-    DictionaryIterator original_it(*this);
-    while (original_it.HasNext()) {
-      object = original_it.GetNext();
+    for (intptr_t j = 0, m = original_deps.Length(); j < m; ++j) {
+      object = original_deps.At(j);
       if (!object.IsLibraryPrefix()) continue;
       original_prefix ^= object.ptr();
       if (!original_prefix.is_deferred_load()) continue;
@@ -806,6 +809,7 @@ void Library::CheckReload(const Library& replacement,
       // in Isolate::loaded_prefixes_set_ implicitly carried
       // the loaded state over to the new prefix.
       context->AddBecomeMapping(original_prefix, prefix);
+      break;
     }
   }
 }

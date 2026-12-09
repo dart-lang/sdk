@@ -1203,6 +1203,9 @@ void IsolateGroupReloadContext::BuildModifiedLibrariesClosure(
     (*imported_by)[i] = new (zone_) ZoneGrowableArray<intptr_t>(zone_, 0);
   }
   Array& ports = Array::Handle();
+  Array& deps = Array::Handle();
+  Object& entry = Object::Handle();
+  LibraryPrefix& prefix = LibraryPrefix::Handle();
   Namespace& ns = Namespace::Handle();
   Library& target = Library::Handle();
   String& target_url = String::Handle();
@@ -1237,20 +1240,20 @@ void IsolateGroupReloadContext::BuildModifiedLibrariesClosure(
     }
 
     // Add prefixed imports to the import-by graph.
-    DictionaryIterator entries(lib);
-    Object& entry = Object::Handle();
-    LibraryPrefix& prefix = LibraryPrefix::Handle();
-    while (entries.HasNext()) {
-      entry = entries.GetNext();
-      if (entry.IsLibraryPrefix()) {
-        prefix ^= entry.ptr();
-        ports = prefix.imports();
-        for (intptr_t import_idx = 0; import_idx < ports.Length();
-             import_idx++) {
-          ns ^= ports.At(import_idx);
-          if (!ns.IsNull()) {
-            target = ns.target();
-            (*imported_by)[target.index()]->Add(lib.index());
+    deps = lib.dependencies();
+    if (!deps.IsNull()) {
+      for (intptr_t dep_idx = 0; dep_idx < deps.Length(); dep_idx++) {
+        entry = deps.At(dep_idx);
+        if (entry.IsLibraryPrefix()) {
+          prefix ^= entry.ptr();
+          ports = prefix.imports();
+          for (intptr_t import_idx = 0; import_idx < ports.Length();
+               import_idx++) {
+            ns ^= ports.At(import_idx);
+            if (!ns.IsNull()) {
+              target = ns.target();
+              (*imported_by)[target.index()]->Add(lib.index());
+            }
           }
         }
       }

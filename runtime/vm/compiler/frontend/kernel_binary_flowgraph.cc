@@ -4428,6 +4428,7 @@ Fragment StreamingFlowGraphBuilder::BuildLibraryPrefixAction(
   const Array& dependencies = Array::Handle(Z, current_library.dependencies());
   const LibraryPrefix& prefix =
       LibraryPrefix::CheckedZoneHandle(Z, dependencies.At(dependency_index));
+  ASSERT(prefix.is_deferred_load());
   const Function& function =
       Function::ZoneHandle(Z, Library::Handle(Z, Library::CoreLibrary())
                                   .LookupFunctionAllowPrivate(selector));

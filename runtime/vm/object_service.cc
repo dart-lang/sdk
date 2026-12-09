@@ -759,30 +759,32 @@ void Library::PrintJSONImpl(JSONStream* stream, bool ref) const {
     }
 
     // Prefixed imports.
-    DictionaryIterator entries(*this);
-    Object& entry = Object::Handle();
-    LibraryPrefix& prefix = LibraryPrefix::Handle();
-    String& prefix_name = String::Handle();
-    while (entries.HasNext()) {
-      entry = entries.GetNext();
-      if (entry.IsLibraryPrefix()) {
-        prefix ^= entry.ptr();
-        imports = prefix.imports();
-        if (!imports.IsNull()) {
-          for (intptr_t i = 0; i < imports.Length(); i++) {
-            ns ^= imports.At(i);
-            if (ns.IsNull()) continue;
+    const Array& deps = Array::Handle(this->dependencies());
+    if (!deps.IsNull()) {
+      Object& entry = Object::Handle();
+      LibraryPrefix& prefix = LibraryPrefix::Handle();
+      String& prefix_name = String::Handle();
+      for (intptr_t i = 0; i < deps.Length(); i++) {
+        entry = deps.At(i);
+        if (entry.IsLibraryPrefix()) {
+          prefix ^= entry.ptr();
+          imports = prefix.imports();
+          if (!imports.IsNull()) {
+            for (intptr_t j = 0; j < imports.Length(); j++) {
+              ns ^= imports.At(j);
+              if (ns.IsNull()) continue;
 
-            JSONObject jsdep(&jsarr);
-            jsdep.AddProperty("isDeferred", prefix.is_deferred_load());
-            jsdep.AddProperty("isExport", false);
-            jsdep.AddProperty("isImport", true);
-            prefix_name = prefix.name();
-            ASSERT(!prefix_name.IsNull());
-            jsdep.AddProperty("prefix", prefix_name.ToCString());
-            target = ns.target();
-            jsdep.AddProperty("target", target);
-            PrintShowHideNamesToJSON(&jsdep, ns);
+              JSONObject jsdep(&jsarr);
+              jsdep.AddProperty("isDeferred", prefix.is_deferred_load());
+              jsdep.AddProperty("isExport", false);
+              jsdep.AddProperty("isImport", true);
+              prefix_name = prefix.name();
+              ASSERT(!prefix_name.IsNull());
+              jsdep.AddProperty("prefix", prefix_name.ToCString());
+              target = ns.target();
+              jsdep.AddProperty("target", target);
+              PrintShowHideNamesToJSON(&jsdep, ns);
+            }
           }
         }
       }
