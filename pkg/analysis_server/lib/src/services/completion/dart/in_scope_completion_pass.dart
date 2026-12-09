@@ -2804,16 +2804,20 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
         } else {
           collector.completionLocation =
               CompletionLocation.primaryConstructorDeclarationFieldType;
-          if (node.parent is! ExtensionTypeDeclaration) {
-            keywordHelper.addFormalParameterKeywords(
-              formalParameters,
-              suggestRequired: true,
-              suggestVariableName: true,
-            );
-            keywordHelper.addKeyword(Keyword.DYNAMIC);
-            keywordHelper.addKeyword(Keyword.VOID);
-          }
-          declarationHelper(mustBeType: true).addLexicalDeclarations(parameter);
+          keywordHelper.addFormalParameterKeywords(
+            formalParameters,
+            suggestCovariant:
+                parameter.covariantKeyword == null ||
+                offset <= parameter.covariantKeyword!.end,
+            suggestFinalOrVar:
+                parameter.constFinalOrVarKeyword == null ||
+                offset <= parameter.constFinalOrVarKeyword!.end,
+            suggestRequired:
+                parameter.requiredKeyword == null ||
+                offset <= parameter.requiredKeyword!.end,
+            suggestVariableName: true,
+          );
+          _forTypeAnnotation(parameter);
         }
       } else {
         collector.completionLocation =
@@ -2822,6 +2826,10 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
             .addVariable(parameterType);
       }
     } else if (offsetIsAfterComma()) {
+      // Extension types can only have a single representation field.
+      if (node.parent is ExtensionTypeDeclaration) {
+        return;
+      }
       // The user is adding a new parameter after [parameter].
       collector.completionLocation =
           CompletionLocation.primaryConstructorDeclarationFieldType;

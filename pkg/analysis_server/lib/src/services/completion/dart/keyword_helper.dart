@@ -491,6 +491,10 @@ class KeywordHelper {
 
   /// Add the keywords that are appropriate when the selection is at the start
   /// of a formal parameter in the given [parameterList].
+  ///
+  /// For an extension type primary constructor, `covariant`, `super`, `this`,
+  /// and `var` are never suggested, and `final` and `required` are only
+  /// suggested when the `primary-constructors` feature is enabled.
   void addFormalParameterKeywords(
     FormalParameterList parameterList, {
     required bool suggestRequired,
@@ -499,16 +503,22 @@ class KeywordHelper {
     bool suggestFinalOrVar = true,
     bool suggestThis = true,
   }) {
-    if (suggestCovariant) {
+    var parent = parameterList.parent;
+    var isExtensionTypePrimaryConstructor =
+        parent is PrimaryConstructorDeclaration &&
+        parent.parent is ExtensionTypeDeclaration;
+    if (suggestCovariant && !isExtensionTypePrimaryConstructor) {
       addKeyword(Keyword.COVARIANT);
     }
-    if (suggestRequired && parameterList.inNamedGroup(offset)) {
+    if (suggestRequired &&
+        parameterList.inNamedGroup(offset) &&
+        (!isExtensionTypePrimaryConstructor ||
+            featureSet.isEnabled(Feature.primary_constructors))) {
       addKeyword(Keyword.REQUIRED);
     }
     if (!suggestVariableName) {
       return;
     }
-    var parent = parameterList.parent;
     if (parent is ConstructorDeclaration) {
       if (featureSet.isEnabled(Feature.super_parameters)) {
         addKeyword(Keyword.SUPER);
@@ -518,12 +528,18 @@ class KeywordHelper {
       }
     } else if (parent is PrimaryConstructorDeclaration) {
       if (suggestFinalOrVar) {
-        if (featureSet.isEnabled(Feature.super_parameters)) {
-          addKeyword(Keyword.SUPER);
+        if (isExtensionTypePrimaryConstructor) {
+          if (featureSet.isEnabled(Feature.primary_constructors)) {
+            addKeyword(Keyword.FINAL);
+          }
+        } else {
+          if (featureSet.isEnabled(Feature.super_parameters)) {
+            addKeyword(Keyword.SUPER);
+          }
+          addKeyword(Keyword.FINAL);
+          addKeyword(Keyword.THIS);
+          addKeyword(Keyword.VAR);
         }
-        addKeyword(Keyword.FINAL);
-        addKeyword(Keyword.THIS);
-        addKeyword(Keyword.VAR);
       }
     }
   }
