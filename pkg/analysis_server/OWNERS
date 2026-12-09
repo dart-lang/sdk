@@ -1,1 +1,5 @@
 file:/tools/OWNERS_DEVELOPER_EXPERIENCE
+
+# SCENARIOS.md documents analyzer and analysis server benchmark scenarios and
+# optimizations, so allow the Dart Model team to co-own it.
+per-file tool/benchmark_tools/SCENARIOS.md=file:/tools/OWNERS_MODEL
