@@ -7,6 +7,11 @@ library;
 //   factory Foo({ this.fooX }) = Foobar;
 //   ^^^^^^^
 //
+// pkg/front_end/testcases/regress/extension_with_redirecting_factory.dart:6:17: Error: Field formal parameters can only be used in a constructor.
+// Try removing 'this.'.
+//   factory Foo({ this.fooX }) = Foobar;
+//                 ^^^^
+//
 import self as self;
 import "dart:core" as core;
 

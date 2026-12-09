@@ -7,3 +7,5 @@ extension E on A {
   factory named() => new A.generative();
   factory redirecting() = named;
 }
+
+test() {}

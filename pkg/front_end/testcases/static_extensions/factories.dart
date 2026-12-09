@@ -11,3 +11,9 @@ extension E on A {
   factory () => new A.generative();
   factory redirecting() = named;
 }
+
+test() {
+  new A.named();
+  new A();
+  new A.redirecting();
+}

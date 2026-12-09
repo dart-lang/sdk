@@ -1541,6 +1541,9 @@ class Printer extends VisitorDefault<void> with VisitorVoidMixin {
           case ExtensionMemberKind.Field:
             writeWord('field');
             break;
+          case ExtensionMemberKind.Factory:
+            writeWord('factory');
+            break;
         }
         if (isTearOff) {
           writeWord('tearoff');

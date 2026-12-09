@@ -7,4 +7,14 @@ class A extends core::Object {
     ;
 }
 extension E on self::A {
+  static factory named = self::E|constructor#named;
+  static factory • = self::E|constructor#;
+  static factory redirecting = self::E|constructor#redirecting;
 }
+static extension-member factory E|constructor#named() → self::A
+  ;
+static extension-member factory E|constructor#() → self::A
+  ;
+static extension-member factory E|constructor#redirecting() → self::A;
+static method test() → dynamic
+  ;

@@ -356,6 +356,7 @@ class _MemberTable {
       case ExtensionMemberKind.Field:
       case ExtensionMemberKind.Method:
       case ExtensionMemberKind.Operator:
+      case ExtensionMemberKind.Factory:
         return extensionMember.name.text;
     }
   }
