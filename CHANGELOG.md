@@ -191,6 +191,12 @@ of 3.15 or greater. For more details, see
   before. A clone can succeed where a full copy would have failed partway,
   such as when the copy's extended attributes could not be written. See
   [#65000][].
+- On Linux, `File.copy` and `File.copySync` try to clone a regular file
+  instead of writing a full copy, which works when the file system supports
+  it (Btrfs and XFS can). The clone can share storage with the original until
+  either is modified. It reserves no space for its contents, so a later write
+  to either file can fail for lack of space even though the copy succeeded.
+  See [#65000][].
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
 [#64806]: https://github.com/dart-lang/sdk/issues/64806

@@ -10,6 +10,8 @@
 #include <errno.h>         // NOLINT
 #include <fcntl.h>         // NOLINT
 #include <libgen.h>        // NOLINT
+#include <linux/fs.h>      // NOLINT
+#include <sys/ioctl.h>     // NOLINT
 #include <sys/mman.h>      // NOLINT
 #include <sys/sendfile.h>  // NOLINT
 #include <sys/stat.h>      // NOLINT
@@ -529,6 +531,19 @@ bool File::Copy(Namespace* namespc,
   }
   int64_t offset = 0;
   intptr_t result = 1;
+#if defined(DART_HOST_OS_LINUX)
+  if (S_ISREG(st.st_mode)) {
+    if (ioctl(new_fd, FICLONE, old_fd) == 0) {
+      result = 0;
+    } else if (errno == EIO) {
+      // After EIO a full copy could read stale data, so report the error.
+      result = -1;
+    } else {
+      // A failed clone can leave data behind.
+      VOID_TEMP_FAILURE_RETRY(ftruncate64(new_fd, 0));
+    }
+  }
+#endif
   while (result > 0) {
     // Loop to ensure we copy everything, and not only up to 2GB.
     // sendfile64 can fail with EINTR if no data was written yet.
