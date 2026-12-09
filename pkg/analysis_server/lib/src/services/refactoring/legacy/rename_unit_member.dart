@@ -222,15 +222,9 @@ class _BaseUnitMemberValidator {
     // parent parts, but not from siblings.
     var atFragment = at.element.firstFragment.libraryFragment!;
 
-    for (var fragment in atFragment.withEnclosing2) {
-      for (var libraryImport in fragment.libraryImports) {
-        // Ignore names imported with a prefix.
-        if (libraryImport.prefix != null) {
-          continue;
-        }
-        if (libraryImport.namespace.definedNames2.containsValue(element)) {
-          return true;
-        }
+    for (var libraryImport in atFragment.unprefixedImportsWithEnclosing) {
+      if (libraryImport.namespace.definedNames2.containsValue(element)) {
+        return true;
       }
     }
     // no, it is not visible

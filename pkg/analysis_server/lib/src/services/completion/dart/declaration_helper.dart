@@ -234,7 +234,7 @@ class DeclarationHelper {
 
   /// Add suggestions for declarations through [prefixElement].
   void addDeclarationsThroughImportPrefix(PrefixElement prefixElement) {
-    for (var importElement in _importsThroughPrefix(prefixElement)) {
+    for (var importElement in prefixElement.scopeImports) {
       var importedLibrary = importElement.importedLibrary;
       if (importedLibrary == null) {
         continue;
@@ -1041,7 +1041,7 @@ class DeclarationHelper {
         // import in an enclosing fragment.
         var visible = scope.lookup(prefix.name!).getter;
         if (visible is! PrefixElement ||
-            !_importsThroughPrefix(visible).contains(importElement)) {
+            !visible.scopeImports.contains(importElement)) {
           continue;
         }
       }
@@ -1941,40 +1941,6 @@ class DeclarationHelper {
       }
     }
     return null;
-  }
-
-  /// Returns the imports whose declarations are reachable through
-  /// [prefixElement] in the current file.
-  ///
-  /// With enhanced parts, a non-deferred prefix in a part file extends a
-  /// non-deferred prefix with the same name in its parent files.
-  List<LibraryImport> _importsThroughPrefix(PrefixElement prefixElement) {
-    var result = [...prefixElement.imports];
-    if (result.any((import) => import.prefix!.isDeferred)) {
-      return result;
-    }
-    var name = prefixElement.name;
-    var reachedPrefixFile = false;
-    for (var fragment in request.libraryFragment.withEnclosing2) {
-      var imports = [
-        for (var import in fragment.libraryImports)
-          if (import.prefix?.element.name == name) import,
-      ];
-      if (!reachedPrefixFile) {
-        reachedPrefixFile = imports.any(
-          (import) => import.prefix?.element == prefixElement,
-        );
-        continue;
-      }
-      if (imports.isEmpty) {
-        continue;
-      }
-      if (imports.any((import) => import.prefix!.isDeferred)) {
-        break;
-      }
-      result.addAll(imports);
-    }
-    return result;
   }
 
   /// Returns `true` if the [identifier] is a wildcard (a single `_`).
