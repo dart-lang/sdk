@@ -11,10 +11,12 @@
 import "type_dependency_lib1.dart" deferred as lib1;
 import "type_dependency_lib2.dart" deferred as lib2;
 import "package:expect/expect.dart";
+import "package:expect/variations.dart" as v; //# type_annotation: ok
 
 main() async {
   await lib1.loadLibrary();
   // Split the cases into a multi-test to test each feature separately.
+  if (v.checkedImplicitDowncasts) //# type_annotation: ok
   Expect.isFalse(
       lib1.fooIs //# is: ok
       lib1.fooAs //# as: ok
