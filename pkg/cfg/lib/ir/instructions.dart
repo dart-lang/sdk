@@ -2657,6 +2657,20 @@ final class FfiCall extends Definition with HasSideEffects, BackendInstruction {
   R accept<R>(InstructionVisitor<R> v) => v.visitFfiCall(this);
 }
 
+enum FfiHandleScopeOp { enter, exit }
+
+/// Enter or exit Dart API handle scope around an [FfiCall].
+final class FfiHandleScope extends Instruction
+    with NoThrow, HasSideEffects, BackendInstruction {
+  final FfiHandleScopeOp op;
+
+  FfiHandleScope(super.graph, super.sourcePosition, this.op)
+    : super(inputCount: 0);
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitFfiHandleScope(this);
+}
+
 /// Base class for move operations, part of [ParallelMove].
 abstract base class MoveOp {}
 

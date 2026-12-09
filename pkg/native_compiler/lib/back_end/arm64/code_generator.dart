@@ -1090,7 +1090,57 @@ final class Arm64CodeGenerator extends CodeGenerator {
         _asm.loadConstant(tempReg, ConstantValue.fromBool(false));
         _asm.csel(reg, reg, tempReg, .notEqual);
       case .handle:
-        _asm.unimplemented('Unimplemented: FFI handle result');
+        // Unwrap Dart_Handle (LocalHandle*) and propagate error if needed.
+        // Dummy exit frame is still active so PropagateError can unwind.
+        final handleReg = reg as Register;
+        final notError = Label();
+        final propagateError = addSlowPath(() {
+          assert(handleReg == abiArgumentRegisters[0]);
+          const targetReg = Arm64FfiCallingConvention.targetReg;
+          _asm.ldr(
+            targetReg,
+            _asm.address(
+              threadReg,
+              vmOffsets.Thread_leaf_runtime_entry_offset(
+                LeafRuntimeEntry.PropagateError,
+                wordSize,
+              ),
+            ),
+          );
+          _asm.ldr(
+            tempReg,
+            _asm.address(
+              threadReg,
+              vmOffsets.Thread_call_native_through_safepoint_entry_point_offset,
+            ),
+          );
+          _asm.blr(tempReg);
+          _asm.breakpoint();
+        });
+        const objectReg = R1;
+        const cidReg = R2;
+        assert(objectReg != handleReg);
+        assert(cidReg != handleReg);
+        _asm.ldr(
+          objectReg,
+          _asm.address(handleReg, vmOffsets.LocalHandle_ptr_offset),
+        );
+        _asm.branchIfSmi(objectReg, notError);
+        _asm.loadClassId(cidReg, objectReg, canBeSmi: false);
+        assert(ClassId.ErrorCid.index + 1 == ClassId.ApiErrorCid.index);
+        assert(ClassId.ErrorCid.index + 2 == ClassId.LanguageErrorCid.index);
+        assert(
+          ClassId.ErrorCid.index + 3 == ClassId.UnhandledExceptionCid.index,
+        );
+        assert(ClassId.ErrorCid.index + 4 == ClassId.UnwindErrorCid.index);
+        _asm.subImmediate(cidReg, cidReg, ClassId.ErrorCid.index);
+        _asm.cmpImmediate(
+          cidReg,
+          ClassId.UnwindErrorCid.index - ClassId.ErrorCid.index,
+        );
+        _asm.b(propagateError, .unsignedLessOrEqual);
+        _asm.bind(notError);
+        _asm.mov(handleReg, objectReg);
       case .compound:
         _asm.unimplemented('Unimplemented: FFI compound result');
       case .voidType:
@@ -1281,6 +1331,15 @@ final class Arm64CodeGenerator extends CodeGenerator {
       // (which could be moved by GC).
       _asm.leaveDartFrame();
     }
+  }
+
+  @override
+  void visitFfiHandleScope(FfiHandleScope instr) {
+    _asm.mov(abiArgumentRegisters[0], threadReg);
+    _asm.callLeafRuntime(switch (instr.op) {
+      .enter => LeafRuntimeEntry.EnterHandleScope,
+      .exit => LeafRuntimeEntry.ExitHandleScope,
+    });
   }
 
   @override

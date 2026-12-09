@@ -9,6 +9,7 @@ import 'package:cfg/ir/flow_graph_builder.dart';
 import 'package:cfg/ir/functions.dart';
 import 'package:cfg/ir/global_context.dart';
 import 'package:cfg/ir/instructions.dart';
+import 'package:cfg/ir/local_variable.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:kernel/external_name.dart' show getExternalName;
@@ -795,6 +796,26 @@ void buildFfiCall(
   final (:argumentTypes, :returnType, :isLeaf, :varArgsIndex) = signature;
   final numArguments = argumentTypes.length;
   final arguments = builder.take(numArguments);
+  final targetAddress = builder.pop();
+
+  final hasHandles =
+      argumentTypes.contains(FfiType.handle) || returnType == FfiType.handle;
+
+  CatchBlock? catchBlock;
+  if (hasHandles) {
+    assert(!isLeaf);
+    final tryBody = builder.newTargetBlock();
+    catchBlock = builder.newCatchBlock(const [
+      ast.DynamicType(),
+    ], isSynthetic: true);
+    builder.addTryEntry(tryBody, catchBlock);
+
+    builder.enterTryBlock(catchBlock);
+    builder.startBlock(tryBody);
+    builder.addFfiHandleScope(.enter);
+  }
+
+  builder.push(targetAddress);
 
   // Convert pointer arguments to their FFI call representation.
   // TODO: support compound arguments.
@@ -805,13 +826,42 @@ void buildFfiCall(
     }
   }
 
-  builder.addFfiCall(
+  final result = builder.addFfiCall(
     function,
     argumentTypes,
     returnType,
     isLeaf: isLeaf,
     varArgsIndex: varArgsIndex,
   );
+
+  if (hasHandles) {
+    builder.pop();
+    final doneBlock = builder.newTargetBlock();
+    builder.addGoto(doneBlock);
+    builder.leaveTryBlock();
+
+    builder.startBlock(catchBlock!);
+    final exceptionLocal = builder.declareLocalVariable(
+      LocalVariable.exceptionVariableName,
+      null,
+      const ObjectType(),
+    );
+    final stackTraceLocal = builder.declareLocalVariable(
+      LocalVariable.stackTraceVariableName,
+      null,
+      StaticType(GlobalContext.instance.coreTypes.stackTraceNonNullableRawType),
+    );
+    final exception = builder.addParameter(exceptionLocal);
+    final stackTrace = builder.addParameter(stackTraceLocal);
+    builder.addFfiHandleScope(.exit);
+    builder.push(exception);
+    builder.push(stackTrace);
+    builder.addThrow(.rethrowException, 2);
+
+    builder.startBlock(doneBlock);
+    builder.addFfiHandleScope(.exit);
+    builder.push(result);
+  }
 
   // Convert result to Dart.
   // TODO: support compound return values.

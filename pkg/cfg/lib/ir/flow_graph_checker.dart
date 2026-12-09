@@ -705,5 +705,8 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
   }
 
   @override
+  void visitFfiHandleScope(FfiHandleScope instr) {}
+
+  @override
   void visitParallelMove(ParallelMove instr) {}
 }

@@ -23,8 +23,15 @@ void asFunctionVoid(Pointer<NativeFunction<Void Function()>> ptr) {
 @Native<Int64 Function(Handle, Int32)>(symbol: 'handle')
 external int nativeHandle(Object a, int b);
 
-int Function(Object) asFunctionHandle(
+int Function(Object) asFunctionHandleArg(
   Pointer<NativeFunction<Int64 Function(Handle)>> ptr,
+) => ptr.asFunction();
+
+@Native<Handle Function()>(symbol: 'returnHandle')
+external String returnHandle();
+
+Object Function() asFunctionHandleResult(
+  Pointer<NativeFunction<Handle Function()>> ptr,
 ) => ptr.asFunction();
 
 @Native<
