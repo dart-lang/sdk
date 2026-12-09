@@ -14,6 +14,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/utilities/extensions/ast.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
@@ -157,16 +158,22 @@ class ChangeTo extends ResolvedCorrectionProducer {
   }
 
   Future<void> _proposeClassOrMixin(ChangeBuilder builder, AstNode node) async {
-    // Prepare the optional import prefix name.
-    String? prefixName;
+    // Prepare the optional import prefix.
+    PrefixElement? prefix;
     Token? nameToken;
     if (node is NamedType) {
-      prefixName = node.importPrefix?.name.lexeme;
+      if (node.importPrefix case var importPrefix?) {
+        if (importPrefix.element case PrefixElement element) {
+          prefix = element;
+        } else {
+          return;
+        }
+      }
       nameToken = node.name;
     } else if (node is PrefixedIdentifier &&
         node.parent is NamedType &&
         node.prefix.element is PrefixElement) {
-      prefixName = node.prefix.name;
+      prefix = node.prefix.element as PrefixElement;
       nameToken = node.identifier.token;
     } else if (node is SimpleIdentifier) {
       nameToken = node.token;
@@ -179,16 +186,16 @@ class ChangeTo extends ResolvedCorrectionProducer {
         (element) => element is InterfaceElement,
       );
       // Check elements of this library.
-      if (prefixName == null) {
+      if (prefix == null) {
         finder._updateList(unitResult.libraryElement.classes);
       }
       // Check elements from imports.
-      for (var importElement
-          in unitResult.libraryElement.firstFragment.libraryImports) {
-        if (importElement.prefix?.element.name == prefixName) {
-          var namespace = getImportNamespace(importElement);
-          finder._updateList(namespace.values);
-        }
+      var imports =
+          prefix?.scopeImports ??
+          unitResult.libraryFragment.unprefixedImportsWithEnclosing;
+      for (var importElement in imports) {
+        var namespace = getImportNamespace(importElement);
+        finder._updateList(namespace.values);
       }
       // If we have a close enough element, suggest to use it.
       await _suggest(builder, nameToken, finder._element?.name);
@@ -294,20 +301,20 @@ class ChangeTo extends ResolvedCorrectionProducer {
       if (node.annotationContainingName != null || node.inSetterContext()) {
         return;
       }
-      // Prepare the optional import prefix name, for `p.foo()` and `p.foo`.
-      var prefixName = switch (node.parent) {
+      // Prepare the optional import prefix, for `p.foo()` and `p.foo`.
+      var prefix = switch (node.parent) {
         MethodInvocation(
-          target: SimpleIdentifier(:var name, element: PrefixElement()),
+          target: SimpleIdentifier(:PrefixElement element),
           :var methodName,
         )
             when methodName == node =>
-          name,
+          element,
         PrefixedIdentifier(
-          prefix: SimpleIdentifier(:var name, element: PrefixElement()),
+          prefix: SimpleIdentifier(:PrefixElement element),
           :var identifier,
         )
             when identifier == node =>
-          name,
+          element,
         _ => null,
       };
       // Prepare for selecting the closest element.
@@ -316,18 +323,18 @@ class ChangeTo extends ResolvedCorrectionProducer {
         (element) => element is TopLevelFunctionElement,
       );
       // Check to this library units.
-      if (prefixName == null) {
+      if (prefix == null) {
         for (var function in unitResult.libraryElement.topLevelFunctions) {
           finder._update(function);
         }
       }
-      // Check unprefixed imports.
-      for (var importElement
-          in unitResult.libraryElement.firstFragment.libraryImports) {
-        if (importElement.prefix?.element.name == prefixName) {
-          var namespace = getImportNamespace(importElement);
-          finder._updateList(namespace.values);
-        }
+      // Check imports.
+      var imports =
+          prefix?.scopeImports ??
+          unitResult.libraryFragment.unprefixedImportsWithEnclosing;
+      for (var importElement in imports) {
+        var namespace = getImportNamespace(importElement);
+        finder._updateList(namespace.values);
       }
       // If we have a close enough element, suggest to use it.
       await _suggest(builder, node, finder._element?.name);
