@@ -64,7 +64,7 @@ class RunCommand extends DartdevCommand {
     this.dataAssetsExperimentEnabled = false,
     this.vmArgs = const <String>[],
   }) : super(cmdName, '''
-Run a Dart program from a file or a local or remote package.
+Run a Dart program from a file, inline code (-e), or a local or remote package.
 
 Usage:
 
@@ -72,6 +72,8 @@ Running a local script or package executable:
   dart run [vm-options] <dart-file>|<local-package>[:<executable>] args
 Running a remote package executable:
   dart run <remote-package>[:<executable?]@[<descriptor>]> [args]
+Evaluating inline Dart code (must define main()):
+  dart run [vm-options] [-P <package-spec>] -e 'void main() { ... }' [args]
 
 <dart-file>
   A path to a Dart script (e.g., `bin/main.dart`).
@@ -103,15 +105,17 @@ See https://dart.dev/to/package-descriptors for more details.''', verbose) {
       ..addOption(
         evalOption,
         abbr: 'e',
-        help: 'Evaluate a Dart code snippet.',
+        help:
+            'Evaluate an inline Dart program. Must define a main() function '
+            "(e.g., -e 'void main() => print(1);').",
         valueHelp: 'code',
       )
       ..addMultiOption(
         packageConstraintOption,
         abbr: 'P',
         help:
-            'Specific constraints for resolution of a single package '
-            '(e.g. "http", "path:^1.8.0").\n'
+            'Specific constraints for resolution of a single package when '
+            'using -e/--eval (e.g., "http", "path:^1.8.0").\n'
             'See https://dart.dev/to/package-descriptors for more details.',
         valueHelp: 'package-spec',
       )
@@ -384,7 +388,7 @@ See https://dart.dev/to/package-descriptors for more details.''', verbose) {
 
   @override
   String get invocation =>
-      'dart run [vm-options] <dart-file>|<local-pkg>|<remote-pkg>@<descriptor> <program-args...>';
+      'dart run [vm-options] <dart-file>|<local-pkg>|<remote-pkg>@<descriptor>|-e <code> <program-args...>';
 
   @override
   CommandCategory get commandCategory => CommandCategory.project;
@@ -490,12 +494,23 @@ See https://dart.dev/to/package-descriptors for more details.''', verbose) {
     );
   }
 
-  /// Evaluates the Dart code snippet provided via the [--eval] option.
+  /// Evaluates the inline Dart program provided via the [--eval] option.
   Future<int> runEval(ArgResults args) async {
     final code = args.option(evalOption);
     if (code == null || code.isEmpty) {
-      log.stderr('Error: Expected a code snippet for --$evalOption.');
+      log.stderr(
+        'Error: Expected a Dart program for --$evalOption.\n'
+        "Example: dart run -e 'void main() { print(1); }'",
+      );
       return errorExitCode;
+    }
+    if (!EvalPackageResolver.hasMainEntrypoint(code)) {
+      log.stderr(
+        "Error: 'dart run -e' requires a Dart program with a 'main()' "
+        'function.\n'
+        "Example: dart run -e 'void main() { print(1); }'",
+      );
+      return compilationErrorExitCode;
     }
     final runArgs = args.rest;
     final scriptUri = Uri.dataFromString(

@@ -108,13 +108,15 @@ void run() {
 
     expect(
       result.stdout,
-      contains('Run a Dart program from a file or a local or remote package.'),
+      contains(
+        'Run a Dart program from a file, inline code (-e), or a local or remote package.',
+      ),
     );
     expect(result.stdout, contains('Debugging options:'));
     expect(
       result.stdout,
       contains(
-        'Usage: dart run [vm-options] <dart-file>|<local-pkg>|<remote-pkg>@<descriptor> <program-args...>',
+        'Usage: dart run [vm-options] <dart-file>|<local-pkg>|<remote-pkg>@<descriptor>|-e <code> <program-args...>',
       ),
     );
     expect(result.stderr, isEmpty);
@@ -127,13 +129,15 @@ void run() {
 
     expect(
       result.stdout,
-      contains('Run a Dart program from a file or a local or remote package.'),
+      contains(
+        'Run a Dart program from a file, inline code (-e), or a local or remote package.',
+      ),
     );
     expect(result.stdout, contains('Debugging options:'));
     expect(
       result.stdout,
       contains(
-        'dart run [vm-options] <dart-file>|<local-pkg>|<remote-pkg>@<descriptor> <program-args...>',
+        'dart run [vm-options] <dart-file>|<local-pkg>|<remote-pkg>@<descriptor>|-e <code> <program-args...>',
       ),
     );
     expect(result.stderr, isEmpty);
