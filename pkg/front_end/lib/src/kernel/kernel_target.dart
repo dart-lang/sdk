@@ -2018,6 +2018,8 @@ class KernelTarget {
 
   void releaseAncillaryResources() {
     component = null;
+    // If only compiling outlines this is not cleared, so do it here.
+    _delayedDefaultValueCloners.clear();
   }
 
   void markLibrariesUsed(Set<Library> visitedLibraries) {

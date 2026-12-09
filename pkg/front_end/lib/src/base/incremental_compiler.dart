@@ -536,6 +536,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
         libraries: currentKernelTarget.loader.libraries,
         changedStructureNotifier: currentKernelTarget.changedStructureNotifier,
       );
+      currentKernelTarget.loader.target.releaseAncillaryResources();
     }
 
     _benchmarker
