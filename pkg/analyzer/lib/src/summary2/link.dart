@@ -235,6 +235,12 @@ class Linker {
     }
   }
 
+  void _buildMixinApplicationConstructors() {
+    for (var library in builders.values) {
+      library.buildMixinApplicationConstructors();
+    }
+  }
+
   void _buildOutlines({required OperationPerformanceImpl performance}) {
     _createTypeSystemIfNotLinkingDartCore();
 
@@ -256,6 +262,7 @@ class Linker {
     _resolveConstructorFieldFormals();
     _buildEnumChildren();
     _computeFieldPromotability();
+    _buildMixinApplicationConstructors();
     SuperConstructorResolver(this).perform();
     _performTopLevelInference();
     buildExtensionTypes(this);

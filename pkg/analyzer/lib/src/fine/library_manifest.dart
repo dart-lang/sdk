@@ -347,10 +347,10 @@ class LibraryManifestBuilder {
   }
 
   /// Class type aliases like `class B = A with M;` cannot explicitly declare
-  /// any members. They have constructors, but these are based on the
-  /// constructors of the supertype, and change if the supertype constructors
-  /// change. So, it is enough to record that supertype constructors into
-  /// the manifest.
+  /// any members. Their constructors are built from the constructors of the
+  /// supertype, so we record the IDs of the supertype constructors. Mixins
+  /// with instance variables can also make them non-`const`, and
+  /// `ClassItem.hasConstructorsMadeNonConstByMixins` records that.
   void _addClassTypeAliasConstructors() {
     var librarySet = libraryElements.toSet();
     var hasConstructors = <ClassElementImpl>{};
