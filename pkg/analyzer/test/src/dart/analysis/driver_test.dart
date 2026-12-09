@@ -26988,6 +26988,889 @@ class B = A with M;
     );
   }
 
+  test_dependency_classTypeAlias_constructors_mixinPrivateField_add_subclassFirst() async {
+    // `C` is declared before `B`, so the constructors of `B` are built
+    // first when the super constructor of `C` is resolved.
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+mixin M {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+class C extends B {}
+class B = A with M;
+''');
+
+    newFile(testFile.path, r'''
+import 'b.dart';
+const b = B();
+''');
+
+    await _runChangeScenario(
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredMixins
+      M: #M2
+        interface: #M3
+    exportMapId: #M4
+    exportMap
+      A: #M0
+      M: #M2
+  requirements
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H1
+    declaredClasses
+      B: #M5
+        interface: #M6
+      C: #M7
+        interface: #M8
+    exportMapId: #M9
+    exportMap
+      B: #M5
+      C: #M7
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M4
+        exportMap
+          A: #M0
+          A=: <null>
+          M: #M2
+          M=: <null>
+        reExportDeprecatedOnly
+          A: false
+          M: false
+        instances
+          M
+            allDeclaredFields: []
+        interfaces
+          A
+            interfaceId: #M1
+            hasNonFinalField: false
+            allDeclaredConstructors: #M10
+            allInheritedConstructors: []
+          M
+            interfaceId: #M3
+            hasNonFinalField: false
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2
+    declaredGetters
+      b: #M11
+    declaredVariables
+      b: #M12
+    exportMapId: #M13
+    exportMap
+      b: #M11
+  requirements
+    libraries
+      package:test/b.dart
+        exportMapId: #M9
+        exportMap
+          B: #M5
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M10
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M4
+        instances
+          A
+            allDeclaredFields: []
+        interfaces
+          A
+            allDeclaredConstructors: #M10
+            allInheritedConstructors: []
+            requestedConstructors
+              new: #M10
+      package:test/b.dart
+        featureSet: <not-null>
+        libraryMetadataId: #M14
+        exportMapId: #M9
+        exportMap
+          B: #M5
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        instances
+          B
+            allDeclaredFields: []
+        interfaces
+          B
+            allDeclaredConstructors: []
+            allInheritedConstructors: #M10
+            requestedConstructors
+              new: #M10
+[status] idle
+[future] getErrors T1
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+      updateFiles: () {
+        modifyFile2(a, r'''
+class A {
+  const A();
+}
+mixin M {
+  final int _x = 0;
+}
+''');
+        return [a];
+      },
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H3(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredMixins
+      M: #M2
+        declaredFields
+          _x: #M15(new)
+        declaredGetters
+          _x: #M16(new)
+        interface: #M3
+    exportMapId: #M4
+    exportMap
+      A: #M0
+      M: #M2
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/b.dart
+  instanceChildrenIdsMismatch
+    libraryUri: package:test/a.dart
+    instanceName: M
+    childrenPropertyName: fields
+    expectedIds: []
+    actualIds: #M15(new)
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H4(new)
+    declaredClasses
+      B: #M17(new)
+        interface: #M18(new)
+      C: #M19(new)
+        interface: #M20(new)
+    exportMapId: #M21(new)
+    exportMap
+      B: #M17(new)
+      C: #M19(new)
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M4
+        exportMap
+          A: #M0
+          A=: <null>
+          M: #M2
+          M=: <null>
+        reExportDeprecatedOnly
+          A: false
+          M: false
+        instances
+          M
+            allDeclaredFields: #M15(new)
+        interfaces
+          A
+            interfaceId: #M1
+            hasNonFinalField: false
+            allDeclaredConstructors: #M10
+            allInheritedConstructors: []
+          M
+            interfaceId: #M3
+            hasNonFinalField: false
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/b.dart
+    name: B
+    expectedId: #M5
+    actualId: #M17(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H5(new)
+    declaredGetters
+      b: #M22(new)
+    declaredVariables
+      b: #M23(new)
+    exportMapId: #M24(new)
+    exportMap
+      b: #M22(new)
+  requirements
+    libraries
+      package:test/b.dart
+        exportMapId: #M21(new)
+        exportMap
+          B: #M17(new)
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M10
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/b.dart
+    name: B
+    expectedId: #M5
+    actualId: #M17(new)
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #2
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+    errors
+      27 +3 CONST_WITH_NON_CONST
+      27 +3 CONST_INITIALIZED_WITH_NON_CONSTANT_VALUE
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/b.dart
+        libraryMetadataId: #M14
+        exportMapId: #M21(new)
+        exportMap
+          B: #M17(new)
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M10
+[status] idle
+[future] getErrors T2
+  ErrorsResult #3
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      27 +3 CONST_WITH_NON_CONST
+      27 +3 CONST_INITIALIZED_WITH_NON_CONSTANT_VALUE
+''',
+    );
+  }
+
+  test_dependency_classTypeAlias_constructors_mixinPrivateField_remove_subclassFirst() async {
+    // `C` is declared before `B`, so the constructors of `B` are built
+    // first when the super constructor of `C` is resolved.
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+mixin M {
+  final int _x = 0;
+}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+class C extends B {}
+class B = A with M;
+''');
+
+    newFile(testFile.path, r'''
+import 'b.dart';
+const b = B();
+''');
+
+    await _runChangeScenario(
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredMixins
+      M: #M2
+        declaredFields
+          _x: #M3
+        declaredGetters
+          _x: #M4
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      M: #M2
+  requirements
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H1
+    declaredClasses
+      B: #M7
+        interface: #M8
+      C: #M9
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      B: #M7
+      C: #M9
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M6
+        exportMap
+          A: #M0
+          A=: <null>
+          M: #M2
+          M=: <null>
+        reExportDeprecatedOnly
+          A: false
+          M: false
+        instances
+          M
+            allDeclaredFields: #M3
+        interfaces
+          A
+            interfaceId: #M1
+            hasNonFinalField: false
+            allDeclaredConstructors: #M12
+            allInheritedConstructors: []
+          M
+            interfaceId: #M5
+            hasNonFinalField: false
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2
+    declaredGetters
+      b: #M13
+    declaredVariables
+      b: #M14
+    exportMapId: #M15
+    exportMap
+      b: #M13
+  requirements
+    libraries
+      package:test/b.dart
+        exportMapId: #M11
+        exportMap
+          B: #M7
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M12
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+    errors
+      27 +3 CONST_WITH_NON_CONST
+      27 +3 CONST_INITIALIZED_WITH_NON_CONSTANT_VALUE
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/b.dart
+        libraryMetadataId: #M16
+        exportMapId: #M11
+        exportMap
+          B: #M7
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M12
+[status] idle
+[future] getErrors T1
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      27 +3 CONST_WITH_NON_CONST
+      27 +3 CONST_INITIALIZED_WITH_NON_CONSTANT_VALUE
+''',
+      updateFiles: () {
+        modifyFile2(a, r'''
+class A {
+  const A();
+}
+mixin M {}
+''');
+        return [a];
+      },
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H3(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredMixins
+      M: #M2
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      M: #M2
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/b.dart
+  instanceChildrenIdsMismatch
+    libraryUri: package:test/a.dart
+    instanceName: M
+    childrenPropertyName: fields
+    expectedIds: #M3
+    actualIds: []
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H4(new)
+    declaredClasses
+      B: #M17(new)
+        interface: #M18(new)
+      C: #M19(new)
+        interface: #M20(new)
+    exportMapId: #M21(new)
+    exportMap
+      B: #M17(new)
+      C: #M19(new)
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M6
+        exportMap
+          A: #M0
+          A=: <null>
+          M: #M2
+          M=: <null>
+        reExportDeprecatedOnly
+          A: false
+          M: false
+        instances
+          M
+            allDeclaredFields: []
+        interfaces
+          A
+            interfaceId: #M1
+            hasNonFinalField: false
+            allDeclaredConstructors: #M12
+            allInheritedConstructors: []
+          M
+            interfaceId: #M5
+            hasNonFinalField: false
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/b.dart
+    name: B
+    expectedId: #M7
+    actualId: #M17(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H5(new)
+    declaredGetters
+      b: #M22(new)
+    declaredVariables
+      b: #M23(new)
+    exportMapId: #M24(new)
+    exportMap
+      b: #M22(new)
+  requirements
+    libraries
+      package:test/b.dart
+        exportMapId: #M21(new)
+        exportMap
+          B: #M17(new)
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M12
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/b.dart
+    name: B
+    expectedId: #M7
+    actualId: #M17(new)
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #2
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M6
+        instances
+          A
+            allDeclaredFields: []
+        interfaces
+          A
+            allDeclaredConstructors: #M12
+            allInheritedConstructors: []
+            requestedConstructors
+              new: #M12
+      package:test/b.dart
+        featureSet: <not-null>
+        libraryMetadataId: #M16
+        exportMapId: #M21(new)
+        exportMap
+          B: #M17(new)
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        instances
+          B
+            allDeclaredFields: []
+        interfaces
+          B
+            allDeclaredConstructors: []
+            allInheritedConstructors: #M12
+            requestedConstructors
+              new: #M12
+[status] idle
+[future] getErrors T2
+  ErrorsResult #3
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+    );
+  }
+
+  test_dependency_classTypeAlias_constructors_superConstructor_add_subclassFirst() async {
+    // `C` is declared before `B`, so the constructors of `B` are built
+    // first when the super constructor of `C` is resolved.
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A._();
+  factory A.named() => A._();
+}
+mixin M {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+class C extends B {}
+class B = A with M;
+''');
+
+    newFile(testFile.path, r'''
+import 'b.dart';
+var b = B();
+''');
+
+    await _runChangeScenario(
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          _: #M1
+          named: #M2
+        interface: #M3
+    declaredMixins
+      M: #M4
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      M: #M4
+  requirements
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H1
+    declaredClasses
+      B: #M7
+        interface: #M8
+      C: #M9
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      B: #M7
+      C: #M9
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M6
+        exportMap
+          A: #M0
+          A=: <null>
+          M: #M4
+          M=: <null>
+        reExportDeprecatedOnly
+          A: false
+          M: false
+        interfaces
+          A
+            interfaceId: #M3
+            hasNonFinalField: false
+            allDeclaredConstructors: #M1 #M2
+            allInheritedConstructors: []
+          M
+            interfaceId: #M5
+            hasNonFinalField: false
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2
+    declaredGetters
+      b: #M12
+    declaredSetters
+      b=: #M13
+    declaredVariables
+      b: #M14
+    exportMapId: #M15
+    exportMap
+      b: #M12
+      b=: #M13
+  requirements
+    libraries
+      package:test/b.dart
+        exportMapId: #M11
+        exportMap
+          B: #M7
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: <null>
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+    errors
+      25 +1 NEW_WITH_UNDEFINED_CONSTRUCTOR_DEFAULT
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/b.dart
+        libraryMetadataId: #M16
+        exportMapId: #M11
+        exportMap
+          B: #M7
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: <null>
+[status] idle
+[future] getErrors T1
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      25 +1 NEW_WITH_UNDEFINED_CONSTRUCTOR_DEFAULT
+''',
+      updateFiles: () {
+        modifyFile2(a, r'''
+class A {
+  A();
+  A._();
+  factory A.named() => A._();
+}
+mixin M {}
+''');
+        return [a];
+      },
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H3(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          _: #M1
+          named: #M2
+        interface: #M3
+    declaredMixins
+      M: #M4
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      M: #M4
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/b.dart
+  interfaceChildrenIdsMismatch
+    libraryUri: package:test/a.dart
+    interfaceName: A
+    childrenPropertyName: declaredConstructors
+    expectedIds: #M1 #M2
+    actualIds: #M17(new) #M1 #M2
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H4(new)
+    declaredClasses
+      B: #M7
+        interface: #M8
+      C: #M9
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      B: #M7
+      C: #M9
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M6
+        exportMap
+          A: #M0
+          A=: <null>
+          M: #M4
+          M=: <null>
+        reExportDeprecatedOnly
+          A: false
+          M: false
+        interfaces
+          A
+            interfaceId: #M3
+            hasNonFinalField: false
+            allDeclaredConstructors: #M17(new) #M1 #M2
+            allInheritedConstructors: []
+          M
+            interfaceId: #M5
+            hasNonFinalField: false
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  interfaceConstructorIdMismatch
+    libraryUri: package:test/b.dart
+    interfaceName: B
+    constructorName: new
+    expectedId: <null>
+    actualId: #M17(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2
+    declaredGetters
+      b: #M12
+    declaredSetters
+      b=: #M13
+    declaredVariables
+      b: #M14
+    exportMapId: #M15
+    exportMap
+      b: #M12
+      b=: #M13
+  requirements
+    libraries
+      package:test/b.dart
+        exportMapId: #M11
+        exportMap
+          B: #M7
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M17(new)
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  interfaceConstructorIdMismatch
+    libraryUri: package:test/b.dart
+    interfaceName: B
+    constructorName: new
+    expectedId: <null>
+    actualId: #M17(new)
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #2
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/b.dart
+        libraryMetadataId: #M16
+        exportMapId: #M11
+        exportMap
+          B: #M7
+          B=: <null>
+        reExportDeprecatedOnly
+          B: false
+        interfaces
+          B
+            requestedConstructors
+              new: #M17(new)
+[status] idle
+[future] getErrors T2
+  ErrorsResult #3
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+    );
+  }
+
   test_dependency_classTypeAlias_namedConstructor_add_getConstructors() async {
     configuration
       ..withGetErrorsEvents = false
@@ -69429,6 +70312,291 @@ enum E2 implements A {
       A: #M0
       E1: #M4
       E2: #M21(new)
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_typeAlias() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = X.bar;
+  factory A.foo2() = Y.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+typedef X = B<int>;
+typedef Y = B<int>;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+    declaredTypeAliases
+      X: #M7
+      Y: #M8
+    exportMapId: #M9
+    exportMap
+      A: #M0
+      B: #M4
+      X: #M7
+      Y: #M8
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = X.bar;
+  factory A.foo2() = Y.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+typedef X = B<int>;
+typedef Y = B<String>;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M10(new)
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+    declaredTypeAliases
+      X: #M7
+      Y: #M11(new)
+    exportMapId: #M12(new)
+    exportMap
+      A: #M0
+      B: #M4
+      X: #M7
+      Y: #M11(new)
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_typeArgument() async {
+    configuration.withElementManifests = true;
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = B<int>.bar;
+  factory A.foo2() = B<int>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M1
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  int @ dart:core
+          foo2: #M2
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  int @ dart:core
+        interface: #M3
+      B: #M4
+        flags: isSimplyBounded
+        typeParameters
+          #0 covariant
+            bound: <null>
+        supertype: Object @ dart:core
+        interfaces
+          A @ package:test/test.dart
+        declaredConstructors
+          bar: #M5
+              flags: hasEnclosingTypeParameterReference isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: B @ package:test/test.dart
+                  typeParameter#0
+              superConstructor: (dart:core, interfaceConstructor, Object, new) #M6
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = B<int>.bar;
+  factory A.foo2() = B<String>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M1
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  int @ dart:core
+          foo2: #M9(new)
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  String @ dart:core
+        interface: #M3
+      B: #M4
+        flags: isSimplyBounded
+        typeParameters
+          #0 covariant
+            bound: <null>
+        supertype: Object @ dart:core
+        interfaces
+          A @ package:test/test.dart
+        declaredConstructors
+          bar: #M5
+              flags: hasEnclosingTypeParameterReference isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: B @ package:test/test.dart
+                  typeParameter#0
+              superConstructor: (dart:core, interfaceConstructor, Object, new) #M6
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_typeArgument_element() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = B<C>.bar;
+  factory A.foo2() = B<D>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+class C {}
+
+class D {}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+      C: #M7
+        interface: #M8
+      D: #M9
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      A: #M0
+      B: #M4
+      C: #M7
+      D: #M9
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = B<C>.bar;
+  factory A.foo2() = B<D>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+class C {}
+
+final class D {}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M12(new)
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+      C: #M7
+        interface: #M8
+      D: #M13(new)
+        interface: #M14(new)
+    exportMapId: #M15(new)
+    exportMap
+      A: #M0
+      B: #M4
+      C: #M7
+      D: #M13(new)
 ''',
     );
   }

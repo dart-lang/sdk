@@ -25,7 +25,6 @@ import 'package:analyzer/src/dart/element/class_hierarchy.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
-import 'package:analyzer/src/dart/element/non_covariant_type_parameter_position.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_provider.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
@@ -6897,9 +6896,15 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForNonCovariantTypeParameterPositionInRepresentationType(
-    ExtensionTypeDeclaration2 node,
+    ExtensionTypeDeclaration2Impl node,
     ExtensionTypeFragmentImpl fragment,
   ) {
+    // Report only on the introductory declaration, since augmentations repeat
+    // the type parameters without declaring a representation type.
+    if (fragment.isAugmentation) {
+      return;
+    }
+
     var typeParameters = node.namePart.typeParameters?.typeParameters;
     if (typeParameters == null) {
       return;
@@ -6911,12 +6916,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     for (var typeParameterNode in typeParameters) {
       var typeParameterElement = typeParameterNode.declaredFragment!.element;
 
-      var nonCovariant = representationType.accept(
-        NonCovariantTypeParameterPositionVisitor([
-          typeParameterElement,
-        ], initialVariance: Variance.covariant),
+      var variance = typeParameterElement.computeVarianceInType(
+        representationType,
       );
-      if (nonCovariant) {
+      if (!variance.greaterThanOrEqual(Variance.covariant)) {
         diagnosticReporter.report(
           diag.nonCovariantTypeParameterPositionInRepresentationType.at(
             typeParameterNode,

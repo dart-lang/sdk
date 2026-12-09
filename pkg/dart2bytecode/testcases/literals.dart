@@ -48,6 +48,8 @@ void testConstants2() {
 void testListLiteral(int a) {
   print([1, a, 3]);
   print(<String>['a', a.toString(), 'b']);
+  // Use > 8 elements so list_literals_lowering does not lower to _literal1..8.
+  print(<int>[1, 2, 3, 4, 5, 6, 7, 8, a]);
 }
 
 void testMapLiteral<T>(int a, int b, T c) {

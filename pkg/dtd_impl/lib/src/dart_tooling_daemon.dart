@@ -317,31 +317,32 @@ class DartToolingDaemon {
     if (parsedArgs.wasParsed(DartToolingDaemonOptions.train.name)) {
       return null;
     }
-    final machineMode =
-        parsedArgs[DartToolingDaemonOptions.machine.name] as bool;
-    final listMode = parsedArgs[DartToolingDaemonOptions.list.name] as bool;
+    final machineMode = parsedArgs.flag(DartToolingDaemonOptions.machine.name);
+    final listMode = parsedArgs.flag(DartToolingDaemonOptions.list.name);
     if (listMode) {
       _listRunningDtdInstances(machineMode: machineMode);
       return null;
     }
-    final unrestrictedMode =
-        parsedArgs[DartToolingDaemonOptions.unrestricted.name] as bool;
-    final disableServiceAuthCodes =
-        parsedArgs[DartToolingDaemonOptions.disableServiceAuthCodes.name]
-            as bool;
-    final useFakeAnalytics =
-        parsedArgs[DartToolingDaemonOptions.fakeAnalytics.name] as bool;
-    final exitOnStdinEof =
-        parsedArgs[DartToolingDaemonOptions.exitOnStdinEof.name] as bool;
+    final unrestrictedMode = parsedArgs.flag(
+      DartToolingDaemonOptions.unrestricted.name,
+    );
+    final disableServiceAuthCodes = parsedArgs.flag(
+      DartToolingDaemonOptions.disableServiceAuthCodes.name,
+    );
+    final useFakeAnalytics = parsedArgs.flag(
+      DartToolingDaemonOptions.fakeAnalytics.name,
+    );
+    final exitOnStdinEof = parsedArgs.flag(
+      DartToolingDaemonOptions.exitOnStdinEof.name,
+    );
     final port =
         int.tryParse(
-          parsedArgs[DartToolingDaemonOptions.port.name] as String? ?? '',
+          parsedArgs.option(DartToolingDaemonOptions.port.name) ?? '',
         ) ??
         0;
     final pingIntervalSeconds =
         int.tryParse(
-          parsedArgs[DartToolingDaemonOptions.pingInterval.name] as String? ??
-              '',
+          parsedArgs.option(DartToolingDaemonOptions.pingInterval.name) ?? '',
         ) ??
         _pingIntervalSecondsDefault;
     final pingInterval = pingIntervalSeconds == 0
@@ -394,8 +395,11 @@ class DartToolingDaemon {
           // Ignore stdin errors; onDone still fires and triggers shutdown.
         },
         onDone: () async {
-          await dtd.close();
-          exit(0);
+          try {
+            await dtd.close();
+          } finally {
+            exit(0);
+          }
         },
       );
     }

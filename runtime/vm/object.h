@@ -11641,7 +11641,10 @@ class GrowableObjectArray : public Instance {
   }
 
   ArrayPtr data() const { return untag()->data(); }
-  void SetData(const Array& value) const { untag()->set_data(value.ptr()); }
+  void SetData(const Array& value) const {
+    ASSERT(value.GetTypeArguments() == TypeArguments::null());
+    untag()->set_data(value.ptr());
+  }
 
   ObjectPtr At(intptr_t index) const {
     NoSafepointScope no_safepoint;
@@ -12611,7 +12614,10 @@ class LinkedHashBase : public Instance {
   }
 
   ArrayPtr data() const { return untag()->data(); }
-  void set_data(const Array& value) const { untag()->set_data(value.ptr()); }
+  void set_data(const Array& value) const {
+    ASSERT(value.GetTypeArguments() == TypeArguments::null());
+    untag()->set_data(value.ptr());
+  }
 
   SmiPtr hash_mask() const { return untag()->hash_mask(); }
   void set_hash_mask(intptr_t value) const {

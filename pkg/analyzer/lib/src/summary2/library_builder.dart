@@ -352,6 +352,21 @@ class LibraryBuilder {
     });
   }
 
+  /// Builds the constructors of mixin applications like `class B = A with M;`,
+  /// so that the dependencies on the constructors of `A` and the fields of `M`
+  /// are recorded.
+  ///
+  /// The getter builds them lazily, and the first access might happen while
+  /// dependencies are not recorded, such as in `getNamedConstructor` for the
+  /// implicit `super()` of a subclass declared before `B`.
+  void buildMixinApplicationConstructors() {
+    for (var classElement in element.classes) {
+      if (classElement.isMixinApplication) {
+        classElement.constructors;
+      }
+    }
+  }
+
   void collectMixinSuperInvokedNames() {
     for (var linkingUnit in units) {
       for (var declaration in linkingUnit.node.declarations2) {

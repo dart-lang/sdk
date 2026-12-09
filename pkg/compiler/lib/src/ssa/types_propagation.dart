@@ -35,6 +35,14 @@ class SsaTypePropagator extends HBaseVisitor<AbstractValue>
   final List<int> worklist = [];
   final Map<HInstruction, void Function()> pendingOptimizations = {};
 
+  /// Conservative, flow-insensitive types for non-SSA locals.
+  ///
+  /// Each entry is the union of the local's initial type and every value
+  /// assigned to it via [HLocalSet] across the entire function, regardless of
+  /// control flow or branches. Every [HLocalGet] of a local receives this
+  /// unioned type.
+  Map<HLocalValue, AbstractValue>? _localTypes;
+
   final GlobalTypeInferenceResults results;
   final CommonElements commonElements;
   final JClosedWorld closedWorld;
@@ -221,6 +229,35 @@ class SsaTypePropagator extends HBaseVisitor<AbstractValue>
   @override
   AbstractValue visitStaticStore(HStaticStore node) {
     return node.value.instructionType;
+  }
+
+  AbstractValue _initialLocalType(HLocalValue local) {
+    if (local is HParameterValue) return local.instructionType;
+    return abstractValueDomain.emptyType;
+  }
+
+  @override
+  AbstractValue visitLocalGet(HLocalGet node) {
+    final local = node.local;
+    return _localTypes?[local] ?? _initialLocalType(local);
+  }
+
+  @override
+  AbstractValue visitLocalSet(HLocalSet node) {
+    final local = node.local;
+    final valueType = node.value.instructionType;
+    final localTypes = _localTypes ??= {};
+    final currentType = localTypes[local] ?? _initialLocalType(local);
+    final newType = abstractValueDomain.union(currentType, valueType);
+    if (newType != currentType) {
+      localTypes[local] = newType;
+      for (final user in local.usedBy) {
+        if (user is HLocalGet) {
+          addToWorkList(user);
+        }
+      }
+    }
+    return valueType;
   }
 
   @override

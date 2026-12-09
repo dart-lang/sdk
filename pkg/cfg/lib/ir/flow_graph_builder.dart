@@ -983,4 +983,11 @@ class FlowGraphBuilder {
     appendInstruction(instr);
     return instr;
   }
+
+  /// Append [FfiHandleScope] to the graph.
+  FfiHandleScope addFfiHandleScope(FfiHandleScopeOp op) {
+    final instr = FfiHandleScope(graph, currentSourcePosition, op);
+    appendInstruction(instr);
+    return instr;
+  }
 }

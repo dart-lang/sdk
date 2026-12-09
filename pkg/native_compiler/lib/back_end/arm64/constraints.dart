@@ -816,6 +816,16 @@ final class Arm64Constraints extends Constraints {
   }
 
   @override
+  InstructionConstraints? visitFfiHandleScope(FfiHandleScope instr) =>
+      InstructionConstraints(
+        null,
+        const [],
+        const [],
+        null,
+        allRegisters, // Leaf runtime call.
+      );
+
+  @override
   InstructionConstraints? visitEnterSuspendableFunction(
     EnterSuspendableFunction instr,
   ) {

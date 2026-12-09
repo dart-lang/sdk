@@ -754,6 +754,9 @@ final class ConstantPropagation extends Pass
   }
 
   @override
+  void visitFfiHandleScope(FfiHandleScope instr) {}
+
+  @override
   void visitParallelMove(ParallelMove instr) {}
 
   void transform() {

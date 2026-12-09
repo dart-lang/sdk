@@ -78,6 +78,7 @@ abstract interface class InstructionVisitor<R> {
   R visitInterruptCheck(InterruptCheck instr);
   R visitFfiNativeAddress(FfiNativeAddress instr);
   R visitFfiCall(FfiCall instr);
+  R visitFfiHandleScope(FfiHandleScope instr);
   R visitParallelMove(ParallelMove instr);
 }
 
@@ -185,6 +186,8 @@ abstract mixin class DefaultInstructionVisitor<R>
   R visitFfiNativeAddress(FfiNativeAddress instr) =>
       defaultBackendInstruction(instr);
   R visitFfiCall(FfiCall instr) => defaultBackendInstruction(instr);
+  R visitFfiHandleScope(FfiHandleScope instr) =>
+      defaultBackendInstruction(instr);
   R visitParallelMove(ParallelMove instr) => defaultBackendInstruction(instr);
 }
 

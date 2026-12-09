@@ -74,14 +74,25 @@ suggestions
     kind: class
   final
     kind: keyword
-  super
+  dynamic
     kind: keyword
-  var
+  void
     kind: keyword
-  this
-    kind: keyword
-  covariant
-    kind: keyword
+''');
+  }
+
+  Future<void>
+  test_emptyRepresentationField_primaryConstructorsDisabled() async {
+    await computeSuggestions('''
+// @dart=3.10
+extension type E(^)
+
+class C0 {}
+''');
+    assertResponse(r'''
+suggestions
+  C0
+    kind: class
   dynamic
     kind: keyword
   void
@@ -179,6 +190,53 @@ suggestions
 ''');
   }
 
+  Future<void> test_representationField_afterComma() async {
+    await computeSuggestions('''
+extension type E(int i, ^)
+
+class C0 {}
+''');
+    assertResponse(r'''
+suggestions
+''');
+  }
+
+  Future<void> test_representationField_afterFinal() async {
+    await computeSuggestions('''
+extension type E(final ^)
+
+class C0 {}
+''');
+    assertResponse(r'''
+suggestions
+  C0
+    kind: class
+  dynamic
+    kind: keyword
+  void
+    kind: keyword
+''');
+  }
+
+  Future<void> test_representationField_afterRequired() async {
+    await computeSuggestions('''
+extension type E({required ^})
+
+class C0 {}
+''');
+    assertResponse(r'''
+suggestions
+  C0
+    kind: class
+  dynamic
+    kind: keyword
+  final
+    kind: keyword
+  void
+    kind: keyword
+''');
+  }
+
   Future<void> test_representationField_annotation() async {
     await computeSuggestions('''
 extension type E(@^)
@@ -236,6 +294,27 @@ suggestions
 ''');
   }
 
+  Future<void> test_representationField_named() async {
+    await computeSuggestions('''
+extension type E({^})
+
+class C0 {}
+''');
+    assertResponse(r'''
+suggestions
+  C0
+    kind: class
+  final
+    kind: keyword
+  required
+    kind: keyword
+  dynamic
+    kind: keyword
+  void
+    kind: keyword
+''');
+  }
+
   Future<void> test_representationField_type_partial() async {
     await computeSuggestions('''
 extension type E(C^)
@@ -248,6 +327,8 @@ replacement
 suggestions
   C0
     kind: class
+  dynamic
+    kind: keyword
 ''');
   }
 }

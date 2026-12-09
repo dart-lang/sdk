@@ -3325,7 +3325,7 @@ class BytecodeGenerator extends RecursiveVisitor {
         ),
       );
     } else {
-      asm.emitDup();
+      asm.emitPushNull(); // dynamic TAV
       _genPushInt(node.expressions.length);
       asm.emitCreateArrayTOS();
 
@@ -3386,7 +3386,7 @@ class BytecodeGenerator extends RecursiveVisitor {
         ),
       );
     } else {
-      _genTypeArguments([const DynamicType()]);
+      asm.emitPushNull(); // dynamic TAV
       _genPushInt(node.entries.length * 2);
       asm.emitCreateArrayTOS();
 

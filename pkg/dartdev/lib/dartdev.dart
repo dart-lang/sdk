@@ -237,8 +237,15 @@ class DartdevRunner extends CommandRunner<int> {
   /// [_vmArgs], which only contains leading flags before any subcommand.
   @override
   ArgResults parse(Iterable<String> args) {
-    String runHint(String option) =>
-        'Did you mean "$executableName ${RunCommand.cmdName} $option"?';
+    String runHint(String option) => switch (option) {
+      '-e' || '--$evalOption' =>
+        'Did you mean "$executableName ${RunCommand.cmdName} $option '
+            "'void main() { ... }'\"?",
+      '-P' || '--$packageConstraintOption' =>
+        'Did you mean "$executableName ${RunCommand.cmdName} $option '
+            "<package-spec> -e 'void main() { ... }'\"?",
+      _ => 'Did you mean "$executableName ${RunCommand.cmdName} $option"?',
+    };
 
     for (final arg in _vmArgs) {
       final eqIndex = arg.indexOf('=');

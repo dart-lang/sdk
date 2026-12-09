@@ -6,6 +6,7 @@
 
 #include "platform/allocation.h"
 #include "platform/globals.h"
+#include "platform/memory_sanitizer.h"
 
 #if defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_MACOS) ||              \
     defined(DART_HOST_OS_ANDROID)
@@ -566,6 +567,10 @@ bool Utils::QueryProcessMemoryMapping(uword address,
   if (!success) {
     return false;
   }
+  // MSan does not know about PROCMAP_QUERY and does not see the kernel
+  // writing into |query| and |path|.
+  MSAN_UNPOISON(&query, sizeof(query));
+  MSAN_UNPOISON(path, query.vma_name_size);
   mapping_info.start = query.vma_start;
   mapping_info.end = query.vma_end;
   mapping_info.flags =

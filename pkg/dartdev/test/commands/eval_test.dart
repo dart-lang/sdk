@@ -8,8 +8,10 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:args/command_runner.dart';
+import 'package:cli_util/cli_logging.dart' as cli_logging;
 import 'package:dartdev/dartdev.dart';
 import 'package:dartdev/src/commands/run.dart';
+import 'package:dartdev/src/core.dart';
 import 'package:dartdev/src/eval_packages.dart';
 import 'package:dartdev/src/utils.dart';
 import 'package:dartdev/src/vm_interop_handler.dart';
@@ -148,6 +150,45 @@ void main() {
       final imports = EvalPackageResolver.extractPackageImports(code);
       expect(imports, equals(const {'http', 'path'}));
     });
+  });
+
+  group('EvalPackageResolver.hasMainEntrypoint', () {
+    const validSnippets = <String, String>{
+      'void main block': 'void main() { print(1); }',
+      'untyped main arrow': 'main() => print(1);',
+      'async main with args':
+          'Future<void> main(List<String> args) async { print(args); }',
+      'syntax error inside main body': 'void main() { print(1) }',
+      'syntax error before main': "import 'dart:io'\nvoid main() {}",
+    };
+
+    for (final MapEntry(:key, :value) in validSnippets.entries) {
+      test('returns true for $key', () {
+        expect(EvalPackageResolver.hasMainEntrypoint(value), isTrue);
+      });
+    }
+
+    const invalidSnippets = <String, String>{
+      'bare call expression': 'print(1)',
+      'bare call statement': 'print(1);',
+      'arithmetic expression': '1 + 1',
+      'import followed by statement': "import 'dart:math'; print(sqrt(2));",
+      'variable and statement': 'var x = 1; print(x);',
+      'other top-level function': 'void foo() { print(1); }',
+      'static class method named main': 'class A { static void main() {} }',
+      'top-level getter named main': 'int get main => 1;',
+      'top-level setter named main': 'set main(int value) {}',
+      'top-level variable named main': 'final main = () => print(1);',
+      're-exported main': "export 'package:foo/main.dart';",
+      'part directive': "part 'main_part.dart';",
+      'whitespace only': '   \n\t  ',
+    };
+
+    for (final MapEntry(:key, :value) in invalidSnippets.entries) {
+      test('returns false for $key', () {
+        expect(EvalPackageResolver.hasMainEntrypoint(value), isFalse);
+      });
+    }
   });
 
   group('EvalPackageResolver package config resolution', () {
@@ -350,13 +391,80 @@ void main(List<String> args) {
     });
 
     test('runEval returns errorExitCode when code is empty', () async {
+      final stderrBuffer = StringBuffer();
       final runCmd = RunCommand();
       final args = runCmd.argParser.parse(const ['-e', '']);
 
-      final exitCode = await runCmd.runEval(args);
+      final exitCode = await withLogger(
+        _RecordingLogger(stderrBuffer),
+        () => runCmd.runEval(args),
+      );
       expect(exitCode, equals(RunCommand.errorExitCode));
+      expect(
+        stderrBuffer.toString(),
+        contains("Example: dart run -e 'void main() { print(1); }'"),
+      );
     });
+
+    test(
+      'runEval rejects snippets without main() with compilationErrorExitCode and example',
+      () async {
+        final stderrBuffer = StringBuffer();
+        var vmInvoked = false;
+        final sub = vmInteropEvents.stream.listen((_) => vmInvoked = true);
+        addTearDown(sub.cancel);
+
+        final runCmd = RunCommand();
+        final args = runCmd.argParser.parse(const ['-e', 'print(1)']);
+
+        final exitCode = await withLogger(
+          _RecordingLogger(stderrBuffer),
+          () => runCmd.runEval(args),
+        );
+        expect(exitCode, equals(RunCommand.compilationErrorExitCode));
+        expect(
+          stderrBuffer.toString(),
+          allOf(
+            contains(
+              "'dart run -e' requires a Dart program with a 'main()' function.",
+            ),
+            contains("Example: dart run -e 'void main() { print(1); }'"),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(vmInvoked, isFalse);
+      },
+    );
+
+    test(
+      'runEval fails fast on missing main() before resolving package imports',
+      () async {
+        final stderrBuffer = StringBuffer();
+        final runCmd = RunCommand();
+        final args = runCmd.argParser.parse(const [
+          '--offline',
+          '-e',
+          "import 'package:nonexistent_eval_pkg/foo.dart'; print(1);",
+        ]);
+
+        final exitCode = await withLogger(
+          _RecordingLogger(stderrBuffer),
+          () => runCmd.runEval(args),
+        );
+        expect(exitCode, equals(RunCommand.compilationErrorExitCode));
+        expect(
+          stderrBuffer.toString(),
+          contains("requires a Dart program with a 'main()' function."),
+        );
+      },
+    );
   });
+
+  String evalHint(String option) =>
+      'Did you mean "dart run $option \'void main() { ... }\'"?';
+
+  String constraintHint(String option) =>
+      'Did you mean "dart run $option <package-spec> -e \'void main() { ... }\'"?';
 
   group('DartdevRunner top-level eval option rejection', () {
     const suppressAnalytics = '--suppress-analytics';
@@ -389,59 +497,59 @@ void main(List<String> args) {
     expectRunOptionHint(
       'raw dart -e',
       const [suppressAnalytics, '-e', sampleCode],
-      'dart run -e',
+      evalHint('-e'),
     );
     expectRunOptionHint(
       'raw dart -e<code> (attached)',
       const [suppressAnalytics, '-e$sampleCode'],
-      'dart run -e',
+      evalHint('-e'),
     );
     expectRunOptionHint(
       'raw dart --eval',
       const [suppressAnalytics, '--$evalOption', sampleCode],
-      'dart run --$evalOption',
+      evalHint('--$evalOption'),
     );
     expectRunOptionHint(
       'raw dart --eval=<code>',
       const [suppressAnalytics, '--$evalOption=$sampleCode'],
-      'dart run --$evalOption',
+      evalHint('--$evalOption'),
     );
     expectRunOptionHint(
       'raw dart -P <pkg>',
       const [suppressAnalytics, '-P', 'path'],
-      'dart run -P',
+      constraintHint('-P'),
     );
     expectRunOptionHint(
       'raw dart -P<pkg> (attached)',
       const [suppressAnalytics, '-Ppath'],
-      'dart run -P',
+      constraintHint('-P'),
     );
     expectRunOptionHint(
       'raw dart --package-constraint <pkg>',
       const [suppressAnalytics, '--$packageConstraintOption', 'path'],
-      'dart run --$packageConstraintOption',
+      constraintHint('--$packageConstraintOption'),
     );
     expectRunOptionHint(
       'raw dart --package-constraint=<pkg>',
       const [suppressAnalytics, '--$packageConstraintOption=path'],
-      'dart run --$packageConstraintOption',
+      constraintHint('--$packageConstraintOption'),
     );
     expectRunOptionHint(
       'dart --eval via vmArgs (space-separated)',
       const [sampleCode],
-      'dart run --$evalOption',
+      evalHint('--$evalOption'),
       vmArgs: const ['--$evalOption'],
     );
     expectRunOptionHint(
       'dart --eval=<code> with trailing arg via vmArgs',
       const ['extra_arg'],
-      'dart run --$evalOption',
+      evalHint('--$evalOption'),
       vmArgs: const ['--$evalOption=$sampleCode'],
     );
     expectRunOptionHint(
       'dart --package-constraint via vmArgs (space-separated)',
       const ['path'],
-      'dart run --$packageConstraintOption',
+      constraintHint('--$packageConstraintOption'),
       vmArgs: const ['--$packageConstraintOption'],
     );
 
@@ -479,29 +587,24 @@ void main(List<String> args) {
   group('end-to-end process execution', () {
     const sampleCode = 'void main() {}';
     const samplePackage = 'path';
-    const topLevelOptionCases = <(String, List<String>)>[
-      ('-e', ['-e', sampleCode]),
-      ('--$evalOption', ['--$evalOption', sampleCode]),
-      ('--$evalOption', ['--$evalOption=$sampleCode']),
-      ('-P', ['-P', samplePackage]),
+    final topLevelOptionCases = <(String, List<String>)>[
+      (evalHint('-e'), ['-e', sampleCode]),
+      (evalHint('--$evalOption'), ['--$evalOption', sampleCode]),
+      (evalHint('--$evalOption'), ['--$evalOption=$sampleCode']),
+      (constraintHint('-P'), ['-P', samplePackage]),
       (
-        '--$packageConstraintOption',
-        [
-          '--$packageConstraintOption',
-          samplePackage,
-        ],
+        constraintHint('--$packageConstraintOption'),
+        ['--$packageConstraintOption', samplePackage],
       ),
       (
-        '--$packageConstraintOption',
-        [
-          '--$packageConstraintOption=$samplePackage',
-        ],
+        constraintHint('--$packageConstraintOption'),
+        ['--$packageConstraintOption=$samplePackage'],
       ),
     ];
 
-    for (final (option, args) in topLevelOptionCases) {
+    for (final (expectedHint, args) in topLevelOptionCases) {
       test(
-        'dart ${args.join(' ')} exits with usage exit code and suggests dart run $option',
+        'dart ${args.join(' ')} exits with usage exit code and prints hint',
         () async {
           final p = project();
           final result = await p.run(args);
@@ -510,10 +613,32 @@ void main(List<String> args) {
             equals(DartdevRunner.usageExitCode),
             reason: 'stderr: ${result.stderr}',
           );
-          expect(result.stderr, contains('Did you mean "dart run $option"?'));
+          expect(result.stderr, contains(expectedHint));
         },
       );
     }
+
+    test(
+      'dart run -e rejects bare expression without main() with helpful error',
+      () async {
+        final p = project();
+        final result = await p.run(['run', '-e', 'print(1)']);
+        expect(
+          result.exitCode,
+          equals(RunCommand.compilationErrorExitCode),
+          reason: 'stderr: ${result.stderr}',
+        );
+        expect(
+          result.stderr,
+          allOf(
+            contains(
+              "'dart run -e' requires a Dart program with a 'main()' function.",
+            ),
+            contains("Example: dart run -e 'void main() { print(1); }'"),
+          ),
+        );
+      },
+    );
 
     test(
       'dart run -e succeeds from a directory with no pubspec.yaml or package_config.json',
@@ -565,4 +690,53 @@ void main(List<String> args) {
       },
     );
   }, timeout: longTimeout);
+}
+
+final class _RecordingLogger implements cli_logging.Logger {
+  final StringSink _stderrSink;
+
+  _RecordingLogger(this._stderrSink);
+
+  @override
+  bool get isVerbose => false;
+
+  @override
+  cli_logging.Ansi get ansi => cli_logging.Ansi(false);
+
+  @override
+  void stdout(String message) {}
+
+  @override
+  void stderr(String message) {
+    _stderrSink.writeln(message);
+  }
+
+  @override
+  void trace(String message) {}
+
+  @override
+  void write(String message) {}
+
+  @override
+  void writeCharCode(int charCode) {}
+
+  @override
+  cli_logging.Progress progress(String message) => _NoopProgress();
+
+  @override
+  void flush() {}
+}
+
+final class _NoopProgress implements cli_logging.Progress {
+  @override
+  String get message => '';
+
+  @override
+  Duration get elapsed => Duration.zero;
+
+  @override
+  void cancel() {}
+
+  @override
+  void finish({String? message, bool showTiming = false}) {}
 }

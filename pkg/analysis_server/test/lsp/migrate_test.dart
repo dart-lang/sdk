@@ -11,6 +11,7 @@ import 'package:analysis_server/src/services/correction/fix_internal.dart';
 import 'package:analysis_server/src/utilities/pubspec.dart';
 import 'package:analyzer/src/context/packages.dart';
 import 'package:analyzer_testing/package_config_file_builder.dart';
+import 'package:collection/collection.dart';
 import 'package:http/http.dart' as http;
 import 'package:linter/src/rules.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -136,6 +137,11 @@ class MigrateAnalyticsTest extends AbstractMigrateTest {
   @override
   Analytics get analytics => _analytics;
 
+  /// The data of every migrate round event sent so far.
+  Iterable<Map<String, Object?>> get _migrateRoundEventData => _analytics.events
+      .where((event) => event.eventName == DashEvent.migrateRound)
+      .map((event) => event.eventData);
+
   /// The data of every migrate run event sent so far.
   Iterable<Map<String, Object?>> get _migrateRunEventData => _analytics.events
       .where((event) => event.eventName == DashEvent.migrateRun)
@@ -162,6 +168,30 @@ environment:
       'apply': false,
       'cleanupCheckDurationMs': isNonNegative,
     });
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.11',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 1,
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 1,
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+    // Every event from one migration has the same session ID.
+    expect(
+      [
+        ..._migrateRunEventData,
+        ..._migrateRoundEventData,
+      ].map((data) => data['migrateSessionId']).toSet(),
+      hasLength(1),
+    );
   }
 
   /// A package raised to an SDK version without clean up fixes has nothing to
@@ -211,6 +241,16 @@ environment:
       'cleanup': false,
       'apply': false,
     });
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 0,
+        'failures': '{"b2":1}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
   }
 
   Future<void> test_flags_bumpAndCleanup() async {
@@ -236,6 +276,15 @@ environment:
       'cleanup': true,
       'apply': true,
     });
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 1,
+        'bumpDurationMs': isNonNegative,
+        'cleanupDurationMs': isNonNegative,
+      },
+    ]);
   }
 
   Future<void> test_flags_cleanup() async {
@@ -280,6 +329,14 @@ environment:
       'cleanup': false,
       'apply': false,
     });
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 1,
+        'prepareDurationMs': isNonNegative,
+      },
+    ]);
   }
 
   Future<void> test_fromSdkVersion_ignoresUnsupportedVersion() async {
@@ -355,6 +412,381 @@ environment:
     });
   }
 
+  /// A dependency stopped because the package depending on it failed is
+  /// reported as held back.
+  Future<void> test_round_heldBack() async {
+    var corePath = convertPath('/home/core');
+    writePubspecFile(join(corePath, 'pubspec.yaml'), '''
+name: core
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(join(corePath, 'lib', 'core.dart'), '');
+
+    // `app` has no package config, so its bump fails.
+    var appPath = convertPath('/home/app');
+    newFile(join(appPath, 'pubspec.yaml'), '''
+name: app
+environment:
+  sdk: '^3.12.0'
+dependencies:
+  core:
+    path: ../core
+''');
+    newFile(join(appPath, 'lib', 'app.dart'), '');
+
+    // `core` is requested first, so it's counted first, but the reasons are
+    // still reported in a fixed order. This also exercises requesting `core`
+    // before `app`, where `core` is stopped after `app` fails its bump.
+    var uris = [toUri(corePath), toUri(appPath)];
+    await initialize(workspaceFolders: uris);
+
+    await _assertMigrationResult(uris: uris);
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 2,
+        'packagesAtEnd': 0,
+        'failures': '{"b2":1,"h1":1}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  /// A dependency at a higher SDK version that is held back before it enters
+  /// a round isn't counted in any round event.
+  Future<void> test_round_heldBack_higherSdkVersion() async {
+    var corePath = convertPath('/home/core');
+    writePubspecFile(join(corePath, 'pubspec.yaml'), '''
+name: core
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(join(corePath, 'lib', 'core.dart'), '');
+
+    // `app` has no package config, so its 3.11 bump fails and holds `core`
+    // back before the 3.12 round ever runs.
+    var appPath = convertPath('/home/app');
+    newFile(join(appPath, 'pubspec.yaml'), '''
+name: app
+environment:
+  sdk: '^3.11.0'
+dependencies:
+  core:
+    path: ../core
+''');
+    newFile(join(appPath, 'lib', 'app.dart'), '');
+
+    var uris = [toUri(appPath), toUri(corePath)];
+    await initialize(workspaceFolders: uris);
+
+    await _assertMigrationResult(
+      uris: uris,
+      targetSdk: '3.13.0',
+      expectedSummary: contains('Held back by "app", which stopped at 3.11.0.'),
+    );
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.11',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 0,
+        'failures': '{"b2":1}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  /// A dependency already held back during validation isn't validated itself,
+  /// so it's reported as held back even if its own validation would fail.
+  Future<void> test_round_heldBack_validation() async {
+    var corePath = convertPath('/home/core');
+    // An exact version would fail validation with `v2` if `core` were
+    // validated after `app` already stopped it.
+    writePubspecFile(join(corePath, 'pubspec.yaml'), '''
+name: core
+environment:
+  sdk: '3.12.0'
+''');
+    newFile(join(corePath, 'lib', 'core.dart'), '');
+
+    // `app` isn't in the workspace, so its validation fails with `v1`.
+    var appPath = convertPath('/home/app');
+    writePubspecFile(join(appPath, 'pubspec.yaml'), '''
+name: app
+environment:
+  sdk: '^3.12.0'
+dependencies:
+  core:
+    path: ../core
+''');
+    newFile(join(appPath, 'lib', 'app.dart'), '');
+
+    await initialize(workspaceFolders: [toUri(corePath)]);
+
+    await _assertMigrationResult(
+      uris: [toUri(appPath), toUri(corePath)],
+      expectedSummary: '''
+app:
+  3.12.0 -> 3.13.0: Skipped
+    The package is not being analyzed. Add its directory to your workspace.
+
+core:
+  3.12.0 -> 3.13.0: Skipped
+    Held back by "app", which stopped at 3.12.0.''',
+    );
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 2,
+        'packagesAtEnd': 0,
+        'failures': '{"v1":1,"h1":1}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  /// Requested steps still report a duration even when every package stops
+  /// before reaching them.
+  Future<void> test_round_incompatibleDependencies() async {
+    var depPath = convertPath('/dep_package');
+    writePubspecFile(join(depPath, 'pubspec.yaml'), '''
+name: dep_package
+environment:
+  sdk: '>=3.0.0 <3.13.0'
+''');
+    newFile(join(depPath, 'lib', 'dep.dart'), '');
+
+    var builder = PackageConfigFileBuilder();
+    builder.add(
+      name: 'dep_package',
+      rootFolder: resourceProvider.getFolder(depPath),
+    );
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''', packageConfigBuilder: builder);
+    await initialize();
+
+    await _assertMigrationResult();
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 0,
+        'failures': '{"v3":1}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  /// A package that fails in an earlier round isn't reported again in later
+  /// rounds, and `packagesAtStart` drops to the remaining packages.
+  Future<void> test_round_multipleVersions_partialFailure() async {
+    var depPath = convertPath('/dep_package');
+    writePubspecFile(join(depPath, 'pubspec.yaml'), '''
+name: dep_package
+environment:
+  sdk: '>=3.0.0 <3.13.0'
+''');
+    newFile(join(depPath, 'lib', 'dep.dart'), '');
+
+    var pkgAPath = convertPath('/home/pkg_a');
+    var pkgABuilder = PackageConfigFileBuilder()
+      ..add(
+        name: 'dep_package',
+        rootFolder: resourceProvider.getFolder(depPath),
+      );
+    writePubspecFile(join(pkgAPath, 'pubspec.yaml'), '''
+name: pkg_a
+environment:
+  sdk: '^3.11.0'
+''', packageConfigBuilder: pkgABuilder);
+    newFile(join(pkgAPath, 'lib', 'a.dart'), '');
+
+    var pkgBPath = convertPath('/home/pkg_b');
+    writePubspecFile(join(pkgBPath, 'pubspec.yaml'), '''
+name: pkg_b
+environment:
+  sdk: '^3.11.0'
+''');
+    newFile(join(pkgBPath, 'lib', 'b.dart'), '');
+
+    var uris = [toUri(pkgAPath), toUri(pkgBPath)];
+    await initialize(workspaceFolders: uris);
+
+    await _assertMigrationResult(uris: uris, targetSdk: '3.14.0');
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.11',
+        'packagesAtStart': 2,
+        'packagesAtEnd': 2,
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 2,
+        'packagesAtEnd': 1,
+        'failures': '{"v3":1}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+      {
+        'fromSdkVersion': '3.13',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 1,
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+    expect(
+      [
+        ..._migrateRunEventData,
+        ..._migrateRoundEventData,
+      ].map((data) => data['migrateSessionId']).toSet(),
+      hasLength(1),
+    );
+  }
+
+  Future<void> test_round_notAnalyzed() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    // These packages aren't in the workspace, so they aren't analyzed.
+    var unanalyzedPackagePaths = [
+      for (var name in ['unanalyzed_a', 'unanalyzed_b']) convertPath('/$name'),
+    ];
+    for (var path in unanalyzedPackagePaths) {
+      writePubspecFile(join(path, 'pubspec.yaml'), '''
+name: ${pathContext.basename(path)}
+environment:
+  sdk: '^3.12.0'
+''');
+    }
+    await initialize();
+
+    await _assertMigrationResult(
+      uris: [
+        projectFolderUri,
+        for (var path in unanalyzedPackagePaths) toUri(path),
+      ],
+    );
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 3,
+        'packagesAtEnd': 1,
+        'failures': '{"v1":2}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  /// Without a prepare step, outstanding preparatory fixes fail the bump step,
+  /// and only the bump is timed.
+  Future<void> test_round_prepareNeeded() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(mainFilePath, 'void m(final int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult(steps: [MigrationStep.Bump]);
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 0,
+        'failures': '{"b1":1}',
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  Future<void> test_round_stepDurations_all() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(mainFilePath, 'void m(int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult(steps: [MigrationStep.All]);
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 1,
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+        'cleanupDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  Future<void> test_round_stepDurations_cleanup() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.13.0'
+''');
+    newFile(mainFilePath, 'class Empty {}\n');
+    await initialize();
+
+    await _assertMigrationResult(steps: [MigrationStep.Cleanup]);
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.13',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 1,
+        'cleanupDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
+  Future<void> test_round_unsupportedConstraint() async {
+    // The migration can only raise a lower bound, not an exact version.
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '3.12.0'
+''');
+    await initialize();
+
+    await _assertMigrationResult();
+
+    _expectRoundEvents([
+      {
+        'fromSdkVersion': '3.12',
+        'packagesAtStart': 1,
+        'packagesAtEnd': 0,
+        'failures': '{"v2":1}',
+        'prepareDurationMs': isNonNegative,
+        'bumpDurationMs': isNonNegative,
+      },
+    ]);
+  }
+
   Future<void> test_skipped_latestVersion() async {
     var latestVersion = knownSdkVersions.last;
     writePubspecFile(pubspecFilePath, '''
@@ -374,6 +806,7 @@ environment:
       'cleanup': false,
       'apply': false,
     });
+    _expectRoundEvents([]);
   }
 
   Future<void> test_skipped_noLowerBound() async {
@@ -453,6 +886,28 @@ environment:
       'cleanup': false,
       'apply': false,
     });
+  }
+
+  /// Expects that the migration sent round events whose data, besides their
+  /// total duration and session ID, is [expected], in order.
+  void _expectRoundEvents(List<Map<String, Object>> expected) {
+    var events = _migrateRoundEventData.toList();
+    expect(events, [
+      for (var round in expected)
+        {
+          'totalDurationMs': isNonNegative,
+          'migrateSessionId': isA<int>(),
+          ...round,
+        },
+    ]);
+    for (var event in events) {
+      var stepDurationMs = [
+        event['prepareDurationMs'],
+        event['bumpDurationMs'],
+        event['cleanupDurationMs'],
+      ].whereType<int>().sum;
+      expect(event['totalDurationMs'], greaterThanOrEqualTo(stepDurationMs));
+    }
   }
 
   /// Expects that the migration sent one run event whose data, besides its

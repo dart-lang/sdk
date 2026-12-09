@@ -18,13 +18,27 @@ final RegExp _sdkVersionRegExp = RegExp(r'^(\d+\.\d+\.\d+)');
 
 /// Manages resolution of package dependencies for `dart run -e` evaluation.
 abstract final class EvalPackageResolver {
+  static CompilationUnit _parseCode(String code) =>
+      parseString(content: code, throwIfDiagnostics: false).unit;
+
+  /// Returns whether [code] declares a top-level `main` function.
+  static bool hasMainEntrypoint(String code) {
+    final unit = _parseCode(code);
+    for (final declaration in unit.declarations) {
+      if (declaration is FunctionDeclaration &&
+          !declaration.isGetter &&
+          !declaration.isSetter &&
+          declaration.name.lexeme == 'main') {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Extracts non-core package names imported in the code snippet using the analyzer AST parser.
   static Set<String> extractPackageImports(String code) {
     final packages = <String>{};
-    final unit = parseString(
-      content: code,
-      throwIfDiagnostics: false,
-    ).unit;
+    final unit = _parseCode(code);
     for (final directive in unit.directives) {
       if (directive is ImportDirective) {
         final uriString = directive.uri.stringValue;

@@ -39,6 +39,31 @@ void VerifyObjectVisitor::VisitObject(ObjectPtr obj) {
         break;
     }
     allocated_set_->Add(obj);
+    switch (obj->GetClassId()) {
+      case kGrowableObjectArrayCid: {
+        ArrayPtr data =
+            static_cast<GrowableObjectArrayPtr>(obj)->untag()->data();
+        if (data != Object::null() &&
+            data->untag()->type_arguments() != TypeArguments::null()) {
+          FATAL(
+              "GrowableObjectArray backing store has non-null type arguments");
+        }
+        break;
+      }
+      case kMapCid:
+      case kConstMapCid:
+      case kSetCid:
+      case kConstSetCid: {
+        ArrayPtr data = static_cast<LinkedHashBasePtr>(obj)->untag()->data();
+        if (data != Object::null() &&
+            data->untag()->type_arguments() != TypeArguments::null()) {
+          FATAL("LinkedHashBase backing store has non-null type arguments");
+        }
+        break;
+      }
+      default:
+        break;
+    }
   }
   obj->Validate(isolate_group_);
 }

@@ -252,6 +252,7 @@ final class IrToText extends VoidInstructionVisitor {
     FfiNativeAddress() => 'FfiNativeAddress ${instr.nativeAnnotation}',
     FfiCall() =>
       'FfiCall ${instr.function} ${instr.isLeaf ? 'leaf ' : ''}${_ffiCallSignature(instr)}',
+    FfiHandleScope() => 'FfiHandleScope ${instr.op.name}',
     _ => instr.runtimeType.toString(),
   };
 

@@ -3191,7 +3191,9 @@ Definition* LoadFieldInstr::Canonicalize(FlowGraph* flow_graph) {
             break;
           }
 
+          case Slot::Kind::kGrowableObjectArray_data:
           case Slot::Kind::kLinkedHashBase_data:
+          case Slot::Kind::kImmutableLinkedHashBase_data:
             return flow_graph->constant_null();
 
           default:

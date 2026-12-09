@@ -388,6 +388,9 @@ final class Simplification extends Pass
   Instruction visitFfiCall(FfiCall instr) => instr;
 
   @override
+  Instruction visitFfiHandleScope(FfiHandleScope instr) => instr;
+
+  @override
   Instruction visitParallelMove(ParallelMove instr) => instr;
 
   @override

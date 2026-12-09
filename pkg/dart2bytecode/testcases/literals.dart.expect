@@ -150,6 +150,49 @@ Bytecode {
   DirectCall           CP#1, 4
   DirectCall           CP#3, 1
   Drop1
+  PushConstant         CP#0
+  PushNull
+  PushInt              9
+  CreateArrayTOS
+  Dup
+  PushInt              0
+  PushInt              1
+  StoreIndexedTOS
+  Dup
+  PushInt              1
+  PushInt              2
+  StoreIndexedTOS
+  Dup
+  PushInt              2
+  PushInt              3
+  StoreIndexedTOS
+  Dup
+  PushInt              3
+  PushInt              4
+  StoreIndexedTOS
+  Dup
+  PushInt              4
+  PushInt              5
+  StoreIndexedTOS
+  Dup
+  PushInt              5
+  PushInt              6
+  StoreIndexedTOS
+  Dup
+  PushInt              6
+  PushInt              7
+  StoreIndexedTOS
+  Dup
+  PushInt              7
+  PushInt              8
+  StoreIndexedTOS
+  Dup
+  PushInt              8
+  Push                 FP[-5]
+  StoreIndexedTOS
+  DirectCall           CP#10, 2
+  DirectCall           CP#3, 1
+  Drop1
   PushNull
   ReturnTOS
 }
@@ -164,6 +207,8 @@ ConstantPool {
   [7] = InterfaceCall 'dart:core::int::toString', ArgDesc num-args 1, num-type-args 0, names []
   [8] = Reserved
   [9] = ObjectRef 'b'
+  [10] = DirectCall 'dart:core::_GrowableList::_literal (constructor)', ArgDesc num-args 1, num-type-args 1, names []
+  [11] = Reserved
 }
 
 
@@ -177,7 +222,7 @@ Bytecode {
   CheckFunctionTypeArgs 1, r0
   CheckStack           0
   PushConstant         CP#0
-  PushConstant         CP#1
+  PushNull
   PushInt              4
   CreateArrayTOS
   Dup
@@ -196,16 +241,16 @@ Bytecode {
   PushInt              3
   PushInt              2
   StoreIndexedTOS
-  DirectCall           CP#2, 2
-  DirectCall           CP#4, 1
+  DirectCall           CP#1, 2
+  DirectCall           CP#3, 1
   Drop1
+  PushConstant         CP#5
+  PushNull
+  PushInt              4
+  CreateArrayTOS
+  Dup
+  PushInt              0
   PushConstant         CP#6
-  PushConstant         CP#1
-  PushInt              4
-  CreateArrayTOS
-  Dup
-  PushInt              0
-  PushConstant         CP#7
   StoreIndexedTOS
   Dup
   PushInt              1
@@ -214,26 +259,26 @@ Bytecode {
   Dup
   PushInt              2
   Push                 FP[-6]
-  InterfaceCall        CP#8, 1
+  InterfaceCall        CP#7, 1
   StoreIndexedTOS
   Dup
   PushInt              3
   PushInt              3
   StoreIndexedTOS
-  DirectCall           CP#2, 2
-  DirectCall           CP#4, 1
+  DirectCall           CP#1, 2
+  DirectCall           CP#3, 1
   Drop1
   PushNull
   Push                 r0
-  InstantiateTypeArgumentsTOS 0, CP#10
-  PushConstant         CP#11
-  DirectCall           CP#2, 2
-  DirectCall           CP#4, 1
+  InstantiateTypeArgumentsTOS 0, CP#9
+  PushConstant         CP#10
+  DirectCall           CP#1, 2
+  DirectCall           CP#3, 1
   Drop1
   PushNull
   Push                 r0
-  InstantiateTypeArgumentsTOS 0, CP#12
-  PushConstant         CP#1
+  InstantiateTypeArgumentsTOS 0, CP#11
+  PushNull
   PushInt              2
   CreateArrayTOS
   Dup
@@ -244,26 +289,25 @@ Bytecode {
   PushInt              1
   PushInt              4
   StoreIndexedTOS
-  DirectCall           CP#2, 2
-  DirectCall           CP#4, 1
+  DirectCall           CP#1, 2
+  DirectCall           CP#3, 1
   Drop1
   PushNull
   ReturnTOS
 }
 ConstantPool {
   [0] = ObjectRef < dart:core::int, dart:core::int >
-  [1] = ObjectRef < dynamic >
-  [2] = DirectCall 'dart:core::Map::_fromLiteral (constructor)', ArgDesc num-args 1, num-type-args 2, names []
-  [3] = Reserved
-  [4] = DirectCall 'dart:core::print', ArgDesc num-args 1, num-type-args 0, names []
-  [5] = Reserved
-  [6] = ObjectRef < dart:core::String, dart:core::int >
-  [7] = ObjectRef 'foo'
-  [8] = InterfaceCall 'dart:core::int::toString', ArgDesc num-args 1, num-type-args 0, names []
-  [9] = Reserved
-  [10] = ObjectRef < dart:core::String, DART_SDK/pkg/dart2bytecode/testcases/literals.dart::testMapLiteral::TypeParam/0 >
-  [11] = ObjectRef const List<dynamic> []
-  [12] = ObjectRef < DART_SDK/pkg/dart2bytecode/testcases/literals.dart::testMapLiteral::TypeParam/0, dart:core::int >
+  [1] = DirectCall 'dart:core::Map::_fromLiteral (constructor)', ArgDesc num-args 1, num-type-args 2, names []
+  [2] = Reserved
+  [3] = DirectCall 'dart:core::print', ArgDesc num-args 1, num-type-args 0, names []
+  [4] = Reserved
+  [5] = ObjectRef < dart:core::String, dart:core::int >
+  [6] = ObjectRef 'foo'
+  [7] = InterfaceCall 'dart:core::int::toString', ArgDesc num-args 1, num-type-args 0, names []
+  [8] = Reserved
+  [9] = ObjectRef < dart:core::String, DART_SDK/pkg/dart2bytecode/testcases/literals.dart::testMapLiteral::TypeParam/0 >
+  [10] = ObjectRef const List<dynamic> []
+  [11] = ObjectRef < DART_SDK/pkg/dart2bytecode/testcases/literals.dart::testMapLiteral::TypeParam/0, dart:core::int >
 }
 
 

@@ -70,7 +70,7 @@ void main([List<String> args = const []]) async {
     expect(
       result.stdout,
       contains('''
-Run a Dart program from a file or a local or remote package.
+Run a Dart program from a file, inline code (-e), or a local or remote package.
 
 Usage:
 
@@ -78,6 +78,8 @@ Running a local script or package executable:
   dart run [vm-options] <dart-file>|<local-package>[:<executable>] args
 Running a remote package executable:
   dart run <remote-package>[:<executable?]@[<descriptor>]> [args]
+Evaluating inline Dart code (must define main()):
+  dart run [vm-options] [-P <package-spec>] -e 'void main() { ... }' [args]
 
 <dart-file>
   A path to a Dart script (e.g., `bin/main.dart`).

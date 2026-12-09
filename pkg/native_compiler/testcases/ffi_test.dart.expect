@@ -380,25 +380,43 @@ B0 = EntryBlock()
   Return(v7)   # RA: (R0)
 
 --- nativeHandle
-B0 = EntryBlock()
+B0 = EntryBlock() dominates:(B7, B6)
   v1 = Parameter(a)   # RA: param[0] <- ()
   v2 = Parameter(b)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
   v5 = FfiNativeAddress InstanceConstant(const Native<Int64 Function(Handle, Int32)>{Native.symbol: "handle", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
-  ParallelMove input(param[1] -> R1)
-  v8 = UnboxInt(v2)   # RA: R1 <- (R1)
-  ParallelMove output(param[0] -> R2)
-  ParallelMove input(vloc:R0 -> R9, vloc:R2 -> R0, vloc:R1 -> R1)
-  v6 = FfiCall nativeHandle int64(handle, int32)(v5, v1, v8)   # RA: R0 <- (R9, R0, R1) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R1)
+  ParallelMove spill(R0 -> stack[0])
+  TryEntry(try-body: B6, catch-block: B7)
+B6 = TargetBlock() exception-handler:B7 idom:B0 dominates:(B11)
+  FfiHandleScope enter()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove input(param[1] -> R0)
+  v19 = UnboxInt(v2)   # RA: R1 <- (R0)
+  ParallelMove output(param[0] -> R0, stack[0] -> R9)
+  ParallelMove input(vloc:R9 -> R9, vloc:R0 -> R0, vloc:R1 -> R1)
+  v10 = FfiCall nativeHandle int64(handle, int32)(v5, v1, v19)   # RA: R0 <- (R9, R0, R1) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[1])
+  Goto(B11)
+B11 = TargetBlock() idom:B6
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[1] -> R1)
   ParallelMove input(vloc:R1 -> R1)
-  v9 = BoxInt(v6)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  v20 = BoxInt(v10)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
-  Return(v9)   # RA: (R0)
+  Return(v20)   # RA: (R0)
+B7 = CatchBlock()   # RA: () SAFEPT{live: [], objects: []} idom:B0
+  v13 = Parameter(#exception)   # RA: R0 <- ()
+  v14 = Parameter(#stackTrace)   # RA: R1 <- ()
+  ParallelMove output(R1 -> vloc:R1, R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[2], R1 -> stack[3])
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[2] -> R0, stack[3] -> R1)
+  ParallelMove input(vloc:R0 -> R0, vloc:R1 -> R1)
+  Throw(v13, v14)   # RA: (R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R1], objects: [R0, R1]}
 
---- asFunctionHandle
+--- asFunctionHandleArg
 B0 = EntryBlock()
   v1 = Parameter(ptr)   # RA: param[0] <- ()
   ParallelMove output(param[0] -> vloc:R0)
@@ -417,28 +435,108 @@ B0 = EntryBlock()
 --- closure FunctionDeclaration(int #ffiClosure3(Object arg1) {
   _nativeEffect(arg1);
   return _ffiCall<int>(#0);
-}) at asFunctionHandle
-B0 = EntryBlock()
+}) at asFunctionHandleArg
+B0 = EntryBlock() dominates:(B11, B10)
   v1 = Parameter(#closure)   # RA: param[0] <- ()
   v2 = Parameter(arg1)   # RA: param[1] <- ()
   ParallelMove output(param[1] -> vloc:R1, param[0] -> vloc:R0)
   v4 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
   v7 = LoadInstanceField(#context-field:#ffiTarget3, v4)   # RA: R0 <- (R0)
-  v8 = LoadInstanceField(#PointerBase.data, v7)   # RA: R9 <- (R0)
-  ParallelMove input(vloc:R9 -> R9, vloc:R1 -> R0)
-  v10 = FfiCall closure FunctionDeclaration(int #ffiClosure3(Object arg1) {
+  v8 = LoadInstanceField(#PointerBase.data, v7)   # RA: R0 <- (R0)
+  ParallelMove output(R0 -> stack[0])
+  TryEntry(try-body: B10, catch-block: B11)
+B10 = TargetBlock() exception-handler:B11 idom:B0 dominates:(B15)
+  FfiHandleScope enter()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(param[1] -> R0, stack[0] -> R9)
+  ParallelMove input(vloc:R9 -> R9, vloc:R0 -> R0)
+  v14 = FfiCall closure FunctionDeclaration(int #ffiClosure3(Object arg1) {
   _nativeEffect(arg1);
   return _ffiCall<int>(#0);
-}) at asFunctionHandle int64(handle)(v8, v2)   # RA: R0 <- (R9, R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R1)
+}) at asFunctionHandleArg int64(handle)(v8, v2)   # RA: R0 <- (R9, R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[1])
+  Goto(B15)
+B15 = TargetBlock() idom:B10
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[1] -> R1)
   ParallelMove input(vloc:R1 -> R1)
-  v12 = BoxInt(v10)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  v23 = BoxInt(v14)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
-  Return(v12)   # RA: (R0)
+  Return(v23)   # RA: (R0)
+B11 = CatchBlock()   # RA: () SAFEPT{live: [], objects: []} idom:B0
+  v17 = Parameter(#exception)   # RA: R0 <- ()
+  v18 = Parameter(#stackTrace)   # RA: R1 <- ()
+  ParallelMove output(R1 -> vloc:R1, R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[2], R1 -> stack[3])
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[2] -> R0, stack[3] -> R1)
+  ParallelMove input(vloc:R0 -> R0, vloc:R1 -> R1)
+  Throw(v17, v18)   # RA: (R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R1], objects: [R0, R1]}
+
+--- returnHandle
+B0 = EntryBlock()
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  v2 = DirectCall _returnHandle$Method$FfiNative()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  v3 = TypeCast(v2, String, unchecked)   # RA: R0 <- (R0) SAFEPT{live: [R0], objects: [R0]}
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v3)   # RA: (R0)
+
+--- asFunctionHandleResult
+B0 = EntryBlock()
+  v1 = Parameter(ptr)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v2 = AllocateContext()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  ParallelMove input(param[0] -> R3)
+  StoreInstanceField(#context-field:#ffiTarget4, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
+  v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove input(stack[0] -> R3)
+  StoreInstanceField(#closure-field[0], v5, v2)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v5)   # RA: (R0)
+
+--- closure FunctionDeclaration(Object #ffiClosure4() {
+  return _ffiCall<Object>(#0);
+}) at asFunctionHandleResult
+B0 = EntryBlock() dominates:(B8, B7)
+  v1 = Parameter(#closure)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  v3 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
+  v5 = LoadInstanceField(#context-field:#ffiTarget4, v3)   # RA: R0 <- (R0)
+  v6 = LoadInstanceField(#PointerBase.data, v5)   # RA: R0 <- (R0)
+  ParallelMove output(R0 -> stack[0])
+  TryEntry(try-body: B7, catch-block: B8)
+B7 = TargetBlock() exception-handler:B8 idom:B0 dominates:(B12)
+  FfiHandleScope enter()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[0] -> R9)
+  ParallelMove input(vloc:R9 -> R9)
+  v11 = FfiCall closure FunctionDeclaration(Object #ffiClosure4() {
+  return _ffiCall<Object>(#0);
+}) at asFunctionHandleResult handle()(v6)   # RA: R0 <- (R9) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[1])
+  Goto(B12)
+B12 = TargetBlock() idom:B7
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[1] -> R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v11)   # RA: (R0)
+B8 = CatchBlock()   # RA: () SAFEPT{live: [], objects: []} idom:B0
+  v14 = Parameter(#exception)   # RA: R0 <- ()
+  v15 = Parameter(#stackTrace)   # RA: R1 <- ()
+  ParallelMove output(R1 -> vloc:R1, R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[2], R1 -> stack[3])
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[2] -> R0, stack[3] -> R1)
+  ParallelMove input(vloc:R0 -> R0, vloc:R1 -> R1)
+  Throw(v14, v15)   # RA: (R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R1], objects: [R0, R1]}
 
 --- nativeManyArgs
-B0 = EntryBlock()
+B0 = EntryBlock() dominates:(B65, B64)
   v1 = Parameter(a0)   # RA: param[0] <- ()
   v2 = Parameter(a1)   # RA: param[1] <- ()
   v3 = Parameter(a2)   # RA: param[2] <- ()
@@ -473,78 +571,96 @@ B0 = EntryBlock()
   ParallelMove output(param[30] -> vloc:R0, param[29] -> vloc:param[29], param[28] -> vloc:param[28], param[27] -> vloc:param[27], param[26] -> vloc:param[26], param[25] -> vloc:param[25], param[24] -> vloc:param[24], param[23] -> vloc:param[23], param[22] -> vloc:param[22], param[21] -> vloc:param[21], param[20] -> vloc:param[20], param[19] -> vloc:param[19], param[18] -> vloc:param[18], param[17] -> vloc:param[17], param[16] -> vloc:param[16], param[15] -> vloc:param[15], param[14] -> vloc:param[14], param[13] -> vloc:param[13], param[12] -> vloc:param[12], param[11] -> vloc:param[11], param[10] -> vloc:param[10], param[9] -> vloc:param[9], param[8] -> vloc:param[8], param[7] -> vloc:param[7], param[6] -> vloc:param[6], param[5] -> vloc:param[5], param[4] -> vloc:param[4], param[3] -> vloc:param[3], param[2] -> vloc:param[2], param[1] -> vloc:param[1], param[0] -> vloc:param[0])
   v63 = FfiNativeAddress InstanceConstant(const Native<Int64 Function(Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Int64, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Handle)>{Native.symbol: "manyArgs", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
   ParallelMove output(R0 -> vloc:R0)
-  ParallelMove input(param[0] -> R1)
-  v66 = UnboxInt(v1)   # RA: R1 <- (R1)
-  ParallelMove input(param[1] -> R2)
-  v67 = UnboxInt(v2)   # RA: R2 <- (R2)
-  ParallelMove input(param[2] -> R3)
-  v68 = UnboxInt(v3)   # RA: R3 <- (R3)
-  ParallelMove input(param[3] -> R4)
-  v69 = UnboxInt(v4)   # RA: R4 <- (R4)
-  ParallelMove input(param[4] -> R5)
-  v70 = UnboxInt(v5)   # RA: R5 <- (R5)
-  ParallelMove input(param[5] -> R6)
-  v71 = UnboxInt(v6)   # RA: R6 <- (R6)
-  ParallelMove input(param[6] -> R7)
-  v72 = UnboxInt(v7)   # RA: R7 <- (R7)
-  ParallelMove input(param[7] -> R8)
-  v73 = UnboxInt(v8)   # RA: R8 <- (R8)
-  ParallelMove input(param[8] -> R9)
-  v74 = UnboxInt(v9)   # RA: R10 <- (R9)
-  ParallelMove output(R10 -> stack[0])
+  ParallelMove spill(R0 -> stack[0])
+  TryEntry(try-body: B64, catch-block: B65)
+B64 = TargetBlock() exception-handler:B65 idom:B0 dominates:(B69)
+  FfiHandleScope enter()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove input(param[0] -> R0)
+  v77 = UnboxInt(v1)   # RA: R0 <- (R0)
+  ParallelMove input(param[1] -> R1)
+  v78 = UnboxInt(v2)   # RA: R1 <- (R1)
+  ParallelMove input(param[2] -> R2)
+  v79 = UnboxInt(v3)   # RA: R2 <- (R2)
+  ParallelMove input(param[3] -> R3)
+  v80 = UnboxInt(v4)   # RA: R3 <- (R3)
+  ParallelMove input(param[4] -> R4)
+  v81 = UnboxInt(v5)   # RA: R4 <- (R4)
+  ParallelMove input(param[5] -> R5)
+  v82 = UnboxInt(v6)   # RA: R5 <- (R5)
+  ParallelMove input(param[6] -> R6)
+  v83 = UnboxInt(v7)   # RA: R6 <- (R6)
+  ParallelMove input(param[7] -> R7)
+  v84 = UnboxInt(v8)   # RA: R7 <- (R7)
+  ParallelMove input(param[8] -> R8)
+  v85 = UnboxInt(v9)   # RA: R8 <- (R8)
+  ParallelMove output(R8 -> stack[1])
   ParallelMove input(param[9] -> R9)
-  v75 = UnboxInt(v10)   # RA: R11 <- (R9)
+  v86 = UnboxInt(v10)   # RA: R10 <- (R9)
   ParallelMove input(param[10] -> R9)
-  v76 = UnboxInt(v11)   # RA: R12 <- (R9)
+  v87 = UnboxInt(v11)   # RA: R11 <- (R9)
   ParallelMove input(param[11] -> R9)
-  v77 = UnboxInt(v12)   # RA: R13 <- (R9)
+  v88 = UnboxInt(v12)   # RA: R12 <- (R9)
   ParallelMove input(param[12] -> R9)
-  v78 = UnboxInt(v13)   # RA: R14 <- (R9)
+  v89 = UnboxInt(v13)   # RA: R13 <- (R9)
   ParallelMove input(param[13] -> R9)
-  v79 = UnboxInt(v14)   # RA: R19 <- (R9)
+  v90 = UnboxInt(v14)   # RA: R14 <- (R9)
   ParallelMove input(param[14] -> R9)
-  v80 = UnboxInt(v15)   # RA: R20 <- (R9)
+  v91 = UnboxInt(v15)   # RA: R19 <- (R9)
   ParallelMove input(param[15] -> R9)
-  v81 = UnboxInt(v16)   # RA: R23 <- (R9)
+  v92 = UnboxInt(v16)   # RA: R20 <- (R9)
   ParallelMove input(param[16] -> R9)
-  v82 = UnboxInt(v17)   # RA: R25 <- (R9)
+  v93 = UnboxInt(v17)   # RA: R23 <- (R9)
   ParallelMove input(param[17] -> R9)
-  v83 = UnboxInt(v18)   # RA: R9 <- (R9)
-  ParallelMove input(param[18] -> R10)
-  v84 = UnboxInt(v19)   # RA: R10 <- (R10)
-  ParallelMove output(R10 -> stack[1])
-  ParallelMove input(param[19] -> R10)
-  v85 = UnboxInt(v20)   # RA: R10 <- (R10)
-  ParallelMove output(R10 -> stack[2])
-  ParallelMove input(param[20] -> R10)
-  v86 = UnboxDouble(v21)   # RA: V0 <- (R10)
-  ParallelMove input(param[21] -> R10)
-  v87 = UnboxDouble(v22)   # RA: V1 <- (R10)
-  ParallelMove input(param[22] -> R10)
-  v88 = UnboxDouble(v23)   # RA: V2 <- (R10)
-  ParallelMove input(param[23] -> R10)
-  v89 = UnboxDouble(v24)   # RA: V3 <- (R10)
-  ParallelMove input(param[24] -> R10)
-  v90 = UnboxDouble(v25)   # RA: V4 <- (R10)
-  ParallelMove input(param[25] -> R10)
-  v91 = UnboxDouble(v26)   # RA: V5 <- (R10)
-  ParallelMove input(param[26] -> R10)
-  v92 = UnboxDouble(v27)   # RA: V6 <- (R10)
-  ParallelMove input(param[27] -> R10)
-  v93 = UnboxDouble(v28)   # RA: V7 <- (R10)
-  ParallelMove input(param[28] -> R10)
-  v94 = UnboxDouble(v29)   # RA: V8 <- (R10)
-  ParallelMove input(param[29] -> R10)
-  v95 = UnboxDouble(v30)   # RA: V9 <- (R10)
-  ParallelMove output(R9 -> R10)
-  ParallelMove input(vloc:R0 -> R9, vloc:R1 -> R0, vloc:R2 -> R1, vloc:R3 -> R2, vloc:R4 -> R3, vloc:R5 -> R4, vloc:R6 -> R5, vloc:R7 -> R6, vloc:R8 -> R7, vloc:V0 -> V0, vloc:V1 -> V1, vloc:V2 -> V2, vloc:V3 -> V3, vloc:V4 -> V4, vloc:V5 -> V5, vloc:V6 -> V6, vloc:V7 -> V7, param[30] -> R8)
-  v64 = FfiCall nativeManyArgs int64(int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, float64, float64, float64, float64, float64, float64, float64, float64, float64, float64, handle)(v63, v66, v67, v68, v69, v70, v71, v72, v73, v74, v75, v76, v77, v78, v79, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v90, v91, v92, v93, v94, v95, v31)   # RA: R0 <- (R9, R0, R1, R2, R3, R4, R5, R6, R7, stack[0], R11, R12, R13, R14, R19, R20, R23, R25, R10, stack[1], stack[2], V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, R8) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
-  ParallelMove output(R0 -> vloc:R1)
+  v94 = UnboxInt(v18)   # RA: R25 <- (R9)
+  ParallelMove input(param[18] -> R9)
+  v95 = UnboxInt(v19)   # RA: R9 <- (R9)
+  ParallelMove output(R9 -> stack[3])
+  ParallelMove input(param[19] -> R8)
+  v96 = UnboxInt(v20)   # RA: R8 <- (R8)
+  ParallelMove output(R8 -> stack[2])
+  ParallelMove input(param[20] -> R8)
+  v97 = UnboxDouble(v21)   # RA: V0 <- (R8)
+  ParallelMove input(param[21] -> R8)
+  v98 = UnboxDouble(v22)   # RA: V1 <- (R8)
+  ParallelMove input(param[22] -> R8)
+  v99 = UnboxDouble(v23)   # RA: V2 <- (R8)
+  ParallelMove input(param[23] -> R8)
+  v100 = UnboxDouble(v24)   # RA: V3 <- (R8)
+  ParallelMove input(param[24] -> R8)
+  v101 = UnboxDouble(v25)   # RA: V4 <- (R8)
+  ParallelMove input(param[25] -> R8)
+  v102 = UnboxDouble(v26)   # RA: V5 <- (R8)
+  ParallelMove input(param[26] -> R8)
+  v103 = UnboxDouble(v27)   # RA: V6 <- (R8)
+  ParallelMove input(param[27] -> R8)
+  v104 = UnboxDouble(v28)   # RA: V7 <- (R8)
+  ParallelMove input(param[28] -> R8)
+  v105 = UnboxDouble(v29)   # RA: V8 <- (R8)
+  ParallelMove input(param[29] -> R8)
+  v106 = UnboxDouble(v30)   # RA: V9 <- (R8)
+  ParallelMove output(stack[0] -> R9)
+  ParallelMove input(vloc:R9 -> R9, vloc:R0 -> R0, vloc:R1 -> R1, vloc:R2 -> R2, vloc:R3 -> R3, vloc:R4 -> R4, vloc:R5 -> R5, vloc:R6 -> R6, vloc:R7 -> R7, vloc:V0 -> V0, vloc:V1 -> V1, vloc:V2 -> V2, vloc:V3 -> V3, vloc:V4 -> V4, vloc:V5 -> V5, vloc:V6 -> V6, vloc:V7 -> V7, param[30] -> R8)
+  v68 = FfiCall nativeManyArgs int64(int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, float64, float64, float64, float64, float64, float64, float64, float64, float64, float64, handle)(v63, v77, v78, v79, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v90, v91, v92, v93, v94, v95, v96, v97, v98, v99, v100, v101, v102, v103, v104, v105, v106, v31)   # RA: R0 <- (R9, R0, R1, R2, R3, R4, R5, R6, R7, stack[1], R10, R11, R12, R13, R14, R19, R20, R23, R25, stack[3], stack[2], V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, R8) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[4])
+  Goto(B69)
+B69 = TargetBlock() idom:B64
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[4] -> R1)
   ParallelMove input(vloc:R1 -> R1)
-  v96 = BoxInt(v64)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
+  v107 = BoxInt(v68)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: []}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(vloc:R0 -> R0)
-  Return(v96)   # RA: (R0)
+  Return(v107)   # RA: (R0)
+B65 = CatchBlock()   # RA: () SAFEPT{live: [], objects: []} idom:B0
+  v71 = Parameter(#exception)   # RA: R0 <- ()
+  v72 = Parameter(#stackTrace)   # RA: R1 <- ()
+  ParallelMove output(R1 -> vloc:R1, R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[6], R1 -> stack[5])
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[6] -> R0, stack[5] -> R1)
+  ParallelMove input(vloc:R0 -> R0, vloc:R1 -> R1)
+  Throw(v71, v72)   # RA: (R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R1], objects: [R0, R1]}
 
 --- nativeManyArgsLeaf
 B0 = EntryBlock()
@@ -638,7 +754,7 @@ B0 = EntryBlock()
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove spill(R0 -> stack[0])
   ParallelMove input(param[0] -> R3)
-  StoreInstanceField(#context-field:#ffiTarget4, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
+  StoreInstanceField(#context-field:#ffiTarget5, v2, v1)   # RA: (R0, R3) temps: [R1, R2] SAFEPT{live: [R0, R1, R2, R3], objects: [R0, R3, stack[0]]}
   v5 = AllocateClosure(len:1)   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
   ParallelMove output(R0 -> vloc:R0)
   ParallelMove input(stack[0] -> R3)
@@ -646,7 +762,7 @@ B0 = EntryBlock()
   ParallelMove input(vloc:R0 -> R0)
   Return(v5)   # RA: (R0)
 
---- closure FunctionDeclaration(int #ffiClosure4(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, double arg10) {
+--- closure FunctionDeclaration(int #ffiClosure5(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, double arg10) {
   _nativeEffect(arg1);
   _nativeEffect(arg2);
   _nativeEffect(arg3);
@@ -673,7 +789,7 @@ B0 = EntryBlock()
   v11 = Parameter(arg10)   # RA: param[10] <- ()
   ParallelMove output(param[10] -> vloc:R10, param[9] -> vloc:R9, param[8] -> vloc:R8, param[7] -> vloc:R7, param[6] -> vloc:R6, param[5] -> vloc:R5, param[4] -> vloc:R4, param[3] -> vloc:R3, param[2] -> vloc:R2, param[1] -> vloc:R1, param[0] -> vloc:R0)
   v13 = LoadInstanceField(#closure-field[0], v1)   # RA: R0 <- (R0)
-  v16 = LoadInstanceField(#context-field:#ffiTarget4, v13)   # RA: R0 <- (R0)
+  v16 = LoadInstanceField(#context-field:#ffiTarget5, v13)   # RA: R0 <- (R0)
   v17 = LoadInstanceField(#PointerBase.data, v16)   # RA: R0 <- (R0)
   v30 = UnboxInt(v2)   # RA: R1 <- (R1)
   v31 = UnboxInt(v3)   # RA: R2 <- (R2)
@@ -686,7 +802,7 @@ B0 = EntryBlock()
   v38 = UnboxInt(v10)   # RA: R11 <- (R9)
   v39 = UnboxDouble(v11)   # RA: V0 <- (R10)
   ParallelMove input(vloc:R0 -> R9, vloc:R1 -> R0)
-  v28 = FfiCall closure FunctionDeclaration(int #ffiClosure4(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, double arg10) {
+  v28 = FfiCall closure FunctionDeclaration(int #ffiClosure5(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, double arg10) {
   _nativeEffect(arg1);
   _nativeEffect(arg2);
   _nativeEffect(arg3);
@@ -778,4 +894,33 @@ B0 = EntryBlock()
   v1 = Constant(null)
   ParallelMove input(NullConstant(null) -> R0)
   Return(v1)   # RA: (R0)
+
+--- _returnHandle$Method$FfiNative
+B0 = EntryBlock() dominates:(B3, B2)
+  v1 = FfiNativeAddress InstanceConstant(const Native<Handle Function()>{Native.symbol: "returnHandle", Native.assetId: "DART_SDK/pkg/native_compiler/testcases/ffi_test.dart", Native.isLeaf: false})()   # RA: R0 <- () temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[0])
+  TryEntry(try-body: B2, catch-block: B3)
+B2 = TargetBlock() exception-handler:B3 idom:B0 dominates:(B7)
+  FfiHandleScope enter()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[0] -> R9)
+  ParallelMove input(vloc:R9 -> R9)
+  v6 = FfiCall _returnHandle$Method$FfiNative handle()(v1)   # RA: R0 <- (R9) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove output(R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[1])
+  Goto(B7)
+B7 = TargetBlock() idom:B2
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[1] -> R0)
+  ParallelMove input(vloc:R0 -> R0)
+  Return(v6)   # RA: (R0)
+B3 = CatchBlock()   # RA: () SAFEPT{live: [], objects: []} idom:B0
+  v9 = Parameter(#exception)   # RA: R0 <- ()
+  v10 = Parameter(#stackTrace)   # RA: R1 <- ()
+  ParallelMove output(R1 -> vloc:R1, R0 -> vloc:R0)
+  ParallelMove spill(R0 -> stack[2], R1 -> stack[3])
+  FfiHandleScope exit()   # RA: () clobbers: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30]
+  ParallelMove output(stack[2] -> R0, stack[3] -> R1)
+  ParallelMove input(vloc:R0 -> R0, vloc:R1 -> R1)
+  Throw(v9, v10)   # RA: (R0, R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R0, R1], objects: [R0, R1]}
 
