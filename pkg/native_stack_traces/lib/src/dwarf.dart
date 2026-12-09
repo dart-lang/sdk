@@ -444,7 +444,8 @@ enum _AttributeForm {
     return unrecognized;
   }
 
-  Object read(Reader reader, {int? addressSize}) {
+  Object read(Reader reader,
+      {CompilationUnitHeader? header, int? addressSize}) {
     switch (this) {
       case _AttributeForm.string:
         return reader.readNullTerminatedString();
@@ -485,24 +486,29 @@ enum _AttributeForm {
         final length = reader.readBytes(4);
         return reader.readRawBytes(length);
       case _AttributeForm.data1:
-      case _AttributeForm.ref1:
         return reader.readByte();
       case _AttributeForm.data2:
-      case _AttributeForm.ref2:
         return reader.readBytes(2);
       case _AttributeForm.data4:
-      case _AttributeForm.ref4:
       case _AttributeForm.ref_addr: // Assumed 32-bit DWARF
       case _AttributeForm.ref_sup4:
       case _AttributeForm.sec_offset: // Assumed 32-bit DWARF
         return reader.readBytes(4);
       case _AttributeForm.data8:
-      case _AttributeForm.ref8:
       case _AttributeForm.ref_sup8:
         return reader.readBytes(8);
+      case _AttributeForm.ref1:
+        return header!.startOffset + reader.readByte();
+      case _AttributeForm.ref2:
+        return header!.startOffset + reader.readBytes(2);
+      case _AttributeForm.ref4:
+        return header!.startOffset + reader.readBytes(4);
+      case _AttributeForm.ref8:
+        return header!.startOffset + reader.readBytes(8);
       case _AttributeForm.sdata:
         return reader.readLEB128EncodedInteger(signed: true);
       case _AttributeForm.ref_udata:
+        return header!.startOffset + reader.readLEB128EncodedInteger();
       case _AttributeForm.udata:
         return reader.readLEB128EncodedInteger();
       case _AttributeForm.data16:
@@ -597,8 +603,9 @@ class _Attribute {
     return _Attribute._(name, form, implicit);
   }
 
-  Object read(Reader reader, {int? addressSize}) =>
-      implicit ?? form.read(reader, addressSize: addressSize);
+  Object read(Reader reader,
+          {int? addressSize, CompilationUnitHeader? header}) =>
+      implicit ?? form.read(reader, addressSize: addressSize, header: header);
 
   String valueToString(Object value,
           {CompilationUnit? unit, int? addressSize}) =>
@@ -725,6 +732,15 @@ class DebugInformationEntry {
 
   DebugInformationEntry._(this.code, this.attributes, this.children);
 
+  static Map<int, DebugInformationEntry> readAll(
+          Reader reader, CompilationUnitHeader header) =>
+      {
+        for (var e in reader.readRepeatedWithOffsets(
+            (r) => DebugInformationEntry.fromReader(r, header),
+            absolute: true))
+          e.key + header.startOffset: e.value
+      };
+
   static DebugInformationEntry? fromReader(
       Reader reader, CompilationUnitHeader header) {
     final code = reader.readLEB128EncodedInteger();
@@ -736,15 +752,12 @@ class DebugInformationEntry {
     final abbreviation = header.abbreviations[code]!;
     final attributes = <_Attribute, Object>{};
     for (final attribute in abbreviation.attributes) {
-      attributes[attribute] =
-          attribute.read(reader, addressSize: header.addressSize);
+      attributes[attribute] = attribute.read(reader,
+          addressSize: header.addressSize, header: header);
     }
-    final children = <int, DebugInformationEntry>{};
-    if (abbreviation.hasChildren) {
-      children.addEntries(reader.readRepeatedWithOffsets(
-          (r) => DebugInformationEntry.fromReader(r, header),
-          absolute: true));
-    }
+    final children = abbreviation.hasChildren
+        ? readAll(reader, header)
+        : <int, DebugInformationEntry>{};
     return DebugInformationEntry._(code, attributes, children);
   }
 
@@ -875,6 +888,7 @@ class DebugInformationEntry {
 }
 
 class CompilationUnitHeader {
+  final int startOffset;
   final int size;
   final int version;
   final int abbreviationsOffset;
@@ -882,14 +896,19 @@ class CompilationUnitHeader {
   // ignore: library_private_types_in_public_api
   final _AbbreviationsTable abbreviations;
 
-  CompilationUnitHeader._(this.size, this.version, this.abbreviationsOffset,
-      this.addressSize, this.abbreviations);
+  CompilationUnitHeader._(this.startOffset, this.size, this.version,
+      this.abbreviationsOffset, this.addressSize, this.abbreviations);
+
+  static const lengthSize = 4; // Assumed 32-bit DWARF.
+  static const headerSize = 4 + 2 + 4 + 1; // Assumed 32-bit DWARF.
 
   static CompilationUnitHeader? fromReader(
       Reader reader,
       // ignore: library_private_types_in_public_api
       Map<int, _AbbreviationsTable> abbreviationsTables) {
+    final startOffset = reader.offset;
     final size = _initialLengthValue(reader);
+    assert(reader.offset - startOffset == lengthSize);
     // An empty unit is an ending marker.
     if (size == 0) return null;
     final version = reader.readBytes(2);
@@ -903,9 +922,13 @@ class CompilationUnitHeader {
           '0x${paddedHex(abbreviationsOffset, 4)}');
     }
     final addressSize = reader.readByte();
-    return CompilationUnitHeader._(
-        size, version, abbreviationsOffset, addressSize, abbreviationsTable);
+    assert(reader.offset - startOffset == headerSize);
+    return CompilationUnitHeader._(startOffset, size + lengthSize, version,
+        abbreviationsOffset, addressSize, abbreviationsTable);
   }
+
+  Reader shrink(Reader reader) =>
+      reader.shrink(startOffset, size)..seek(headerSize);
 
   void writeToStringBuffer(StringBuffer buffer) {
     buffer
@@ -931,10 +954,13 @@ class CompilationUnitHeader {
 
 /// A class representing a DWARF compilation unit.
 class CompilationUnit {
-  CompilationUnitHeader header;
-  Map<int, DebugInformationEntry> referenceTable;
+  final CompilationUnitHeader header;
+  final List<DebugInformationEntry> topLevelEntries;
 
-  CompilationUnit._(this.header, this.referenceTable);
+  // Indexed by absolute offset
+  final Map<int, DebugInformationEntry> referenceTable;
+
+  CompilationUnit._(this.header, this.topLevelEntries, this.referenceTable);
 
   static CompilationUnit? fromReader(
       Reader reader,
@@ -943,12 +969,12 @@ class CompilationUnit {
     final header =
         CompilationUnitHeader.fromReader(reader, abbreviationsTables);
     if (header == null) return null;
-
-    final referenceTable = Map.fromEntries(reader.readRepeatedWithOffsets(
-        (r) => DebugInformationEntry.fromReader(r, header),
-        absolute: true));
+    final referenceTable =
+        DebugInformationEntry.readAll(header.shrink(reader), header);
+    reader.seek(header.startOffset + header.size, absolute: true);
+    final topLevelEntries = referenceTable.values.toList();
     _addChildEntries(referenceTable);
-    return CompilationUnit._(header, referenceTable);
+    return CompilationUnit._(header, topLevelEntries, referenceTable);
   }
 
   static void _addChildEntries(Map<int, DebugInformationEntry> table) {
@@ -966,7 +992,7 @@ class CompilationUnit {
   }
 
   Iterable<CallInfo>? callInfo(LineNumberInfo lineNumberInfo, int address) {
-    for (final die in referenceTable.values) {
+    for (final die in topLevelEntries) {
       final lineNumberProgram = lineNumberInfo[die.sectionOffset ?? -1];
       if (lineNumberProgram == null) continue;
       final callInfo = die.callInfo(this, lineNumberProgram, address);

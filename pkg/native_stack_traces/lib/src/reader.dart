@@ -129,7 +129,8 @@ class Reader {
   int readLEB128EncodedInteger({bool signed = false}) {
     var ret = 0;
     var shift = 0;
-    for (var byte = readByte(); !done; byte = readByte()) {
+    while (!done) {
+      final byte = readByte();
       ret |= (byte & 0x7f) << shift;
       shift += 7;
       if (byte & 0x80 == 0) {
