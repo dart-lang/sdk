@@ -197,8 +197,14 @@ of 3.15 or greater. For more details, see
   either is modified. It reserves no space for its contents, so a later write
   to either file can fail for lack of space even though the copy succeeded.
   See [#65000][].
+- On Windows, `Platform.resolvedExecutable` and
+  `FileSystemEntity.resolveSymbolicLinks` (and `resolveSymbolicLinksSync`) now
+  normalize UNC paths to `\\server\share\...` instead of
+  `\\?\UNC\server\share\...` unless the input path had a `\\?\` prefix.
+  For more details, see SDK issue [#63916][].
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
+[#63916]: https://github.com/dart-lang/sdk/issues/63916
 [#64806]: https://github.com/dart-lang/sdk/issues/64806
 [#65000]: https://github.com/dart-lang/sdk/issues/65000
 
