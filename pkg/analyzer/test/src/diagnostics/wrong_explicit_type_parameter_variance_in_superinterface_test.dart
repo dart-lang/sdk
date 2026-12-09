@@ -178,6 +178,61 @@ enum E<out T> with M<T> { v }
 ''');
   }
 
+  test_extensionType_in_implements_covariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type Base<out T>(Object? it) {}
+extension type A<in T>(Object? it) implements Base<T> {}
+//                  ^
+// [diag.wrongExplicitTypeParameterVarianceInSuperinterface] 'T' is an 'in' type parameter and can't be used in an 'out' position in 'Base<T>'.
+''');
+  }
+
+  test_extensionType_in_implements_invariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type Base<inout T>(Object? it) {}
+extension type A<in T>(Object? it) implements Base<T> {}
+//                  ^
+// [diag.wrongExplicitTypeParameterVarianceInSuperinterface] 'T' is an 'in' type parameter and can't be used in an 'inout' position in 'Base<T>'.
+''');
+  }
+
+  test_extensionType_out_implements_contravariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type Base<in T>(Object? it) {}
+extension type A<out T>(Object? it) implements Base<T> {}
+//                   ^
+// [diag.wrongExplicitTypeParameterVarianceInSuperinterface] 'T' is an 'out' type parameter and can't be used in an 'in' position in 'Base<T>'.
+''');
+  }
+
+  test_extensionType_out_implements_contravariant_partAugmentation() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+part 'b.dart';
+extension type Base<in T>(Object? it) {}
+extension type A<out T>(Object? it) implements Base<T> {}
+//                   ^
+// [diag.wrongExplicitTypeParameterVarianceInSuperinterface] 'T' is an 'out' type parameter and can't be used in an 'in' position in 'Base<T>'.
+''',
+      b: r'''
+part of 'a.dart';
+augment extension type A<out T> {}
+''',
+    });
+  }
+
+  test_extensionType_out_implements_invariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type Base<inout T>(Object? it) {}
+extension type A<out T>(Object? it) implements Base<T> {}
+//                   ^
+// [diag.wrongExplicitTypeParameterVarianceInSuperinterface] 'T' is an 'out' type parameter and can't be used in an 'inout' position in 'Base<T>'.
+''');
+  }
+
   test_mixin_in_implements_covariant() async {
     await resolveTestCodeWithDiagnostics(r'''
 class Base<out T> {}

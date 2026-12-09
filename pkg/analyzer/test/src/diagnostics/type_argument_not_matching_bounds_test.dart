@@ -693,6 +693,81 @@ void f(A a) {}
 ''');
   }
 
+  test_extensionType_superBounded_contravariant_viaTypeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<in T>(Object? it) {}
+typedef F<T> = A<T>;
+class B<X extends F<num>> {}
+
+void f(B<F<Never>> ok) {
+  B<F<Never>>();
+//  ^^^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'F<Never>' doesn't conform to the bound 'F<num>' of the type parameter 'X'.
+}
+''');
+  }
+
+  test_extensionType_superBounded_invariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<inout T>(Object? it) {}
+class B<X extends A<num>> {}
+class C<X extends A<Never>> {}
+
+void f(B<A<Object?>> bad, C<A<Object?>> ok) {
+//     ^^^^^^^^^^^^^
+// [context 1] The inverted type 'B<A<Never>>' is also not regular-bounded, so the type is not well-bounded.
+//       ^^^^^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'A<Never>' doesn't conform to the bound 'A<num>' of the type parameter 'X'.
+  C<A<Object?>>();
+//  ^^^^^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'A<Object?>' doesn't conform to the bound 'A<Never>' of the type parameter 'X'.
+}
+''');
+  }
+
+  test_extensionType_variance_contravariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<in T>(Object? it) {}
+class B<X extends A<num>> {}
+
+void f(B<A<Object>> ok, B<A<int>> bad) {}
+//                      ^^^^^^^^^
+// [context 1] The inverted type 'B<A<int>>' is also not regular-bounded, so the type is not well-bounded.
+//                        ^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'A<int>' doesn't conform to the bound 'A<num>' of the type parameter 'X'.
+''');
+  }
+
+  test_extensionType_variance_covariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<out T>(Object? it) {}
+class B<X extends A<num>> {}
+
+void f(B<A<int>> ok, B<A<Object>> bad) {}
+//                   ^^^^^^^^^^^^
+// [context 1] The inverted type 'B<A<Object>>' is also not regular-bounded, so the type is not well-bounded.
+//                     ^^^^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'A<Object>' doesn't conform to the bound 'A<num>' of the type parameter 'X'.
+''');
+  }
+
+  test_extensionType_variance_invariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<inout T>(Object? it) {}
+class B<X extends A<num>> {}
+
+void f(B<A<num>> ok, B<A<int>> bad1, B<A<Object>> bad2) {}
+//                   ^^^^^^^^^
+// [context 1] The inverted type 'B<A<int>>' is also not regular-bounded, so the type is not well-bounded.
+//                     ^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'A<int>' doesn't conform to the bound 'A<num>' of the type parameter 'X'.
+//                                   ^^^^^^^^^^^^
+// [context 2] The inverted type 'B<A<Object>>' is also not regular-bounded, so the type is not well-bounded.
+//                                     ^^^^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 2] 'A<Object>' doesn't conform to the bound 'A<num>' of the type parameter 'X'.
+''');
+  }
+
   test_extensionType_withTypeArguments() async {
     await resolveTestCodeWithDiagnostics('''
 extension type A<T extends num>(int it) {}

@@ -10869,6 +10869,90 @@ library
 ''');
   }
 
+  test_extensionType_typeParameters_variance() async {
+    var library = await buildLibrary(r'''
+extension type A<out T, in U, inout V, W>(Object? it) {}
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensionTypes
+        #F1 extension type A (nameOffset:15) (firstTokenOffset:0) (offset:15)
+          element: <testLibrary>::@extensionType::A
+          typeParameters
+            #F2 T (nameOffset:21) (firstTokenOffset:17) (offset:21)
+              element: #E0 T
+            #F3 U (nameOffset:27) (firstTokenOffset:24) (offset:27)
+              element: #E1 U
+            #F4 V (nameOffset:36) (firstTokenOffset:30) (offset:36)
+              element: #E2 V
+            #F5 W (nameOffset:39) (firstTokenOffset:39) (offset:39)
+              element: #E3 W
+          fields
+            #F6 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+              element: <testLibrary>::@extensionType::A::@field::it
+              inducedGetter: #F7
+          constructors
+            #F8 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:15) (offset:15)
+              element: <testLibrary>::@extensionType::A::@constructor::new
+              typeName: A
+              typeNameOffset: 15
+              primaryHeaderCodeRange: 41 + 12
+              formalParameters
+                #F9 requiredPositional isDeclaring isFinal isOriginDeclaration this.it (nameOffset:50) (firstTokenOffset:42) (offset:50)
+                  element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::it
+          getters
+            #F7 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+              element: <testLibrary>::@extensionType::A::@getter::it
+              inducingVariable: #F6
+  extensionTypes
+    isSimplyBounded extension type A
+      reference: <testLibrary>::@extensionType::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+          variance: covariant
+        #E1 U
+          firstFragment: #F3
+          variance: contravariant
+        #E2 V
+          firstFragment: #F4
+          variance: invariant
+        #E3 W
+          firstFragment: #F5
+      representation: <testLibrary>::@extensionType::A::@field::it
+      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new
+      typeErasure: Object?
+      fields
+        isFinal isOriginDeclaringFormalParameter it
+          reference: <testLibrary>::@extensionType::A::@field::it
+          firstFragment: #F6
+          type: Object?
+          getter: <testLibrary>::@extensionType::A::@getter::it
+          declaringFormalParameter: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::it
+      constructors
+        hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isPrimary new
+          reference: <testLibrary>::@extensionType::A::@constructor::new
+          firstFragment: #F8
+          formalParameters
+            #E4 requiredPositional isDeclaring isFinal this.it
+              firstFragment: #F9
+              type: Object?
+              field: <testLibrary>::@extensionType::A::@field::it
+      getters
+        isExtensionTypeMember isOriginVariable it
+          reference: <testLibrary>::@extensionType::A::@getter::it
+          firstFragment: #F7
+          returnType: Object?
+          variable: <testLibrary>::@extensionType::A::@field::it
+''');
+  }
+
   test_field_augmentation_add() async {
     var library = await buildLibrary(r'''
 extension type A(int it) {

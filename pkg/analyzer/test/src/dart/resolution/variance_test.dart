@@ -16,6 +16,132 @@ main() {
 
 @reflectiveTest
 class VarianceResolutionTest extends PubPackageResolutionTest {
+  test_inference_extensionType_in_parameter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension type Contravariant<in T>(Object? it) {}
+
+extension type Exactly<inout T>(Object? it) {}
+
+class Upper {}
+class Middle extends Upper {}
+
+Exactly<T> inferContraContra<T>(Contravariant<T> x, Contravariant<T> y) =>
+    Exactly<T>(null);
+
+main() {
+  inferContraContra(Contravariant<Upper>(null), Contravariant<Middle>(null));
+}
+''');
+
+    var node = result.findNode.unqualifiedFunctionInvocation(
+      'inferContraContra(',
+    );
+    nodeTextConfiguration.skipArgumentList = true;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: inferContraContra
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@function::inferContraContra
+    invokeType: Exactly<Middle> Function(Contravariant<Middle>, Contravariant<Middle>)
+    type: Exactly<Middle>
+  staticType: Exactly<Middle>
+  typeArgumentTypes
+    Middle
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: inferContraContra
+    element: <testLibrary>::@function::inferContraContra
+    staticType: Exactly<T> Function<T>(Contravariant<T>, Contravariant<T>)
+  staticInvokeType: Exactly<Middle> Function(Contravariant<Middle>, Contravariant<Middle>)
+  staticType: Exactly<Middle>
+  typeArgumentTypes
+    Middle
+''');
+  }
+
+  test_inference_extensionType_inout_parameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type Invariant<inout T>(Object? it) {}
+
+extension type Exactly<inout T>(Object? it) {}
+
+Exactly<T> inferInvInv<T>(Invariant<T> x, Invariant<T> y) => Exactly<T>(null);
+
+main() {
+  inferInvInv(Invariant<String>(null), Invariant<int>(null));
+//^^^^^^^^^^^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'Object' for 'T' which doesn't work:\n  Parameter 'x' declared as     'Invariant<T>'\n                but argument is 'Invariant<String>'.\n  Parameter 'y' declared as     'Invariant<T>'\n                but argument is 'Invariant<int>'.\n\nConsider passing explicit type argument(s) to the generic.
+//            ^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.argumentTypeNotAssignable] The argument type 'Invariant<String>' can't be assigned to the parameter type 'Invariant<Object>'.
+//                                     ^^^^^^^^^^^^^^^^^^^^
+// [diag.argumentTypeNotAssignable] The argument type 'Invariant<int>' can't be assigned to the parameter type 'Invariant<Object>'.
+}
+''');
+
+    var node = result.findNode.unqualifiedFunctionInvocation('inferInvInv(');
+    nodeTextConfiguration.skipArgumentList = true;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: inferInvInv
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@function::inferInvInv
+    invokeType: Exactly<Object> Function(Invariant<Object>, Invariant<Object>)
+    type: Exactly<Object>
+  staticType: Exactly<Object>
+  typeArgumentTypes
+    Object
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: inferInvInv
+    element: <testLibrary>::@function::inferInvInv
+    staticType: Exactly<T> Function<T>(Invariant<T>, Invariant<T>)
+  staticInvokeType: Exactly<Object> Function(Invariant<Object>, Invariant<Object>)
+  staticType: Exactly<Object>
+  typeArgumentTypes
+    Object
+''');
+  }
+
+  test_inference_extensionType_out_parameter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension type Covariant<out T>(Object? it) {}
+
+extension type Exactly<inout T>(Object? it) {}
+
+class Upper {}
+class Middle extends Upper {}
+
+Exactly<T> inferCovCov<T>(Covariant<T> x, Covariant<T> y) => Exactly<T>(null);
+
+main() {
+  inferCovCov(Covariant<Upper>(null), Covariant<Middle>(null));
+}
+''');
+
+    var node = result.findNode.unqualifiedFunctionInvocation('inferCovCov(');
+    nodeTextConfiguration.skipArgumentList = true;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: inferCovCov
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@function::inferCovCov
+    invokeType: Exactly<Upper> Function(Covariant<Upper>, Covariant<Upper>)
+    type: Exactly<Upper>
+  staticType: Exactly<Upper>
+  typeArgumentTypes
+    Upper
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: inferCovCov
+    element: <testLibrary>::@function::inferCovCov
+    staticType: Exactly<T> Function<T>(Covariant<T>, Covariant<T>)
+  staticInvokeType: Exactly<Upper> Function(Covariant<Upper>, Covariant<Upper>)
+  staticType: Exactly<Upper>
+  typeArgumentTypes
+    Upper
+''');
+  }
+
   test_inference_in_parameter() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class Contravariant<in T> {}

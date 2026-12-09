@@ -354,6 +354,15 @@ extension type B<T>(A<void Function(Object?)> it)
 ''');
   }
 
+  test_extensionType_contravariant_extensionType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<in T>(Object? it) {}
+extension type B<T>(Object? it) implements A<T> {}
+//               ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'T' can't be used contravariantly or invariantly in 'A<T>'.
+''');
+  }
+
   test_extensionType_contravariant_partAugmentation() async {
     var a = getFile('$testPackageLibPath/a.dart');
     var b = getFile('$testPackageLibPath/b.dart');
@@ -389,6 +398,15 @@ extension type B<T>(A<Never Function(Object?)> it)
 //               ^
 // [diag.wrongTypeParameterVarianceInSuperinterface] 'T' can't be used contravariantly or invariantly in 'A<T Function(T)>'.
   implements A<T Function(T)> {}
+''');
+  }
+
+  test_extensionType_invariant_extensionType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<inout T>(Object? it) {}
+extension type B<T>(Object? it) implements A<T> {}
+//               ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'T' can't be used contravariantly or invariantly in 'A<T>'.
 ''');
   }
 
