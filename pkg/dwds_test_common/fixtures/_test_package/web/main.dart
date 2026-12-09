@@ -6,13 +6,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:developer';
-// TODO: https://github.com/dart-lang/webdev/issues/2508
-// ignore: deprecated_member_use
-import 'dart:html';
+import 'dart:js_interop';
 
 import 'package:_test_package/test_library.dart';
 import 'package:_test/deferred_library.dart' deferred as d;
 import 'package:_test/library.dart';
+
+@JS('document.body.append')
+external void appendToBody(String text);
 
 extension NumberParsing on String {
   int parseInt() {
@@ -57,7 +58,7 @@ void main() async {
     registerUserExtension(extensionId++);
   });
 
-  document.body?.appendText(concatenate('Program', ' is running!'));
+  appendToBody(concatenate('Program', ' is running!'));
 }
 
 void registerUserExtension(int id) async {

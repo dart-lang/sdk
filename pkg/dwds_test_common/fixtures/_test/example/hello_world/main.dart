@@ -6,17 +6,16 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
-// TODO: https://github.com/dart-lang/webdev/issues/2508
-// ignore: deprecated_member_use
-import 'dart:html';
-// TODO: https://github.com/dart-lang/webdev/issues/2508
-// ignore: deprecated_member_use
-import 'dart:js';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 
 part 'part.dart';
+
+@JS('console.debug')
+external void consoleDebug(String message);
 
 // Create a series of top level objects for tests in
 // dwds/test/chrome_proxy_service_test.dart
@@ -46,24 +45,24 @@ void main() async {
     print(local); // Breakpoint: printLocal
   });
 
-  context['inspectInstance'] = () {
+  globalContext['inspectInstance'] = (() {
     inspect(myInstance);
-  };
+  }).toJS;
 
-  context['postEvent'] = (String kind) {
+  globalContext['postEvent'] = ((String kind) {
     postEvent(kind, {'example': 'data'});
-  };
+  }).toJS;
 
-  context['registerExtension'] = (String method) {
+  globalContext['registerExtension'] = ((String method) {
     registerExtension(method, (
       String method,
       Map<String, String> parameters,
     ) async {
       return ServiceExtensionResponse.result(jsonEncode(parameters));
     });
-  };
+  }).toJS;
 
-  context['registerExtensionWithError'] = (String method) {
+  globalContext['registerExtensionWithError'] = ((String method) {
     registerExtension(method, (
       String method,
       Map<String, String> parameters,
@@ -73,15 +72,15 @@ void main() async {
         parameters['details']!,
       );
     });
-  };
+  }).toJS;
 
-  context['sendLog'] = (String message) {
+  globalContext['sendLog'] = ((String message) {
     log(message, name: 'testLogCategory');
-  };
+  }).toJS;
 
-  context['throwUncaughtException'] = () {
+  globalContext['throwUncaughtException'] = (() {
     scheduleMicrotask(() => throw Exception('UncaughtException'));
-  };
+  }).toJS;
 
   Timer.periodic(const Duration(seconds: 1), (timer) {
     printCount(); // Breakpoint: callPrintCount
@@ -102,7 +101,7 @@ void main() async {
     (_, __) => Future.value(ServiceExtensionResponse.error(0, '')),
   );
 
-  window.console.debug('Page Ready');
+  consoleDebug('Page Ready');
 }
 
 var count = 0;
