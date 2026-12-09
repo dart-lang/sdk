@@ -9044,6 +9044,23 @@ ASSEMBLER_TEST_RUN(Bti, test) {
       "ret\n");
 }
 
+ASSEMBLER_TEST_GENERATE(Dmb, assembler) {
+  __ dmb_ish();
+  __ StoreStoreFence();
+  __ ReadReadFence();
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Dmb, test) {
+  typedef int64_t (*Int64Return)() DART_UNUSED;
+  EXECUTE_TEST_CODE_INT64(Int64Return, test->entry());
+  EXPECT_DISASSEMBLY(
+      "dmb ish\n"
+      "dmb ishst\n"
+      "dmb ishld\n"
+      "ret\n");
+}
+
 }  // namespace compiler
 }  // namespace dart
 

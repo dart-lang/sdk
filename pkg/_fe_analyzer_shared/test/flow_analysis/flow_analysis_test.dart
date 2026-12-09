@@ -7,9 +7,9 @@ import 'dart:core';
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_operations.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass_checker.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_link.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
 import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
 import 'package:test/test.dart';
@@ -623,7 +623,7 @@ main() {
       var s = if_(e, []);
       var flow = FlowAnalysis<Node, Statement, Expression, Var>(
         h.typeOperations,
-        AssignedVariables<Node, Var>(),
+        FlowAnalysisPrePass<Node, Var>(),
         typeAnalyzerOptions: h.computeTypeAnalyzerOptions(),
         enableLog: true,
       );

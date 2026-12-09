@@ -9672,6 +9672,19 @@ abstract final class CommentReferenceComponent implements AstNode {
   /// This is `null` before resolution or when lookup fails.
   Element? get element;
 
+  /// The interface in which [element] was found by member lookup, or `null`
+  /// if [element] was not found by member lookup.
+  ///
+  /// For an inherited member this differs from the interface that declares
+  /// [element]: for `[B.foo]`, where `B` extends `A` and `foo` is declared in
+  /// `A`, [element] is `A.foo`, and this is `B`. For an unqualified reference
+  /// it is the enclosing interface, or the interface extended by the
+  /// enclosing extension.
+  ///
+  /// This is `null` for extension members, top-level declarations, import
+  /// prefixes, and local declarations such as formal parameters.
+  InterfaceElement? get lookupInterface;
+
   /// The identifier, `new`, user-definable operator, or, in a type argument,
   /// `void` token.
   Token get name;
@@ -9713,6 +9726,9 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
   CommentReferenceTypeArgumentListImpl? _typeArguments;
 
   Element? _element;
+
+  @override
+  InterfaceElement? lookupInterface;
 
   ScopeLookupResult? scopeLookupResult;
 

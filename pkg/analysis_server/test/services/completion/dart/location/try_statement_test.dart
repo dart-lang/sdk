@@ -24,7 +24,6 @@ void f() {try {} catch (e) {} c^}
 ''');
     assertResponse(r'''
 location: tryStatementCatch
-locationOpType: blockStatement
 replacement
   left: 1
 suggestions
@@ -116,7 +115,6 @@ void f() {try {} catch (e) {} ^}
 ''');
     assertResponse(r'''
 location: tryStatementCatch
-locationOpType: blockStatement
 suggestions
   return
     kind: keyword
@@ -414,7 +412,6 @@ void f() {try {} ^}
 ''');
     assertResponse(r'''
 location: tryStatementTry
-locationOpType: blockStatement
 suggestions
   catch
     kind: keyword
@@ -537,7 +534,6 @@ void f() {try {} catch (e) {} finally {} ^}
 ''');
     assertResponse(r'''
 location: blockStatement
-locationOpType: blockStatement
 suggestions
   final
     kind: keyword

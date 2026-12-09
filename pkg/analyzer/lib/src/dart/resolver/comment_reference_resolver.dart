@@ -23,31 +23,7 @@ class CommentReferenceResolver {
     }
   }
 
-  /// Resolves the components of [reference], and then the type arguments of
-  /// each component, which are references themselves.
-  ///
-  /// Type arguments don't affect which declarations the components select:
-  /// `[List<int>.filled]` selects the same constructor as `[List.filled]`.
-  void _resolve(CommentReferenceImpl reference) {
-    var components = reference.components;
-    if (components.length == 1) {
-      components.single.element = _resolveUnqualified(components.single);
-    } else if (components.length == 2) {
-      _resolveTwoComponents(components[0], components[1]);
-    } else if (components.length == 3) {
-      _resolveThreeComponents(components[0], components[1], components[2]);
-    }
-
-    for (var component in components) {
-      if (component.typeArguments case var typeArguments?) {
-        for (var argument in typeArguments.arguments) {
-          _resolve(argument);
-        }
-      }
-    }
-  }
-
-  /// Resolves [name] as a member of [container]: constructors first, then
+  /// Looks up [name] as a member of [container]: constructors first, then
   /// declared members, then inherited ones.
   ///
   /// Constructors are members only for qualified references, because a bare
@@ -55,7 +31,7 @@ class CommentReferenceResolver {
   /// the named constructor `A.foo` wins over any member `foo`, so that the
   /// syntax that names a constructor everywhere else also names it here. The
   /// member stays reachable as `[foo]` from inside `A`.
-  Element? _resolveInstanceMember(
+  Element? _lookUpMember(
     InstanceElement container,
     String name, {
     required bool allowConstructors,
@@ -75,20 +51,64 @@ class CommentReferenceResolver {
       return declaredElement;
     }
 
+    // An inherited member of a generic supertype is a substitution of its
+    // declaration, but a reference names the declaration.
     if (container is InterfaceElement) {
       var inheritance = _typeAnalyzer.inheritance;
       var memberName = Name(container.library.uri, name);
       if (inheritance.getMember(container, memberName) case var member?) {
-        return member;
+        return member.baseElement;
       }
       // `[foo]` can also name the setter `foo=`, and only a setter.
       if (inheritance.getMember(container, memberName.forSetter)
           case SetterElement setter) {
-        return setter;
+        return setter.baseElement;
       }
     }
 
     return null;
+  }
+
+  /// Resolves the components of [reference], and then the type arguments of
+  /// each component, which are references themselves.
+  ///
+  /// Type arguments don't affect which declarations the components select:
+  /// `[List<int>.filled]` selects the same constructor as `[List.filled]`.
+  void _resolve(CommentReferenceImpl reference) {
+    var components = reference.components;
+    if (components.length == 1) {
+      _resolveUnqualified(components.single);
+    } else if (components.length == 2) {
+      _resolveTwoComponents(components[0], components[1]);
+    } else if (components.length == 3) {
+      _resolveThreeComponents(components[0], components[1], components[2]);
+    }
+
+    for (var component in components) {
+      if (component.typeArguments case var typeArguments?) {
+        for (var argument in typeArguments.arguments) {
+          _resolve(argument);
+        }
+      }
+    }
+  }
+
+  /// Resolves [component] as a member of [container], and records
+  /// [container] as the interface in which the member was found.
+  void _resolveMember(
+    CommentReferenceComponentImpl component,
+    InstanceElement container, {
+    required bool allowConstructors,
+  }) {
+    var element = _lookUpMember(
+      container,
+      component.name.lexeme,
+      allowConstructors: allowConstructors,
+    );
+    component.element = element;
+    if (element != null && container is InterfaceElement) {
+      component.lookupInterface = container;
+    }
   }
 
   void _resolveThreeComponents(
@@ -96,8 +116,8 @@ class CommentReferenceResolver {
     CommentReferenceComponentImpl second,
     CommentReferenceComponentImpl third,
   ) {
-    var firstElement = _resolveUnqualified(first);
-    first.element = firstElement;
+    _resolveUnqualified(first);
+    var firstElement = first.element;
 
     // The only valid firstElement is a PrefixElement.
     if (firstElement is! PrefixElement) {
@@ -115,11 +135,7 @@ class CommentReferenceResolver {
     }
 
     if (secondElement is InstanceElement) {
-      third.element = _resolveInstanceMember(
-        secondElement,
-        third.name.lexeme,
-        allowConstructors: true,
-      );
+      _resolveMember(third, secondElement, allowConstructors: true);
     }
   }
 
@@ -127,8 +143,8 @@ class CommentReferenceResolver {
     CommentReferenceComponentImpl first,
     CommentReferenceComponentImpl second,
   ) {
-    var firstElement = _resolveUnqualified(first);
-    first.element = firstElement;
+    _resolveUnqualified(first);
+    var firstElement = first.element;
 
     if (firstElement == null) {
       return;
@@ -146,19 +162,13 @@ class CommentReferenceResolver {
         var element = lookupResult.getter ?? lookupResult.setter;
         second.element = element;
       case InstanceElement():
-        second.element = _resolveInstanceMember(
-          firstElement,
-          second.name.lexeme,
-          allowConstructors: true,
-        );
+        _resolveMember(second, firstElement, allowConstructors: true);
     }
   }
 
-  /// Resolves the unqualified [component] if possible.
-  ///
-  /// Returns the resolved element, or `null` if the component could not be
-  /// resolved. This does not record the results of the resolution.
-  Element? _resolveUnqualified(CommentReferenceComponentImpl component) {
+  /// Resolves the unqualified [component]: in scope, then as a member of the
+  /// enclosing instance, then as an extension member.
+  void _resolveUnqualified(CommentReferenceComponentImpl component) {
     var scopeLookupResult = component.scopeLookupResult!;
     var scopeElement = scopeLookupResult.getter ?? scopeLookupResult.setter;
 
@@ -169,12 +179,19 @@ class CommentReferenceResolver {
     }
 
     if (scopeElement != null) {
-      return scopeElement;
+      component.element = scopeElement;
+      // The scope of an interface has its declared members.
+      if (scopeElement case ExecutableElement(
+        enclosingElement: InterfaceElement interface,
+      )) {
+        component.lookupInterface = interface;
+      }
+      return;
     }
 
     var enclosingInstanceElement = _typeAnalyzer.enclosingInstanceElement;
     if (enclosingInstanceElement == null) {
-      return null;
+      return;
     }
 
     var name = component.name.lexeme;
@@ -182,23 +199,24 @@ class CommentReferenceResolver {
       enclosingInstanceElement.thisType,
     );
 
-    // The instance scope yields nothing for instance members, so look them up.
+    // The scope has only the declared members of the enclosing declaration.
+    // Look up the other members of the interface of `this`: inherited ones,
+    // or, in an extension, those of the extended type.
     if (receiverType is InterfaceTypeImpl) {
-      var member = _resolveInstanceMember(
-        receiverType.element,
-        name,
-        allowConstructors: false,
-      );
-      if (member != null) {
-        return member;
+      _resolveMember(component, receiverType.element, allowConstructors: false);
+      if (component.element != null) {
+        return;
       }
     }
 
+    // Then the members of extensions that apply to `this`.
     var extensionResult = _typeAnalyzer.extensionResolver.findExtension(
       receiverType,
       component,
       Name(_typeAnalyzer.definingLibrary.uri, name),
     );
-    return extensionResult.getter2 ?? extensionResult.setter2;
+    // A member of a generic extension is a substitution of its declaration.
+    var extensionMember = extensionResult.getter2 ?? extensionResult.setter2;
+    component.element = extensionMember?.baseElement;
   }
 }

@@ -222,7 +222,7 @@ Future<void> main() async {
       extensionScope: compilationUnit.extensionScope,
       coreTypes: coreTypes,
       hierarchy: hierarchy,
-      assignedVariables: typeInferrer.assignedVariables,
+      flowAnalysisPrePass: typeInferrer.flowAnalysisPrePass,
       typeEnvironment: typeInferrer.typeSchemaEnvironment,
       constantContext: ConstantContext.none,
       internalThisVariable: null,

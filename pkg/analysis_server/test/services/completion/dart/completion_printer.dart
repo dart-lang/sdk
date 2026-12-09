@@ -304,10 +304,6 @@ class CompletionResponsePrinter {
       if (response.requestLocationName case var location?) {
         _writelnWithIndent('location: $location');
       }
-      // TODO(scheglov): will be removed
-      if (response.opTypeLocationName case var location?) {
-        _writelnWithIndent('locationOpType: $location');
-      }
     }
   }
 

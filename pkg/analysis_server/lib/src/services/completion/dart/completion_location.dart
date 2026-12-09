@@ -2,7 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/src/utilities/extensions/flutter.dart';
 
 /// The locations at which completions can be requested.
 enum CompletionLocation {
@@ -245,6 +247,33 @@ enum CompletionLocation {
   wildcardPatternType,
   withClauseMixinType,
   yieldStatementExpression;
+
+  /// Returns the location of an argument in [node].
+  ///
+  /// The location encodes whether the argument [isNamed].
+  static CompletionLocation? argumentList(
+    ArgumentList node, {
+    required bool isNamed,
+  }) {
+    return switch (node.parent) {
+      Annotation() => .argumentListAnnotation(isNamed: isNamed),
+      DotShorthandConstructorInvocation(:var staticType) ||
+      InstanceCreationExpression(:var staticType) =>
+        staticType.isWidgetType
+            ? .argumentListWidgetConstructor(isNamed: isNamed)
+            : .argumentListConstructor(isNamed: isNamed),
+      DotShorthandInvocation() ||
+      MethodInvocation() => .argumentListMethod(isNamed: isNamed),
+      EnumConstantArguments() => .argumentListEnumConstantArguments(
+        isNamed: isNamed,
+      ),
+      ExtensionOverride() => .argumentListExtensionOverride(isNamed: isNamed),
+      FunctionExpressionInvocation() => .argumentListFunction(isNamed: isNamed),
+      RedirectingConstructorInvocation() || SuperConstructorInvocation() =>
+        .argumentListConstructorRedirect(isNamed: isNamed),
+      _ => null,
+    };
+  }
 
   static CompletionLocation argumentListAnnotation({required bool isNamed}) =>
       isNamed

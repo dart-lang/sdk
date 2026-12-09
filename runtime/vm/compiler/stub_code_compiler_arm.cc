@@ -3213,11 +3213,20 @@ void StubCodeCompiler::GenerateOptimizedIdenticalWithNumberCheckStub() {
 void StubCodeCompiler::GenerateMegamorphicCallStub() {
   __ LoadTaggedClassIdMayBeSmi(R8, R0);
   // R8: receiver cid as Smi.
-  __ ldr(R1,
-         FieldAddress(IC_DATA_REG, target::MegamorphicCache::mask_offset()));
+  // Load buckets and derive mask from buckets->length_ so they are always
+  // consistent across resizes; address dependency on R2 orders length_ and
+  // bucket element loads after set_buckets<release> without a barrier.
   __ ldr(R2,
          FieldAddress(IC_DATA_REG, target::MegamorphicCache::buckets_offset()));
-  // R1: mask as a smi - load first to support insertion w/o stopping Dart code.
+  __ ldr(ARGS_DESC_REG,
+         FieldAddress(IC_DATA_REG,
+                      target::CallSiteData::arguments_descriptor_offset()));
+  // buckets->length_ is Smi(2 * capacity) where capacity is a power of two.
+  ASSERT(MegamorphicCache::kEntryLength == 2);
+  __ ldr(R1, FieldAddress(R2, target::Array::length_offset()));
+  __ mov(R1, Operand(R1, LSR, 1));
+  __ sub(R1, R1, Operand(target::ToRawSmi(1)));
+  // R1: mask as a smi.
   // R2: cache buckets array.
 
   // Compute the table index.
@@ -3239,6 +3248,10 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
 
   Label load_target;
   __ Bind(&load_target);
+  // Order the class id load above before loading the target to pair with the
+  // release store in MegamorphicCache::InsertEntryLocked (avoiding a barrier
+  // on probe collisions and misses).
+  __ ReadReadFence();
   // Call the target found in the cache.  For a class id match, this is a
   // proper target for the given name and arguments descriptor.  If the
   // illegal class id was found, the target is a cache miss handler that can
@@ -3248,9 +3261,6 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
     __ ldr(CODE_REG,
            FieldAddress(FUNCTION_REG, target::Function::code_offset()));
   }
-  __ ldr(ARGS_DESC_REG,
-         FieldAddress(IC_DATA_REG,
-                      target::CallSiteData::arguments_descriptor_offset()));
   __ Branch(FieldAddress(FUNCTION_REG, target::Function::entry_point_offset()));
 
   // Probe failed, check if it is a miss.

@@ -96,6 +96,16 @@ enum DartToolingDaemonOptions {
     help: 'Uses fake analytics instances for the UnifiedAnalytics service.',
     hide: true,
   ),
+  // Internal opt-in flag so parent hosts can tie a child DTD's lifetime to the
+  // host without installing library-level signal handlers. Kept opt-in so
+  // standalone `dart tooling-daemon` launches with closed stdin (e.g. detached
+  // processes or `< /dev/null`) keep running.
+  exitOnStdinEof.flag(
+    'exit-on-stdin-eof',
+    negatable: false,
+    help: 'Shuts down DTD and exits when stdin reaches EOF.',
+    hide: true,
+  ),
   list.flag(
     'list',
     negatable: false,
@@ -231,6 +241,8 @@ class DartToolingDaemon {
   /// The path to the file containing this daemon's connection info, if started.
   String? _pidFilePath;
 
+  StreamSubscription<List<int>>? _stdinSubscription;
+
   /// The milliseconds since epoch when this DTD instance was started.
   final int _epoch = DateTime.now().millisecondsSinceEpoch;
 
@@ -319,6 +331,8 @@ class DartToolingDaemon {
             as bool;
     final useFakeAnalytics =
         parsedArgs[DartToolingDaemonOptions.fakeAnalytics.name] as bool;
+    final exitOnStdinEof =
+        parsedArgs[DartToolingDaemonOptions.exitOnStdinEof.name] as bool;
     final port =
         int.tryParse(
           parsedArgs[DartToolingDaemonOptions.port.name] as String? ?? '',
@@ -369,6 +383,21 @@ class DartToolingDaemon {
       if (!unrestrictedMode) {
         print('Trusted Client Secret: $secret');
       }
+    }
+    // The OS closes the stdin pipe on any host exit (including SIGTERM,
+    // SIGKILL, crashes, and Windows TerminateProcess), letting DTD run close()
+    // and remove its pid-file cleanly.
+    if (sendPort == null && exitOnStdinEof) {
+      dtd._stdinSubscription = stdin.listen(
+        null,
+        onError: (Object _) {
+          // Ignore stdin errors; onDone still fires and triggers shutdown.
+        },
+        onDone: () async {
+          await dtd.close();
+          exit(0);
+        },
+      );
     }
     return dtd;
   }
@@ -504,6 +533,10 @@ class DartToolingDaemon {
   }
 
   Future<void> close() async {
+    final stdinSubscription = _stdinSubscription;
+    _stdinSubscription = null;
+    await stdinSubscription?.cancel();
+
     // Delete the connection info file on graceful shutdown.
     if (_pidFilePath != null) {
       try {

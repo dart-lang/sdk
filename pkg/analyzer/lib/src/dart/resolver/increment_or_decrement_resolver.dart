@@ -266,7 +266,7 @@ class IncrementOrDecrementResolver {
       // Reading the target doesn't complete normally, so the write can never
       // execute. But flow analysis is still told about it, so that the writes
       // it sees are consistent with the pre-traversal's (see
-      // `AssignedVariables.writtenAfter`). The write is reported while the
+      // `FlowAnalysisPrePass.writtenAfter`). The write is reported while the
       // flow state is still reachable, but since the expression has type
       // `Never`, `TypeAnalyzer.analyzeExpression` makes the flow state
       // unreachable immediately afterwards, so reachable code isn't affected.

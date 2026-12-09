@@ -81,6 +81,7 @@ CommentReference
     CommentReferenceComponent
       name: p
       element: <testLibrary>::@class::A::@getter::p
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: p
     element: <testLibrary>::@class::A::@getter::p
@@ -125,6 +126,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -222,6 +224,7 @@ CommentReference
     CommentReferenceComponent
       name: p
       element: <testLibrary>::@enum::E::@getter::p
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: p
     element: <testLibrary>::@enum::E::@getter::p
@@ -298,6 +301,7 @@ CommentReference
     CommentReferenceComponent
       name: WITH_SWORD
       element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
+      lookupInterface: <testLibrary>::@enum::Samurai
   expression: SimpleIdentifier
     token: WITH_SWORD
     element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
@@ -319,6 +323,7 @@ CommentReference
     CommentReferenceComponent
       name: p
       element: <testLibrary>::@extensionType::A::@getter::p
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: p
     element: <testLibrary>::@extensionType::A::@getter::p
@@ -783,6 +788,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@class::A::@constructor::named
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -826,6 +832,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@class::A::@constructor::named
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -872,6 +879,7 @@ CommentReference
       period: .
       name: named
       element: package:test/a.dart::@class::A::@constructor::named
+      lookupInterface: package:test/a.dart::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -922,6 +930,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -972,6 +981,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1024,6 +1034,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1076,6 +1087,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1128,6 +1140,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1178,6 +1191,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1228,6 +1242,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1274,6 +1289,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1312,6 +1328,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1350,6 +1367,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1390,6 +1408,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1430,6 +1449,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1470,6 +1490,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1508,6 +1529,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1546,6 +1568,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1608,6 +1631,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@class::A::@constructor::new
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1650,6 +1674,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@class::A::@constructor::new
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1769,6 +1794,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1811,6 +1837,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1862,6 +1889,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1912,6 +1940,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1958,6 +1987,47 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_class_instanceGetter_qualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  T get foo => throw 0;
+}
+
+class B extends A<int> {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1996,6 +2066,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -2027,6 +2098,63 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_class_instanceGetter_unqualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int get foo => 0;
+}
+
+class B extends A {
+  /// [foo]
+  void bar() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_class_instanceGetter_unqualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  T get foo => throw 0;
+}
+
+class B extends A<int> {
+  /// [foo]
+  void bar() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -2056,6 +2184,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2098,6 +2227,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2121,6 +2251,126 @@ CommentReference
 ''');
   }
 
+  test_class_instanceMethod_qualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void foo() {}
+}
+
+class B extends A {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_class_instanceMethod_qualified_inheritedFromInterface() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void foo() {}
+}
+
+abstract class B implements A {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_class_instanceMethod_qualified_inheritedFromMixin() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+mixin M {
+  void foo() {}
+}
+
+class B with M {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@mixin::M::@method::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@mixin::M::@method::foo
+      staticType: null
+    element: <testLibrary>::@mixin::M::@method::foo
+    staticType: null
+  element: <testLibrary>::@mixin::M::@method::foo
+''');
+  }
+
   test_class_instanceMethod_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 /// [foo]
@@ -2136,6 +2386,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -2161,6 +2412,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -2190,6 +2442,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2232,6 +2485,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2282,6 +2536,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2333,6 +2588,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2385,6 +2641,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2430,6 +2687,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -2469,10 +2727,51 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: C
       element: <testLibrary>::@typeAlias::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@setter::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@setter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@setter::foo
+''');
+  }
+
+  test_class_instanceSetter_qualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  set foo(T value) {}
+}
+
+class B extends A<int> {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
       staticType: null
     period: .
     identifier: SimpleIdentifier
@@ -2509,6 +2808,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -2540,6 +2840,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@setter::foo
@@ -2565,6 +2866,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@setter::foo
@@ -2592,6 +2894,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::B::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::B::@setter::foo
@@ -2692,6 +2995,60 @@ CommentReference
 ''');
   }
 
+  test_class_member_extensionMethod_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  /// [foo]
+  void bar() {}
+}
+
+extension E on A {
+  void foo() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@extension::E::@method::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: null
+  element: <testLibrary>::@extension::E::@method::foo
+''');
+  }
+
+  test_class_member_extensionMethod_unqualified_generic() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  /// [foo]
+  void bar() {}
+}
+
+extension E<T> on A<T> {
+  void foo(T value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@extension::E::@method::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: null
+  element: <testLibrary>::@extension::E::@method::foo
+''');
+  }
+
   test_class_staticGetter_qualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -2713,6 +3070,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2755,6 +3113,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2805,6 +3164,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2851,6 +3211,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -2882,6 +3243,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -2936,6 +3298,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2978,6 +3341,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -3016,6 +3380,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -3070,6 +3435,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3112,6 +3478,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -3150,6 +3517,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@setter::foo
@@ -3268,6 +3636,7 @@ CommentReference
       period: .
       name: named
       element: package:test/foo.dart::@class::A::@constructor::named
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3313,6 +3682,7 @@ CommentReference
       period: .
       name: named
       element: package:test/a.dart::@class::A::@constructor::named
+      lookupInterface: package:test/a.dart::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -3361,6 +3731,7 @@ CommentReference
       period: .
       name: new
       element: package:test/foo.dart::@class::A::@constructor::new
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3402,6 +3773,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@getter::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3496,6 +3868,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@method::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3881,6 +4254,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@getter::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3922,6 +4296,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@method::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3963,6 +4338,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@setter::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -6149,6 +6525,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@enum::E::@constructor::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: E
@@ -6162,6 +6539,42 @@ CommentReference
     element: <testLibrary>::@enum::E::@constructor::foo
     staticType: null
   element: <testLibrary>::@enum::E::@constructor::foo
+''');
+  }
+
+  test_enum_instanceGetter_qualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+enum E { v }
+
+/// [E.index]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: E
+      element: <testLibrary>::@enum::E
+    CommentReferenceComponent
+      period: .
+      name: index
+      element: dart:core::@class::Enum::@getter::index
+      lookupInterface: <testLibrary>::@enum::E
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@enum::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: index
+      element: dart:core::@class::Enum::@getter::index
+      staticType: null
+    element: dart:core::@class::Enum::@getter::index
+    staticType: null
+  element: dart:core::@class::Enum::@getter::index
 ''');
   }
 
@@ -6182,6 +6595,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@getter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@getter::foo
@@ -6207,6 +6621,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@method::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@method::foo
@@ -6232,6 +6647,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@setter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@setter::foo
@@ -6287,6 +6703,7 @@ CommentReference
       period: .
       name: []
       element: <testLibrary>::@enum::A::@method::[]
+      lookupInterface: <testLibrary>::@enum::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -6320,6 +6737,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@getter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@getter::foo
@@ -6345,6 +6763,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@method::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@method::foo
@@ -6370,6 +6789,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@setter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@setter::foo
@@ -6399,6 +6819,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -6432,6 +6853,35 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_extension_extendedType_instanceGetter_unqualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int get foo => 0;
+}
+
+class B extends A {}
+
+/// [foo]
+extension E on B {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -6457,6 +6907,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -6859,6 +7310,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -6886,6 +7338,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -7279,6 +7732,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@extensionType::A::@constructor::named
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7321,6 +7775,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@extensionType::A::@constructor::named
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7371,6 +7826,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@constructor::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7416,6 +7872,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@constructor::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7451,6 +7908,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@extensionType::A::@constructor::new
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7491,6 +7949,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@extensionType::A::@constructor::new
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7535,6 +7994,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7577,6 +8037,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7627,6 +8088,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7672,6 +8134,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -7703,6 +8166,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@getter::foo
@@ -7732,6 +8196,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7774,6 +8239,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7819,6 +8285,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::B::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7850,6 +8317,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@method::foo
@@ -7879,6 +8347,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7921,6 +8390,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7971,6 +8441,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -8016,6 +8487,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -8047,6 +8519,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@setter::foo
@@ -8076,6 +8549,7 @@ CommentReference
       period: .
       name: []
       element: <testLibrary>::@extensionType::A::@method::[]
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -8147,6 +8621,7 @@ CommentReference
       period: .
       name: it
       element: <testLibrary>::@extensionType::A::@getter::it
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -8187,6 +8662,7 @@ CommentReference
       period: .
       name: it
       element: <testLibrary>::@extensionType::A::@getter::it
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -8231,6 +8707,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -8273,6 +8750,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -8311,6 +8789,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@getter::foo
@@ -8340,6 +8819,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -8382,6 +8862,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -8420,6 +8901,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@method::foo
@@ -8449,6 +8931,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -8491,6 +8974,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -8529,6 +9013,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@setter::foo
@@ -8652,6 +9137,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@getter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@getter::foo
@@ -8675,11 +9161,40 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@method::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@method::foo
     staticType: null
   element: <testLibrary>::@mixin::M::@method::foo
+''');
+  }
+
+  test_mixin_instanceMethod_unqualified_superclassConstraint() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void foo() {}
+}
+
+mixin M on A {
+  /// [foo]
+  void bar() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@mixin::M
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
 ''');
   }
 
@@ -8698,6 +9213,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@setter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@setter::foo
@@ -8727,6 +9243,7 @@ CommentReference
       period: .
       name: []
       element: <testLibrary>::@mixin::A::@method::[]
+      lookupInterface: <testLibrary>::@mixin::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -8758,6 +9275,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@getter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@getter::foo
@@ -8781,6 +9299,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@method::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@method::foo
@@ -8804,6 +9323,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@setter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@setter::foo
@@ -8902,6 +9422,7 @@ CommentReference
     CommentReferenceComponent
       name: p
       element: <testLibrary>::@enum::E::@getter::p
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: p
     element: <testLibrary>::@enum::E::@getter::p
@@ -8925,6 +9446,7 @@ CommentReference
     CommentReferenceComponent
       name: p
       element: <testLibrary>::@extensionType::A::@getter::p
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: p
     element: <testLibrary>::@extensionType::A::@getter::p
@@ -8948,6 +9470,7 @@ CommentReference
     CommentReferenceComponent
       name: p
       element: <testLibrary>::@class::A::@getter::p
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: p
     element: <testLibrary>::@class::A::@getter::p
@@ -9104,6 +9627,7 @@ CommentReference
       period: .
       name: >
       element: <testLibrary>::@class::A::@method::>
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -9178,6 +9702,7 @@ CommentReference
       period: .
       name: []
       element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -9220,6 +9745,7 @@ CommentReference
       period: .
       name: []
       element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -9315,6 +9841,7 @@ CommentReference
       period: .
       name: []
       element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -9429,6 +9956,7 @@ CommentReference
       operatorKeyword: operator
       name: []
       element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -9460,6 +9988,7 @@ CommentReference
     CommentReferenceComponent
       name: []
       element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: []
     element: <testLibrary>::@class::A::@method::[]
@@ -9507,6 +10036,7 @@ CommentReference
       operatorKeyword: operator
       name: []
       element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: []
     element: <testLibrary>::@class::A::@method::[]
@@ -9536,6 +10066,7 @@ CommentReference
       period: .
       name: []=
       element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -9578,6 +10109,7 @@ CommentReference
       period: .
       name: []=
       element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -9623,6 +10155,7 @@ CommentReference
       operatorKeyword: operator
       name: []=
       element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -9654,6 +10187,7 @@ CommentReference
     CommentReferenceComponent
       name: []=
       element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: []=
     element: <testLibrary>::@class::A::@method::[]=
@@ -9678,6 +10212,7 @@ CommentReference
       operatorKeyword: operator
       name: []=
       element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: []=
     element: <testLibrary>::@class::A::@method::[]=
@@ -9707,6 +10242,7 @@ CommentReference
       period: .
       name: <
       element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -9749,6 +10285,7 @@ CommentReference
       period: .
       name: <
       element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -9844,6 +10381,7 @@ CommentReference
       period: .
       name: <
       element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -9951,6 +10489,7 @@ CommentReference
     CommentReferenceComponent
       name: <
       element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: <
     element: <testLibrary>::@class::A::@method::<
@@ -10010,6 +10549,7 @@ CommentReference
       operatorKeyword: operator
       name: +
       element: package:test/a.dart::@class::A::@method::+
+      lookupInterface: package:test/a.dart::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -10048,6 +10588,7 @@ CommentReference
       operatorKeyword: operator
       name: +
       element: <testLibrary>::@class::A::@method::+
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: +
     element: <testLibrary>::@class::A::@method::+
@@ -10061,6 +10602,7 @@ CommentReference
     CommentReferenceComponent
       name: +
       element: <testLibrary>::@class::A::@method::+
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: +
     element: <testLibrary>::@class::A::@method::+
@@ -10390,6 +10932,7 @@ CommentReference
     CommentReferenceComponent
       name: x
       element: <testLibrary>::@class::A::@setter::x
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: x
     element: <testLibrary>::@class::A::@setter::x
@@ -10404,6 +10947,7 @@ CommentReference
     CommentReferenceComponent
       name: x
       element: <testLibrary>::@class::A::@setter::x
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: x
     element: <testLibrary>::@class::A::@setter::x
@@ -10495,6 +11039,7 @@ CommentReference
                 period: .
                 name: foo
                 element: <testLibrary>::@class::B::@getter::foo
+                lookupInterface: <testLibrary>::@class::B
             expression: PrefixedIdentifier
               prefix: SimpleIdentifier
                 token: B
@@ -11261,6 +11806,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@class::A::@constructor::named
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -11313,6 +11859,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@class::A::@constructor::new
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -11419,6 +11966,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -11485,6 +12033,7 @@ CommentReference
             element: <testLibrary>::@class::B
         rightBracket: >
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -11537,6 +12086,7 @@ CommentReference
             element: <testLibrary>::@class::B
         rightBracket: >
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -11585,6 +12135,7 @@ CommentReference
             element: <testLibrary>::@class::B
         rightBracket: >
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -11806,6 +12357,7 @@ CommentReference
             element: <testLibrary>::@class::B
         rightBracket: >
       element: package:test/a.dart::@class::A::@method::foo
+      lookupInterface: package:test/a.dart::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -11865,6 +12417,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A

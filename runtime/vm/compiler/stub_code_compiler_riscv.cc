@@ -3132,11 +3132,31 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
 
   Label cid_loaded;
   __ Bind(&cid_loaded);
-  __ lx(T1, FieldAddress(IC_DATA_REG, target::MegamorphicCache::mask_offset()));
-  __ lx(S8,
+  // Load buckets first. Under TSAN use LoadAcquire to pair with
+  // set_buckets<release> in MegamorphicCache::InsertLocked; otherwise rely on
+  // the architectural address dependency from S8 to length_ and bucket
+  // elements. Deriving mask from buckets->length_ keeps buckets and mask
+  // consistent across resizes and avoids a second acquire barrier.
+  if (FLAG_target_thread_sanitizer) {
+    __ LoadAcquire(
+        S8,
         FieldAddress(IC_DATA_REG, target::MegamorphicCache::buckets_offset()));
-  // T1: mask as a smi - load first to support insertion w/o stopping Dart code.
-  // S8: cache buckets array.
+  } else {
+    __ lx(S8, FieldAddress(IC_DATA_REG,
+                           target::MegamorphicCache::buckets_offset()));
+  }
+  __ lx(ARGS_DESC_REG,
+        FieldAddress(IC_DATA_REG,
+                     target::CallSiteData::arguments_descriptor_offset()));
+  // buckets->length_ is Smi(2 * capacity) where capacity is a power of two.
+  ASSERT(MegamorphicCache::kEntryLength == 2);
+  __ LoadCompressedSmi(T1, FieldAddress(S8, target::Array::length_offset()));
+  __ srli(T1, T1, 1);
+  __ addi(T1, T1, -target::ToRawSmi(1));
+  // Pre-add data offset so LoadAcquire in the probe loop takes a zero offset.
+  __ addi(S8, S8, target::Array::data_offset() - kHeapObjectTag);
+  // T1: mask as a smi.
+  // S8: cache buckets data start (untagged).
 
   // Make the cid into a smi.
   __ SmiTag(T5);
@@ -3152,26 +3172,34 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
   __ Bind(&loop);
   __ and_(T3, T3, T1);
 
-  const intptr_t base = target::Array::data_offset();
-  // T3 is smi tagged, but table entries are 16 bytes, so LSL 3.
-  __ AddShifted(TMP, S8, T3, kCompressedWordSizeLog2);
-  __ LoadCompressedSmiFieldFromOffset(T4, TMP, base);
+  // T3 is smi tagged, and table entries are two compressed words, so shift by
+  // kCompressedWordSizeLog2.
+  __ AddShifted(T6, S8, T3, kCompressedWordSizeLog2);
+  // Load class id with acquire to pair with release store in
+  // MegamorphicCache::InsertEntryLocked. Without Zalasr (and outside TSAN),
+  // defer the fence until after a match to avoid fencing on collisions/misses.
+  const bool defer_acquire_fence =
+      !FLAG_target_thread_sanitizer && !__ Supports(RV_Zalasr);
+  if (defer_acquire_fence) {
+    __ LoadCompressedSmi(T4, Address(T6, 0));
+  } else {
+    __ LoadAcquire(T4, Address(T6, 0), kObjectBytes);
+  }
   Label probe_failed;
   __ CompareObjectRegisters(T4, T5);
   __ BranchIf(NE, &probe_failed);
 
   Label load_target;
   __ Bind(&load_target);
+  if (defer_acquire_fence) {
+    __ ReadReadFence();
+  }
   // Call the target found in the cache.  For a class id match, this is a
   // proper target for the given name and arguments descriptor.  If the
   // illegal class id was found, the target is a cache miss handler that can
   // be invoked as a normal Dart function.
-  __ LoadCompressed(FUNCTION_REG,
-                    FieldAddress(TMP, base + target::kCompressedWordSize));
+  __ LoadCompressed(FUNCTION_REG, Address(T6, target::kCompressedWordSize));
   __ lx(A1, FieldAddress(FUNCTION_REG, target::Function::entry_point_offset()));
-  __ lx(ARGS_DESC_REG,
-        FieldAddress(IC_DATA_REG,
-                     target::CallSiteData::arguments_descriptor_offset()));
   if (!FLAG_precompiled_mode) {
     __ LoadCompressed(
         CODE_REG, FieldAddress(FUNCTION_REG, target::Function::code_offset()));

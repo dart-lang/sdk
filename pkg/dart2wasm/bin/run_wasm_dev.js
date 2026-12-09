@@ -29,7 +29,17 @@ const main = async () => {
   const devRuntimeApp = await compiledDevRuntime.instantiate({});
 
   const importObject = {
-    wasm_dev_rt: devRuntimeApp.instantiatedModule.exports,
+    wasm_dev_rt: {
+      ...devRuntimeApp.instantiatedModule.exports,
+      // Define exception tag in JS here to be used by all modules - as we
+      // cannot define & export tags in Dart yet.
+      //
+      // This uses `eqref` as the JS API doesn't allow expressing non nullable
+      // types.
+      dartExceptionTag: new WebAssembly.Tag({
+        parameters: ['eqref', 'eqref'],
+      }),
+    },
   };
   const moduleInstances = [];
   for (let i = firstWasmArg; i < args.length; i++) {

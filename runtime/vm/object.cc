@@ -17534,6 +17534,7 @@ void ICData::AddReceiverCheckInternal(
   data.SetAt(data_pos + CountIndexFor(kNumArgsTested),
              Smi::Handle(Smi::New(count)));
   if (is_tracking_exactness()) {
+    ASSERT(!exactness.IsHasExactSuperClass());
     data.SetAt(data_pos + ExactnessIndexFor(kNumArgsTested),
                Smi::Handle(Smi::New(exactness.Encode())));
   }

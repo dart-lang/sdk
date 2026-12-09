@@ -470,6 +470,7 @@ class Assembler : public AssemblerBase {
   void Breakpoint() override { bkpt(0); }
 
   void StoreStoreFence() override { dmb_ishst(); }
+  void ReadReadFence() override { dmb_ish(); }
 
   // Data-processing instructions.
   void and_(Register rd, Register rn, Operand o, Condition cond = AL);

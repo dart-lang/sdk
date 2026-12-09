@@ -14,6 +14,8 @@ const int throwInt = 2;
 const int throwBool = 3;
 const int throwJS = 4;
 
+// The tests that also pass in the dev compiler are in
+// `../cfg_shared/try_catch_test.dart`.
 void main() {
   eval(
     'globalThis._throwJSError = function() { throw new Error("JS error"); };',
@@ -56,10 +58,6 @@ void main() {
   Expect.equals('inner', nestedTryLocal(throwJS));
   Expect.equals('outer', nestedTryLocal(throwJS, modifyInner: false));
 
-  Expect.equals('A,B,A,catch,B,A', logged(() => switchWithTry(1, 5)));
-  Expect.equals('A,catch,B,A', logged(() => switchWithTry(1, 3)));
-  Expect.equals('B,A,B', logged(() => switchWithTry(2, 3)));
-
   Expect.equals(
     'done | s0,e0,f0,s1,e1,f1,outer',
     logged(() => finallyInLoop(0)),
@@ -72,11 +70,6 @@ void main() {
 
   Expect.equals('tag-0', hoistedNonNullable(noThrow));
   Expect.equals('caught', hoistedNonNullable(throwStr));
-
-  Expect.equals(14, tryInLoopHeader(3));
-
-  Expect.equals(1020, nestedTryInCatch(throwInner: true));
-  Expect.equals(1030, nestedTryInCatch(throwInner: false));
 }
 
 /// Typed `on T catch (e)` guards (including unboxing `int`), explicit
@@ -165,31 +158,6 @@ String nestedTryLocal(int kind, {bool modifyInner = true}) {
   return state;
 }
 
-/// Irreducible `switch`/`continue` loop combined with `try`/`catch`.
-@pragma('wasm:cfg')
-@pragma('wasm:never-inline')
-void switchWithTry(int startCase, int steps) {
-  outer:
-  switch (startCase) {
-    caseA:
-    case 1:
-      try {
-        _record('A');
-        if (--steps <= 0) break outer;
-        _throw(steps == 2 ? throwStr : noThrow);
-        continue caseB;
-      } catch (e) {
-        _record('catch');
-        continue caseB;
-      }
-    caseB:
-    case 2:
-      _record('B');
-      if (--steps <= 0) break outer;
-      continue caseA;
-  }
-}
-
 /// Nested `try`/`finally` inside a loop: normal (0), `break` (1),
 /// `continue` (2), `return` (3), thrown Dart exception (4), and thrown JS
 /// exception (5).
@@ -231,48 +199,6 @@ String hoistedNonNullable(int kind) {
     return 'caught';
   }
   return value;
-}
-
-/// Loop header whose terminal instruction is `TryEntry`.
-@pragma('wasm:cfg')
-@pragma('wasm:never-inline')
-int tryInLoopHeader(int limit) {
-  int i = 0;
-  int caught = 0;
-  while (true) {
-    try {
-      i++;
-      if (i > limit) break;
-      _throw(i == 2 ? throwStr : noThrow);
-    } catch (e) {
-      caught++;
-    }
-  }
-  return caught * 10 + i;
-}
-
-/// Inner `try` inside a `catch` modifying the same local variable must not
-/// clobber the outer catch parameter's SSA value.
-@pragma('wasm:cfg')
-@pragma('wasm:never-inline')
-int nestedTryInCatch({required bool throwInner}) {
-  int x = 1;
-  try {
-    x = 10;
-    _throw(throwStr);
-    x = 99;
-  } catch (e) {
-    final outerX = x;
-    try {
-      x = 20;
-      if (throwInner) _throw(throwStr);
-      x = 30;
-    } catch (e2) {
-      return outerX * 100 + x;
-    }
-    return outerX * 100 + x;
-  }
-  return x;
 }
 
 @pragma('wasm:cfg')

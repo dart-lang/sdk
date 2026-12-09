@@ -749,6 +749,9 @@ namespace dart {
   V(TypedDataLibrary, _TypedList, _setInt32x4, TypedList_SetInt32x4,           \
     0x5f4a7491)                                                                \
   V(CoreLibrary, Object, get:runtimeType, ObjectRuntimeType, 0x0364b091)       \
+  V(CoreLibrary, Object, _instanceOf, ObjectInstanceOf, 0xb92d2669)            \
+  V(CoreLibrary, Object, _simpleInstanceOf, ObjectSimpleInstanceOf,            \
+    0x799754a6)                                                                \
 
 // List of recognized list factories:
 // (factory-name-symbol, class-name-string, constructor-name-string,

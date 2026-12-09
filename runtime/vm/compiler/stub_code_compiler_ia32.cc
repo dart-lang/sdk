@@ -3193,11 +3193,16 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
   Label cid_loaded;
   __ Bind(&cid_loaded);
   __ pushl(EBX);  // save receiver
-  __ movl(EBX,
-          FieldAddress(IC_DATA_REG, target::MegamorphicCache::mask_offset()));
   __ movl(EDI, FieldAddress(IC_DATA_REG,
                             target::MegamorphicCache::buckets_offset()));
-  // EBX: mask as a smi - load first to support insert w/o stopping Dart code.
+  // Derive mask from buckets->length_ so buckets and mask are always consistent
+  // across resizes (buckets->length_ is Smi(2 * capacity), capacity a power of
+  // two).
+  ASSERT(MegamorphicCache::kEntryLength == 2);
+  __ movl(EBX, FieldAddress(EDI, target::Array::length_offset()));
+  __ shrl(EBX, Immediate(1));
+  __ subl(EBX, Immediate(target::ToRawSmi(1)));
+  // EBX: mask as a smi.
   // EDI: cache buckets array.
 
   // Tag cid as a smi.

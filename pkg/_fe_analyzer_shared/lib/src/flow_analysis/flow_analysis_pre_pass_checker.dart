@@ -17,7 +17,7 @@ const bool forceFlowAnalysisPrePassCheck = const bool.fromEnvironment(
 /// each closure (as defined in `resources/type-system/flow-analysis.md` of
 /// https://github.com/dart-lang/language/pull/4792) is created, so that it can
 /// be compared with the set computed by the pre-traversal (see
-/// `AssignedVariables.writtenAfter`).
+/// `FlowAnalysisPrePass.writtenAfter`).
 ///
 /// The pre-traversal computes `writtenAfter` from the order in which it visits
 /// the code, but the language specification defines it in terms of the order
@@ -51,8 +51,8 @@ const bool forceFlowAnalysisPrePassCheck = const bool.fromEnvironment(
 /// [Info] is the type of the opaque value that identifies each closure (see
 /// [closureBegin]). The checker never looks inside it; it only passes it back
 /// to the callback given to [check], and reports it in any mismatches. Flow
-/// analysis uses `AssignedVariablesNodeInfo`, so that the callback can look up
-/// the pre-traversal's results; unit tests can use something simpler.
+/// analysis uses `FlowAnalysisPrePassNodeInfo`, so that the callback can look
+/// up the pre-traversal's results; unit tests can use something simpler.
 ///
 /// The checker is created by flow analysis when assertions are enabled, or
 /// when [forceFlowAnalysisPrePassCheck] is `true`. Flow analysis requires the

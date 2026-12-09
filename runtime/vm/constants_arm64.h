@@ -1678,6 +1678,7 @@ class Instr {
 const uint64_t kBreakInstructionFiller = 0xD4200000D4200000L;  // brk #0; brk #0
 constexpr int32_t kDMB_ISH = 0xD5033BBF;                       // dmb ish
 constexpr int32_t kDMB_ISHST = 0xD5033ABF;                     // dmb ishst
+constexpr int32_t kDMB_ISHLD = 0xD50339BF;                     // dmb ishld
 
 struct LinkRegister {};
 
