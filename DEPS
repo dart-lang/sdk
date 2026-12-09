@@ -135,9 +135,9 @@ vars = {
   # EOL comment after a dependency to instead pin at the current revision.
   "core_rev": "08dce7e24f24854cbc95dac946454f51f3675fb1",
   "dartdoc_rev": "9711249d2a1e2044a4ef06bca830e6c141fd4541",
-  "ecosystem_rev": "9cbe56e48eb1a39b3bf9fac61455e90bfef6b306",
+  "ecosystem_rev": "aee1240714c2b46f7de66338b6b9ede6cb9d4540",
   "flute_rev": "b84119fba67016a80c3eb80765762bcc4d0d0b8d",
-  "http_rev": "a4d1d41a07be04f29799e8f81b8188f8925ab160",
+  "http_rev": "d6a8564cb28d48444d9f5f6cddb684add9431805",
   "i18n_rev": "bde721fe67be7cab4054227db858aac220bec305",
   "leak_tracker_rev": "f5620600a5ce1c44f65ddaa02001e200b096e14c", # rolled manually
   "material_color_utilities_rev": "799b6ba2f3f1c28c67cc7e0b4f18e0c7d7f3c03e",
@@ -148,7 +148,7 @@ vars = {
   "sync_http_rev": "6d0b77ff981ae4a570fe70d26afb866f29181471",
   "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",
   "test_rev": "0172f76e89a9c465088d7f22f61fad7eecda19af",
-  "tools_rev": "8feaad7f608158d5fe08a2bd273d4f0fccbba505",
+  "tools_rev": "af1461b6e21297958d6ce9eaa630b65950e21427",
   "vector_math_rev": "cf3b5db7340d317dd3489e5a35434b408020a852",
   "web_rev": "c68b6276c05e77af3e5598b4aaac89c864e75c9d",
   "webdriver_rev": "8e5c611ea242efdc9f597a8a37c38a9c586120ee",
