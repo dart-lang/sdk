@@ -4067,11 +4067,8 @@ Fragment StreamingFlowGraphBuilder::BuildListLiteral(TokenPosition* p) {
   const intptr_t kNumSpecializedListLiteralConstructors = 8;
   ASSERT(length > kNumSpecializedListLiteralConstructors);
 
-  LocalVariable* type = MakeTemporary();
-  instructions += LoadLocal(type);
-
-  // The type arguments for CreateArray.
-  instructions += LoadLocal(type);
+  // The type arguments for CreateArray (backing store is always raw/dynamic).
+  instructions += Constant(TypeArguments::ZoneHandle(Z));
   instructions += IntConstant(length);
   instructions += CreateArray();
 
@@ -4096,7 +4093,6 @@ Fragment StreamingFlowGraphBuilder::BuildListLiteral(TokenPosition* p) {
                              /*argument_count=*/1, Array::null_array(),
                              ICData::kStatic, /*result_type=*/nullptr,
                              /*type_args_len=*/1);
-  instructions += DropTempsPreserveTop(1);  // Instantiated type_arguments.
   return instructions;
 }
 
