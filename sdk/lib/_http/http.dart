@@ -1619,10 +1619,13 @@ abstract interface class HttpClient {
   /// precedence.
   ///
   /// [:no_proxy:] and [:NO_PROXY:] specify a comma separated list of
-  /// postfixes of hostnames for which not to use the proxy
-  /// server. E.g. the value "localhost,127.0.0.1" will make requests
-  /// to both "localhost" and "127.0.0.1" not use a proxy. If both are set
-  /// the lower case one takes precedence.
+  /// hostnames for which not to use the proxy server. An entry covers the
+  /// hostname itself and any subdomain of it, matched on a domain label
+  /// boundary, so "example.com" covers "example.com" and
+  /// "www.example.com" but not "notexample.com". E.g. the value
+  /// "localhost,127.0.0.1" will make requests to both "localhost" and
+  /// "127.0.0.1" not use a proxy. If both are set the lower case one takes
+  /// precedence.
   ///
   /// To activate this way of resolving proxies assign this function to
   /// the [findProxy] property on the [HttpClient].

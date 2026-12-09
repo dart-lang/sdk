@@ -170,4 +170,31 @@ main() {
     "http_proxy": "www.proxy.com:8080",
     "no_proxy": ",,  , www.google.edu,,[::ffff:1]    ",
   });
+
+  // A no_proxy entry only covers the host itself and its subdomains, matched
+  // on a domain label boundary.
+  expectDirect("http://google.com", {
+    "http_proxy": "www.proxy.com:8080",
+    "no_proxy": "google.com",
+  });
+  expectDirect("http://www.sub.google.com", {
+    "http_proxy": "www.proxy.com:8080",
+    "no_proxy": "google.com",
+  });
+  expect("PROXY www.proxy.com:8080", "http://notgoogle.com", {
+    "http_proxy": "www.proxy.com:8080",
+    "no_proxy": "google.com",
+  });
+  expect("PROXY www.proxy.com:8080", "http://mygoogle.com", {
+    "http_proxy": "www.proxy.com:8080",
+    "no_proxy": ",,  , www.google.edu,,google.com    ",
+  });
+  expectDirect("http://10.0.0.1", {
+    "http_proxy": "www.proxy.com:8080",
+    "no_proxy": "10.0.0.1",
+  });
+  expect("PROXY www.proxy.com:8080", "http://110.0.0.1", {
+    "http_proxy": "www.proxy.com:8080",
+    "no_proxy": "10.0.0.1",
+  });
 }

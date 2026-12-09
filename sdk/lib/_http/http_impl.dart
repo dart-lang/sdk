@@ -3523,13 +3523,19 @@ class _HttpClient implements HttpClient {
   ) {
     String? checkNoProxy(String? option) {
       if (option == null) return null;
+      // An entry covers the host itself and any subdomain of it, but only on
+      // a domain label boundary, so "example.com" must not cover
+      // "notexample.com".
+      bool covers(String name) =>
+          url.host == name ||
+          url.host.endsWith(name.startsWith(".") ? name : ".$name");
       Iterator<String> names = option.split(",").map((s) => s.trim()).iterator;
       while (names.moveNext()) {
         var name = names.current;
         if ((name.startsWith("[") &&
                 name.endsWith("]") &&
                 "[${url.host}]" == name) ||
-            (name.isNotEmpty && url.host.endsWith(name))) {
+            (name.isNotEmpty && covers(name))) {
           return "DIRECT";
         }
       }

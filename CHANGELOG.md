@@ -181,6 +181,11 @@ of 3.15 or greater. For more details, see
 - A validation check is added to `domain` of class `Cookie`. Setting it to a
   string containing characters other than ASCII letters, digits, `-` and `.`,
   or to a string ending with `.`, now throws a `FormatException`.
+- **Breaking change**: `HttpClient.findProxyFromEnvironment` now matches
+  `no_proxy` entries on a domain label boundary. An entry covers the hostname
+  itself and any subdomain of it, so `no_proxy=example.com` still covers
+  `example.com` and `www.example.com`, but no longer covers unrelated hosts
+  that merely end with it such as `notexample.com`.
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
 [#64806]: https://github.com/dart-lang/sdk/issues/64806
