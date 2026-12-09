@@ -10,3 +10,5 @@ export 'src/bytes.dart' show BytesReader, BytesWriter;
 export 'src/handle_stream.dart'
     show DebugInfoHandleReader, DebugInfoHandleWriter;
 export 'src/handles.dart' show DebugInfo, Scope, Variable;
+export 'src/source_maps/source_map.dart'
+    show GeneratedPosition, LookupResult, OriginalPosition, Source, SourceMap;

@@ -1,0 +1,97 @@
+{
+  "file": "bundle.js",
+  "mappings": [
+    {
+      "generated": {
+        "line": 1,
+        "column": 0
+      },
+      "original": {
+        "source": 0,
+        "line": 0,
+        "column": 0
+      },
+      "name": "first"
+    },
+    {
+      "generated": {
+        "line": 1,
+        "column": 4
+      },
+      "original": {
+        "source": 0,
+        "line": 0,
+        "column": 20
+      },
+      "name": null
+    },
+    {
+      "generated": {
+        "line": 2,
+        "column": 0
+      },
+      "original": {
+        "source": 0,
+        "line": 1,
+        "column": 20
+      },
+      "name": null
+    },
+    {
+      "generated": {
+        "line": 2,
+        "column": 3
+      },
+      "original": {
+        "source": 1,
+        "line": 25,
+        "column": 2
+      },
+      "name": "third"
+    },
+    {
+      "generated": {
+        "line": 2,
+        "column": 10
+      },
+      "original": null,
+      "name": null
+    },
+    {
+      "generated": {
+        "line": 2,
+        "column": 14
+      },
+      "original": {
+        "source": 0,
+        "line": 12,
+        "column": 40
+      },
+      "name": "second"
+    },
+    {
+      "generated": {
+        "line": 4,
+        "column": 2
+      },
+      "original": {
+        "source": 1,
+        "line": 0,
+        "column": 10
+      },
+      "name": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "alpha.dart",
+      "content": null,
+      "ignored": false
+    },
+    {
+      "url": "beta.dart",
+      "content": null,
+      "ignored": false
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "file": "sorted.js",
+  "mappings": [
+    {
+      "generated": {
+        "line": 0,
+        "column": 2
+      },
+      "original": {
+        "source": 0,
+        "line": 0,
+        "column": 5
+      },
+      "name": "early"
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 4
+      },
+      "original": {
+        "source": 0,
+        "line": 1,
+        "column": 0
+      },
+      "name": "tieA"
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 4
+      },
+      "original": {
+        "source": 0,
+        "line": 1,
+        "column": 10
+      },
+      "name": "tieB"
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 8
+      },
+      "original": {
+        "source": 0,
+        "line": 2,
+        "column": 0
+      },
+      "name": "late"
+    },
+    {
+      "generated": {
+        "line": 1,
+        "column": 6
+      },
+      "original": {
+        "source": 0,
+        "line": 3,
+        "column": 0
+      },
+      "name": null
+    },
+    {
+      "generated": {
+        "line": 1,
+        "column": 6
+      },
+      "original": null,
+      "name": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "order.dart",
+      "content": null,
+      "ignored": false
+    }
+  ]
+}

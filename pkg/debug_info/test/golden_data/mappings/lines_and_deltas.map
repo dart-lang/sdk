@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "file": "bundle.js",
+  "sources": [
+    "alpha.dart",
+    "beta.dart"
+  ],
+  "names": [
+    "first",
+    "second",
+    "third"
+  ],
+  "mappings": ";AAAAA,IAAoB;AACA,GCwBlBE,O,IDbsCD;;ECZ9B;"
+}

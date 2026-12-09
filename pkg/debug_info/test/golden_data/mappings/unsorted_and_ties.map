@@ -1,0 +1,14 @@
+{
+  "version": 3,
+  "file": "sorted.js",
+  "sources": [
+    "order.dart"
+  ],
+  "names": [
+    "tieA",
+    "tieB",
+    "early",
+    "late"
+  ],
+  "mappings": "QAEAG,JADAH,FADKE,EACKD;MAEV,A"
+}

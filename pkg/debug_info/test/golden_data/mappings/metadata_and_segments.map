@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sourceRoot": "src/",
+  "sources": [
+    "main.dart",
+    null,
+    "sdk_util.dart"
+  ],
+  "sourcesContent": [
+    "void main() {\n  run();\n}\n",
+    null
+  ],
+  "ignoreList": [
+    2
+  ],
+  "names": [
+    "main",
+    "run",
+    "internal"
+  ],
+  "mappings": "AAAAA,IACEC,I,IESE,QAEJC"
+}
