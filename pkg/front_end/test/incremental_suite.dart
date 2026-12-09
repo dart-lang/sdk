@@ -725,8 +725,9 @@ class Context extends ChainContext {
 
   final bool updateExpectations;
 
-  /// Add a debug break (via dart:developers `debugger()` call) after each
-  /// iteration (or 'world run') when doing a "new world test".
+  /// Add a debug break (via dart:developers `debugger()` call) after
+  /// incremental compiles and after each iteration (or 'world run') when doing
+  /// a "new world test". Used for leak testing.
   final bool breakBetween;
 
   final Set<String> skipTests;
@@ -991,6 +992,10 @@ class NewWorldTest {
         newestWholeComponent = compilerResult.component;
       }
 
+      if (newWorldTestData.worldNum > 1) {
+        breakForLeakTesting();
+      }
+
       Result<TestData>? result = _checkConstantCoverageReferences(
         world,
         newWorldTestData,
@@ -1163,18 +1168,22 @@ class NewWorldTest {
         if (subtestResult != null) return subtestResult;
       }
 
+      breakForLeakTesting();
+    }
+    return new Result<TestData>.pass(data);
+  }
+
+  void breakForLeakTesting() {
+    if (context.breakBetween) {
       // Dummy tree nodes can (currently) leak though the parent pointer.
       // To avoid that (here) (for leak testing) we'll null them out.
       for (TreeNode treeNode in dummyTreeNodes) {
         treeNode.parent = null;
       }
 
-      if (context.breakBetween) {
-        debugger();
-        print("Continuing after debug break");
-      }
+      debugger();
+      print("Continuing after debug break");
     }
-    return new Result<TestData>.pass(data);
   }
 
   Map<String, Set<String>> _buildMapOfContent(Component component) {

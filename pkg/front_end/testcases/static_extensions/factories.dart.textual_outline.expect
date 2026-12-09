@@ -1,0 +1,11 @@
+class A {
+  new generative();
+}
+
+extension E on A {
+  factory named() => new A.generative();
+  factory () => new A.generative();
+  factory redirecting() = named;
+}
+
+test() {}

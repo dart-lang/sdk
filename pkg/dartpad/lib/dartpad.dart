@@ -220,6 +220,8 @@ final class DartPadSdk {
         try {
           const {Worker} = await import('$workerJs');
           const worker = await Worker.create(${jsonEncode(options)});
+          // Keep global reference (may help Firefox cycle collector performance)
+          self.worker = worker;
           const {port1, port2} = new MessageChannel();
           worker.session(port1);
           self.postMessage({action: 'session', port: port2}, [port2]);

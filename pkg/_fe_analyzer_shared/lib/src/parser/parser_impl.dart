@@ -334,6 +334,9 @@ class Parser {
   /// `true` if the 'anonymous-methods' feature is enabled.
   final bool _isAnonymousMethodsFeatureEnabled;
 
+  /// `true` if 'static-extensions' feature is enabled.
+  final bool _isStaticExtensionsFeatureEnabled;
+
   /// Indicates whether the last pattern parsed is allowed inside unary
   /// patterns.  This is set by [parsePrimaryPattern] and [parsePattern].
   ///
@@ -376,7 +379,9 @@ class Parser {
        _isRemoveOldFunctionSyntaxFeatureEnabled = experimentalFeatures
            .isExperimentEnabled(ExperimentalFlag.removeOldFunctionSyntax),
        _isSingleCombinatorsFeatureEnabled = experimentalFeatures
-           .isExperimentEnabled(ExperimentalFlag.singleCombinators);
+           .isExperimentEnabled(ExperimentalFlag.singleCombinators),
+       _isStaticExtensionsFeatureEnabled = experimentalFeatures
+           .isExperimentEnabled(ExperimentalFlag.staticExtensions);
 
   /// Executes [callback]; however if `this` is the `TestParser` (from
   /// `pkg/front_end/test/parser_test_parser.dart`) then no output is printed
@@ -6510,10 +6515,12 @@ class Parser {
         reportRecoverableError(factoryKeyword, diag.mixinDeclaresConstructor);
         break;
       case DeclarationKind.Extension:
-        reportRecoverableError(
-          factoryKeyword,
-          diag.extensionDeclaresConstructor,
-        );
+        if (!_isStaticExtensionsFeatureEnabled) {
+          reportRecoverableError(
+            factoryKeyword,
+            diag.extensionDeclaresConstructor,
+          );
+        }
         break;
       case DeclarationKind.TopLevel:
         throw "Internal error: TopLevel factory.";

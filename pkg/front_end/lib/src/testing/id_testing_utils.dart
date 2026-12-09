@@ -999,6 +999,9 @@ List<String> extensionMethodDescriptorToText(
       case ExtensionMemberKind.Field:
         sb.write('field ');
         break;
+      case ExtensionMemberKind.Factory:
+        sb.write('factory ');
+        break;
     }
     sb.write(descriptor.name.text);
     sb.write('=');

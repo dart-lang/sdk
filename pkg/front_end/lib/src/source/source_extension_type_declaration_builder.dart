@@ -912,6 +912,7 @@ class SourceExtensionTypeDeclarationBuilder
       case BuiltMemberKind.ExtensionSetter:
       case BuiltMemberKind.ExtensionOperator:
       case BuiltMemberKind.ExtensionField:
+      case BuiltMemberKind.ExtensionFactory:
       case BuiltMemberKind.LateBackingField:
       case BuiltMemberKind.LateIsSetField:
       case BuiltMemberKind.ExtensionTypeConstructor:
@@ -956,6 +957,7 @@ class SourceExtensionTypeDeclarationBuilder
       case BuiltMemberKind.ExtensionGetter:
       case BuiltMemberKind.ExtensionSetter:
       case BuiltMemberKind.ExtensionOperator:
+      case BuiltMemberKind.ExtensionFactory:
       case BuiltMemberKind.ExtensionTypeRepresentationField:
         // Coverage-ignore(suite): Not run.
         unhandled(

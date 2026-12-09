@@ -83,6 +83,7 @@ void main() async {
           className: className,
           enumName: enumName,
           description: (details['description'] as String).trim(),
+          deprecated: details['deprecated'] as String?,
         ),
       );
     }
@@ -131,11 +132,15 @@ final class ExceptionCode {
   final String enumName;
   final String description;
 
+  /// Message for `@Deprecated`, if this exception is deprecated.
+  final String? deprecated;
+
   ExceptionCode({
     required this.code,
     required this.className,
     required this.enumName,
     required this.description,
+    required this.deprecated,
   });
 }
 
@@ -214,7 +219,7 @@ final class DartPadException extends RpcException {
 
     for (final c in g.codes) {
       buffer.writeln('''
-        ${wrapDescription(c.description)}
+        ${wrapDescription(c.description)}${c.deprecated != null ? "\n@Deprecated('${c.deprecated}')" : ''}
         final class ${c.className} extends ${g.className} {
           ${c.className}(String message, {super.data})
             : super._(message, .${c.enumName});

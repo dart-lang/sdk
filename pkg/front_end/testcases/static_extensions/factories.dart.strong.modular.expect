@@ -1,0 +1,24 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class A extends core::Object {
+  constructor generative() → self::A
+    : super core::Object::•()
+    ;
+}
+extension E on self::A {
+  static factory named = self::E|constructor#named;
+  static factory • = self::E|constructor#;
+  static factory redirecting = self::E|constructor#redirecting;
+}
+static extension-member factory E|constructor#named() → self::A
+  return new self::A::generative();
+static extension-member factory E|constructor#() → self::A
+  return new self::A::generative();
+static extension-member factory E|constructor#redirecting() → self::A;
+static method test() → dynamic {
+  self::E|constructor#named();
+  self::E|constructor#();
+  self::E|constructor#redirecting();
+}

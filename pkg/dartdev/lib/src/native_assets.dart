@@ -46,8 +46,6 @@ class DartNativeAssetsBuilder {
       _fileSystem,
       packageConfig,
       packageConfigUri,
-      runPackageName,
-      includeDevDependencies: includeDevDependencies,
     );
   }();
 
@@ -194,7 +192,10 @@ class DartNativeAssetsBuilder {
   /// duplicated.
   Future<List<String>> packagesWithBuildHooks() async {
     final builder = await _nativeAssetsBuildRunner;
-    return await builder.packagesWithBuildHooks();
+    return await builder.packagesWithBuildHooks(
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
+    );
   }
 
   /// Check whether there are build hooks in the project.
@@ -206,8 +207,7 @@ class DartNativeAssetsBuilder {
   }
 
   Future<bool> warnOnNativeAssets() async {
-    final builder = await _nativeAssetsBuildRunner;
-    final packageNames = await builder.packagesWithBuildHooks();
+    final packageNames = await packagesWithBuildHooks();
     if (packageNames.isEmpty) return false;
     log.stderr(
       'Package(s) $packageNames require the native assets feature to be enabled. '
@@ -241,6 +241,8 @@ class DartNativeAssetsBuilder {
     final buildResult = await builder.build(
       extensions: _extensions,
       linkingEnabled: linkingEnabled,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
     );
     if (buildResult.isFailure) return null;
     return buildResult.success;
@@ -278,6 +280,8 @@ class DartNativeAssetsBuilder {
             )
           : null,
       buildResult: buildResult,
+      runPackageName: runPackageName,
+      includeDevDependencies: includeDevDependencies,
     );
     if (linkResult.isFailure) return null;
     return linkResult.success;

@@ -4610,7 +4610,7 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
     required Constness constness,
     required bool inImplicitCreationContext,
   }) {
-    return switch (_helper.resolveAndBuildConstructorInvocation(
+    switch (_helper.resolveAndBuildConstructorInvocation(
       declaration,
       nameToken,
       nameLastToken,
@@ -4623,13 +4623,34 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
       unresolvedKind: UnresolvedKind.Constructor,
       isTypeArgumentsInForest: false,
     )) {
-      SuccessfulConstructorResolutionResult(:var constructorInvocation) =>
-        constructorInvocation,
-      ErroneousConstructorResolutionResult(:var errorExpression) =>
-        errorExpression,
-      UnresolvedConstructorResolutionResult unresolvedResult =>
-        unresolvedResult.buildErrorExpression(),
-    };
+      case SuccessfulConstructorResolutionResult(:var constructorInvocation):
+        return constructorInvocation;
+      case ErroneousConstructorResolutionResult(:var errorExpression):
+        return errorExpression;
+      case UnresolvedConstructorResolutionResult unresolvedResult:
+        MemberLookupResult? memberLookupResult =
+            _helper.libraryFeatures.staticExtensions.isEnabled
+            ? _findExtensionConstructor(new Name(name))
+            : null;
+        if (memberLookupResult != null && !memberLookupResult.isInvalidLookup) {
+          MemberBuilder? constructorBuilder = memberLookupResult.getable;
+          Member? target = constructorBuilder?.invokeTarget;
+          if (target != null) {
+            // TODO(cstefantsova): Supply `typeAliasBuilder` and
+            // `hasInferredTypeArguments`.
+            return _helper.buildConstructorInvocation(
+              target,
+              typeArguments,
+              arguments,
+              typeAliasBuilder: null,
+              fileOffset: nameToken.charOffset,
+              charLength: nameToken.length,
+              hasInferredTypeArguments: false,
+            );
+          }
+        }
+        return unresolvedResult.buildErrorExpression();
+    }
   }
 
   @override
@@ -4687,6 +4708,24 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
       }
     });
     return memberLookupResult;
+  }
+
+  MemberLookupResult? _findExtensionConstructor(Name name) {
+    MemberLookupResult? constructorLookupResult;
+    _helper.extensionScope.forEachExtension((
+      ExtensionBuilder extensionBuilder,
+    ) {
+      // TODO(cstefantsova): Report an error on more than one found members.
+      if (extensionBuilder.onType.declaration == declaration) {
+        constructorLookupResult = extensionBuilder.lookupConstructor(name);
+        if (constructorLookupResult != null) {
+          if (!constructorLookupResult!.isStatic) {
+            constructorLookupResult = null;
+          }
+        }
+      }
+    });
+    return constructorLookupResult;
   }
 
   @override

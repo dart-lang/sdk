@@ -147,6 +147,7 @@ enum BuiltMemberKind {
   ExtensionGetter,
   ExtensionSetter,
   ExtensionOperator,
+  ExtensionFactory,
   ExtensionTypeConstructor,
   ExtensionTypeMethod,
   ExtensionTypeGetter,

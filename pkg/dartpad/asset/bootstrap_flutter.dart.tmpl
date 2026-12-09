@@ -229,7 +229,11 @@ Future<void> main() async {
     runApp: () {
       _DartPadWidgetsFlutterBinding();
       unawaited(packagesFuture.then(_loadWorkspaceFonts));
-      entrypoint.main();
+      try {
+        entrypoint.main();
+      } catch (e, st) {
+        _consoleError('$e\n$st'.toJS);
+      }
     },
     registerPlugins: () {
       // pluginRegistrant.registerPlugins();

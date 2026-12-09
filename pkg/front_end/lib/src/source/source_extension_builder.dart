@@ -5,6 +5,7 @@
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart';
 
+import '../base/lookup_result.dart';
 import '../base/modifiers.dart';
 import '../base/name_space.dart';
 import '../base/problems.dart';
@@ -252,11 +253,20 @@ class SourceExtensionBuilder extends ExtensionBuilderImpl
       }
     }
 
-    Iterator<SourceMemberBuilder> iterator = filteredMembersIterator(
+    Iterator<SourceMemberBuilder> membersIterator = filteredMembersIterator(
       includeDuplicates: false,
     );
-    while (iterator.moveNext()) {
-      iterator.current.buildOutlineExpressions(
+    while (membersIterator.moveNext()) {
+      membersIterator.current.buildOutlineExpressions(
+        classHierarchy,
+        delayedDefaultValueCloners,
+      );
+    }
+
+    Iterator<SourceMemberBuilder> factoriesIterator =
+        filteredConstructorsIterator(includeDuplicates: false);
+    while (factoriesIterator.moveNext()) {
+      factoriesIterator.current.buildOutlineExpressions(
         classHierarchy,
         delayedDefaultValueCloners,
       );
@@ -332,6 +342,9 @@ class SourceExtensionBuilder extends ExtensionBuilderImpl
       case BuiltMemberKind.ExtensionOperator:
         kind = ExtensionMemberKind.Operator;
         break;
+      case BuiltMemberKind.ExtensionFactory:
+        kind = ExtensionMemberKind.Factory;
+        break;
     }
     extension.memberDescriptors.add(
       new ExtensionMemberDescriptor(
@@ -353,4 +366,14 @@ class SourceExtensionBuilder extends ExtensionBuilderImpl
   @override
   // Coverage-ignore(suite): Not run.
   bool get isMixinClass => false;
+
+  @override
+  MemberLookupResult? lookupConstructor(Name name) {
+    if (name.text == "new") {
+      // Coverage-ignore-block(suite): Not run.
+      name = new Name("", name.library);
+    }
+
+    return nameSpace.lookupConstructor(name.text);
+  }
 }

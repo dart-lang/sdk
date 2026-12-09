@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:front_end/src/base/problems.dart';
 import 'package:kernel/ast.dart';
 
 import '../base/lookup_result.dart';
@@ -194,6 +195,14 @@ class DillExtensionBuilder extends ExtensionBuilderImpl
           }
           _memberBuilders.add(builder);
           break;
+        // Coverage-ignore(suite): Not run.
+        case ExtensionMemberKind.Factory:
+          unhandled(
+            "ExtensionMemberKind.Factory",
+            "DillExtensionBuilder",
+            fileOffset,
+            fileUri,
+          );
       }
     }
 
@@ -279,4 +288,9 @@ class DillExtensionBuilder extends ExtensionBuilderImpl
   @override
   // Coverage-ignore(suite): Not run.
   bool get isMixinClass => false;
+
+  @override
+  MemberLookupResult? lookupConstructor(Name name) {
+    throw new UnimplementedError("DillExtensionBuilder.lookupConstructor");
+  }
 }

@@ -409,6 +409,10 @@ library;
 //   static Type field3 = Class<T>;
 //                              ^
 //
+// pkg/front_end/testcases/general/type_variable_in_static_context.dart:107:34: Error: A value of type 'Null' can't be returned from a function with return type 'T'.
+//   factory Extension.fact(T t) => null;
+//                                  ^
+//
 // pkg/front_end/testcases/general/type_variable_in_static_context.dart:117:5: Error: Type variables can't be used in static members.
 //     T? local;
 //     ^

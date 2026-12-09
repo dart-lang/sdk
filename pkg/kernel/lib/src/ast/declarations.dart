@@ -733,7 +733,7 @@ class Extension extends NamedNode
   }
 }
 
-enum ExtensionMemberKind { Field, Method, Getter, Setter, Operator }
+enum ExtensionMemberKind { Field, Method, Getter, Setter, Operator, Factory }
 
 /// Information about an member declaration in an extension.
 class ExtensionMemberDescriptor {

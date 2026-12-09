@@ -10262,7 +10262,7 @@ class BodyBuilderImpl extends StackListenerImpl
                   (target is Procedure &&
                       target.kind == ProcedureKind.Factory)) {
                 return new SuccessfulConstructorResolutionResult(
-                  _buildConstructorInvocation(
+                  buildConstructorInvocation(
                     target!,
                     typeArguments,
                     arguments,
@@ -10308,7 +10308,7 @@ class BodyBuilderImpl extends StackListenerImpl
                   constructorBuilder is FactoryBuilder) {
                 Member target = constructorBuilder.invokeTarget!;
                 return new SuccessfulConstructorResolutionResult(
-                  _buildConstructorInvocation(
+                  buildConstructorInvocation(
                     target,
                     typeArguments,
                     arguments,
@@ -10611,7 +10611,7 @@ class BodyBuilderImpl extends StackListenerImpl
             (target is Procedure && target.kind == ProcedureKind.Factory)) {
           InternalExpression invocation;
 
-          invocation = _buildConstructorInvocation(
+          invocation = buildConstructorInvocation(
             target!,
             typeArguments,
             arguments,
@@ -10651,7 +10651,7 @@ class BodyBuilderImpl extends StackListenerImpl
         }
         if (target != null) {
           return new SuccessfulConstructorResolutionResult(
-            _buildConstructorInvocation(
+            buildConstructorInvocation(
               target,
               typeArguments,
               arguments,
@@ -10932,7 +10932,8 @@ class BodyBuilderImpl extends StackListenerImpl
     }
   }
 
-  InternalExpression _buildConstructorInvocation(
+  @override
+  InternalExpression buildConstructorInvocation(
     Member target,
     TypeArguments? typeArguments,
     ActualArguments arguments, {

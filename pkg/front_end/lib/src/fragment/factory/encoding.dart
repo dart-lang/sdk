@@ -22,6 +22,7 @@ import '../../builder/member_builder.dart';
 import '../../builder/named_type_builder.dart';
 import '../../builder/nullability_builder.dart';
 import '../../builder/omitted_type_builder.dart';
+import '../../builder/synthesized_type_builder.dart';
 import '../../builder/type_builder.dart';
 import '../../dill/dill_member_builder.dart';
 import '../../fragment/fragment.dart';
@@ -123,6 +124,7 @@ class FactoryEncoding implements InferredTypeListener {
           ..fileStartOffset = _fragment.startOffset
           ..fileOffset = _fragment.fullNameOffset
           ..fileEndOffset = _fragment.endOffset
+          ..isExtensionMember = nameScheme.isExtensionMember
           ..isExtensionTypeMember = nameScheme.isExtensionTypeMember;
     nameScheme
         .getConstructorMemberName(name, isTearOff: false)
@@ -195,20 +197,24 @@ class FactoryEncoding implements InferredTypeListener {
         );
       }
     }
-    if (!factoryBuilder.isExtensionMember) {
-      // Extension factory constructors are erroneous and are therefore not
-      // added to the AST.
-      f(
-        member: _procedure,
-        tearOff: _tearOff,
-        kind: factoryBuilder.isExtensionTypeMember
-            ? (_redirectionTarget != null
-                  ? BuiltMemberKind.ExtensionTypeRedirectingFactory
-                  : BuiltMemberKind.ExtensionTypeFactory)
-            : (_redirectionTarget != null
-                  ? BuiltMemberKind.RedirectingFactory
-                  : BuiltMemberKind.Factory),
-      );
+    if (!factoryBuilder.isExtensionMember ||
+        libraryBuilder.libraryFeatures.staticExtensions.isEnabled) {
+      BuiltMemberKind kind;
+      if (factoryBuilder.isExtensionTypeMember) {
+        kind = _redirectionTarget != null
+            ? BuiltMemberKind.ExtensionTypeRedirectingFactory
+            : BuiltMemberKind.ExtensionTypeFactory;
+      } else if (factoryBuilder.isExtensionMember) {
+        // TODO(cstefantsova): Support extension redirecting factories.
+        kind = _redirectionTarget != null
+            ? BuiltMemberKind.ExtensionFactory
+            : BuiltMemberKind.ExtensionFactory;
+      } else {
+        kind = _redirectionTarget != null
+            ? BuiltMemberKind.RedirectingFactory
+            : BuiltMemberKind.Factory;
+      }
+      f(member: _procedure, tearOff: _tearOff, kind: kind);
     }
   }
 
@@ -944,6 +950,7 @@ class ExtensionFactoryEncodingStrategy implements FactoryEncodingStrategy {
     required UriOffsetLength uriOffset,
     required String fullName,
   }) {
+    assert(declarationBuilder is ExtensionBuilder);
     NominalParameterCopy? nominalParameterCopy = typeParameterFactory
         .copyTypeParameters(
           oldParameterBuilders: declarationBuilder.typeParameters,
@@ -953,12 +960,16 @@ class ExtensionFactoryEncodingStrategy implements FactoryEncodingStrategy {
         );
     List<SourceNominalParameterBuilder>? typeParameters =
         nominalParameterCopy?.newParameterBuilders;
-    TypeBuilder returnType = new NamedTypeBuilderImpl.forInvalidType(
-      fullName,
-      const NullabilityBuilder.omitted(),
-      diag.extensionDeclaresConstructor.withLocation2(uriOffset),
-      uriOffset: uriOffset,
-    );
+    TypeBuilder returnType;
+    if (nominalParameterCopy == null) {
+      returnType = (declarationBuilder as ExtensionBuilder).onType;
+    } else {
+      returnType = new SynthesizedTypeBuilder(
+        (declarationBuilder as ExtensionBuilder).onType,
+        nominalParameterCopy.newToOldParameterMap,
+        nominalParameterCopy.substitutionMap,
+      );
+    }
     return (typeParameters, returnType);
   }
 }

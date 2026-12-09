@@ -286,6 +286,17 @@ abstract class ExpressionGeneratorHelper {
   /// Registers a read of the internal variable representing `this`.
   // TODO(johnniwinther): This should return the [InternalThisExpression].
   void readInternalThisVariable();
+
+  InternalExpression buildConstructorInvocation(
+    Member target,
+    TypeArguments? typeArguments,
+    ActualArguments arguments, {
+    Constness constness = Constness.implicit,
+    required TypeAliasBuilder? typeAliasBuilder,
+    required int fileOffset,
+    required int charLength,
+    required bool hasInferredTypeArguments,
+  });
 }
 
 /// Checks that a generic [typedef] for a generic type declaration.

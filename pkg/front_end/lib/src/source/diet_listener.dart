@@ -720,14 +720,8 @@ class DietListener extends StackListenerImpl {
       case DeclarationKind.Enum:
       case DeclarationKind.ExtensionType:
       case DeclarationKind.Mixin:
-        _endClassFactoryMethod(beginToken, factoryKeyword, endToken);
       case DeclarationKind.Extension:
-        // Skip the declaration. An error as already been produced by the
-        // parser.
-        pop(); // bodyToken
-        pop(); // name
-        pop(); // metadata
-        checkEmpty(beginToken.charOffset);
+        _endClassFactoryMethod(beginToken, factoryKeyword, endToken);
       // Coverage-ignore(suite): Not run.
       case DeclarationKind.TopLevel:
         throw new UnsupportedError("Unexpected factory kind $kind.");
@@ -838,7 +832,7 @@ class DietListener extends StackListenerImpl {
         _endClassConstructor(beginToken, beginParam);
       case DeclarationKind.Extension:
         // Skip the declaration. An error as already been produced by the
-        // parser.
+        // parser when the static-extensions experiment is disabled.
         pop(); // bodyToken
         pop(); // name
         pop(); // metadata
