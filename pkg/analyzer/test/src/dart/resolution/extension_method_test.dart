@@ -64,6 +64,19 @@ extension E {
 //          ^
 // [diag.expectedTypeName] Expected a type name.
   factory S() {}
+}
+''');
+  }
+
+  test_factory_preStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics('''
+// @dart=3.14
+extension E {
+//        ^
+// [diag.expectedToken] Expected to find 'on'.
+//          ^
+// [diag.expectedTypeName] Expected a type name.
+  factory S() {}
 //^^^^^^^
 // [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }

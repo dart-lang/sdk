@@ -723,7 +723,7 @@ class DietListener extends StackListenerImpl {
         _endClassFactoryMethod(beginToken, factoryKeyword, endToken);
       case DeclarationKind.Extension:
         // Skip the declaration. An error as already been produced by the
-        // parser.
+        // parser when the static-extensions experiment is disabled.
         pop(); // bodyToken
         pop(); // name
         pop(); // metadata
@@ -838,7 +838,7 @@ class DietListener extends StackListenerImpl {
         _endClassConstructor(beginToken, beginParam);
       case DeclarationKind.Extension:
         // Skip the declaration. An error as already been produced by the
-        // parser.
+        // parser when the static-extensions experiment is disabled.
         pop(); // bodyToken
         pop(); // name
         pop(); // metadata

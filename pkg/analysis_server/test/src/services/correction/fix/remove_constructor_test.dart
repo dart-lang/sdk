@@ -59,25 +59,29 @@ extension E on int {
 ''');
   }
 
-  Future<void> test_factory_named() async {
+  Future<void> test_factory_named_preStaticExtensions() async {
     await resolveTestCode('''
+// @dart=3.14
 extension E on int {
   factory E.named() => throw 0;
 }
 ''');
     await assertHasFix('''
+// @dart=3.14
 extension E on int {
 }
 ''');
   }
 
-  Future<void> test_factory_unnamed() async {
+  Future<void> test_factory_unnamed_preStaticExtensions() async {
     await resolveTestCode('''
+// @dart=3.14
 extension E on int {
   factory E() => throw 0;
 }
 ''');
     await assertHasFix('''
+// @dart=3.14
 extension E on int {
 }
 ''');

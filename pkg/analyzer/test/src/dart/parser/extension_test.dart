@@ -362,6 +362,76 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_factory_named() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+class A {}
+extension E on A {
+  factory named() => new A();
+}
+''');
+
+    // TODO(cstefantsova): Update the expectation with actual factories when
+    // they are stored in the extension.
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_factory_unnamed() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+class A {}
+extension E on A {
+  factory () => new A();
+}
+''');
+
+    // TODO(cstefantsova): Update the expectation with actual factories when
+    // they are stored in the extension.
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
   test_field_augment_static() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 augment extension E {
