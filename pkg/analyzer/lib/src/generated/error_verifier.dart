@@ -611,7 +611,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         withClause: node.withClause,
         implementsClause: node.implementsClause,
       );
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       _checkForMainFunction1(declaredFragment, node.namePart.typeName);
       _checkForMixinClassErrorCodes(node, members, superclass, withClause);
       _checkForMultiplePrimaryConstructorBodyDeclarations(members);
@@ -655,7 +655,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         withClause: node.withClause,
         implementsClause: node.implementsClause,
       );
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
     });
     super.visitClassTypeAlias2(node);
   }
@@ -1012,7 +1012,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         node.namePart,
       );
       _checkForNotInitializedFieldDeclarations(declaredFragment, members);
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       _checkForMainFunction1(declaredFragment, node.namePart.typeName);
       _checkForEnumInstantiatedToBoundsIsNotWellBounded(node, element);
       _checkForMultiplePrimaryConstructorBodyDeclarations(members);
@@ -1153,7 +1153,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       _checkForExtensionTypeMemberConflicts(node: node, element: element);
       _checkForExtensionTypeWithAbstractMember(node);
       _checkForExtensionTypeRepresentationErrorCodes(node);
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       _checkForMultiplePrimaryConstructorBodyDeclarations(members);
 
       var interface = _inheritanceManager.getInterface(element);
@@ -1752,7 +1752,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         node.body.members,
       );
       _checkForMainFunction1(declaredFragment, node.name);
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       //      _checkForBadFunctionUse(node);
       super.visitMixinDeclaration2(node);
     });
@@ -8002,8 +8002,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForWrongTypeParameterVarianceInSuperinterfaces(
-    InterfaceElementImpl element,
+    InterfaceFragmentImpl fragment,
   ) {
+    if (fragment.isAugmentation) {
+      return;
+    }
+
+    var element = fragment.element;
+
     void checkOne(DartType? superInterface) {
       if (superInterface != null) {
         for (var typeParameter in element.typeParameters) {

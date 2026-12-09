@@ -36,6 +36,26 @@ class B<X> extends A<F2<X>> {}
 ''');
   }
 
+  test_class_extends_function_parameterType_partAugmentation() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+part 'b.dart';
+typedef F<X> = void Function(X);
+class A<X> {}
+class B<X> extends A<F<X>> {}
+//      ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'X' can't be used contravariantly or invariantly in 'A<F<X>>'.
+''',
+      b: r'''
+part of 'a.dart';
+augment class B<X> {}
+''',
+    });
+  }
+
   test_class_extends_function_parameterType_record() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<X> {}
@@ -252,6 +272,28 @@ enum E<X> implements A<F<X>> {
 ''');
   }
 
+  test_enum_implements_function_parameterType_partAugmentation() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+part 'b.dart';
+typedef F<X> = void Function(X);
+class A<X> {}
+enum E<X> implements A<F<X>> {
+//     ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'X' can't be used contravariantly or invariantly in 'A<F<X>>'.
+  v
+}
+''',
+      b: r'''
+part of 'a.dart';
+augment enum E<X> {}
+''',
+    });
+  }
+
   test_enum_implements_function_returnType() async {
     await resolveTestCodeWithDiagnostics(r'''
 typedef F<X> = X Function();
@@ -312,6 +354,26 @@ extension type B<T>(A<void Function(Object?)> it)
 ''');
   }
 
+  test_extensionType_contravariant_partAugmentation() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+part 'b.dart';
+class A<T> {}
+extension type B<T>(A<void Function(Object?)> it)
+//               ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'T' can't be used contravariantly or invariantly in 'A<void Function(T)>'.
+  implements A<void Function(T)> {}
+''',
+      b: r'''
+part of 'a.dart';
+augment extension type B<T> {}
+''',
+    });
+  }
+
   test_extensionType_covariant() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T> {}
@@ -363,6 +425,26 @@ mixin B<X> on A<F<X>> {}
 //      ^
 // [diag.wrongTypeParameterVarianceInSuperinterface] 'X' can't be used contravariantly or invariantly in 'A<F<X>>'.
 ''');
+  }
+
+  test_mixin_on_function_parameterType_partAugmentation() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var b = getFile('$testPackageLibPath/b.dart');
+
+    await resolveFilesWithDiagnostics({
+      a: r'''
+part 'b.dart';
+typedef F<X> = void Function(X);
+class A<X> {}
+mixin B<X> on A<F<X>> {}
+//      ^
+// [diag.wrongTypeParameterVarianceInSuperinterface] 'X' can't be used contravariantly or invariantly in 'A<F<X>>'.
+''',
+      b: r'''
+part of 'a.dart';
+augment mixin B<X> {}
+''',
+    });
   }
 
   test_mixin_on_function_returnType() async {
