@@ -2,7 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/src/test_utilities/test_library_builder.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -17,6 +19,191 @@ main() {
 
 @reflectiveTest
 class TypeParameterElementTest extends AbstractTypeSystemTest {
+  test_computeVarianceInType_dynamic() {
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.computeVarianceInType(parseType('dynamic')), Variance.unrelated);
+    });
+  }
+
+  test_computeVarianceInType_function() {
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(
+        T.computeVarianceInType(scope.parseType('T Function()')),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('void Function([T])')),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(
+          scope.parseType('void Function([T]) Function()'),
+        ),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(
+          scope.parseType('void Function([void Function([T])])'),
+        ),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('T Function([T])')),
+        Variance.invariant,
+      );
+      expect(
+        T.computeVarianceInType(
+          scope.parseType('void Function<U extends T>()'),
+        ),
+        Variance.invariant,
+      );
+    });
+
+    // Not the `T` for which we check.
+    withTypeParameterScope('T', (scope1) {
+      var T = scope1.typeParameter('T');
+      scope1.withTypeParameterScope('T', (scope2) {
+        expect(
+          T.computeVarianceInType(scope2.parseType('void Function([T])')),
+          Variance.unrelated,
+        );
+      });
+    });
+  }
+
+  test_computeVarianceInType_interface() {
+    buildTestLibrary(
+      classes: [
+        ClassSpec('class Covariant<out X>'),
+        ClassSpec('class Contravariant<in X>'),
+        ClassSpec('class Invariant<inout X>'),
+        ClassSpec('class Pair<in X, in Y>'),
+      ],
+    );
+
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.computeVarianceInType(parseType('int')), Variance.unrelated);
+      expect(
+        T.computeVarianceInType(scope.parseType('List<T>')),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('List<void Function([T])>')),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('Covariant<T>')),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(
+          scope.parseType('Covariant<void Function([T])>'),
+        ),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('Contravariant<T>')),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(
+          scope.parseType('Contravariant<void Function([T])>'),
+        ),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(
+          scope.parseType('Contravariant<Contravariant<T>>'),
+        ),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('Pair<int, T>')),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('Invariant<T>')),
+        Variance.invariant,
+      );
+      expect(
+        T.computeVarianceInType(
+          scope.parseType('Invariant<void Function([T])>'),
+        ),
+        Variance.invariant,
+      );
+    });
+  }
+
+  test_computeVarianceInType_invalidType() {
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(
+        T.computeVarianceInType(parseType('InvalidType')),
+        Variance.unrelated,
+      );
+    });
+  }
+
+  test_computeVarianceInType_never() {
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.computeVarianceInType(parseType('Never')), Variance.unrelated);
+    });
+  }
+
+  test_computeVarianceInType_record() {
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(
+        T.computeVarianceInType(scope.parseType('(T,)')),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('(void Function([T]),)')),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('(T, void Function([T]))')),
+        Variance.invariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('({T a})')),
+        Variance.covariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('({void Function([T]) a})')),
+        Variance.contravariant,
+      );
+    });
+  }
+
+  test_computeVarianceInType_typeParameter() {
+    withTypeParameterScope('T', (scope1) {
+      var T = scope1.typeParameter('T');
+      scope1.withTypeParameterScope('U', (scope2) {
+        expect(
+          T.computeVarianceInType(scope2.parseType('U')),
+          Variance.unrelated,
+        );
+      });
+    });
+
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.computeVarianceInType(scope.parseType('T')), Variance.covariant);
+    });
+  }
+
+  test_computeVarianceInType_void() {
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.computeVarianceInType(parseType('void')), Variance.unrelated);
+    });
+  }
+
   test_equal() {
     withTypeParameterScope('T', (scope1) {
       var T1 = scope1.typeParameter('T');

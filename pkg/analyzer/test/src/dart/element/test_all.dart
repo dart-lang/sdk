@@ -22,8 +22,6 @@ import 'is_known_test.dart' as is_known_test;
 import 'least_greatest_closure_test.dart' as least_greatest_closure_test;
 import 'least_upper_bound_helper_test.dart' as least_upper_bound_helper;
 import 'name_union_test.dart' as name_union;
-import 'non_covariant_type_parameter_position_test.dart'
-    as non_covariant_type_parameter_position;
 import 'normalize_type_test.dart' as normalize_type;
 import 'nullable_test.dart' as nullable;
 import 'replace_top_bottom_test.dart' as replace_top_bottom;
@@ -61,7 +59,6 @@ main() {
     least_greatest_closure_test.main();
     least_upper_bound_helper.main();
     name_union.main();
-    non_covariant_type_parameter_position.main();
     normalize_type.main();
     nullable.main();
     replace_top_bottom.main();
