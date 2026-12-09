@@ -169,8 +169,8 @@ vars = {
 
   # Emscripten is used in dart2wasm tests.
   "download_emscripten": False,
-  "emsdk_rev": "e41b8c68a248da5f18ebd03bd0420953945d52ff",
-  "emsdk_ver": "3.1.3",
+  "emsdk_rev": "2514ec738de72cebbba7f4fdba0cf2fabcb779a5",
+  "emsdk_ver": "3.1.70",
   "build_devtools_from_source": False,
 }
 
