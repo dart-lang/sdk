@@ -66,6 +66,7 @@ class ICDataDeserializationCluster;
 class IntDeserializationCluster;
 class InterfaceTypeDeserializationCluster;
 class LibraryDeserializationCluster;
+class LineStartsDeserializationCluster;
 class ListDeserializationCluster;
 class MapDeserializationCluster;
 class ObjectPoolDeserializationCluster;
@@ -3530,6 +3531,7 @@ class UntaggedTypedData : public UntaggedTypedDataBase {
   friend class ObjectPoolSerializationCluster;
   friend class UntaggedObjectPool;
   friend class module_snapshot::CatchEntryMovesDeserializationCluster;
+  friend class module_snapshot::LineStartsDeserializationCluster;
 };
 
 // All _*ArrayView/_ByteDataView classes share the same layout.
