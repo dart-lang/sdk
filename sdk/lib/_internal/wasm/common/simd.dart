@@ -53,7 +53,7 @@ final class NaiveInt32x4List extends WasmTypedDataBase
   int get length => _storage.length ~/ 4;
 
   Int32x4 operator [](int index) {
-    IndexErrorUtils.checkIndex(index, length, "[]");
+    IndexErrorUtils.checkIndexBCE(index, length, "[]");
     int _x = _storage[(index * 4) + 0];
     int _y = _storage[(index * 4) + 1];
     int _z = _storage[(index * 4) + 2];
@@ -62,7 +62,7 @@ final class NaiveInt32x4List extends WasmTypedDataBase
   }
 
   void operator []=(int index, Int32x4 value) {
-    IndexErrorUtils.checkIndex(index, length, "[]=");
+    IndexErrorUtils.checkIndexBCE(index, length, "[]=");
     _storage[(index * 4) + 0] = value.x;
     _storage[(index * 4) + 1] = value.y;
     _storage[(index * 4) + 2] = value.z;
@@ -157,7 +157,7 @@ final class NaiveFloat32x4List extends WasmTypedDataBase
   int get length => _storage.length ~/ 4;
 
   Float32x4 operator [](int index) {
-    IndexErrorUtils.checkIndex(index, length, "[]");
+    IndexErrorUtils.checkIndexBCE(index, length, "[]");
     double _x = _storage[(index * 4) + 0];
     double _y = _storage[(index * 4) + 1];
     double _z = _storage[(index * 4) + 2];
@@ -166,7 +166,7 @@ final class NaiveFloat32x4List extends WasmTypedDataBase
   }
 
   void operator []=(int index, Float32x4 value) {
-    IndexErrorUtils.checkIndex(index, length, "[]=");
+    IndexErrorUtils.checkIndexBCE(index, length, "[]=");
     _storage[(index * 4) + 0] = value.x;
     _storage[(index * 4) + 1] = value.y;
     _storage[(index * 4) + 2] = value.z;
@@ -261,14 +261,14 @@ final class NaiveFloat64x2List extends WasmTypedDataBase
   int get length => _storage.length ~/ 2;
 
   Float64x2 operator [](int index) {
-    IndexErrorUtils.checkIndex(index, length, "[]");
+    IndexErrorUtils.checkIndexBCE(index, length, "[]");
     double _x = _storage[(index * 2) + 0];
     double _y = _storage[(index * 2) + 1];
     return Float64x2(_x, _y);
   }
 
   void operator []=(int index, Float64x2 value) {
-    IndexErrorUtils.checkIndex(index, length, "[]=");
+    IndexErrorUtils.checkIndexBCE(index, length, "[]=");
     _storage[(index * 2) + 0] = value.x;
     _storage[(index * 2) + 1] = value.y;
   }

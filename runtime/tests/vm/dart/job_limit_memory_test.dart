@@ -16,8 +16,9 @@ doLeak() {
   try {
     for (var i = 0; i < 100000; i++) {
       var bytes = new Uint8List(10 * 1024 * 1024);
-      for (var j = 0; j < bytes.length; j++) {
-        bytes[j] = j; // Ensure dirty page.
+      // Write one byte per page so that every page is dirty.
+      for (var j = 0; j < bytes.length; j += 4096) {
+        bytes[j] = j;
       }
       leak.add(bytes);
     }
