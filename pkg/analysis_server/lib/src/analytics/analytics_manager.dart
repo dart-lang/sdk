@@ -332,6 +332,34 @@ class AnalyticsManager {
     );
   }
 
+  /// Sends an [Event.migrateRound] event for one round of a `dart migrate`
+  /// request.
+  void sendMigrationRound({
+    required String fromSdkVersion,
+    required int packagesAtStart,
+    required int packagesAtEnd,
+    required String? failures,
+    required int? prepareDurationMs,
+    required int? bumpDurationMs,
+    required int? cleanupDurationMs,
+    required int totalDurationMs,
+    required int migrateSessionId,
+  }) {
+    analytics.send(
+      Event.migrateRound(
+        fromSdkVersion: fromSdkVersion,
+        packagesAtStart: packagesAtStart,
+        packagesAtEnd: packagesAtEnd,
+        failures: failures,
+        prepareDurationMs: prepareDurationMs,
+        bumpDurationMs: bumpDurationMs,
+        cleanupDurationMs: cleanupDurationMs,
+        totalDurationMs: totalDurationMs,
+        migrateSessionId: migrateSessionId,
+      ),
+    );
+  }
+
   /// Sends an [Event.migrateRun] event for a `dart migrate` request.
   void sendMigrationRun({
     required String? fromSdkVersion,

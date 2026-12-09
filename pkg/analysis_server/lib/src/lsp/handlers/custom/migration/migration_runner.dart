@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:convert';
+
 import 'package:analysis_server/lsp_protocol/protocol.dart';
 import 'package:analysis_server/protocol/protocol_generated.dart';
 import 'package:analysis_server/src/analysis_server.dart';
@@ -48,6 +50,12 @@ class MigrationRunner({
   /// The progress reporter used to emit stage updates to the client.
   ProgressReporter? progressReporter,
 }) extends TemporaryOverlayOperation {
+  /// Why each package that failed validation or a step stopped.
+  ///
+  /// A package that stopped without failing validation or a step has no entry,
+  /// and analytics counts it as held back.
+  final Map<MigratingPackage, _MigrationFailureReason> _failures = {};
+
   final List<SourceFileEdit> _fileEdits = [];
 
   /// The round in which each package's SDK constraint was last raised.
@@ -128,7 +136,10 @@ class MigrationRunner({
       lintCodes: preparatoryLintsRegistry[round.toSdkVersion] ?? [],
       builder: builder,
     );
-    if (fixes == null) return _StepOutcome.failed;
+    if (fixes == null) {
+      _failures[package] = _MigrationFailureReason.prepareException;
+      return _StepOutcome.failed;
+    }
 
     versionSummary.recordPreparatoryChanges(fixes);
     await _applyAndRecordEdits(builder);
@@ -161,6 +172,7 @@ class MigrationRunner({
         '"${package.displayName}". Try running "dart pub get" to update '
         'the package configuration, then re-run the migration.',
       );
+      _failures[package] = _MigrationFailureReason.packageConfig;
       return _StepOutcome.failed;
     }
 
@@ -239,6 +251,7 @@ class MigrationRunner({
       builder: cleanUpChangeBuilder,
     );
     if (cleanUpFixDetails == null) {
+      _failures[package] = _MigrationFailureReason.cleanupException;
       return _StepOutcome.failed;
     }
 
@@ -298,8 +311,14 @@ class MigrationRunner({
         round != null;
         round = schedule.nextRound()
       ) {
-        await _runRound(schedule, round, steps);
+        var roundStopwatch = Stopwatch()..start();
+        var stepDurations = await _runRound(schedule, round, steps);
         schedule.completeRound(round);
+        _sendRoundMetrics(
+          round,
+          stepDurations,
+          totalDurationMs: roundStopwatch.elapsedMilliseconds,
+        );
       }
       // Without any clean up fixes to look for, there's no check to run, so no
       // duration is sent rather than one of 0.
@@ -394,13 +413,17 @@ class MigrationRunner({
       lintCodes: preparatoryLintsRegistry[round.toSdkVersion] ?? [],
       builder: await _createBuilder(),
     );
-    if (fixes == null) return _StepOutcome.failed;
+    if (fixes == null) {
+      _failures[package] = _MigrationFailureReason.prepareException;
+      return _StepOutcome.failed;
+    }
     if (fixes.isEmpty) return _StepOutcome.completed;
 
     versionSummary.recordFailure(
       'Package "${package.displayName}" requires pre-bump fixes '
       'before the SDK constraint can be bumped.',
     );
+    _failures[package] = _MigrationFailureReason.prepareNeeded;
     return _StepOutcome.failed;
   }
 
@@ -438,22 +461,27 @@ class MigrationRunner({
     }
   }
 
-  /// Runs one SDK version step for every package in [round].
+  /// Runs one SDK version step for every package in [round], and returns how
+  /// long each of [steps] took.
   ///
   /// Each step completes for the whole round before the next one starts. Once
   /// a round holds more than one package that becomes a barrier: no package
   /// would be analyzed against a workspace in which another had already moved
   /// on, computing fixes for a state that never existed.
-  Future<void> _runRound(
+  Future<_StepDurations> _runRound(
     MigrationSchedule schedule,
     MigrationRound round,
     List<MigrationStep> steps,
   ) async {
+    int? prepareDurationMs;
+    int? bumpDurationMs;
+    int? cleanupDurationMs;
     if (steps.runPrepare || steps.runBump) {
       // Everything that can stop a package is checked before anything is
       // changed, so a package that can't get there produces no edits at all.
       var validatedPackages = <_ValidatedPackage>[];
       for (var package in round.packages) {
+        if (package.isStopped) continue;
         var validated = _validate(package, round);
         if (validated == null) {
           schedule.stop(package);
@@ -462,6 +490,9 @@ class MigrationRunner({
         }
       }
 
+      // Without a prepare step, the check that the code is prepared belongs to
+      // the bump step, so its time counts toward the bump.
+      var stepStopwatch = Stopwatch()..start();
       for (var validated in validatedPackages) {
         await _runStep(schedule, validated.package, () {
           return steps.runPrepare
@@ -469,11 +500,16 @@ class MigrationRunner({
               : _requirePreparedCode(validated);
         });
       }
+      if (steps.runPrepare) {
+        prepareDurationMs = stepStopwatch.elapsedMilliseconds;
+        stepStopwatch.reset();
+      }
 
       if (steps.runBump) {
         for (var validated in validatedPackages) {
           await _runStep(schedule, validated.package, () => _bump(validated));
         }
+        bumpDurationMs = stepStopwatch.elapsedMilliseconds;
       }
     }
 
@@ -483,12 +519,20 @@ class MigrationRunner({
       var sdkVersion = steps.runBump
           ? round.toSdkVersion
           : round.fromSdkVersion;
+      var cleanupStopwatch = Stopwatch()..start();
       for (var package in round.packages) {
         await _runStep(schedule, package, () {
           return _cleanup(package, round, sdkVersion);
         });
       }
+      cleanupDurationMs = cleanupStopwatch.elapsedMilliseconds;
     }
+
+    return _StepDurations(
+      prepare: prepareDurationMs,
+      bump: bumpDurationMs,
+      cleanup: cleanupDurationMs,
+    );
   }
 
   /// Runs [step] for [package], unless it has already stopped, and stops it in
@@ -502,6 +546,51 @@ class MigrationRunner({
     if (await step() == _StepOutcome.failed) {
       schedule.stop(package);
     }
+  }
+
+  /// Sends one round event for [round], whose steps took [stepDurations] and
+  /// which took [totalDurationMs] in all.
+  ///
+  /// A stopped package in [round] with no entry in [_failures] was held back by
+  /// a dependent.
+  ///
+  /// Only packages in [round] are counted, so a held-back dependency at a
+  /// higher SDK version is never reported. For example, if `app` on 3.11
+  /// depends on `core` on 3.12 and `app` fails in the 3.11 round, `core` is
+  /// stopped before it ever enters a round.
+  void _sendRoundMetrics(
+    MigrationRound round,
+    _StepDurations stepDurations, {
+    required int totalDurationMs,
+  }) {
+    var failures = <_MigrationFailureReason, int>{};
+    for (var package in round.packages) {
+      if (!package.isStopped) continue;
+      var reason = _failures[package] ?? _MigrationFailureReason.heldBack;
+      failures[reason] = (failures[reason] ?? 0) + 1;
+    }
+    // One JSON-encoded map, such as `{"b2":1,"h1":1}`, so that each reason
+    // doesn't need its own analytics parameter. Reasons are in declaration
+    // order, so the same failures always give the same string.
+    var encodedFailures = failures.isEmpty
+        ? null
+        : json.encode({
+            for (var reason in _MigrationFailureReason.values)
+              reason.code: ?failures[reason],
+          });
+    server.analyticsManager.sendMigrationRound(
+      fromSdkVersion: round.fromSdkVersion.majorMinor,
+      packagesAtStart: round.packages.length,
+      packagesAtEnd: round.packages
+          .where((package) => !package.isStopped)
+          .length,
+      failures: encodedFailures,
+      prepareDurationMs: stepDurations.prepare,
+      bumpDurationMs: stepDurations.bump,
+      cleanupDurationMs: stepDurations.cleanup,
+      totalDurationMs: totalDurationMs,
+      migrateSessionId: _migrateSessionId,
+    );
   }
 
   /// Sends one run event for this migration, which runs [steps] as planned by
@@ -560,6 +649,7 @@ class MigrationRunner({
         'The package is not being analyzed. Add its directory to your '
         'workspace.',
       );
+      _failures[package] = _MigrationFailureReason.notAnalyzed;
       return null;
     }
 
@@ -569,6 +659,7 @@ class MigrationRunner({
         "The SDK constraint in 'pubspec.yaml' isn't in a format the migration "
         "tool can raise. Change it to '^${round.fromSdkVersion}' to continue.",
       );
+      _failures[package] = _MigrationFailureReason.unsupportedConstraint;
       return null;
     }
 
@@ -579,6 +670,7 @@ class MigrationRunner({
     );
     if (incompatibleDependencies.isNotEmpty) {
       versionSummary.recordIncompatibleDependencies(incompatibleDependencies);
+      _failures[package] = _MigrationFailureReason.incompatibleDependencies;
       return null;
     }
 
@@ -590,6 +682,55 @@ class MigrationRunner({
     );
   }
 }
+
+/// Why a package stopped migrating, as reported to analytics.
+///
+/// Analytics gets each reason's [code] instead of the summary's messages, which
+/// name packages and paths. A code is the initial of the stage or category the
+/// reason belongs to, followed by a number. Codes are never reused or
+/// renumbered, so old events can still be decoded.
+///
+/// The codes are sent as a JSON-encoded map to the number of packages that
+/// stopped for each. GA4 limits each parameter value to 100 characters, and
+/// each code present adds about 7, so adding many more codes might need a
+/// different encoding.
+enum _MigrationFailureReason(final String code) {
+  /// Validation found that the package isn't being analyzed.
+  notAnalyzed('v1'),
+
+  /// Validation found an SDK constraint the migration can't raise.
+  unsupportedConstraint('v2'),
+
+  /// Validation found a dependency that doesn't support the next SDK version.
+  incompatibleDependencies('v3'),
+
+  /// Computing preparatory fixes threw.
+  ///
+  /// Also used when the pre-bump check throws in a bump-only round where
+  /// `prepareDurationMs` is omitted.
+  prepareException('p1'),
+
+  /// Bumping without the prepare step found preparatory fixes still
+  /// outstanding.
+  prepareNeeded('b1'),
+
+  /// The bump couldn't update `.dart_tool/package_config.json`.
+  packageConfig('b2'),
+
+  /// Computing clean up fixes threw.
+  cleanupException('c1'),
+
+  /// A package that depends on this one stopped, so this one couldn't move
+  /// past it.
+  heldBack('h1'),
+}
+
+/// The milliseconds each step of one round took, which is `null` for a step
+/// that didn't run.
+///
+/// Validation isn't timed separately. Without the prepare step, the check that
+/// the code is prepared counts toward the bump.
+class _StepDurations({final int? prepare, final int? bump, final int? cleanup});
 
 /// The outcome of running one [MigrationStep] for one package.
 enum _StepOutcome {
