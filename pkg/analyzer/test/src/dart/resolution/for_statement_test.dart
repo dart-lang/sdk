@@ -636,6 +636,22 @@ ForStatement
 ''');
   }
 
+  test_sync_loopVariable_typed_defaultValueWrite() async {
+    // The pre-pass must visit the type of the loop variable before the
+    // iterable, as `ForResolver` resolves it.
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  int? x = 0;
+  () => x;
+  for (void Function([int a = (x = 1)]) y in <Never>[]) {
+//                          ^
+// [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
+    y;
+  }
+}
+''');
+  }
+
   test_sync_loopVariable_var_genericFunction() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 void f() {
@@ -1011,6 +1027,60 @@ ForStatement
   body2: Block
     leftBracket: {
     rightBracket: }
+''');
+  }
+
+  test_sync_metadata_write_closureBeforeLoop() async {
+    // The pre-pass must visit the metadata of the loop variable before the
+    // iterable, as `ForResolver` resolves it.
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f() {
+  int? x = 0;
+  () => x;
+  for (@C(x = null) var y in <int>[]) {
+//        ^^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    y;
+  }
+}
+''');
+  }
+
+  test_sync_metadata_write_closureInIterable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f() {
+  int? x = 0;
+  for (@C(x = null) var y in [() => x]) {
+//        ^^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    y;
+  }
+}
+''');
+  }
+
+  test_sync_metadata_write_inIterable_closureInMetadata() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f(List<int> list) {
+  int? x = 0;
+  for (@C(() => x) var y in (x = null, list).$2) {
+//        ^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    y;
+  }
+}
 ''');
   }
 
@@ -3434,6 +3504,60 @@ ForStatement
   body2: Block
     leftBracket: {
     rightBracket: }
+''');
+  }
+
+  test_sync_metadata_write_closureBeforeLoop() async {
+    // The pre-pass must visit the metadata of the pattern before the
+    // iterable, as `ForResolver` resolves it.
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f() {
+  int? x = 0;
+  () => x;
+  for (@C(x = null) var (y) in <int>[]) {
+//        ^^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    y;
+  }
+}
+''');
+  }
+
+  test_sync_metadata_write_closureInIterable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f() {
+  int? x = 0;
+  for (@C(x = null) var (y) in [() => x]) {
+//        ^^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    y;
+  }
+}
+''');
+  }
+
+  test_sync_metadata_write_inIterable_closureInMetadata() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f(List<int> list) {
+  int? x = 0;
+  for (@C(() => x) var (y) in (x = null, list).$2) {
+//        ^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    y;
+  }
+}
 ''');
   }
 

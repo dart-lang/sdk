@@ -33,6 +33,10 @@ const _desc =
     'Avoid runtime type tests with JS interop types where the result may not '
     'be platform-consistent.';
 
+/// The maximum depth of nested type tests that are checked, see
+/// [_Visitor.getInvalidJsInteropTypeTest].
+const _maxNestingDepth = 10;
+
 const Set<String> _sdkWebLibraries = {
   'dart:html',
   'dart:indexed_db',
@@ -243,12 +247,19 @@ class EraseNonJSInteropTypes extends ExtensionTypeErasure {
 /// interop type.
 class InteropTypeChecker extends RecursiveTypeVisitor {
   bool _hasInteropType = false;
+  bool _includeSupertypes = false;
   final _visitedTypes = <DartType>{};
 
   new() : super(includeTypeAliasArguments: false);
 
-  bool hasInteropType(DartType type) {
+  /// Whether [type] is or contains a JS interop type.
+  ///
+  /// If [includeSupertypes] is true, the declared supertypes of any interface
+  /// type in [type] are also checked, e.g. `class D extends R<JSString> {}` is
+  /// considered to contain a JS interop type.
+  bool hasInteropType(DartType type, {bool includeSupertypes = false}) {
     _hasInteropType = false;
+    _includeSupertypes = includeSupertypes;
     _visitedTypes.clear();
     type.accept(this);
     return _hasInteropType;
@@ -257,6 +268,18 @@ class InteropTypeChecker extends RecursiveTypeVisitor {
   @override
   bool visitInterfaceType(InterfaceType type) {
     _hasInteropType |= _isJsInteropType(type, _InteropTypeKind.any);
+    var element = type.element;
+    // Any JS interop type in a substituted (not declared) supertype either
+    // comes from the declared supertype or from the type arguments of `type`,
+    // which are visited below. Therefore, it's sufficient to visit the declared
+    // supertypes once per element and add to `_visitedTypes`.
+    if (_includeSupertypes &&
+        !_hasInteropType &&
+        _visitedTypes.add(element.thisType)) {
+      for (var supertype in element.allSupertypes) {
+        supertype.accept(this);
+      }
+    }
     return super.visitInterfaceType(type);
   }
 
@@ -409,8 +432,9 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
     ///
     /// Returns the result of the type test if it compares a JS interop type,
     /// or neutral if it doesn't, in which case its result is determined by its
-    /// nested type tests. Also returns the erased types, to look for nested
-    /// type pairs in them.
+    /// nested type tests. Also returns [left] and [right] with non-JS interop
+    /// extension types erased but user JS interop types kept, to look for
+    /// nested type pairs in them.
     (_TypeTestResult, TypeImpl, TypeImpl) checkTypes(
       TypeImpl left,
       TypeImpl right,
@@ -421,10 +445,20 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       var erasedRight = typeSystem.promoteToNonNull(
         eraseNonJsInteropTypes.perform(right),
       );
+      var erasedLeftWithUserTypes = typeSystem.promoteToNonNull(
+        eraseNonJsInteropTypes.perform(left, keepUserInteropTypes: true),
+      );
+      var erasedRightWithUserTypes = typeSystem.promoteToNonNull(
+        eraseNonJsInteropTypes.perform(right, keepUserInteropTypes: true),
+      );
       // A `FutureOr` is not a single type, so it can't be compared as a whole.
       // Its alternatives are instead compared as nested type pairs.
       if (erasedLeft.isDartAsyncFutureOr || erasedRight.isDartAsyncFutureOr) {
-        return (const _NeutralTypeTest(), erasedLeft, erasedRight);
+        return (
+          const _NeutralTypeTest(),
+          erasedLeftWithUserTypes,
+          erasedRightWithUserTypes,
+        );
       }
       var leftIsInteropType = _isJsInteropType(
         erasedLeft,
@@ -470,14 +504,8 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
               // linting.
               if (_isJsInteropType(right, _InteropTypeKind.userJsInteropType) &&
                   !typeSystem.isSubtypeOf(
-                    eraseNonJsInteropTypes.perform(
-                      left,
-                      keepUserInteropTypes: true,
-                    ),
-                    eraseNonJsInteropTypes.perform(
-                      right,
-                      keepUserInteropTypes: true,
-                    ),
+                    erasedLeftWithUserTypes,
+                    erasedRightWithUserTypes,
                   )) {
                 lintCode =
                     diag.invalidRuntimeCheckWithJsInteropTypesJsIsUnrelatedJs;
@@ -502,19 +530,24 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       } else {
         // Neither type is a JS interop type, so whether the type test is valid
         // depends on the nested types.
-        return (const _NeutralTypeTest(), erasedLeft, erasedRight);
+        return (
+          const _NeutralTypeTest(),
+          erasedLeftWithUserTypes,
+          erasedRightWithUserTypes,
+        );
       }
+      // Keep user interop types when recursing.
       return (
         lintCode == null
             ? const _ValidInteropTypeTest()
             : _InvalidInteropTypeTest(lintCode),
-        erasedLeft,
-        erasedRight,
+        erasedLeftWithUserTypes,
+        erasedRightWithUserTypes,
       );
     }
 
     /// Checks the type test from [left] to [right], including its nested type
-    /// tests.
+    /// tests, where [depth] is the number of enclosing type tests.
     ///
     /// The nested type tests are grouped, see [_nestedTypePairs]: a group is
     /// valid if any of its type tests are valid, invalid if none are valid but
@@ -525,7 +558,17 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
     /// types validly, or if it doesn't compare JS interop types but has groups
     /// that are all valid. In all other cases, including when it doesn't
     /// compare JS interop types and has no nested type tests, it's neutral.
-    _TypeTestResult checkTypesNested(TypeImpl left, TypeImpl right) {
+    ///
+    /// Type tests nested deeper than [_maxNestingDepth] are neutral. Supertypes
+    /// can make nested type pairs repeat, e.g. `class E extends R<R<E>> {}`, or
+    /// grow indefinitely, e.g. `class E<T> extends R<R<E<R<T>>>> {}`, and such
+    /// type pairs have nothing new to report.
+    _TypeTestResult checkTypesNested(
+      TypeImpl left,
+      TypeImpl right, {
+      int depth = 0,
+    }) {
+      if (depth > _maxNestingDepth) return const _NeutralTypeTest();
       var (result, erasedLeft, erasedRight) = checkTypes(left, right);
       if (result is _InvalidInteropTypeTest) return result;
       var groups = _nestedTypePairs(erasedLeft, erasedRight);
@@ -533,7 +576,11 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       for (var group in groups) {
         _TypeTestResult groupResult = const _NeutralTypeTest();
         for (var (nestedLeft, nestedRight) in group) {
-          var nestedResult = checkTypesNested(nestedLeft, nestedRight);
+          var nestedResult = checkTypesNested(
+            nestedLeft,
+            nestedRight,
+            depth: depth + 1,
+          );
           if (nestedResult is _ValidInteropTypeTest) {
             groupResult = nestedResult;
             break;
@@ -555,9 +602,14 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
           : const _NeutralTypeTest();
     }
 
-    // If there are no relevant interop types, exit early.
-    if (!interopTypeChecker.hasInteropType(leftType) &&
-        !interopTypeChecker.hasInteropType(rightType)) {
+    // If there are no relevant interop types, exit early. Supertypes are
+    // included, as `_nestedTypePairs` may align a type with one of its
+    // supertypes that contains an interop type.
+    if (!interopTypeChecker.hasInteropType(leftType, includeSupertypes: true) &&
+        !interopTypeChecker.hasInteropType(
+          rightType,
+          includeSupertypes: true,
+        )) {
       return null;
     }
     return switch (checkTypesNested(
@@ -837,8 +889,8 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
   /// The type arguments of interface types are compared after aligning them to
   /// the same element, so `List<A>` and `Iterable<B>` compare `A` and `B`. Each
   /// pair of type arguments is its own group, as are the fields of records.
-  /// Generics of `dart:js_interop` types are ignored, so they have no nested
-  /// type pairs.
+  /// Generics of JS interop types are ignored, so they have no nested type
+  /// pairs.
   ///
   /// `FutureOr<T>` is either `T` or `Future<T>`. If [left] is a `FutureOr`, the
   /// value may be either, so each alternative is its own group. If [right] is
@@ -871,8 +923,10 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       ];
     }
 
-    if (_isJsInteropType(left, _InteropTypeKind.dartJsInteropType) ||
-        _isJsInteropType(right, _InteropTypeKind.dartJsInteropType)) {
+    // In practice, this doesn't make a difference unless we treat generics
+    // differently for interop types. This is just here as an early exit.
+    if (_isJsInteropType(left, _InteropTypeKind.any) ||
+        _isJsInteropType(right, _InteropTypeKind.any)) {
       return const [];
     }
 

@@ -81,6 +81,7 @@ class ModuleSnapshot : public AllStatic {
     kPrivateNames,
     kQualifiedPrivateNames,
     kScripts,
+    kLineStarts,
     kClassRefs,
     kClasses,
     kFieldRefs,
@@ -505,6 +506,56 @@ class ScriptDeserializationCluster : public DeserializationCluster {
       script->untag()->load_timestamp_ = 0;
       script->untag()->kernel_script_index_ = -1;
       script->untag()->flags_and_max_position_ = 0;
+    }
+  }
+};
+
+class LineStartsDeserializationCluster : public DeserializationCluster {
+ public:
+  LineStartsDeserializationCluster() : DeserializationCluster("LineStarts") {}
+  ~LineStartsDeserializationCluster() {}
+
+  void ReadAlloc(Deserializer* d) override {
+    start_index_ = d->next_index();
+    const intptr_t count = d->ReadUnsigned();
+    for (intptr_t i = 0; i < count; i++) {
+      const intptr_t length_in_bytes = d->ReadUnsigned();
+      d->AssignRef(d->Allocate(TypedData::InstanceSize(length_in_bytes)));
+    }
+    stop_index_ = d->next_index();
+  }
+
+  void ReadFill(Deserializer* d_) override {
+    Deserializer::Local d(d_);
+
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      TypedDataPtr data = static_cast<TypedDataPtr>(d.Ref(id));
+      const intptr_t encoded_length = d.ReadUnsigned();
+      const intptr_t length = encoded_length >> 1;
+      const intptr_t cid = (encoded_length & 0x1) == 0
+                               ? kTypedDataUint16ArrayCid
+                               : kTypedDataUint32ArrayCid;
+      const intptr_t element_size = TypedData::ElementSizeInBytes(cid);
+      const intptr_t length_in_bytes = length * element_size;
+      Deserializer::InitializeHeader(data, cid,
+                                     TypedData::InstanceSize(length_in_bytes));
+      data->untag()->length_ = Smi::New(length);
+      data->untag()->RecomputeDataField();
+      intptr_t value = 0;
+      if (cid == kTypedDataUint16ArrayCid) {
+        uint16_t* elements = reinterpret_cast<uint16_t*>(data->untag()->data());
+        for (intptr_t j = 0; j < length; ++j) {
+          value += d.ReadUnsigned();
+          ASSERT(value <= kMaxUint16);
+          elements[j] = static_cast<uint16_t>(value);
+        }
+      } else {
+        uint32_t* elements = reinterpret_cast<uint32_t*>(data->untag()->data());
+        for (intptr_t j = 0; j < length; ++j) {
+          value += d.ReadUnsigned();
+          elements[j] = static_cast<uint32_t>(value);
+        }
+      }
     }
   }
 };
@@ -2286,6 +2337,8 @@ DeserializationCluster* Deserializer::ReadCluster() {
       return new (Z) QualifiedPrivateNameDeserializationCluster(Z);
     case ModuleSnapshot::kScripts:
       return new (Z) ScriptDeserializationCluster();
+    case ModuleSnapshot::kLineStarts:
+      return new (Z) LineStartsDeserializationCluster();
     case ModuleSnapshot::kClassRefs:
       return new (Z) ClassRefDeserializationCluster(Z);
     case ModuleSnapshot::kClasses:

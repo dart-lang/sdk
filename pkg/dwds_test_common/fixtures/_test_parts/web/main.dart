@@ -4,11 +4,12 @@
 
 import 'dart:async';
 import 'dart:core';
-// TODO: https://github.com/dart-lang/webdev/issues/2508
-// ignore: deprecated_member_use
-import 'dart:html';
+import 'dart:js_interop';
 
 import 'package:_test_parts/library.dart';
+
+@JS('document.body.append')
+external void appendToBody(String text);
 
 void main() {
   // For setting breakpoints.
@@ -19,5 +20,5 @@ void main() {
     concatenate4(['hello', 'world'], {'foo': 'bar'});
   });
 
-  document.body!.appendText(concatenate1('Program', ' is running!'));
+  appendToBody(concatenate1('Program', ' is running!'));
 }

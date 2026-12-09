@@ -10,5 +10,6 @@ resolution: workspace
 
 # Use 'any' constraints here; we get our versions from the DEPS file.
 dev_dependencies:
+  args: any
   expect: any
   lints: any

@@ -6039,6 +6039,10 @@ class UnassignableForInElement extends _BaseForInElement {
   /// The error that should be emitted prior to the for-in statement.
   final InternalInvalidExpression error;
 
+  /// The result of inferring [expression], computed during
+  /// [_computeElementTypeContext] for use in [_computeEncoding].
+  late final Expression _inferredExpression;
+
   new({required this.expression, required this.error})
     : super(fileOffset: expression.fileOffset);
 
@@ -6049,8 +6053,16 @@ class UnassignableForInElement extends _BaseForInElement {
   }
 
   @override
-  DartType _computeElementTypeContext(InferenceVisitorBase visitor) =>
-      const UnknownType();
+  DartType _computeElementTypeContext(InferenceVisitorBase visitor) {
+    // The expression is inferred here, before the iterable and outside the
+    // loop, since that's where the flow analysis pre-pass visits it. (In
+    // invalid code like this, it may contain writes, closures, and suspension
+    // points; see [FlowAnalysisPrePass.writtenAfter].)
+    _inferredExpression = visitor
+        .inferExpression(expression, const UnknownType())
+        .expression;
+    return const UnknownType();
+  }
 
   @override
   ForInEncoding _computeEncoding(
@@ -6063,9 +6075,7 @@ class UnassignableForInElement extends _BaseForInElement {
         fileOffset: error.fileOffset,
       ),
       bodyPrologue: extern.createBlock([
-        extern.createExpressionStatement(
-          visitor.inferExpression(expression, const UnknownType()).expression,
-        ),
+        extern.createExpressionStatement(_inferredExpression),
       ], fileOffset: TreeNode.noOffset),
     );
   }

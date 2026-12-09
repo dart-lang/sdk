@@ -1,0 +1,56 @@
+{
+  "file": "program.wasm",
+  "mappings": [
+    {
+      "generated": {
+        "line": 0,
+        "column": 0
+      },
+      "original": {
+        "source": 0,
+        "line": 0,
+        "column": 0
+      },
+      "name": "compute"
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 256
+      },
+      "original": {
+        "source": 0,
+        "line": 10,
+        "column": 4
+      },
+      "name": null
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 4096
+      },
+      "original": null,
+      "name": null
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 65536
+      },
+      "original": {
+        "source": 0,
+        "line": 25,
+        "column": 8
+      },
+      "name": "finish"
+    }
+  ],
+  "sources": [
+    {
+      "url": "calc.dart",
+      "content": null,
+      "ignored": false
+    }
+  ]
+}

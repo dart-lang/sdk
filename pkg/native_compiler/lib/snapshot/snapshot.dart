@@ -67,6 +67,7 @@ enum PredefinedClusters {
   privateNames,
   qualifiedPrivateNames,
   scripts,
+  lineStarts,
   classRefs,
   classes,
   fieldRefs,
@@ -386,6 +387,7 @@ class SnapshotSerializer {
       PredefinedClusters.qualifiedPrivateNames,
     ),
     Script() => getPredefinedCluster(PredefinedClusters.scripts),
+    LineStarts() => getPredefinedCluster(PredefinedClusters.lineStarts),
     ArgumentsShape() => getPredefinedCluster(
       PredefinedClusters.argumentsDescriptorRefs,
     ),
@@ -465,6 +467,7 @@ class SnapshotSerializer {
         .libraryRefs => LibraryRefSerializationCluster(),
         .libraries => LibrarySerializationCluster(),
         .scripts => ScriptSerializationCluster(),
+        .lineStarts => LineStartsSerializationCluster(),
         .classRefs => ClassRefSerializationCluster(),
         .classes => ClassSerializationCluster(),
         .fieldRefs => FieldRefSerializationCluster(),
@@ -599,14 +602,17 @@ final class LibrarySerializationCluster extends SerializationCluster {
   }
 }
 
-class Script(final String uri);
+class Script(final String uri, final LineStarts? lineStarts);
 
 extension on ast.FileUriNode {
   Script getScript(SnapshotSerializer serializer) {
     final scriptCluster = serializer.getPredefinedCluster(
       PredefinedClusters.scripts,
     ) as ScriptSerializationCluster;
-    return scriptCluster.getScript(this.fileUri);
+    return scriptCluster.getScript(
+      this.fileUri,
+      this.enclosingComponent?.uriToSource[this.fileUri],
+    );
   }
 }
 
@@ -614,14 +620,18 @@ final class ScriptSerializationCluster extends SerializationCluster {
   final List<Script> _objects = [];
   final Map<Uri, Script> _scripts = {};
 
-  Script getScript(Uri fileUri) =>
-      _scripts[fileUri] ??= Script(fileUri.toString());
+  Script getScript(Uri fileUri, ast.Source? source) => _scripts[fileUri] ??=
+      Script(fileUri.toString(), switch (source?.lineStarts) {
+        final lineStarts? when lineStarts.isNotEmpty => LineStarts(lineStarts),
+        _ => null,
+      });
 
   @override
   void trace(SnapshotSerializer serializer, Object object) {
     final script = object as Script;
     _objects.add(script);
     serializer.push(script.uri);
+    serializer.push(script.lineStarts);
   }
 
   @override
@@ -641,8 +651,61 @@ final class ScriptSerializationCluster extends SerializationCluster {
   void writeFill(SnapshotSerializer serializer) {
     for (final script in _objects) {
       serializer.writeRefId(script.uri);
-      serializer.writeRefId(null); // TODO: line_starts
+      serializer.writeRefId(script.lineStarts);
       serializer.writeRefId(null); // TODO: constant_coverage
+    }
+  }
+}
+
+class LineStarts(final List<int> lineStarts) {
+  static const int maxUint16 = 0xffff;
+  static const int maxUint32 = 0xffffffff;
+
+  bool get isUint16 => lineStarts.isEmpty || lineStarts.last <= maxUint16;
+}
+
+final class LineStartsSerializationCluster extends SerializationCluster {
+  final List<LineStarts> _objects = [];
+
+  @override
+  void trace(SnapshotSerializer serializer, Object object) {
+    final lineStarts = object as LineStarts;
+    _objects.add(lineStarts);
+  }
+
+  @override
+  void writePreLoad(SnapshotSerializer serializer) {
+    serializer.writeUint(PredefinedClusters.lineStarts.index);
+  }
+
+  @override
+  void writeAlloc(SnapshotSerializer serializer) {
+    serializer.writeUint(_objects.length);
+    for (final obj in _objects) {
+      serializer.assignRef(obj);
+      final elementSize = obj.isUint16 ? 2 : 4;
+      serializer.writeUint(obj.lineStarts.length * elementSize);
+    }
+  }
+
+  @override
+  void writeFill(SnapshotSerializer serializer) {
+    for (final obj in _objects) {
+      final lineStarts = obj.lineStarts;
+      final isUint16 = obj.isUint16;
+      final encodedLength = (lineStarts.length << 1) | (isUint16 ? 0 : 1);
+      serializer.writeUint(encodedLength);
+      var prev = 0;
+      for (final value in lineStarts) {
+        assert(value >= prev);
+        assert(
+          isUint16
+              ? value <= LineStarts.maxUint16
+              : value <= LineStarts.maxUint32,
+        );
+        serializer.writeUint(value - prev);
+        prev = value;
+      }
     }
   }
 }

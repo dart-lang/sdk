@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "file": "program.wasm",
+  "sources": [
+    "calc.dart"
+  ],
+  "names": [
+    "compute",
+    "finish"
+  ],
+  "mappings": "AAAAA,gQAUI,gwH,gg4DAeIC"
+}
