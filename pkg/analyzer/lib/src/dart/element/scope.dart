@@ -696,6 +696,11 @@ class PrefixScope implements Scope {
     return _extensions = extensions;
   }
 
+  /// The imports of this scope, then those of [parent].
+  List<LibraryImportImpl> get imports {
+    return [..._importElements, ...?parent?.imports];
+  }
+
   /// The libraries imported into this scope, and into [parent].
   ///
   /// Excludes the libraries of files that don't exist, because their URIs
