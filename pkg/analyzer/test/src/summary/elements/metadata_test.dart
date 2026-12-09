@@ -646,6 +646,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F5
+          variance: unrelated
           metadata
             annotation_0
       aliasedType: void Function()
@@ -9009,6 +9010,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
           metadata
             annotation_1
       aliasedType: void Function(int)
@@ -9096,6 +9098,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
           metadata
             annotation_1
       aliasedType: void Function<U>(int)
@@ -13817,6 +13820,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
           metadata
             annotation_0
       aliasedType: dynamic Function()
@@ -14403,6 +14407,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
           metadata
             annotation_0
       aliasedType: void Function()
@@ -14472,6 +14477,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
           metadata
             annotation_0
       aliasedType: void Function()

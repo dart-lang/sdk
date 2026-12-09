@@ -1892,10 +1892,9 @@ class _Element2Writer extends _AbstractElementWriter {
     }
   }
 
-  void _writeTypeParameterElement(TypeParameterElement e) {
+  void _writeTypeParameterElement(TypeParameterElementImpl e) {
     _sink.writeIndentedLine(() {
       _writeObjectId(e);
-      // _sink.write('${e.variance.name} ');
       _writeElementName(e);
     });
 
@@ -1907,10 +1906,14 @@ class _Element2Writer extends _AbstractElementWriter {
       }
 
       if (configuration.withDefaultType) {
-        var defaultType = (e as TypeParameterElementImpl).defaultType;
+        var defaultType = e.defaultType;
         if (defaultType != null) {
           _writeType('defaultType', defaultType);
         }
+      }
+
+      if (!e.isLegacyCovariant) {
+        _sink.writelnWithIndent('variance: ${e.variance.name}');
       }
 
       _writeElementMetadata(e);
@@ -1920,7 +1923,6 @@ class _Element2Writer extends _AbstractElementWriter {
   void _writeTypeParameterFragment(TypeParameterFragmentImpl f) {
     _sink.writeIndentedLine(() {
       _writeObjectId(f);
-      // _sink.write('${e.variance.name} ');
       _sink.writeHeaderFlags(f.flagsForTesting);
       _writeFragmentName(f);
     });

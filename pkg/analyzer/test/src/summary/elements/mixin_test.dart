@@ -4669,6 +4669,7 @@ library
       typeParameters
         #E3 T2
           firstFragment: #F10
+          variance: covariant
       aliasedType: M<T2, int>
 ''');
   }
@@ -4771,6 +4772,7 @@ library
       typeParameters
         #E3 T2
           firstFragment: #F10
+          variance: covariant
       aliasedType: M<T2, int>
     isSimplyBounded M3
       reference: <testLibrary>::@typeAlias::M3
@@ -4778,6 +4780,7 @@ library
       typeParameters
         #E4 T3
           firstFragment: #F12
+          variance: covariant
       aliasedType: M<T3, int>
         alias: <testLibrary>::@typeAlias::M2
           typeArguments
@@ -6178,6 +6181,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       superclassConstraints
         Object
 ''');
@@ -6206,6 +6210,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       superclassConstraints
         Object
 ''');
@@ -6234,6 +6239,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
       superclassConstraints
         Object
 ''');
@@ -6266,10 +6272,13 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
         #E1 U
           firstFragment: #F3
+          variance: contravariant
         #E2 V
           firstFragment: #F4
+          variance: covariant
       superclassConstraints
         Object
 ''');

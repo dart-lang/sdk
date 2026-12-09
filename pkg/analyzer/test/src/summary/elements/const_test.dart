@@ -1311,6 +1311,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F5
+          variance: covariant
       aliasedType: A<T>
   topLevelVariables
     hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer inferred

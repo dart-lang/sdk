@@ -397,6 +397,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function(int)
 ''');
   }
@@ -432,6 +433,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
   functions
     isOriginDeclaration isStatic f
@@ -472,6 +474,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T)
 ''');
   }
@@ -506,6 +509,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T)
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -513,6 +517,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: contravariant
       aliasedType: void Function(T) Function()
 ''');
   }
@@ -547,6 +552,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T) Function()
     isSimplyBounded F1
       reference: <testLibrary>::@typeAlias::F1
@@ -554,6 +560,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: contravariant
       aliasedType: void Function(T)
 ''');
   }
@@ -582,6 +589,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
 ''');
   }
@@ -610,6 +618,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: List<T> Function()
 ''');
   }
@@ -644,6 +653,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -651,6 +661,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: covariant
       aliasedType: T Function() Function()
 ''');
   }
@@ -685,6 +696,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T)
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -692,6 +704,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: covariant
       aliasedType: void Function(void Function(T))
 ''');
   }
@@ -720,6 +733,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
       aliasedType: T Function(T)
 ''');
   }
@@ -754,6 +768,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -761,6 +776,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: invariant
       aliasedType: T Function() Function(T)
 ''');
   }
@@ -789,6 +805,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function(int)
 ''');
   }
@@ -816,6 +833,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function<U>(int)
 ''');
   }
@@ -844,6 +862,7 @@ library
         #E0 X
           firstFragment: #F2
           bound: dynamic
+          variance: unrelated
       aliasedType: dynamic Function(dynamic)
 ''');
   }
@@ -921,6 +940,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: dynamic
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -948,6 +968,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -997,6 +1018,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: dynamic
+          variance: unrelated
       aliasedType: List<int>
 ''');
   }
@@ -1107,6 +1129,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T)
 ''');
   }
@@ -1140,6 +1163,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T)
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -1147,6 +1171,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: contravariant
       aliasedType: void Function(T) Function()
 ''');
   }
@@ -1174,6 +1199,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
 ''');
   }
@@ -1201,6 +1227,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: List<T> Function()
 ''');
   }
@@ -1234,6 +1261,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -1241,6 +1269,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: covariant
       aliasedType: T Function() Function()
 ''');
   }
@@ -1274,6 +1303,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T)
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -1281,6 +1311,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: covariant
       aliasedType: void Function(void Function(T))
 ''');
   }
@@ -1325,6 +1356,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F4
+          variance: unrelated
       aliasedType: void Function(A)
 ''');
   }
@@ -1359,6 +1391,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F3
+          variance: unrelated
       aliasedType: void Function(void Function())
 ''');
   }
@@ -1386,6 +1419,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
       aliasedType: T Function(T)
 ''');
   }
@@ -1419,6 +1453,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
     isSimplyBounded F2
       reference: <testLibrary>::@typeAlias::F2
@@ -1426,6 +1461,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: invariant
       aliasedType: T Function() Function(T)
 ''');
   }
@@ -1453,6 +1489,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function(int)
 ''');
   }
@@ -1480,6 +1517,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: List<void Function(T)>
 ''');
   }
@@ -1513,6 +1551,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: void Function(T)
     isSimplyBounded B
       reference: <testLibrary>::@typeAlias::B
@@ -1520,6 +1559,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: contravariant
       aliasedType: List<void Function(T)>
 ''');
   }
@@ -1547,6 +1587,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: List<T>
 ''');
   }
@@ -1580,6 +1621,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: Map<int, T>
     isSimplyBounded B
       reference: <testLibrary>::@typeAlias::B
@@ -1587,6 +1629,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: covariant
       aliasedType: List<Map<int, T>>
 ''');
   }
@@ -1614,6 +1657,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: (void Function(T), int)
 ''');
   }
@@ -1647,6 +1691,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: (void Function(T), int)
     isSimplyBounded B
       reference: <testLibrary>::@typeAlias::B
@@ -1654,6 +1699,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F4
+          variance: contravariant
       aliasedType: List<(void Function(T), int)>
 ''');
   }
@@ -1681,6 +1727,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: (T, int)
 ''');
   }
@@ -1708,6 +1755,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
       aliasedType: (T Function(T), int)
 ''');
   }
@@ -1735,6 +1783,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: (int, String)
 ''');
   }
@@ -1762,6 +1811,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: int Function<S>(List<S>, num Function<A>(A), T)
 ''');
   }
@@ -1856,6 +1906,7 @@ library
       typeParameters
         #E0 S
           firstFragment: #F8
+          variance: covariant
       aliasedType: S Function<T>(T)
 ''');
   }
@@ -2027,8 +2078,10 @@ library
         #E0 T
           firstFragment: #F2
           bound: U
+          variance: contravariant
         #E1 U
           firstFragment: #F3
+          variance: covariant
       aliasedType: U Function(T)
 ''');
   }
@@ -2182,6 +2235,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: dynamic
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -2232,6 +2286,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -2306,8 +2361,10 @@ library
       typeParameters
         #E0 A
           firstFragment: #F2
+          variance: contravariant
         #E1 B
           firstFragment: #F3
+          variance: covariant
       aliasedType: dynamic Function(A Function(B))
 ''');
   }
@@ -2380,6 +2437,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       aliasedType: dynamic Function(T)
 ''');
   }
@@ -2474,6 +2532,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T Function()
 ''');
   }
@@ -2548,8 +2607,10 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
         #E1 U
           firstFragment: #F3
+          variance: covariant
       aliasedType: U Function(T)
 ''');
   }
@@ -2598,9 +2659,11 @@ library
         #E0 T
           firstFragment: #F4
           bound: Object
+          variance: contravariant
         #E1 U
           firstFragment: #F5
           bound: D
+          variance: covariant
       aliasedType: U Function(T)
 ''');
   }
@@ -2631,6 +2694,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: dynamic
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -2661,6 +2725,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: List<dynamic>
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -2692,8 +2757,10 @@ library
         #E0 T
           firstFragment: #F2
           bound: List<U>
+          variance: contravariant
         #E1 U
           firstFragment: #F3
+          variance: covariant
       aliasedType: U Function(T)
 ''');
   }
@@ -2725,8 +2792,10 @@ library
         #E0 T
           firstFragment: #F2
           bound: U
+          variance: contravariant
         #E1 U
           firstFragment: #F3
+          variance: covariant
       aliasedType: U Function(T)
 ''');
   }
@@ -2814,6 +2883,7 @@ library
       typeParameters
         #E0 R
           firstFragment: #F3
+          variance: covariant
       aliasedType: R Function()
   functions
     isOriginDeclaration isStatic f1
@@ -2885,8 +2955,10 @@ library
       typeParameters
         #E0 T
           firstFragment: #F3
+          variance: covariant
         #E1 U
           firstFragment: #F4
+          variance: covariant
       aliasedType: Map<T, U>
   functions
     isOriginDeclaration isStatic f1
@@ -2957,6 +3029,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F3
+          variance: unrelated
       aliasedType: Never?
   functions
     isOriginDeclaration isStatic f1
@@ -3015,8 +3088,10 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
         #E1 U
           firstFragment: #F3
+          variance: covariant
       aliasedType: (T, U)
   functions
     isOriginDeclaration isStatic f
@@ -3068,6 +3143,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T
   functions
     isOriginDeclaration isStatic f
@@ -3196,6 +3272,7 @@ library
       typeParameters
         #E2 T
           firstFragment: #F8
+          variance: covariant
       aliasedType: A<int, T>
 ''');
   }
@@ -3294,6 +3371,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F11
+          variance: covariant
       aliasedType: A<T>?
 ''');
   }
@@ -3396,6 +3474,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F11
+          variance: covariant
       aliasedType: A<T?>
 ''');
   }
@@ -3555,6 +3634,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F9
+          variance: covariant
       aliasedType: T
 ''');
   }
@@ -4031,6 +4111,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F7
+          variance: covariant
       aliasedType: T
 ''');
   }
@@ -4477,6 +4558,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: Map<int, T>
   functions
     isOriginDeclaration isStatic f
@@ -4697,6 +4779,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T
   functions
     isOriginDeclaration isStatic f1
@@ -4766,6 +4849,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       aliasedType: T?
   functions
     isOriginDeclaration isStatic f1

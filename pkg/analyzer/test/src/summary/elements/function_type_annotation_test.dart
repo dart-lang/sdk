@@ -1408,6 +1408,7 @@ library
       typeParameters
         #E0 V2
           firstFragment: #F3
+          variance: covariant
       aliasedType: V2 Function()
 ''');
   }

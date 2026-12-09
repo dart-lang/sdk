@@ -1405,6 +1405,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: num
+          variance: contravariant
       aliasedType: dynamic Function(T)
   topLevelVariables
     isOriginDeclaration isStatic f
@@ -1584,6 +1585,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: num
+          variance: contravariant
       aliasedType: S Function<S>(T)
   topLevelVariables
     isOriginDeclaration isStatic f

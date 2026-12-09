@@ -3804,6 +3804,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -3831,6 +3832,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
