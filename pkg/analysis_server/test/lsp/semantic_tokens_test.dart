@@ -2397,14 +2397,11 @@ void f() {
 
   Future<void> test_typeAlias() async {
     var content = '''
-// @dart = 3.14
 typedef A = List<int>;
 typedef F = void Function();
-typedef G(int a);
 [!
 A? a;
 F? f;
-G? g;
 !]
 ''';
 
@@ -2413,6 +2410,21 @@ G? g;
       Token('a', .variable, [.declaration, .static]),
       Token('F', .type, [.functionTypeAlias]),
       Token('f', .variable, [.declaration, .static]),
+    ];
+
+    await _initializeAndVerifyTokensInRange(content, expected);
+  }
+
+  Future<void> test_typeAlias_legacy() async {
+    var content = '''
+// @dart = 3.14
+typedef G(int a);
+[!
+G? g;
+!]
+''';
+
+    var expected = [
       Token('G', .type, [.functionTypeAlias]),
       Token('g', .variable, [.declaration, .static]),
     ];
