@@ -1385,6 +1385,8 @@ class LibraryManifestPrinter extends ManifestPrinter {
     if (configuration.withElementManifests) {
       sink.withIndent(() {
         sink.writeFlags({
+          'hasConstructorsMadeNonConstByMixins':
+              item.flags.hasConstructorsMadeNonConstByMixins,
           'hasNonFinalField': item.hasNonFinalField,
           'isAbstract': item.flags.isAbstract,
           'isBase': item.flags.isBase,

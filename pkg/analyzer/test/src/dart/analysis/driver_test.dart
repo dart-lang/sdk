@@ -84996,6 +84996,705 @@ class X = A with M;
     );
   }
 
+  test_manifest_classTypeAlias_constructors_const_mixinField_add() async {
+    configuration
+      ..includeDefaultConstructors()
+      ..withElementManifests = true;
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+mixin M {}
+class B = A with M;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          new: #M1
+              flags: isConst isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              superConstructor: (dart:core, interfaceConstructor, Object, new) #M2
+        interface: #M3
+      B: #M4
+        flags: isMixinApplication isSimplyBounded
+        supertype: A @ package:test/test.dart
+        mixins
+          M @ package:test/test.dart
+        inheritedConstructors
+          new: #M1
+        interface: #M5
+    declaredMixins
+      M: #M6
+        flags: isSimplyBounded
+        superclassConstraints
+          Object @ dart:core
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+      M: #M6
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+mixin M {
+  final int x = 0;
+}
+class B = A with M;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          new: #M1
+              flags: isConst isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              superConstructor: (dart:core, interfaceConstructor, Object, new) #M2
+        interface: #M3
+      B: #M9(new)
+        flags: hasConstructorsMadeNonConstByMixins isMixinApplication isSimplyBounded
+        supertype: A @ package:test/test.dart
+        mixins
+          M @ package:test/test.dart
+        inheritedConstructors
+          new: #M1
+        interface: #M10(new)
+          map
+            x: #M11(new)
+          implemented
+            x: #M11(new)
+          superImplemented
+            [1]
+              x: #M11(new)
+          inherited
+            x: #M11(new)
+    declaredMixins
+      M: #M6
+        flags: isSimplyBounded
+        superclassConstraints
+          Object @ dart:core
+        declaredFields
+          x: #M12(new)
+            flags: hasInitializer isFinal isOriginDeclaration
+            type: int @ dart:core
+        declaredGetters
+          x: #M11(new)
+            flags: isOriginVariable isSimplyBounded
+            returnType: int @ dart:core
+        interface: #M13(new)
+          map
+            x: #M11(new)
+          implemented
+            x: #M11(new)
+    exportMapId: #M14(new)
+    exportMap
+      A: #M0
+      B: #M9(new)
+      M: #M6
+''',
+    );
+  }
+
+  test_manifest_classTypeAlias_constructors_const_mixinField_add_chain() async {
+    configuration.includeDefaultConstructors();
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+mixin M {}
+class B = A with M;
+mixin N {}
+class C = B with N;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M4
+      C: #M5
+        inheritedConstructors
+          new: #M1
+        interface: #M6
+    declaredMixins
+      M: #M7
+        interface: #M8
+      N: #M9
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      A: #M0
+      B: #M3
+      C: #M5
+      M: #M7
+      N: #M9
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+mixin M {
+  final int x = 0;
+}
+class B = A with M;
+mixin N {}
+class C = B with N;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M12(new)
+        inheritedConstructors
+          new: #M1
+        interface: #M13(new)
+          map
+            x: #M14(new)
+          implemented
+            x: #M14(new)
+          superImplemented
+            [1]
+              x: #M14(new)
+          inherited
+            x: #M14(new)
+      C: #M15(new)
+        inheritedConstructors
+          new: #M1
+        interface: #M16(new)
+          map
+            x: #M14(new)
+          implemented
+            x: #M14(new)
+          superImplemented
+            [0]
+              x: #M14(new)
+            [1]
+              x: #M14(new)
+          inherited
+            x: #M14(new)
+    declaredMixins
+      M: #M7
+        declaredFields
+          x: #M17(new)
+        declaredGetters
+          x: #M14(new)
+        interface: #M18(new)
+          map
+            x: #M14(new)
+          implemented
+            x: #M14(new)
+      N: #M9
+        interface: #M10
+    exportMapId: #M19(new)
+    exportMap
+      A: #M0
+      B: #M12(new)
+      C: #M15(new)
+      M: #M7
+      N: #M9
+''',
+    );
+  }
+
+  test_manifest_classTypeAlias_constructors_const_mixinField_add_externalLibrary() async {
+    configuration.includeDefaultConstructors();
+
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+mixin M {}
+''');
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+import 'a.dart';
+class B = A with M;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+    declaredMixins
+      M: #M3
+        interface: #M4
+    exportMapId: #M5
+    exportMap
+      A: #M0
+      M: #M3
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredClasses
+      B: #M6
+        inheritedConstructors
+          new: #M1
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      B: #M6
+''',
+      updatedCodeFile: a,
+      updatedCode: r'''
+class A {
+  const A();
+}
+mixin M {
+  final int x = 0;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H2(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+    declaredMixins
+      M: #M3
+        declaredFields
+          x: #M9(new)
+        declaredGetters
+          x: #M10(new)
+        interface: #M11(new)
+          map
+            x: #M10(new)
+          implemented
+            x: #M10(new)
+    exportMapId: #M5
+    exportMap
+      A: #M0
+      M: #M3
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  instanceChildrenIdsMismatch
+    libraryUri: package:test/a.dart
+    instanceName: M
+    childrenPropertyName: fields
+    expectedIds: []
+    actualIds: #M9(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H3(new)
+    declaredClasses
+      B: #M12(new)
+        inheritedConstructors
+          new: #M1
+        interface: #M13(new)
+          map
+            x: #M10(new)
+          implemented
+            x: #M10(new)
+          superImplemented
+            [1]
+              x: #M10(new)
+          inherited
+            x: #M10(new)
+    exportMapId: #M14(new)
+    exportMap
+      B: #M12(new)
+''',
+    );
+  }
+
+  test_manifest_classTypeAlias_constructors_const_mixinField_add_second() async {
+    configuration.includeDefaultConstructors();
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+mixin M {
+  final int x = 0;
+}
+class B = A with M;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M4
+          map
+            x: #M5
+          implemented
+            x: #M5
+          superImplemented
+            [1]
+              x: #M5
+          inherited
+            x: #M5
+    declaredMixins
+      M: #M6
+        declaredFields
+          x: #M7
+        declaredGetters
+          x: #M5
+        interface: #M8
+          map
+            x: #M5
+          implemented
+            x: #M5
+    exportMapId: #M9
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M6
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+mixin M {
+  final int x = 0;
+  final int y = 0;
+}
+class B = A with M;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M10(new)
+          map
+            x: #M5
+            y: #M11(new)
+          implemented
+            x: #M5
+            y: #M11(new)
+          superImplemented
+            [1]
+              x: #M5
+              y: #M11(new)
+          inherited
+            x: #M5
+            y: #M11(new)
+    declaredMixins
+      M: #M6
+        declaredFields
+          x: #M7
+          y: #M12(new)
+        declaredGetters
+          x: #M5
+          y: #M11(new)
+        interface: #M13(new)
+          map
+            x: #M5
+            y: #M11(new)
+          implemented
+            x: #M5
+            y: #M11(new)
+    exportMapId: #M9
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M6
+''',
+    );
+  }
+
+  test_manifest_classTypeAlias_constructors_const_mixinField_add_static() async {
+    configuration.includeDefaultConstructors();
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+mixin M {}
+class B = A with M;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+mixin M {
+  static int x = 0;
+}
+class B = A with M;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        declaredFields
+          x: #M8(new)
+        declaredGetters
+          x: #M9(new)
+        declaredSetters
+          x=: #M10(new)
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
+''',
+    );
+  }
+
+  test_manifest_classTypeAlias_constructors_const_mixinField_remove() async {
+    configuration.includeDefaultConstructors();
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+mixin M {
+  final int x = 0;
+}
+class B = A with M;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M4
+          map
+            x: #M5
+          implemented
+            x: #M5
+          superImplemented
+            [1]
+              x: #M5
+          inherited
+            x: #M5
+    declaredMixins
+      M: #M6
+        declaredFields
+          x: #M7
+        declaredGetters
+          x: #M5
+        interface: #M8
+          map
+            x: #M5
+          implemented
+            x: #M5
+    exportMapId: #M9
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M6
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+mixin M {}
+class B = A with M;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M10(new)
+        inheritedConstructors
+          new: #M1
+        interface: #M11(new)
+    declaredMixins
+      M: #M6
+        interface: #M12(new)
+    exportMapId: #M13(new)
+    exportMap
+      A: #M0
+      B: #M10(new)
+      M: #M6
+''',
+    );
+  }
+
+  test_manifest_classTypeAlias_constructors_notConst_mixinField_add() async {
+    configuration.includeDefaultConstructors();
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  A();
+}
+mixin M {}
+class B = A with M;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M4
+    declaredMixins
+      M: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
+''',
+      updatedCode: r'''
+class A {
+  A();
+}
+mixin M {
+  final int x = 0;
+}
+class B = A with M;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          new: #M1
+        interface: #M2
+      B: #M3
+        inheritedConstructors
+          new: #M1
+        interface: #M8(new)
+          map
+            x: #M9(new)
+          implemented
+            x: #M9(new)
+          superImplemented
+            [1]
+              x: #M9(new)
+          inherited
+            x: #M9(new)
+    declaredMixins
+      M: #M5
+        declaredFields
+          x: #M10(new)
+        declaredGetters
+          x: #M9(new)
+        interface: #M11(new)
+          map
+            x: #M9(new)
+          implemented
+            x: #M9(new)
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M3
+      M: #M5
+''',
+    );
+  }
+
   test_manifest_classTypeAlias_constructors_remove() async {
     await _runLibraryManifestScenario(
       initialCode: r'''

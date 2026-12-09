@@ -105,6 +105,8 @@ class ClassItem extends InterfaceItem<ClassElementImpl> {
   @override
   bool match(MatchContext context, ClassElementImpl element) {
     return super.match(context, element) &&
+        flags.hasConstructorsMadeNonConstByMixins ==
+            element.hasConstructorsMadeNonConstByMixins &&
         flags.isAbstract == element.isAbstract &&
         flags.isBase == element.isBase &&
         flags.isFinal == element.isFinal &&
@@ -1712,6 +1714,7 @@ sealed class VariableItem<E extends PropertyInducingElementImpl>
 }
 
 enum _ClassItemFlag {
+  hasConstructorsMadeNonConstByMixins,
   isAbstract,
   isBase,
   isFinal,
@@ -1809,6 +1812,9 @@ extension type _ClassItemFlags._(int _bits) implements _InterfaceItemFlags {
 
   factory encode(ClassElementImpl element) {
     var bits = _InterfaceItemFlags.encode(element)._bits;
+    if (element.hasConstructorsMadeNonConstByMixins) {
+      bits |= _maskFor(_ClassItemFlag.hasConstructorsMadeNonConstByMixins);
+    }
     if (element.isAbstract) {
       bits |= _maskFor(_ClassItemFlag.isAbstract);
     }
@@ -1835,6 +1841,10 @@ extension type _ClassItemFlags._(int _bits) implements _InterfaceItemFlags {
 
   factory read(BinaryReader reader) {
     return _ClassItemFlags._(reader.readUint30());
+  }
+
+  bool get hasConstructorsMadeNonConstByMixins {
+    return _has(_ClassItemFlag.hasConstructorsMadeNonConstByMixins);
   }
 
   bool get isAbstract {
@@ -2642,6 +2652,24 @@ extension type _VariableItemFlags._(int _bits) implements _ManifestItemFlags {
     var bit = _base + flag.index;
     assert(bit < 30);
     return 1 << bit;
+  }
+}
+
+extension on ClassElementImpl {
+  /// Whether this is a mixin application with a constructor that is not
+  /// `const`, although its super constructor is, because a mixin declares an
+  /// instance variable.
+  ///
+  /// A mixin application references its mixins only as types, so without
+  /// this, adding an instance variable to a mixin would not change the ID of
+  /// the mixin application.
+  bool get hasConstructorsMadeNonConstByMixins {
+    if (!isMixinApplication) {
+      return false;
+    }
+    return constructors.any((constructor) {
+      return !constructor.isConst && constructor.superConstructor!.isConst;
+    });
   }
 }
 
