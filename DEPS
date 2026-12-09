@@ -165,7 +165,7 @@ vars = {
   "download_chrome": False,
   "chrome_tag": "160.0.8195.7",
   "download_firefox": False,
-  "firefox_tag": "161.0",
+  "firefox_tag": "162.0",
 
   # Emscripten is used in dart2wasm tests.
   "download_emscripten": False,
