@@ -68,6 +68,40 @@ void main() {
     );
   });
 
+  testDartIntegration('sandbox handles error thrown from main()', (ctx) async {
+    await ctx.ws.writeFileFromText('main.dart', '''
+      void main() {
+        throw Exception('uncaught error in main'); // Line 2
+      }
+    ''');
+
+    await ctx.ws.writeFileFromText('pubspec.yaml', '''
+      name: pad
+      environment:
+        sdk: ^3.11.0
+    ''');
+    await ctx.ws.pub(command: 'get');
+    await ctx.sandbox.run('main.dart', mode: 'console');
+
+    await ctx.checkConsole(
+      .it()..like('''
+%Exception: uncaught error in main
+% throw_
+main.dart 2:% main%''', ignoreWhitespace: true),
+      level: .error,
+    );
+
+    // The program can be fixed and restarted.
+    await ctx.ws.writeFileFromText('main.dart', '''
+      void main() {
+        print('Hello after fixing main');
+      }
+    ''');
+    await ctx.sandbox.hotRestart();
+
+    await ctx.checkConsole(.it()..contains('Hello after fixing main'));
+  });
+
   testDartIntegration('sandbox handles unhandled promise rejection', (
     ctx,
   ) async {
