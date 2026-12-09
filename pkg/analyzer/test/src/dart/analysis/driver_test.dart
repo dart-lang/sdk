@@ -69206,6 +69206,233 @@ class B<T> implements A {
     );
   }
 
+  test_manifest_class_constructor_redirectedConstructor_factory_targetClass_final() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = B.bar;
+  factory A.foo2() = C.bar;
+}
+
+class B implements A {
+  B.bar();
+}
+
+class C implements A {
+  C.bar();
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+      C: #M7
+        declaredConstructors
+          bar: #M8
+        interface: #M9
+    exportMapId: #M10
+    exportMap
+      A: #M0
+      B: #M4
+      C: #M7
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = B.bar;
+  factory A.foo2() = C.bar;
+}
+
+class B implements A {
+  B.bar();
+}
+
+final class C implements A {
+  C.bar();
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M11(new)
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+      C: #M12(new)
+        declaredConstructors
+          bar: #M13(new)
+        interface: #M14(new)
+    exportMapId: #M15(new)
+    exportMap
+      A: #M0
+      B: #M4
+      C: #M12(new)
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_targetEnum_metadata() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+abstract class A {
+  factory A.foo1() = E1.bar;
+  factory A.foo2() = E2.bar;
+}
+enum E1 implements A {
+  a;
+  factory E1.bar() => a;
+}
+enum E2 implements A {
+  a;
+  factory E2.bar() => a;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+    declaredEnums
+      E1: #M4
+        declaredFields
+          a: #M5
+          values: #M6
+        declaredGetters
+          a: #M7
+          values: #M8
+        declaredConstructors
+          bar: #M9
+        interface: #M10
+          map
+            index: #M11
+          implemented
+            index: #M11
+          superImplemented
+            [0]
+              index: #M11
+          inherited
+            index: #M11
+      E2: #M12
+        declaredFields
+          a: #M13
+          values: #M14
+        declaredGetters
+          a: #M15
+          values: #M16
+        declaredConstructors
+          bar: #M17
+        interface: #M18
+          map
+            index: #M11
+          implemented
+            index: #M11
+          superImplemented
+            [0]
+              index: #M11
+          inherited
+            index: #M11
+    exportMapId: #M19
+    exportMap
+      A: #M0
+      E1: #M4
+      E2: #M12
+''',
+      updatedCode: r'''
+abstract class A {
+  factory A.foo1() = E1.bar;
+  factory A.foo2() = E2.bar;
+}
+enum E1 implements A {
+  a;
+  factory E1.bar() => a;
+}
+@deprecated
+enum E2 implements A {
+  a;
+  factory E2.bar() => a;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M20(new)
+        interface: #M3
+    declaredEnums
+      E1: #M4
+        declaredFields
+          a: #M5
+          values: #M6
+        declaredGetters
+          a: #M7
+          values: #M8
+        declaredConstructors
+          bar: #M9
+        interface: #M10
+          map
+            index: #M11
+          implemented
+            index: #M11
+          superImplemented
+            [0]
+              index: #M11
+          inherited
+            index: #M11
+      E2: #M21(new)
+        declaredFields
+          a: #M22(new)
+          values: #M23(new)
+        declaredGetters
+          a: #M24(new)
+          values: #M25(new)
+        declaredConstructors
+          bar: #M26(new)
+        interface: #M27(new)
+          map
+            index: #M11
+          implemented
+            index: #M11
+          superImplemented
+            [0]
+              index: #M11
+          inherited
+            index: #M11
+    exportMapId: #M28(new)
+    exportMap
+      A: #M0
+      E1: #M4
+      E2: #M21(new)
+''',
+    );
+  }
+
   test_manifest_class_constructor_redirectedConstructor_generic() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
@@ -69392,6 +69619,102 @@ class B extends A<int> {
     exportMap
       A: #M0
       B: #M4
+''',
+    );
+  }
+
+  test_manifest_class_constructor_superConstructor_superclass_final() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  A.foo();
+}
+
+class B {
+  B.foo();
+}
+
+class C extends B {
+  C.bar1() : super.foo();
+}
+
+class D extends A {
+  D.bar2() : super.foo();
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo: #M1
+        interface: #M2
+      B: #M3
+        declaredConstructors
+          foo: #M4
+        interface: #M5
+      C: #M6
+        declaredConstructors
+          bar1: #M7
+        interface: #M8
+      D: #M9
+        declaredConstructors
+          bar2: #M10
+        interface: #M11
+    exportMapId: #M12
+    exportMap
+      A: #M0
+      B: #M3
+      C: #M6
+      D: #M9
+''',
+      updatedCode: r'''
+class A {
+  A.foo();
+}
+
+final class B {
+  B.foo();
+}
+
+class C extends B {
+  C.bar1() : super.foo();
+}
+
+class D extends A {
+  D.bar2() : super.foo();
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo: #M1
+        interface: #M2
+      B: #M13(new)
+        declaredConstructors
+          foo: #M14(new)
+        interface: #M15(new)
+      C: #M16(new)
+        declaredConstructors
+          bar1: #M17(new)
+        interface: #M18(new)
+      D: #M9
+        declaredConstructors
+          bar2: #M10
+        interface: #M11
+    exportMapId: #M19(new)
+    exportMap
+      A: #M0
+      B: #M13(new)
+      C: #M16(new)
+      D: #M9
 ''',
     );
   }
@@ -86399,6 +86722,91 @@ const b = 0 as int;
     );
   }
 
+  test_manifest_constInitializer_extensionNamed_getter_extendedType() async {
+    // We use invalid constant expression, but it should not crash.
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+extension E1 on int {
+  int get foo => 0;
+}
+extension E2 on int {
+  int get bar => 0;
+}
+const a = 0.foo;
+const b = 0.bar;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredExtensions
+      E1: #M0
+        declaredFields
+          foo: #M1
+        declaredGetters
+          foo: #M2
+      E2: #M3
+        declaredFields
+          bar: #M4
+        declaredGetters
+          bar: #M5
+    declaredGetters
+      a: #M6
+      b: #M7
+    declaredVariables
+      a: #M8
+      b: #M9
+    exportMapId: #M10
+    exportMap
+      E1: #M0
+      E2: #M3
+      a: #M6
+      b: #M7
+    exportedExtensions: #M0 #M3
+''',
+      updatedCode: r'''
+extension E1 on int {
+  int get foo => 0;
+}
+extension E2 on num {
+  int get bar => 0;
+}
+const a = 0.foo;
+const b = 0.bar;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredExtensions
+      E1: #M0
+        declaredFields
+          foo: #M1
+        declaredGetters
+          foo: #M2
+      E2: #M11(new)
+        declaredFields
+          bar: #M12(new)
+        declaredGetters
+          bar: #M13(new)
+    declaredGetters
+      a: #M6
+      b: #M7
+    declaredVariables
+      a: #M8
+      b: #M14(new)
+    exportMapId: #M15(new)
+    exportMap
+      E1: #M0
+      E2: #M11(new)
+      a: #M6
+      b: #M7
+    exportedExtensions: #M0 #M11(new)
+''',
+    );
+  }
+
   test_manifest_constInitializer_extensionNamed_operator_unaryMinus() async {
     configuration.withElementManifests = true;
 
@@ -92969,6 +93377,147 @@ extension type E(int it) {
     exportMapId: #M8
     exportMap
       E: #M0
+''',
+    );
+  }
+
+  test_manifest_extensionType_constructor_redirectedConstructor_factory_targetExtensionType_interfaces() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+extension type A(int it) {
+  factory A.foo1(int it) = B.bar;
+  factory A.foo2(int it) = C.bar;
+}
+
+extension type B(int it) implements A {
+  B.bar(this.it);
+}
+
+extension type C(int it) implements A {
+  C.bar(this.it);
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredExtensionTypes
+      A: #M0
+        declaredFields
+          it: #M1
+        declaredGetters
+          it: #M2
+        declaredConstructors
+          foo1: #M3
+          foo2: #M4
+        interface: #M5
+          map
+            it: #M2
+          implemented
+            it: #M2
+      B: #M6
+        declaredFields
+          it: #M7
+        declaredGetters
+          it: #M8
+        declaredConstructors
+          bar: #M9
+        interface: #M10
+          map
+            it: #M8
+          implemented
+            it: #M8
+          inherited
+            it: #M2
+      C: #M11
+        declaredFields
+          it: #M12
+        declaredGetters
+          it: #M13
+        declaredConstructors
+          bar: #M14
+        interface: #M15
+          map
+            it: #M13
+          implemented
+            it: #M13
+          inherited
+            it: #M2
+    exportMapId: #M16
+    exportMap
+      A: #M0
+      B: #M6
+      C: #M11
+''',
+      updatedCode: r'''
+extension type A(int it) {
+  factory A.foo1(int it) = B.bar;
+  factory A.foo2(int it) = C.bar;
+}
+
+extension type B(int it) implements A {
+  B.bar(this.it);
+}
+
+extension type C(int it) implements A, Comparable<num> {
+  C.bar(this.it);
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredExtensionTypes
+      A: #M0
+        declaredFields
+          it: #M1
+        declaredGetters
+          it: #M2
+        declaredConstructors
+          foo1: #M3
+          foo2: #M17(new)
+        interface: #M5
+          map
+            it: #M2
+          implemented
+            it: #M2
+      B: #M6
+        declaredFields
+          it: #M7
+        declaredGetters
+          it: #M8
+        declaredConstructors
+          bar: #M9
+        interface: #M10
+          map
+            it: #M8
+          implemented
+            it: #M8
+          inherited
+            it: #M2
+      C: #M18(new)
+        declaredFields
+          it: #M19(new)
+        declaredGetters
+          it: #M20(new)
+        declaredConstructors
+          bar: #M21(new)
+        interface: #M22(new)
+          map
+            compareTo: #M23(new)
+            it: #M20(new)
+          implemented
+            compareTo: #M23(new)
+            it: #M20(new)
+          inherited
+            compareTo: #M23(new)
+            it: #M2
+    exportMapId: #M24(new)
+    exportMap
+      A: #M0
+      B: #M6
+      C: #M18(new)
 ''',
     );
   }

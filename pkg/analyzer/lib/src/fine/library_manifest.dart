@@ -1823,21 +1823,21 @@ class _LibraryMatch {
       switch (element) {
         case ClassElementImpl():
           if (!_matchClass(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case EnumElementImpl():
           if (!_matchEnum(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case ExtensionElementImpl():
           if (name != null) {
             if (!_matchExtension(name: name, element: element)) {
-              structureMismatched.add(element);
+              _addMismatchedInstance(element);
             }
           }
         case ExtensionTypeElementImpl():
           if (!_matchExtensionType(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case GetterElementImpl():
           if (!_matchTopGetter(name: name, element: element)) {
@@ -1845,7 +1845,7 @@ class _LibraryMatch {
           }
         case MixinElementImpl():
           if (!_matchMixin(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case SetterElementImpl():
           if (!_matchTopSetter(name: name, element: element)) {
@@ -1882,6 +1882,23 @@ class _LibraryMatch {
       referencingElementsMap.add(referencedElement, element);
     }
     refExternalIds.addAll(matchContext.externalIds);
+  }
+
+  /// Records [element] and its members as mismatched.
+  ///
+  /// The members of a mismatched element are not matched, so they get new
+  /// IDs too, and an item that references a member but not the element, such
+  /// as a redirecting constructor, must get a new ID.
+  void _addMismatchedInstance(InstanceElementImpl element) {
+    structureMismatched
+      ..add(element)
+      ..addAll(element.fields)
+      ..addAll(element.getters)
+      ..addAll(element.setters)
+      ..addAll(element.methods);
+    if (element is InterfaceElementImpl) {
+      structureMismatched.addAll(element.constructors);
+    }
   }
 
   bool _matchClass({
