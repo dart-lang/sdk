@@ -69138,6 +69138,128 @@ class B implements A {
     );
   }
 
+  test_manifest_class_constructor_redirectedConstructor_factory_generic() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1(int _) = B<int>.bar1;
+  factory A.foo2(int _) = B<int>.bar2;
+}
+
+class B<T> implements A {
+  B.bar1(int _);
+  B.bar2(int _);
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar1: #M5
+          bar2: #M6
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1(int _) = B<int>.bar1;
+  factory A.foo2(int _) = B<int>.bar2;
+}
+
+class B<T> implements A {
+  B.bar1(int _);
+  B.bar2(double _);
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M9(new)
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar1: #M5
+          bar2: #M10(new)
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_generic() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A<T> {
+  A.foo1(int _);
+  A.foo2(int _);
+  A.foo3(int _) : this.foo1(0);
+  A.foo4(int _) : this.foo2(0);
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+          foo3: #M3
+          foo4: #M4
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+''',
+      updatedCode: r'''
+class A<T> {
+  A.foo1(int _);
+  A.foo2(double _);
+  A.foo3(int _) : this.foo1(0);
+  A.foo4(int _) : this.foo2(0);
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M7(new)
+          foo3: #M3
+          foo4: #M8(new)
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+''',
+    );
+  }
+
   test_manifest_class_constructor_superConstructor() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
@@ -69179,6 +69301,74 @@ class A {
 }
 
 class B extends A {
+  B.bar1(int _) : super.foo1();
+  B.bar2(int _) : super.foo2();
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M9(new)
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar1: #M5
+          bar2: #M10(new)
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+    );
+  }
+
+  test_manifest_class_constructor_superConstructor_generic() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A<T> {
+  A.foo1(int _);
+  A.foo2(int _);
+}
+
+class B extends A<int> {
+  B.bar1(int _) : super.foo1();
+  B.bar2(int _) : super.foo2();
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar1: #M5
+          bar2: #M6
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+      updatedCode: r'''
+class A<T> {
+  A.foo1(int _);
+  A.foo2(double _);
+}
+
+class B extends A<int> {
   B.bar1(int _) : super.foo1();
   B.bar2(int _) : super.foo2();
 }
@@ -85972,6 +86162,60 @@ class A {
   A.named(int _);
 }
 const a = A.named();
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          named: #M6(new)
+        interface: #M2
+    declaredGetters
+      a: #M3
+    declaredVariables
+      a: #M7(new)
+    exportMapId: #M5
+    exportMap
+      A: #M0
+      a: #M3
+''',
+    );
+  }
+
+  test_manifest_constInitializer_constructorName_named_generic() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A<T> {
+  A.named();
+}
+const a = A<int>.named();
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          named: #M1
+        interface: #M2
+    declaredGetters
+      a: #M3
+    declaredVariables
+      a: #M4
+    exportMapId: #M5
+    exportMap
+      A: #M0
+      a: #M3
+''',
+      updatedCode: r'''
+class A<T> {
+  A.named(int _);
+}
+const a = A<int>.named();
 ''',
       expectedUpdatedEvents: r'''
 [operation] linkLibraryCycle

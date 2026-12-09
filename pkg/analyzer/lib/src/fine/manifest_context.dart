@@ -182,6 +182,13 @@ final class ManifestElement {
   /// If [element] matches this description, records the reference and id.
   /// If not, returns `false`, it is a mismatch anyway.
   bool match(MatchContext context, Element element) {
+    // Record the declaration, not a member of an instantiation such as
+    // `B<int>.named`: the elements that get new IDs are declarations, and
+    // references to them are looked up by identity.
+    if (element is SubstitutedElementImpl) {
+      element = element.baseElement;
+    }
+
     Element givenTopLevelElement;
     Element? givenMemberElement;
     var manifestEnclosingElement = element.manifestEnclosingElement;
