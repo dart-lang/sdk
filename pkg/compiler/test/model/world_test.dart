@@ -7,6 +7,7 @@ library world_test;
 import 'package:compiler/src/elements/names.dart';
 import 'package:expect/async_helper.dart';
 import 'package:expect/expect.dart';
+import 'package:compiler/src/commandline_options.dart';
 import 'package:compiler/src/common/elements.dart';
 import 'package:compiler/src/common/names.dart';
 import 'package:compiler/src/elements/entities.dart';
@@ -32,7 +33,8 @@ void main() {
 }
 
 testClassSets() async {
-  var env = await TypeEnvironment.create(r"""
+  var env = await TypeEnvironment.create(
+    r"""
       import 'dart:html' as html;
 
       mixin class A implements X {}
@@ -56,7 +58,10 @@ testClassSets() async {
         html.window;
         html.Worker('');
       }
-      """, testBackendWorld: true);
+      """,
+    testBackendWorld: true,
+    options: [Flags.deprecatedJsInterop],
+  );
   JClosedWorld closedWorld = env.jClosedWorld;
   ElementEnvironment elementEnvironment = closedWorld.elementEnvironment;
 
@@ -368,7 +373,8 @@ testProperties() async {
 }
 
 testNativeClasses() async {
-  var env = await TypeEnvironment.create(r"""
+  var env = await TypeEnvironment.create(
+    r"""
       import 'dart:html' as html;
       main() {
         html.window; // Creates 'Window'.
@@ -376,7 +382,10 @@ testNativeClasses() async {
         html.CanvasElement() // Creates CanvasElement
             ..getContext(''); // Creates CanvasRenderingContext2D
       }
-      """, testBackendWorld: true);
+      """,
+    testBackendWorld: true,
+    options: [Flags.deprecatedJsInterop],
+  );
   JClosedWorld closedWorld = env.jClosedWorld;
   ElementEnvironment elementEnvironment = closedWorld.elementEnvironment;
   LibraryEntity dart_html = elementEnvironment.lookupLibrary(Uris.dartHtml)!;

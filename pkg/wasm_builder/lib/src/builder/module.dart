@@ -27,9 +27,8 @@ class ModuleBuilder with Builder<ir.Module> {
 
   final String moduleName;
   final Uri? sourceMapUrl;
-  final List<int> watchPoints;
   final DebugInfoTables? debugInfoTables;
-  late final TypesBuilder types;
+  final TypesBuilder types;
   late final functions = FunctionsBuilder(this);
   late final elements = ElementsBuilder(this);
   late final tables = TablesBuilder(module);
@@ -51,19 +50,16 @@ class ModuleBuilder with Builder<ir.Module> {
 
   /// Create a new, initially empty, module.
   ///
-  /// The [watchPoints] is a list of byte offsets within the final module of
-  /// bytes to watch. When the module is serialized, the stack traces leading
-  /// to the production of all watched bytes are printed. This can be used to
-  /// debug runtime errors happening at specific offsets within the module.
+  /// When building multiple modules that exchange WasmGC types, pass a shared
+  /// [types] builder so all modules canonicalize and emit identical recursion
+  /// groups.
   ModuleBuilder(
     this.moduleName,
     this.sourceMapUrl, {
-    ModuleBuilder? parent,
-    this.watchPoints = const [],
+    TypesBuilder? types,
     this.allowRelaxedSimd = false,
-  }) : debugInfoTables = sourceMapUrl == null ? null : DebugInfoTables() {
-    types = TypesBuilder(parent: parent?.types);
-  }
+  }) : types = types ?? TypesBuilder(),
+       debugInfoTables = sourceMapUrl == null ? null : DebugInfoTables();
 
   void addCustomSection(String name, Uint8List data) {
     _extraCustomSections.add(ExtraCustomSection(name, data));
@@ -112,6 +108,7 @@ class ModuleBuilder with Builder<ir.Module> {
       finalTables,
       finalGlobals,
       finalTags,
+      finalElements,
     );
     final finalDataSegments = dataSegments.build();
     final imports = ir.Imports(
@@ -134,7 +131,6 @@ class ModuleBuilder with Builder<ir.Module> {
       finalTypes,
       finalDataSegments,
       imports,
-      watchPoints,
       sourceMapUrl,
       _extraCustomSections,
       debugInfoTables,

@@ -308,6 +308,10 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
     : class_table_(nullptr),
       cached_class_table_table_(nullptr),
       object_store_(object_store),
+#if !defined(DART_PRECOMPILED_RUNTIME)
+      cached_class_table_bases_(nullptr),
+      cached_class_table_bases_ta_(nullptr),
+#endif
       class_table_allocator_(),
       embedder_data_(embedder_data),
       thread_pool_(),
@@ -382,6 +386,10 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
   heap_walk_class_table_ = class_table_ =
       new ClassTable(&class_table_allocator_);
   cached_class_table_table_.store(class_table_->table());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  cached_class_table_bases_.store(class_table_->bases());
+  cached_class_table_bases_ta_.store(class_table_->bases_ta());
+#endif
   memset(&native_assets_api_, 0, sizeof(NativeAssetsApi));
 
   Roots::SetCurrent(roots());
@@ -2519,12 +2527,20 @@ void Isolate::RunAndCleanupFinalizersOnShutdown() {
       GrowableObjectArray::Handle(stack_zone.GetZone(), finalizers_);
   if (!finalizers.IsNull()) {
     const intptr_t num_finalizers = finalizers.Length();
+    auto& element = Object::Handle(stack_zone.GetZone());
     auto& weak_reference = WeakReference::Handle(stack_zone.GetZone());
     auto& finalizer = FinalizerBase::Handle(stack_zone.GetZone());
     auto& current_entry = FinalizerEntry::Handle(stack_zone.GetZone());
     auto& all_entries = Set::Handle(stack_zone.GetZone());
     for (int i = 0; i < num_finalizers; i++) {
-      weak_reference ^= finalizers.At(i);
+      // The list of finalizers and each finalizer's set of entries are grown
+      // by Dart code that can be interrupted by Isolate.kill with
+      // Isolate.immediate. A kill between the length update and the store
+      // leaves a slot that is still null, so skip anything that is not the
+      // expected object.
+      element = finalizers.At(i);
+      if (!element.IsWeakReference()) continue;
+      weak_reference ^= element.ptr();
       finalizer ^= weak_reference.target();
       if (!finalizer.IsNull()) {
         if (finalizer.isolate() == this) {
@@ -2545,7 +2561,9 @@ void Isolate::RunAndCleanupFinalizersOnShutdown() {
           all_entries = finalizer.all_entries();
           Set::Iterator iterator(all_entries);
           while (iterator.MoveNext()) {
-            current_entry ^= iterator.CurrentKey();
+            element = iterator.CurrentKey();
+            if (!element.IsFinalizerEntry()) continue;
+            current_entry ^= element.ptr();
             native_finalizer.RunCallback(current_entry, "Isolate shutdown");
           }
         }
@@ -3952,6 +3970,10 @@ void IsolateGroup::CloneClassTableForReload() {
   RELEASE_ASSERT(class_table_ == heap_walk_class_table_);
   class_table_ = class_table_->Clone();
   set_cached_class_table_table(nullptr);
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  set_cached_class_table_bases(nullptr);
+  set_cached_class_table_bases_ta(nullptr);
+#endif
 }
 
 void IsolateGroup::RestoreOriginalClassTable() {
@@ -3959,6 +3981,10 @@ void IsolateGroup::RestoreOriginalClassTable() {
   class_table_allocator_.Free(class_table_);
   class_table_ = heap_walk_class_table_;
   set_cached_class_table_table(class_table_->table());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  set_cached_class_table_bases(class_table_->bases());
+  set_cached_class_table_bases_ta(class_table_->bases_ta());
+#endif
 }
 
 void IsolateGroup::DropOriginalClassTable() {
@@ -3966,6 +3992,10 @@ void IsolateGroup::DropOriginalClassTable() {
   class_table_allocator_.Free(heap_walk_class_table_);
   heap_walk_class_table_ = class_table_;
   set_cached_class_table_table(class_table_->table());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  set_cached_class_table_bases(class_table_->bases());
+  set_cached_class_table_bases_ta(class_table_->bases_ta());
+#endif
 }
 #endif
 

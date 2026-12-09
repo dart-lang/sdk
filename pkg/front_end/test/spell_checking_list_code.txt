@@ -82,6 +82,7 @@ apis
 app
 apparently
 applicable
+approximated
 approximation
 apps
 arbiter
@@ -107,6 +108,7 @@ aspect
 aspx
 asserting
 assigning
+assignment's
 assigns
 association
 assured
@@ -253,6 +255,7 @@ carrier
 carrying
 cascade's
 cascades
+case's
 casing
 cast
 casted
@@ -361,6 +364,7 @@ condensed
 config
 configs
 configured
+confirm
 confuses
 confusing
 connecting
@@ -378,6 +382,7 @@ constraining
 construct's
 consult
 consulted
+consults
 consumers
 consumption
 container
@@ -391,6 +396,7 @@ contrary
 contribute
 conveniently
 convention
+converse
 conversely
 conversions
 converter
@@ -489,6 +495,7 @@ demands
 demangle
 demangled
 demonstrated
+demotes
 dep
 depended
 dependency's
@@ -676,6 +683,7 @@ exhausted
 exhaustively
 exhaustiveness
 exhausts
+existed
 existence
 existentially
 exp
@@ -739,6 +747,7 @@ fishythefish
 fits
 fixnum
 fleshed
+floating
 floitsch
 floor
 flowed
@@ -817,10 +826,12 @@ goto
 gotos
 gradually
 grand
+grandparent
 granted
 granularity
 graphs
 great
+group's
 grouper
 growability
 growth
@@ -917,6 +928,7 @@ incomparable
 inconsistency
 increased
 increasing
+increment's
 incrementally
 incremented
 incrementing
@@ -1116,6 +1128,7 @@ logs
 lookahead
 loopback
 losing
+loss
 lots
 lp
 lparen
@@ -1151,6 +1164,7 @@ manipulating
 manipulation
 manipulations
 manner
+map's
 markdown
 masking
 masks
@@ -1221,6 +1235,8 @@ nameless
 namer
 nano
 nanosecond
+narrowed
+narrows
 native\$
 natively
 nativewrappers
@@ -1290,6 +1306,7 @@ occasionally
 occupied
 occupy
 offending
+ofs
 ogham
 okay
 oked
@@ -1337,6 +1354,7 @@ overview
 overwrite
 overwriting
 ownership
+owning
 p
 par
 parallel
@@ -1359,6 +1377,7 @@ patterned
 patterns
 paulberry
 pause
+paused
 pay
 payload
 payloads
@@ -1466,6 +1485,7 @@ promotability
 proof
 prop
 property's
+proportional
 proposal
 propose
 proposed
@@ -1556,6 +1576,7 @@ recalculating
 recalculation
 recall
 recalls
+recasts
 received
 receivers
 receives
@@ -1604,6 +1625,7 @@ regenerations
 region's
 regis
 registering
+regressions
 rehash
 reified
 reindexed
@@ -1651,6 +1673,8 @@ requesting
 requests
 requirement
 res
+reserve
+reserves
 resident
 residue
 resource
@@ -1662,6 +1686,7 @@ restoring
 restriction
 restricts
 resumed
+resuming
 ret
 retrieval
 reusage
@@ -1770,6 +1795,7 @@ shas
 shelf
 shifts
 ship
+shipped
 shl
 shortening
 shortest
@@ -1830,6 +1856,7 @@ sparse
 spawn
 spawned
 spawns
+speaking
 spec
 spec'ed
 specialization
@@ -1908,6 +1935,7 @@ subexpression
 subexpression's
 subexpressions
 subgraph
+submap
 subname
 subnode
 subnodes
@@ -1999,6 +2027,7 @@ telemetry
 tell
 tells
 temp
+templates
 temporaries
 temps
 tempting
@@ -2078,6 +2107,8 @@ transitioning
 transitively
 translation
 traversal
+traversal's
+traversals
 traverse
 traverses
 traversing

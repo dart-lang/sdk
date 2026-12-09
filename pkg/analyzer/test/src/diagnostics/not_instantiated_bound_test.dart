@@ -116,7 +116,7 @@ class A<T extends void Function<U extends A>()> {}
 
   test_class_recursion_typedef_notInstantiated() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef F(C value);
+typedef F = Function(C value);
 //      ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
 class C<T extends F> {}
@@ -130,7 +130,7 @@ class D<T extends C> {}
 
   test_class_typedef_instantiated() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef void F<T extends int>();
+typedef F<T extends int> = void Function();
 class C<T extends F> {}
 ''');
   }
@@ -169,8 +169,8 @@ class C<T extends List<A>> {}
   test_typedef_argument_notInstantiated() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<K, V extends List<K>> {}
-typedef void F<T extends A>();
-//                       ^
+typedef F<T extends A> = void Function();
+//                  ^
 // [diag.notInstantiatedBound] Type parameter bound types must be instantiated.
 ''');
   }
@@ -178,8 +178,8 @@ typedef void F<T extends A>();
   test_typedef_argumentDeep_notInstantiated() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<K, V extends List<List<K>>> {}
-typedef void F<T extends A>();
-//                       ^
+typedef F<T extends A> = void Function();
+//                  ^
 // [diag.notInstantiatedBound] Type parameter bound types must be instantiated.
 ''');
   }
@@ -187,15 +187,15 @@ typedef void F<T extends A>();
   test_typedef_class_instantiated() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C<T extends int> {}
-typedef void F<T extends C>();
+typedef F<T extends C> = void Function();
 ''');
   }
 
   test_typedef_direct_notInstantiated() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<K, V extends K> {}
-typedef void F<T extends A>();
-//                       ^
+typedef F<T extends A> = void Function();
+//                  ^
 // [diag.notInstantiatedBound] Type parameter bound types must be instantiated.
 ''');
   }

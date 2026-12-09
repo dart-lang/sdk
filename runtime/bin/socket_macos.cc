@@ -259,11 +259,6 @@ intptr_t ServerSocket::CreateUnixDomainBindListen(const RawAddr& addr,
   return fd;
 }
 
-bool ServerSocket::StartAccept(intptr_t fd) {
-  USE(fd);
-  return true;
-}
-
 intptr_t ServerSocket::Accept(intptr_t fd) {
   intptr_t socket;
   RawAddr client_addr;

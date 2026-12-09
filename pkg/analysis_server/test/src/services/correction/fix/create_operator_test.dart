@@ -482,6 +482,7 @@ void f(A a) {
 
   Future<void> test_ordinaryTarget_targetIsFunctionType() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef A();
 void f() {
   A + 0;

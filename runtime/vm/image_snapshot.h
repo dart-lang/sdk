@@ -91,6 +91,12 @@ class Image : public ValueObject {
   // (GUID and age) of the PDB for PE images.
   OS::BuildId build_id() const;
 
+#if defined(DART_PRECOMPILED_RUNTIME) && defined(DART_HOST_OS_WINDOWS)
+  // Returns the build ID of the PE image starting at [image], which is the
+  // signature of its PDB, or no data if it has none.
+  static OS::BuildId PEBuildId(const uint8_t* image);
+#endif
+
   // Returns whether this instructions section was directly compiled to a shared
   // object. Only valid for instructions images from precompiled snapshots.
   bool compiled_to_shared_object() const;
@@ -655,6 +661,8 @@ class ImageWriter : public ValueObject {
   // Writes a sequence of bytes of length [size] from address [bytes] to the
   // section contents.
   virtual intptr_t WriteBytes(const void* bytes, intptr_t size) = 0;
+  // Writes [count] copies of [fill_byte] to the section contents.
+  virtual intptr_t WriteFill(intptr_t count, uint8_t fill_byte = 0) = 0;
   // Pads the section contents to a given alignment with zeroes.
   virtual intptr_t Align(intptr_t alignment,
                          intptr_t offset,
@@ -860,6 +868,7 @@ class AssemblyImageWriter : public ImageWriter {
   virtual void ExitSection(ProgramSection name, intptr_t size);
   virtual intptr_t WriteTargetWord(word value);
   virtual intptr_t WriteBytes(const void* bytes, intptr_t size);
+  virtual intptr_t WriteFill(intptr_t count, uint8_t fill_byte = 0);
   virtual intptr_t Align(intptr_t alignment,
                          intptr_t offset,
                          intptr_t position);
@@ -878,6 +887,10 @@ class AssemblyImageWriter : public ImageWriter {
                              const char* symbol,
                              intptr_t offset);
   virtual void AddDataSymbol(const char* symbol, intptr_t offset, size_t size);
+
+  // Writes the debugging information as CodeView records, which the linker
+  // puts in the PDB.
+  void WriteCodeView();
 
   BaseWriteStream* const assembly_stream_;
   Dwarf* const assembly_dwarf_;
@@ -928,6 +941,7 @@ class BlobImageWriter : public ImageWriter {
   virtual void ExitSection(ProgramSection name, intptr_t size);
   virtual intptr_t WriteTargetWord(word value);
   virtual intptr_t WriteBytes(const void* bytes, intptr_t size);
+  virtual intptr_t WriteFill(intptr_t count, uint8_t fill_byte = 0);
   virtual intptr_t Align(intptr_t alignment,
                          intptr_t offset,
                          intptr_t position);

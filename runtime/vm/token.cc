@@ -8,20 +8,13 @@
 
 namespace dart {
 
-#define TOKEN_NAME(t, s, p, a) #t,
-const char* const Token::name_[] = {DART_TOKEN_LIST(TOKEN_NAME)
-                                        DART_KEYWORD_LIST(TOKEN_NAME)};
+#define TOKEN_NAME(t, s) #t,
+const char* const Token::name_[] = {DART_TOKEN_LIST(TOKEN_NAME)};
 #undef TOKEN_NAME
 
-#define TOKEN_STRING(t, s, p, a) s,
-const char* const Token::tok_str_[] = {DART_TOKEN_LIST(TOKEN_STRING)
-                                           DART_KEYWORD_LIST(TOKEN_STRING)};
+#define TOKEN_STRING(t, s) s,
+const char* const Token::tok_str_[] = {DART_TOKEN_LIST(TOKEN_STRING)};
 #undef TOKEN_STRING
-
-#define TOKEN_ATTRIBUTE(t, s, p, a) a,
-const Token::Attribute Token::attributes_[] = {
-    DART_TOKEN_LIST(TOKEN_ATTRIBUTE) DART_KEYWORD_LIST(TOKEN_ATTRIBUTE)};
-#undef TOKEN_ATTRIBUTE
 
 bool Token::IsBinaryOperator(Token::Kind token) {
   switch (token) {

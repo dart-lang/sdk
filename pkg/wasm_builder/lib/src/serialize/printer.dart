@@ -265,16 +265,28 @@ class ModulePrinter {
       }
     }
 
+    // With a type filter, a recursion group that has a type matching the
+    // filter is printed as a whole. Members that do not match the filter (e.g.
+    // brand types) are printed without their constituents.
+    if (settings.typeFilters.isNotEmpty) {
+      for (final group in _module.types.groups) {
+        final hasMatch = typeNamer
+            .filter(group.types, settings.printTypeConstituents)
+            .isNotEmpty;
+        if (hasMatch) group.types.forEach(enqueueType);
+      }
+    }
+
     final mp = IndentPrinter();
     mp.writeln('(module \$${_module.moduleName}');
     mp.withIndent(() {
-      final groups = _module.types.recursionGroups
-          .where((group) => group.any(_types.containsKey))
+      final groups = _module.types.groups
+          .where((group) => group.types.any(_types.containsKey))
           .toList();
       if (settings.printInSortedOrder) {
         groups.sort((a, b) {
           final firstA = typeNamer.name(
-            a.firstWhere(
+            a.types.firstWhere(
               (t) => !typeNamer
                   .name(t, activateOnReferenceCallback: false)
                   .startsWith('\$brand'),
@@ -282,7 +294,7 @@ class ModulePrinter {
             activateOnReferenceCallback: false,
           );
           final firstB = typeNamer.name(
-            b.firstWhere(
+            b.types.firstWhere(
               (t) => !typeNamer
                   .name(t, activateOnReferenceCallback: false)
                   .startsWith('\$brand'),
@@ -294,7 +306,7 @@ class ModulePrinter {
       }
 
       for (final group in groups) {
-        final filtered = group.where(_types.containsKey).toList();
+        final filtered = group.types.where(_types.containsKey).toList();
         if (filtered.isNotEmpty) {
           if (filtered.length == 1) {
             mp.write(_types[filtered.single]!);
@@ -929,12 +941,7 @@ class TypeNamer extends Namer<ir.DefType> {
 
   @override
   String name(ir.DefType type, {bool activateOnReferenceCallback = true}) {
-    return super._name(
-      type,
-      type is ir.DataType ? type.name : null,
-      'type',
-      activateOnReferenceCallback,
-    );
+    return super._name(type, type.name, 'type', activateOnReferenceCallback);
   }
 }
 

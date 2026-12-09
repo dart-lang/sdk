@@ -222,6 +222,7 @@ class DartNativeAssetsBuilder {
       linkModePreference: LinkModePreference.dynamic,
       targetArchitecture: target.architecture,
       macOS: _macOSConfig,
+      android: _androidConfig,
       cCompiler: _cCompilerConfig,
       sanitizer: switch (sanitizer) {
         null || compile.Sanitizer.none => null,
@@ -285,7 +286,16 @@ class DartNativeAssetsBuilder {
   final Target target;
 
   late final _macOSConfig = target.os == OS.macOS
-      ? MacOSCodeConfig(targetVersion: minimumSupportedMacOSVersion)
+      ? MacOSCodeConfig(
+          deploymentVersion: AppleVersion(minimumSupportedMacOSVersion),
+        )
+      : null;
+
+  // Hooks such as `package:sqlite3` require an Android config when the target
+  // OS is Android. This happens when `dart run` itself runs on an Android
+  // device (a Dart SDK built for Android), where the target is the host.
+  late final _androidConfig = target.os == OS.android
+      ? AndroidCodeConfig(targetNdkApi: minimumSupportedAndroidNdkApi)
       : null;
 
   late final _cCompilerConfig = _getCCompilerConfig(target.os);

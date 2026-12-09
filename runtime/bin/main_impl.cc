@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include <cerrno>
+#include <cstddef>
 #include <memory>
 #include <utility>
 
@@ -72,14 +73,66 @@ static bool kernel_isolate_is_running = false;
 
 static Dart_Isolate main_isolate = nullptr;
 
-#if defined(DART_PRECOMPILED_RUNTIME) && defined(DART_CLI_RUNTIME) &&          \
-    defined(DART_HOST_OS_LINUX)
+#if defined(DART_PRECOMPILED_RUNTIME) && defined(DART_HOST_OS_LINUX)
+static constexpr uint32_t kCliBundleNoteType = 0x44434c49;  // 'DCLI'
+static constexpr size_t kCliBundleFallbackCapacity = 512;
+
+struct CliBundleNote {
+  uint32_t namesz;
+  uint32_t descsz;
+  uint32_t type;
+  char name[12];
+  uint8_t magic[8];
+  uint8_t enabled;
+  uint8_t reserved[5];
+  uint16_t fallback_len;
+  char fallback_path[kCliBundleFallbackCapacity];
+};
+static_assert(offsetof(CliBundleNote, magic) == 24);
+static_assert(offsetof(CliBundleNote, enabled) == 32);
+static_assert(offsetof(CliBundleNote, fallback_len) == 38);
+static_assert(offsetof(CliBundleNote, fallback_path) == 40);
+static_assert(sizeof(CliBundleNote) == 552);
+
+#if defined(__clang__)
+#define DART_CLI_BUNDLE_NOTE_ATTR                                              \
+  __attribute__((used, aligned(4), section(".note.dart.cli"),                  \
+                 no_sanitize("address")))
+#else
+#define DART_CLI_BUNDLE_NOTE_ATTR                                              \
+  __attribute__((used, aligned(4), section(".note.dart.cli")))
+#endif
+
+DART_CLI_BUNDLE_NOTE_ATTR static const CliBundleNote kCliBundleNote = {
+    sizeof(kCliBundleNote.name),
+    sizeof(CliBundleNote) - offsetof(CliBundleNote, magic),
+    kCliBundleNoteType,
+    "Dart.Cli.v1",
+    {0xdc, 0xdc, 'D', 'C', 'L', 'I', 0x00, 0x01},
+    /*enabled=*/0,
+    /*reserved=*/{0, 0, 0, 0, 0},
+    /*fallback_len=*/0,
+    /*fallback_path=*/{0},
+};
+#undef DART_CLI_BUNDLE_NOTE_ATTR
+
+// `kCliBundleNote` is patched in-place inside the ELF image by `dart build cli`
+// so launder its address through an empty asm block to prevent constant folding
+// of its compile-time initializers.
+static const CliBundleNote* GetCliBundleNote() {
+  const CliBundleNote* note = &kCliBundleNote;
+  asm volatile("" : "+r"(note));
+  return note;
+}
+
+static const char* Basename(const char* path) {
+  const char* slash = strrchr(path, '/');
+  return slash == nullptr ? path : slash + 1;
+}
+
 static CStringUniquePtr BuildCliSnapshotPath(const char* executable_path,
                                              const char* executable_name) {
-  const char* executable_basename = strrchr(executable_name, '/');
-  executable_basename = executable_basename == nullptr
-                            ? executable_name
-                            : executable_basename + 1;
+  const char* executable_basename = Basename(executable_name);
   if (executable_basename[0] == '\0') {
     return CStringUniquePtr();
   }
@@ -89,22 +142,63 @@ static CStringUniquePtr BuildCliSnapshotPath(const char* executable_path,
   return ResolvePath(snapshot_path.get(), executable_path);
 }
 
-static CStringUniquePtr ResolveCliSnapshotPath(const char* executable_path,
-                                               const char* argv0) {
-  auto candidate = BuildCliSnapshotPath(executable_path, argv0);
-  if (candidate != nullptr && File::Exists(nullptr, candidate.get())) {
-    return candidate;
+static CStringUniquePtr ResolveCliSnapshotPathOrExit(
+    const char* executable_path,
+    const char* argv0,
+    const char* fallback_snapshot_relative_path) {
+  auto argv0_candidate = BuildCliSnapshotPath(executable_path, argv0);
+  if (argv0_candidate != nullptr &&
+      File::Exists(nullptr, argv0_candidate.get())) {
+    return argv0_candidate;
   }
 
-  candidate = BuildCliSnapshotPath(executable_path, executable_path);
-  if (candidate != nullptr && File::Exists(nullptr, candidate.get())) {
-    return candidate;
+  auto exe_candidate = BuildCliSnapshotPath(executable_path, executable_path);
+  if (exe_candidate != nullptr && File::Exists(nullptr, exe_candidate.get())) {
+    return exe_candidate;
   }
 
+  CStringUniquePtr fallback_candidate;
+  if (fallback_snapshot_relative_path != nullptr) {
+    fallback_candidate =
+        ResolvePath(fallback_snapshot_relative_path, executable_path);
+    if (fallback_candidate != nullptr &&
+        File::Exists(nullptr, fallback_candidate.get())) {
+      return fallback_candidate;
+    }
+  }
+
+  const char* display_name = Basename(argv0);
+  if (display_name[0] == '\0') {
+    display_name = Basename(executable_path);
+  }
+  Syslog::PrintErr("Could not find the AOT snapshot for '%s'. Looked for:\n",
+                   display_name);
+  const char* candidates[3] = {
+      argv0_candidate.get(),
+      exe_candidate.get(),
+      fallback_candidate.get(),
+  };
+  for (int i = 0; i < 3; i++) {
+    if (candidates[i] == nullptr) {
+      continue;
+    }
+    bool duplicate = false;
+    for (int j = 0; j < i; j++) {
+      if (candidates[j] != nullptr &&
+          strcmp(candidates[i], candidates[j]) == 0) {
+        duplicate = true;
+        break;
+      }
+    }
+    if (!duplicate) {
+      Syslog::PrintErr("  %s\n", candidates[i]);
+    }
+  }
+  Platform::Exit(kErrorExitCode);
+  UNREACHABLE();
   return CStringUniquePtr();
 }
-#endif  // defined(DART_PRECOMPILED_RUNTIME) && defined(DART_CLI_RUNTIME) &&
-        // defined(DART_HOST_OS_LINUX)
+#endif  // defined(DART_PRECOMPILED_RUNTIME) && defined(DART_HOST_OS_LINUX)
 
 #define SAVE_ERROR_AND_EXIT(result)                                            \
   *error = Utils::StrDup(Dart_GetError(result));                               \
@@ -1348,15 +1442,23 @@ void main(int argc, char** argv) {
       prepare_app_snapshot();
     }
 
-#if defined(DART_CLI_RUNTIME) && defined(DART_HOST_OS_LINUX)
+#if defined(DART_HOST_OS_LINUX)
     if (app_snapshot == nullptr) {
-      cli_snapshot_path = ResolveCliSnapshotPath(executable_path, argv[0]);
-      script_name = cli_snapshot_path.get();
-      if (script_name != nullptr) {
+      const CliBundleNote* note = GetCliBundleNote();
+      if (note->enabled != 0) {
+        const char* fallback_snapshot_relative_path = nullptr;
+        if (note->fallback_len > 0 &&
+            note->fallback_len < sizeof(note->fallback_path) &&
+            note->fallback_path[note->fallback_len] == '\0') {
+          fallback_snapshot_relative_path = note->fallback_path;
+        }
+        cli_snapshot_path = ResolveCliSnapshotPathOrExit(
+            executable_path, argv[0], fallback_snapshot_relative_path);
+        script_name = cli_snapshot_path.get();
         prepare_app_snapshot();
       }
     }
-#endif  // defined(DART_CLI_RUNTIME) && defined(DART_HOST_OS_LINUX)
+#endif  // defined(DART_HOST_OS_LINUX)
   }
 #endif
 

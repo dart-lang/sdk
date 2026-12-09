@@ -8,6 +8,7 @@ library;
 import 'package:_fe_analyzer_shared/src/parser/parser.dart'
     show lengthForToken, lengthOfSpan;
 import 'package:_fe_analyzer_shared/src/scanner/token.dart' show Token;
+import 'package:front_end/src/base/uri_offset.dart';
 import 'package:kernel/ast.dart';
 import 'package:kernel/names.dart'
     show
@@ -90,6 +91,10 @@ abstract class Generator {
 
   /// The source uri for use in error messaging.
   Uri get _fileUri => _helper.uri;
+
+  late final UriOffsetLength uriOffset = _computeUriOffset();
+
+  UriOffsetLength _computeUriOffset() => new UriOffset(_fileUri, fileOffset);
 
   ProblemReporting get problemReporting => _helper.problemReporting;
 
@@ -342,17 +347,18 @@ abstract class Generator {
     required bool allowPotentiallyConstantType,
     required bool performTypeCanonicalization,
   }) {
-    Message message = diag.notAType.withArguments(name: token.lexeme);
-    problemReporting.addProblem(
-      message,
+    UriOffsetLength uriOffset = new UriOffsetLength(
+      _fileUri,
       fileOffset,
       lengthForToken(token),
-      _fileUri,
     );
+    Message message = diag.notAType.withArguments(name: token.lexeme);
+    problemReporting.addProblem2(message, uriOffset);
     return new NamedTypeBuilderImpl.forInvalidType(
       token.lexeme,
       nullabilityBuilder,
-      message.withLocation(_fileUri, fileOffset, lengthForToken(token)),
+      message.withLocation2(uriOffset),
+      uriOffset: uriOffset,
     );
   }
 
@@ -617,12 +623,11 @@ class VariableUseGenerator extends Generator {
 
   @override
   InternalPattern buildPatternAssignment(Token token) {
-    InternalPattern pattern = intern.createAssignedVariablePattern(
-      token.charOffset,
-      variable,
-    );
-    _helper.registerVariableAssignment(variable);
-    return pattern;
+    // Note: the write to [variable] is registered by
+    // `BodyBuilder.handlePatternAssignment`, after the right hand side of the
+    // pattern assignment has been built, so that the order of writes seen by
+    // [FlowAnalysisPrePass] matches evaluation order.
+    return intern.createAssignedVariablePattern(token.charOffset, variable);
   }
 
   @override
@@ -4404,11 +4409,18 @@ class DeferredAccessGenerator extends Generator {
     );
     LocatedMessage message;
     TypeDeclarationBuilder? declaration = type.declaration;
+    UriOffsetLength uriOffset;
     if (declaration is InvalidBuilder) {
       // Coverage-ignore-block(suite): Not run.
       message = declaration.message;
+      uriOffset = declaration.uriOffset;
     } else {
       int charOffset = offsetForToken(prefixGenerator.token);
+      uriOffset = new UriOffsetLength(
+        _fileUri,
+        charOffset,
+        lengthOfSpan(prefixGenerator.token, token),
+      );
       message = diag.deferredTypeAnnotation
           .withArguments(
             type: _helper.buildDartType(
@@ -4418,11 +4430,7 @@ class DeferredAccessGenerator extends Generator {
             ),
             prefix: prefixGenerator._plainNameForRead,
           )
-          .withLocation(
-            _fileUri,
-            charOffset,
-            lengthOfSpan(prefixGenerator.token, token),
-          );
+          .withLocation2(uriOffset);
     }
     problemReporting.addProblem(
       message.messageObject,
@@ -4434,6 +4442,7 @@ class DeferredAccessGenerator extends Generator {
       name,
       nullabilityBuilder,
       message,
+      uriOffset: uriOffset,
     );
   }
 
@@ -4567,6 +4576,10 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
   String get targetName => typeName.name;
 
   @override
+  UriOffsetLength _computeUriOffset() =>
+      new UriOffsetLength(_fileUri, typeName.nameOffset, typeName.nameLength);
+
+  @override
   // Coverage-ignore(suite): Not run.
   String get _debugName => "TypeUseGenerator";
 
@@ -4581,8 +4594,7 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
       typeName,
       nullabilityBuilder,
       arguments: arguments,
-      fileUri: _fileUri,
-      charOffset: fileOffset,
+      uriOffset: uriOffset,
       instanceTypeParameterAccess: _helper.instanceTypeParameterAccessState,
     )..bind(_helper.libraryBuilder, declaration);
   }
@@ -4740,21 +4752,21 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
           _fileUri,
         );
       } else {
+        // Checks the bounds of the type arguments, also for aliases that are
+        // not declarations, such as aliases of function types.
+        if (aliasedTypeArguments != null) {
+          new NamedTypeBuilderImpl(
+              typeName,
+              const NullabilityBuilder.omitted(),
+              arguments: aliasedTypeArguments,
+              uriOffset: uriOffset,
+              instanceTypeParameterAccess:
+                  _helper.instanceTypeParameterAccessState,
+            )
+            ..bind(_helper.libraryBuilder, aliasBuilder)
+            ..build(_helper.libraryBuilder, TypeUse.instantiation);
+        }
         if (declarationBuilder is DeclarationBuilder) {
-          if (aliasedTypeArguments != null) {
-            new NamedTypeBuilderImpl(
-                typeName,
-                const NullabilityBuilder.omitted(),
-                arguments: aliasedTypeArguments,
-                fileUri: _fileUri,
-                charOffset: fileOffset,
-                instanceTypeParameterAccess:
-                    _helper.instanceTypeParameterAccessState,
-              )
-              ..bind(_helper.libraryBuilder, aliasBuilder)
-              ..build(_helper.libraryBuilder, TypeUse.instantiation);
-          }
-
           // If the arguments weren't supplied, the tear off is treated as
           // generic, and the aliased type arguments match type parameters of
           // the type alias.
@@ -4768,8 +4780,7 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
                 new NamedTypeBuilderImpl(
                   new SyntheticTypeName(typeParameter.name, fileOffset),
                   const NullabilityBuilder.omitted(),
-                  fileUri: _fileUri,
-                  charOffset: fileOffset,
+                  uriOffset: uriOffset,
                   instanceTypeParameterAccess:
                       _helper.instanceTypeParameterAccessState,
                 )..bind(_helper.libraryBuilder, typeParameter),
@@ -5131,11 +5142,75 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
               arguments: arguments,
               isTypeArgumentsInForest: send.isTypeArgumentsInForest,
             );
+    } else if (aliasBuilder != null) {
+      return _buildSelectorAccessOnAliasWithoutNamespace(send, aliasBuilder);
     } else {
       // `SomeType?.toString` is the same as `SomeType.toString`, not
       // `(SomeType).toString`.
       return super.buildSelectorAccess(send, operatorOffset, isNullAware);
     }
+  }
+
+  /// Builds `X.id`, `X.id(...)`, or `X<T>.id` where [aliasBuilder] `X`
+  /// aliases a type that has neither static members nor constructors, such
+  /// as a function type, a record type, `dynamic`, `void`, or `Never`.
+  ///
+  /// Without type arguments the selector is a static member access, and with
+  /// them a constructor reference, so it is always an error. It never
+  /// accesses the `Type` object, as `(X).id` does, so that the meaning of
+  /// `X.id` does not depend on which type `X` aliases.
+  Expression_Generator _buildSelectorAccessOnAliasWithoutNamespace(
+    Selector send,
+    TypeAliasBuilder aliasBuilder,
+  ) {
+    int nameOffset = offsetForToken(send.token);
+    String memberName = send.name.text;
+    // Cyclic aliases, aliases of invalid types, and aliases of type variables
+    // (`typedef X<T> = T;`) have already been reported, the last ones by
+    // `unaliasDeclaration` in `buildSelectorAccess`.
+    bool errorHasBeenReported = switch (aliasBuilder.typedef.type) {
+      InvalidType() => true,
+      TypeParameterType() => true,
+      _ => false,
+    };
+    if (typeArguments != null) {
+      return _helper.buildUnresolvedError(
+        '${aliasBuilder.name}.$memberName',
+        nameOffset,
+        kind: UnresolvedKind.Constructor,
+        errorHasBeenReported: errorHasBeenReported,
+      );
+    }
+    if (!errorHasBeenReported) {
+      // Reported here, once, because the generator does not know yet whether
+      // the member is read, written, or invoked.
+      problemReporting.addProblem(
+        diag.typeAliasWithoutStaticMembers.withArguments(
+          aliasName: typeName.fullName,
+          memberName: memberName,
+        ),
+        nameOffset,
+        memberName.length,
+        _fileUri,
+      );
+    }
+    Generator generator = new UnresolvedNameGenerator(
+      _helper,
+      send.token,
+      send.name,
+      unresolvedReadKind: UnresolvedKind.Member,
+      errorHasBeenReported: true,
+    );
+    ActualArguments? arguments = send.arguments;
+    return arguments == null
+        ? generator
+        : generator.doInvocation(
+            offset: nameOffset,
+            typeArgumentBuilders: send.typeArgumentBuilders,
+            typeArguments: send.typeArguments,
+            arguments: arguments,
+            isTypeArgumentsInForest: send.isTypeArgumentsInForest,
+          );
   }
 
   @override
@@ -5734,6 +5809,7 @@ class DuplicateDeclarationGenerator extends ErroneousExpressionGenerator {
       token.lexeme,
       nullabilityBuilder,
       _createInvalidMessage(),
+      uriOffset: uriOffset,
     );
   }
 
@@ -5765,6 +5841,8 @@ class UnresolvedNameGenerator extends ErroneousExpressionGenerator {
 
   final UnresolvedKind unresolvedReadKind;
 
+  /// Whether the error for [name] has already been reported, so that no
+  /// access through this generator reports another one.
   final bool errorHasBeenReported;
 
   factory(
@@ -5806,11 +5884,7 @@ class UnresolvedNameGenerator extends ErroneousExpressionGenerator {
     required ActualArguments arguments,
     bool isTypeArgumentsInForest = false,
   }) {
-    return buildError(
-      charOffset: offset,
-      kind: UnresolvedKind.Method,
-      errorHasBeenReported: errorHasBeenReported,
-    );
+    return buildError(charOffset: offset, kind: UnresolvedKind.Method);
   }
 
   @override
@@ -5824,7 +5898,7 @@ class UnresolvedNameGenerator extends ErroneousExpressionGenerator {
       _plainNameForRead,
       charOffset,
       kind: kind,
-      errorHasBeenReported: errorHasBeenReported,
+      errorHasBeenReported: errorHasBeenReported || this.errorHasBeenReported,
     );
   }
 
@@ -5868,10 +5942,7 @@ class UnresolvedNameGenerator extends ErroneousExpressionGenerator {
 
   @override
   InternalExpression buildSimpleRead() {
-    return buildError(
-      kind: unresolvedReadKind,
-      errorHasBeenReported: errorHasBeenReported,
-    );
+    return buildError(kind: unresolvedReadKind);
   }
 
   @override
@@ -5884,10 +5955,7 @@ class UnresolvedNameGenerator extends ErroneousExpressionGenerator {
   InternalInvalidExpression _buildUnresolvedVariableAssignment({
     required bool isCompound,
   }) {
-    return buildError(
-      kind: UnresolvedKind.Setter,
-      errorHasBeenReported: errorHasBeenReported,
-    );
+    return buildError(kind: UnresolvedKind.Setter);
   }
 
   @override
@@ -6037,13 +6105,22 @@ class DelayedAssignment extends ContextAwareGenerator {
 
   String assignmentOperator;
 
+  /// The position of this assignment's write in the order of writes,
+  /// reserved when this generator is created.
+  ///
+  /// This generator may not be built until after code that executes later
+  /// has been visited, so the write must be registered at the reserved
+  /// position in order for `FlowAnalysisPrePass.writtenAfter` to be accurate.
+  final int _writeCount;
+
   new(
     ExpressionGeneratorHelper helper,
     Token token,
     Generator generator,
     this.value,
     this.assignmentOperator,
-  ) : super(helper, token, generator);
+  ) : _writeCount = helper.reserveWriteCount(),
+      super(helper, token, generator);
 
   @override
   // Coverage-ignore(suite): Not run.
@@ -6051,12 +6128,18 @@ class DelayedAssignment extends ContextAwareGenerator {
 
   @override
   InternalExpression buildSimpleRead() {
-    return handleAssignment(false);
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => handleAssignment(false),
+    );
   }
 
   @override
   InternalExpression buildForEffect() {
-    return handleAssignment(true);
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => handleAssignment(true),
+    );
   }
 
   InternalExpression handleAssignment(bool voidContext) {
@@ -6206,12 +6289,19 @@ class DelayedAssignment extends ContextAwareGenerator {
 class DelayedPostfixIncrement extends ContextAwareGenerator {
   final Name binaryOperator;
 
+  /// The position of this increment's write in the order of writes,
+  /// reserved when this generator is created.
+  ///
+  /// See [DelayedAssignment._writeCount].
+  final int _writeCount;
+
   new(
     ExpressionGeneratorHelper helper,
     Token token,
     Generator generator,
     this.binaryOperator,
-  ) : super(helper, token, generator);
+  ) : _writeCount = helper.reserveWriteCount(),
+      super(helper, token, generator);
 
   @override
   // Coverage-ignore(suite): Not run.
@@ -6219,19 +6309,25 @@ class DelayedPostfixIncrement extends ContextAwareGenerator {
 
   @override
   InternalExpression buildSimpleRead() {
-    return generator.buildPostfixIncrement(
-      binaryOperator,
-      operatorOffset: fileOffset,
-      voidContext: false,
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => generator.buildPostfixIncrement(
+        binaryOperator,
+        operatorOffset: fileOffset,
+        voidContext: false,
+      ),
     );
   }
 
   @override
   InternalExpression buildForEffect() {
-    return generator.buildPostfixIncrement(
-      binaryOperator,
-      operatorOffset: fileOffset,
-      voidContext: true,
+    return _helper.withReservedWriteCount(
+      _writeCount,
+      () => generator.buildPostfixIncrement(
+        binaryOperator,
+        operatorOffset: fileOffset,
+        voidContext: true,
+      ),
     );
   }
 
@@ -6570,14 +6666,16 @@ class UnexpectedQualifiedUseGenerator extends Generator {
         _fileUri,
       );
     }
+    UriOffsetLength uriOffset = new UriOffsetLength(
+      _fileUri,
+      offsetForToken(prefixGenerator.token),
+      lengthOfSpan(prefixGenerator.token, token),
+    );
     return new NamedTypeBuilderImpl.forInvalidType(
       _plainNameForRead,
       nullabilityBuilder,
-      message.withLocation(
-        _fileUri,
-        offsetForToken(prefixGenerator.token),
-        lengthOfSpan(prefixGenerator.token, token),
-      ),
+      message.withLocation2(uriOffset),
+      uriOffset: uriOffset,
     );
   }
 
@@ -6774,11 +6872,12 @@ class ParserErrorGenerator extends Generator {
     required bool allowPotentiallyConstantType,
     required bool performTypeCanonicalization,
   }) {
-    problemReporting.addProblem(message, fileOffset, noLength, _fileUri);
+    problemReporting.addProblem2(message, uriOffset);
     return new NamedTypeBuilderImpl.forInvalidType(
       token.lexeme,
       nullabilityBuilder,
-      message.withLocation(_fileUri, fileOffset, noLength),
+      message.withLocation2(uriOffset),
+      uriOffset: uriOffset,
     );
   }
 
@@ -6788,7 +6887,8 @@ class ParserErrorGenerator extends Generator {
     return new NamedTypeBuilderImpl.forInvalidType(
       token.lexeme,
       nullabilityBuilder,
-      message.withLocation(_fileUri, fileOffset, noLength),
+      message.withLocation2(uriOffset),
+      uriOffset: uriOffset,
     );
   }
 

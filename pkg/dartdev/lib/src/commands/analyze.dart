@@ -109,16 +109,32 @@ class AnalyzeCommand extends DartdevCommand {
         hide: !verbose,
       )
       ..addFlag(
-        useAotSnapshotFlag,
-        help: 'Use the AOT analysis server snapshot',
-        defaultsTo: true,
-        hide: true,
+        'plugins',
+        help:
+            'Use analyzer plugins. Defaults to true when the CI environment '
+            'variable is set.',
+        defaultsTo: null,
       )
       ..addFlag(
-        'plugins',
-        help: 'Use analyzer plugins',
-        defaultsTo: true,
-        hide: true,
+        'trust-plugins',
+        help:
+            'Trust the analyzer plugins specified in analysis options, '
+            'with their current contents, to execute code.',
+        negatable: false,
+      )
+      ..addFlag(
+        'always-trust-plugins',
+        help:
+            'Always trust the analyzer plugins specified in analysis options '
+            'to execute code.',
+        negatable: false,
+      )
+      ..addFlag(
+        'never-trust-plugins',
+        help:
+            'Never trust the analyzer plugins specified in analysis options '
+            'to execute code.',
+        negatable: false,
       )
       ..addExperimentalFlags();
   }
@@ -198,18 +214,14 @@ class AnalyzeCommand extends DartdevCommand {
     final machineFormat = args.option('format') == 'machine';
     final jsonFormat = args.option('format') == 'json';
     final printMemory = args.flag('memory') && jsonFormat;
-    final usePlugins = args.flag('plugins');
 
     io.Directory sdkPath;
-    final useAotSnapshot = args.flag(useAotSnapshotFlag);
     if (args.wasParsed('sdk-path')) {
       sdkPath = io.Directory(args.option('sdk-path')!);
       if (!sdkPath.existsSync()) {
         usageException('Invalid Dart SDK path: ${sdkPath.path}');
       }
-      final snapshotName = useAotSnapshot
-          ? 'analysis_server_aot.dart.snapshot'
-          : 'analysis_server.dart.snapshot';
+      const snapshotName = 'analysis_server_aot.dart.snapshot';
       final snapshotPath = path.join(
         sdkPath.path,
         'bin',
@@ -243,9 +255,28 @@ class AnalyzeCommand extends DartdevCommand {
       usageException('Unknown experiment(s): $unknownExperimentsText');
     }
 
+    final trustPlugins = args.flag('trust-plugins');
+    final alwaysTrustPlugins = args.flag('always-trust-plugins');
+    final neverTrustPlugins = args.flag('never-trust-plugins');
+    final trustFlags = [
+      if (trustPlugins) '--trust-plugins',
+      if (alwaysTrustPlugins) '--always-trust-plugins',
+      if (neverTrustPlugins) '--never-trust-plugins',
+    ];
+    if (trustFlags.length > 1) {
+      usageException(
+        'Cannot specify more than one of --trust-plugins, '
+        '--always-trust-plugins, and --never-trust-plugins.',
+      );
+    }
+
     final targetsNames = targets
         .map((entity) => path.basename(entity.path))
         .join(', ');
+    final usePlugins = resolveUsePlugins(
+      pluginsFlag: args.wasParsed('plugins') ? args.flag('plugins') : null,
+      neverTrustPlugins: neverTrustPlugins,
+    );
     final server = LspAnalysisServer(
       _packagesFile(),
       sdkPath,
@@ -254,9 +285,11 @@ class AnalyzeCommand extends DartdevCommand {
       commandName: 'analyze',
       argResults: args,
       usePlugins: usePlugins,
+      trustPlugins: trustPlugins,
+      alwaysTrustPlugins: alwaysTrustPlugins,
+      neverTrustPlugins: neverTrustPlugins,
       enabledExperiments: args.enabledExperiments,
       suppressAnalytics: suppressAnalytics,
-      useAotSnapshot: useAotSnapshot,
     );
     UsageInfo? usageInfo;
     await progress(
@@ -663,6 +696,37 @@ class AnalyzeCommand extends DartdevCommand {
   /// Converts a line or column number from 0-based (LSP) to 1-based.
   static int lspToUser(int i) {
     return i + 1;
+  }
+
+  /// Resolves whether plugins should be enabled for an `analyze` invocation.
+  ///
+  /// Pass a value for [pluginsFlag] if `--plugins` or `--no-plugins` is
+  /// explicitly given. Pass `neverTrustPlugins: true` if
+  /// `--never-trust-plugins` is given.
+  ///
+  /// Returns [pluginsFlag] if given, `false` if [neverTrustPlugins], and
+  /// otherwise returns `true` when [environment] has a truthy `CI`
+  /// variable, and `null` otherwise. `null` means that no direction was given
+  /// at the command-line. (`--always-trust-plugins` is not taken into account
+  /// here.)
+  @visibleForTesting
+  static bool? resolveUsePlugins({
+    required bool? pluginsFlag,
+    required bool neverTrustPlugins,
+    Map<String, String>? environment,
+  }) {
+    if (pluginsFlag != null) {
+      return pluginsFlag;
+    }
+    if (!neverTrustPlugins && _isCi(environment ?? io.Platform.environment)) {
+      return true;
+    }
+    return null;
+  }
+
+  static bool _isCi(Map<String, String> environment) {
+    final ci = environment['CI']?.trim().toLowerCase();
+    return const {'true', '1', 'yes'}.contains(ci);
   }
 }
 

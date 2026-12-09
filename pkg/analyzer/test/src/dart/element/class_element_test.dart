@@ -4,6 +4,7 @@
 
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../resolution/context_collection_resolution.dart';
@@ -18,6 +19,197 @@ main() {
 
 @reflectiveTest
 class ClassElementTest extends PubPackageResolutionTest {
+  test_directSubtypesOfSealed_class_extends() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+class B extends A {}
+''');
+    var A = result.findElement.class_('A');
+    var B = result.findElement.class_('B');
+    expect(A.directSubtypesOfSealed, [B]);
+  }
+
+  test_directSubtypesOfSealed_class_extends_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+typedef AliasA = A;
+class B extends AliasA {}
+''');
+    var A = result.findElement.class_('A');
+    var B = result.findElement.class_('B');
+    expect(A.directSubtypesOfSealed, [B]);
+  }
+
+  test_directSubtypesOfSealed_class_implements() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+class B implements A {}
+''');
+    var A = result.findElement.class_('A');
+    var B = result.findElement.class_('B');
+    expect(A.directSubtypesOfSealed, [B]);
+  }
+
+  test_directSubtypesOfSealed_class_with() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+class B with A {}
+//           ^
+// [diag.classUsedAsMixin] The class 'A' can't be used as a mixin because it's neither a mixin class nor a mixin.
+''');
+    var A = result.findElement.class_('A');
+    var B = result.findElement.class_('B');
+    expect(A.directSubtypesOfSealed, [B]);
+  }
+
+  test_directSubtypesOfSealed_classTypeAlias_implements() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+mixin M {}
+class B = Object with M implements A;
+''');
+    var A = result.findElement.class_('A');
+    var B = result.findElement.class_('B');
+    expect(A.directSubtypesOfSealed, [B]);
+  }
+
+  test_directSubtypesOfSealed_enum_implements() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+enum E implements A { v }
+''');
+    var A = result.findElement.class_('A');
+    var E = result.findElement.enum_('E');
+    expect(A.directSubtypesOfSealed, [E]);
+  }
+
+  test_directSubtypesOfSealed_extensionType_implements() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+class B extends A {}
+extension type E(B it) implements A {}
+''');
+    var A = result.findElement.class_('A');
+    var B = result.findElement.class_('B');
+    expect(A.directSubtypesOfSealed, [B]);
+  }
+
+  test_directSubtypesOfSealed_indirect() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+sealed class B extends A {}
+class C extends B {}
+''');
+    var A = result.findElement.class_('A');
+    var B = result.findElement.class_('B');
+    var C = result.findElement.class_('C');
+    expect(A.directSubtypesOfSealed, [B]);
+    expect(B.directSubtypesOfSealed, [C]);
+  }
+
+  test_directSubtypesOfSealed_inPart() async {
+    var part = getFile('$testPackageLibPath/part.dart');
+    var results = await resolveFilesWithDiagnostics({
+      testFile: '''
+part 'part.dart';
+sealed class A {}
+''',
+      part: '''
+part of 'test.dart';
+class B extends A {}
+''',
+    });
+    var A = results[testFile]!.findElement.class_('A');
+    var B = results[part]!.findElement.class_('B');
+    expect(A.directSubtypesOfSealed, [B]);
+  }
+
+  test_directSubtypesOfSealed_mixin_implements() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+mixin M implements A {}
+''');
+    var A = result.findElement.class_('A');
+    var M = result.findElement.mixin('M');
+    expect(A.directSubtypesOfSealed, [M]);
+  }
+
+  test_directSubtypesOfSealed_mixin_on() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+mixin M on A {}
+''');
+    var A = result.findElement.class_('A');
+    var M = result.findElement.mixin('M');
+    expect(A.directSubtypesOfSealed, [M]);
+  }
+
+  test_directSubtypesOfSealed_noSubtypes() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+''');
+    var A = result.findElement.class_('A');
+    expect(A.directSubtypesOfSealed, isEmpty);
+  }
+
+  test_directSubtypesOfSealed_notSealed() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+abstract class A {}
+class B extends A {}
+''');
+    var A = result.findElement.class_('A');
+    expect(A.directSubtypesOfSealed, isNull);
+  }
+
+  test_directSubtypesOfSealed_otherLibrary() async {
+    var a = getFile('$testPackageLibPath/a.dart');
+    var results = await resolveFilesWithDiagnostics({
+      a: '''
+sealed class A {}
+''',
+      testFile: '''
+import 'a.dart';
+class B extends A {}
+//              ^
+// [diag.sealedClassSubtypeOutsideOfLibrary] The class 'A' can't be extended, implemented, or mixed in outside of its library because it's a sealed class.
+''',
+    });
+    var A = results[a]!.findElement.class_('A');
+    expect(A.directSubtypesOfSealed, isEmpty);
+  }
+
+  test_directSubtypesOfSealed_several() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+mixin M implements A {}
+enum E implements A { v }
+class B extends A {}
+class C implements A {}
+''');
+    var A = result.findElement.class_('A');
+    expect(
+      A.directSubtypesOfSealed,
+      unorderedEquals([
+        result.findElement.class_('B'),
+        result.findElement.class_('C'),
+        result.findElement.enum_('E'),
+        result.findElement.mixin('M'),
+      ]),
+    );
+  }
+
+  test_directSubtypesOfSealed_unmodifiable() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+sealed class A {}
+class B extends A {}
+class C extends A {}
+''');
+    var A = result.findElement.class_('A');
+    var subtypes = A.directSubtypesOfSealed!;
+    expect(subtypes, hasLength(2));
+    expect(() => subtypes[0] = subtypes[1], throwsUnsupportedError);
+  }
+
   test_lookUpInheritedConcreteGetter_declared() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {

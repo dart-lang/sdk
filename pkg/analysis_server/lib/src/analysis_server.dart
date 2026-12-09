@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:io' as io;
+import 'dart:typed_data';
 
 import 'package:analysis_server/lsp_protocol/protocol.dart' as lsp;
 import 'package:analysis_server/src/analytics/analytics_manager.dart';
@@ -34,6 +35,7 @@ import 'package:analysis_server/src/scheduler/scheduled_message.dart';
 import 'package:analysis_server/src/scheduler/scheduler_tracking_listener.dart';
 import 'package:analysis_server/src/server/crash_reporting_attachments.dart';
 import 'package:analysis_server/src/server/diagnostic_server.dart';
+import 'package:analysis_server/src/server/server_byte_store.dart';
 import 'package:analysis_server/src/services/completion/completion_performance.dart';
 import 'package:analysis_server/src/services/correction/fix_performance.dart';
 import 'package:analysis_server/src/services/correction/refactoring_performance.dart';
@@ -49,7 +51,7 @@ import 'package:analysis_server/src/services/search/search_engine_internal.dart'
 import 'package:analysis_server/src/services/user_prompts/dart_fix_prompt_manager.dart';
 import 'package:analysis_server/src/services/user_prompts/survey_manager.dart';
 import 'package:analysis_server/src/services/user_prompts/user_prompts.dart';
-import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analysis_server/src/status/performance_logger.dart';
 import 'package:analysis_server/src/status/utilities/report_data.dart';
 import 'package:analysis_server/src/utilities/extensions/ast.dart';
@@ -68,23 +70,17 @@ import 'package:analyzer/exception/exception.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/overlay_file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
-import 'package:analyzer/instrumentation/instrumentation.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/src/dart/analysis/byte_store.dart';
 import 'package:analyzer/src/dart/analysis/driver.dart' as analysis;
 import 'package:analyzer/src/dart/analysis/driver.dart';
-import 'package:analyzer/src/dart/analysis/driver_based_analysis_context.dart';
-import 'package:analyzer/src/dart/analysis/file_byte_store.dart'
-    show EvictingFileByteStore;
 import 'package:analyzer/src/dart/analysis/file_content_cache.dart';
 import 'package:analyzer/src/dart/analysis/library_graph.dart';
 import 'package:analyzer/src/dart/analysis/performance_logger.dart';
 import 'package:analyzer/src/dart/analysis/results.dart';
 import 'package:analyzer/src/dart/analysis/session.dart';
-import 'package:analyzer/src/dart/analysis/single_file_byte_store.dart';
 import 'package:analyzer/src/dart/analysis/status.dart' as analysis;
 import 'package:analyzer/src/dart/analysis/unlinked_unit_store.dart';
-import 'package:analyzer/src/dartdoc/dartdoc_directive_info.dart';
 import 'package:analyzer/src/file_system/timing_resource_provider.dart';
 import 'package:analyzer/src/generated/sdk.dart';
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
@@ -174,10 +170,7 @@ abstract class AnalysisServer {
   /// The [SearchEngine] for this server.
   late final SearchEngine searchEngine = SearchEngineImpl(driverMap.values);
 
-  /// The optional [ByteStore] to use as [byteStore].
-  final ByteStore? providedByteStore;
-
-  late final ByteStore byteStore;
+  late final ServerByteStore _byteStore;
 
   final UnlinkedUnitStore unlinkedUnitStore = UnlinkedUnitStoreImpl();
 
@@ -199,11 +192,8 @@ abstract class AnalysisServer {
   /// server.
   final RecentBuffer<ServerException> exceptions = RecentBuffer(10);
 
-  /// The instrumentation service that is to be used by this analysis server.
-  InstrumentationService instrumentationService;
-
-  /// The session logger that is to be used by this analysis server.
-  SessionLogger sessionLogger;
+  /// The session listener that is to be used by this analysis server.
+  SessionListener sessionListener;
 
   /// Performance information after initial analysis is complete
   /// or `null` if the initial analysis is not yet complete
@@ -267,10 +257,6 @@ abstract class AnalysisServer {
     searchEngine,
   );
 
-  /// The paths of files for which [ResolvedUnitResult] was produced since
-  /// the last idle state.
-  final Set<String> filesResolvedSinceLastIdle = {};
-
   /// A completer for [lspInitialized].
   final Completer<lsp.InitializedStateMessageHandler> _lspInitializedCompleter =
       Completer<lsp.InitializedStateMessageHandler>();
@@ -289,18 +275,6 @@ abstract class AnalysisServer {
   /// for processing.
   final MessageScheduler messageScheduler;
 
-  /// A [TimingByteStore] that records timings for reads from the byte store.
-  TimingByteStore? _timingByteStore;
-
-  /// The file byte store created by [createByteStore], if any.
-  EvictingFileByteStore? _fileByteStore;
-
-  /// The memory caching byte store created by [createByteStore], if any.
-  MemoryCachingByteStore? _memoryCachingByteStore;
-
-  /// The single-file byte store owned by this server, if any.
-  SingleFileByteStore? _singleFileByteStore;
-
   /// Whether notifications caused by analysis should be suppressed.
   ///
   /// This is used when an operation is temporarily modifying overlays and does
@@ -315,8 +289,7 @@ abstract class AnalysisServer {
     this.analyticsManager,
     this.crashReportingAttachmentsBuilder,
     ResourceProvider baseResourceProvider,
-    this.instrumentationService,
-    this.sessionLogger,
+    this.sessionListener,
     http.Client? httpClient,
     ProcessRunner? processRunner,
     this.notificationManager, {
@@ -324,11 +297,11 @@ abstract class AnalysisServer {
     // Disable to avoid using this in unit tests.
     @visibleForTesting bool enableBlazeWatcher = false,
     DartFixPromptManager? dartFixPromptManager,
-    this.providedByteStore,
+    ByteStore? providedByteStore,
     PluginManager? pluginManager,
     MessageSchedulerListener? messageSchedulerListener,
     this.performanceLogger,
-    required bool usePlugins,
+    required bool? usePlugins,
     Map<String, String>? environment,
   }) : resourceProvider = OverlayResourceProvider(
          TimingResourceProvider(baseResourceProvider),
@@ -338,8 +311,7 @@ abstract class AnalysisServer {
        ),
        pubPackageService = _createPubPackageService(
          baseResourceProvider: baseResourceProvider,
-         instrumentationService: instrumentationService,
-         sessionLogger: sessionLogger,
+         sessionListener: sessionListener,
          httpClient: httpClient,
          processRunner: processRunner,
          environment: environment,
@@ -357,14 +329,20 @@ abstract class AnalysisServer {
       resourceProvider.byteStorePath,
       sdkManager.defaultSdkDirectory,
       notificationManager,
-      instrumentationService,
-      sessionLogger,
+      sessionListener,
       processRunner: processRunner ?? ProcessRunner(environment: environment),
     );
     var pluginWatcher = PluginWatcher(
       resourceProvider,
       pluginManager,
       pluginsAreEnabled: usePlugins,
+      trust: options.trustPlugins,
+      alwaysTrust: options.alwaysTrustPlugins,
+      neverTrust: options.neverTrustPlugins,
+      includedPaths: () => contextManager.includedPaths,
+      onUnseenUntrustedPluginDirectory: (message) {
+        showMessageToUser(MessageType.warning, message);
+      },
     );
 
     var logName = options.newAnalysisDriverLog;
@@ -384,7 +362,13 @@ abstract class AnalysisServer {
       );
     }
 
-    byteStore = createByteStore(resourceProvider);
+    _byteStore = ServerByteStore(
+      resourceProvider,
+      providedByteStore: providedByteStore,
+      disableFileByteStore: options.disableFileByteStore ?? false,
+      useSingleFileByteStore: options.useSingleFileByteStore,
+      sessionListener: sessionListener,
+    );
 
     analysisDriverScheduler = analysis.AnalysisDriverScheduler(
       analysisPerformanceLogger,
@@ -401,21 +385,21 @@ abstract class AnalysisServer {
       unlinkedUnitStore,
       analysisPerformanceLogger,
       analysisDriverScheduler,
-      instrumentationService,
-      sessionLogger,
+      analyticsManager,
+      sessionListener,
       enableBlazeWatcher: enableBlazeWatcher,
       withFineDependencies: options.withFineDependencies,
+      // The search index is only used by the search domain (and IDE-only
+      // assists). When the search feature is disabled (e.g. `dart analyze`),
+      // skip building the index entirely.
+      enableIndex: options.featureSet.search,
     );
 
     _dartFixPrompt =
         dartFixPromptManager ??
         DartFixPromptManager(
           this,
-          UserPromptPreferences(
-            resourceProvider,
-            instrumentationService,
-            sessionLogger,
-          ),
+          UserPromptPreferences(resourceProvider, sessionListener),
         );
   }
 
@@ -427,50 +411,12 @@ abstract class AnalysisServer {
   Future<void> get analysisContextsRebuilt =>
       analysisContextRebuildCompleter.future;
 
-  /// Statistics for the byte stores created by [createByteStore], or `null`
-  /// if the byte store was not created by this server.
-  AnalysisServerByteStoreStats? get byteStoreStats {
-    var memoryByteStore = _memoryCachingByteStore;
-    if (memoryByteStore == null) {
-      return null;
-    }
+  /// The [ByteStore] used by this server.
+  ByteStore get byteStore => _byteStore.byteStore;
 
-    var fileByteStore = _fileByteStore;
-    return AnalysisServerByteStoreStats(
-      cacheHitCount: memoryByteStore.cacheHitCount,
-      cacheMissCount: memoryByteStore.cacheMissCount,
-      currentSizeBytes: memoryByteStore.currentSizeBytes,
-      entryCount: memoryByteStore.entryCount,
-      evictedBytes: memoryByteStore.evictedBytes,
-      evictedEntryCount: memoryByteStore.evictedEntryCount,
-      evictionCount: memoryByteStore.evictionCount,
-      maxSizeBytes: memoryByteStore.maxSizeBytes,
-      putCount: memoryByteStore.putCount,
-      storeHitCount: memoryByteStore.storeHitCount,
-      storeMissCount: memoryByteStore.storeMissCount,
-      cleanUpCount: fileByteStore?.cleanUpCount,
-      deletedBytes: fileByteStore?.deletedBytes,
-      deletedFileCount: fileByteStore?.deletedFileCount,
-      failedReadCount: fileByteStore?.failedReadCount,
-      failedWriteCount: fileByteStore?.failedWriteCount,
-      fileCacheSizeBytes: fileByteStore?.maxSizeBytes,
-      fileStorePath: fileByteStore?.cachePath,
-      fileStoreSizeBytes: fileByteStore?.lastKnownSizeBytes,
-      lastCleanUpTimeMilliseconds: fileByteStore?.lastCleanUpTimeMilliseconds,
-      lastScannedFileCount: fileByteStore?.lastScannedFileCount,
-      pendingWriteCount: fileByteStore?.pendingWriteCount,
-      readCount: fileByteStore?.readCount,
-      readMissCount: fileByteStore?.readMissCount,
-      writeBytes: fileByteStore?.writeBytes,
-      writeCount: fileByteStore?.writeCount,
-      singleFileStorePath: _singleFileByteStore?.filePath,
-      singleFilePendingEntryCount: _singleFileByteStore?.pendingEntryCount,
-    );
-  }
-
-  /// A list of timings for the byte store, or `null` if timing is not being
-  /// tracked.
-  List<ByteStoreTimings>? get byteStoreTimings => _timingByteStore?.timings;
+  /// Statistics for the byte stores managed by this server, or `null` if a
+  /// non-caching byte store was provided externally.
+  AnalysisServerByteStoreStats? get byteStoreStats => _byteStore.stats;
 
   /// The workspace folders to request resource-scoped configuration for, in
   /// addition to the global configuration.
@@ -593,6 +539,9 @@ abstract class AnalysisServer {
   @protected
   bool get supportsShowMessageRequest;
 
+  /// The timings of the on-disk byte store, or `null` if there is none.
+  TimingByteStore? get timingByteStore => _byteStore.timingByteStore;
+
   /// Resource operations measured since this server was created.
   TimingResourceProvider get timingResourceProvider =>
       resourceProvider.baseProvider as TimingResourceProvider;
@@ -623,7 +572,7 @@ abstract class AnalysisServer {
       supportsShowMessageRequest ? showUserPrompt : null;
 
   void afterContextsCreated() {
-    _timingByteStore?.newTimings('after contexts created');
+    _byteStore.startPeriod('contexts created', isMilestone: true);
     _isFirstAnalysisSinceContextsBuilt = true;
   }
 
@@ -717,148 +666,95 @@ abstract class AnalysisServer {
     }
   }
 
-  /// If the state location can be accessed, return the file byte store,
-  /// otherwise return the memory byte store.
-  ByteStore createByteStore(ResourceProvider resourceProvider) {
-    const M = 1024 * 1024 /*1 MiB*/;
-    const G = 1024 * 1024 * 1024 /*1 GiB*/;
-
-    const fileCacheSize = 4 * G;
-    const memoryCacheSize = 256 * M;
-
-    if (providedByteStore case var providedByteStore?) {
-      if (providedByteStore is MemoryCachingByteStore) {
-        _memoryCachingByteStore = providedByteStore;
-      }
-      return providedByteStore;
-    }
-
-    if (options.disableFileByteStore ?? false) {
-      return _memoryCachingByteStore = MemoryCachingByteStore(
-        NullByteStore(),
-        memoryCacheSize,
-      );
-    }
-
-    if (resourceProvider is OverlayResourceProvider) {
-      resourceProvider = resourceProvider.baseProvider;
-    }
-    var baseProvider = resourceProvider is TimingResourceProvider
-        ? resourceProvider.baseProvider
-        : resourceProvider;
-    if (baseProvider is PhysicalResourceProvider) {
-      var stateLocation = resourceProvider.getStateLocation('.analysis-driver');
-      if (stateLocation != null) {
-        ByteStore fileByteStore;
-        if (options.useSingleFileByteStore) {
-          fileByteStore = _singleFileByteStore = SingleFileByteStore.file(
-            stateLocation.parent.getFile('cache_v001.bin').path,
-            filePageCountLog2: 22, // 4 GiB, including metadata.
-            tableSlotCountLog2: 19, // 524,288 entries.
-            bufferPoolCapacityLog2: 12, // 4 MiB of cached pages.
-            maxPendingValueBytes: M,
-            maxPendingEntryCount: 64,
-          );
-        } else {
-          fileByteStore = _fileByteStore = EvictingFileByteStore(
-            stateLocation.path,
-            fileCacheSize,
-          );
-        }
-        var timingByteStore = _timingByteStore = TimingByteStore(fileByteStore);
-        return _memoryCachingByteStore = MemoryCachingByteStore(
-          timingByteStore,
-          memoryCacheSize,
-        );
-      }
-    }
-
-    return _memoryCachingByteStore = MemoryCachingByteStore(
-      NullByteStore(),
-      memoryCacheSize,
-    );
-  }
-
   void enableSurveys() {
     // TODO(dantup): This is currently gated on an LSP flag and should just
     //  be inlined into the constructor once we're happy for it to show up
     //  without a flag and for both protocols.
     surveyManager = SurveyManager(
       this,
-      instrumentationService,
-      sessionLogger,
+      sessionListener,
       analyticsManager.analytics,
     );
   }
 
   /// Fetches the configuration from the client (if supported) and updates
-  /// [lspClientConfiguration] with it.
+  /// [lspClientConfiguration] with it, refreshing analysis roots or re-analyzing
+  /// if required by the updated configuration.
   ///
   /// Configuration is requested for the whole workspace and additionally for
   /// each of [configurationWorkspaceFolders].
-  Future<void> fetchClientConfiguration(String reason) async {
-    if (!(editorClientCapabilities?.configuration ?? false)) {
-      return;
+  ///
+  /// If [forceRefreshRoots] is `true`, [refreshAnalysisRoots] will be called
+  /// even if client configuration is unsupported, invalid, or did not change
+  /// any root-affecting settings.
+  Future<void> fetchClientConfiguration(
+    String reason, {
+    bool forceRefreshRoots = false,
+  }) async {
+    var shouldRefreshRoots = forceRefreshRoots;
+    var shouldReanalyze = false;
+
+    if (editorClientCapabilities?.configuration ?? false) {
+      // Take a copy of workspace folders because we need to match up the
+      // responses to the request by index and it's possible the folders will
+      // change after we sent the request but before we get the response.
+      var folders = configurationWorkspaceFolders.toList();
+
+      // Fetch all configuration we care about from the client. This is just
+      // "dart" for now, but in future this may be extended to include
+      // others (for example "flutter").
+      var response = await sendLspRequest(
+        lsp.Method.workspace_configuration,
+        lsp.ConfigurationParams(
+          items: [
+            // Dart settings for each workspace folder.
+            for (var folder in folders)
+              lsp.ConfigurationItem(
+                scopeUri: uriConverter.toClientUri(folder),
+                section: 'dart',
+              ),
+            // Global Dart settings. This comes last to simplify matching up the
+            // indexes in the results (folder[i] is the i'th item).
+            lsp.ConfigurationItem(section: 'dart'),
+          ],
+        ),
+      );
+
+      var result = response.result;
+
+      // Expect the result to be a list with 1 + folders.length items to
+      // match the request above, and each should be a standard map of settings.
+      // If the above code is extended to support multiple sets of config
+      // this will need tweaking to handle the item for each section.
+      if (result != null &&
+          result is List<Object?> &&
+          result.length == 1 + folders.length) {
+        // Config is stored as a map keyed by the workspace folder, and a key of
+        // null for the global config
+        var workspaceFolderConfig = {
+          for (var i = 0; i < folders.length; i++)
+            folders[i]: result[i] as Map<String, Object?>? ?? {},
+        };
+        var newGlobalConfig = result.last as Map<String, Object?>? ?? {};
+
+        var oldGlobalConfig = lspClientConfiguration.global;
+        lspClientConfiguration.replace(newGlobalConfig, workspaceFolderConfig);
+
+        shouldRefreshRoots |= lspClientConfiguration.affectsAnalysisRoots(
+          oldGlobalConfig,
+        );
+        shouldReanalyze = lspClientConfiguration.affectsAnalysisResults(
+          oldGlobalConfig,
+        );
+      }
     }
 
-    // Take a copy of workspace folders because we need to match up the
-    // responses to the request by index and it's possible the folders will
-    // change after we sent the request but before we get the response.
-    var folders = configurationWorkspaceFolders.toList();
-
-    // Fetch all configuration we care about from the client. This is just
-    // "dart" for now, but in future this may be extended to include
-    // others (for example "flutter").
-    var response = await sendLspRequest(
-      lsp.Method.workspace_configuration,
-      lsp.ConfigurationParams(
-        items: [
-          // Dart settings for each workspace folder.
-          for (var folder in folders)
-            lsp.ConfigurationItem(
-              scopeUri: uriConverter.toClientUri(folder),
-              section: 'dart',
-            ),
-          // Global Dart settings. This comes last to simplify matching up the
-          // indexes in the results (folder[i] is the i'th item).
-          lsp.ConfigurationItem(section: 'dart'),
-        ],
-      ),
-    );
-
-    var result = response.result;
-
-    // Expect the result to be a list with 1 + folders.length items to
-    // match the request above, and each should be a standard map of settings.
-    // If the above code is extended to support multiple sets of config
-    // this will need tweaking to handle the item for each section.
-    if (result != null &&
-        result is List<Object?> &&
-        result.length == 1 + folders.length) {
-      // Config is stored as a map keyed by the workspace folder, and a key of
-      // null for the global config
-      var workspaceFolderConfig = {
-        for (var i = 0; i < folders.length; i++)
-          folders[i]: result[i] as Map<String, Object?>? ?? {},
-      };
-      var newGlobalConfig = result.last as Map<String, Object?>? ?? {};
-
-      var oldGlobalConfig = lspClientConfiguration.global;
-      lspClientConfiguration.replace(newGlobalConfig, workspaceFolderConfig);
-
-      // Refreshing the analysis roots also re-analyzes, so only one of these is
-      // needed. Where [refreshAnalysisRoots] does nothing the settings that
-      // affect the roots (such as excluded folders) have no effect either, so
-      // skipping the re-analysis only matters for a change that affects both.
-      if (lspClientConfiguration.affectsAnalysisRoots(oldGlobalConfig)) {
-        await refreshAnalysisRoots(reason);
-      } else if (lspClientConfiguration.affectsAnalysisResults(
-        oldGlobalConfig,
-      )) {
-        // Some settings affect analysis results and require re-analysis
-        // (such as showTodos).
-        await reanalyze(reason);
-      }
+    if (shouldRefreshRoots) {
+      await refreshAnalysisRoots(reason, forceRebuild: shouldReanalyze);
+    } else if (shouldReanalyze) {
+      // Some settings affect analysis results and require re-analysis
+      // (such as showTodos).
+      await reanalyze(reason);
     }
   }
 
@@ -897,18 +793,6 @@ abstract class AnalysisServer {
       return analysisDriver.currentSession;
     }
     return null;
-  }
-
-  DartdocDirectiveInfo getDartdocDirectiveInfoFor(ResolvedUnitResult result) {
-    return getDartdocDirectiveInfoForSession(result.session);
-  }
-
-  DartdocDirectiveInfo getDartdocDirectiveInfoForSession(
-    AnalysisSession session,
-  ) {
-    var analysisContext = session.analysisContext;
-    analysisContext as DriverBasedAnalysisContext;
-    return analysisContext.driver.dartdocDirectiveInfo;
   }
 
   /// Gets the current version number of a document.
@@ -1005,8 +889,10 @@ abstract class AnalysisServer {
     } on InconsistentAnalysisException {
       return null;
     } catch (exception, stackTrace) {
-      instrumentationService.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
+      sessionListener.logException(
+        exception: exception,
+        stackTrace: stackTrace,
+      );
     } finally {
       RequestPerformanceAdditionalTimings.current?.popAnalysis();
     }
@@ -1039,8 +925,10 @@ abstract class AnalysisServer {
       );
       return value is ResolvedUnitResult ? value : null;
     } catch (exception, stackTrace) {
-      instrumentationService.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
+      sessionListener.logException(
+        exception: exception,
+        stackTrace: stackTrace,
+      );
       return null;
     } finally {
       RequestPerformanceAdditionalTimings.current?.popAnalysis();
@@ -1072,12 +960,16 @@ abstract class AnalysisServer {
   @mustCallSuper
   FutureOr<void> handleAnalysisStatusChange(analysis.AnalysisStatus status) {
     if (!status.isWorking) {
-      _singleFileByteStore?.flush();
+      _byteStore.flush();
     }
-    if (_isFirstAnalysisSinceContextsBuilt && !status.isWorking) {
-      _timingByteStore?.newTimings('initial analysis completed');
-      _isFirstAnalysisSinceContextsBuilt = false;
-      _dartFixPrompt.triggerCheck();
+    if (_isFirstAnalysisSinceContextsBuilt) {
+      if (!status.isWorking) {
+        _byteStore.startPeriod('initial analysis completed', isMilestone: true);
+        _isFirstAnalysisSinceContextsBuilt = false;
+        _dartFixPrompt.triggerCheck();
+      }
+    } else {
+      _byteStore.startPeriod(status.isWorking ? 'analysis' : 'idle');
     }
     analyticsManager.analysisStatusChanged(
       isWorking: status.isWorking,
@@ -1130,20 +1022,11 @@ abstract class AnalysisServer {
     );
 
     // TODO(39284): should this exception be silent?
-    instrumentationService.logException(
-      SilentException.wrapInMessage(message, result.exception),
-      null,
-      attachments,
-    );
-    sessionLogger.logException(
+    sessionListener.logException(
       exception: SilentException.wrapInMessage(message, result.exception),
       attachments: attachments,
     );
   }
-
-  /// Notify the flutter widget properties support that the file with the
-  /// given [path] was changed - added, updated, or removed.
-  void notifyFlutterWidgetDescriptions(String path) {}
 
   /// Prevents the scheduler from processing new messages until [operation]
   /// completes.
@@ -1202,9 +1085,17 @@ abstract class AnalysisServer {
   ///
   /// Analysis roots are only computed from client configuration by the LSP
   /// server. Other clients set their roots explicitly (for the legacy protocol
-  /// with `analysis.setAnalysisRoots`) so there is nothing to do here.
+  /// with `analysis.setAnalysisRoots`), so if [forceRebuild] is `true` this
+  /// triggers [reanalyze] instead.
   @protected
-  Future<void> refreshAnalysisRoots(String reason) async {}
+  Future<void> refreshAnalysisRoots(
+    String reason, {
+    bool forceRebuild = false,
+  }) async {
+    if (forceRebuild) {
+      await reanalyze(reason);
+    }
+  }
 
   /// Report analytics data related to the number and size of files that were
   /// analyzed.
@@ -1214,7 +1105,7 @@ abstract class AnalysisServer {
       collectContextData(collectedData, this);
       performanceLogger!.logMap(collectedData);
     }
-    if (!analyticsManager.needsAnslysisCompleteCall()) {
+    if (!analyticsManager.needsAnslysisCompleteCall) {
       return;
     }
     var packagesFileMap = <String, File?>{};
@@ -1254,11 +1145,16 @@ abstract class AnalysisServer {
         }
       }
       var fileSystemState = driver.fsState;
-      // Capture the known files before the loop to prevent a concurrent
-      // modification exception. The reason for the exception is unknown.
+      // Computing a library cycle can create file states; not expected for
+      // immediate files, but capture the known files to be safe.
       var knownFiles = fileSystemState.knownFiles.toList();
+      // Immediate files are the files added to the driver. Analysis has
+      // computed the library cycles of their libraries. Other known files,
+      // for example doc imports, might have no library cycle yet, and
+      // computing one would read the files that it imports.
+      var addedFiles = driver.addedFiles;
       for (var fileState in knownFiles) {
-        var isImmediate = fileState.path.startsWith(rootPath);
+        var isImmediate = addedFiles.contains(fileState.path);
         if (isImmediate) {
           immediateFileCount++;
           immediateFileLineCount += fileState.lineInfo.lineCount;
@@ -1331,8 +1227,10 @@ abstract class AnalysisServer {
         performance: performance,
       );
     } catch (exception, stackTrace) {
-      instrumentationService.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
+      sessionListener.logException(
+        exception: exception,
+        stackTrace: stackTrace,
+      );
     }
     return null;
   }
@@ -1363,8 +1261,10 @@ abstract class AnalysisServer {
         performance: performance,
       );
     } catch (exception, stackTrace) {
-      instrumentationService.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
+      sessionListener.logException(
+        exception: exception,
+        stackTrace: stackTrace,
+      );
     }
     return null;
   }
@@ -1387,6 +1287,17 @@ abstract class AnalysisServer {
     StackTrace? stackTrace, {
     bool fatal = false,
   });
+
+  /// Sends a `window/showMessage` notification to the client.
+  void showMessageToUser(MessageType type, String message) {
+    sendLspNotification(
+      lsp.NotificationMessage(
+        method: lsp.Method.window_showMessage,
+        params: lsp.ShowMessageParams(type: type.forLsp, message: message),
+        jsonrpc: lsp.jsonRpcVersion,
+      ),
+    );
+  }
 
   /// Shows the user a prompt with some actions to select from using
   /// 'window/showMessageRequest'.
@@ -1422,12 +1333,19 @@ abstract class AnalysisServer {
     pubPackageService.shutdown();
     surveyManager?.shutdown();
     await contextManager.dispose();
-    await _fileByteStore?.flush();
-    _singleFileByteStore?.close();
+    await _byteStore.shutdown();
     await analyticsManager.shutdown();
     await shutdownPerfWitness();
-    await sessionLogger.shutdown();
+    await sessionListener.shutdown();
   }
+
+  /// Returns the number of committed entries in each hash table bucket of the
+  /// single file byte store, or `null` if the server does not use it, or it
+  /// is disabled after a storage failure.
+  ///
+  /// Unlike [byteStoreStats], this reads the whole table from the disk.
+  Uint8List? singleFileTableBucketEntryCounts() =>
+      _byteStore.singleFileTableBucketEntryCounts();
 
   ResolvedForCompletionResultImpl?
   _tryGetCachedResolvedUnitAsResolvedForCompletion(
@@ -1452,23 +1370,23 @@ abstract class AnalysisServer {
         );
       }
     } catch (exception, stackTrace) {
-      instrumentationService.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
+      sessionListener.logException(
+        exception: exception,
+        stackTrace: stackTrace,
+      );
     }
     return null;
   }
 
   static PubPackageService _createPubPackageService({
     required ResourceProvider baseResourceProvider,
-    required InstrumentationService instrumentationService,
-    required SessionLogger sessionLogger,
+    required SessionListener sessionListener,
     required http.Client? httpClient,
     required ProcessRunner? processRunner,
     required Map<String, String>? environment,
   }) {
     var pubApi = PubApi(
-      instrumentationService,
-      sessionLogger,
+      sessionListener,
       httpClient,
       platform.environment['PUB_HOSTED_URL'],
     );
@@ -1483,90 +1401,19 @@ abstract class AnalysisServer {
         platform.environment[PubCommand.disablePubCommandEnvironmentKey];
     var pubCommand = processRunner != null && disablePubCommandVariable == null
         ? PubCommand(
-            instrumentationService,
-            sessionLogger,
+            sessionListener,
             baseResourceProvider.pathContext,
             processRunner,
           )
         : null;
 
     return PubPackageService(
-      instrumentationService,
-      sessionLogger,
+      sessionListener,
       baseResourceProvider,
       pubApi,
       pubCommand,
     );
   }
-}
-
-/// A snapshot of the sizes and counters of the byte stores used by the
-/// server, for display on the diagnostics pages.
-///
-/// Fields specific to a persistent byte store are `null` when that store is
-/// not used by the server.
-class AnalysisServerByteStoreStats {
-  final int cacheHitCount;
-  final int cacheMissCount;
-  final int? cleanUpCount;
-  final int currentSizeBytes;
-  final int? deletedBytes;
-  final int? deletedFileCount;
-  final int entryCount;
-  final int evictedBytes;
-  final int evictedEntryCount;
-  final int evictionCount;
-  final int? failedReadCount;
-  final int? failedWriteCount;
-  final int? fileCacheSizeBytes;
-  final String? fileStorePath;
-  final int? fileStoreSizeBytes;
-  final int? lastCleanUpTimeMilliseconds;
-  final int? lastScannedFileCount;
-  final int maxSizeBytes;
-  final int? pendingWriteCount;
-  final int putCount;
-  final int? readCount;
-  final int? readMissCount;
-  final int? singleFilePendingEntryCount;
-  final String? singleFileStorePath;
-  final int storeHitCount;
-  final int storeMissCount;
-  final int? writeBytes;
-  final int? writeCount;
-
-  const new({
-    required this.cacheHitCount,
-    required this.cacheMissCount,
-    required this.currentSizeBytes,
-    required this.entryCount,
-    required this.evictedBytes,
-    required this.evictedEntryCount,
-    required this.evictionCount,
-    required this.maxSizeBytes,
-    required this.putCount,
-    required this.storeHitCount,
-    required this.storeMissCount,
-    this.cleanUpCount,
-    this.deletedBytes,
-    this.deletedFileCount,
-    this.failedReadCount,
-    this.failedWriteCount,
-    this.fileCacheSizeBytes,
-    this.fileStorePath,
-    this.fileStoreSizeBytes,
-    this.lastCleanUpTimeMilliseconds,
-    this.lastScannedFileCount,
-    this.pendingWriteCount,
-    this.readCount,
-    this.readMissCount,
-    this.singleFilePendingEntryCount,
-    this.singleFileStorePath,
-    this.writeBytes,
-    this.writeCount,
-  });
-
-  bool get usesFileByteStore => fileStorePath != null;
 }
 
 /// ContextManager callbacks that operate on the base server regardless
@@ -1621,7 +1468,6 @@ abstract class CommonServerContextManagerCallbacks
   @override
   @mustCallSuper
   void broadcastWatchEvent(WatchEvent event) {
-    analysisServer.notifyFlutterWidgetDescriptions(event.path);
     analysisServer.pluginManager.broadcastWatchEvent(event);
   }
 
@@ -1645,7 +1491,6 @@ abstract class CommonServerContextManagerCallbacks
     }
 
     if (result is ResolvedUnitResult) {
-      analysisServer.filesResolvedSinceLastIdle.add(path);
       handleResolvedUnitResult(result);
     }
   }

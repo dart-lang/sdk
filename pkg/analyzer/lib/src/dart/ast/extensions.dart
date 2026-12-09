@@ -105,7 +105,7 @@ extension AnnotationExtension on Annotation {
   /// the annotation is not a constructor invocation.
   ArgumentList? get argumentList {
     return switch (expression) {
-      ConstructorInvocation(:var argumentList) => argumentList,
+      TypeQualifiedConstructorInvocation(:var argumentList) => argumentList,
       _ => null,
     };
   }
@@ -190,6 +190,16 @@ extension ConstructorDeclarationExtension on ConstructorDeclaration2 {
     }
 
     return true;
+  }
+}
+
+extension ConstructorTypeReferenceExtension on ConstructorTypeReference {
+  /// The name of the type, with its import prefix if one is written.
+  String get qualifiedName {
+    if (importPrefix case var importPrefix?) {
+      return '${importPrefix.name.lexeme}.${name.lexeme}';
+    }
+    return name.lexeme;
   }
 }
 

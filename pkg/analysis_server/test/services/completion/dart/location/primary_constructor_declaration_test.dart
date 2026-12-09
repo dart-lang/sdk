@@ -118,17 +118,17 @@ class C(^) {}
 ''');
     assertResponse(r'''
 suggestions
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
   final
     kind: keyword
   super
     kind: keyword
+  var
+    kind: keyword
   this
     kind: keyword
-  var
+  covariant
+    kind: keyword
+  dynamic
     kind: keyword
   void
     kind: keyword
@@ -141,17 +141,17 @@ class C(int x, ^) {}
 ''');
     assertResponse(r'''
 suggestions
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
   final
     kind: keyword
   super
     kind: keyword
+  var
+    kind: keyword
   this
     kind: keyword
-  var
+  covariant
+    kind: keyword
+  dynamic
     kind: keyword
   void
     kind: keyword
@@ -164,17 +164,17 @@ class C(int x, ^, int z) {}
 ''');
     assertResponse(r'''
 suggestions
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
   final
     kind: keyword
   super
     kind: keyword
+  var
+    kind: keyword
   this
     kind: keyword
-  var
+  covariant
+    kind: keyword
+  dynamic
     kind: keyword
   void
     kind: keyword
@@ -205,12 +205,12 @@ class Primary() {
 replacement
   left: 1
 suggestions
-  f0
-    kind: field
-  if
-    kind: keyword
   final
     kind: keyword
+  if
+    kind: keyword
+  f0
+    kind: field
   for
     kind: keyword
   false
@@ -245,13 +245,13 @@ class C(a^) {}
 replacement
   left: 1
 suggestions
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
   final
     kind: keyword
   var
+    kind: keyword
+  covariant
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -264,13 +264,13 @@ enum E(a^) {}
 replacement
   left: 1
 suggestions
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
   final
     kind: keyword
   var
+    kind: keyword
+  covariant
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -313,9 +313,9 @@ class C(v^) {}
 replacement
   left: 1
 suggestions
-  covariant
-    kind: keyword
   var
+    kind: keyword
+  covariant
     kind: keyword
   void
     kind: keyword
@@ -330,9 +330,9 @@ enum E(v^) {}
 replacement
   left: 1
 suggestions
-  covariant
-    kind: keyword
   var
+    kind: keyword
+  covariant
     kind: keyword
   void
     kind: keyword

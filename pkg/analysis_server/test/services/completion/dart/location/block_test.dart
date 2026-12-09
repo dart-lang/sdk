@@ -154,25 +154,25 @@ void f() {try {} catch (e) {^}}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -206,13 +206,13 @@ replacement
 suggestions
   return
     kind: keyword
-  var
-    kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
+  var
+    kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
@@ -231,27 +231,27 @@ void f() {do {^} while (true);}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
     kind: keyword
+  throw
+    kind: keyword
   assert
     kind: keyword
-  break
-    kind: keyword
   const
+    kind: keyword
+  switch
+    kind: keyword
+  break
     kind: keyword
   continue
     kind: keyword
@@ -280,31 +280,29 @@ class A {foo() {do {^} while (true);}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
+  assert
     kind: keyword
-  this
+  const
     kind: keyword
   switch
     kind: keyword
-  try
-    kind: keyword
-  assert
-    kind: keyword
   break
-    kind: keyword
-  const
     kind: keyword
   continue
     kind: keyword
@@ -317,6 +315,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -335,27 +335,27 @@ void f() {for (int x in myList) {^}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
     kind: keyword
+  throw
+    kind: keyword
   assert
     kind: keyword
-  break
-    kind: keyword
   const
+    kind: keyword
+  switch
+    kind: keyword
+  break
     kind: keyword
   continue
     kind: keyword
@@ -402,27 +402,27 @@ suggestions
     kind: localVariable
   a0
     kind: localVariable
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
     kind: keyword
+  throw
+    kind: keyword
   assert
     kind: keyword
-  break
-    kind: keyword
   const
+    kind: keyword
+  switch
+    kind: keyword
+  break
     kind: keyword
   continue
     kind: keyword
@@ -469,27 +469,27 @@ suggestions
     kind: localVariable
   a0
     kind: localVariable
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
     kind: keyword
+  throw
+    kind: keyword
   assert
     kind: keyword
-  break
-    kind: keyword
   const
+    kind: keyword
+  switch
+    kind: keyword
+  break
     kind: keyword
   continue
     kind: keyword
@@ -518,31 +518,29 @@ class A {foo() {for (int x in myList) {^}}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
+  assert
     kind: keyword
-  this
+  const
     kind: keyword
   switch
     kind: keyword
-  try
-    kind: keyword
-  assert
-    kind: keyword
   break
-    kind: keyword
-  const
     kind: keyword
   continue
     kind: keyword
@@ -555,6 +553,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -573,25 +573,25 @@ void f() {{}^}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -618,21 +618,21 @@ void f() { if (true) {} ^ print(0); }
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  else
+    kind: keyword
+  try
     kind: keyword
   var
     kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
-    kind: keyword
-  try
+  throw
     kind: keyword
   assert
     kind: keyword
@@ -642,13 +642,13 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  else
-    kind: keyword
   false
     kind: keyword
   late
     kind: keyword
   null
+    kind: keyword
+  switch
     kind: keyword
   true
     kind: keyword
@@ -675,9 +675,9 @@ suggestions
     kind: parameter
   return
     kind: keyword
-  assert
-    kind: keyword
   else
+    kind: keyword
+  assert
     kind: keyword
   false
     kind: keyword
@@ -696,21 +696,21 @@ void f() { if (true) {} ^ }
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  else
+    kind: keyword
+  try
     kind: keyword
   var
     kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
-    kind: keyword
-  try
+  throw
     kind: keyword
   assert
     kind: keyword
@@ -720,13 +720,13 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  else
-    kind: keyword
   false
     kind: keyword
   late
     kind: keyword
   null
+    kind: keyword
+  switch
     kind: keyword
   true
     kind: keyword
@@ -837,9 +837,9 @@ void f() async* {n^ foo}
 replacement
   left: 1
 suggestions
-  return
-    kind: keyword
   final
+    kind: keyword
+  return
     kind: keyword
   const
     kind: keyword
@@ -856,25 +856,25 @@ void f() {^}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -924,27 +924,27 @@ void f() async {^}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
+  return
     kind: keyword
   await
     kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -974,9 +974,9 @@ void f() async* {n^}
 replacement
   left: 1
 suggestions
-  return
-    kind: keyword
   final
+    kind: keyword
+  return
     kind: keyword
   const
     kind: keyword
@@ -1071,9 +1071,9 @@ void f() sync* {n^}
 replacement
   left: 1
 suggestions
-  return
-    kind: keyword
   final
+    kind: keyword
+  return
     kind: keyword
   const
     kind: keyword
@@ -1094,25 +1094,25 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1143,25 +1143,25 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1192,27 +1192,27 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
+  return
     kind: keyword
   await
     kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1243,27 +1243,27 @@ suggestions
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
+  return
     kind: keyword
   await
     kind: keyword
-  throw
-    kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
+    kind: keyword
+  throw
     kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1331,33 +1331,31 @@ class B extends A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
   a0
     kind: methodInvocation
   b0
     kind: methodInvocation
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1368,6 +1366,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1397,33 +1397,31 @@ class B extends A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  a0
+    kind: methodInvocation
+  for
     kind: keyword
   b0
     kind: functionInvocation
-  a0
-    kind: methodInvocation
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1434,6 +1432,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1489,33 +1489,31 @@ class B extends A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
   b0
     kind: methodInvocation
   e0
     kind: methodInvocation
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1526,6 +1524,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1557,33 +1557,31 @@ class B extends A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  e0
+    kind: methodInvocation
+  for
     kind: keyword
   b0
     kind: functionInvocation
-  e0
-    kind: methodInvocation
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1594,6 +1592,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1616,29 +1616,27 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1649,6 +1647,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1671,31 +1671,29 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  f2
+    kind: functionInvocation
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
     kind: keyword
-  f2
-    kind: functionInvocation
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1706,6 +1704,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1728,33 +1728,31 @@ class A {
 ''');
     assertResponse(r'''
 suggestions
-  return
+  f2
+    kind: functionInvocation
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  f2
-    kind: functionInvocation
-  var
+  return
     kind: keyword
   await
+    kind: keyword
+  for
+    kind: keyword
+  var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1765,6 +1763,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1788,33 +1788,31 @@ suggestions
 ''');
     assertResponse(r'''
 suggestions
-  return
+  f2
+    kind: functionInvocation
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  f2
-    kind: functionInvocation
-  var
+  return
     kind: keyword
   await
+    kind: keyword
+  for
+    kind: keyword
+  var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -1825,6 +1823,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1853,30 +1853,20 @@ class A0 extends E0 implements I0 with M0 {a() {^}}
     // names are duplicated.
     assertResponse(r'''
 suggestions
+  final
+    kind: keyword
+  if
+    kind: keyword
   return
     kind: keyword
   e1
+    kind: field
+  f1
     kind: field
   i1
     kind: field
   m1
     kind: field
-  f1
-    kind: field
-  if
-    kind: keyword
-  final
-    kind: keyword
-  A0
-    kind: class
-  E0
-    kind: class
-  F0
-    kind: class
-  I0
-    kind: class
-  M0
-    kind: class
   e2
     kind: methodInvocation
   f2
@@ -1885,19 +1875,31 @@ suggestions
     kind: methodInvocation
   m2
     kind: methodInvocation
+  A0
+    kind: class
+  E0
+    kind: class
+  F0
+    kind: class
+  I0
+    kind: class
+  M0
+    kind: class
+  for
+    kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
+  assert
     kind: keyword
-  this
+  const
     kind: keyword
   switch
-    kind: keyword
-  try
     kind: keyword
   A0
     kind: constructorInvocation
@@ -1909,10 +1911,6 @@ suggestions
     kind: constructorInvocation
   M0
     kind: constructorInvocation
-  assert
-    kind: keyword
-  const
-    kind: keyword
   do
     kind: keyword
   dynamic
@@ -1922,6 +1920,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -1970,31 +1970,29 @@ class A { foo() async {^}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  await
+    kind: keyword
+  for
     kind: keyword
   var
     kind: keyword
-  await
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -2005,6 +2003,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -2021,31 +2021,29 @@ class A { foo() async* {^}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  await
+    kind: keyword
+  for
     kind: keyword
   var
     kind: keyword
-  await
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
-    kind: keyword
-  this
-    kind: keyword
-  switch
-    kind: keyword
-  try
-    kind: keyword
   assert
     kind: keyword
   const
+    kind: keyword
+  switch
     kind: keyword
   do
     kind: keyword
@@ -2056,6 +2054,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword
@@ -2101,27 +2101,27 @@ void f() {while (true) {^}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
-    kind: keyword
-  var
-    kind: keyword
-  throw
+  return
     kind: keyword
   for
     kind: keyword
-  switch
+  var
     kind: keyword
   try
     kind: keyword
+  throw
+    kind: keyword
   assert
     kind: keyword
-  break
-    kind: keyword
   const
+    kind: keyword
+  switch
+    kind: keyword
+  break
     kind: keyword
   continue
     kind: keyword
@@ -2150,31 +2150,29 @@ class A {foo() {while (true) {^}}}
 ''');
     assertResponse(r'''
 suggestions
-  return
+  final
     kind: keyword
   if
     kind: keyword
-  final
+  return
+    kind: keyword
+  for
     kind: keyword
   var
+    kind: keyword
+  try
     kind: keyword
   super
     kind: keyword
   throw
     kind: keyword
-  for
+  assert
     kind: keyword
-  this
+  const
     kind: keyword
   switch
     kind: keyword
-  try
-    kind: keyword
-  assert
-    kind: keyword
   break
-    kind: keyword
-  const
     kind: keyword
   continue
     kind: keyword
@@ -2187,6 +2185,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  this
     kind: keyword
   true
     kind: keyword

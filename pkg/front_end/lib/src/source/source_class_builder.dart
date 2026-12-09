@@ -83,15 +83,9 @@ Class initializeClass(
     reference: isAugmentation ? null : indexedClass?.reference,
     fileUri: fileUri,
   );
-  if (cls.startFileOffset == TreeNode.noOffset) {
-    cls.startFileOffset = startOffset;
-  }
-  if (cls.fileOffset == TreeNode.noOffset) {
-    cls.fileOffset = nameOffset;
-  }
-  if (cls.fileEndOffset == TreeNode.noOffset) {
-    cls.fileEndOffset = endOffset;
-  }
+  cls.startFileOffset = startOffset;
+  cls.fileOffset = nameOffset;
+  cls.fileEndOffset = endOffset;
 
   return cls;
 }
@@ -355,6 +349,7 @@ class SourceClassBuilder extends ClassBuilderImpl
       problemReporting: problemReporting,
       objectTypeBuilder: loader.target.objectType,
       enclosingLibraryBuilder: libraryBuilder,
+      uriOffset: _introductory.uriOffset,
       fileUri: _introductory.fileUri,
       indexedLibrary: indexedLibrary,
       supertype: _supertypeBuilder,
@@ -396,6 +391,7 @@ class SourceClassBuilder extends ClassBuilderImpl
       objectClass,
       const NullabilityBuilder.omitted(),
       instanceTypeParameterAccess: InstanceTypeParameterAccessState.Unexpected,
+      uriOffset: uriOffset,
     );
     _interfaceBuilders = null;
     _mixedInTypeBuilder = null;
@@ -437,6 +433,7 @@ class SourceClassBuilder extends ClassBuilderImpl
         const NullabilityBuilder.omitted(),
         instanceTypeParameterAccess:
             InstanceTypeParameterAccessState.Unexpected,
+        uriOffset: uriOffset,
       );
     }
     if (isMixinApplication) {
@@ -577,16 +574,28 @@ class SourceClassBuilder extends ClassBuilderImpl
       mixedInTypeBuilder.declaration!,
       new NullabilityBuilder.fromNullability(Nullability.nonNullable),
       arguments: typeArguments,
-      fileUri: mixedInTypeBuilder.fileUri,
-      charOffset: mixedInTypeBuilder.charOffset,
+      uriOffset: mixedInTypeBuilder.uriOffset,
     );
     libraryBuilder.registerBoundsCheck(
       mixedInType,
-      mixedInTypeBuilder.fileUri!,
-      mixedInTypeBuilder.charOffset!,
+      mixedInTypeBuilder.fileUri,
+      mixedInTypeBuilder.charOffset,
       TypeUse.classWithType,
       inferred: true,
     );
+    if (typeParameters != null) {
+      for (NominalParameterBuilder typeParameterBuilder in typeParameters!) {
+        Variance variance = computeVariance(
+          typeParameterBuilder.parameter,
+          mixedInType,
+        );
+        _reportSupertypeVarianceIfInvalid(
+          typeParameterBuilder,
+          variance,
+          mixedInType.classNode.name,
+        );
+      }
+    }
   }
 
   BodyBuilderContext createBodyBuilderContext() {
@@ -925,30 +934,15 @@ class SourceClassBuilder extends ClassBuilderImpl
       Message message,
       TypeDeclarationBuilder? aliasBuilder,
     ) {
-      int nameOffset = target.typeName!.nameOffset;
-      int nameLength = target.typeName!.nameLength;
       if (aliasBuilder is TypeAliasBuilder) {
         // Coverage-ignore-block(suite): Not run.
-        libraryBuilder.addProblem(
+        libraryBuilder.addProblem2(
           message,
-          nameOffset,
-          nameLength,
-          target.fileUri,
-          context: [
-            diag.typedefCause.withLocation(
-              aliasBuilder.fileUri,
-              aliasBuilder.fileOffset,
-              noLength,
-            ),
-          ],
+          target.uriOffset,
+          context: [diag.typedefCause.withLocation2(aliasBuilder.uriOffset)],
         );
       } else {
-        libraryBuilder.addProblem(
-          message,
-          nameOffset,
-          nameLength,
-          target.fileUri,
-        );
+        libraryBuilder.addProblem2(message, target.uriOffset);
       }
     }
 
@@ -996,12 +990,9 @@ class SourceClassBuilder extends ClassBuilderImpl
       if (superClass != null &&
           superClassType != null &&
           superClass.cls != objectClass) {
-        libraryBuilder.addProblem(
+        libraryBuilder.addProblem2(
           diag.mixinInheritsFromNotObject.withArguments(className: name),
-          superClassType.charOffset ?? TreeNode.noOffset,
-          noLength,
-          superClassType.fileUri ?? // Coverage-ignore(suite): Not run.
-              fileUri,
+          superClassType.uriOffset,
         );
       }
     }
@@ -1016,14 +1007,11 @@ class SourceClassBuilder extends ClassBuilderImpl
       if (mixinSuperClassNode != null &&
           mixinSuperClassNode.classBuilder.cls != objectClass &&
           !mixedInNode.classBuilder.cls.isMixinDeclaration) {
-        libraryBuilder.addProblem(
+        libraryBuilder.addProblem2(
           diag.mixinInheritsFromNotObject.withArguments(
             className: mixedInNode.classBuilder.name,
           ),
-          _mixedInTypeBuilder!.charOffset ?? TreeNode.noOffset,
-          noLength,
-          _mixedInTypeBuilder!.fileUri ?? // Coverage-ignore(suite): Not run.
-              fileUri,
+          _mixedInTypeBuilder!.uriOffset,
         );
       }
     }
@@ -1060,9 +1048,7 @@ class SourceClassBuilder extends ClassBuilderImpl
               problem.extraCount++;
             case null:
               problems[interface] = new RepeatedImplements(
-                uriOffset:
-                    type.uriOffset ?? // Coverage-ignore(suite): Not run.
-                    uriOffset,
+                uriOffset: type.uriOffset,
               );
           }
         } else {
@@ -1141,54 +1127,76 @@ class SourceClassBuilder extends ClassBuilderImpl
     return false;
   }
 
+  /// Checks variance of this class's type parameters in the syntactic
+  /// [supertype] and replaces it with an invalid type builder if any check
+  /// fails.
   TypeBuilder _checkSupertype(TypeBuilder supertype) {
     if (typeParameters == null) return supertype;
     Message? message;
-    for (int i = 0; i < typeParameters!.length; ++i) {
-      NominalParameterBuilder typeParameterBuilder = typeParameters![i];
+    for (NominalParameterBuilder typeParameterBuilder in typeParameters!) {
       Variance variance = supertype
           .computeTypeParameterBuilderVariance(
             typeParameterBuilder,
             sourceLoader: libraryBuilder.loader,
           )
           .variance!;
-      if (!variance.greaterThanOrEqual(typeParameters![i].variance)) {
-        if (typeParameters![i].parameter.isLegacyCovariant) {
-          message = diag.invalidTypeParameterInSupertype.withArguments(
-            typeVariableName: typeParameters![i].name,
-            useVariance: variance.keyword,
-            supertypeName: supertype.typeName!.name,
-          );
-        } else {
-          message = diag.invalidTypeParameterInSupertypeWithVariance
-              .withArguments(
-                typeVariableVariance: typeParameters![i].variance.keyword,
-                typeVariableName: typeParameters![i].name,
-                useVariance: variance.keyword,
-                supertypeName: supertype.typeName!.name,
-              );
-        }
-        libraryBuilder.addProblem2(message, uriOffset);
-      }
+      message =
+          _reportSupertypeVarianceIfInvalid(
+            typeParameterBuilder,
+            variance,
+            supertype.typeName!.name,
+          ) ??
+          message;
     }
     if (message != null) {
       TypeName typeName = supertype.typeName!;
       return new NamedTypeBuilderImpl(
         typeName,
         const NullabilityBuilder.omitted(),
-        fileUri: fileUri,
-        charOffset: fileOffset,
+        uriOffset: uriOffset,
         instanceTypeParameterAccess:
             InstanceTypeParameterAccessState.Unexpected,
       )..bind(
         libraryBuilder,
         new InvalidBuilder(
           typeName.name,
-          message.withLocation(fileUri, fileOffset, noLength),
+          message.withLocation2(uriOffset),
+          uriOffset,
         ),
       );
     }
     return supertype;
+  }
+
+  /// Reports a supertype variance error if [variance] is incompatible with
+  /// [typeParameterBuilder]'s declared variance, returning the reported
+  /// message or `null` if valid.
+  Message? _reportSupertypeVarianceIfInvalid(
+    NominalParameterBuilder typeParameterBuilder,
+    Variance variance,
+    String supertypeName,
+  ) {
+    if (!variance.greaterThanOrEqual(typeParameterBuilder.variance)) {
+      Message message;
+      if (typeParameterBuilder.parameter.isLegacyCovariant) {
+        message = diag.invalidTypeParameterInSupertype.withArguments(
+          typeVariableName: typeParameterBuilder.name,
+          useVariance: variance.keyword,
+          supertypeName: supertypeName,
+        );
+      } else {
+        message = diag.invalidTypeParameterInSupertypeWithVariance
+            .withArguments(
+              typeVariableVariance: typeParameterBuilder.variance.keyword,
+              typeVariableName: typeParameterBuilder.name,
+              useVariance: variance.keyword,
+              supertypeName: supertypeName,
+            );
+      }
+      libraryBuilder.addProblem2(message, uriOffset);
+      return message;
+    }
+    return null;
   }
 
   void checkVarianceInField(
@@ -2369,6 +2377,7 @@ TypeBuilder? _applyMixins({
   required TypeParameterFactory typeParameterFactory,
   required TypeBuilder? supertype,
   required List<TypeBuilder>? mixins,
+  required UriOffsetLength uriOffset,
   required int startOffset,
   required int nameOffset,
   required int endOffset,
@@ -2502,8 +2511,7 @@ TypeBuilder? _applyMixins({
               // the class that extend the anonymous mixin application.
               typeParameter,
               const NullabilityBuilder.omitted(),
-              fileUri: fileUri,
-              charOffset: nameOffset,
+              uriOffset: uriOffset,
               instanceTypeParameterAccess:
                   InstanceTypeParameterAccessState.Allowed,
             );
@@ -2534,9 +2542,7 @@ TypeBuilder? _applyMixins({
       extensionScope: extensionScope,
       compilationUnitScope: compilationUnitScope,
       uriOffset: new UriOffset(fileUri, nameOffset),
-      fileUri: fileUri,
       startOffset: computedStartOffset,
-      nameOffset: nameOffset,
       endOffset: endOffset,
     );
 
@@ -2576,8 +2582,7 @@ TypeBuilder? _applyMixins({
       application,
       const NullabilityBuilder.omitted(),
       arguments: applicationTypeArguments,
-      fileUri: fileUri,
-      charOffset: nameOffset,
+      uriOffset: uriOffset,
       instanceTypeParameterAccess: InstanceTypeParameterAccessState.Allowed,
     );
     mixinApplications[application] = mixin;

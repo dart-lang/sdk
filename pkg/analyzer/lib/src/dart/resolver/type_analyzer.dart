@@ -1249,6 +1249,22 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   }
 
   @override
+  void handle_patternForIn_afterExpression(
+    AstNodeImpl node,
+    ExpressionImpl expression, {
+    required bool hasAwait,
+    required SharedTypeView expressionType,
+    required SharedTypeView elementType,
+  }) {
+    // `expression` may have been rewritten during analysis; the rewritten
+    // expression is on top of the rewrite stack.
+    nullableDereferenceVerifier.expression(
+      diag.uncheckedUseOfNullableValueAsIterator,
+      peekRewrite()!,
+    );
+  }
+
+  @override
   void handleCase_afterCaseHeads(
     AstNode node,
     int caseIndex,
@@ -1560,6 +1576,25 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     parent ??= oldNode.parent2;
     parent!.replaceChild(oldNode, newNode);
     nullSafetyDeadCodeVerifier.maybeRewriteFirstDeadNode(oldNode, newNode);
+  }
+
+  /// Reports that [name] can't be looked up, because the context of the dot
+  /// shorthand being resolved is an [InvalidDotShorthandContextResolution].
+  ///
+  /// The diagnostic describes the context type, which the AST doesn't record,
+  /// so this must be invoked while that context is still the current one.
+  void reportDotShorthandLookupInInvalidContext(Token name) {
+    var contextType = getDotShorthandContext().unwrapTypeSchemaView<TypeImpl>();
+    // A declaration that makes the context invalid is not accessible, so it is
+    // private to another library.
+    var declaration = _dotShorthandContextDeclaration(contextType);
+    lookupFailureReporter.reportReadFailure(
+      domain: declaration != null
+          ? DotShorthandLookupDomain.privateDeclaration(declaration)
+          : DotShorthandLookupDomain.noDeclaration(contextType),
+      name: name,
+      foundInstead: null,
+    );
   }
 
   PatternResult resolveAssignedVariablePattern({
@@ -2696,21 +2731,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   }
 
   @override
-  void visitConstructorInvocation(
-    covariant ConstructorInvocationImpl node, {
-    TypeImpl contextType = UnknownInferredType.instance,
-  }) {
-    inferenceLogWriter?.enterExpression(node, contextType);
-    checkUnreachableNode(node);
-    // Types are resolved in an earlier phase, but type arguments can contain
-    // invalid default-value expressions that still need expression resolution.
-    node.constructorReference.typeReference.typeArguments?.accept2(this);
-    constructorInvocationResolver.resolve(node, contextType: contextType);
-    _insertImplicitCallTearOff(node, contextType: contextType);
-    inferenceLogWriter?.exitExpression(node);
-  }
-
-  @override
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
     elementResolver.visitConstructorReference2(node);
   }
@@ -2885,7 +2905,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
 
     var fragment = node.declaredFragment!;
     var initializer = fragment.constantInitializer2;
-    if (initializer is ConstructorInvocationImpl) {
+    if (initializer is TypeQualifiedConstructorInvocationImpl) {
       var constructorReference = initializer.constructorReference;
       var constructorElement = constructorReference.element;
       if (constructorElement != null) {
@@ -3977,6 +3997,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       node.pattern,
       node.expression2,
       isFinal: node.keyword.keyword == Keyword.FINAL,
+      variables: const {},
       beforePatternOffset: node.keyword.offset,
       beforeInitializerOffset: node.equals.offset,
       endOffset: node.end,
@@ -4777,6 +4798,21 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   }
 
   @override
+  void visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node, {
+    TypeImpl contextType = UnknownInferredType.instance,
+  }) {
+    inferenceLogWriter?.enterExpression(node, contextType);
+    checkUnreachableNode(node);
+    // Types are resolved in an earlier phase, but type arguments can contain
+    // invalid default-value expressions that still need expression resolution.
+    node.constructorReference.typeReference.typeArguments?.accept2(this);
+    constructorInvocationResolver.resolve(node, contextType: contextType);
+    _insertImplicitCallTearOff(node, contextType: contextType);
+    inferenceLogWriter?.exitExpression(node);
+  }
+
+  @override
   void visitUnaryOperatorInvocation(
     covariant UnaryOperatorInvocationImpl node, {
     TypeImpl contextType = UnknownInferredType.instance,
@@ -5042,6 +5078,16 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   bool _debugPrint(String s) {
     print(s);
     return true;
+  }
+
+  /// The interface declaration that the dot-shorthand context type
+  /// [contextType] denotes, or `null` if it doesn't denote one.
+  InterfaceElementImpl? _dotShorthandContextDeclaration(TypeImpl contextType) {
+    var baseType = typeSystem.futureOrBase(contextType);
+    if (baseType is InterfaceTypeImpl) {
+      return baseType.element;
+    }
+    return null;
   }
 
   TypeImpl _finishFunctionBodyInference() {
@@ -5313,26 +5359,18 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
 
   /// Resolves the context shared by every canonical dot-shorthand head.
   ///
-  /// The surrounding context is preserved separately from the normalized
-  /// interface type used for static namespace lookup. Operation-specific
-  /// resolvers consume this result instead of repeating context normalization.
+  /// Operation-specific resolvers consume this result instead of repeating
+  /// context normalization.
   DotShorthandContextResolutionImpl _resolveDotShorthandContext() {
     var contextType = getDotShorthandContext().unwrapTypeSchemaView<TypeImpl>();
-    var lookupType = typeSystem.futureOrBase(contextType);
-    if (lookupType is InterfaceTypeImpl &&
-        lookupType.element.isAccessibleIn(definingLibrary)) {
-      return ValidDotShorthandContextResolutionImpl(
-        contextType: contextType,
-        lookupType: lookupType,
-      );
-    }
     if (contextType is UnknownInferredType) {
       return const MissingDotShorthandContextResolutionImpl();
     }
-    return InvalidDotShorthandContextResolutionImpl(
-      contextType: contextType,
-      lookupType: lookupType,
-    );
+    var declaration = _dotShorthandContextDeclaration(contextType);
+    if (declaration != null && declaration.isAccessibleIn(definingLibrary)) {
+      return ValidDotShorthandContextResolutionImpl(declaration: declaration);
+    }
+    return const InvalidDotShorthandContextResolutionImpl();
   }
 
   void _resolveDotShorthandNameExpression(
@@ -5474,9 +5512,9 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     InternalExecutableElement? element;
     InterfaceElementImpl? interfaceElement;
     if (shorthandContext case ValidDotShorthandContextResolutionImpl(
-      lookupType: InterfaceTypeImpl(:var element),
+      :var declaration,
     )) {
-      interfaceElement = element;
+      interfaceElement = declaration;
     }
     if (interfaceElement != null) {
       element =
@@ -5560,18 +5598,14 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         case MissingDotShorthandContextResolutionImpl():
           diagnosticReporter.report(diag.dotShorthandMissingContext.at(node));
         case InvalidDotShorthandContextResolutionImpl():
+          reportDotShorthandLookupInInvalidContext(head.name);
+        case ValidDotShorthandContextResolutionImpl(:var declaration):
           lookupFailureReporter.reportReadFailure(
-            domain: DotShorthandLookupDomain.invalid(shorthandContext),
-            name: head.name,
-            foundInstead: null,
-          );
-        case ValidDotShorthandContextResolutionImpl(:var lookupType):
-          lookupFailureReporter.reportReadFailure(
-            domain: DotShorthandLookupDomain.declaration(shorthandContext),
+            domain: DotShorthandLookupDomain.declaration(declaration),
             name: head.name,
             foundInstead:
                 element ??
-                lookupType.element.getMemberForFailedLookup(
+                declaration.getMemberForFailedLookup(
                   Name(definingLibrary.uri, head.name.lexeme),
                 ),
           );
@@ -5779,11 +5813,13 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       );
       defaultValue = popRewrite()!;
 
-      // Resolution can replace the parsed expression with a canonical V2
-      // expression. Keep the element model on that resolved expression so
-      // constant evaluation and other element consumers don't observe the
-      // detached parser node.
-      fragment.constantInitializer2 = defaultValue;
+      // Fragments from resolution hold the parsed node, which scope analysis
+      // and this analysis may replace; move them to the final node. Linked
+      // fragments hold a detached default value, and replacing it would
+      // retain the whole resolved unit.
+      if (fragment.isFromResolution) {
+        fragment.constantInitializer2 = defaultValue;
+      }
     }
   }
 
@@ -5990,7 +6026,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     required DiagnosticReporter diagnosticReporter,
   }) {
     String? name;
-    if (nameNode is ConstructorInvocation) {
+    if (nameNode is TypeQualifiedConstructorInvocation) {
       var constructorReference = nameNode.constructorReference;
       name =
           constructorReference.selector?.name2.lexeme ??

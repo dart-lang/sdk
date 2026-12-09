@@ -43,13 +43,18 @@ declare_args() {
   dart_stripped_binary = "${stripped_binary_prefix}dart"
   dart_aotruntime_stripped_binary =
       "${stripped_binary_prefix}dartaotruntime_product"
-  dart_cliruntime_stripped_binary =
-      "${stripped_binary_prefix}dartcliruntime_product"
   gen_snapshot_stripped_binary = "${stripped_binary_prefix}gen_snapshot_product"
   wasm_opt_stripped_binary = "${stripped_binary_prefix}wasm-opt"
 
   # Binaryen does not build under MSVC.
   dart_include_wasm_opt = is_clang || !is_win
+
+  # Whether to copy the ASan, MSan and TSan variants of the AOT runtime
+  # into the SDK. They are instrumented builds of the VM, meant for
+  # debugging the VM itself, and each comes from its own toolchain, so the
+  # runtime is compiled once more per sanitizer. An SDK that is shipped as a
+  # distribution package does not need them.
+  dart_include_sanitizer_runtimes = true
 }
 
 # The directory layout of the SDK is as follows:
@@ -60,10 +65,8 @@ declare_args() {
 # ......dartvm or dartvm.exe (executable)
 # ......dart.lib (import library for VM native extensions on Windows)
 # ......dartaotruntime or dartaotruntime.exe (executable)
-# ......dartcliruntime (Linux only)
 # ......utils/gen_snapshot or utils/gen_snapshot.exe (if not on ia32)
 # ......snapshots/
-# ........analysis_server.dart.snapshot (JIT snapshot)
 # ........analysis_server_aot.dart.snapshot (AOT snapshot, if not on ia32)
 # ........dart2bytecode.snapshot (AOT snapshot, for selected targets)
 # ........dart2js_aot.dart.snapshot (AOT snapshot)
@@ -130,11 +133,7 @@ declare_args() {
 # ......api_readme.md
 
 # Snapshots that go under bin/snapshots
-_sdk_snapshots = [ [
-      "analysis_server",
-      "../utils/analysis_server",
-      "analysis_server",
-    ] ]
+_sdk_snapshots = []
 if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
   _sdk_snapshots += [
     [
@@ -405,30 +404,6 @@ if (_has_dot_sym) {
   }
 }
 
-if (is_linux) {
-  copy("copy_dart_cliruntime") {
-    visibility = [ ":*" ]
-    deps = [ "../runtime/bin:dartcliruntime_product" ]
-    src_dir =
-        get_label_info("../runtime/bin:dartcliruntime_product", "root_out_dir")
-    sources =
-        [ "$src_dir/${dart_cliruntime_stripped_binary}${executable_suffix}" ]
-    outputs = [
-      "$root_out_dir/$dart_sdk_output/bin/dartcliruntime${executable_suffix}",
-    ]
-  }
-  if (_has_dot_sym) {
-    copy("copy_dart_cliruntime_sym") {
-      visibility = [ ":*" ]
-      deps = [ "../runtime/bin:dartcliruntime_product" ]
-      src_dir = get_label_info("../runtime/bin:dartcliruntime_product",
-                               "root_out_dir")
-      sources = [ "$src_dir/dartcliruntime_product${executable_suffix}.sym" ]
-      outputs = [ "$root_out_dir/$dart_sdk_output/bin/dartcliruntime.sym" ]
-    }
-  }
-}
-
 copy_sanitizer_deps = []
 
 # If the default toolchain is already using a sanitizer, the sanitizer variant
@@ -437,7 +412,8 @@ copy_sanitizer_deps = []
 # and not useable outside our tree. If we're on Linux with musl-libc, the
 # sanitizers don't work. If we're are embedded in another GN buildroot, such as
 # Flutter, the sanitizer variant toolchains might not be defined.
-if (!using_sanitizer && current_os == "linux" &&
+if (dart_include_sanitizer_runtimes && !using_sanitizer &&
+    current_os == "linux" &&
     !(defined(dart_sysroot) && dart_sysroot == "alpine") &&
     get_path_info(".", "abspath") == "//sdk/") {
   sanitizers = []
@@ -471,18 +447,7 @@ if (!using_sanitizer && current_os == "linux" &&
       outputs = [ "$root_out_dir/$dart_sdk_output/bin/dartaotruntime_${sanitizer}${executable_suffix}" ]
     }
 
-    copy("copy_dart_cliruntime_$sanitizer") {
-      visibility = [ ":*" ]
-      deps = [ "../runtime/bin:dartcliruntime_product(${current_toolchain}_${sanitizer})" ]
-      src_dir = get_label_info(
-              "../runtime/bin:dartcliruntime_product(${current_toolchain}_${sanitizer})",
-              "root_out_dir")
-      sources =
-          [ "$src_dir/${dart_cliruntime_stripped_binary}${executable_suffix}" ]
-      outputs = [ "$root_out_dir/$dart_sdk_output/bin/dartcliruntime_${sanitizer}${executable_suffix}" ]
-    }
     copy_sanitizer_deps += [ ":copy_dart_aotruntime_$sanitizer" ]
-    copy_sanitizer_deps += [ ":copy_dart_cliruntime_$sanitizer" ]
   }
 }
 
@@ -539,14 +504,8 @@ group("group_dart2native") {
     ":copy_gen_snapshot",
     ":copy_vm_platform_product",
   ]
-  if (is_linux) {
-    deps += [ ":copy_dart_cliruntime" ]
-  }
   if (_has_dot_sym) {
     deps += [ ":copy_dart_aotruntime_sym" ]
-    if (is_linux) {
-      deps += [ ":copy_dart_cliruntime_sym" ]
-    }
   }
 }
 
@@ -641,7 +600,6 @@ copy("copy_dart2wasm_platform") {
   visibility = [ ":*" ]
   deps = [
     ":copy_libraries",
-    "../:dart2wasm_platform",
     "../utils/dart2wasm:dart2wasm_js_compatibility_platform",
     "../utils/dart2wasm:dart2wasm_platform",
     "../utils/dart2wasm:dart2wasm_standalone_platform",
@@ -927,7 +885,7 @@ group("create_sdk") {
   # but are included here as dependencies for the SDK builders, which will
   # upload them separately.
   if (dart_target_arch != "ia32" && dart_target_arch != "x86" &&
-      dart_target_arch != "arm") {
+      dart_target_arch != "arm" && dart_target_arch != "riscv32") {
     public_deps += [
       "../runtime/bin:gen_snapshot_product_linux_arm",
       "../runtime/bin:gen_snapshot_product_linux_arm64",

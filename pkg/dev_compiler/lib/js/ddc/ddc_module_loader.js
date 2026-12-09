@@ -904,7 +904,7 @@ if (!self.dart_library) {
 
       this.loadConfig = loadConfig;
 
-      // Scripts that await to be loaded.
+      // Scripts that await to be loaded. These are conserved across attempts.
       this.queue = new Array();
 
       // These refer to scripts already added to the document (as script tag).
@@ -912,13 +912,12 @@ if (!self.dart_library) {
       this.numLoaded = 0;
       this.numFailed = 0;
 
-      // Resets all the fields and makes a load attempt.
+      // Resets the request counters and makes a load attempt.
       this.nextAttempt = function () {
         if (this.attemptCount == 0) {
           this.loadConfig.onLoadStart();
         }
         this.attemptCount++;
-        this.queue = new Array();
         this.numToLoad = 0;
         this.numLoaded = 0;
         this.numFailed = 0;
@@ -1095,7 +1094,9 @@ if (!self.dart_library) {
       }
       const script = this.loadConfig.bootstrapScript;
       const src = this.registerScript(script);
-      this.createAndLoadScript(src, script.id, document.head, null, null);
+      this.createAndLoadScript(src, script.id, document.head,
+        () => this.loadConfig.onBootstrapError(),
+        () => this.loadConfig.onBootstrapSuccess());
       this.loadConfig.tryLoadBootstrapScript = false;
     };
 
@@ -1103,18 +1104,17 @@ if (!self.dart_library) {
     //
     // Should always be called after a script is loaded or errors.
     processAfterLoadOrErrorEvent() {
-      if (this.scriptsActivelyBeingLoaded()) {
-        if (this.numFailed == 0) {
-          this.loadOneMore();
-        } else if (this.attemptCount > this.maxAttempts) {
-          // Some scripts have failed to load. Continue loading the rest.
-          this.loadOneMore();
-        } else {
-          // Some scripts have failed to load, but we can still make another
-          // load attempt. Wait for scheduled scripts to finish.
-        }
+      // Request the next script if we can.
+      // After a failure, stop requesting new scripts until the next attempt
+      // (unless we've hit max attempts).
+      const canRequestMore =
+        this.numFailed == 0 || this.attemptCount > this.loadConfig.maxAttempts;
+      if (canRequestMore && this.queue.length > 0) {
+        this.loadOneMore();
         return;
       }
+      // Wait for the requests in flight to finish.
+      if (this.scriptsActivelyBeingLoaded()) return;
 
       // Retry failed scripts to a limit, then load the bootstrap script.
       if (this.numFailed == 0) {
@@ -1136,9 +1136,6 @@ if (!self.dart_library) {
 
     onLoad(e) {
       this.numLoaded++;
-      if (e.target.src == this.loadConfig.bootstrapScript.src) {
-        this.loadConfig.onBootstrapSuccess();
-      }
       this.processAfterLoadOrErrorEvent();
     };
 
@@ -1148,10 +1145,6 @@ if (!self.dart_library) {
       self.$dartLoader.moduleIdToUrl.delete(target.id);
       self.$dartLoader.urlToModuleId.delete(target.src);
       self.deferred_loader.clearModule(target.id);
-
-      if (target.src == this.loadConfig.bootstrapScript.src) {
-        this.loadConfig.onBootstrapError();
-      }
       this.processAfterLoadOrErrorEvent();
     };
   };

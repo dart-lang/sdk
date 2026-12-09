@@ -1049,7 +1049,7 @@ CompilationUnit
             token: A
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: B
@@ -1069,7 +1069,7 @@ CompilationUnit
             rightParenthesis: )
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 importPrefix: ImportPrefixReference
@@ -1096,7 +1096,7 @@ CompilationUnit
             rightParenthesis: )
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 importPrefix: ImportPrefixReference
@@ -1645,7 +1645,7 @@ CompilationUnit
         TopLevelVariable
           name: _abstract
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -1790,7 +1790,7 @@ CompilationUnit
         TopLevelVariable
           name: _export
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -1851,7 +1851,7 @@ CompilationUnit
         TopLevelVariable
           name: _export
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -1915,7 +1915,7 @@ CompilationUnit
         TopLevelVariable
           name: _operator
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -2100,7 +2100,7 @@ CompilationUnit
         TopLevelVariable
           name: _typedef
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -2157,7 +2157,7 @@ CompilationUnit
         TopLevelVariable
           name: _abstract
           equals: =
-          initializer: ConstructorInvocation
+          initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
@@ -3443,6 +3443,7 @@ CompilationUnit
 
   void test_parseCompilationUnitMember_typedef() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 ''');
     var node = parseResult.findNode.unit;
@@ -3469,6 +3470,7 @@ CompilationUnit
 
   void test_parseCompilationUnitMember_typedef_withDocComment() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 /// Doc
 typedef F();
 ''');
@@ -4968,7 +4970,7 @@ CompilationUnit
             metadata
               Annotation
                 atSign: @
-                expression: ConstructorInvocation
+                expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: B
@@ -4996,7 +4998,7 @@ CompilationUnit
               metadata
                 Annotation
                   atSign: @
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         importPrefix: ImportPrefixReference
@@ -5030,7 +5032,7 @@ CompilationUnit
               metadata
                 Annotation
                   atSign: @
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         importPrefix: ImportPrefixReference
@@ -7305,6 +7307,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_noParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef bool F();
 ''');
     var node = parseResult.findNode.unit;
@@ -7335,6 +7338,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_noReturnType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 ''');
     var node = parseResult.findNode.unit;
@@ -7361,6 +7365,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_parameterizedReturnType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A<B> F();
 ''');
     var node = parseResult.findNode.unit;
@@ -7403,6 +7408,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_parameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef bool F(Object value);
 ''');
     var node = parseResult.findNode.unit;
@@ -7442,6 +7448,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef bool F<E>();
 ''');
     var node = parseResult.findNode.unit;
@@ -7484,6 +7491,7 @@ CompilationUnit
 
   void test_parseTypeAlias_function_voidReturnType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F();
 ''');
     var node = parseResult.findNode.unit;

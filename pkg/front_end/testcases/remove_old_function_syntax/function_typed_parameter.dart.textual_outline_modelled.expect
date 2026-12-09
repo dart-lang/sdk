@@ -1,0 +1,24 @@
+class A {
+  A(int this.f(String s));
+  int Function(String)? f;
+}
+
+class B extends A {
+  B(int super.f(String s));
+}
+
+class C(final int g(String s));
+
+main() {}
+
+void generic(T g<T>(T t)) {}
+
+void noReturnType(g(x)) {}
+
+void optionalNamed({int g(String s)?}) {}
+
+void optionalPositional([int g(String s)?]) {}
+
+void requiredNamed({required int g(String s)}) {}
+
+void requiredPositional(int g(String s)) {}

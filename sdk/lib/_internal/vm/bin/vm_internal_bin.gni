@@ -16,7 +16,6 @@ vm_internal_bin_sources = [
   "namespace_patch.dart",
   "platform_patch.dart",
   "process_patch.dart",
-  "resident_compiler_utils.dart",
   "secure_socket_patch.dart",
   "socket_patch.dart",
   "stdio_patch.dart",

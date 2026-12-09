@@ -338,6 +338,7 @@ class _ReferencedNamesComputer extends UnifyingAstVisitor2<void> {
         !localScope.contains(name) && !importPrefixNames.contains(name)) {
       names.add(name);
     }
+    node.visitChildren2(this);
   }
 
   @override
@@ -555,6 +556,15 @@ class _ReferencedNamesComputer extends UnifyingAstVisitor2<void> {
   void visitReceiverPropertyExtraction(ReceiverPropertyExtraction node) {
     names.add(node.name.lexeme);
     super.visitReceiverPropertyExtraction(node);
+  }
+
+  @override
+  void visitRelationalPattern(RelationalPattern node) {
+    names.add(switch (node.operator.type) {
+      TokenType.BANG_EQ => '==',
+      _ => node.operator.lexeme,
+    });
+    super.visitRelationalPattern(node);
   }
 
   @override

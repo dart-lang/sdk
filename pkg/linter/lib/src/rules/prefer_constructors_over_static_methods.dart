@@ -52,15 +52,27 @@ class _BodyVisitor extends RecursiveAstVisitor<void> {
   }
 
   @override
-  visitInstanceCreationExpression(InstanceCreationExpression node) {
-    // TODO(srawlins): This assignment overrides existing `found` values.
-    // For example, given `() { C(); D(); }`, if `C` was the return type being
-    // sought, then the `found` value is overridden when we visit `D()`.
-    found = node.staticType == returnType;
-    if (!found) {
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    if (!_isInstanceCreation(node)) {
+      super.visitDotShorthandConstructorInvocation(node);
+    }
+  }
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    if (!_isInstanceCreation(node)) {
       super.visitInstanceCreationExpression(node);
     }
   }
+
+  /// Whether [node] creates an instance of [returnType].
+  // TODO(srawlins): This assignment overrides existing `found` values.
+  // For example, given `() { C(); D(); }`, if `C` was the return type being
+  // sought, then the `found` value is overridden when we visit `D()`.
+  bool _isInstanceCreation(Expression node) =>
+      found = node.staticType == returnType;
 }
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {

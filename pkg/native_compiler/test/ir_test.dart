@@ -24,6 +24,7 @@ import 'package:cfg/ir/ir_to_text.dart';
 import 'package:cfg/ir/ssa_computation.dart';
 import 'package:cfg/passes/constant_propagation.dart';
 import 'package:cfg/passes/control_flow_optimizations.dart';
+import 'package:cfg/passes/dead_code_elimination.dart';
 import 'package:cfg/passes/pass.dart';
 import 'package:cfg/passes/simplification.dart';
 import 'package:cfg/passes/value_numbering.dart';
@@ -34,6 +35,7 @@ import 'package:native_compiler/back_end/back_end_state.dart';
 import 'package:native_compiler/back_end/regalloc_checker.dart';
 import 'package:native_compiler/back_end/register_allocator.dart';
 import 'package:native_compiler/configuration.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/front_end/recognized_methods.dart';
 import 'package:native_compiler/passes/lowering.dart';
 import 'package:native_compiler/passes/reorder_blocks.dart';
@@ -112,6 +114,7 @@ Future<Component> compileTestCaseToKernelProgram(
 class CompileAndDumpIr extends RecursiveVisitor {
   final buffer = StringBuffer();
   final FunctionRegistry functionRegistry = FunctionRegistry();
+  final FfiUtils ffiUtils = FfiUtils();
   final VMOffsets vmOffsets = Arm64VMOffsets();
   late final ObjectLayout objectLayout = ObjectLayout(
     vmOffsets,
@@ -120,6 +123,7 @@ class CompileAndDumpIr extends RecursiveVisitor {
   );
   late final RecognizedMethods recognizedMethods = VmRecognizedMethods(
     functionRegistry,
+    ffiUtils,
     objectLayout,
     TargetCPU.arm64,
     TargetOS.macos,
@@ -178,18 +182,21 @@ class CompileAndDumpIr extends RecursiveVisitor {
       scopes: ComputedScopes(function.member, enableAsserts: true),
     ).buildFlowGraph();
     final backEndState = BackEndState();
+    final unboxing = Unboxing(objectLayout);
     final stackFrame = Arm64StackFrame(function);
-    final constraints = Arm64Constraints(stackFrame);
+    final constraints = Arm64Constraints(unboxing, stackFrame);
     backEndState.stackFrame = stackFrame;
-    backEndState.unboxing = Unboxing(objectLayout);
+    backEndState.unboxing = unboxing;
     final pipeline = Pipeline([
       SSAComputation(),
       ValueNumbering(simplification: Simplification()),
       ConstantPropagation(),
+      DeadCodeElimination(),
       ControlFlowOptimizations(),
       Lowering(functionRegistry, objectLayout),
-      backEndState.unboxing,
+      unboxing,
       ValueNumbering(simplification: Simplification()),
+      DeadCodeElimination(),
       ReorderBlocks(backEndState),
       LinearScanRegisterAllocator(backEndState, constraints),
       RegisterAllocationChecker(backEndState, constraints),

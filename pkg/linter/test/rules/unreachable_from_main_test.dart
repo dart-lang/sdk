@@ -27,6 +27,19 @@ class UnreachableFromMainTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.unreachable_from_main;
 
+  test_class_instanceField_reachable_initializedInConstructor() async {
+    await assertNoDiagnostics(r'''
+void main() {
+  C();
+}
+
+class C {
+  int? f;
+  C() : f = 0;
+}
+''');
+  }
+
   test_class_instanceField_reachable_matchedInPattern() async {
     await assertNoDiagnostics(r'''
 void main() {
@@ -300,6 +313,20 @@ class C {}
 
 class D {
   external C? c;
+}
+''');
+  }
+
+  test_class_reachable_referencedInTypeAnnotation_externalGetterDeclaration() async {
+    await assertDiagnosticsFromMarkup(r'''
+void main() {
+  D();
+}
+
+class C {}
+
+class D {
+  external C get [!c!];
 }
 ''');
   }
@@ -624,6 +651,21 @@ void main() {}
     ]);
   }
 
+  test_classTypeAlias_unreachable() async {
+    await assertDiagnostics(
+      r'''
+void main() {}
+
+class A {}
+
+mixin M {}
+
+class B = A with M;
+''',
+      [lint(22, 1), lint(34, 1), lint(46, 1)],
+    );
+  }
+
   test_constructor_named_new() async {
     // https://github.com/dart-lang/sdk/issues/63425
     await assertDiagnosticsFromMarkup(r'''
@@ -661,6 +703,19 @@ void main() {
 
 class C {
   C.named();
+}
+''');
+  }
+
+  test_constructor_named_reachableViaDotShorthand() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C.named();
+}
+
+void main() {
+  C c = .named();
+  c;
 }
 ''');
   }
@@ -1111,6 +1166,18 @@ extension E on int {
 ''');
   }
 
+  test_instanceGetter_reachable_toJson() async {
+    await assertNoDiagnostics(r'''
+void main() {
+  C();
+}
+
+class C {
+  int get toJson => 0;
+}
+''');
+  }
+
   test_instanceMethod_reachable_toJson() async {
     await assertNoDiagnostics(r'''
 import 'dart:convert';
@@ -1121,6 +1188,21 @@ void main() async {
 
 class C {
   List<Object> toJson() => ['c'];
+}
+''');
+  }
+
+  test_instanceSetter_reachable_toJson() async {
+    // Known false negative: any instance member named `toJson` is treated as
+    // reachable, but `dart:convert` never invokes a setter.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+void main() {
+  C();
+}
+
+class C {
+  set toJson(int value) {}
 }
 ''');
   }
@@ -1154,6 +1236,22 @@ class A with M {}
 void main() {}
 
 mixin [!M!] {}
+''');
+  }
+
+  test_operator_compoundAssignment_notCounted() async {
+    // Known false positive: the compound assignment `c += 1` invokes `+`, but
+    // is not counted as a reference to it.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+void main() {
+  var c = C();
+  c += 1;
+}
+
+class C {
+  C operator [!+!](int other) => this;
+}
 ''');
   }
 
@@ -1253,6 +1351,21 @@ void main() {}
 ''');
   }
 
+  test_staticField_reachable_viaStaticQualifierInComment() async {
+    await assertNoDiagnostics(r'''
+void main() {
+  C();
+}
+
+/// [D.f]
+class C {}
+
+class D {
+  static int f = 0;
+}
+''');
+  }
+
   test_staticField_unreachable() async {
     await assertDiagnosticsFromMarkup(r'''
 void main() {
@@ -1339,6 +1452,19 @@ class C {
 ''');
   }
 
+  test_staticGetter_reachable_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static C get g => C();
+}
+
+void main() {
+  C c = .g;
+  c;
+}
+''');
+  }
+
   test_staticGetter_unreachable() async {
     await assertDiagnosticsFromMarkup(r'''
 void main() {
@@ -1347,6 +1473,19 @@ void main() {
 
 class C {
   static int get [!g!] => 7;
+}
+''');
+  }
+
+  test_staticMethod_reachable_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static C m() => C();
+}
+
+void main() {
+  C c = .m();
+  c;
 }
 ''');
   }
@@ -1544,6 +1683,26 @@ int get [!g!] => 7;
 ''');
   }
 
+  test_topLevelGetter_vmEntryPoint() async {
+    await assertNoDiagnostics(r'''
+void main() {}
+
+@pragma('vm:entry-point')
+int get g => f();
+
+int f() => 0;
+''');
+  }
+
+  test_topLevelGetter_vmEntryPoint_noMain() async {
+    await assertNoDiagnostics(r'''
+@pragma('vm:entry-point')
+int get g => f();
+
+int f() => 0;
+''');
+  }
+
   test_topLevelSetter_reachable() async {
     await assertNoDiagnostics(r'''
 void main() {
@@ -1562,6 +1721,30 @@ set [!s!](int value) {}
 ''');
   }
 
+  test_topLevelSetter_vmEntryPoint() async {
+    await assertNoDiagnostics(r'''
+void main() {}
+
+@pragma('vm:entry-point')
+set s(int value) {
+  f();
+}
+
+void f() {}
+''');
+  }
+
+  test_topLevelSetter_vmEntryPoint_noMain() async {
+    await assertNoDiagnostics(r'''
+@pragma('vm:entry-point')
+set s(int value) {
+  f();
+}
+
+void f() {}
+''');
+  }
+
   test_topLevelVariable_reachable() async {
     await assertNoDiagnostics(r'''
 void main() {
@@ -1573,6 +1756,16 @@ void _f() {
 }
 
 int x = 1;
+''');
+  }
+
+  test_topLevelVariable_reachable_forInTarget() async {
+    await assertNoDiagnostics(r'''
+int x = 0;
+
+void main() {
+  for (x in [1]) {}
+}
 ''');
   }
 

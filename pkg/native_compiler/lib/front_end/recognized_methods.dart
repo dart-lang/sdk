@@ -13,6 +13,7 @@ import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:kernel/external_name.dart' show getExternalName;
 import 'package:native_compiler/configuration.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/runtime/constant_objects.dart';
 import 'package:native_compiler/runtime/object_layout.dart';
 import 'package:native_compiler/runtime/vm_defs.dart';
@@ -351,14 +352,13 @@ void buildGrowableListCapacity(
 void buildHashCodeFastPath(
   FlowGraphBuilder builder,
   FunctionRegistry functionRegistry,
-  ObjectLayout objectLayout,
   CField hashField,
   CFunction function,
 ) {
-  final type = builder.pop();
+  final object = builder.pop();
 
-  builder.push(type);
-  final hash = builder.addLoadInstanceField(objectLayout.AbstractType_hash);
+  builder.push(object);
+  final hash = builder.addLoadInstanceField(hashField);
   builder.addIntConstant(0);
   builder.addComparison(.intEqual);
 
@@ -379,7 +379,7 @@ void buildHashCodeFastPath(
   builder.addGoto(joinBlock);
 
   builder.startBlock(notComputedBlock);
-  builder.push(type);
+  builder.push(object);
   buildNativeMethod(builder, functionRegistry, function);
   builder.addStoreLocal(resultVar);
   builder.addGoto(joinBlock);
@@ -461,6 +461,21 @@ void buildFinalizerBaseSetIsolate(
   builder.addLoadExternalField(objectLayout.Thread_isolate, hasObject: false);
   builder.addStoreInstanceField(objectLayout.FinalizerBase_isolate);
   builder.addNullConstant();
+}
+
+/// Build IR for FinalizerBase._exchangeEntriesCollectedWithNull.
+void buildFinalizerBaseExchangeEntriesCollectedWithNull(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+) {
+  final finalizer = builder.pop();
+  builder.push(finalizer);
+  // No GC from here until the store.
+  // Loaded value is left on the stack as a result.
+  builder.addLoadInstanceField(objectLayout.FinalizerBase_entriesCollected);
+  builder.push(finalizer);
+  builder.addNullConstant();
+  builder.addStoreInstanceField(objectLayout.FinalizerBase_entriesCollected);
 }
 
 void buildFinalizerEntryAllocate(
@@ -609,20 +624,20 @@ void buildExtensionStreamHasListener(
   builder.addComparison(.intNotEqual);
 }
 
-/// Build IR for dart:ffi::_fromAddress.
-void buildPointerFromAddress(
+/// Allocate `Pointer<Never>` instance with an address
+/// taken from the expression stack.
+void buildAllocatePointer(
   FlowGraphBuilder builder,
   ObjectLayout objectLayout,
-  ast.Class cls,
+  ast.Class pointerClass,
 ) {
   final ptr = builder.pop();
-  builder.pop(); // Drop passed type arguments.
 
   builder.addTypeArguments(const [ast.NeverType.nonNullable()]);
   final typeArgs = builder.pop();
   final type = StaticType(
     ast.InterfaceType(
-      cls,
+      pointerClass,
       .nonNullable,
       ast.DartTypeList(const ast.NeverType.nonNullable()),
     ),
@@ -632,6 +647,265 @@ void buildPointerFromAddress(
   builder.push(obj);
   builder.push(ptr);
   builder.addStoreInstanceField(objectLayout.PointerBase_data);
+}
+
+/// Build IR for dart:ffi::_fromAddress.
+void buildPointerFromAddress(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class pointerClass,
+) {
+  final ptr = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  builder.push(ptr);
+  buildAllocatePointer(builder, objectLayout, pointerClass);
+}
+
+ArrayKind _pointerByteDataArrayKind(ObjectLayout objectLayout) =>
+    switch (objectLayout.wordSize) {
+      4 => ArrayKind.uint32ByteData,
+      8 => ArrayKind.uint64ByteData,
+      _ => throw 'Unexpected wordSize ${objectLayout.wordSize}',
+    };
+
+/// Build IR for dart:ffi::_loadPointer.
+void buildFfiLoadPointer(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class pointerClass,
+) {
+  final offsetInBytes = builder.pop();
+  final typedDataBase = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  builder.push(typedDataBase);
+  builder.push(offsetInBytes);
+  builder.addLoadArrayElement(
+    _pointerByteDataArrayKind(objectLayout),
+    const IntType(),
+  );
+  buildAllocatePointer(builder, objectLayout, pointerClass);
+}
+
+/// Build IR for dart:ffi::_storePointer.
+void buildFfiStorePointer(FlowGraphBuilder builder, ObjectLayout objectLayout) {
+  final value = builder.pop();
+  final offsetInBytes = builder.pop();
+  final typedDataBase = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  builder.push(typedDataBase);
+  builder.push(offsetInBytes);
+  builder.push(value);
+  builder.addLoadInstanceField(objectLayout.PointerBase_data);
+  builder.addStoreArrayElement(_pointerByteDataArrayKind(objectLayout));
+  builder.addNullConstant();
+}
+
+/// Build IR for dart:ffi::_loadAbiSpecificInt, _loadAbiSpecificIntAtIndex,
+/// _storeAbiSpecificInt and _storeAbiSpecificIntAtIndex.
+///
+/// These methods should be expanded at call sites as they require
+/// a constant AbiSpecificInteger type argument.
+void buildFfiLoadStoreAbiSpecificInt(
+  FlowGraphBuilder builder,
+  FfiUtils ffiUtils,
+  ffi_abi.Abi targetAbi, {
+  required bool isStore,
+  required bool atIndex,
+}) {
+  final value = isStore ? builder.pop() : null;
+  final index = atIndex ? builder.pop() : null;
+  final offsetInBytes = builder.pop();
+  final typedDataBase = builder.pop();
+  final typeArgs = builder.pop();
+
+  final typeArg = switch (typeArgs) {
+    Constant(
+      value: ConstantValue(constant: TypeArgumentsConstant(:var types)),
+    ) =>
+      types.single,
+    _ =>
+      throw 'Expected constant type argument for AbiSpecificInteger load/store, got $typeArgs',
+  };
+  if (typeArg is! ast.InterfaceType) {
+    throw 'Unexpected AbiSpecificInteger type argument ${typeArg.runtimeType} $typeArg';
+  }
+  final ffiType = ffiUtils.getFfiType(typeArg.classNode, targetAbi);
+  final arrayKind = switch (ffiType) {
+    .int8 => ArrayKind.int8ByteData,
+    .uint8 => ArrayKind.uint8ByteData,
+    .int16 => ArrayKind.int16ByteData,
+    .uint16 => ArrayKind.uint16ByteData,
+    .int32 => ArrayKind.int32ByteData,
+    .uint32 => ArrayKind.uint32ByteData,
+    .int64 => ArrayKind.int64ByteData,
+    .uint64 => ArrayKind.uint64ByteData,
+    _ =>
+      throw "AbiSpecificInteger '${typeArg.classNode.name}' is missing mapping for '$targetAbi'.",
+  };
+
+  builder.push(typedDataBase);
+  builder.push(offsetInBytes);
+  if (atIndex) {
+    builder.push(index!);
+    builder.addIntConstant(arrayKind.elementSize);
+    builder.addBinaryIntOp(.mul);
+    builder.addBinaryIntOp(.add);
+  }
+  if (isStore) {
+    builder.push(value!);
+    builder.addStoreArrayElement(arrayKind);
+    builder.addNullConstant();
+  } else {
+    builder.addLoadArrayElement(arrayKind, const IntType());
+  }
+}
+
+/// Build IR for dart:ffi::Native._addressOf.
+///
+/// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/use_sites.dart)
+/// replaces `Native.addressOf(f)` with `Native._addressOf(annotation)`, where
+/// `annotation` is a constant `Native` annotation of `f`.
+/// This method should be expanded at call sites as it requires
+/// a constant argument.
+void buildFfiNativeAddressOf(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class pointerClass,
+) {
+  final annotation = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+  if (annotation is! Constant) {
+    throw 'Native._addressOf expects a constant argument, got $annotation';
+  }
+  builder.addFfiNativeAddress(annotation.value);
+  buildAllocatePointer(builder, objectLayout, pointerClass);
+}
+
+/// Build IR for FFI call with given [signature].
+///
+/// Takes target address and arguments (in their Dart representation)
+/// from the expression stack.
+void buildFfiCall(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  CFunction function,
+  FfiSignature signature,
+  ast.Class pointerClass,
+) {
+  final (:argumentTypes, :returnType, :isLeaf, :varArgsIndex) = signature;
+  final numArguments = argumentTypes.length;
+  final arguments = builder.take(numArguments);
+
+  // Convert pointer arguments to their FFI call representation.
+  // TODO: support compound arguments.
+  for (var i = 0; i < numArguments; ++i) {
+    builder.push(arguments[i]);
+    if (argumentTypes[i] == .pointer) {
+      builder.addLoadInstanceField(objectLayout.PointerBase_data);
+    }
+  }
+
+  builder.addFfiCall(
+    function,
+    argumentTypes,
+    returnType,
+    isLeaf: isLeaf,
+    varArgsIndex: varArgsIndex,
+  );
+
+  // Convert result to Dart.
+  // TODO: support compound return values.
+  if (returnType == .pointer) {
+    buildAllocatePointer(builder, objectLayout, pointerClass);
+  }
+}
+
+/// Build IR for FFI native function (`@Native` external function).
+///
+/// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/native.dart)
+/// ensures that such functions are static, have only positional parameters
+/// and do not need any wrapping/unwrapping of arguments and return value
+/// besides conversions between Dart and native types.
+void buildFfiNativeCall(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  FfiUtils ffiUtils,
+  CFunction function,
+  ffi_abi.Abi targetAbi,
+  ast.Class pointerClass,
+) {
+  final signature = ffiUtils.getFfiNativeSignature(function, targetAbi);
+  final arguments = builder.take(signature.argumentTypes.length);
+
+  // Target address.
+  builder.addFfiNativeAddress(
+    ConstantValue(ffiUtils.getFfiNativePragma(function.member)!),
+  );
+
+  // Arguments.
+  for (final arg in arguments) {
+    builder.push(arg);
+  }
+
+  buildFfiCall(builder, objectLayout, function, signature, pointerClass);
+}
+
+/// Build IR for dart:ffi::_ffiCall inside FFI call closure.
+///
+/// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/use_sites.dart)
+/// replaces `Pointer.asFunction` and `DynamicLibrary.lookupFunction` with
+/// a closure annotated with 'vm:ffi:call-closure' pragma:
+///
+/// ```
+/// final #ffiTarget = <pointer>;
+/// @pragma('vm:ffi:call-closure', _FfiCall<NativeSignature>(isLeaf: <isLeaf>))
+/// ReturnType #ffiClosure(Arg1 arg1, ..., ArgN argN) {
+///   _nativeEffect(arg1);
+///   ...
+///   _nativeEffect(argN);
+///   return _ffiCall<ReturnType>(#ffiTarget);
+/// }
+/// ```
+///
+/// `_ffiCall` performs an FFI call to the given target, passing
+/// parameters of the enclosing FFI call closure as arguments.
+/// Native signature of the call is taken from the 'vm:ffi:call-closure' pragma.
+void buildFfiCallClosureCall(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  FfiUtils ffiUtils,
+  ffi_abi.Abi targetAbi,
+  ast.Class pointerClass,
+) {
+  final target = builder.pop();
+  builder.pop(); // Drop passed type arguments.
+
+  final function = builder.graph.function;
+  if (function is! LocalFunction || !ffiUtils.isFfiCallClosure(function)) {
+    throw '_ffiCall should only be used in FFI call closures, got $function';
+  }
+  assert(!function.hasFunctionTypeParameters);
+  assert(!function.hasOptionalPositionalParameters);
+  assert(!function.hasNamedParameters);
+  final signature = ffiUtils.getFfiCallClosureSignature(function, targetAbi);
+
+  // Target address.
+  builder.push(target);
+  builder.addLoadInstanceField(objectLayout.PointerBase_data);
+
+  // Arguments are taken from the parameters of the closure
+  // (following implicit closure parameter).
+  final localVariables = builder.graph.localVariables;
+  for (
+    var i = function.numberOfImplicitParameters,
+        n = function.numberOfParameters;
+    i < n;
+    ++i
+  ) {
+    builder.addLoadLocal(localVariables[i]);
+  }
+
+  buildFfiCall(builder, objectLayout, function, signature, pointerClass);
 }
 
 /// Build IR for ThreadLocal._hasValue.
@@ -694,6 +968,52 @@ void buildThreadLocalGetValue(
   builder.addTypeCast(const TopType(), isChecked: false);
 }
 
+/// Build IR for _Record._numFields getter.
+void buildRecordNumFields(FlowGraphBuilder builder, ObjectLayout objectLayout) {
+  // return _shape & RecordShape::kNumFieldsMask;
+  builder.addLoadInstanceField(objectLayout.Record_shape);
+  builder.addIntConstant(objectLayout.vmOffsets.RecordShape_kNumFieldsMask);
+  builder.addBinaryIntOp(.bitAnd);
+}
+
+/// Build IR for _Record._fieldNames getter.
+void buildRecordFieldNames(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class arrayClass,
+) {
+  final vmOffsets = objectLayout.vmOffsets;
+  final record = builder.pop();
+
+  // return ObjectStore::record_field_names[
+  //   (_shape >> RecordShape::kFieldNamesIndexShift) &
+  //       RecordShape::kFieldNamesIndexMask];
+  builder.addLoadExternalField(
+    objectLayout.Thread_isolateGroup,
+    hasObject: false,
+  );
+  builder.addLoadExternalField(
+    objectLayout.IsolateGroup_objectStore,
+    hasObject: true,
+  );
+  builder.addLoadExternalField(
+    objectLayout.ObjectStore_recordFieldNames,
+    hasObject: true,
+  );
+
+  builder.push(record);
+  builder.addLoadInstanceField(objectLayout.Record_shape);
+  builder.addIntConstant(vmOffsets.RecordShape_kFieldNamesIndexShift);
+  builder.addBinaryIntOp(.shiftRight);
+  builder.addIntConstant(vmOffsets.RecordShape_kFieldNamesIndexMask);
+  builder.addBinaryIntOp(.bitAnd);
+
+  builder.addLoadArrayElement(
+    .fixedLengthList,
+    StaticType(GlobalContext.instance.coreTypes.nonNullableRawType(arrayClass)),
+  );
+}
+
 /// Build IR for unimplemented methods marked with 'vm:recognized' pragma.
 void buildUnimplementedMethod(
   FlowGraphBuilder builder,
@@ -725,6 +1045,7 @@ extension on ArrayKind {
     .float64x2List || .float64x2ListView || .float64x2ByteData => 'Float64x2',
     .int32x4List || .int32x4ListView || .int32x4ByteData => 'Int32x4',
     .fixedLengthList ||
+    .record ||
     .oneByteString ||
     .twoByteString => throw 'ArrayKind.elementName is not defined for $this',
   };
@@ -769,16 +1090,17 @@ extension on ArrayKind {
     .float64x2ByteData => const Float64x2Type(),
     .int32x4List || .int32x4ListView || .int32x4ByteData => const Int32x4Type(),
     .fixedLengthList ||
+    .record ||
     .oneByteString ||
     .twoByteString => throw 'ArrayKind.elementType is not defined for $this',
   };
   int get elementSize => switch (this) {
-    .uint8List => 1,
-    .uint16List => 2,
-    .uint32List => 4,
-    .uint64List => 8,
+    .uint8List || .int8ByteData || .uint8ByteData => 1,
+    .uint16List || .int16ByteData || .uint16ByteData => 2,
+    .uint32List || .int32ByteData || .uint32ByteData => 4,
+    .uint64List || .int64ByteData || .uint64ByteData => 8,
     .int32x4List => 16,
-    _ => throw 'ArrayKind.elementSizeInBytes is not defined for $this',
+    _ => throw 'ArrayKind.elementSize is not defined for $this',
   };
 }
 
@@ -806,6 +1128,7 @@ extension on SimdOpcode {
 /// VM-specific recognized methods.
 final class VmRecognizedMethods(
   final FunctionRegistry functionRegistry,
+  final FfiUtils ffiUtils,
   final ObjectLayout objectLayout,
   final TargetCPU targetCPU,
   final TargetOS targetOS,
@@ -842,16 +1165,26 @@ final class VmRecognizedMethods(
       }
       if (member.isFfiNative(coreTypes)) {
         return (FlowGraphBuilder builder) {
-          buildUnimplementedMethod(
+          buildFfiNativeCall(
             builder,
+            objectLayout,
+            ffiUtils,
             function,
-            'Unimplemented FFI native method: $function',
+            _targetAbi,
+            _ffiPointerClass,
           );
         };
       }
     }
     return null;
   }
+
+  late final ffi_abi.Abi _targetAbi = switch ((targetOS, targetCPU)) {
+    (.macos, .arm64) => ffi_abi.Abi.macosArm64,
+    (.ios, .arm64) => ffi_abi.Abi.iosArm64,
+  };
+
+  late final ast.Class _ffiPointerClass = index.getClass('dart:ffi', 'Pointer');
 
   @override
   late final staticInvocations = <ast.Member, RecognizedCallMatcher>{
@@ -864,6 +1197,72 @@ final class VmRecognizedMethods(
           !member.isSetter &&
           member.isPreferInline(coreTypes))
         member: AnyArgsMatcher(builder),
+
+    // dart:ffi
+    index.getProcedure('dart:ffi', 'Native', '_addressOf'): AnyArgsMatcher((
+      FlowGraphBuilder builder,
+    ) {
+      buildFfiNativeAddressOf(builder, objectLayout, _ffiPointerClass);
+    }),
+    index.getTopLevelProcedure('dart:ffi', '_ffiCall'): AnyArgsMatcher((
+      FlowGraphBuilder builder,
+    ) {
+      buildFfiCallClosureCall(
+        builder,
+        objectLayout,
+        ffiUtils,
+        _targetAbi,
+        _ffiPointerClass,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_loadAbiSpecificInt',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: false,
+        atIndex: false,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_loadAbiSpecificIntAtIndex',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: false,
+        atIndex: true,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_storeAbiSpecificInt',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: true,
+        atIndex: false,
+      );
+    }),
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_storeAbiSpecificIntAtIndex',
+    ): AnyArgsMatcher((FlowGraphBuilder builder) {
+      buildFfiLoadStoreAbiSpecificInt(
+        builder,
+        ffiUtils,
+        _targetAbi,
+        isStore: true,
+        atIndex: true,
+      );
+    }),
   };
 
   late final _recognizedMembers = <ast.Member, BuildIR>{
@@ -1074,6 +1473,30 @@ final class VmRecognizedMethods(
     index.getProcedure(
       'dart:core',
       '_StringBase',
+      'get:hashCode',
+    ): (FlowGraphBuilder builder) {
+      buildHashCodeFastPath(
+        builder,
+        functionRegistry,
+        objectLayout.StringBase_hash,
+        builder.graph.function,
+      );
+    },
+    index.getProcedure(
+      'dart:core',
+      '_StringBase',
+      'get:_identityHashCode',
+    ): (FlowGraphBuilder builder) {
+      buildHashCodeFastPath(
+        builder,
+        functionRegistry,
+        objectLayout.StringBase_hash,
+        builder.graph.function,
+      );
+    },
+    index.getProcedure(
+      'dart:core',
+      '_StringBase',
       'get:length',
     ): (FlowGraphBuilder builder) {
       buildInstanceGetter(builder, objectLayout.StringBase_length);
@@ -1251,7 +1674,6 @@ final class VmRecognizedMethods(
       buildHashCodeFastPath(
         builder,
         functionRegistry,
-        objectLayout,
         objectLayout.AbstractType_hash,
         builder.graph.function,
       );
@@ -1332,6 +1754,44 @@ final class VmRecognizedMethods(
       'set:_callback',
     ): (FlowGraphBuilder builder) {
       buildInstanceSetter(builder, objectLayout.FinalizerImpl_callback);
+    },
+    index.getProcedure(
+      'dart:core',
+      '_Record',
+      'get:_shape',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.Record_shape);
+    },
+    index.getProcedure(
+      'dart:core',
+      '_Record',
+      'get:_numFields',
+    ): (FlowGraphBuilder builder) {
+      buildRecordNumFields(builder, objectLayout);
+    },
+    index.getProcedure(
+      'dart:core',
+      '_Record',
+      'get:_fieldNames',
+    ): (FlowGraphBuilder builder) {
+      buildRecordFieldNames(
+        builder,
+        objectLayout,
+        index.getClass('dart:core', '_Array'),
+      );
+    },
+    index.getProcedure(
+      'dart:core',
+      '_Record',
+      '_fieldAt',
+    ): (FlowGraphBuilder builder) {
+      buildArrayElementGetter(
+        builder,
+        .record,
+        null,
+        const TopType(),
+        checkIndex: false,
+      );
     },
 
     // dart:_compact_hash
@@ -1541,6 +2001,27 @@ final class VmRecognizedMethods(
     },
     index.getProcedure(
       'dart:_internal',
+      'FinalizerBase',
+      'get:_detachments',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerBase_detachments);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerBase',
+      'set:_detachments',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceSetter(builder, objectLayout.FinalizerBase_detachments);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerBase',
+      '_exchangeEntriesCollectedWithNull',
+    ): (FlowGraphBuilder builder) {
+      buildFinalizerBaseExchangeEntriesCollectedWithNull(builder, objectLayout);
+    },
+    index.getProcedure(
+      'dart:_internal',
       'FinalizerEntry',
       'allocate',
     ): (FlowGraphBuilder builder) {
@@ -1549,6 +2030,48 @@ final class VmRecognizedMethods(
         objectLayout,
         index.getClass('dart:_internal', 'FinalizerEntry'),
       );
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:value',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_value);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:detach',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_detach);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:token',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_token);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'set:token',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceSetter(builder, objectLayout.FinalizerEntry_token);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:next',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_next);
+    },
+    index.getProcedure(
+      'dart:_internal',
+      'FinalizerEntry',
+      'get:externalSize',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.FinalizerEntry_externalSize);
     },
     index.getTopLevelProcedure('dart:_internal', 'reachabilityFence'):
         buildReachabilityFence,
@@ -2035,11 +2558,7 @@ final class VmRecognizedMethods(
 
     // dart:ffi
     index.getTopLevelProcedure('dart:ffi', '_abi'): (FlowGraphBuilder builder) {
-      final targetAbi = switch ((targetOS, targetCPU)) {
-        (.macos, .arm64) => ffi_abi.Abi.macosArm64,
-        (.ios, .arm64) => ffi_abi.Abi.iosArm64,
-      };
-      final targetAbiIndex = ffi_abi.Abi.values.indexOf(targetAbi);
+      final targetAbiIndex = ffi_abi.Abi.values.indexOf(_targetAbi);
       assert(targetAbiIndex >= 0);
       buildConstantGetter(builder, ConstantValue.fromInt(targetAbiIndex));
     },
@@ -2054,25 +2573,39 @@ final class VmRecognizedMethods(
       'dart:ffi',
       '_fromAddress',
     ): (FlowGraphBuilder builder) {
-      buildPointerFromAddress(
-        builder,
-        objectLayout,
-        index.getClass('dart:ffi', 'Pointer'),
-      );
+      buildPointerFromAddress(builder, objectLayout, _ffiPointerClass);
     },
-    for (ArrayKind arrayKind in [
-      .int8ByteData,
-      .uint8ByteData,
-      .int16ByteData,
-      .uint16ByteData,
-      .int32ByteData,
-      .uint32ByteData,
-      .int64ByteData,
-      .uint64ByteData,
-    ])
+    index.getProcedure(
+      'dart:ffi',
+      '_NativeFinalizer',
+      'get:_callback',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceGetter(builder, objectLayout.NativeFinalizer_callback);
+    },
+    index.getProcedure(
+      'dart:ffi',
+      '_NativeFinalizer',
+      'set:_callback',
+    ): (FlowGraphBuilder builder) {
+      buildInstanceSetter(builder, objectLayout.NativeFinalizer_callback);
+    },
+    for (final (name, arrayKind) in const [
+      ('Int8', ArrayKind.int8ByteData),
+      ('Uint8', ArrayKind.uint8ByteData),
+      ('Int16', ArrayKind.int16ByteData),
+      ('Uint16', ArrayKind.uint16ByteData),
+      ('Int32', ArrayKind.int32ByteData),
+      ('Uint32', ArrayKind.uint32ByteData),
+      ('Int64', ArrayKind.int64ByteData),
+      ('Uint64', ArrayKind.uint64ByteData),
+      ('Float', ArrayKind.float32ByteData),
+      ('FloatUnaligned', ArrayKind.float32ByteData),
+      ('Double', ArrayKind.float64ByteData),
+      ('DoubleUnaligned', ArrayKind.float64ByteData),
+    ]) ...{
       index.getTopLevelProcedure(
         'dart:ffi',
-        '_load${arrayKind.elementName}',
+        '_load$name',
       ): (FlowGraphBuilder builder) {
         buildArrayElementGetter(
           builder,
@@ -2082,22 +2615,25 @@ final class VmRecognizedMethods(
           checkIndex: false,
         );
       },
-    for (ArrayKind arrayKind in [
-      .int8ByteData,
-      .uint8ByteData,
-      .int16ByteData,
-      .uint16ByteData,
-      .int32ByteData,
-      .uint32ByteData,
-      .int64ByteData,
-      .uint64ByteData,
-    ])
       index.getTopLevelProcedure(
         'dart:ffi',
-        '_store${arrayKind.elementName}',
+        '_store$name',
       ): (FlowGraphBuilder builder) {
         buildArrayElementSetter(builder, arrayKind, null, checkIndex: false);
       },
+    },
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_loadPointer',
+    ): (FlowGraphBuilder builder) {
+      buildFfiLoadPointer(builder, objectLayout, _ffiPointerClass);
+    },
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_storePointer',
+    ): (FlowGraphBuilder builder) {
+      buildFfiStorePointer(builder, objectLayout);
+    },
 
     // dart:_vm
     index.getProcedure(

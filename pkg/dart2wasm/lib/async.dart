@@ -150,44 +150,6 @@ class AsyncStateMachineCodeGenerator extends StateMachineCodeGenerator {
   w.Local get _pendingStackTraceLocal => function.locals[3];
 
   @override
-  void setSuspendStateCurrentException(void Function() emitValue) {
-    b.local_get(_suspendStateLocal);
-    emitValue();
-    b.struct_set(
-      asyncSuspendStateInfo.struct,
-      FieldIndex.asyncSuspendStateCurrentException,
-    );
-  }
-
-  @override
-  void getSuspendStateCurrentException() {
-    b.local_get(_suspendStateLocal);
-    b.struct_get(
-      asyncSuspendStateInfo.struct,
-      FieldIndex.asyncSuspendStateCurrentException,
-    );
-  }
-
-  @override
-  void setSuspendStateCurrentStackTrace(void Function() emitValue) {
-    b.local_get(_suspendStateLocal);
-    emitValue();
-    b.struct_set(
-      asyncSuspendStateInfo.struct,
-      FieldIndex.asyncSuspendStateCurrentExceptionStackTrace,
-    );
-  }
-
-  @override
-  void getSuspendStateCurrentStackTrace() {
-    b.local_get(_suspendStateLocal);
-    b.struct_get(
-      asyncSuspendStateInfo.struct,
-      FieldIndex.asyncSuspendStateCurrentExceptionStackTrace,
-    );
-  }
-
-  @override
   void setSuspendStateCurrentReturnValue(void Function() emitValue) {
     b.local_get(_suspendStateLocal);
     emitValue();

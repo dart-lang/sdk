@@ -107,10 +107,36 @@ extension E on int {
 ''');
   }
 
+  test_getter_noReturnType() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  get [!g!] => 42;
+}
+''');
+  }
+
   test_instanceSetter() async {
     await assertNoDiagnostics(r'''
 class C {
   set f(int p) {}
+}
+''');
+  }
+
+  test_localFunction_noReturnType() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  [!g!]() {}
+  g();
+}
+''');
+  }
+
+  test_localFunction_withReturnType() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  void g() {}
+  g();
 }
 ''');
   }
@@ -243,6 +269,18 @@ void f() { }
 ''');
   }
 
+  test_topLevelGetter_noReturnType() async {
+    await assertDiagnosticsFromMarkup(r'''
+get [!g!] => 42;
+''');
+  }
+
+  test_topLevelGetter_withReturnType() async {
+    await assertNoDiagnostics(r'''
+int get g => 42;
+''');
+  }
+
   test_topLevelSetter() async {
     await assertNoDiagnostics(r'''
 set f(int p) {}
@@ -251,12 +289,14 @@ set f(int p) {}
 
   test_typedef_oldStyle() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef [!t!](int x);
 ''');
   }
 
   test_typedef_oldStyle_withReturnType() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef bool t(int x);
 ''');
   }

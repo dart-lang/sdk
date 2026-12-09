@@ -1297,6 +1297,18 @@ m() {
 ''');
   }
 
+  test_forLoop_pattern_nonNullable_rewrittenIterable() async {
+    // The iterable is rewritten (from a method invocation to a function
+    // expression invocation) during analysis.
+    await resolveTestCodeWithDiagnostics(r'''
+m(List<(int,)> Function() g) {
+  for (var (y,) in g()) {
+    y;
+  }
+}
+''');
+  }
+
   test_forLoop_pattern_nullable() async {
     await resolveTestCodeWithDiagnostics(r'''
 m() {
@@ -1306,6 +1318,20 @@ m() {
 // [diag.unusedLocalVariable] The value of the local variable 'y' isn't used.
 //                ^
 // [diag.uncheckedUseOfNullableValueAsIterator] A nullable expression can't be used as an iterator in a for-in loop.
+}
+''');
+  }
+
+  test_forLoop_pattern_nullable_rewrittenIterable() async {
+    // The iterable is rewritten (from a method invocation to a function
+    // expression invocation) during analysis.
+    await resolveTestCodeWithDiagnostics(r'''
+m(List<(int,)>? Function() g) {
+  for (var (y,) in g()) {
+//                 ^^^
+// [diag.uncheckedUseOfNullableValueAsIterator] A nullable expression can't be used as an iterator in a for-in loop.
+    y;
+  }
 }
 ''');
   }

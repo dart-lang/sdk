@@ -2841,6 +2841,16 @@ CompileTimeErrorCode:
     problemMessage: "The instance member '#name' can't be accessed on a class instantiation."
     correctionMessage: Try changing the member name to the name of a constructor.
     hasPublishedDocs: false
+  classInstantiationAccessToMemberNoConstructors:
+    type: compileTimeError
+    parameters:
+      String name: the name of the constructor
+      String aliasName: the name of the type alias, with its import prefix
+      String typeLiteral: the type alias with its import prefix and type arguments
+    sharedName: classInstantiationAccessToMember
+    problemMessage: "The type alias '#aliasName' doesn't have a constructor named '#name'."
+    correctionMessage: "Try wrapping '#typeLiteral' in parentheses to access '#name' on the 'Type' object."
+    hasPublishedDocs: false
   classInstantiationAccessToUnknownMember:
     type: compileTimeError
     parameters:
@@ -12512,6 +12522,16 @@ CompileTimeErrorCode:
 
       A f() => A();
       ```
+  newWithUndefinedConstructorNoConstructors:
+    type: compileTimeError
+    parameters:
+      String name: the name of the constructor
+      String aliasName: the name of the type alias, with its import prefix
+      String typeLiteral: the type alias with its import prefix and type arguments
+    sharedName: newWithUndefinedConstructor
+    problemMessage: "The type alias '#aliasName' doesn't have a constructor named '#name'."
+    correctionMessage: "Try wrapping '#typeLiteral' in parentheses to access '#name' on the 'Type' object."
+    hasPublishedDocs: false
   nonAbstractClassInheritsAbstractMemberFivePlus:
     type: compileTimeError
     parameters:
@@ -14767,13 +14787,25 @@ CompileTimeErrorCode:
         C operator +(C other) => this;
       }
       ```
+  partAcrossLibDirectory:
+    type: compileTimeError
+    parameters: none
+    problemMessage: The included file and the file that includes it must both be inside 'lib', or both outside of it.
+    correctionMessage: Try moving the included file, or including a different file.
+    hasPublishedDocs: false
+  partInDifferentPackage:
+    type: compileTimeError
+    parameters: none
+    problemMessage: The included file must be in the same package as the file that includes it.
+    correctionMessage: Try moving the included file to this package, or including a different file.
+    hasPublishedDocs: false
   partOfDifferentLibrary:
     type: compileTimeError
     parameters:
-      String expectedName: the name of expected library name
-      String actualName: the non-matching actual library name from the "part of" declaration
-    problemMessage: "Expected this library to be part of '#expectedName', not '#actualName'."
-    correctionMessage: "Try including a different part, or changing the name of the library in the part's part-of directive."
+      String expectedName: the URI of the including file, or the name of the library
+      String actualName: the URI or the name from the part-of directive of the included file
+    problemMessage: "The part-of directive of the included file refers to '#actualName', not '#expectedName'."
+    correctionMessage: "Try including a different part, or changing the part-of directive of the included file."
     hasPublishedDocs: true
     documentation: |-
       #### Description
@@ -14860,8 +14892,8 @@ CompileTimeErrorCode:
   partOfUnnamedLibrary:
     type: compileTimeError
     parameters:
-      String libraryName: the non-matching actual library name from the "part of" declaration
-    problemMessage: "The library is unnamed. A URI is expected, not a library name '#libraryName', in the part-of directive."
+      String partOfName: the library name from the "part of" directive
+    problemMessage: "The library is unnamed. A URI is expected, not a library name '#partOfName', in the part-of directive."
     correctionMessage: Try changing the part-of directive to a URI, or try including a different part.
     hasPublishedDocs: true
     documentation: |-
@@ -19956,10 +19988,10 @@ CompileTimeErrorCode:
     type: compileTimeError
     parameters:
       String name: the name of the member
-      String aliasName: the name of the function type alias, with its import prefix
+      String aliasName: the name of the type alias, with its import prefix
     sharedName: undefinedStaticMemberRead
-    problemMessage: "The function type '#aliasName' doesn't have a static member named '#name'."
-    correctionMessage: "Try wrapping the function type alias in parentheses to access '#name' on the 'Type' object."
+    problemMessage: "The type alias '#aliasName' doesn't have a static member named '#name'."
+    correctionMessage: "Try wrapping '#aliasName' in parentheses to access '#name' on the 'Type' object."
     hasPublishedDocs: true
   undefinedStaticMemberReadNoStaticMembersDotShorthand:
     type: compileTimeError
@@ -20144,10 +20176,10 @@ CompileTimeErrorCode:
     type: compileTimeError
     parameters:
       String name: the name of the setter
-      String aliasName: the name of the function type alias, with its import prefix
+      String aliasName: the name of the type alias, with its import prefix
     sharedName: undefinedStaticMemberWrite
-    problemMessage: "The function type '#aliasName' doesn't have a static setter named '#name'."
-    correctionMessage: "Try wrapping the function type alias in parentheses to access '#name' on the 'Type' object."
+    problemMessage: "The type alias '#aliasName' doesn't have a static setter named '#name'."
+    correctionMessage: "Try wrapping '#aliasName' in parentheses to access '#name' on the 'Type' object."
     hasPublishedDocs: true
   undefinedStaticMemberWriteNotFound:
     type: compileTimeError
@@ -25061,8 +25093,8 @@ ParserErrorCode:
   missingTypedefParameters:
     type: syntacticError
     parameters: none
-    problemMessage: Typedefs must have an explicit list of parameters.
-    correctionMessage: Try adding a parameter list.
+    problemMessage: Typedefs must specify the type that they alias.
+    correctionMessage: "Try using the form 'typedef Name = Type;'."
     hasPublishedDocs: false
   missingVariableInForEach:
     type: syntacticError
@@ -27823,6 +27855,68 @@ WarningCode:
       ```dart
       class D {}
       ```
+  deprecatedWebConfiguration:
+    type: staticWarning
+    parameters:
+      String libraryName: the name of the deprecated web library
+    problemMessage: "'dart:#libraryName' is deprecated and shouldn't be used as an import/export configuration."
+    correctionMessage: Try using 'dart.library.js_interop' instead.
+    hasPublishedDocs: false
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a deprecated library is used in
+      an import or export configuration that is not preceded by a satisfied
+      `dart.library.js_interop`, `dart.library.js_interop_unsafe`, or
+      `dart.library.ui_web` configuration on the same directive. The following
+      web libraries are deprecated: 'dart:html', 'dart:indexed_db', 'dart:js',
+      'dart:js_util', 'dart:svg', 'dart:web_audio', 'dart:web_gl'.
+
+      #### Example
+
+      Given a package containing a file named `a.dart`:
+
+      ```dart
+      %uri="lib/src/a.dart"
+      class C {}
+      ```
+
+      a file named `a_io.dart`:
+
+      ```dart
+      %uri="lib/src/a_io.dart"
+      class C {}
+      ```
+
+      and a file named `a_web.dart`:
+
+      ```dart
+      %uri="lib/src/a_web.dart"
+      class C {}
+      ```
+
+      The following code produces this diagnostic because the configuration uses
+      the dotted identifier `dart.library.html`:
+
+      ```dart
+      import 'src/a.dart'
+          if (dart.library.io) 'src/a_io.dart'
+          if ([!dart.library.html!]) 'src/a_web.dart';
+
+      var c = C();
+      ```
+
+      #### Common fixes
+
+      The typical fix is to use the `dart.library.js_interop` configuration:
+
+      ```dart
+      import 'src/a.dart'
+          if (dart.library.io) 'src/a_io.dart'
+          if (dart.library.js_interop) 'src/a_web.dart';
+
+      var c = C();
+      ```
   docDirectiveHasExtraArguments:
     type: staticWarning
     parameters:
@@ -28194,8 +28288,9 @@ WarningCode:
       #### Description
 
       The analyzer produces this diagnostic when an import directive is found
-      that is the same as an import before it in the file. The second import
-      doesn't add value and should be removed.
+      that is the same as an import before it in the file, or in an enclosing
+      file in the part hierarchy. The second import doesn't add value and should
+      be removed.
 
       #### Example
 
@@ -28219,6 +28314,16 @@ WarningCode:
       @sealed
       class C {}
       ```
+  duplicateImportInPart:
+    type: staticWarning
+    parameters:
+      String fileName: the name of the file containing the duplicated import
+    sharedName: duplicateImport
+    problemMessage: "Duplicate of import in '#fileName'."
+    correctionMessage: Try removing all but one import of the library.
+    hasPublishedDocs: true
+    comment: |-
+      Duplicate imports.
   duplicateShownName:
     type: staticWarning
     parameters: none

@@ -804,7 +804,7 @@ enum SystemOp {
   SystemFixed = CompareBranchFixed | B31 | B30 | B24,
   HINT = SystemFixed | B17 | B16 | B13 | B4 | B3 | B2 | B1 | B0,
   CLREX = SystemFixed | B17 | B16 | B13 | B12 | B11 | B10 | B9 | B8 | B6 | B4 |
-      B3 | B2 | B1 | B0,
+          B3 | B2 | B1 | B0,
   BTI = HINT | B10,
   BTI_C = HINT | B10 | B6,
   BTI_J = HINT | B10 | B7,
@@ -1039,6 +1039,7 @@ enum SIMDThreeSameOp {
   VADDX = SIMDThreeSameFixed | B30 | B23 | B22 | B15,
   VSUBW = SIMDThreeSameFixed | B30 | B29 | B23 | B15,
   VSUBX = SIMDThreeSameFixed | B30 | B29 | B23 | B22 | B15,
+  VMULW = SIMDThreeSameFixed | B30 | B23 | B15 | B12 | B11,
   VADDS = SIMDThreeSameFixed | B30 | B15 | B14 | B12,
   VADDD = SIMDThreeSameFixed | B30 | B22 | B15 | B14 | B12,
   VSUBS = SIMDThreeSameFixed | B30 | B23 | B15 | B14 | B12,
@@ -1076,9 +1077,11 @@ enum SIMDTwoRegOp {
   VNEGS = SIMDTwoRegFixed | B30 | B29 | B23 | B15 | B14 | B13 | B12,
   VABSD = SIMDTwoRegFixed | B30 | B23 | B22 | B15 | B14 | B13 | B12,
   VNEGD = SIMDTwoRegFixed | B30 | B29 | B23 | B22 | B15 | B14 | B13 | B12,
+  VABSW = SIMDTwoRegFixed | B30 | B23 | B15 | B13 | B12,
+  VNEGW = SIMDTwoRegFixed | B30 | B29 | B23 | B15 | B13 | B12,
   VSQRTS = SIMDTwoRegFixed | B30 | B29 | B23 | B16 | B15 | B14 | B13 | B12,
   VSQRTD =
-          SIMDTwoRegFixed | B30 | B29 | B23 | B22 | B16 | B15 | B14 | B13 | B12,
+      SIMDTwoRegFixed | B30 | B29 | B23 | B22 | B16 | B15 | B14 | B13 | B12,
   VRECPES = SIMDTwoRegFixed | B30 | B23 | B16 | B15 | B14 | B12,
   VRSQRTES = SIMDTwoRegFixed | B30 | B29 | B23 | B16 | B15 | B14 | B12,
 };
@@ -1675,6 +1678,7 @@ class Instr {
 const uint64_t kBreakInstructionFiller = 0xD4200000D4200000L;  // brk #0; brk #0
 constexpr int32_t kDMB_ISH = 0xD5033BBF;                       // dmb ish
 constexpr int32_t kDMB_ISHST = 0xD5033ABF;                     // dmb ishst
+constexpr int32_t kDMB_ISHLD = 0xD50339BF;                     // dmb ishld
 
 struct LinkRegister {};
 

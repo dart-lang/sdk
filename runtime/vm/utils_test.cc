@@ -456,4 +456,61 @@ VM_UNIT_TEST_CASE(NBitMask) {
 #endif
 }
 
+#if defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)
+static uword CodeAddressForMappingTests() {
+  return reinterpret_cast<uword>(&CodeAddressForMappingTests);
+}
+
+VM_UNIT_TEST_CASE(ProcMapsIterator) {
+  const uword code = CodeAddressForMappingTests();
+  intptr_t count = 0;
+  bool found = false;
+  uword previous_end = 0;
+  ProcMapsIterator it;
+  while (it.MoveNext()) {
+    EXPECT_LT(it.CurrentStart(), it.CurrentEnd());
+    EXPECT_LE(previous_end, it.CurrentStart());
+    previous_end = it.CurrentEnd();
+    count++;
+    if (it.CurrentStart() <= code && code < it.CurrentEnd()) {
+      found = true;
+      const MemoryMapping mapping = it.Current();
+      EXPECT_EQ(it.CurrentStart(), mapping.start);
+      EXPECT_EQ(it.CurrentEnd(), mapping.end);
+      EXPECT_EQ(MemoryMapping::kRead | MemoryMapping::kExec, mapping.flags);
+      EXPECT_NE(0u, mapping.inode);
+      EXPECT(mapping.path != nullptr && mapping.path.get()[0] == '/');
+    }
+  }
+  EXPECT(found);
+  EXPECT_LT(1, count);
+}
+
+VM_UNIT_TEST_CASE(QueryProcessMemoryMapping) {
+  const uword code = CodeAddressForMappingTests();
+  MemoryMapping actual;
+  if (!Utils::QueryProcessMemoryMapping(code, actual)) {
+    // PROCMAP_QUERY is not supported or not permitted.
+    return;
+  }
+  bool found = false;
+  ProcMapsIterator it;
+  while (it.MoveNext()) {
+    if (it.CurrentStart() <= code && code < it.CurrentEnd()) {
+      found = true;
+      const MemoryMapping expected = it.Current();
+      EXPECT_EQ(expected.start, actual.start);
+      EXPECT_EQ(expected.end, actual.end);
+      EXPECT_EQ(expected.flags, actual.flags);
+      EXPECT_EQ(expected.offset, actual.offset);
+      EXPECT_EQ(expected.inode, actual.inode);
+      EXPECT_STREQ(expected.path.get(), actual.path.get());
+      break;
+    }
+  }
+  EXPECT(found);
+  EXPECT(!Utils::QueryProcessMemoryMapping(0, actual));
+}
+#endif
+
 }  // namespace dart

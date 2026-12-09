@@ -397,6 +397,7 @@ class ResidentCompiler {
       sdkRoot,
       '--incremental',
       '--target=dartdevc',
+      '--deprecated-js-interop',
       '-Ddart.developer.causal_async_stacks=true',
       '--output-dill',
       outputFilePath,

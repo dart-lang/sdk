@@ -9,7 +9,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
-#include <fuchsia/io/cpp/fidl.h>
+#include <fidl/fuchsia.io/cpp/fidl.h>
 #include <lib/fdio/directory.h>
 #include <lib/fdio/fdio.h>
 #include <lib/fdio/namespace.h>
@@ -53,8 +53,8 @@ File::~File() {
 
 void File::Close() {
   ASSERT(handle_->fd() >= 0);
-  if (handle_->fd() == STDOUT_FILENO) {
-    // If stdout, redirect fd to Fuchsia's equivalent of /dev/null.
+  if (handle_->fd() == STDOUT_FILENO || handle_->fd() == STDERR_FILENO) {
+    // If stdout/err, redirect fd to Fuchsia's equivalent of /dev/null.
     auto* null_fdio = fdio_null_create();
     ASSERT(null_fdio != nullptr);
     int null_fd = NO_RETRY_EXPECTED(fdio_bind_to_fd(null_fdio, -1, 0));
@@ -246,10 +246,10 @@ File* File::Open(Namespace* namespc,
   flags |= O_CLOEXEC;
   int fd;
   if (executable) {
-    fuchsia::io::Flags flags =
-        fuchsia::io::PERM_READABLE | fuchsia::io::PERM_EXECUTABLE;
-    zx_status_t status =
-        fdio_open3_fd_at(ns.fd(), ns.path(), uint64_t{flags}, &fd);
+    constexpr fuchsia_io::Flags kFlags =
+        fuchsia_io::kPermReadable | fuchsia_io::kPermExecutable;
+    zx_status_t status = fdio_open3_fd_at(ns.fd(), ns.path(),
+                                          static_cast<uint64_t>(kFlags), &fd);
     if (status != ZX_OK) {
       return nullptr;
     }
@@ -263,6 +263,8 @@ File* File::Open(Namespace* namespc,
       (((mode & kWriteOnly) != 0) && ((mode & kTruncate) == 0))) {
     int64_t position = lseek(fd, 0, SEEK_END);
     if (position < 0) {
+      // Pipes and terminals fail with ESPIPE. The descriptor is already open.
+      FDUtils::SaveErrorAndClose(fd);
       return nullptr;
     }
   }

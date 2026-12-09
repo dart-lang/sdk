@@ -4167,6 +4167,35 @@ Dart_CreateAppAOTSnapshotAsElfs(Dart_CreateLoadingUnitCallback next_callback,
                                 Dart_StreamingWriteCallback write_callback,
                                 Dart_StreamingCloseCallback close_callback);
 
+/**
+ *  Like Dart_CreateAppAOTSnapshotAsElfs, but writes each loading unit as a
+ *  PE/COFF object. Each object defines and exports
+ *   - _kDartSnapshotData
+ *   - _kDartSnapshotText
+ *
+ *  The embedder links each object into its own DLL. The kDartSnapshotData and
+ *  kDartSnapshotText of the DLL of the root loading unit should be passed to
+ *  Dart_CreateIsolateGroup, and those of the DLL of loading unit N to
+ *  Dart_DeferredLoadComplete when N is loaded.
+ *
+ *  Each object contains SEH unwind information for its code. There is no
+ *  separate debugging information: unless stripped is true, each object
+ *  contains CodeView records, from which the linker writes the PDB of its DLL.
+ *  next_callback must therefore leave write_debug_callback_data unset
+ *  (nullptr).
+ *
+ *  Only supported when targeting Windows x64.
+ *
+ * \return A valid handle if no error occurs during the operation.
+ */
+DART_EXPORT DART_API_WARN_UNUSED_RESULT Dart_Handle
+Dart_CreateAppAOTSnapshotAsPECoffObjs(
+    Dart_CreateLoadingUnitCallback next_callback,
+    void* next_callback_data,
+    bool stripped,
+    Dart_StreamingWriteCallback write_callback,
+    Dart_StreamingCloseCallback close_callback);
+
 typedef enum {
   Dart_AotBinaryFormat_Elf = 0,
   Dart_AotBinaryFormat_Assembly = 1,

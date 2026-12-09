@@ -85,6 +85,7 @@ class A {
 
   test_class_instanceField1_final_functionTypedFieldFormal() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   final Function v;
   A(int this.v()) {}

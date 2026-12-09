@@ -15,7 +15,12 @@ main(List<String> args) {
   asyncTest(() async {
     Directory dataDir = Directory.fromUri(Platform.script.resolve('data'));
     Directory libDir = Directory.fromUri(Platform.script.resolve('libs'));
-    await checkTests(dataDir, options: [], args: args, libDirectory: libDir);
+    await checkTests(
+      dataDir,
+      options: [Flags.deprecatedJsInterop],
+      args: args,
+      libDirectory: libDir,
+    );
   });
 }
 

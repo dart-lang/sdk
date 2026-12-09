@@ -260,6 +260,7 @@ mixin X2 implements A {} // 2
 
   test_parameter_functionTyped() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f1(void p1()) {}
 void f2(void p2()?) {}
 void f3({void p3()?}) {}
@@ -280,7 +281,7 @@ FormalParameterList
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-      declaredFragment: <testLibraryFragment> p1@13
+      declaredFragment: <testLibraryFragment> p1@29
         element: isPublic
           type: void Function()
   rightParenthesis: )
@@ -296,7 +297,7 @@ FormalParameterList(v1)
       formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
-    declaredFragment: <testLibraryFragment> p1@13
+    declaredFragment: <testLibraryFragment> p1@29
       element: isPublic
         type: void Function()
   rightParenthesis: )
@@ -318,7 +319,7 @@ FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         question: ?
-      declaredFragment: <testLibraryFragment> p2@35
+      declaredFragment: <testLibraryFragment> p2@51
         element: isPublic
           type: void Function()?
   rightParenthesis: )
@@ -335,7 +336,7 @@ FormalParameterList(v1)
         leftParenthesis: (
         rightParenthesis: )
       question: ?
-    declaredFragment: <testLibraryFragment> p2@35
+    declaredFragment: <testLibraryFragment> p2@51
       element: isPublic
         type: void Function()?
   rightParenthesis: )
@@ -359,7 +360,7 @@ FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           question: ?
-        declaredFragment: <testLibraryFragment> p3@59
+        declaredFragment: <testLibraryFragment> p3@75
           element: isPublic
             type: void Function()?
     rightDelimiter: }
@@ -378,7 +379,7 @@ FormalParameterList(v1)
         leftParenthesis: (
         rightParenthesis: )
       question: ?
-    declaredFragment: <testLibraryFragment> p3@59
+    declaredFragment: <testLibraryFragment> p3@75
       element: isPublic
         type: void Function()?
   rightDelimiter: }
@@ -388,6 +389,7 @@ FormalParameterList(v1)
 
   test_parameter_functionTyped_fieldFormal() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   var f1;
   var f2;
@@ -415,7 +417,7 @@ FormalParameterList
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-      declaredFragment: <testLibraryFragment> f1@57
+      declaredFragment: <testLibraryFragment> f1@73
         element: isFinal isPublic
           type: void Function()
           field: <testLibrary>::@class::A::@field::f1
@@ -434,7 +436,7 @@ FormalParameterList(v1)
       formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
-    declaredFragment: <testLibraryFragment> f1@57
+    declaredFragment: <testLibraryFragment> f1@73
       element: isFinal isPublic
         type: void Function()
         field: <testLibrary>::@class::A::@field::f1
@@ -459,7 +461,7 @@ FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         question: ?
-      declaredFragment: <testLibraryFragment> f2@81
+      declaredFragment: <testLibraryFragment> f2@97
         element: isFinal isPublic
           type: void Function()?
           field: <testLibrary>::@class::A::@field::f2
@@ -479,7 +481,7 @@ FormalParameterList(v1)
         leftParenthesis: (
         rightParenthesis: )
       question: ?
-    declaredFragment: <testLibraryFragment> f2@81
+    declaredFragment: <testLibraryFragment> f2@97
       element: isFinal isPublic
         type: void Function()?
         field: <testLibrary>::@class::A::@field::f2
@@ -506,7 +508,7 @@ FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           question: ?
-        declaredFragment: <testLibraryFragment> f3@107
+        declaredFragment: <testLibraryFragment> f3@123
           element: isFinal isPublic
             type: void Function()?
             field: <testLibrary>::@class::A::@field::f3
@@ -528,7 +530,7 @@ FormalParameterList(v1)
         leftParenthesis: (
         rightParenthesis: )
       question: ?
-    declaredFragment: <testLibraryFragment> f3@107
+    declaredFragment: <testLibraryFragment> f3@123
       element: isFinal isPublic
         type: void Function()?
         field: <testLibrary>::@class::A::@field::f3
@@ -539,6 +541,7 @@ FormalParameterList(v1)
 
   test_parameter_functionTyped_local() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 f() {
   void f1(void p1()) {}
 //     ^^
@@ -567,7 +570,7 @@ FormalParameterList
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-      declaredFragment: <testLibraryFragment> p1@21
+      declaredFragment: <testLibraryFragment> p1@37
         element: isPublic
           type: void Function()
   rightParenthesis: )
@@ -583,7 +586,7 @@ FormalParameterList(v1)
       formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
-    declaredFragment: <testLibraryFragment> p1@21
+    declaredFragment: <testLibraryFragment> p1@37
       element: isPublic
         type: void Function()
   rightParenthesis: )
@@ -605,7 +608,7 @@ FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         question: ?
-      declaredFragment: <testLibraryFragment> p2@45
+      declaredFragment: <testLibraryFragment> p2@61
         element: isPublic
           type: void Function()?
   rightParenthesis: )
@@ -622,7 +625,7 @@ FormalParameterList(v1)
         leftParenthesis: (
         rightParenthesis: )
       question: ?
-    declaredFragment: <testLibraryFragment> p2@45
+    declaredFragment: <testLibraryFragment> p2@61
       element: isPublic
         type: void Function()?
   rightParenthesis: )
@@ -646,7 +649,7 @@ FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           question: ?
-        declaredFragment: <testLibraryFragment> p3@71
+        declaredFragment: <testLibraryFragment> p3@87
           element: isPublic
             type: void Function()?
     rightDelimiter: }
@@ -665,7 +668,7 @@ FormalParameterList(v1)
         leftParenthesis: (
         rightParenthesis: )
       question: ?
-    declaredFragment: <testLibraryFragment> p3@71
+    declaredFragment: <testLibraryFragment> p3@87
       element: isPublic
         type: void Function()?
   rightDelimiter: }
@@ -764,6 +767,7 @@ void f<T>(T a, T? b) {
 
   test_typedef_classic() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef int? F(bool a, String? b);
 
 main() {

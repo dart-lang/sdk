@@ -182,9 +182,9 @@ par^
 replacement
   left: 3
 suggestions
-  part '^';
-    kind: keyword
   part of '^';
+    kind: keyword
+  part '^';
     kind: keyword
 ''');
   }

@@ -39,6 +39,7 @@ class AvoidAnnotatingWithDynamicBulkTest extends BulkFixProcessorTest {
 
   Future<void> test_singleFile() async {
     await resolveTestCode('''
+// @dart = 3.14
 f(void foo(dynamic x)) {
   return null;
 }
@@ -48,6 +49,7 @@ f2({dynamic defaultValue}) {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 f(void foo(x)) {
   return null;
 }
@@ -66,11 +68,13 @@ class AvoidAnnotatingWithDynamicTest extends RemoveTypeAnnotationTest {
 
   Future<void> test_insideFunctionTypedFormalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 bad(void foo(dynamic x)) {
   return null;
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 bad(void foo(x)) {
   return null;
 }
@@ -177,6 +181,7 @@ class AvoidTypesOnClosureParametersTest extends RemoveTypeAnnotationTest {
 
   Future<void> test_namedParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(C c) {
   c.forEach(({Future<int>? p}) {});
 }
@@ -185,6 +190,7 @@ class C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(C c) {
   c.forEach(({p}) {});
 }
@@ -196,6 +202,7 @@ class C {
 
   Future<void> test_normalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(C c) {
   c.forEach((Future<int>? p) {});
 }
@@ -204,6 +211,7 @@ class C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(C c) {
   c.forEach((p) {});
 }
@@ -215,6 +223,7 @@ class C {
 
   Future<void> test_optionalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(C c) {
   c.forEach(([Future<int>? p]) {});
 }
@@ -223,6 +232,7 @@ class C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(C c) {
   c.forEach(([p]) {});
 }
@@ -995,6 +1005,7 @@ class SuperFormalParameterTypeIsNotSubtypeOfAssociatedTest
 
   Future<void> test_functionTyped_parameterTypeIsNotSupertype() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   C(void f(num p));
 }
@@ -1003,6 +1014,7 @@ class D extends C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   C(void f(num p));
 }
@@ -1014,6 +1026,7 @@ class D extends C {
 
   Future<void> test_functionTyped_returnTypeIsNotSubtype() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   C(int f());
 }
@@ -1022,6 +1035,7 @@ class D extends C {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   C(int f());
 }

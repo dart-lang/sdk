@@ -69,18 +69,13 @@ Future<int> generateWasm(
     print(
       '  - shared memory max pages = ${translatorOptions.sharedMemoryMaxPages}',
     );
-    print(
-      '  - watch points = [${translatorOptions.watchPoints.map((p) => p.toString()).join(',')}]',
-    );
   }
 
   final fileSystem = StandardFileSystem.instance;
   CompilationResult result = await compile(
     options,
     CompilerPhaseInputOutputManager(fileSystem, options),
-    (message) {
-      if (!options.dryRun) printDiagnosticMessage(message, errorPrinter);
-    },
+    (message) => printDiagnosticMessage(message, errorPrinter),
   );
 
   if (result is CompilationDryRunResult) {

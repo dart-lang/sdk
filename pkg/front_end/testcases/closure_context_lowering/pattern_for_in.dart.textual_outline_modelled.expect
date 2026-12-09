@@ -1,0 +1,3 @@
+main() {}
+
+void method(List<(int, String)> list) {}

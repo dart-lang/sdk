@@ -21,6 +21,17 @@ class PreferConstConstructorsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.prefer_const_constructors;
 
+  test_annotation() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
   test_canBeConst_argumentIsAdjacentStrings() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {

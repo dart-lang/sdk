@@ -102,6 +102,12 @@ bool _waitForDdsToAdvertiseService = false;
 @entrypoint
 bool _printDtd = false;
 
+// TODO(bkonyi): remove once embedders migrate to
+// Dart_SetServiceServerStateCallback
+// (https://github.com/dart-lang/sdk/issues/64161).
+@pragma('vm:external-name', 'VMServiceIO_NotifyServerState')
+external void _notifyServerState(String uri);
+
 @pragma('vm:entry-point', 'get')
 Future<void> main([List<String> args = const []]) async {
   if (args case ['--help']) {
@@ -112,7 +118,10 @@ Future<void> main([List<String> args = const []]) async {
       config: DartRuntimeServiceOptions(
         enableLogging: Platform.environment.containsKey('VM_SERVICE_LOGGING'),
         port: _port,
-        disableAuthCodes: _authCodesDisabled,
+        // On Fuchsia, authentication codes are disabled by default. To enable,
+        // the authentication token would have to be written into the hub
+        // alongside the port number.
+        disableAuthCodes: _authCodesDisabled || Platform.isFuchsia,
         disableOriginCheck: _originCheckDisabled,
         autoStart: _autoStart,
         serveDevTools: _serveDevtools,
@@ -130,6 +139,7 @@ Future<void> main([List<String> args = const []]) async {
           host: _ddsIP,
           port: _ddsPort,
         ),
+        notifyServerState: _notifyServerState,
         serviceInfoFilename: _serviceInfoFilename,
       ),
     );

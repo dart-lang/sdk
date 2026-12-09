@@ -18,6 +18,7 @@ main() {
 class TypeAliasCannotReferenceItselfTest extends PubPackageResolutionTest {
   test_functionTypeAlias_typeParameterBounds() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A<T extends A<int>>();
 //      ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -26,6 +27,7 @@ typedef A<T extends A<int>>();
 
   test_functionTypedParameter_returnType() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A(A b());
 //      ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -65,6 +67,7 @@ typedef F<X extends F<X>> = F Function();
 
   test_issue11987() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(List<G> l);
 //           ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -82,6 +85,7 @@ main() {
     // A complex example involving multiple classes.  This is legal, since
     // typedef F references itself only via a class.
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A<B, C> {}
 abstract class D {
   f(E e);
@@ -144,6 +148,7 @@ typedef T<X extends T<Never>> = List<X>;
 
   test_parameterType_named() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A({A a});
 //      ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -152,6 +157,7 @@ typedef A({A a});
 
   test_parameterType_positional() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A([A a]);
 //      ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -160,6 +166,7 @@ typedef A([A a]);
 
   test_parameterType_required() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A(A a);
 //      ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -168,6 +175,7 @@ typedef A(A a);
 
   test_parameterType_typeArgument() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A(List<A> a);
 //      ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -176,6 +184,7 @@ typedef A(List<A> a);
 
   test_referencesReturnType_inTypeAlias() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef B A();
 class B {
   A? a;
@@ -186,6 +195,7 @@ class B {
   test_returnClass_withTypeAlias() async {
     // A typedef is allowed to indirectly reference itself via a class.
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef C A();
 typedef A B();
 class C {
@@ -196,6 +206,7 @@ class C {
 
   test_returnType() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef A A();
 //        ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.
@@ -204,6 +215,7 @@ typedef A A();
 
   test_returnType_indirect() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef B A();
 //        ^
 // [diag.typeAliasCannotReferenceItself] Typedefs can't reference themselves directly or recursively via another typedef.

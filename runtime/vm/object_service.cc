@@ -500,7 +500,14 @@ void Function::PrintJSONImpl(JSONStream* stream, bool ref) const {
   jsobj.AddProperty("signature", sig);
 
   Code& code = Code::Handle(CurrentCode());
-  if (!code.IsNull()) {
+  if (IsInterpreted()) {
+#if defined(DART_DYNAMIC_MODULES)
+    // Report the bytecode instead of the interpreter entry stub.
+    jsobj.AddProperty("code", Bytecode::Handle(GetBytecode()));
+#else
+    UNREACHABLE();
+#endif
+  } else if (!code.IsNull()) {
     jsobj.AddProperty("code", code);
   }
   Array& ics = Array::Handle(ic_data_array());
@@ -1103,33 +1110,6 @@ void ICData::PrintJSONImpl(JSONStream* stream, bool ref) const {
   jsobj.AddProperty("_entries", Object::Handle(entries()));
 }
 
-void ICData::PrintToJSONArray(const JSONArray& jsarray,
-                              TokenPosition token_pos) const {
-  auto class_table = IsolateGroup::Current()->class_table();
-  Class& cls = Class::Handle();
-  Function& func = Function::Handle();
-
-  JSONObject jsobj(&jsarray);
-  jsobj.AddProperty("name", String::Handle(target_name()).ToCString());
-  jsobj.AddProperty("tokenPos", static_cast<intptr_t>(token_pos.Serialize()));
-  // TODO(rmacnak): Figure out how to stringify DeoptReasons().
-  // jsobj.AddProperty("deoptReasons", ...);
-
-  JSONArray cache_entries(&jsobj, "cacheEntries");
-  for (intptr_t i = 0; i < NumberOfChecks(); i++) {
-    JSONObject cache_entry(&cache_entries);
-    func = GetTargetAt(i);
-    intptr_t count = GetCountAt(i);
-    if (!is_static_call()) {
-      intptr_t cid = GetReceiverClassIdAt(i);
-      cls = class_table->At(cid);
-      cache_entry.AddProperty("receiver", cls);
-    }
-    cache_entry.AddProperty("target", func);
-    cache_entry.AddProperty("count", count);
-  }
-}
-
 void ICData::PrintImplementationFieldsImpl(
     const JSONArray& jsarr_fields) const {}
 
@@ -1630,7 +1610,7 @@ void TypeParameter::PrintJSONImpl(JSONStream* stream, bool ref) const {
   if (ref) {
     return;
   }
-  jsobj.AddProperty("parameterIndex", index());
+  jsobj.AddProperty("parameterIndex", index_in_tav());
   const AbstractType& upper_bound = AbstractType::Handle(bound());
   jsobj.AddProperty("bound", upper_bound);
 }

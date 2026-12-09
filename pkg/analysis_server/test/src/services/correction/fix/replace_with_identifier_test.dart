@@ -24,11 +24,13 @@ class ReplaceWithIdentifierTest extends FixProcessorForBuiltInLintRuleTest {
 
   Future<void> test_functionTypedFormalParameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(List<int Function(int)> list) {
   list.forEach((int p(int x)) {p(0);});
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(List<int Function(int)> list) {
   list.forEach((p) {p(0);});
 }

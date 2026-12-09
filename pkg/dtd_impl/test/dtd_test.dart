@@ -3,7 +3,9 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:dtd/dtd.dart'
     show CoreDtdServiceConstants, FileSystemServiceConstants, RpcErrorCodes;
@@ -680,6 +682,55 @@ void main() {
         dtd = await DartToolingDaemon.startService(['--ping-interval=0']);
         expect(dtd!.pingInterval, isNull);
       });
+    });
+
+    test('exits cleanly on stdin EOF with --exit-on-stdin-eof', () async {
+      const connectTimeout = Duration(milliseconds: 200);
+      const shutdownTimeout = Duration(seconds: 5);
+      const startupTimeout = Duration(seconds: 15);
+      dtd = null;
+
+      final packageUri = await Isolate.resolvePackageUri(
+        Uri.parse('package:dtd_impl/'),
+      );
+      final dtdScriptPath = File.fromUri(
+        packageUri!.resolve('../bin/dtd.dart'),
+      ).path;
+      final process = await Process.start(Platform.resolvedExecutable, <String>[
+        if (Platform.packageConfig case final packageConfig?)
+          '--packages=$packageConfig',
+        dtdScriptPath,
+        '--machine',
+        '--exit-on-stdin-eof',
+      ]);
+      addTearDown(() async {
+        if (process.kill()) {
+          await process.exitCode;
+        }
+      });
+
+      final stderrFuture = process.stderr.transform(utf8.decoder).join();
+      final line = await process.stdout
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .first
+          .timeout(startupTimeout);
+      final Uri dtdUri;
+      if (jsonDecode(line) case {
+        'tooling_daemon_details': {'uri': final String uri},
+      }) {
+        dtdUri = Uri.parse(uri);
+      } else {
+        fail('Unexpected DTD startup output: $line');
+      }
+
+      await process.stdin.close();
+      final code = await process.exitCode.timeout(shutdownTimeout);
+      expect(code, 0, reason: await stderrFuture);
+      await expectLater(
+        Socket.connect(dtdUri.host, dtdUri.port, timeout: connectTimeout),
+        throwsA(isA<SocketException>()),
+      );
     });
   });
 }

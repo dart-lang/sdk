@@ -345,6 +345,13 @@ struct AbstractWriteStream : public ValueObject {
                          uint8_t fill_byte = 0) = 0;
   virtual void WriteBytes(const void* addr, intptr_t len) = 0;
   virtual void WriteByte(uint8_t value) = 0;
+  // Writes [count] copies of [fill_byte].
+  virtual void WriteFill(intptr_t count, uint8_t fill_byte = 0) {
+    ASSERT(count >= 0);
+    for (intptr_t i = 0; i < count; ++i) {
+      WriteByte(fill_byte);
+    }
+  }
 
  private:
   using C = LEB128Constants;
@@ -459,12 +466,16 @@ class BaseWriteStream : public AbstractWriteStream {
     const intptr_t position_after =
         Utils::RoundUp(position_before, alignment, offset);
     const intptr_t length = position_after - position_before;
-    if (length != 0) {
-      EnsureSpace(length);
-      memset(current_, fill_byte, length);
-      SetPosition(position_after);
-    }
+    WriteFill(length, fill_byte);
     return length;
+  }
+
+  virtual void WriteFill(intptr_t count, uint8_t fill_byte = 0) {
+    ASSERT(count >= 0);
+    if (count == 0) return;
+    EnsureSpace(count);
+    memset(current_, fill_byte, count);
+    current_ += count;
   }
 
   template <int N, typename T>

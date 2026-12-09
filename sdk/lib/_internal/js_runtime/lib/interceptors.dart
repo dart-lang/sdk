@@ -505,8 +505,8 @@ class JavaScriptObject extends Interceptor implements JSObject {
 class LegacyJavaScriptObject extends JavaScriptObject {
   const LegacyJavaScriptObject();
 
-  // It would be impolite to stash a property on the object.
-  int get hashCode => 0;
+  // Not Dart-owned objects, so use a specific helper for JS objects.
+  int get hashCode => Primitives.jsObjectHashCode(this);
 
   Type get runtimeType => JSObject;
 

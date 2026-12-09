@@ -10,10 +10,13 @@
   (type $Array<_NamedParameter> <...>)
   (type $Array<_Type> <...>)
   (type $BoxedInt <...>)
-  (type $H0 (sub final $Object (struct
-    (field $#classId i32)
-    (field $#identityHash (mut i32))
-    (field $fun (ref $#Closure-0-1)))))
+  (rec
+    (type $brand0_26 <...>)
+    (type $H0 (sub final $Object (struct
+      (field $#classId i32)
+      (field $#identityHash (mut i32))
+      (field $fun (ref $#Closure-0-1)))))
+  )
   (type $H1 (sub final $Object (struct
     (field $#classId i32)
     (field $#identityHash (mut i32))
@@ -38,7 +41,7 @@
     (ref.null none))
   (global $"\">(\"" (ref $JSExternWrapper) <...>)
   (global $"\"globalH1Bar<\"" (ref $JSExternWrapper)
-    (i32.const 66)
+    (i32.const 68)
     (i32.const 0)
     (global.get $.globalH1Bar<)
     (struct.new $JSExternWrapper))
@@ -58,17 +61,17 @@
     (local $var1 (ref $_FunctionType))
     (local $var2 (ref $#Closure-0-1))
     (local $var3 (ref $H1))
-    i32.const 112
+    i32.const 115
     i32.const 0
     block $label0 (result (ref $#Closure-0-1))
       global.get $"InstantiationConstant(globalH1Foo<int>)"
       br_on_non_null $label0
-      i32.const 51
+      i32.const 36
       i32.const 0
       block $label1 (result (ref $#Closure-1-1))
         global.get $"globalH1Foo tear-off"
         br_on_non_null $label1
-        i32.const 51
+        i32.const 36
         i32.const 0
         global.get $global0
         global.get $global2
@@ -145,7 +148,7 @@
     struct.get $H1 $fun
     local.tee $var0
     struct.get $#Closure-0-1 $context
-    i32.const 98
+    i32.const 96
     i64.const 1
     struct.new $BoxedInt
     local.get $var0

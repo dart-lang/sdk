@@ -19,6 +19,7 @@ import 'package:analyzer/source/file_source.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/source/source.dart';
 import 'package:analyzer/src/analysis_options/analysis_options.dart';
+import 'package:analyzer/src/context/packages.dart';
 import 'package:analyzer/src/dart/analysis/analysis_options_map.dart';
 import 'package:analyzer/src/dart/analysis/analyzer_diagnostic_expectations.dart';
 import 'package:analyzer/src/dart/analysis/byte_store.dart';
@@ -45,6 +46,7 @@ import 'package:analyzer/src/util/performance/operation_performance.dart';
 import 'package:analyzer/src/util/uri.dart';
 import 'package:analyzer/src/utilities/extensions/collection.dart';
 import 'package:analyzer/src/utilities/uri_cache.dart';
+import 'package:analyzer/src/workspace/blaze.dart';
 import 'package:analyzer/src/workspace/workspace.dart';
 import 'package:collection/collection.dart';
 import 'package:convert/convert.dart';
@@ -162,7 +164,7 @@ abstract class FileContentStrategy {
   FileContent get(String path);
 }
 
-abstract class FileKind {
+sealed class FileKind {
   final FileState file;
   List<LibraryExportState>? _libraryExports;
   List<LibraryImportState>? _libraryImports;
@@ -492,7 +494,15 @@ class FileState {
   /// The [WorkspacePackageImpl] that contains this file.
   ///
   /// It might be `null` if the file is outside of the workspace.
+  ///
+  /// This is the unit that owns the file, such as a Pub package with its
+  /// `pubspec.yaml`, used by checks like public API and dependencies. It is
+  /// not the package in the language sense, see [languagePackage].
   final WorkspacePackageImpl? workspacePackage;
+
+  /// The package to which this file belongs in the language sense, `null` if
+  /// the file does not belong to any package.
+  final LanguagePackage? languagePackage;
 
   /// The [FeatureSet] for this file.
   ///
@@ -506,6 +516,10 @@ class FileState {
 
   /// The language version for the package that contains this file.
   final Version packageLanguageVersion;
+
+  /// The resource of [path], cached because it is requested several times
+  /// for each file.
+  late final File resource = _fsState.resourceProvider.getFile(path);
 
   FileContent? _fileContent;
   LineInfo? _lineInfo;
@@ -531,6 +545,7 @@ class FileState {
     this.uri,
     this.source,
     this.workspacePackage,
+    this.languagePackage,
     this.featureSet,
     this.packageLanguageVersion,
     this.analysisOptions,
@@ -569,10 +584,6 @@ class FileState {
   /// The external names referenced by the file.
   Set<String> get referencedNames {
     return _driverUnlinkedUnit!.referencedNames;
-  }
-
-  File get resource {
-    return _fsState.resourceProvider.getFile(path);
   }
 
   /// The [featureSet] restricted to the [packageLanguageVersion].
@@ -940,32 +951,45 @@ class FileState {
   void _updateKind() {
     _kind?.dispose();
 
-    var libraryDirective = unlinked2.libraryDirective;
-    var partOfNameDirective = unlinked2.partOfNameDirective;
-    var partOfUriDirective = unlinked2.partOfUriDirective;
-    if (libraryDirective != null) {
-      _kind = LibraryFileKind(file: this, name: libraryDirective.name);
-    } else if (partOfNameDirective != null) {
-      _kind = PartOfNameFileKind(file: this, unlinked: partOfNameDirective);
-    } else if (partOfUriDirective != null) {
-      var uriStr = partOfUriDirective.uri;
-      var uriResolution = _fileForRelativeUri(uriStr);
-      switch (uriResolution) {
-        case UriResolutionFile(:var file):
-          _kind = PartOfUriKnownFileKind(
-            file: this,
-            unlinked: partOfUriDirective,
-            uriFile: file,
-          );
-        default:
-          _kind = PartOfUriUnknownFileKind(
-            file: this,
-            unlinked: partOfUriDirective,
-          );
-      }
-    } else {
-      _kind = LibraryFileKind(file: this, name: null);
+    switch (unlinked2.kindDirective) {
+      case null:
+        _kind = LibraryFileKind(file: this, name: null);
+      case UnlinkedLibraryDirective kindDirective:
+        _kind = LibraryFileKind(file: this, name: kindDirective.name);
+      case UnlinkedPartOfNameDirective kindDirective:
+        _kind = PartOfNameFileKind(file: this, unlinked: kindDirective);
+      case UnlinkedPartOfUriDirective kindDirective:
+        var uriResolution = _fileForRelativeUri(kindDirective.uri);
+        switch (uriResolution) {
+          case UriResolutionFile(:var file):
+            _kind = PartOfUriKnownFileKind(
+              file: this,
+              unlinked: kindDirective,
+              uriFile: file,
+            );
+          default:
+            _kind = PartOfUriUnknownFileKind(
+              file: this,
+              unlinked: kindDirective,
+            );
+        }
     }
+  }
+
+  /// Returns the directive that decides the kind of the file with the given
+  /// [directives]: the first `library` or `part of` directive, or `null` if
+  /// there is none.
+  ///
+  /// The unlinked data keeps the doc imports of only this directive, so the
+  /// analyzer must use this method to find the same directive in the AST.
+  static DirectiveImpl? firstKindDirective(List<DirectiveImpl> directives) {
+    for (var directive in directives) {
+      if (directive is LibraryDirectiveImpl ||
+          directive is PartOfDirectiveImpl) {
+        return directive;
+      }
+    }
+    return null;
   }
 
   static UnlinkedUnit serializeAstUnlinked2(
@@ -985,9 +1009,39 @@ class FileState {
       }).toFixedList();
     }
 
-    UnlinkedLibraryDirective? libraryDirective;
-    UnlinkedPartOfNameDirective? partOfNameDirective;
-    UnlinkedPartOfUriDirective? partOfUriDirective;
+    UnlinkedKindDirective? kindDirective;
+    switch (firstKindDirective(unit.directives)) {
+      case LibraryDirectiveImpl directive:
+        kindDirective = UnlinkedLibraryDirective(
+          docImports: buildDocImports(directive),
+          name: directive.name?.tokens.map((e) => e.lexeme).join(),
+        );
+      case PartOfDirectiveImpl directive:
+        var libraryName = directive.libraryName;
+        var uri = directive.uri;
+        if (libraryName != null) {
+          kindDirective = UnlinkedPartOfNameDirective(
+            docImports: buildDocImports(directive),
+            name: libraryName.tokens.map((e) => e.lexeme).join(),
+            nameRange: UnlinkedSourceRange(
+              offset: libraryName.offset,
+              length: libraryName.length,
+            ),
+          );
+        } else if (uri != null) {
+          kindDirective = UnlinkedPartOfUriDirective(
+            docImports: buildDocImports(directive),
+            uri: uri.stringValue,
+            uriRange: UnlinkedSourceRange(
+              offset: uri.offset,
+              length: uri.length,
+            ),
+          );
+        }
+      default:
+        break;
+    }
+
     var exports = <UnlinkedLibraryExportDirective>[];
     var imports = <UnlinkedLibraryImportDirective>[];
     var parts = <UnlinkedPartDirective>[];
@@ -1004,35 +1058,12 @@ class FileState {
             hasDartCoreImport = true;
           }
         case LibraryDirectiveImpl():
-          libraryDirective ??= UnlinkedLibraryDirective(
-            docImports: buildDocImports(directive),
-            name: directive.name?.tokens.map((e) => e.lexeme).join(),
-          );
+          break;
         case PartDirectiveImpl():
           var unlinked = _serializePart(directive);
           parts.add(unlinked);
         case PartOfDirectiveImpl():
-          var libraryName = directive.libraryName;
-          var uri = directive.uri;
-          if (libraryName != null) {
-            partOfNameDirective ??= UnlinkedPartOfNameDirective(
-              docImports: buildDocImports(directive),
-              name: libraryName.tokens.map((e) => e.lexeme).join(),
-              nameRange: UnlinkedSourceRange(
-                offset: libraryName.offset,
-                length: libraryName.length,
-              ),
-            );
-          } else if (uri != null) {
-            partOfUriDirective ??= UnlinkedPartOfUriDirective(
-              docImports: buildDocImports(directive),
-              uri: uri.stringValue,
-              uriRange: UnlinkedSourceRange(
-                offset: uri.offset,
-                length: uri.length,
-              ),
-            );
-          }
+          break;
       }
     }
 
@@ -1090,11 +1121,9 @@ class FileState {
       imports: imports.toFixedList(),
       informativeBytes: writeUnitInformative(unit),
       isDartCore: isDartCore,
-      libraryDirective: libraryDirective,
+      kindDirective: kindDirective,
       lineStarts: Uint32List.fromList(unit.lineInfo.lineStarts),
       parts: parts.toFixedList(),
-      partOfNameDirective: partOfNameDirective,
-      partOfUriDirective: partOfUriDirective,
       topLevelDeclarations: topLevelDeclarations,
       dartdocTemplates: dartdocTemplates,
     );
@@ -1431,12 +1460,24 @@ class FileSystemState {
     return _uriToFile[uri];
   }
 
-  (FeatureSet, Version) getFeatureSetAndLanguageVersion(
+  /// Returns the package to which the file belongs in the language sense,
+  /// with the [FeatureSet] and the default language [Version] of the file.
+  ({
+    LanguagePackage? languagePackage,
+    FeatureSet featureSet,
+    Version languageVersion,
+  })
+  getFeatureSetAndLanguageVersion(
     String path,
     Uri uri,
     WorkspacePackageImpl? workspacePackage,
     AnalysisOptionsImpl analysisOptions,
   ) {
+    BlazeWorkspacePackage? blazePackage;
+    if (!uri.isScheme('dart') && workspacePackage is BlazeWorkspacePackage) {
+      blazePackage = workspacePackage;
+    }
+
     FeatureSet? featureSet;
     var workspacePackageExperiments = workspacePackage?.enabledExperiments;
     if (workspacePackageExperiments != null) {
@@ -1451,19 +1492,38 @@ class FileSystemState {
     }
 
     if (featureSet != null && languageVersion != null) {
-      return (featureSet, languageVersion);
+      return (
+        languagePackage: blazePackage != null
+            ? LanguagePackage.fromBlaze(blazePackage)
+            : null,
+        featureSet: featureSet,
+        languageVersion: languageVersion,
+      );
     }
 
-    var (packageFeatureSet, packageLanguageVersion) = featureSetProvider
-        .getFeatureSetAndLanguageVersion(
-          path,
-          uri,
-          contextFeatures: analysisOptions.contextFeatures,
-        );
-    featureSet ??= packageFeatureSet;
-    languageVersion ??= packageLanguageVersion;
+    var fromPackageConfig = featureSetProvider.getFeatureSetAndLanguageVersion(
+      path,
+      uri,
+      contextFeatures: analysisOptions.contextFeatures,
+    );
 
-    return (featureSet, languageVersion);
+    // The package that provides the language version is the package of the
+    // file. Without it, Blaze can still say which `BUILD` package owns the
+    // file, so that parts across `BUILD` packages are still reported.
+    LanguagePackage? languagePackage;
+    if (blazePackage != null && blazePackage.languageVersion != null) {
+      languagePackage = LanguagePackage.fromBlaze(blazePackage);
+    } else if (fromPackageConfig.package case var package?) {
+      languagePackage = LanguagePackage.fromPackageConfig(package);
+    } else if (blazePackage != null) {
+      languagePackage = LanguagePackage.fromBlaze(blazePackage);
+    }
+
+    return (
+      languagePackage: languagePackage,
+      featureSet: featureSet ?? fromPackageConfig.featureSet,
+      languageVersion: languageVersion ?? fromPackageConfig.languageVersion,
+    );
   }
 
   /// Return the [FileState] for the given absolute [path]. The returned file
@@ -1651,7 +1711,11 @@ class FileSystemState {
     FileSource uriSource = FileSource(resource, uri);
     WorkspacePackageImpl? workspacePackage = _workspace?.findPackageFor(path);
     AnalysisOptionsImpl analysisOptions = _getAnalysisOptions(resource);
-    var (featureSet, packageLanguageVersion) = getFeatureSetAndLanguageVersion(
+    var (
+      :languagePackage,
+      :featureSet,
+      :languageVersion,
+    ) = getFeatureSetAndLanguageVersion(
       path,
       uri,
       workspacePackage,
@@ -1663,8 +1727,9 @@ class FileSystemState {
       uri,
       uriSource,
       workspacePackage,
+      languagePackage,
       featureSet,
-      packageLanguageVersion,
+      languageVersion,
       analysisOptions,
     );
     _pathToFile[path] = file;
@@ -1875,7 +1940,7 @@ final class LibraryExportWithUriStr<U extends DirectiveUriWithString>
   });
 }
 
-class LibraryFileKind extends LibraryOrAugmentationFileKind {
+final class LibraryFileKind extends FileKind {
   /// The name of the library from the `library` directive.
   /// Or `null` if no `library` directive.
   final String? name;
@@ -1978,7 +2043,10 @@ class LibraryFileKind extends LibraryOrAugmentationFileKind {
 
   @override
   List<UnlinkedLibraryImportDirective> get _unlinkedDocImports {
-    return file.unlinked2.libraryDirective?.docImports ?? const [];
+    return switch (file.unlinked2.kindDirective) {
+      UnlinkedLibraryDirective(:var docImports) => docImports,
+      _ => const [],
+    };
   }
 
   @override
@@ -2122,10 +2190,6 @@ final class LibraryImportWithUriStr<U extends DirectiveUriWithString>
   });
 }
 
-abstract class LibraryOrAugmentationFileKind extends FileKind {
-  new({required super.file});
-}
-
 /// The file has `part of` directive.
 sealed class PartFileKind extends FileKind {
   new({required super.file});
@@ -2201,7 +2265,7 @@ final class PartIncludeWithUriStr<U extends DirectiveUriWithString>
 }
 
 /// The file has `part of name` directive.
-class PartOfNameFileKind extends PartFileKind {
+final class PartOfNameFileKind extends PartFileKind {
   final UnlinkedPartOfNameDirective unlinked;
 
   new({required super.file, required this.unlinked});
@@ -2262,10 +2326,13 @@ class PartOfNameFileKind extends PartFileKind {
 }
 
 /// The file has `part of URI` directive.
-abstract class PartOfUriFileKind extends PartFileKind {
+sealed class PartOfUriFileKind extends PartFileKind {
   final UnlinkedPartOfUriDirective unlinked;
 
   new({required super.file, required this.unlinked});
+
+  /// The URI of the parent file, resolved if possible, otherwise as written.
+  String get parentUriStr;
 
   @override
   List<UnlinkedLibraryImportDirective> get _unlinkedDocImports {
@@ -2274,7 +2341,7 @@ abstract class PartOfUriFileKind extends PartFileKind {
 }
 
 /// The file has `part of URI` directive, and the URI can be resolved.
-class PartOfUriKnownFileKind extends PartOfUriFileKind {
+final class PartOfUriKnownFileKind extends PartOfUriFileKind {
   final FileState uriFile;
 
   new({required super.file, required super.unlinked, required this.uriFile});
@@ -2297,14 +2364,19 @@ class PartOfUriKnownFileKind extends PartOfUriFileKind {
       switch (current) {
         case LibraryFileKind():
           return current;
+        case PartOfNameFileKind():
+          return null;
         case PartOfUriKnownFileKind():
           current = current.includingContainer;
-        default:
+        case PartOfUriUnknownFileKind():
           return null;
       }
     }
     return null;
   }
+
+  @override
+  String get parentUriStr => uriFile.uriStr;
 
   @override
   bool isPartOf(FileKind container) {
@@ -2313,11 +2385,21 @@ class PartOfUriKnownFileKind extends PartOfUriFileKind {
 }
 
 /// The file has `part of URI` directive, and the URI cannot be resolved.
-class PartOfUriUnknownFileKind extends PartOfUriFileKind {
+final class PartOfUriUnknownFileKind extends PartOfUriFileKind {
   new({required super.file, required super.unlinked});
 
   @override
   LibraryFileKind? get library => null;
+
+  @override
+  String get parentUriStr {
+    if (unlinked.uri case var uri?) {
+      return uri;
+    }
+    // The URI has an interpolation.
+    var range = unlinked.uriRange;
+    return file.content.substring(range.offset, range.offset + range.length);
+  }
 
   @override
   bool isPartOf(FileKind container) => false;
@@ -2405,6 +2487,24 @@ class _LibraryNameToFiles {
       }
     }
   }
+}
+
+/// The package to which a file belongs in the language sense: the unit that
+/// determines the default language version of the file.
+///
+/// This is not [WorkspacePackageImpl], which is the unit that owns files,
+/// such as a Pub package with its `pubspec.yaml`.
+///
+/// Two files belong to the same package if their [LanguagePackage]s are equal,
+/// which means that they have the same root folder.
+extension type LanguagePackage._(Folder _root) {
+  /// The `BUILD` package, used when it provides the language version, or
+  /// when the package config does not know the file.
+  new fromBlaze(BlazeWorkspacePackage package) : this._(package.root);
+
+  /// The package defined by the package config, see
+  /// [FeatureSetProvider.getFeatureSetAndLanguageVersion].
+  new fromPackageConfig(Package package) : this._(package.rootFolder);
 }
 
 extension on List<DirectiveState> {

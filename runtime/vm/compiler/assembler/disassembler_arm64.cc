@@ -1020,6 +1020,10 @@ void ARM64Decoder::DecodeSystem(Instr* instr) {
     Format(instr, "dmb ishst");
     return;
   }
+  if (instr->InstructionBits() == kDMB_ISHLD) {
+    Format(instr, "dmb ishld");
+    return;
+  }
 
   if ((instr->Bits(0, 8) == 0x1f) && (instr->Bits(12, 4) == 2) &&
       (instr->Bits(16, 3) == 3) && (instr->Bits(19, 2) == 0) &&
@@ -1481,6 +1485,8 @@ void ARM64Decoder::DecodeSIMDThreeSame(Instr* instr) {
     Format(instr, "vadd'vsz 'vd, 'vn, 'vm");
   } else if ((U == 1) && (opcode == 0x10)) {
     Format(instr, "vsub'vsz 'vd, 'vn, 'vm");
+  } else if ((U == 0) && (opcode == 0x13)) {
+    Format(instr, "vmul'vsz 'vd, 'vn, 'vm");
   } else if ((U == 0) && (opcode == 0x1a)) {
     if (instr->Bit(23) == 0) {
       Format(instr, "vadd'vsz 'vd, 'vn, 'vm");
@@ -1537,11 +1543,23 @@ void ARM64Decoder::DecodeSIMDTwoReg(Instr* instr) {
     } else {
       Unknown(instr);
     }
+  } else if ((U == 0) && (op == 0xb)) {
+    if (sz == 2) {
+      Format(instr, "vabsw 'vd, 'vn");
+    } else {
+      Unknown(instr);
+    }
   } else if ((U == 1) && (op == 0xf)) {
     if (sz == 2) {
       Format(instr, "vnegs 'vd, 'vn");
     } else if (sz == 3) {
       Format(instr, "vnegd 'vd, 'vn");
+    } else {
+      Unknown(instr);
+    }
+  } else if ((U == 1) && (op == 0xb)) {
+    if (sz == 2) {
+      Format(instr, "vnegw 'vd, 'vn");
     } else {
       Unknown(instr);
     }

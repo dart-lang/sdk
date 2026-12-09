@@ -251,6 +251,25 @@ void LookupCache::Clear() {
   }
 }
 
+bool LookupCache::IsEmpty() const {
+  for (intptr_t i = 0; i < kNumEntries; i++) {
+    if (entries_[i].receiver_cid != kIllegalCid) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void Interpreter::ClearLookupCaches(IsolateGroup* isolate_group) {
+  // Includes the mutators running without an isolate, such as for isolate
+  // group bound callbacks.
+  isolate_group->ForEachMutatorAtASafepoint([&](Thread* thread) {
+    if (Interpreter* interpreter = thread->interpreter()) {
+      interpreter->ClearLookupCache();
+    }
+  });
+}
+
 bool LookupCache::Lookup(intptr_t receiver_cid,
                          StringPtr function_name,
                          ArrayPtr arguments_descriptor,
@@ -339,6 +358,10 @@ Interpreter::Interpreter()
   stack_limit_ = overflow_stack_limit_ + OSThread::kStackSizeBufferMax;
 
   fp_ = reinterpret_cast<ObjectPtr*>(stack_base_);
+  sp_ = nullptr;
+  for (intptr_t i = 0; i < KernelBytecode::kSpecialIndexCount; ++i) {
+    special_[i] = Object::null();
+  }
 
   last_setjmp_buffer_ = nullptr;
 
@@ -784,6 +807,10 @@ DART_NOINLINE bool Interpreter::InvokeCompiled(Thread* thread,
       StubCode::InvokeDartCodeFromBytecode().EntryPoint());
   ObjectPtr result;
   Exit(thread, *FP, call_top + 1, *pc);
+  // Restored if JumpToFrame unwinds the native stack to here, which skips
+  // the stub restoring them, see Debugger::RewindToInterpretedFrame.
+  const uword saved_exit_through_ffi = thread->exit_through_ffi();
+  StackResource* const saved_top_resource = thread->top_resource();
   {
     InterpreterSetjmpBuffer buffer(this);
     if (!DART_SETJMP(buffer.buffer_)) {
@@ -821,6 +848,8 @@ DART_NOINLINE bool Interpreter::InvokeCompiled(Thread* thread,
       ASSERT(thread->execution_state() == Thread::kThreadInGenerated);
       Unexit(thread);
     } else {
+      thread->exit_through_ffi_ = saved_exit_through_ffi;
+      thread->set_top_resource(saved_top_resource);
       return false;
     }
   }
@@ -978,7 +1007,6 @@ DART_FORCE_INLINE bool Interpreter::InstanceCall(Thread* thread,
       if (!handle.is_dynamically_callable() &&
           !handle.is_declared_in_bytecode()) {
         target = Function::null();
-        top[4] = null_value;
       }
     }
 
@@ -995,9 +1023,13 @@ DART_FORCE_INLINE bool Interpreter::InstanceCall(Thread* thread,
   // When a target is found, we may still reach this point in either AOT or JIT
   // if the member is not dynamically-callable.
 
-  // The receiver, name, and argument descriptor are already in the appropriate
-  // places on the stack from the previous call.
-  ASSERT(top[4] == null_value);
+  // Sets up the receiver, name, and argument descriptor again, as the target
+  // may have come from the lookup cache without calling the miss handler.
+  top[0] = null_value;
+  top[1] = call_base[receiver_idx];
+  top[2] = target_name;
+  top[3] = argdesc_;
+  top[4] = null_value;  // Result slot.
 
   // Allocate array of arguments.
   {
@@ -2422,6 +2454,9 @@ SwitchDispatchNoSingleStep:
     BYTECODE(MoveSpecial, A_Y);
     ASSERT(rA < KernelBytecode::kSpecialIndexCount);
     FP[rY] = special_[rA];
+    // Clears the slot so the moved value is not kept alive. Each exception
+    // handler moves each special value at most once.
+    special_[rA] = null_value;
     DISPATCH();
   }
 
@@ -3800,6 +3835,9 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kImplicitGetter);
+    // Functions implemented by these VMInternal instructions have no Entry
+    // instruction, so count their calls here, as for other functions.
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -3847,6 +3885,7 @@ SwitchDispatchNoSingleStep:
     BYTECODE(VMInternal_ImplicitSetter, 0);
 
     FunctionPtr function = FrameFunction(FP);
+    InterpreterHelpers::IncrementUsageCounter(function);
     if (Function::KindOf(function) ==
         UntaggedFunction::kDynamicInvocationForwarder) {
       function = Function::RawCast(function->untag()->data());
@@ -3915,6 +3954,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitStaticGetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -3962,6 +4002,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitStaticGetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -4004,6 +4045,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kImplicitSetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -4040,6 +4082,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kImplicitSetter);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     // Field object is cached in function's data_.
     FieldPtr field = Field::RawCast(function->untag()->data());
@@ -4085,6 +4128,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kMethodExtractor);
+    InterpreterHelpers::IncrementUsageCounter(function);
     function = Function::RawCast(function->untag()->data());
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
@@ -4129,6 +4173,7 @@ SwitchDispatchNoSingleStep:
 
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) == UntaggedFunction::kMethodExtractor);
+    InterpreterHelpers::IncrementUsageCounter(function);
     function = Function::RawCast(function->untag()->data());
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
@@ -4172,6 +4217,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kInvokeFieldDispatcher);
+    InterpreterHelpers::IncrementUsageCounter(function);
     const bool is_dynamic_call =
         Function::IsDynamicInvocationForwarderName(function->untag()->name());
 
@@ -4217,6 +4263,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kInvokeFieldDispatcher);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     const intptr_t type_args_len =
         InterpreterHelpers::ArgDescTypeArgsLen(argdesc_);
@@ -4346,6 +4393,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kDynamicInvocationForwarder);
+    InterpreterHelpers::IncrementUsageCounter(function);
 
     FunctionPtr target = Function::RawCast(function->untag()->data());
     ASSERT(Function::KindOf(target) !=
@@ -4403,6 +4451,7 @@ SwitchDispatchNoSingleStep:
     FunctionPtr function = FrameFunction(FP);
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kNoSuchMethodDispatcher);
+    InterpreterHelpers::IncrementUsageCounter(function);
     SP[1] = function;
     goto NoSuchMethodFromPrologue;
   }
@@ -4438,6 +4487,7 @@ SwitchDispatchNoSingleStep:
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
     CHECK_FOR_RELOADED_IMPLICIT_CLOSURE;
+    InterpreterHelpers::IncrementUsageCounter(function);
     ClosureDataPtr data = ClosureData::RawCast(function->untag()->data());
     FunctionPtr target = Function::RawCast(data->untag()->parent_function());
 
@@ -4504,6 +4554,7 @@ SwitchDispatchNoSingleStep:
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
     CHECK_FOR_RELOADED_IMPLICIT_CLOSURE;
+    InterpreterHelpers::IncrementUsageCounter(function);
     ClosureDataPtr data = ClosureData::RawCast(function->untag()->data());
     FunctionPtr target = Function::RawCast(data->untag()->parent_function());
 
@@ -4580,6 +4631,7 @@ SwitchDispatchNoSingleStep:
     ASSERT(Function::KindOf(function) ==
            UntaggedFunction::kImplicitClosureFunction);
     CHECK_FOR_RELOADED_IMPLICIT_CLOSURE;
+    InterpreterHelpers::IncrementUsageCounter(function);
     ClosureDataPtr data = ClosureData::RawCast(function->untag()->data());
     FunctionPtr target = Function::RawCast(data->untag()->parent_function());
     ASSERT(Function::KindOf(target) == UntaggedFunction::kConstructor);
@@ -4857,6 +4909,7 @@ SwitchDispatchNoSingleStep:
     FP = fp_;
     pc = pc_;
     if (IsEntryFrameMarker(pc)) {
+      sp_ = nullptr;
       pp_ = static_cast<ObjectPoolPtr>(fp_[kKBCSavedPpSlotFromEntryFp]);
       argdesc_ = static_cast<ArrayPtr>(fp_[kKBCSavedArgDescSlotFromEntryFp]);
       uword exit_fp = static_cast<uword>(fp_[kKBCExitLinkSlotFromEntryFp]);
@@ -4873,10 +4926,21 @@ SwitchDispatchNoSingleStep:
       }
 #endif
       ASSERT(HasFrame(reinterpret_cast<uword>(fp_)));
-      return special_[KernelBytecode::kExceptionSpecialIndex];
+      // Clears the exception and stack trace so they are not kept alive.
+      ObjectPtr exception = special_[KernelBytecode::kExceptionSpecialIndex];
+      special_[KernelBytecode::kExceptionSpecialIndex] = null_value;
+      special_[KernelBytecode::kStackTraceSpecialIndex] = null_value;
+      return exception;
     }
 
     pp_ = InterpreterHelpers::FrameBytecode(FP)->untag()->object_pool();
+    if (sp_ != nullptr) {
+      SP = sp_;
+      sp_ = nullptr;
+    }
+    // Single stepping may have been turned on or off since the dispatch
+    // offset was last computed, such as before rewinding to this frame.
+    CHECK_SINGLE_STEPPING;
     DISPATCH();
   }
 
@@ -4920,19 +4984,11 @@ SwitchDispatchNoSingleStep:
 #if defined(DEBUG)
 #define SINGLE_STEP_HANDLER_BODY                                               \
   do {                                                                         \
-    /* Skip opcodes that purely manipulate the stack, that is, without     */  \
-    /* retrieving/storing into local variables. Source positions are       */  \
-    /* never emitted for these instructions, so they should not be         */  \
-    /* considered valid pause points. This avoids stepping out of a method */  \
-    /* with an unused result and then stopping at the Drop1 instruction,   */  \
-    /* which inherits the source position of the method call, for example. */  \
-    if (!KernelBytecode::IsStackManipulationOpcode(pc)) {                      \
-      if (IsTracingExecution()) {                                              \
-        PrintTracePrefix();                                                    \
-        THR_Print("calling single step handler\n");                            \
-      }                                                                        \
-      SINGLE_STEP_HANDLER_BODY_NO_TRACE;                                       \
+    if (IsTracingExecution()) {                                                \
+      PrintTracePrefix();                                                      \
+      THR_Print("calling single step handler\n");                              \
     }                                                                          \
+    SINGLE_STEP_HANDLER_BODY_NO_TRACE;                                         \
   } while (0)
 #else
 #define SINGLE_STEP_HANDLER_BODY SINGLE_STEP_HANDLER_BODY_NO_TRACE
@@ -4952,7 +5008,11 @@ SwitchDispatchNoSingleStep:
     // First check the breakpoint, then single step so that the debugger does
     // not pause immediately at the same location before hitting the breakpoint.
     DEFINE_BREAKPOINT_BODY;
-    SINGLE_STEP_HANDLER_BODY;
+    // Resuming from a pause at the breakpoint may have turned off single
+    // stepping, in which case there is no single step to handle.
+    if (single_stepping_offset != 0) {
+      SINGLE_STEP_HANDLER_BODY;
+    }
     BREAKPOINT_TRACE_ORIGINAL_INSTRUCTION;
     DISPATCH_ORIGINAL_OPCODE;
   }
@@ -4969,12 +5029,14 @@ SwitchDispatchNoSingleStep:
 void Interpreter::JumpToFrame(uword pc, uword sp, uword fp, Thread* thread) {
   // Walk over all setjmp buffers (simulated --> C++ transitions)
   // and try to find the setjmp associated with the simulated frame pointer.
+  // This is not the last one if compiled code called from that frame called
+  // back into the interpreter, in which case the native frames between are
+  // unwound, see Debugger::RewindToInterpretedFrame.
   InterpreterSetjmpBuffer* buf = last_setjmp_buffer();
   while ((buf->link() != nullptr) && (buf->link()->fp() > fp)) {
     buf = buf->link();
   }
   ASSERT(buf != nullptr);
-  ASSERT(last_setjmp_buffer() == buf);
 
   fp_ = reinterpret_cast<ObjectPtr*>(fp);
 
@@ -4992,6 +5054,10 @@ void Interpreter::JumpToFrame(uword pc, uword sp, uword fp, Thread* thread) {
   } else {
     pc_ = reinterpret_cast<const KBCInstr*>(pc);
   }
+  // Code resumed here needs a stack pointer within the frame. Exception
+  // handlers set their own stack pointer, but a single step handled before
+  // that may scan the frame up to the stack pointer.
+  sp_ = reinterpret_cast<ObjectPtr*>(sp);
 
 #if defined(DEBUG)
   if (IsTracingExecution()) {
@@ -5016,6 +5082,11 @@ void Interpreter::VisitObjectPointers(ObjectPointerVisitor* visitor) {
   visitor->VisitPointer(reinterpret_cast<ObjectPtr*>(&pp_));
   visitor->VisitPointer(reinterpret_cast<ObjectPtr*>(&argdesc_));
   visitor->VisitPointer(reinterpret_cast<ObjectPtr*>(&subtype_test_cache_));
+  // The exception and stack trace stay here between entering an exception
+  // handler and the handler moving them into its frame, and debugger stepping
+  // can cause the GC to run between these two points.
+  visitor->VisitPointers(&special_[0],
+                         &special_[KernelBytecode::kSpecialIndexCount - 1]);
 }
 
 }  // namespace dart

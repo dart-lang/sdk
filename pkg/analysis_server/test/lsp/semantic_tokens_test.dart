@@ -2397,6 +2397,7 @@ void f() {
 
   Future<void> test_typeAlias() async {
     var content = '''
+// @dart = 3.14
 typedef A = List<int>;
 typedef F = void Function();
 typedef G(int a);

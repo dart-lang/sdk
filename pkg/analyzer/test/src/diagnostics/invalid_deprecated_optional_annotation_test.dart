@@ -32,8 +32,8 @@ class C {
 
   test_parameter_ofFunctionParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
-void f(void cb([@Deprecated.optional() int? p])) {
-//               ^^^^^^^^^^^^^^^^^^^
+void f(void Function([@Deprecated.optional() int? p]) cb) {
+//                     ^^^^^^^^^^^^^^^^^^^
 // [diag.invalidDeprecatedOptionalAnnotation] The annotation '@Deprecated.optional' can only be applied to optional parameters.
   cb();
 }

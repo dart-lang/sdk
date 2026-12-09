@@ -9,6 +9,8 @@
 #error "Should not include runtime"
 #endif
 
+#include <type_traits>
+
 #include "platform/assert.h"
 #include "platform/thread_sanitizer.h"
 #include "vm/class_id.h"
@@ -64,6 +66,7 @@ class ICDataDeserializationCluster;
 class IntDeserializationCluster;
 class InterfaceTypeDeserializationCluster;
 class LibraryDeserializationCluster;
+class LineStartsDeserializationCluster;
 class ListDeserializationCluster;
 class MapDeserializationCluster;
 class ObjectPoolDeserializationCluster;
@@ -524,7 +527,7 @@ class UntaggedObject {
       intptr_t bit = sizeof(UntaggedObject) / kCompressedWordSize;
       for (CompressedObjectPtr* current = first; current <= last; current++) {
         if (!unboxed_fields_bitmap.Get(bit++)) {
-          visitor->VisitCompressedPointers(heap_base(), current, current);
+          visitor->VisitCompressedPointer(heap_base(), current);
         }
       }
     } else {
@@ -536,6 +539,15 @@ class UntaggedObject {
 
   template <class V>
   DART_FORCE_INLINE intptr_t VisitPointersNonvirtual(V* visitor) {
+    static_assert(std::is_final_v<V>,
+                  "V must be final to guarantee non-virtual dispatch");
+    static_assert(std::is_same_v<decltype(&V::VisitCompressedPointers),
+                                 void (V::*)(uword, CompressedObjectPtr*,
+                                             CompressedObjectPtr*)>,
+                  "V must define VisitCompressedPointers directly");
+    static_assert(std::is_same_v<decltype(&V::VisitCompressedPointer),
+                                 void (V::*)(uword, CompressedObjectPtr*)>,
+                  "V must define VisitCompressedPointer directly");
     // Fall back to virtual variant for predefined classes
     intptr_t class_id = GetClassId();
     if (class_id < kNumPredefinedCids) {
@@ -557,7 +569,7 @@ class UntaggedObject {
       intptr_t bit = sizeof(UntaggedObject) / kCompressedWordSize;
       for (CompressedObjectPtr* current = first; current <= last; current++) {
         if (!unboxed_fields_bitmap.Get(bit++)) {
-          visitor->V::VisitCompressedPointers(heap_base(), current, current);
+          visitor->V::VisitCompressedPointer(heap_base(), current);
         }
       }
     } else {
@@ -1670,9 +1682,22 @@ class UntaggedClosureData : public UntaggedObject {
   static_assert(PackedInstantiationMode::mask_in_place() <=
                     compiler::target::kSmiMax,
                 "Instantiation mode must fit in a Smi");
-  using PackedAwaiterLinkDepth = BitField<decltype(packed_fields_),
-                                          uint8_t,
-                                          PackedInstantiationMode::kNextBit>;
+
+  // Number of type parameters declared by the enclosing generic functions
+  // (for closure functions).
+  using PackedNumParentTypeArguments =
+      BitField<decltype(packed_fields_),
+               uint8_t,
+               PackedInstantiationMode::kNextBit>;
+  // kernel_to_il.cc assumes we can load the untagged value and box it in a Smi.
+  static_assert(PackedNumParentTypeArguments::mask_in_place() <=
+                    compiler::target::kSmiMax,
+                "Number of parent type arguments must fit in a Smi");
+
+  using PackedAwaiterLinkDepth =
+      BitField<decltype(packed_fields_),
+               uint8_t,
+               PackedNumParentTypeArguments::kNextBit>;
   using PackedAwaiterLinkIndex = BitField<decltype(packed_fields_),
                                           uint8_t,
                                           PackedAwaiterLinkDepth::kNextBit>;
@@ -1808,7 +1833,9 @@ class alignas(8) UntaggedScript : public UntaggedObject {
 #endif  // !defined(PRODUCT) && !defined(DART_PRECOMPILED_RUNTIME)
   COMPRESSED_POINTER_FIELD(ArrayPtr, debug_positions)
   COMPRESSED_POINTER_FIELD(KernelProgramInfoPtr, kernel_program_info)
-  COMPRESSED_POINTER_FIELD(StringPtr, source)
+  // Either a StringPtr, a TypedDataViewPtr (lazy UTF-8 bytes in the kernel
+  // binary), or null.
+  COMPRESSED_POINTER_FIELD(ObjectPtr, source)
   VISIT_TO(source)
   CompressedObjectPtr* to_snapshot(Snapshot::Kind kind) {
     switch (kind) {
@@ -2289,6 +2316,8 @@ class UntaggedPcDescriptors : public UntaggedObject {
   V(OsrEntry)                                                                  \
   /* Call rewind target address. */                                            \
   V(Rewind)                                                                    \
+  /* Debug step check at the return address of a call to debugger(). */        \
+  V(DebuggerCallReturn)                                                        \
   V(Other)
 
   enum class KindBit {
@@ -3104,17 +3133,8 @@ class UntaggedFunctionType : public UntaggedAbstractType {
   // The bit fields are public for use in kernel_to_il.cc.
  public:
   // For packed_type_parameter_counts_.
-  using PackedNumParentTypeArguments =
-      BitField<decltype(packed_type_parameter_counts_), uint8_t>;
-  static constexpr intptr_t kPackedNumParentTypeArgumentsPos =
-      PackedNumParentTypeArguments::shift();
-  static constexpr intptr_t kPackedNumParentTypeArgumentsSize =
-      PackedNumParentTypeArguments::bitsize();
-
   using PackedNumTypeParameters =
-      BitField<decltype(packed_type_parameter_counts_),
-               uint8_t,
-               PackedNumParentTypeArguments::kNextBit>;
+      BitField<decltype(packed_type_parameter_counts_), uint8_t>;
   static constexpr intptr_t kPackedNumTypeParametersPos =
       PackedNumTypeParameters::shift();
   static constexpr intptr_t kPackedNumTypeParametersSize =
@@ -3190,8 +3210,13 @@ class UntaggedTypeParameter : public UntaggedAbstractType {
   // FunctionType or Smi (class id).
   COMPRESSED_POINTER_FIELD(ObjectPtr, owner)
   VISIT_TO(owner)
-  uint16_t base_;   // Number of enclosing function type parameters.
-  uint16_t index_;  // Keep size in sync with BuildTypeParameterTypeTestStub.
+  // Index of this type parameter among type parameters declared by its owner.
+  uint16_t index_in_owner_;
+  // Index of this type parameter in the instantiator type arguments vector
+  // (for class type parameters) or function type arguments vector
+  // (for function type parameters).
+  // Keep size in sync with BuildTypeParameterTypeTestStub.
+  uint16_t index_in_tav_;
 
  private:
   CompressedObjectPtr* to_snapshot(Snapshot::Kind kind) { return to(); }
@@ -3506,6 +3531,7 @@ class UntaggedTypedData : public UntaggedTypedDataBase {
   friend class ObjectPoolSerializationCluster;
   friend class UntaggedObjectPool;
   friend class module_snapshot::CatchEntryMovesDeserializationCluster;
+  friend class module_snapshot::LineStartsDeserializationCluster;
 };
 
 // All _*ArrayView/_ByteDataView classes share the same layout.
@@ -3612,6 +3638,7 @@ class UntaggedArray : public UntaggedInstance {
   friend class MarkingVisitor;
   friend class FastObjectCopy;  // For initializing fields.
   friend class module_snapshot::Deserializer;
+  friend class module_snapshot::FunctionDeserializationCluster;
   friend class module_snapshot::ListDeserializationCluster;
   friend void UpdateLengthField(intptr_t, ObjectPtr, ObjectPtr);  // length_
 };

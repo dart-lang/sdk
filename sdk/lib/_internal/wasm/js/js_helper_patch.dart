@@ -3,7 +3,12 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:_internal'
-    show patch, unsafeCast, unsafeCastOpaque, exportWasmFunction;
+    show
+        patch,
+        unsafeCast,
+        unsafeCastOpaque,
+        exportWasmFunction,
+        useInModuleCopyMemory;
 import 'dart:_js_helper' show JS;
 import 'dart:_js_types' show JSArrayBase, JSDataViewImpl;
 import 'dart:js_interop';
@@ -16,54 +21,103 @@ import 'dart:typed_data';
 @pragma('wasm:prefer-inline')
 JSStringImpl jsStringFromDartString(String s) => unsafeCast<JSStringImpl>(s);
 
-@pragma('wasm:prefer-inline')
+/// Copies [length] bytes from [wasmArray] (starting at [wasmOffset]) to
+/// [jsTypedArray] (starting at [jsOffset]).
+///
+/// [jsTypedArray] has to be a JS typed array with 1-byte elements: a JS
+/// `Int8Array`, `Uint8Array` or `Uint8ClampedArray` (not a JS `Array`).
 void _copyFromWasmI8Array(
-  WasmExternRef jsArray,
-  int jsArrayOffset,
+  WasmExternRef jsTypedArray,
+  int jsOffset,
   WasmArray<WasmI8> wasmArray,
   int wasmOffset,
   int length,
 ) {
-  // This will make TFA retain [_wasmI8ArrayGet] which will then cause the
-  // backend to export it to JS (due to `@pragma('wasm:weak-export', ...)`)
-  exportWasmFunction(_wasmI8ArrayGet);
+  if (length <= 0) return;
 
+  // The offset is passed to JS as an i32, which would truncate a larger value.
+  if (jsOffset > 0x7fffffff) {
+    throw RangeError.value(jsOffset, 'jsOffset');
+  }
+
+  // For a few bytes a JS loop is faster than `set()` with a new view.
   JS<WasmExternRef?>(
-    """(jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-          const getValue = dartInstance.exports.\$wasmI8ArrayGet;
-          for (let i = 0; i < length; i++) {
-            jsArray[jsArrayOffset + i] = getValue(wasmArray, wasmArrayOffset + i);
+    """(helper, jsTypedArray, jsOffset, wasmArray, wasmArrayOffset, length) => {
+          if (length <= 24) {
+            helper.fromArray(wasmArray, wasmArrayOffset, length);
+            const buffer = helper.buffer;
+            for (let i = 0; i < length; i++) {
+              jsTypedArray[jsOffset + i] = buffer[i];
+            }
+            return;
+          }
+          for (let i = 0; i < length; i += 65536) {
+            const n = Math.min(length - i, 65536);
+            helper.fromArray(wasmArray, wasmArrayOffset + i, n);
+            jsTypedArray.set(helper.buffer.subarray(0, n), jsOffset + i);
           }
         }""",
-    jsArray,
-    jsArrayOffset.toWasmI32(),
+    _copyHelper,
+    jsTypedArray,
+    jsOffset.toWasmI32(),
+    // NOTE: Has to be passed as a `WasmArray<WasmI8>` (not as an `externref`):
+    // That keeps the array type on the module boundary, so Binaryen's
+    // closed-world optimizations leave it alone and the cast to it in the
+    // copy helper module succeeds (see `buildTypedDataCopyHelperModule`).
     wasmArray,
     wasmOffset.toWasmI32(),
     length.toWasmI32(),
   );
 }
 
-@pragma('wasm:prefer-inline')
+/// Copies [length] bytes from [jsTypedArray] (starting at [jsOffset]) to
+/// [wasmArray] (starting at [wasmOffset]).
+///
+/// [jsTypedArray] has to be a JS typed array with 1-byte elements: a JS
+/// `Int8Array`, `Uint8Array` or `Uint8ClampedArray` (not a JS `Array`).
 void copyToWasmI8Array(
-  WasmExternRef jsArray,
-  int jsArrayOffset,
+  WasmExternRef jsTypedArray,
+  int jsOffset,
   WasmArray<WasmI8> wasmArray,
   int wasmOffset,
   int length,
 ) {
-  // This will make TFA retain [_wasmI8ArraySet] which will then cause the
-  // backend to export it to JS (due to `@pragma('wasm:weak-export', ...)`)
-  exportWasmFunction(_wasmI8ArraySet);
+  if (length <= 0) return;
 
+  // The offset is passed to JS as an i32, which would truncate a larger value.
+  if (jsOffset > 0x7fffffff) {
+    throw RangeError.value(jsOffset, 'jsOffset');
+  }
+
+  // For a few bytes a JS loop is faster than `set()`.
   JS<WasmExternRef?>(
-    """(jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-          const setValue = dartInstance.exports.\$wasmI8ArraySet;
-          for (let i = 0; i < length; i++) {
-            setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+    """(helper, jsTypedArray, jsOffset, wasmArray, wasmArrayOffset, length) => {
+          if (length <= 24) {
+            const buffer = helper.buffer;
+            for (let i = 0; i < length; i++) {
+              buffer[i] = jsTypedArray[jsOffset + i];
+            }
+            helper.toArray(wasmArray, wasmArrayOffset, length);
+            return;
+          }
+          for (let i = 0; i < length; i += 65536) {
+            const start = jsOffset + i;
+            const n = Math.min(length - i, 65536);
+            // Avoid allocating a view when copying a whole (small) array.
+            const whole = start === 0 && n === jsTypedArray.length;
+            helper.buffer.set(
+              whole ? jsTypedArray : jsTypedArray.subarray(start, start + n),
+            );
+            helper.toArray(wasmArray, wasmArrayOffset + i, n);
           }
         }""",
-    jsArray,
-    jsArrayOffset.toWasmI32(),
+    _copyHelper,
+    jsTypedArray,
+    jsOffset.toWasmI32(),
+    // NOTE: Has to be passed as a `WasmArray<WasmI8>` (not as an `externref`):
+    // That keeps the array type on the module boundary, so Binaryen's
+    // closed-world optimizations leave it alone and the cast to it in the
+    // copy helper module succeeds (see `buildTypedDataCopyHelperModule`).
     wasmArray,
     wasmOffset.toWasmI32(),
     length.toWasmI32(),
@@ -454,15 +508,6 @@ WasmI32 _wasmI8ArrayGet(WasmExternRef? ref, WasmI32 index) {
   return array.readUnsigned(index.toIntUnsigned()).toWasmI32();
 }
 
-@pragma("wasm:weak-export", "\$wasmI8ArraySet")
-WasmVoid _wasmI8ArraySet(WasmExternRef? ref, WasmI32 index, WasmI32 value) {
-  final array = unsafeCastOpaque<WasmArray<WasmI8>>(
-    unsafeCast<WasmExternRef>(ref).internalize(),
-  );
-  array.write(index.toIntUnsigned(), value.toIntUnsigned());
-  return WasmVoid();
-}
-
 @pragma("wasm:export", "\$wasmI16ArrayGet")
 WasmI32 _wasmI16ArrayGet(WasmExternRef? ref, WasmI32 index) {
   final array = unsafeCastOpaque<WasmArray<WasmI16>>(
@@ -530,3 +575,87 @@ WasmVoid _wasmF64ArraySet(WasmExternRef? ref, WasmI32 index, WasmF64 value) {
   array[index.toIntUnsigned()] = value;
   return WasmVoid();
 }
+
+/// JS object for copying bytes between JS typed arrays and `WasmArray<WasmI8>`
+/// via a 64 KB linear memory staging buffer, which avoids a JS <-> Wasm call
+/// per byte:
+///
+///     {
+///       buffer,    // `Uint8Array` view of the linear memory
+///       toArray,   // (array, offset, length): memory[0..length) -> array
+///       fromArray, // (array, offset, length): array -> memory[0..length)
+///     }
+///
+/// If the main module is not expected to have another linear memory
+/// ([useInModuleCopyMemory]), it contains the staging memory and the copy
+/// functions itself, so no Wasm code has to be compiled at runtime.
+///
+/// Otherwise (e.g. Flutter's skwasm with `--import-shared-memory`, FFI, or
+/// experimental Wasm interop) they live in a tiny helper module that is
+/// instantiated on first use, so the main module stays single-memory for
+/// browsers without Wasm multi-memory support (such as Safari <= 26.x).
+final WasmExternRef _copyHelper = useInModuleCopyMemory
+    ? _createInModuleCopyHelper()
+    : _instantiateCopyHelperModule();
+
+WasmExternRef _createInModuleCopyHelper() {
+  // This will make TFA retain the copy functions which will then cause the
+  // backend to export them to JS (due to `@pragma('wasm:weak-export', ...)`),
+  // along with the linear memory they use (`$copyMemory`).
+  exportWasmFunction(_copyMemoryToWasmI8Array);
+  exportWasmFunction(_copyWasmI8ArrayToMemory);
+
+  return JS<WasmExternRef>(r"""() => ({
+          buffer: new Uint8Array(dartInstance.exports.$copyMemory.buffer),
+          toArray: dartInstance.exports.$copyMemoryToWasmI8Array,
+          fromArray: dartInstance.exports.$copyWasmI8ArrayToMemory,
+        })""");
+}
+
+WasmExternRef _instantiateCopyHelperModule() {
+  // This will make TFA retain [_wasmI8ArrayGet] which will then cause the
+  // backend to export it to JS (due to `@pragma('wasm:weak-export', ...)`)
+  exportWasmFunction(_wasmI8ArrayGet);
+
+  final moduleBytes = _copyHelperModuleBytes();
+  return JS<WasmExternRef>(
+    r"""(moduleBytes, length) => {
+          const getByte = dartInstance.exports.$wasmI8ArrayGet;
+          const bytes = Uint8Array.from(
+            { length },
+            (_, i) => getByte(moduleBytes, i),
+          );
+          const { memory, toArray, fromArray } = new WebAssembly.Instance(
+            new WebAssembly.Module(bytes),
+          ).exports;
+          return { buffer: new Uint8Array(memory.buffer), toArray, fromArray };
+        }""",
+    moduleBytes,
+    moduleBytes.length.toWasmI32(),
+  );
+}
+
+/// Copies bytes from [memory] to [array].
+@pragma('wasm:weak-export', '\$copyMemoryToWasmI8Array')
+@pragma('wasm:intrinsic')
+external WasmVoid _copyMemoryToWasmI8Array(
+  WasmExternRef? array,
+  WasmI32 arrayOffset,
+  WasmI32 length,
+);
+
+/// Copies bytes from [array] to [memory].
+@pragma('wasm:weak-export', '\$copyWasmI8ArrayToMemory')
+@pragma('wasm:intrinsic')
+external WasmVoid _copyWasmI8ArrayToMemory(
+  WasmExternRef? array,
+  WasmI32 arrayOffset,
+  WasmI32 length,
+);
+
+/// The bytes of the helper module
+///
+/// See `buildTypedDataCopyHelperModule` in
+/// pkg/dart2wasm/lib/js/typed_data_copy_module.dart
+@pragma('wasm:intrinsic')
+external WasmArray<WasmI8> _copyHelperModuleBytes();

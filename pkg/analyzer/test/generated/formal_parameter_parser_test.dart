@@ -351,6 +351,7 @@ FieldFormalParameter
 
   void test_fieldFormalParameter_requiredPositional_functionTyped_nested() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   var a;
   A(this.a(int b));
@@ -414,6 +415,7 @@ FieldFormalParameter
   void
   test_fieldFormalParameter_requiredPositional_functionTyped_noParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   var a;
   A(this.a());
@@ -435,6 +437,7 @@ FieldFormalParameter
 
   void test_fieldFormalParameter_requiredPositional_functionTyped_nullable() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   var a;
   A(void this.a()?);
@@ -460,6 +463,7 @@ FieldFormalParameter
   void
   test_fieldFormalParameter_requiredPositional_functionTyped_withDocComment() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   var f;
   A(
@@ -1423,6 +1427,7 @@ FormalParameterList(v1)
 
   void test_regularFormalParameter_optionalNamed_functionTyped() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f({a() = null}) {}
 ''');
 
@@ -1491,6 +1496,7 @@ RegularFormalParameter
 
   void test_regularFormalParameter_optionalNamed_functionTyped_nullable() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f({a()? : null}) {}
 ''');
 
@@ -1537,6 +1543,7 @@ FormalParameterList(v1)
   void
   test_regularFormalParameter_optionalNamed_functionTyped_nullable_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f({a<T>()? : null}) {}
 ''');
 
@@ -2753,6 +2760,7 @@ RegularFormalParameter
 
   void test_regularFormalParameter_requiredPositional_functionTyped_noType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(a()) {}
 ''');
 
@@ -2770,6 +2778,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_noType_covariant() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   void f(covariant a()) {}
 }
@@ -2795,6 +2804,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_noType_nullable() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(a()?) {}
 ''');
 
@@ -2813,6 +2823,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_noType_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(a<E>()) {}
 ''');
 
@@ -2836,6 +2847,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_parameter_covariant() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void g(covariant int a)) {}
 ''');
 
@@ -2852,6 +2864,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_parameter_required_covariant() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void g({required covariant int a})) {}
 ''');
 
@@ -2869,6 +2882,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_returnType() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(A a()) {}
 ''');
 
@@ -2888,6 +2902,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_returnType_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(A a<E>()) {}
 ''');
 
@@ -2913,6 +2928,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_returnType_void() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void a()) {}
 ''');
 
@@ -2932,6 +2948,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_returnType_void_covariant() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   void f(covariant void a()) {}
 }
@@ -2954,6 +2971,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_returnType_void_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void a<E>()) {}
 ''');
 
@@ -2980,6 +2998,7 @@ RegularFormalParameter
   void
   test_regularFormalParameter_requiredPositional_functionTyped_withDocComment() {
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(
   /// Doc
   g(),
@@ -3003,6 +3022,7 @@ RegularFormalParameter
 
   void test_regularFormalParameter_requiredPositional_noType_inFunctionTyped() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(void g(a)) {}
 ''');
 
@@ -3489,6 +3509,7 @@ SuperFormalParameter
   void
   test_superFormalParameter_requiredPositional_functionTyped_nullable_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   final dynamic f;
   A(this.f);
@@ -3521,6 +3542,7 @@ SuperFormalParameter
   void
   test_superFormalParameter_requiredPositional_functionTyped_returnType_void() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {
   final void Function() f;
   A(this.f);

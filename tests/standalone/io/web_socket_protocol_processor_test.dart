@@ -420,8 +420,97 @@ void testControlFramePreservesCompressionState() {
   first[0] |= 0x40;
   controller.add(first);
   controller.add(<int>[0x89, 0]);
+  controller.add(createFrame(true, 9, null, utf8.encode("ping"), 0, 4));
   controller.add(
     createFrame(true, 0, null, compressed, split, compressed.length - split),
+  );
+  controller.close();
+}
+
+void testInterleavedControlFramesPreserveFragmentedPayload() {
+  asyncStart();
+  var transformer = new _WebSocketProtocolTransformer();
+  var controller = new StreamController<List<int>>(sync: true);
+  var events = <dynamic>[];
+  controller.stream
+      .transform(transformer)
+      .listen(
+        events.add,
+        onError: (e, st) => Expect.fail("Unexpected error: $e\n$st"),
+        onDone: () {
+          Expect.equals(5, events.length);
+          Expect.listEquals(utf8.encode("ping-payload"), events[0].payload);
+          Expect.listEquals(utf8.encode("pong-payload"), events[1].payload);
+          Expect.listEquals(<int>[
+            ...List<int>.filled(200, 0x41),
+            0x42,
+            0x42,
+            0x42,
+          ], events[2]);
+          Expect.listEquals(const <int>[0xFF, 0xFE], events[3].payload);
+          Expect.equals("hello 🌍", events[4]);
+          asyncEnd();
+        },
+      );
+
+  var p1 = List<int>.filled(200, 0x41);
+  var p2 = <int>[0x42, 0x42, 0x42];
+  var pingPayload = utf8.encode("ping-payload");
+  var pongPayload = utf8.encode("pong-payload");
+  controller.add(
+    createFrame(false, FRAME_OPCODE_BINARY, null, p1, 0, p1.length),
+  );
+  var pingFrame = createFrame(
+    true,
+    9,
+    null,
+    pingPayload,
+    0,
+    pingPayload.length,
+  );
+  for (var b in pingFrame) {
+    controller.add(<int>[b]);
+  }
+  controller.add(
+    createFrame(true, 10, null, pongPayload, 0, pongPayload.length),
+  );
+  controller.add(createFrame(true, 0, null, p2, 0, p2.length));
+
+  var textBytes = utf8.encode("hello 🌍");
+  var split = textBytes.length - 2;
+  controller.add(
+    createFrame(false, FRAME_OPCODE_TEXT, null, textBytes, 0, split),
+  );
+  controller.add(createFrame(true, 9, null, const <int>[0xFF, 0xFE], 0, 2));
+  controller.add(
+    createFrame(true, 0, null, textBytes, split, textBytes.length - split),
+  );
+  controller.close();
+}
+
+void testInterleavedCloseFrameDoesNotCorruptCloseStatus() {
+  asyncStart();
+  var transformer = new _WebSocketProtocolTransformer();
+  var controller = new StreamController<List<int>>(sync: true);
+  controller.stream
+      .transform(transformer)
+      .listen(
+        (data) => Expect.fail("Unexpected data: $data"),
+        onError: (e, st) => Expect.fail("Unexpected error: $e\n$st"),
+        onDone: () {
+          Expect.equals(1000, transformer.closeCode);
+          Expect.equals("bye", transformer.closeReason);
+          asyncEnd();
+        },
+      );
+
+  var p1 = List<int>.filled(20, 0x41);
+  controller.add(
+    createFrame(false, FRAME_OPCODE_BINARY, null, p1, 0, p1.length),
+  );
+  var closePayload = <int>[0x03, 0xE8, ...utf8.encode("bye")];
+  controller.add(
+    createFrame(true, 8, null, closePayload, 0, closePayload.length),
   );
   controller.close();
 }
@@ -437,5 +526,7 @@ void main() {
   testReserved1OnContinuationFrameRejected();
   testReserved1OnControlFrameRejected();
   testControlFramePreservesCompressionState();
+  testInterleavedControlFramesPreserveFragmentedPayload();
+  testInterleavedCloseFrameDoesNotCorruptCloseStatus();
   asyncEnd();
 }

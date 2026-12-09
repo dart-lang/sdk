@@ -121,6 +121,7 @@ import 'type_info.dart'
         computeTypeParamOrArg,
         computeVariablePatternType,
         illegalPatternIdentifiers,
+        isGeneralizedFunctionType,
         isValidNonRecordTypeReference,
         noType,
         noTypeParamOrArg;
@@ -350,6 +351,9 @@ class Parser {
   /// `true` if the 'augmentations' feature is enabled.
   final bool isAugmentationsFeatureEnabled;
 
+  /// `true` if the 'remove-old-function-syntax' feature is enabled.
+  final bool _isRemoveOldFunctionSyntaxFeatureEnabled;
+
   /// `true` if the 'single-combinators' feature is enabled.
   final bool _isSingleCombinatorsFeatureEnabled;
 
@@ -369,6 +373,8 @@ class Parser {
        isAugmentationsFeatureEnabled = experimentalFeatures.isExperimentEnabled(
          ExperimentalFlag.augmentations,
        ),
+       _isRemoveOldFunctionSyntaxFeatureEnabled = experimentalFeatures
+           .isExperimentEnabled(ExperimentalFlag.removeOldFunctionSyntax),
        _isSingleCombinatorsFeatureEnabled = experimentalFeatures
            .isExperimentEnabled(ExperimentalFlag.singleCombinators);
 
@@ -1475,6 +1481,56 @@ class Parser {
     listener.beginUncategorizedTopLevelDeclaration(typedefKeyword);
     listener.beginTypedef(typedefKeyword);
     TypeInfo typeInfo = computeType(typedefKeyword, /* required = */ false);
+    // Whether the typedef is incomplete. This is reported once, and the
+    // missing parts, including `;`, are inserted without more errors. Only
+    // with the `remove-old-function-syntax` feature.
+    bool isIncomplete = false;
+    if (_isRemoveOldFunctionSyntaxFeatureEnabled &&
+        !_isNameAndEqualsAfter(typedefKeyword)) {
+      // Recovery: the typedef is incomplete if it ends after a name or a
+      // type, as in `typedef T main() {}` or `typedef T?;`. Without the old
+      // syntax, the name with type parameters is the name, otherwise the name
+      // is missing, and the type is the aliased type. This does not depend on
+      // what follows the typedef.
+      Token? nameEnd = _skipNameAndTypeParameters(typedefKeyword);
+      Token typeEnd = computeType(
+        typedefKeyword,
+        /* required = */ true,
+      ).skipType(typedefKeyword);
+      if (_isAnnotationOrModifier(typedefKeyword.next!)) {
+        // Recovery: no name and no type, and another declaration, as in
+        // `typedef abstract class A {}` or `typedef @a class A {}`. A modifier
+        // is more likely the start of the declaration than the name, and a
+        // built-in one can't be the name anyway.
+        insertSyntheticIdentifier(
+          typedefKeyword,
+          IdentifierContext.typedefDeclaration,
+        );
+        typeInfo = noType;
+        isIncomplete = true;
+      } else if (nameEnd != null && _isEndOfIncompleteTypedefAfter(nameEnd)) {
+        typeInfo = noType;
+        isIncomplete = true;
+      } else if (typeEnd != typedefKeyword &&
+          _isEndOfIncompleteTypedefAfter(typeEnd)) {
+        Token name = insertSyntheticIdentifier(
+          typedefKeyword,
+          IdentifierContext.typedefDeclaration,
+        );
+        rewriter.insertSyntheticToken(name, TokenType.EQ);
+        typeInfo = noType;
+        isIncomplete = true;
+      } else if (typeInfo == noType && _isDeclarationAfter(typedefKeyword)) {
+        // Recovery: no type, and another declaration, as in
+        // `typedef main() {}`, so the name is missing too.
+        insertSyntheticIdentifier(
+          typedefKeyword,
+          IdentifierContext.typedefDeclaration,
+        );
+        typeInfo = noType;
+        isIncomplete = true;
+      }
+    }
     Token token = typeInfo.skipType(typedefKeyword);
     Token next = token.next!;
     Token? equals;
@@ -1515,6 +1571,20 @@ class Parser {
           }
         }
       }
+      if (!newStyle && _isRemoveOldFunctionSyntaxFeatureEnabled) {
+        Token afterName = next.isIdentifier ? skip.next! : next;
+        if (isIncomplete) {
+          // Decided above, even if a parameter list seems to follow, as the
+          // record type in `typedef T (int, int) f() {}`.
+          newStyle = true;
+        } else if (!afterName.isA(TokenType.OPEN_PAREN) &&
+            !afterName.isA(TokenType.LT)) {
+          // Recovery: neither `=` nor a parameter list, as in `typedef T`.
+          // Without the old syntax, this is an incomplete new style typedef.
+          newStyle = true;
+          isIncomplete = true;
+        }
+      }
     }
     if (newStyle) {
       // New style typedef, e.g. typedef foo = void Function();".
@@ -1523,12 +1593,15 @@ class Parser {
         IdentifierContext.typedefDeclaration,
         /* isRecovered = */ newStyleParseAsRecovered,
       );
+      Token nameToken = token;
 
       token = typeParam.parseVariables(token, this);
       next = token.next!;
       // parseVariables rewrites so even though we checked in the if,
       // we might not have an equal here now.
-      if (!next.isA(TokenType.EQ) && next.next!.isA(TokenType.EQ)) {
+      if (!isIncomplete &&
+          !next.isA(TokenType.EQ) &&
+          next.next!.isA(TokenType.EQ)) {
         // Recovery after recovery: A token was inserted, but we'll skip it now
         // to get more in line with what we thought in the if before.
         next = next.next!;
@@ -1598,12 +1671,23 @@ class Parser {
           }
         }
         token = type.ensureTypeOrVoid(equals, this);
+      } else if (isIncomplete) {
+        // Recovery: insert the missing `=` and type.
+        _reportMissingAliasedType(nameToken);
+        equals = rewriter.insertSyntheticToken(token, TokenType.EQ);
+        rewriter.insertSyntheticIdentifier(equals);
+        // Not `computeType`, it would continue the synthetic type with the
+        // tokens after it, as in `typedef T\nFunction() {}`.
+        token = simpleType.parseType(equals, this);
       } else {
-        // A rewrite caused the = to disappear
-        token = parseFormalParametersRequiredOpt(
-          next,
-          MemberKind.FunctionTypeAlias,
-        );
+        // Recovery: A rewrite caused the `=` to disappear. Listeners rely on
+        // `equals` to tell which events were sent, and the name and the type
+        // variables were sent as for a new style typedef, so finish it as one.
+        equals = rewriter.insertSyntheticToken(token, TokenType.EQ);
+        token = computeType(
+          equals,
+          /* required = */ true,
+        ).ensureTypeOrVoid(equals, this);
       }
     } else {
       // Old style typedef, e.g. "typedef void foo();".
@@ -1620,15 +1704,159 @@ class Parser {
         IdentifierContext.typedefDeclaration,
         isIdentifierRecovered,
       );
+      Token nameToken = token;
       token = typeParam.parseVariables(token, this);
-      token = parseFormalParametersRequiredOpt(
-        token,
-        MemberKind.FunctionTypeAlias,
-      );
+      if (_isRemoveOldFunctionSyntaxFeatureEnabled) {
+        if (token.next!.isA(TokenType.OPEN_PAREN)) {
+          token = parseFormalParameters(token, MemberKind.FunctionTypeAlias);
+          // A missing name has already been reported.
+          if (!nameToken.isSynthetic) {
+            reportRecoverableError(nameToken, diag.oldFunctionTypedef);
+          }
+        } else {
+          // Recovery: a return type, but no parameter list, as in
+          // `typedef int F;`. Only an old style typedef can have the return
+          // type, so the missing type is the parameter list.
+          isIncomplete = true;
+          _reportMissingAliasedType(nameToken);
+          rewriter.insertParens(token, /* includeIdentifier = */ false);
+          token = parseFormalParameters(token, MemberKind.FunctionTypeAlias);
+        }
+      } else {
+        token = parseFormalParametersRequiredOpt(
+          token,
+          MemberKind.FunctionTypeAlias,
+        );
+      }
     }
-    token = ensureSemicolon(token);
+    if (isIncomplete && !token.next!.isA(TokenType.SEMICOLON)) {
+      // The missing `;` is a part of the incomplete typedef, which is
+      // already reported.
+      token = rewriter.insertSyntheticToken(token, TokenType.SEMICOLON);
+    } else {
+      token = ensureSemicolon(token);
+    }
     listener.endTypedef(augmentToken, typedefKeyword, equals, token);
     return token;
+  }
+
+  /// Returns whether [token] starts a declaration as an annotation, or as a
+  /// modifier followed by the rest of the declaration, as in `@a class A {}`
+  /// or `abstract class A {}`.
+  ///
+  /// An annotation can't continue a typedef: metadata of a typedef is before
+  /// `typedef`, and metadata of a type parameter is inside `<>`.
+  bool _isAnnotationOrModifier(Token token) {
+    if (token.isA(TokenType.AT)) return true;
+    // A built-in modifier is a modifier only before a keyword, a name, or a
+    // record type, so `late` in `typedef late;` is still the name.
+    if (isModifier(token)) return true;
+    if (token.isA(Keyword.SEALED) ||
+        token.isA(Keyword.BASE) ||
+        token.isA(Keyword.INTERFACE)) {
+      Token afterModifier = token.next!;
+      return afterModifier.isA(Keyword.CLASS) ||
+          afterModifier.isA(Keyword.MIXIN) ||
+          afterModifier.isA(Keyword.ENUM);
+    }
+    return false;
+  }
+
+  /// Returns whether the tokens after [token] start a declaration: an
+  /// annotation, a keyword or a modifier that starts one, or a function,
+  /// getter, or setter with an optional return type.
+  ///
+  /// A variable with a type is not here, because without a typedef name, as
+  /// in `typedef int F;`, the type and the name look like one.
+  bool _isDeclarationAfter(Token token) {
+    Token next = token.next!;
+    if (_isGetterOrSetterAfter(token)) return true;
+    // A getter or a setter needs a name, but `get` and `set` can be names.
+    if (!next.isA(TokenType.EOF) &&
+        !next.isA(Keyword.GET) &&
+        !next.isA(Keyword.SET) &&
+        looksLikeStartOfNextTopLevelDeclaration(next)) {
+      return true;
+    }
+    if (_isAnnotationOrModifier(next)) return true;
+    Token afterType = computeType(
+      token,
+      /* required = */ false,
+    ).skipType(token);
+    if (_isGetterOrSetterAfter(afterType)) return true;
+    return _isFunctionDeclarationAfter(afterType);
+  }
+
+  /// Returns whether the incomplete typedef ends after its name or type
+  /// [token], because the tokens after it are `;`, the end of the file, or
+  /// another declaration, including a variable with a type.
+  bool _isEndOfIncompleteTypedefAfter(Token token) {
+    Token next = token.next!;
+    if (next.isA(TokenType.SEMICOLON)) return true;
+    if (next.isA(TokenType.EOF)) return true;
+    if (_isDeclarationAfter(token)) return true;
+
+    TypeInfo variableType = computeType(token, /* required = */ false);
+    return variableType != noType &&
+        _isVariableAfter(variableType.skipType(token));
+  }
+
+  /// Returns whether the tokens after [token] are an identifier, optional
+  /// type parameters, a parameter list, and the start of a function body.
+  bool _isFunctionDeclarationAfter(Token token) {
+    Token? beforeParameters = _skipNameAndTypeParameters(token);
+    if (beforeParameters == null) return false;
+    Token leftParenthesis = beforeParameters.next!;
+    if (!leftParenthesis.isA(TokenType.OPEN_PAREN)) return false;
+    Token? rightParenthesis = leftParenthesis.endGroup;
+    if (rightParenthesis == null) return false;
+    return looksLikeFunctionBody(rightParenthesis.next!);
+  }
+
+  /// Returns whether the tokens after [token] are `get` or `set`, and a name.
+  bool _isGetterOrSetterAfter(Token token) {
+    Token next = token.next!;
+    return (next.isA(Keyword.GET) || next.isA(Keyword.SET)) &&
+        next.next!.isIdentifier;
+  }
+
+  /// Returns whether the tokens after [token] are a name, optional type
+  /// parameters, and `=`, as in a new style typedef. The name can be any
+  /// keyword, which is reported when the name is parsed.
+  bool _isNameAndEqualsAfter(Token token) {
+    Token name = token.next!;
+    if (!name.isKeywordOrIdentifier) return false;
+    TypeParamOrArgInfo typeParameters = computeTypeParamOrArg(
+      name,
+      /* inDeclaration = */ true,
+    );
+    return typeParameters.skip(name).next!.isA(TokenType.EQ);
+  }
+
+  /// Returns whether the tokens after [token] are a name, and then `=`, `,`,
+  /// or `;`, as in a variable declaration after its type.
+  bool _isVariableAfter(Token token) {
+    Token name = token.next!;
+    if (!name.isIdentifier) return false;
+    Token next = name.next!;
+    return next.isA(TokenType.EQ) ||
+        next.isA(TokenType.COMMA) ||
+        next.isA(TokenType.SEMICOLON);
+  }
+
+  /// Reports that the typedef with the [name] has no aliased type, unless the
+  /// name is missing too, because then that error is enough.
+  void _reportMissingAliasedType(Token name) {
+    if (name.isSynthetic) return;
+    reportRecoverableError(name, diag.missingTypedefParameters);
+  }
+
+  /// Returns the last token of the identifier and optional type parameters
+  /// after [token], or `null` if there is no identifier.
+  Token? _skipNameAndTypeParameters(Token token) {
+    Token name = token.next!;
+    if (!name.isIdentifier) return null;
+    return computeTypeParamOrArg(name, /* inDeclaration = */ true).skip(name);
   }
 
   /// Parse a mixin application starting from `with`. Assumes that the first
@@ -2168,6 +2396,23 @@ class Parser {
       next = token.next!;
     }
 
+    // Without the old syntax, `Function` followed by `(` or `<` can't be the
+    // name of a function-typed parameter, so it starts a function type, even
+    // without a parameter name after it.
+    if (_isRemoveOldFunctionSyntaxFeatureEnabled &&
+        !inFunctionType &&
+        isGeneralizedFunctionType(next)) {
+      TypeInfo functionTypeInfo = computeType(
+        beforeType,
+        /* required = */ true,
+      );
+      if (functionTypeInfo.isFunctionType) {
+        typeInfo = functionTypeInfo;
+        token = typeInfo.skipType(beforeType);
+        next = token.next!;
+      }
+    }
+
     Token? thisKeyword;
     Token? superKeyword;
     Token? periodAfterThisOrSuper;
@@ -2236,47 +2481,35 @@ class Parser {
       if (typeParam != noTypeParamOrArg) {
         Token closer = typeParam.skip(token);
         if (closer.next!.isA(TokenType.OPEN_PAREN)) {
-          if (varFinalOrConst != null) {
-            if (memberKind != MemberKind.PrimaryConstructor) {
-              reportRecoverableError(
-                varFinalOrConst,
-                diag.functionTypedParameterVar,
-              );
-            } else {
-              if (!isPrimaryConstructorsFeatureEnabled) {
-                reportExperimentNotEnabled(
-                  ExperimentalFlag.primaryConstructors,
-                  varFinalOrConst,
-                  varFinalOrConst,
-                );
-              }
-            }
-          }
           beforeInlineFunctionType = token;
           token = closer.next!.endGroup!;
           next = token.next!;
         }
       }
     } else if (next.isA(TokenType.OPEN_PAREN)) {
-      if (varFinalOrConst != null) {
-        if (memberKind != MemberKind.PrimaryConstructor) {
+      beforeInlineFunctionType = token;
+      token = next.endGroup!;
+      next = token.next!;
+    }
+    if (beforeInlineFunctionType != null && varFinalOrConst != null) {
+      if (memberKind != MemberKind.PrimaryConstructor) {
+        // With the old syntax removed, it is an error even with a return type,
+        // so don't suggest replacing the modifier with one.
+        if (!_isRemoveOldFunctionSyntaxFeatureEnabled) {
           reportRecoverableError(
             varFinalOrConst,
             diag.functionTypedParameterVar,
           );
-        } else {
-          if (!isPrimaryConstructorsFeatureEnabled) {
-            reportExperimentNotEnabled(
-              ExperimentalFlag.primaryConstructors,
-              varFinalOrConst,
-              varFinalOrConst,
-            );
-          }
+        }
+      } else {
+        if (!isPrimaryConstructorsFeatureEnabled) {
+          reportExperimentNotEnabled(
+            ExperimentalFlag.primaryConstructors,
+            varFinalOrConst,
+            varFinalOrConst,
+          );
         }
       }
-      beforeInlineFunctionType = token;
-      token = next.endGroup!;
-      next = token.next!;
     }
     Token? varOrFinal;
     if (varFinalOrConst != null) {
@@ -2378,6 +2611,13 @@ class Parser {
     }
     if (endInlineFunctionType != null) {
       token = endInlineFunctionType;
+      // Inside a function type [diag.invalidInlineFunctionType] is reported,
+      // and a synthetic name means that the missing name is reported.
+      if (_isRemoveOldFunctionSyntaxFeatureEnabled &&
+          !inFunctionType &&
+          !nameToken.isSynthetic) {
+        reportRecoverableError(nameToken, diag.oldFunctionTypedParameter);
+      }
     }
     next = token.next!;
 
@@ -3996,6 +4236,7 @@ class Parser {
     token = computeTypeParamOrArg(
       token,
       /* inDeclaration = */ true,
+      /* allowsVariance = */ true,
     ).parseVariables(token, this);
     listener.beginExtensionTypeDeclaration(
       augmentToken,
@@ -4659,7 +4900,8 @@ class Parser {
     token = parseFunctionBody(
       token,
       /* ofFunctionExpression = */ false,
-      isExternal || isAugmentationsFeatureEnabled,
+      /* allowAbstract = */ (isExternal || isAugmentationsFeatureEnabled) &&
+          inPlainSync,
     );
     asyncState = savedAsyncModifier;
     listener.endTopLevelMethod(beforeStart.next!, getOrSet, token);
@@ -8853,6 +9095,14 @@ class Parser {
 
     Token beforeName = typeInfo.skipType(token);
     Token name = beforeName.next!;
+
+    // In `case a when () {}()` the `when` starts a guard, it isn't the name of
+    // a function returning `a`. Named function expressions are invalid anyway,
+    // so recovering one here could only reject valid code.
+    if (typeInfo != noType && name.isA(Keyword.WHEN)) {
+      return parseSend(token, context, constantPatternContext);
+    }
+
     if (name.isIdentifier) {
       TypeParamOrArgInfo typeParam = computeTypeParamOrArg(name);
       Token next = typeParam.skip(name).next!;
@@ -12459,6 +12709,7 @@ class Parser {
         if (next.isA(Keyword.WHEN)) {
           when = token = next;
           token = parseExpression(token);
+          next = token.next!;
         }
         Token arrow;
         if (next.isA(TokenType.COLON)) {
@@ -12471,6 +12722,7 @@ class Parser {
         } else {
           arrow = ensureFunctionArrow(token);
         }
+        listener.handleSwitchExpressionCaseArrow(arrow);
         token = arrow;
         mayParseFunctionExpressions = true;
         token = parseExpression(token);

@@ -315,29 +315,35 @@ testFile
   FIELD f
     offset: 16 2:7
     codeOffset: 12 + 5
+    containerName: C
     className: C
   CONSTRUCTOR new
     offset: 21 3:3
     codeOffset: 21 + 4
+    containerName: C
     className: C
     parameters: ()
   CONSTRUCTOR named
     offset: 30 4:5
     codeOffset: 28 + 10
+    containerName: C
     className: C
     parameters: ()
   GETTER g
     offset: 49 5:11
     codeOffset: 41 + 15
+    containerName: C
     className: C
   SETTER s
     offset: 68 6:12
     codeOffset: 59 + 16
+    containerName: C
     className: C
     parameters: (dynamic _)
   METHOD m
     offset: 83 7:8
     codeOffset: 78 + 11
+    containerName: C
     className: C
     parameters: ()
 ''',
@@ -467,12 +473,15 @@ testFile
   ENUM_CONSTANT a
     offset: 11 2:3
     codeOffset: 11 + 1
+    containerName: E
   ENUM_CONSTANT bb
     offset: 14 2:6
     codeOffset: 14 + 2
+    containerName: E
   ENUM_CONSTANT ccc
     offset: 18 2:10
     codeOffset: 18 + 3
+    containerName: E
 ''',
     );
   }
@@ -529,16 +538,20 @@ testFile
   FIELD f
     offset: 27 2:7
     codeOffset: 23 + 5
+    containerName: E
   GETTER g
     offset: 40 3:11
     codeOffset: 32 + 15
+    containerName: E
   SETTER s
     offset: 59 4:12
     codeOffset: 50 + 16
+    containerName: E
     parameters: (dynamic _)
   METHOD m
     offset: 74 5:8
     codeOffset: 69 + 11
+    containerName: E
     parameters: ()
 ''',
     );
@@ -572,20 +585,24 @@ testFile
   CONSTRUCTOR new
     offset: 15 1:16
     codeOffset: 15 + 9
+    containerName: E
     className: E
     parameters: (int it)
   GETTER g
     offset: 37 2:11
     codeOffset: 29 + 15
+    containerName: E
     className: E
   SETTER s
     offset: 56 3:12
     codeOffset: 47 + 16
+    containerName: E
     className: E
     parameters: (dynamic _)
   METHOD m
     offset: 71 4:8
     codeOffset: 66 + 11
+    containerName: E
     className: E
     parameters: ()
 ''',
@@ -688,19 +705,23 @@ testFile
   FIELD f
     offset: 16 2:7
     codeOffset: 12 + 5
+    containerName: M
     mixinName: M
   GETTER g
     offset: 29 3:11
     codeOffset: 21 + 15
+    containerName: M
     mixinName: M
   SETTER s
     offset: 48 4:12
     codeOffset: 39 + 16
+    containerName: M
     mixinName: M
     parameters: (dynamic _)
   METHOD m
     offset: 63 5:8
     codeOffset: 58 + 11
+    containerName: M
     mixinName: M
     parameters: ()
 ''',
@@ -786,10 +807,12 @@ testFile
   GETTER g
     offset: 20 2:11
     codeOffset: 12 + 15
+    containerName: C
     className: C
   METHOD m
     offset: 35 3:8
     codeOffset: 30 + 26
+    containerName: C
     className: C
     parameters: (int a, double b)
   FUNCTION f
@@ -802,6 +825,7 @@ testFile
 
   test_declarations_parameters_functionTyped() async {
     await resolveTestCode('''
+// %before-language-feature: remove-old-function-syntax
 void f1(bool a(int b, String c)) {}
 void f2(a(b, c)) {}
 void f3(bool Function(int a, String b) c) {}
@@ -822,20 +846,20 @@ void f4(bool Function(int, String) a) {}
       r'''
 testFile
   FUNCTION f1
-    offset: 5 1:6
-    codeOffset: 0 + 35
+    offset: 21 2:6
+    codeOffset: 16 + 35
     parameters: (bool Function(int, String) a)
   FUNCTION f2
-    offset: 41 2:6
-    codeOffset: 36 + 19
+    offset: 57 3:6
+    codeOffset: 52 + 19
     parameters: (dynamic Function(dynamic, dynamic) a)
   FUNCTION f3
-    offset: 61 3:6
-    codeOffset: 56 + 44
+    offset: 77 4:6
+    codeOffset: 72 + 44
     parameters: (bool Function(int, String) c)
   FUNCTION f4
-    offset: 106 4:6
-    codeOffset: 101 + 40
+    offset: 122 5:6
+    codeOffset: 117 + 40
     parameters: (bool Function(int, String) a)
 ''',
     );
@@ -869,16 +893,19 @@ testFile
   METHOD m1
     offset: 24 2:8
     codeOffset: 19 + 30
+    containerName: A
     className: A
     parameters: (Map<int, String> a)
   METHOD m2
     offset: 57 3:8
     codeOffset: 52 + 26
+    containerName: A
     className: A
     parameters: (Map<T, U> a)
   METHOD m3
     offset: 86 4:8
     codeOffset: 81 + 50
+    containerName: A
     className: A
     parameters: (Map<Map<T2, U2>, Map<U1, T>> a)
 ''',
@@ -887,6 +914,7 @@ testFile
 
   test_declarations_top() async {
     await resolveTestCode('''
+// %before-language-feature: remove-old-function-syntax
 int get g => 0;
 void set s(_) {}
 void f(int p) {}
@@ -909,25 +937,25 @@ typedef tf2<T> = int Function<S>(T tp, S sp);
       r'''
 testFile
   GETTER g
-    offset: 8 1:9
-    codeOffset: 0 + 15
+    offset: 24 2:9
+    codeOffset: 16 + 15
   SETTER s
-    offset: 25 2:10
-    codeOffset: 16 + 16
+    offset: 41 3:10
+    codeOffset: 32 + 16
     parameters: (dynamic _)
   FUNCTION f
-    offset: 38 3:6
-    codeOffset: 33 + 16
+    offset: 54 4:6
+    codeOffset: 49 + 16
     parameters: (int p)
   VARIABLE v
-    offset: 54 4:5
-    codeOffset: 50 + 5
+    offset: 70 5:5
+    codeOffset: 66 + 5
   TYPE_ALIAS tf1
-    offset: 70 5:14
-    codeOffset: 57 + 19
+    offset: 86 6:14
+    codeOffset: 73 + 19
   TYPE_ALIAS tf2
-    offset: 85 6:9
-    codeOffset: 77 + 45
+    offset: 101 7:9
+    codeOffset: 93 + 45
 ''',
     );
   }
@@ -1351,11 +1379,13 @@ testFile
   CONSTRUCTOR bar
     offset: 18 2:7
     codeOffset: 14 + 26
+    containerName: Foo
     className: Foo
     parameters: ()
   METHOD bar
     offset: 48 5:8
     codeOffset: 43 + 24
+    containerName: Foo
     className: Foo
     parameters: ()
 ''',
@@ -4306,7 +4336,7 @@ void f() {
 class A {
   int foo;
   A({this.foo = 0});
-  A.foo() : foo = 0;
+  A.named() : foo = 0;
 
   void useField() {
     foo;
@@ -4365,8 +4395,8 @@ class A {
   int foo;
   A({this.foo = 0});
           ^^^ field WRITE qualified
-  A.foo() : foo = 0;
-            ^^^ field WRITE qualified
+  A.named() : foo = 0;
+              ^^^ field WRITE qualified
 
   void useField() {
     foo;
@@ -7663,6 +7693,44 @@ void useFoo(A a) {
 ''');
   }
 
+  test_searchReferences_MethodElement_normal_ofClass_instance_combinedSignature() async {
+    var result = await resolveTestCode('''
+abstract class A {
+  void foo(covariant int x);
+}
+
+class B {
+  void foo(num x) {}
+}
+
+class C extends B implements A {}
+
+void useFoo(C c) {
+  c.foo(0);
+  c.foo;
+}
+''');
+    var element = result.findElement.method('foo', of: 'B');
+    await assertElementReferencesText(element, r'''
+abstract class A {
+  void foo(covariant int x);
+}
+
+class B {
+  void foo(num x) {}
+}
+
+class C extends B implements A {}
+
+void useFoo(C c) {
+  c.foo(0);
+    ^^^ INVOCATION qualified
+  c.foo;
+    ^^^ REFERENCE qualified
+}
+''');
+  }
+
   test_searchReferences_MethodElement_normal_ofClass_instance_generic() async {
     var result = await resolveTestCode('''
 /// [foo] and [A.foo]
@@ -8425,6 +8493,8 @@ void useOperator(A a, A? b) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [A.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 class A {
   num operator [](int i) => 0;
 }
@@ -8652,6 +8722,135 @@ void useOperator(A a) {
     );
   }
 
+  test_searchReferences_MethodElement_operator_ofClass_relationalPattern() async {
+    var result = await resolveTestCode('''
+class A {
+  bool operator <(int other) => true;
+  bool operator ==(Object other) => true;
+}
+void useOperator(A a) {
+  if (a case < 0) {}
+  if (a case == 0) {}
+  if (a case != 0) {}
+  switch (a) {
+    case < 0:
+  }
+}
+''');
+    await assertElementsReferencesText(
+      {
+        'less': result.findElement.method('<'),
+        'equal': result.findElement.method('=='),
+      },
+      r'''
+class A {
+  bool operator <(int other) => true;
+  bool operator ==(Object other) => true;
+}
+void useOperator(A a) {
+  if (a case < 0) {}
+             ^ less INVOCATION qualified
+  if (a case == 0) {}
+             ^^ equal INVOCATION qualified
+  if (a case != 0) {}
+             ^^ equal INVOCATION qualified
+  switch (a) {
+    case < 0:
+         ^ less INVOCATION qualified
+  }
+}
+''',
+    );
+  }
+
+  test_searchReferences_MethodElement_operator_ofClass_relationalPattern_equal_otherFile() async {
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useOperator(A a) {
+  if (a case == 0) {}
+}
+''');
+    var result = await resolveTestCode('''
+class A {
+  bool operator ==(Object other) => true;
+}
+''');
+    var element = result.findElement.method('==');
+
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useOperator(A a) {
+  if (a case == 0) {}
+             ^^ INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_MethodElement_operator_ofClass_relationalPattern_notEqual_otherFile() async {
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useOperator(A a) {
+  if (a case != 0) {}
+}
+''');
+    var result = await resolveTestCode('''
+class A {
+  bool operator ==(Object other) => true;
+}
+''');
+    var element = result.findElement.method('==');
+
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useOperator(A a) {
+  if (a case != 0) {}
+             ^^ INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_MethodElement_operator_ofClass_relationalPattern_otherFile() async {
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useOperator(A a) {
+  if (a case < 0) {}
+  switch (a) {
+    case < 0:
+  }
+}
+''');
+    var result = await resolveTestCode('''
+class A {
+  bool operator <(int other) => true;
+}
+''');
+    var element = result.findElement.method('<');
+
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useOperator(A a) {
+  if (a case < 0) {}
+             ^ INVOCATION qualified
+  switch (a) {
+    case < 0:
+         ^ INVOCATION qualified
+  }
+}
+''');
+  }
+
   test_searchReferences_MethodElement_operator_ofEnum_binary() async {
     var result = await resolveTestCode('''
 /// [operator +] and [E.operator +]
@@ -8704,6 +8903,8 @@ void useOperator(E e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [E.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 enum E {
   v;
   int operator [](int index) => 0;
@@ -8730,6 +8931,8 @@ void useOperator(E e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [E.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 enum E {
   v;
   operator []=(int index, int value) {}
@@ -8809,6 +9012,8 @@ void useOperator(int e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [E.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 extension E on int {
   int operator [](int index) => 0;
 }
@@ -8833,6 +9038,8 @@ void useOperator(int e) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [E.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 extension E on int {
   operator []=(int index, int value) {}
 }
@@ -8918,6 +9125,8 @@ void useOperator(A a) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [A.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 extension type A(int it) {
   int operator [](int index) => 0;
 }
@@ -8942,6 +9151,8 @@ void useOperator(A a) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [A.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 extension type A(int it) {
   operator []=(int index, int value) {}
 }
@@ -9027,6 +9238,8 @@ void useOperator(M m) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []] and [M.operator []]
+              ^^ REFERENCE
+                                  ^^ REFERENCE qualified
 mixin M {
   int operator [](int index) => 0;
 }
@@ -9051,6 +9264,8 @@ void useOperator(M m) {
 
     await assertElementReferencesText(element, r'''
 /// [operator []=] and [M.operator []=]
+              ^^^ REFERENCE
+                                   ^^^ REFERENCE qualified
 mixin M {
   operator []=(int index, int value) {}
 }
@@ -10500,12 +10715,14 @@ void f() {
 
   test_searchReferences_TypeAliasElement_legacy_reference() async {
     var result = await resolveTestCode('''
+// %before-language-feature: remove-old-function-syntax
 typedef void A();
 /// [A]
 void f(A p) {}
 ''');
     var element = result.findElement.typeAlias('A');
     await assertElementReferencesText(element, r'''
+// @dart = 3.14
 typedef void A();
 /// [A]
      ^ REFERENCE
@@ -10912,7 +11129,7 @@ mixin B implements T {}
 class A {}
 class B = Object with A;
 mixin C {}
-typedef D();
+typedef D = Function();
 f() {}
 var g = null;
 class NoMatchABCDEF {}
@@ -10979,6 +11196,11 @@ class NoMatchABCDEF {}
           '    codeOffset: ${declaration.codeOffset} + '
           '${declaration.codeLength}',
         );
+
+        var containerName = declaration.containerName;
+        if (containerName != null) {
+          buffer.writeln('    containerName: $containerName');
+        }
 
         var className = declaration.className;
         if (className != null) {

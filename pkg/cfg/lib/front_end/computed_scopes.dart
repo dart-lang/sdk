@@ -146,6 +146,7 @@ class _ScopeBuilder extends ast.RecursiveVisitor {
 
       ast.visitList(function.positionalParameters, this);
       ast.visitList(function.namedParameters, this);
+      ast.visitList(function.typeParameters, this);
       function.emittedValueType?.accept(this);
 
       if (node is ast.Constructor) {
@@ -315,7 +316,13 @@ class _ScopeBuilder extends ast.RecursiveVisitor {
 
   @override
   void visitVariableGet(ast.VariableGet node) {
-    _useVariable(node.variable);
+    final variable = node.variable;
+    _useVariable(variable);
+    if (variable.isLate) {
+      // Reading from a late variable may trigger initializer.
+      // Visit initializer as we may need to capture its initializer function.
+      variable.initializer?.accept(this);
+    }
   }
 
   @override

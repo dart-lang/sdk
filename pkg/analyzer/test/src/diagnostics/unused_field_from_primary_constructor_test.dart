@@ -63,6 +63,7 @@ class A({final int _i = 0}) {}
 
   test_notUsed_class_declaringFormal_optionalNamed_functionTyped() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A({final void _f() = _g}) {}
 //                  ^^
 // [diag.unusedFieldFromPrimaryConstructor] The value of the field '_f' isn't used.
@@ -80,6 +81,7 @@ class A(final int _i) {}
 
   test_notUsed_class_declaringFormal_requiredPositional_functionTyped() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(final int _f()) {}
 //                ^^
 // [diag.unusedFieldFromPrimaryConstructor] The value of the field '_f' isn't used.

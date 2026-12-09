@@ -10,7 +10,8 @@ analyzer:
     - test/constants/data/**
     - test/constants/data_2/**
     - test/exhaustiveness/data/**
-    - test/flow_analysis/assigned_variables/data/**
+    - test/flow_analysis/flow_analysis_pre_pass/data/**
+    - test/flow_analysis/closure_creation_order/data/**
     - test/flow_analysis/definite_assignment/data/**
     - test/flow_analysis/definite_unassignment/data/**
     - test/flow_analysis/nullability/data/**

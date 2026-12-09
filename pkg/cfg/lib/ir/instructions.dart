@@ -40,8 +40,8 @@ abstract base class Instruction {
   Instruction? previous;
 
   /// Values implicitly used by this instruction
-  /// e.g. for exception handling and deoptimization).
-  UsesArray? implicitInputs;
+  /// e.g. for debugging and deoptimization.
+  UsesArray? _implicitInputs;
 
   /// Create a new instruction.
   ///
@@ -59,7 +59,7 @@ abstract base class Instruction {
   }
 
   /// Returns true if this instruction is linked into a list of instructions
-  /// in a basic block (also imlplies inputs are linked in their use lists).
+  /// in a basic block (also implies inputs are linked in their use lists).
   bool get isInGraph => block != null;
 
   /// Number of explicit inputs.
@@ -73,10 +73,7 @@ abstract base class Instruction {
 
   /// Set [i]-th input to the given [value]. Can be done only once.
   void setInputAt(int i, Definition value) {
-    final input = inputAt(i);
-    assert(input.getNext(graph) == Use.Null);
-    assert(input.getPrevious(graph) == Use.Null);
-    input.setDefinition(graph, value);
+    _setInput(inputAt(i), value);
   }
 
   /// Replace [i]-th input with [value]. This instruction should be
@@ -95,6 +92,96 @@ abstract base class Instruction {
 
   int getInputIndex(Use use) => _inputs.indexOf(graph, use);
 
+  /// Number of implicit inputs.
+  int get implicitInputCount => _implicitInputs?.getLength(graph) ?? 0;
+
+  /// [Use] corresponding to an [i]-th implicit input.
+  Use implicitInputAt(int i) => _implicitInputs!.at(graph, i);
+
+  /// [Definition] of [i]-th implicit input.
+  Definition implicitInputDefAt(int i) =>
+      implicitInputAt(i).getDefinition(graph);
+
+  int getImplicitInputIndex(Use use) => _implicitInputs!.indexOf(graph, use);
+
+  /// Allocate [count] implicit inputs for this unlinked instruction.
+  void allocateImplicitInputs(int count) {
+    assert(!isInGraph);
+    _allocateImplicitInputs(count);
+  }
+
+  /// Set [i]-th implicit input to the given [value]. Can be done only once.
+  void setImplicitInputAt(int i, Definition value) {
+    _setInput(implicitInputAt(i), value);
+  }
+
+  /// Replace [i]-th implicit input with [value]. This instruction should be
+  /// linked into a basic block.
+  void replaceImplicitInputAt(int i, Definition value) {
+    assert(isInGraph);
+    removeImplicitInputFromUseList(i);
+    setImplicitInputAt(i, value);
+    addImplicitInputToUseList(i);
+  }
+
+  /// Set implicit inputs of this instruction to [values].
+  ///
+  /// If this instruction is already linked into a basic block, replaces any
+  /// existing implicit inputs and updates use lists.
+  void setImplicitInputs(List<Definition> values) {
+    if (isInGraph) {
+      removeImplicitInputs();
+    } else {
+      assert(_implicitInputs == null);
+    }
+    final n = values.length;
+    if (n == 0) return;
+    _allocateImplicitInputs(n);
+    for (var i = 0; i < n; ++i) {
+      setImplicitInputAt(i, values[i]);
+      if (isInGraph) {
+        addImplicitInputToUseList(i);
+      }
+    }
+  }
+
+  /// Copy implicit inputs to an unlinked [other] instruction.
+  void copyImplicitInputsTo(Instruction other) {
+    assert(!other.isInGraph);
+    final n = implicitInputCount;
+    if (n == 0) return;
+    other.allocateImplicitInputs(n);
+    for (var i = 0; i < n; ++i) {
+      other.setImplicitInputAt(i, implicitInputDefAt(i));
+    }
+  }
+
+  /// Remove all implicit inputs and unlink them from use lists.
+  void removeImplicitInputs() {
+    assert(isInGraph);
+    for (int i = 0, n = implicitInputCount; i < n; ++i) {
+      removeImplicitInputFromUseList(i);
+    }
+    _implicitInputs = null;
+  }
+
+  void _allocateImplicitInputs(int count) {
+    assert(this is! Phi && this is! Block);
+    assert(_implicitInputs == null);
+    assert(count > 0);
+    final array = UsesArray.allocate(graph, count);
+    for (var i = 0; i < count; ++i) {
+      array.at(graph, i).init(graph, this);
+    }
+    _implicitInputs = array;
+  }
+
+  void _setInput(Use input, Definition value) {
+    assert(input.getNext(graph) == Use.Null);
+    assert(input.getPrevious(graph) == Use.Null);
+    input.setDefinition(graph, value);
+  }
+
   /// Link this instruction to the [next] instruction in basic block.
   void linkTo(Instruction next) {
     assert(!identical(this, next));
@@ -108,24 +195,41 @@ abstract base class Instruction {
   /// This is a low-level operation which is rarely needed.
   /// Prefer using [appendInstruction] or [insertAfter].
   void addInputToUseList(int inputIndex) {
-    final input = inputAt(inputIndex);
+    _addToUseList(inputAt(inputIndex), isImplicit: false);
+  }
+
+  /// Add [inputIndex]-th implicit input to implicit use list of its definition.
+  ///
+  /// This is a low-level operation which is rarely needed.
+  /// Prefer using [appendInstruction] or [insertAfter].
+  void addImplicitInputToUseList(int inputIndex) {
+    _addToUseList(implicitInputAt(inputIndex), isImplicit: true);
+  }
+
+  void _addToUseList(Use input, {required bool isImplicit}) {
     assert(input.getNext(graph) == Use.Null);
     assert(input.getPrevious(graph) == Use.Null);
     final def = input.getDefinition(graph);
-    final nextUse = def._inputUses;
+    final nextUse = isImplicit ? def._implicitUses : def._inputUses;
     if (nextUse != Use.Null) {
       assert(nextUse.getPrevious(graph) == Use.Null);
       input.setNext(graph, nextUse);
       nextUse.setPrevious(graph, input);
     }
-    def._inputUses = input;
+    if (isImplicit) {
+      def._implicitUses = input;
+    } else {
+      def._inputUses = input;
+    }
   }
 
   void _addInputsToUseLists() {
     for (int i = 0, n = inputCount; i < n; ++i) {
       addInputToUseList(i);
     }
-    assert(implicitInputs == null);
+    for (int i = 0, n = implicitInputCount; i < n; ++i) {
+      addImplicitInputToUseList(i);
+    }
   }
 
   /// Remove [inputIndex]-th input from use list of its definition.
@@ -133,14 +237,32 @@ abstract base class Instruction {
   /// This is a low-level operation which is rarely needed.
   /// Prefer using [replaceInputAt] or [removeFromGraph].
   void removeInputFromUseList(int inputIndex) {
-    final input = inputAt(inputIndex);
+    _removeFromUseList(inputAt(inputIndex), isImplicit: false);
+  }
+
+  /// Remove [inputIndex]-th implicit input from implicit use list of its
+  /// definition.
+  ///
+  /// This is a low-level operation which is rarely needed.
+  /// Prefer using [replaceImplicitInputAt], [removeImplicitInputs], or
+  /// [removeFromGraph].
+  void removeImplicitInputFromUseList(int inputIndex) {
+    _removeFromUseList(implicitInputAt(inputIndex), isImplicit: true);
+  }
+
+  void _removeFromUseList(Use input, {required bool isImplicit}) {
     assert(input.getInstruction(graph) == this);
     final nextUse = input.getNext(graph);
     final prevUse = input.getPrevious(graph);
     if (prevUse == Use.Null) {
       final def = input.getDefinition(graph);
-      assert(def._inputUses == input);
-      def._inputUses = nextUse;
+      if (isImplicit) {
+        assert(def._implicitUses == input);
+        def._implicitUses = nextUse;
+      } else {
+        assert(def._inputUses == input);
+        def._inputUses = nextUse;
+      }
     } else {
       prevUse.setNext(graph, nextUse);
     }
@@ -155,6 +277,9 @@ abstract base class Instruction {
   void removeInputsFromUseLists() {
     for (int i = 0, n = inputCount; i < n; ++i) {
       removeInputFromUseList(i);
+    }
+    for (int i = 0, n = implicitInputCount; i < n; ++i) {
+      removeImplicitInputFromUseList(i);
     }
   }
 
@@ -236,6 +361,15 @@ abstract base class Instruction {
 
   /// Whether this instruction can have any visible side-effects.
   bool get hasSideEffects;
+
+  /// Whether this instruction can be removed if its result is not used.
+  ///
+  /// Note that instructions which do not yield a value (non-[Definition]s)
+  /// never have uses, so they can be removed unconditionally if this
+  /// getter returns true. Such instructions usually exist only for their
+  /// effects and should override [canBeEliminated] to return false
+  /// unless they are covered by [canThrow] or [hasSideEffects].
+  bool get canBeEliminated => !(canThrow || hasSideEffects);
 
   /// Returns true if this instruction is idempotent (i.e. repeating this
   /// instruction with the same inputs does not have any effects after
@@ -434,6 +568,8 @@ abstract base class Block extends Instruction
 
   int get loopDepth => loop?.depth ?? 0;
 
+  bool get isLoopHeader => loop?.header == this;
+
   /// Replace [oldPredecessor] with [newPredecessor].
   void replacePredecessor(Block oldPredecessor, Block newPredecessor) {
     final predecessors = this.predecessors;
@@ -441,6 +577,13 @@ abstract base class Block extends Instruction
       if (predecessors[i] == oldPredecessor) {
         predecessors[i] = newPredecessor;
       }
+    }
+  }
+
+  /// Remove all instructions from this block.
+  void clearInstructions() {
+    for (final instr in this) {
+      instr.removeFromGraph();
     }
   }
 
@@ -452,6 +595,9 @@ abstract base class Block extends Instruction
   /// Iterate over instructions in the block from the last to the first.
   /// Iteration is robust wrt removal of the current instruction.
   Iterable<Instruction> get reversed => _ReverseInstructionsIterable(this);
+
+  @override
+  bool get canBeEliminated => false;
 }
 
 /// The entry block in the [FlowGraph].
@@ -531,17 +677,29 @@ final class CatchBlock extends Block {
     required this.isSynthetic,
   });
 
+  /// Returns the [Parameter] of this catch block corresponding to
+  /// [variable], or null if there is no such parameter.
+  Parameter? findParameter(LocalVariable variable) {
+    for (final instr in this) {
+      if (instr is! Parameter) return null;
+      if (instr.variable == variable) return instr;
+    }
+    return null;
+  }
+
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitCatchBlock(this);
 }
 
-/// Marker interface for instructions which can end basic block.
-abstract class ControlFlowInstruction {}
+/// Trait of instructions which can end basic block.
+base mixin ControlFlowInstruction on Instruction {
+  @override
+  bool get canBeEliminated => false;
+}
 
 /// Unconditional jump to the sole successor of this basic block.
 final class Goto extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   Goto(super.graph, super.sourcePosition) : super(inputCount: 0);
 
   Block get target => block!.successors.single;
@@ -552,8 +710,7 @@ final class Goto extends Instruction
 
 /// Conditional branch to either true of false successors of this basic block.
 final class Branch extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   Branch(super.graph, super.sourcePosition, Definition condition)
     : super(inputCount: 1) {
     setInputAt(0, condition);
@@ -570,8 +727,7 @@ final class Branch extends Instruction
 /// Unconditional jump to the try block body (the first succesor of this
 /// basic block). The second successor of this basic block is a catch block.
 final class TryEntry extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   TryEntry(super.graph, super.sourcePosition) : super(inputCount: 0);
 
   TargetBlock get tryBody => block!.successors[0] as TargetBlock;
@@ -605,8 +761,7 @@ final class Phi extends Definition with NoThrow, Pure {
 
 /// Return value from the current function.
 final class Return extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   Return(super.graph, super.sourcePosition, Definition value)
     : super(inputCount: 1) {
     setInputAt(0, value);
@@ -620,8 +775,7 @@ final class Return extends Instruction
 
 /// A point in the control flow which should not be reachable at runtime.
 final class Unreachable extends Instruction
-    with NoThrow, Pure
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction {
   /// Message which could be displayed if this instruction is reached.
   final String message;
   Unreachable(super.graph, super.sourcePosition, this.message)
@@ -910,6 +1064,15 @@ final class Parameter extends Definition with NoThrow, Pure {
   bool get isFunctionParameter => block is EntryBlock;
   bool get isCatchParameter => block is CatchBlock;
 
+  /// Whether this is a catch block parameter which holds the value of
+  /// a local variable (as opposed to the exception object and stack trace).
+  /// Values of such parameters are provided by [ExceptionalInput]
+  /// instructions.
+  bool get hasExceptionalInputs =>
+      isCatchParameter &&
+      !variable.isExceptionVariable &&
+      !variable.isStackTraceVariable;
+
   @override
   CType get type => (isFunctionParameter && variable.isCovariant)
       ? const TopType()
@@ -952,6 +1115,42 @@ final class StoreLocal extends Instruction with NoThrow, HasSideEffects {
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitStoreLocal(this);
+}
+
+/// Save [value] of the local [variable] for the exception handlers.
+///
+/// Each local variable which is assigned inside a try block and is live
+/// at the entry of the corresponding catch block has a dedicated slot
+/// holding the current value of the variable for exception handlers.
+/// The slot is shared by all [ExceptionalInput] instructions and all
+/// catch block [Parameter]s of the same [variable].
+///
+/// [ExceptionalInput] instructions are created when converting the flow graph
+/// to SSA form. They are inserted into try blocks at assignments to
+/// [variable] and at the beginning of try blocks (to save the value of
+/// [variable] incoming into the try block). Each [ExceptionalInput]
+/// is located in a block with an exception handler.
+///
+/// The value of a catch block [Parameter] corresponding to [variable] is
+/// the value saved by the last [ExceptionalInput] (or the value of
+/// a catch block [Parameter] of a nested try block) executed before the
+/// exception was thrown.
+final class ExceptionalInput extends Instruction with NoThrow, HasSideEffects {
+  final LocalVariable variable;
+
+  ExceptionalInput(
+    super.graph,
+    super.sourcePosition,
+    this.variable,
+    Definition value,
+  ) : super(inputCount: 1) {
+    setInputAt(0, value);
+  }
+
+  Definition get value => inputDefAt(0);
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitExceptionalInput(this);
 }
 
 /// Load value from a field.
@@ -1107,6 +1306,8 @@ final class StoreStaticField extends StoreField {
 enum ArrayKind {
   // Built-in fixed-length List.
   fixedLengthList,
+  // Record objects (elements are record fields).
+  record,
   // String objects with 1-byte and 2-byte characters.
   oneByteString,
   twoByteString,
@@ -1233,8 +1434,7 @@ enum ThrowKind {
 /// one of the standard errors. Also takes optional stack trace
 /// input to rethrow exception object without collecting a new stack trace.
 final class Throw extends Instruction
-    with CanThrow, HasSideEffects
-    implements ControlFlowInstruction {
+    with CanThrow, HasSideEffects, ControlFlowInstruction {
   final ThrowKind kind;
 
   Throw(
@@ -1502,6 +1702,9 @@ final class AllocateObject extends Definition with CanThrow, Pure {
   Definition? get typeArguments => hasTypeArguments ? inputDefAt(0) : null;
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateObject(this);
 }
 
@@ -1522,6 +1725,9 @@ final class AllocateClosure extends Definition with CanThrow, Pure {
   ) : super(inputCount: 0);
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateClosure(this);
 }
 
@@ -1533,6 +1739,9 @@ final class AllocateContext extends Definition with CanThrow, Pure {
     : super(inputCount: 0);
 
   CType get type => const ContextType();
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateContext(this);
@@ -1553,6 +1762,9 @@ final class AllocateListLiteral extends Definition with CanThrow, Pure {
   Definition get typeArguments => inputDefAt(0);
   Definition elementAt(int index) => inputDefAt(index + 1);
   int get length => inputCount - 1;
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateListLiteral(this);
@@ -1594,6 +1806,9 @@ final class AllocateRecordLiteral extends Definition with CanThrow, Pure {
   Definition elementAt(int index) => inputDefAt(index);
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateRecordLiteral(this);
 }
 
@@ -1631,6 +1846,9 @@ final class InstantiateClosure extends Definition with CanThrow, Pure {
 
   Definition get typeArguments => inputDefAt(0);
   Definition get closure => inputDefAt(1);
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitInstantiateClosure(this);
@@ -1919,8 +2137,7 @@ base mixin BackendInstruction on Instruction {}
 ///
 /// Certain back-ends may create [CompareAndBranch] during lowering.
 final class CompareAndBranch extends Instruction
-    with NoThrow, Pure, BackendInstruction
-    implements ControlFlowInstruction {
+    with NoThrow, Pure, ControlFlowInstruction, BackendInstruction {
   ComparisonOpcode op;
 
   CompareAndBranch(
@@ -2116,6 +2333,9 @@ final class AllocateRecord extends Definition
     : super(inputCount: 0);
 
   @override
+  bool get canBeEliminated => true;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitAllocateRecord(this);
 }
 
@@ -2126,6 +2346,9 @@ abstract base class Box extends Definition
     : super(inputCount: 1) {
     setInputAt(0, operand);
   }
+
+  @override
+  bool get canBeEliminated => true;
 
   @override
   bool attributesEqual(Instruction other) => true;
@@ -2291,7 +2514,147 @@ final class ReachabilityFence extends Instruction
   Definition get value => inputDefAt(0);
 
   @override
+  bool get canBeEliminated => false;
+
+  @override
   R accept<R>(InstructionVisitor<R> v) => v.visitReachabilityFence(this);
+}
+
+/// Check for pending interrupts (such as OOB messages, isolate kill
+/// requests or GC requests).
+final class InterruptCheck extends Instruction
+    with CanThrow, HasSideEffects, BackendInstruction {
+  InterruptCheck(super.graph, super.sourcePosition) : super(inputCount: 0);
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitInterruptCheck(this);
+}
+
+/// Lookup address of the FFI native function or variable.
+final class FfiNativeAddress extends Definition
+    with CanThrow, HasSideEffects, BackendInstruction {
+  /// Constant instance of `Native` class from dart:ffi describing
+  /// native symbol (taken from the `@Native` annotation).
+  final ConstantValue nativeAnnotation;
+
+  FfiNativeAddress(super.graph, super.sourcePosition, this.nativeAnnotation)
+    : super(inputCount: 0);
+
+  @override
+  CType get type => const IntType();
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitFfiNativeAddress(this);
+}
+
+/// Native types of arguments and results of [FfiCall].
+enum FfiType {
+  int8,
+  int16,
+  int32,
+  int64,
+  uint8,
+  uint16,
+  uint32,
+  uint64,
+  float32,
+  float64,
+  // C bool, represented as Dart bool.
+  boolean,
+  pointer,
+  // Handle to a Dart object.
+  handle,
+  // Compound type (array/struct/union)
+  compound,
+  // No value, represented as null. Only allowed as a return type.
+  voidType;
+
+  /// Representation of values of this type in [FfiCall] inputs and results.
+  CType get representationType => switch (this) {
+    int8 ||
+    int16 ||
+    int32 ||
+    int64 ||
+    uint8 ||
+    uint16 ||
+    uint32 ||
+    uint64 ||
+    pointer => const IntType(),
+    float32 || float64 => const DoubleType(),
+    boolean => const BoolType(),
+    handle || compound => const TopType(),
+    voidType => const NullType(),
+  };
+
+  bool get isFloatingPoint => switch (this) {
+    .float32 || .float64 => true,
+    _ => false,
+  };
+}
+
+/// Call native function using FFI.
+///
+/// The first input is an address of the target native function,
+/// followed by the arguments.
+final class FfiCall extends Definition with HasSideEffects, BackendInstruction {
+  final CFunction function;
+
+  /// Native types of the arguments.
+  final List<FfiType> argumentTypes;
+
+  /// Native type of the result.
+  final FfiType returnType;
+
+  /// Whether this is a leaf call which does not transition
+  /// into native state (and cannot call back into Dart).
+  final bool isLeaf;
+
+  /// Index of the first variadic argument in [argumentTypes],
+  /// or `null` if target native function is not variadic.
+  ///
+  /// Arguments starting from [varArgsIndex] are passed
+  /// as variadic arguments (`...` in C).
+  final int? varArgsIndex;
+
+  FfiCall(
+    super.graph,
+    super.sourcePosition,
+    this.function,
+    this.argumentTypes,
+    this.returnType, {
+    required this.isLeaf,
+    this.varArgsIndex,
+  }) : assert(!argumentTypes.contains(FfiType.voidType)),
+       assert(
+         varArgsIndex == null ||
+             (0 <= varArgsIndex && varArgsIndex <= argumentTypes.length),
+       ),
+       // Leaf calls cannot have handle arguments or return value.
+       assert(!isLeaf || !argumentTypes.contains(FfiType.handle)),
+       assert(!isLeaf || returnType != FfiType.handle),
+       super(inputCount: 1 + argumentTypes.length);
+
+  Definition get address => inputDefAt(0);
+  Definition argumentAt(int i) => inputDefAt(i + 1);
+
+  /// Whether [i]-th argument is passed as a variadic argument.
+  bool isVarArg(int i) {
+    final varArgsIndex = this.varArgsIndex;
+    return varArgsIndex != null && i >= varArgsIndex;
+  }
+
+  /// Number of arguments with [FfiType.handle] type.
+  int get numberOfHandleArguments =>
+      argumentTypes.where((type) => type == FfiType.handle).length;
+
+  @override
+  CType get type => returnType.representationType;
+
+  @override
+  bool get canThrow => !isLeaf;
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitFfiCall(this);
 }
 
 /// Base class for move operations, part of [ParallelMove].

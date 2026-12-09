@@ -23,4 +23,7 @@ TypeAnalyzerOptions computeTypeAnalyzerOptions(FeatureSet featureSet) =>
       promotionChainIntersectionJoinEnabled: featureSet.isEnabled(
         Feature.promotion_chain_intersection_join,
       ),
+      closureCreationOrderEnabled: featureSet.isEnabled(
+        Feature.closure_creation_order,
+      ),
     );

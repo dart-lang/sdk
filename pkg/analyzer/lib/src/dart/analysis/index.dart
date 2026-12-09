@@ -43,7 +43,7 @@ Element? declaredNamedArgumentParameter(
   var argumentList = namedArgument.parent2;
   if (argumentList is ArgumentList) {
     var invocation = argumentList.parent2;
-    if (invocation is ConstructorInvocation) {
+    if (invocation is TypeQualifiedConstructorInvocation) {
       return namedParameterElement(invocation.constructorReference.element);
     } else if (invocation is NamedFunctionInvocation) {
       var executable = switch (invocation.resolution) {
@@ -717,12 +717,16 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     var isQualified = node.period != null;
     switch (node.element) {
       case null:
-        assembler.addNameRelation(
-          node.name.lexeme,
-          IndexRelationKind.IS_READ_BY,
-          node.name.offset,
-          isQualified,
-        );
+        // `void`, allowed as a type argument, has no element, but unlike an
+        // unresolved name, no declaration can ever give it one.
+        if (node.name.keyword != Keyword.VOID) {
+          assembler.addNameRelation(
+            node.name.lexeme,
+            IndexRelationKind.IS_READ_BY,
+            node.name.offset,
+            isQualified,
+          );
+        }
       case ConstructorElement element:
         recordRelationToken(
           element,
@@ -738,6 +742,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
           isQualified: isQualified,
         );
     }
+    node.visitChildren2(this);
   }
 
   @override
@@ -810,7 +815,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     var element = node.element?.baseElement.actualConstructor;
 
     var kind = switch (node.parent2) {
-      ConstructorInvocation() => IndexRelationKind.IS_INVOKED_BY,
+      TypeQualifiedConstructorInvocation() => IndexRelationKind.IS_INVOKED_BY,
       ConstructorDeclaration2() => IndexRelationKind.IS_REFERENCED_BY,
       _ => throw StateError('Unexpected ConstructorReference2 parent'),
     };
@@ -1248,6 +1253,12 @@ class _IndexContributor extends UnifyingAstVisitor2 {
       );
     }
     node.argumentList.accept2(this);
+  }
+
+  @override
+  void visitRelationalPattern(RelationalPattern node) {
+    recordOperatorReference(node.operator, node.element);
+    super.visitRelationalPattern(node);
   }
 
   @override

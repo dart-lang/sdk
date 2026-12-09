@@ -25,6 +25,20 @@ class A<X> {
 ''');
   }
 
+  test_class_localVariable() async {
+    // Known false positive: a local variable is not an instance member, but
+    // every variable declaration list is checked.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {
+  void m(void Function(T) p) {
+    void Function([!T!]) v = p;
+    v;
+  }
+}
+''');
+  }
+
   test_class_method_bound() async {
     await assertDiagnosticsFromMarkup(r'''
 class A<X> {
@@ -56,6 +70,14 @@ class A<X> {
   Func<[!X!]> m1() => (X x) => x;
 }
 typedef Func<X> = X Function(X);
+''');
+  }
+
+  test_class_operator_return() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {
+  void Function([!T!]) operator +(int other) => throw 0;
+}
 ''');
   }
 

@@ -11,6 +11,8 @@ import 'dart:math' as math;
 import 'package:analysis_server/src/protocol_server.dart'
     as protocol
     show ElementKind;
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
+import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analysis_server/src/utilities/extensions/element.dart';
 import 'package:analysis_server/src/utilities/extensions/numeric.dart';
@@ -28,10 +30,6 @@ import 'package:analyzer_plugin/utilities/range_factory.dart';
 
 const List<String> intNames = ['i', 'j', 'index', 'length'];
 const List<String> listNames = ['list', 'items'];
-
-/// The maximum relevance score a completion can have.
-const int maximumRelevance = 1000;
-
 const List<String> numNames = ['height', 'width'];
 
 const List<String> stringNames = [
@@ -44,12 +42,11 @@ const List<String> stringNames = [
   'string',
 ];
 
-/// Convert a relevance score (assumed to be between `0.0` and `1.0` inclusive)
-/// to a relevance value between `0` and `1000` ([maximumRelevance]).
-int toRelevance(double score) {
-  assert(score.between(0.0, 1.0));
-  return (score * maximumRelevance).truncate();
-}
+/// Whether to compute relevance scores at all.
+bool useRelevanceScores = true;
+
+/// Whether to use the generated relevance tables when computing relevance.
+bool useRelevanceTables = true;
 
 /// Return the weighted average of the given values, applying some constant and
 /// predetermined weights.
@@ -163,14 +160,34 @@ class FeatureComputer {
     1.00, // localVariableDistance
   ];
 
+  /// Matches the first character that is not part of a space-separated keyword
+  /// sequence (such as `'part of'` in `"part of '^';"`).
+  static final RegExp _nonKeywordOrSpaceRegExp = RegExp('[^a-z ]');
+
+  /// Matches the first character that is not part of a single keyword (such as
+  /// `'async'` in `'async*'`).
+  static final RegExp _nonKeywordRegExp = RegExp('[^a-z]');
+
   /// The type system used to perform operations on types.
   final TypeSystem typeSystem;
 
   /// The type provider used to access types defined by the spec.
   final TypeProvider typeProvider;
 
+  /// The element kind relevance table for the current file.
+  final Map<CompletionLocation, Map<protocol.ElementKind, ProbabilityRange>>
+  _elementKindRelevance;
+
+  /// The keyword relevance table for the current file.
+  final Map<CompletionLocation, Map<String, ProbabilityRange>>
+  _keywordRelevance;
+
   /// Initialize a newly created feature computer.
-  new(this.typeSystem, this.typeProvider);
+  new(this.typeSystem, this.typeProvider, {bool isTestFile = false})
+    : _elementKindRelevance = isTestFile
+          ? testElementKindRelevance
+          : elementKindRelevance,
+      _keywordRelevance = isTestFile ? testKeywordRelevance : keywordRelevance;
 
   /// Return the type imposed when completing at the given [offset], where the
   /// offset is within the given [node], or `null` if the context does not
@@ -197,16 +214,19 @@ class FeatureComputer {
       return protocol.ElementKind.MIXIN;
     } else if (element is ClassElement) {
       return protocol.ElementKind.CLASS;
-    } else if (element is FieldElement && element.isEnumConstant) {
-      return protocol.ElementKind.ENUM_CONSTANT;
     } else if (element is PropertyAccessorElement) {
       element = element.variable;
+    }
+    if (element is FieldElement && element.isEnumConstant) {
+      return protocol.ElementKind.ENUM_CONSTANT;
     }
     var kind = element.kind;
     if (kind == ElementKind.CONSTRUCTOR) {
       return protocol.ElementKind.CONSTRUCTOR;
     } else if (kind == ElementKind.EXTENSION) {
       return protocol.ElementKind.EXTENSION;
+    } else if (kind == ElementKind.EXTENSION_TYPE) {
+      return protocol.ElementKind.EXTENSION_TYPE;
     } else if (kind == ElementKind.FIELD) {
       return protocol.ElementKind.FIELD;
     } else if (kind == ElementKind.FUNCTION) {
@@ -249,16 +269,19 @@ class FeatureComputer {
       return protocol.ElementKind.MIXIN;
     } else if (element is ClassElement) {
       return protocol.ElementKind.CLASS;
-    } else if (element is FieldElement && element.isEnumConstant) {
-      return protocol.ElementKind.ENUM_CONSTANT;
     } else if (element is PropertyAccessorElement) {
       element = element.variable;
+    }
+    if (element is FieldElement && element.isEnumConstant) {
+      return protocol.ElementKind.ENUM_CONSTANT;
     }
     var kind = element.kind;
     if (kind == ElementKind.CONSTRUCTOR) {
       return protocol.ElementKind.CONSTRUCTOR;
     } else if (kind == ElementKind.EXTENSION) {
       return protocol.ElementKind.EXTENSION;
+    } else if (kind == ElementKind.EXTENSION_TYPE) {
+      return protocol.ElementKind.EXTENSION_TYPE;
     } else if (kind == ElementKind.FIELD) {
       return protocol.ElementKind.FIELD;
     } else if (kind == ElementKind.FUNCTION) {
@@ -324,17 +347,46 @@ class FeatureComputer {
   /// will be used to provide finer-grained relevance scores.
   double elementKindFeature(
     Element element,
-    String? completionLocation, {
+    CompletionLocation? completionLocation, {
     double? distance,
   }) {
+    return elementKindFeatureForKind(
+      computeElementKind2(element),
+      completionLocation,
+      distance: distance,
+    );
+  }
+
+  /// Return the value of the _element kind_ feature for the element [kind] when
+  /// completing at the given [completionLocation]. If a [distance] is given it
+  /// will be used to provide finer-grained relevance scores.
+  double elementKindFeatureForKind(
+    protocol.ElementKind kind,
+    CompletionLocation? completionLocation, {
+    double? distance,
+  }) {
+    if (!useRelevanceTables) {
+      // TODO(dantup): Review this behaviour when testing this flag and see if
+      //  we can decouple distance from this?
+      //
+      // Use a uniform probability range so that all element kinds have the same
+      // baseline score (0.5) and the tables have zero net effect on kind
+      // ranking, while still scaling any `distance` sub-feature (such as
+      // `inheritanceDistance` or `localVariableDistance`).
+      const uniformRange = ProbabilityRange(lower: 0.0, upper: 1.0);
+      if (distance == null) {
+        return uniformRange.middle;
+      }
+      return uniformRange.conditionalProbability(distance);
+    }
     if (completionLocation == null) {
       return 0.0;
     }
-    var locationTable = elementKindRelevance[completionLocation];
+    var locationTable = _elementKindRelevance[completionLocation];
     if (locationTable == null) {
       return 0.0;
     }
-    var range = locationTable[computeElementKind2(element)];
+    var range = locationTable[kind];
     if (range == null) {
       return 0.0;
     }
@@ -342,6 +394,13 @@ class FeatureComputer {
       return range.middle;
     }
     return range.conditionalProbability(distance);
+  }
+
+  /// Returns the element kind relevance table for [completionLocation].
+  Map<protocol.ElementKind, ProbabilityRange>? elementKindRelevanceFor(
+    CompletionLocation completionLocation,
+  ) {
+    return _elementKindRelevance[completionLocation];
   }
 
   // Return the value of the _has deprecated_ feature for the given [element].
@@ -414,23 +473,37 @@ class FeatureComputer {
 
   /// Return the value of the _keyword_ feature for the [keyword] when
   /// completing at the given [completionLocation].
-  double keywordFeature(String keyword, String? completionLocation) {
+  double keywordFeature(
+    String keyword,
+    CompletionLocation? completionLocation,
+  ) {
+    if (!useRelevanceTables) {
+      // Return 0.5 to match the midpoint of the uniform [0.0, 1.0] range used
+      // by [elementKindFeature] when relevance tables are disabled.
+      return 0.5;
+    }
     if (completionLocation == null) {
       return 0.0;
     }
-    var locationTable = keywordRelevance[completionLocation];
+    var locationTable = _keywordRelevance[completionLocation];
     if (locationTable == null) {
       return 0.0;
     }
     var range = locationTable[keyword];
     if (range == null) {
       // We sometimes suggest multiple tokens where a keyword is allowed, such
-      // as 'async*'. In those cases a valid keyword is always first followed by
-      // a non-alphabetic character. Try stripping off everything after the
-      // keyword and indexing into the table again.
-      var index = keyword.indexOf(RegExp('[^a-z]'));
-      if (index > 0) {
-        range = locationTable[keyword.substring(0, index)];
+      // as 'async*' or "part of '^';". First try matching the leading keyword
+      // sequence (e.g. 'part of'), then fall back to the first keyword alone
+      // (e.g. 'part' or 'async').
+      var multiWordIndex = keyword.indexOf(_nonKeywordOrSpaceRegExp);
+      if (multiWordIndex > 0) {
+        range = locationTable[keyword.substring(0, multiWordIndex).trimRight()];
+      }
+      if (range == null) {
+        var index = keyword.indexOf(_nonKeywordRegExp);
+        if (index > 0) {
+          range = locationTable[keyword.substring(0, index)];
+        }
       }
     }
     if (range == null) {
@@ -1238,11 +1311,29 @@ parent3: ${node.parent?.parent?.parent}
   }
 
   @override
+  DartType? visitSwitchExpression(SwitchExpression node) {
+    if (range.endStart(node.leftBracket, node.rightBracket).contains(offset)) {
+      return node.expression.staticType;
+    }
+    return super.visitSwitchExpression(node);
+  }
+
+  @override
   DartType? visitSwitchExpressionCase(SwitchExpressionCase node) {
-    if (node.parent case SwitchExpression(:var parent?)) {
-      return parent.accept(this);
+    if (!node.arrow.isSynthetic && node.arrow.end <= offset) {
+      if (node.parent case SwitchExpression(:var parent?)) {
+        return parent.accept(this);
+      }
     }
     return super.visitSwitchExpressionCase(node);
+  }
+
+  @override
+  DartType? visitSwitchPatternCase(SwitchPatternCase node) {
+    if (range.endStart(node.keyword, node.colon).contains(offset)) {
+      return node.guardedPattern.accept(this);
+    }
+    return super.visitSwitchPatternCase(node);
   }
 
   @override

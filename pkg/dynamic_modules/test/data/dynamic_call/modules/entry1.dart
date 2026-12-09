@@ -54,12 +54,16 @@ Future<bool> dynamicModuleEntrypoint() async {
     'missing error in dynamic call within dynamic module',
   );
 
-  // A1.m6 was not exposed, even though m6 is an allowed selector.
-  Expect.throws(
-    () => a1.m6(),
-    (e) => e is NoSuchMethodError,
-    'missing error in dynamic call to unexposed allowed method m6',
-  );
+  // A1.m6 was not exposed, even though m6 is an allowed selector. It is called
+  // twice, as the second call finds the rejected target in the lookup cache of
+  // the interpreter.
+  for (int i = 0; i < 2; i++) {
+    Expect.throws(
+      () => a1.m6(),
+      (e) => e is NoSuchMethodError && '$e'.contains('m6'),
+      'missing error in dynamic call to unexposed allowed method m6',
+    );
+  }
 
   // A2.m1 was not exposed, but A1.m1 was, so the selector is allowed.
   dynamic a2 = sharedA2;

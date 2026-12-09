@@ -14,6 +14,7 @@ import 'package:dart_runtime_service/dart_runtime_service_io.dart';
 import 'package:dds/dds.dart';
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:stream_channel/stream_channel.dart';
 import 'package:vm_service/vm_service.dart';
@@ -33,16 +34,25 @@ class DartRuntimeServiceVMBackend
   /// [signalWatch] is the internal implementation of [ProcessSignal.watch],
   /// which bypasses checks that prevent [ProcessSignal.sigquit] from being
   /// watched.
+  ///
+  /// [nativeBindings] overrides only this backend's own [NativeBindings]
+  /// calls; helper components still use the default [NativeBindings] singleton.
   DartRuntimeServiceVMBackend({
     required super.frontend,
     required this.signalWatch,
     required Stream<VmRunningIsolate> runningIsolatesStream,
     required this._ddsManager,
+    @visibleForTesting bool? isFuchsia,
+    @visibleForTesting NativeBindings? nativeBindings,
+    this.notifyServerState,
     this.serviceInfoFilename,
-  }) : isolateManager = VmIsolateManager(
+  }) : _isFuchsia = isFuchsia ?? Platform.isFuchsia,
+       _nativeBindings = nativeBindings ?? NativeBindings(),
+       isolateManager = VmIsolateManager(
          runningIsolatesStream: runningIsolatesStream,
        );
 
+  static const _kFuchsiaServicesDir = 'dart.services';
   static const int _kServiceExitMessageId = 0;
   static const int _kIsolateStartupMessageId = 1;
   static const int _kIsolateShutdownMessageId = 2;
@@ -60,6 +70,8 @@ class DartRuntimeServiceVMBackend
   /// The internal implementation of [ProcessSignal.watch].
   final Stream<ProcessSignal> Function(ProcessSignal signal) signalWatch;
   StreamSubscription<ProcessSignal>? _sigquitSubscription;
+  StreamSubscription<Uri?>? _ddsUriSubscription;
+  bool _serverStarted = false;
 
   /// The port the VM uses to send messages to the VM service.
   static final isolateControlPort = RawReceivePort();
@@ -75,7 +87,9 @@ class DartRuntimeServiceVMBackend
     _nativeRpcClientStreamChannelController.local.stream,
   );
 
-  final _nativeBindings = NativeBindings();
+  final bool _isFuchsia;
+  File? _fuchsiaPortFile;
+  final NativeBindings _nativeBindings;
   final _logger = Logger('$DartRuntimeServiceVMBackend');
   final _devFs = VMDevelopmentFileSystemCollection.createDevFS();
 
@@ -90,6 +104,15 @@ class DartRuntimeServiceVMBackend
   /// Adds support for launching and accepting connections from the
   /// Dart Development Service.
   final DartDevelopmentServiceManager _ddsManager;
+
+  /// Callback invoked to notify the embedder when the server URI changes.
+  ///
+  /// Passed the active server URI string when the server starts or when DDS
+  /// connects or disconnects, and `''` when the server shuts down.
+  // TODO(bkonyi): remove once embedders migrate to
+  // Dart_SetServiceServerStateCallback
+  // (https://github.com/dart-lang/sdk/issues/64161).
+  final void Function(String uri)? notifyServerState;
 
   /// The path to the file where VM service connection info should be written.
   final String? serviceInfoFilename;
@@ -164,13 +187,9 @@ class DartRuntimeServiceVMBackend
       name: 'native-rpc-client',
       connection: _nativeRpcClientStreamChannelController.foreign,
     );
+    _ddsUriSubscription = _ddsManager.ddsUriChanges.listen(_onDdsUriChanged);
     _nativeBindings.onStart();
     _logger.info('Initialized.');
-  }
-
-  @override
-  Future<void> clearState() async {
-    // Do nothing for now.
   }
 
   @override
@@ -179,6 +198,7 @@ class DartRuntimeServiceVMBackend
     await _ddsManager.shutdown();
     await isolateManager.shutdown();
     await Future.wait([
+      _ddsUriSubscription?.cancel() ?? Future<void>.value(),
       _sigquitSubscription?.cancel() ?? Future<void>.value(),
       _nativeRpcClientStreamChannelController.local.sink.close(),
       _devFs.cleanup(),
@@ -192,7 +212,7 @@ class DartRuntimeServiceVMBackend
   @override
   Future<void> onServiceReady(DartRuntimeService service) async {
     // SIGQUIT isn't supported on Fuchsia or Windows.
-    if (Platform.isFuchsia || Platform.isWindows) {
+    if (_isFuchsia || Platform.isWindows) {
       return;
     }
     _sigquitSubscription = signalWatch(ProcessSignal.sigquit).listen((_) {
@@ -212,15 +232,21 @@ class DartRuntimeServiceVMBackend
         stderr.writeln('Could not start the VM service: ${e.message}');
       }
     }
+    httpUri = _normalizeServerUri(
+      frontend.clientConnectionController.redirectUri ?? httpUri,
+    );
     final serviceInfoFilenameLocal = serviceInfoFilename;
     if (serviceInfoFilenameLocal != null &&
         serviceInfoFilenameLocal.isNotEmpty) {
       await _dumpServiceInfoToFile(serviceInfoFilenameLocal, httpUri);
-    }
-    if (!httpUri.path.endsWith('/')) {
-      httpUri = httpUri.replace(path: '${httpUri.path}/');
+      httpUri = _normalizeServerUri(
+        frontend.clientConnectionController.redirectUri ?? httpUri,
+      );
     }
     frontend.printServiceOutput('The Dart VM service is listening on $httpUri');
+    if (_isFuchsia) {
+      _writeFuchsiaState(frontend.httpUri.port);
+    }
     final devToolsUri = _ddsManager.devToolsUri;
     if (devToolsUri != null) {
       frontend.printServiceOutput(
@@ -233,7 +259,8 @@ class DartRuntimeServiceVMBackend
         'The Dart Tooling Daemon (DTD) is available at: $dtdUri',
       );
     }
-    _nativeBindings.onServerAddressChange(httpUri.toString());
+    _serverStarted = true;
+    _updateServerAddress(httpUri);
   }
 
   Future<void> _dumpServiceInfoToFile(String filename, Uri httpUri) async {
@@ -246,18 +273,69 @@ class DartRuntimeServiceVMBackend
     await file.writeAsString(json.encode(serviceInfo));
   }
 
-  @override
-  Future<void> onServerShutdown() async {
-    // Cleanup DDS state so it can be reinitialized if the server is started
-    // again.
-    await _ddsManager.shutdown();
+  void _writeFuchsiaState(int port) {
+    final portFile = File.fromUri(
+      Directory.systemTemp.uri.resolve('$_kFuchsiaServicesDir/$port'),
+    );
+    frontend.printServiceOutput('Creating ${portFile.path}');
+    portFile.createSync(recursive: true);
+    _fuchsiaPortFile = portFile;
+  }
+
+  void _cleanupFuchsiaState() {
+    final portFile = _fuchsiaPortFile;
+    if (portFile == null) {
+      return;
+    }
+    _fuchsiaPortFile = null;
+    frontend.printServiceOutput('Deleting ${portFile.path}');
+    try {
+      portFile.deleteSync();
+    } on PathNotFoundException {
+      // The port file may have already been removed.
+    } on FileSystemException catch (e) {
+      stderr.writeln('Could not delete ${portFile.path}: $e');
+    }
   }
 
   @override
-  bool onStreamListen({
+  Future<void> onServerShutdown() async {
+    _serverStarted = false;
+    _cleanupFuchsiaState();
+    // Cleanup DDS state so it can be reinitialized if the server is started
+    // again.
+    await _ddsManager.shutdown();
+    _updateServerAddress(null);
+  }
+
+  void _onDdsUriChanged(Uri? ddsUri) {
+    if (!_serverStarted ||
+        !frontend.isServerRunning ||
+        frontend.isShuttingDown) {
+      return;
+    }
+    _updateServerAddress(ddsUri ?? frontend.httpUri);
+  }
+
+  static Uri _normalizeServerUri(Uri uri) =>
+      uri.path.endsWith('/') ? uri : uri.replace(path: '${uri.path}/');
+
+  void _updateServerAddress(Uri? uri) {
+    if (uri == null) {
+      notifyServerState?.call('');
+      _nativeBindings.onServerAddressChange(null);
+      return;
+    }
+    final serverUri = _normalizeServerUri(uri).toString();
+    notifyServerState?.call(serverUri);
+    _nativeBindings.onServerAddressChange(serverUri);
+  }
+
+  @override
+  Future<bool> onStreamListen({
     required String streamId,
     required Map<String, Object?> params,
-  }) {
+  }) async {
     // The Service stream is implemented completely in Dart code. Don't try and
     // subscribe to a native service stream.
     if (streamId == EventStreams.kService) {
@@ -274,7 +352,7 @@ class DartRuntimeServiceVMBackend
   }
 
   @override
-  void onStreamCancel({required String streamId}) {
+  Future<void> onStreamCancel({required String streamId}) async {
     // The Service stream is implemented completely in Dart code. Don't try and
     // cancel a subscription to a native service stream.
     if (streamId == EventStreams.kService) {

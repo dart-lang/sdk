@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -152,6 +153,26 @@ extension on int {
 ''');
   }
 
+  test_getter_functionType() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  bool Function(bool, [!bool!]) get g => (a, b) => a;
+}
+''');
+  }
+
+  test_getter_overrideExtends_functionType() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  bool Function(bool, [!bool!]) get g => (a, b) => a;
+}
+class B extends A {
+  @override
+  bool Function(bool, bool) get g => (a, b) => a;
+}
+''');
+  }
+
   test_instanceMethod_functionTypedParameter() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -239,6 +260,24 @@ class C {
 ''');
   }
 
+  test_localFunction_positional_multiple() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  // ignore: unused_element
+  void g(bool a, [!bool b!]) {}
+}
+''');
+  }
+
+  test_localFunctionPrivate_positional_multiple() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  // ignore: unused_element
+  void _g(bool a, bool b) {}
+}
+''');
+  }
+
   test_operator_indexAssignment() async {
     await assertNoDiagnostics(r'''
 class C {
@@ -255,6 +294,18 @@ class C {
 ''');
   }
 
+  test_operator_overrideExtends_functionType() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A operator +(bool Function(bool, [!bool!]) v) => this;
+}
+class B extends A {
+  @override
+  A operator +(bool Function(bool, bool) v) => this;
+}
+''');
+  }
+
   test_operator_plus() async {
     await assertNoDiagnostics(r'''
 class C {
@@ -262,6 +313,24 @@ class C {
   }
 }
 ''');
+  }
+
+  test_setter_overrideExtends_functionType() async {
+    // Known false positive: the formal parameter type of `B.g` is fixed by the
+    // overridden setter `A.g`, but the function type in it is still reported.
+    // See https://github.com/dart-lang/sdk/issues/64219.
+    await assertDiagnostics(
+      r'''
+class A {
+  set g(bool Function(bool, bool) v) {}
+}
+class B extends A {
+  @override
+  set g(bool Function(bool, bool) v) {}
+}
+''',
+      [lint(38, 4), lint(112, 4)],
+    );
   }
 
   test_staticMethod_namedWithDefault() async {
@@ -303,6 +372,15 @@ void f(bool p1, [!bool p2!]) {}
 // ignore: unused_element
 void _f(bool p) {}
 ''');
+  }
+
+  test_topLevelSetter_positional_multiple() async {
+    await assertDiagnostics(
+      r'''
+set f(bool a, bool b) {}
+''',
+      [error(diag.wrongNumberOfParametersForSetter, 4, 1)],
+    );
   }
 
   test_typedef_named() async {

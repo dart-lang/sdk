@@ -122,8 +122,8 @@ class KeywordHelper {
   /// Add the keywords that are appropriate when the selection is at the
   /// beginning of an element in a collection [literal].
   void addCollectionElementKeywords(
-    TypedLiteral literal,
-    NodeList<CollectionElement> elements, {
+    TypedLiteral literal, {
+    bool canHaveTrailingElse = false,
     bool mustBeConst = false,
     bool mustBeStatic = false,
   }) {
@@ -135,19 +135,8 @@ class KeywordHelper {
     // following lines:
     // addKeywordFromText(Keyword.FOR, ' (^)');
     // addKeywordFromText(Keyword.IF, ' (^)');
-    var preceedingElement = elements.elementBefore(offset);
-    if (preceedingElement != null) {
-      var nextToken = preceedingElement.endToken.next!;
-      if (nextToken.isSynthetic || offset <= nextToken.offset) {
-        if (preceedingElement.couldHaveTrailingElse) {
-          addKeyword(Keyword.ELSE);
-        } else {
-          var index = elements.indexOf(preceedingElement);
-          if (index > 0 && elements[index - 1].couldHaveTrailingElse) {
-            addKeyword(Keyword.ELSE);
-          }
-        }
-      }
+    if (canHaveTrailingElse) {
+      addKeyword(Keyword.ELSE);
     }
     addExpressionKeywords(
       literal,
@@ -225,12 +214,18 @@ class KeywordHelper {
   }
 
   /// Add the keywords that are appropriate when the selection is at the
-  /// beginning of a directive in a compilation unit. The [before] directive is
-  /// the directive before the one being added.
-  void addDirectiveKeywords(CompilationUnit unit, Directive? before) {
-    // TODO(brianwilkerson): If we had both the directives before and after the
-    //  completion location, we could limit the keywords based on surrounding
-    //  directives.
+  /// beginning of a directive in a compilation unit. The [before] and
+  /// [after] directives are the directives immediately before and after the
+  /// one being added.
+  void addDirectiveKeywords(
+    CompilationUnit unit, {
+    required Directive? before,
+    required Directive? after,
+  }) {
+    // No directives can precede a `library` or `part of` directive.
+    if (after is LibraryDirective || after is PartOfDirective) {
+      return;
+    }
     var hasLibrary = false;
     var hasPartOf = false;
     for (var directive in unit.directives) {
@@ -260,9 +255,15 @@ class KeywordHelper {
       // we don't offer any other kinds of directives.
       return;
     }
-    addKeywordAndText(Keyword.IMPORT, " '^';");
-    addKeywordAndText(Keyword.EXPORT, " '^';");
-    addKeywordAndText(Keyword.PART, " '^';");
+    // `import` and `export` directives must precede `part` directives.
+    if (before is! PartDirective) {
+      addKeywordAndText(Keyword.IMPORT, " '^';");
+      addKeywordAndText(Keyword.EXPORT, " '^';");
+    }
+    // `part` directives must follow `import` and `export` directives.
+    if (after is! NamespaceDirective) {
+      addKeywordAndText(Keyword.PART, " '^';");
+    }
   }
 
   /// Add the keywords that are appropriate when the selection is in an enum
@@ -735,26 +736,6 @@ class KeywordHelper {
   /// [token].
   bool _isAbsentOrIn(Token? token) {
     return token == null || (token.offset <= offset && offset <= token.end);
-  }
-}
-
-extension on CollectionElement? {
-  bool get couldHaveTrailingElse {
-    var finalElement = this;
-    while (finalElement is IfElement || finalElement is ForElement) {
-      if (finalElement is IfElement) {
-        var elseElement = finalElement.elseElement;
-        if (elseElement == null) {
-          break;
-        }
-        finalElement = elseElement;
-      } else if (finalElement is ForElement) {
-        finalElement = finalElement.body;
-      }
-    }
-    return finalElement is IfElement &&
-        finalElement.elseKeyword == null &&
-        !finalElement.thenElement.isSynthetic;
   }
 }
 

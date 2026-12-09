@@ -576,6 +576,8 @@ class Assembler : public AssemblerBase {
 
   void ptest(XmmRegister dst, XmmRegister src);
 
+  void pmulld(XmmRegister dst, XmmRegister src);
+
   void CompareImmediate(Register reg,
                         const Immediate& imm,
                         OperandSize width = kEightBytes);
@@ -1392,6 +1394,7 @@ class Assembler : public AssemblerBase {
   void Breakpoint() override { int3(); }
 
   void StoreStoreFence() override {}
+  void ReadReadFence() override {}
 
   static bool AddressCanHoldConstantIndex(const Object& constant,
                                           bool is_external,

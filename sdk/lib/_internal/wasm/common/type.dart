@@ -818,7 +818,10 @@ abstract class _TypeUniverse {
     WasmArray<_Type> substitutions,
     _FunctionType? rootFunction,
   ) {
-    if (type.isBottom || type.isTop) {
+    if (type.isBottom ||
+        type.isTop ||
+        type.isAbstractFunction ||
+        type.isAbstractRecord) {
       return type;
     } else if (type.isFutureOr) {
       return createNormalizedFutureOrType(
@@ -1395,7 +1398,11 @@ abstract class _TypeUniverse {
       // subtype of `T`.
       if (t.isFutureOr) {
         _FutureOrType tFutureOr = t.as<_FutureOrType>();
-        if (isSubtype(s, sEnv, tFutureOr.typeArgument, tEnv)) {
+        // A nullable `FutureOr<T>?` is the union of `T?` and `Future<T>?`.
+        final tTypeArgument = tFutureOr.isDeclaredNullable
+            ? tFutureOr.typeArgument.asNullable
+            : tFutureOr.typeArgument;
+        if (isSubtype(s, sEnv, tTypeArgument, tEnv)) {
           return true;
         }
       }
@@ -1422,7 +1429,11 @@ abstract class _TypeUniverse {
     // Right FutureOr:
     if (t.isFutureOr) {
       _FutureOrType tFutureOr = t.as<_FutureOrType>();
-      if (isSubtype(s, sEnv, tFutureOr.typeArgument, tEnv)) {
+      // A nullable `FutureOr<T>?` is the union of `T?` and `Future<T>?`.
+      final tTypeArgument = tFutureOr.isDeclaredNullable
+          ? tFutureOr.typeArgument.asNullable
+          : tFutureOr.typeArgument;
+      if (isSubtype(s, sEnv, tTypeArgument, tEnv)) {
         return true;
       }
       return isSubtype(s, sEnv, tFutureOr.asFuture, tEnv);
@@ -1431,8 +1442,8 @@ abstract class _TypeUniverse {
     // Left Promoted Variable does not apply at runtime.
 
     // Function Type / Function:
-    if (s.isFunction && t.isAbstractFunction) {
-      return true;
+    if (t.isAbstractFunction) {
+      return s.isFunction || s.isAbstractFunction;
     }
 
     if (s.isFunction && t.isFunction) {
@@ -1455,8 +1466,8 @@ abstract class _TypeUniverse {
     }
 
     // Records are subtypes of the `Record` type:
-    if (s.isRecord && t.isAbstractRecord) {
-      return true;
+    if (t.isAbstractRecord) {
+      return s.isRecord || s.isAbstractRecord;
     }
 
     // Interface Compositionality + Super-Interface:

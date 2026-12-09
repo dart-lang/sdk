@@ -268,7 +268,15 @@ class ByteSink implements Sink<List<int>> {
 int compareProcedures(Procedure a, Procedure b) {
   int i = "${a.fileUri}".compareTo("${b.fileUri}");
   if (i != 0) return i;
-  return a.fileOffset.compareTo(b.fileOffset);
+  i = a.fileOffset - b.fileOffset;
+  if (i != 0) return i;
+  i = (a.isSynthetic ? 1 : 0) - (b.isSynthetic ? 1 : 0);
+  if (i != 0) return i;
+  i = a.name.text.compareTo(b.name.text);
+  if (i != 0) return i;
+  i = a.kind.index - b.kind.index;
+  assert(i != 0, 'Cannot order $a vs $b'); // In case something changes.
+  return i;
 }
 
 List<Combinator>? toCombinators(List<CombinatorBuilder>? combinatorBuilders) {
@@ -296,33 +304,28 @@ final MetadataBuilder dummyMetadataBuilder = new MetadataBuilder(
 );
 final TypeBuilder dummyTypeBuilder = new FixedTypeBuilderImpl(
   dummyDartType,
-  dummyUri,
-  -1,
+  dummyUriOffset,
 );
 final CatchParameterBuilder dummyCatchParameterBuilder =
     new CatchParameterBuilder(
       modifiers: Modifiers.empty,
-      type: const ImplicitTypeBuilder(),
+      type: new ImplicitTypeBuilder(dummyUriOffset),
       name: '',
-      fileOffset: -1,
-      nameOffset: null,
-      fileUri: dummyUri,
+      uriOffset: dummyUriOffset,
     );
 final AnonymousMethodParameterBuilder dummyAnonymousMethodParameterBuilder =
     new AnonymousMethodParameterBuilder(
       modifiers: Modifiers.empty,
-      type: const ImplicitTypeBuilder(),
+      type: new ImplicitTypeBuilder(dummyUriOffset),
       name: '',
-      fileOffset: -1,
-      nameOffset: null,
-      fileUri: dummyUri,
+      uriOffset: dummyUriOffset,
       kind: FormalParameterKind.requiredPositional,
     );
 final FormalParameterBuilder dummyFormalParameterBuilder =
     new FormalParameterBuilder(
       kind: FormalParameterKind.requiredPositional,
       modifiers: Modifiers.empty,
-      type: const ImplicitTypeBuilder(),
+      type: new ImplicitTypeBuilder(dummyUriOffset),
       name: '',
       uriOffset: dummyUriOffset,
       nameOffset: null,
@@ -331,9 +334,9 @@ final FormalParameterBuilder dummyFormalParameterBuilder =
 final FunctionTypeParameterBuilder dummyFunctionTypeParameterBuilder =
     new FunctionTypeParameterBuilder(
       kind: FormalParameterKind.requiredPositional,
-      type: const ImplicitTypeBuilder(),
+      type: new ImplicitTypeBuilder(dummyUriOffset),
       name: '',
-      fileOffset: -1,
+      uriOffset: dummyUriOffset,
       isWildcard: false,
     );
 final NominalParameterBuilder dummyNominalVariableBuilder =
@@ -342,8 +345,6 @@ final NominalParameterBuilder dummyNominalVariableBuilder =
         name: NominalParameterBuilder.noNameSentinel,
         kind: TypeParameterKind.function,
         isWildcard: false,
-        fileOffset: -1,
-        fileUri: dummyUri,
         uriOffset: dummyUriOffset,
       ),
     );
@@ -362,8 +363,7 @@ final SourceStructuralParameterBuilder dummyStructuralVariableBuilder =
       new RegularStructuralParameterDeclaration(
         metadata: null,
         name: StructuralParameterBuilder.noNameSentinel,
-        fileOffset: -1,
-        fileUri: dummyUri,
+        uriOffset: dummyUriOffset,
         isWildcard: false,
       ),
     );

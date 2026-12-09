@@ -1,0 +1,49 @@
+library;
+import self as self;
+import "part_exports_lib1.dart" as par;
+import "part_exports_lib3.dart" as par2;
+
+import "org-dartlang-testcase:///part_exports_lib1.dart";
+
+static method libMain() → void {
+  par::lib1();
+  par::lib2();
+  par2::lib3();
+}
+
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/part_exports_lib2.dart:2:1: Error: The part-of directive must be the only directive in a part.
+// Try removing the other directives, or moving them to the library for which this is a part.
+// part of 'part_exports_lib1.dart';
+// ^^^^
+//
+// pkg/front_end/testcases/general/part_exports_lib2.dart:1:1: Error: The part-of directive must be the only directive in a part.
+// Try removing the other directives, or moving them to the library for which this is a part.
+// export 'part_exports_lib3.dart';
+// ^
+//
+import self as par;
+import "dart:core" as core;
+import "part_exports_lib3.dart" as par2;
+additionalExports = (par2::lib3)
+
+export "org-dartlang-testcase:///part_exports_lib3.dart";
+
+part part_exports_lib2.dart;
+static method lib1() → void {
+  core::print("hello from 1");
+}
+static method /* from org-dartlang-testcase:///part_exports_lib2.dart */ lib2() → void {
+  core::print("hello from 2");
+}
+
+library;
+import self as par2;
+import "dart:core" as core;
+
+static method lib3() → void {
+  core::print("hello from 3");
+}

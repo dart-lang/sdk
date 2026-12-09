@@ -79,13 +79,16 @@ class DebugSettings {
   final bool useSseForDebugBackend;
   final bool useSseForInjectedClient;
 
+  // ignore: remove_deprecations_in_breaking_versions
   @Deprecated('Use ddsConfiguration instead.')
   final bool spawnDds;
+  // ignore: remove_deprecations_in_breaking_versions
   @Deprecated('Use ddsConfiguration instead.')
   final int? ddsPort;
   final bool enableDevToolsLaunch;
   final bool launchDevToolsInNewWindow;
   final bool emitDebugEvents;
+  // ignore: remove_deprecations_in_breaking_versions
   @Deprecated(
     'Use ddsConfigurationInstead. DevTools will eventually only be '
     'served via DDS.',
@@ -96,17 +99,28 @@ class DebugSettings {
   final DartDevelopmentServiceConfiguration ddsConfiguration;
   final Duration? sseIgnoreDisconnect;
 
+  /// Optional predicate to allow additional cross-origin requests to the
+  /// injected client handler.
+  ///
+  /// Invoked with the lowercased, syntax-validated `http` or `https` `Origin`
+  /// header value when default same-authority and loopback checks do not match.
+  /// Does not bypass `Host` header validation.
+  final bool Function(String origin)? originCheck;
+
   const DebugSettings({
     this.enableDebugging = true,
     this.enableDebugExtension = false,
     this.useSseForDebugProxy = true,
     this.useSseForDebugBackend = true,
     this.useSseForInjectedClient = true,
+    // ignore: remove_deprecations_in_breaking_versions
     @Deprecated('Use ddsConfiguration instead.') this.spawnDds = true,
+    // ignore: remove_deprecations_in_breaking_versions
     @Deprecated('Use ddsConfiguration instead.') this.ddsPort,
     this.enableDevToolsLaunch = true,
     this.launchDevToolsInNewWindow = true,
     this.emitDebugEvents = true,
+    // ignore: remove_deprecations_in_breaking_versions
     @Deprecated(
       'Use ddsConfigurationInstead. DevTools will eventually only be '
       'served via DDS.',
@@ -116,5 +130,6 @@ class DebugSettings {
     this.urlEncoder,
     this.ddsConfiguration = const DartDevelopmentServiceConfiguration(),
     this.sseIgnoreDisconnect,
+    this.originCheck,
   });
 }

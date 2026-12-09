@@ -84,6 +84,40 @@ class PackageBuildFileUriResolverTest with ResourceProviderMixin {
     expect(workspace.isBlaze, isFalse);
   }
 
+  void test_pathToUri_pubWorkspace_generated() {
+    newPubspecYamlFile('/workspace3', '''
+name: _
+publish_to: none
+workspace:
+  - my
+''');
+    newPubspecYamlFile('/workspace3/my', '''
+name: my
+resolution: workspace
+''');
+
+    var config = PackageConfigFileBuilder();
+    config.add(name: '_', rootFolder: getFolder('/workspace3'));
+    config.add(name: 'my', rootFolder: getFolder('/workspace3/my'));
+    newPackageConfigJsonFile('/workspace3', config.toContent());
+
+    var workspace = PackageConfigWorkspace.find(
+      resourceProvider,
+      Packages.empty,
+      getFolder('/workspace3').path,
+    )!;
+
+    var resolver = PackageConfigFileUriResolver(workspace);
+
+    // The URI of a generated file is as if it was next to the source files.
+    expect(
+      resolver.pathToUri(
+        getFile('/workspace3/.dart_tool/build/generated/my/test/a.dart').path,
+      ),
+      toUri('/workspace3/my/test/a.dart'),
+    );
+  }
+
   void test_resolveAbsolute_fileUri() {
     var path = testFile.path;
     newFile(path, '');
@@ -453,6 +487,39 @@ class PackageConfigWorkspaceTest with ResourceProviderMixin {
     );
   }
 
+  void test_findFile_pubWorkspace_testGenerated() {
+    newPubspecYamlFile('/workspace3', '''
+name: _
+publish_to: none
+workspace:
+  - my
+''');
+    newPubspecYamlFile('/workspace3/my', '''
+name: my
+resolution: workspace
+''');
+
+    var config = PackageConfigFileBuilder();
+    config.add(name: '_', rootFolder: getFolder('/workspace3'));
+    config.add(name: 'my', rootFolder: getFolder('/workspace3/my'));
+    newPackageConfigJsonFile('/workspace3', config.toContent());
+
+    var workspace = PackageConfigWorkspace.find(
+      resourceProvider,
+      Packages.empty,
+      getFolder('/workspace3').path,
+    )!;
+
+    var file = newFile(
+      '/workspace3/.dart_tool/build/generated/my/test/a.dart',
+      '',
+    );
+    expect(
+      workspace.findFile(getFile('/workspace3/my/test/a.dart').path),
+      file,
+    );
+  }
+
   void test_findFile_test() {
     newFolder('/workspace/.dart_tool/build/generated/project/test');
     PackageConfigWorkspace workspace = _createWorkspace('/workspace', [
@@ -722,6 +789,28 @@ class PubPackageTest extends WorkspacePackageTest {
     );
   }
 
+  void test_findPackageFor_generated_dependency() {
+    newPubspecYamlFile('/workspace3', 'name: my');
+
+    var config = PackageConfigFileBuilder();
+    config.add(name: 'my', rootFolder: getFolder('/workspace3'));
+    config.add(name: 'dep', rootFolder: getFolder('/packages/dep'));
+    newPackageConfigJsonFile('/workspace3', config.toContent());
+
+    var workspace = PackageConfigWorkspace.find(
+      resourceProvider,
+      Packages.empty,
+      getFolder('/workspace3').path,
+    )!;
+
+    var package = workspace.findPackageFor(
+      getFile('/workspace3/.dart_tool/build/generated/dep/lib/a.dart').path,
+    );
+
+    // `dep` is not in the workspace.
+    expect(package, isNull);
+  }
+
   void test_findPackageFor_includedFile() {
     newFile('/workspace/project/lib/file.dart', '');
 
@@ -795,6 +884,66 @@ class PubPackageTest extends WorkspacePackageTest {
       ),
       isNull,
     );
+  }
+
+  void test_findPackageFor_pubWorkspace_generated() {
+    newPubspecYamlFile('/workspace3', '''
+name: _
+publish_to: none
+workspace:
+  - my
+''');
+    newPubspecYamlFile('/workspace3/my', '''
+name: my
+resolution: workspace
+''');
+
+    var config = PackageConfigFileBuilder();
+    config.add(name: '_', rootFolder: getFolder('/workspace3'));
+    config.add(name: 'my', rootFolder: getFolder('/workspace3/my'));
+    newPackageConfigJsonFile('/workspace3', config.toContent());
+
+    var workspace = PackageConfigWorkspace.find(
+      resourceProvider,
+      Packages.empty,
+      getFolder('/workspace3').path,
+    )!;
+
+    var package = workspace.findPackageFor(
+      getFile('/workspace3/.dart_tool/build/generated/my/lib/a.dart').path,
+    );
+    expect(package!.root, getFolder('/workspace3/my'));
+  }
+
+  void test_findPackageFor_pubWorkspace_generated_unknownPackage() {
+    newPubspecYamlFile('/workspace3', '''
+name: _
+publish_to: none
+workspace:
+  - my
+''');
+    newPubspecYamlFile('/workspace3/my', '''
+name: my
+resolution: workspace
+''');
+
+    var config = PackageConfigFileBuilder();
+    config.add(name: '_', rootFolder: getFolder('/workspace3'));
+    config.add(name: 'my', rootFolder: getFolder('/workspace3/my'));
+    newPackageConfigJsonFile('/workspace3', config.toContent());
+
+    var workspace = PackageConfigWorkspace.find(
+      resourceProvider,
+      Packages.empty,
+      getFolder('/workspace3').path,
+    )!;
+
+    var package = workspace.findPackageFor(
+      getFile('/workspace3/.dart_tool/build/generated/unknown/lib/a.dart').path,
+    );
+
+    // There is no such package, so this is just a file in the root package.
+    expect(package!.root, getFolder('/workspace3'));
   }
 
   void test_findPackageFor_unrelatedFile() {
@@ -883,6 +1032,51 @@ class PubPackageTest extends WorkspacePackageTest {
     );
   }
 
+  void test_isInTestDirectory_pubWorkspace_generated() {
+    newPubspecYamlFile('/workspace3', '''
+name: _
+publish_to: none
+workspace:
+  - my
+  - other
+''');
+    newPubspecYamlFile('/workspace3/my', '''
+name: my
+resolution: workspace
+''');
+    newPubspecYamlFile('/workspace3/other', '''
+name: other
+resolution: workspace
+''');
+
+    var config = PackageConfigFileBuilder();
+    config.add(name: '_', rootFolder: getFolder('/workspace3'));
+    config.add(name: 'my', rootFolder: getFolder('/workspace3/my'));
+    config.add(name: 'other', rootFolder: getFolder('/workspace3/other'));
+    newPackageConfigJsonFile('/workspace3', config.toContent());
+
+    var workspace = PackageConfigWorkspace.find(
+      resourceProvider,
+      Packages.empty,
+      getFolder('/workspace3').path,
+    )!;
+
+    var package = workspace.findPackageFor(
+      getFile('/workspace3/my/lib/a.dart').path,
+    )!;
+
+    bool isInTestDirectory(String path) {
+      return package.isInTestDirectory(getFile(path));
+    }
+
+    var generatedPath = '/workspace3/.dart_tool/build/generated';
+    expect(isInTestDirectory('$generatedPath/my/lib/a.dart'), isFalse);
+    expect(isInTestDirectory('$generatedPath/my/test/a.dart'), isTrue);
+
+    // Generated files of another package.
+    expect(isInTestDirectory('$generatedPath/other/test/a.dart'), isFalse);
+  }
+
   void test_packagesAvailableTo() {
     var libraryPath = convertPath('/workspace/lib/test.dart');
     var package = findPackage(libraryPath)!;
@@ -907,6 +1101,50 @@ class PubPackageTest extends WorkspacePackageTest {
     expect(isInPublicApi('$myPackageGeneratedPath/my/lib/a.dart'), isTrue);
     expect(isInPublicApi('$myPackageGeneratedPath/my/lib/src/a.dart'), isFalse);
     expect(isInPublicApi('$myPackageGeneratedPath/test/lib/a.dart'), isFalse);
+  }
+
+  void test_sourceIsInPublicApi_pubWorkspace_generated() {
+    newPubspecYamlFile('/workspace3', '''
+name: _
+publish_to: none
+workspace:
+  - my
+  - other
+''');
+    newPubspecYamlFile('/workspace3/my', '''
+name: my
+resolution: workspace
+''');
+    newPubspecYamlFile('/workspace3/other', '''
+name: other
+resolution: workspace
+''');
+
+    var config = PackageConfigFileBuilder();
+    config.add(name: '_', rootFolder: getFolder('/workspace3'));
+    config.add(name: 'my', rootFolder: getFolder('/workspace3/my'));
+    config.add(name: 'other', rootFolder: getFolder('/workspace3/other'));
+    newPackageConfigJsonFile('/workspace3', config.toContent());
+
+    var workspace = PackageConfigWorkspace.find(
+      resourceProvider,
+      Packages.empty,
+      getFolder('/workspace3').path,
+    )!;
+
+    var package = workspace.findPackageFor(
+      getFile('/workspace3/my/lib/a.dart').path,
+    )!;
+
+    bool isInPublicApi(String path) {
+      return package.sourceIsInPublicApi(FileSource(newFile(path, '')));
+    }
+
+    var generatedPath = '/workspace3/.dart_tool/build/generated';
+    expect(isInPublicApi('$generatedPath/my/lib/a.dart'), isTrue);
+    expect(isInPublicApi('$generatedPath/my/lib/src/a.dart'), isFalse);
+    expect(isInPublicApi('$generatedPath/my/test/a.dart'), isFalse);
+    expect(isInPublicApi('$generatedPath/other/lib/a.dart'), isFalse);
   }
 
   Source _sourceWithFileUri(String path) {

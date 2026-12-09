@@ -1,6 +1,6 @@
 (module $M
-  (type $#Top (struct
-    (field $#classId i32)))
+  (type $#Top (sub (struct
+    (field $#classId i32))))
   (type $BoxedInt (sub final $#Top (struct
     (field $#classId i32)
     (field $value i64))))
@@ -45,7 +45,7 @@
     else
       call $"ktrue implicit getter"
       if (result (ref null $BoxedInt))
-        i32.const 94
+        i32.const 58
         call $"intValue implicit getter"
         struct.new $BoxedInt
       else

@@ -228,8 +228,7 @@ class _PropertyInducingElementTypeInference
               contextType: UnknownInferredType.instance,
             );
           };
-        } else if (node is RegularFormalParameterImpl &&
-            node.functionTypedSuffix == null) {
+        } else if (node is RegularFormalParameterImpl) {
           _status = _InferenceStatus.inferred;
           return (
             type: _element.library.typeSystem.objectQuestion,

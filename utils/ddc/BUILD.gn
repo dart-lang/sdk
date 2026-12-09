@@ -313,6 +313,9 @@ template("package_kernel_outline") {
         ]
       }
     }
+    if (defined(invoker.args)) {
+      args += invoker.args
+    }
   }
 }
 
@@ -364,11 +367,13 @@ ddc_compile("expect_canary_ddc_js") {
 package_kernel_outline("js_outline") {
   package = "js"
   extra_libraries = [ "js_util" ]
+  args = [ "--deprecated-js-interop" ]
 }
 
 ddc_compile("js_stable_js") {
   package = "js"
   extra_libraries = [ "js_util" ]
+  args = [ "--deprecated-js-interop" ]
   canary = false
   modules = [
     "amd",
@@ -379,6 +384,7 @@ ddc_compile("js_stable_js") {
 ddc_compile("js_canary_js") {
   package = "js"
   extra_libraries = [ "js_util" ]
+  args = [ "--deprecated-js-interop" ]
   canary = true
   modules = [ "amd" ]
 }
@@ -386,6 +392,7 @@ ddc_compile("js_canary_js") {
 ddc_compile("js_canary_ddc_js") {
   package = "js"
   extra_libraries = [ "js_util" ]
+  args = [ "--deprecated-js-interop" ]
   canary = true
   modules = [ "ddc" ]
 }

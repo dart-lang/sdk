@@ -41,6 +41,32 @@ void f(List<int> list) {
 ''');
   }
 
+  test_assignmentToField_thenMethodCall() async {
+    // Known false negative: the left-hand side of a write to a field through
+    // implicit `this` has no element, so it does not match the getter `list`
+    // in the next statement. A formal parameter is reported, see
+    // `test_assignmentToLocalVariable_thenMethodCall`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  List<int> list = [];
+  void f(List<int> other) {
+    list = other;
+    list.clear();
+  }
+}
+''');
+  }
+
+  test_assignmentToLocalVariable_thenMethodCall() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(List<int> list, List<int> other) {
+  list = other;
+  [!list.clear();!]
+}
+''');
+  }
+
   test_consecutiveMethodCalls_thenDifferentTarget() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -60,6 +86,40 @@ abstract class D {
 ''');
   }
 
+  test_consecutivePropertyAccess() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(List<int> list) {
+  list.first;
+  [!list.last;!]
+}
+''');
+  }
+
+  test_consecutivePropertyAccess_nonSimpleTarget() async {
+    await assertNoDiagnostics(r'''
+class A {
+  B get b => B();
+}
+class B {
+  int get x => 0;
+  int get y => 0;
+}
+void f(A a) {
+  a.b.x;
+  a.b.y;
+}
+''');
+  }
+
+  test_consecutivePropertyAccess_nonSimpleTarget_generic() async {
+    await assertNoDiagnostics(r'''
+void f(List<List<int>> list) {
+  list.first.first;
+  list.first.last;
+}
+''');
+  }
+
   test_constInstantiation() async {
     await assertNoDiagnostics(r'''
 class A {
@@ -69,6 +129,15 @@ class A {
 void f() {
   const a = A();
   a.toString();
+}
+''');
+  }
+
+  test_invocationAssignsTargetVariable() async {
+    await assertNoDiagnostics(r'''
+void f(List<int> list, List<int> other) {
+  list.clear();
+  list.addAll(list = other);
 }
 ''');
   }
@@ -162,6 +231,39 @@ class A {
 
 class B {
   void callback(_) {}
+}
+''');
+  }
+
+  test_invocationReferencesNamedConstructor_instanceField() async {
+    // A reference to any executable element of the class that declares the
+    // field `list` is treated as a dependency. The identifier `named` resolves
+    // to the constructor `C.named`, so it is one. Compare with
+    // `test_invocationReferencesUnnamedConstructor_instanceField`.
+    await assertNoDiagnostics(r'''
+class C {
+  List<Object> list = [];
+  C.named();
+  void f() {
+    list.clear();
+    list.add(C.named());
+  }
+}
+''');
+  }
+
+  test_invocationReferencesUnnamedConstructor_instanceField() async {
+    // Unlike `C.named()`, `C()` has no constructor name identifier, and the
+    // type name `C` resolves to the class, not to an executable element. So it
+    // is not treated as a dependency. Compare with
+    // `test_invocationReferencesNamedConstructor_instanceField`.
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  List<Object> list = [];
+  void f() {
+    list.clear();
+    [!list.add(C());!]
+  }
 }
 ''');
   }
@@ -335,6 +437,20 @@ class C {
 
   test_switchCase() async {
     await assertDiagnosticsFromMarkup(r'''
+void f(int x, List<int> list) {
+  switch (x) {
+    case 1:
+      list.clear();
+      [!list.clear();!]
+      break;
+  }
+}
+''');
+  }
+
+  test_switchCase_language219() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart=2.19
 void f(int x, List<int> list) {
   switch (x) {
     case 1:

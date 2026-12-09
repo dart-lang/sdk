@@ -438,7 +438,7 @@ final class DevToolsServer implements drs.DevToolsServer {
         'appSizeBase': ?appSizeBase,
         'appSizeTest': ?appSizeTest,
       };
-      final url = Uri.parse(
+      var url = Uri.parse(
         devToolsUrl,
       ).replace(queryParameters: queryParameters).toString();
 
@@ -451,16 +451,10 @@ final class DevToolsServer implements drs.DevToolsServer {
       if (appSizeBase != null) {
         final startQueryParamIndex = url.indexOf('?');
         if (startQueryParamIndex != -1) {
-          final pageUrl =
+          url =
               '${url.substring(0, startQueryParamIndex)}'
               '/#/app-size'
               '${url.substring(startQueryParamIndex)}';
-          try {
-            await Chrome.start([pageUrl]);
-          } catch (e) {
-            print('Unable to launch Chrome: $e\n');
-          }
-          return server;
         }
       }
 

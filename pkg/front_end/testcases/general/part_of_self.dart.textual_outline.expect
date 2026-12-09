@@ -1,1 +1,3 @@
 part 'part_of_self.dart';
+
+void foo() {}

@@ -48,11 +48,11 @@ Future<void> testContentDoesNotMatchContentLength() async {
 Future<void> testRequestDefaults() async {
   final client = HttpClient();
 
-  // GET
-  {
+  // GET, HEAD, DELETE
+  for (final method in ["GET", "HEAD", "DELETE"]) {
     final server = await HttpServer.bind("127.0.0.1", 0);
     final req = await client.openUrl(
-      "GET",
+      method,
       Uri.parse("http://127.0.0.1:${server.port}/"),
     );
     Expect.equals(0, req.contentLength);
@@ -71,27 +71,22 @@ Future<void> testRequestDefaults() async {
     await server.close();
   }
 
-  // HEAD
-  {
+  // Writing a body to default GET/HEAD/DELETE without changing contentLength or
+  // enabling chunkedTransferEncoding fails.
+  for (final method in ["GET", "HEAD", "DELETE"]) {
     final server = await HttpServer.bind("127.0.0.1", 0);
     final req = await client.openUrl(
-      "HEAD",
+      method,
       Uri.parse("http://127.0.0.1:${server.port}/"),
     );
-    Expect.equals(0, req.contentLength);
-    Expect.isFalse(req.headers.chunkedTransferEncoding);
-    Expect.equals("0", req.headers.value("content-length"));
-    Expect.isNull(req.headers.value("transfer-encoding"));
-
-    final resFuture = req.close();
-    final serverReq = await server.first;
-    Expect.isNull(serverReq.headers.value(HttpHeaders.contentLengthHeader));
-    Expect.isNull(serverReq.headers.value(HttpHeaders.transferEncodingHeader));
-    Expect.equals(-1, serverReq.contentLength);
-    Expect.isFalse(serverReq.headers.chunkedTransferEncoding);
-    await serverReq.response.close();
-    await (await resFuture).drain();
-    await server.close();
+    req.write("hello");
+    try {
+      await req.close();
+      Expect.fail("Expected HttpException for $method with body by default");
+    } on HttpException {
+      req.abort();
+    }
+    await server.close(force: true);
   }
 
   // POST
@@ -102,9 +97,9 @@ Future<void> testRequestDefaults() async {
       Uri.parse("http://127.0.0.1:${server.port}/"),
     );
     Expect.equals(-1, req.contentLength);
-    Expect.isTrue(req.headers.chunkedTransferEncoding);
+    Expect.isFalse(req.headers.chunkedTransferEncoding);
     Expect.isNull(req.headers.value("content-length"));
-    Expect.equals("chunked", req.headers.value("transfer-encoding"));
+    Expect.isNull(req.headers.value("transfer-encoding"));
 
     req.write("hello");
     final resFuture = req.close();
@@ -267,8 +262,8 @@ Future<void> testNegativeOneContentLengthHeaders() async {
     Expect.isFalse(req.headers.chunkedTransferEncoding);
     Expect.equals("10", req.headers.value("content-length"));
     req.contentLength = -1;
-    Expect.isTrue(req.headers.chunkedTransferEncoding);
-    Expect.equals("chunked", req.headers.value("transfer-encoding"));
+    Expect.isFalse(req.headers.chunkedTransferEncoding);
+    Expect.isNull(req.headers.value("transfer-encoding"));
 
     req.write("hello");
     final resFuture = req.close();
@@ -286,11 +281,111 @@ Future<void> testNegativeOneContentLengthHeaders() async {
     await server.close();
   }
 
+  // POST with non-chunked Transfer-Encoding closed with no body drops
+  // Transfer-Encoding and sends Content-Length: 0.
+  {
+    final server = await HttpServer.bind("127.0.0.1", 0);
+    final req = await client.openUrl(
+      "POST",
+      Uri.parse("http://127.0.0.1:${server.port}/"),
+    );
+    req.headers.add(HttpHeaders.transferEncodingHeader, "gzip");
+    final resFuture = req.close();
+    final serverReq = await server.first;
+    Expect.equals(
+      "0",
+      serverReq.headers.value(HttpHeaders.contentLengthHeader),
+    );
+    Expect.isNull(serverReq.headers.value(HttpHeaders.transferEncodingHeader));
+    Expect.equals(0, serverReq.contentLength);
+    await serverReq.drain();
+    await serverReq.response.close();
+    await (await resFuture).drain();
+    await server.close();
+  }
+
   client.close();
+}
+
+Future<void> testMustBeAbsentRequests() async {
+  // contentLength = 0 and negative contentLength values omit Content-Length
+  // without error.
+  {
+    final client = HttpClient();
+    try {
+      for (final method in ["TRACE", "CONNECT"]) {
+        for (final cl in [0, -2]) {
+          final server = await HttpServer.bind("127.0.0.1", 0);
+          final req = await client.openUrl(
+            method,
+            Uri.parse("http://127.0.0.1:${server.port}/"),
+          );
+          req.contentLength = cl;
+          final resFuture = req.close();
+          final serverReq = await server.first;
+          Expect.isNull(
+            serverReq.headers.value(HttpHeaders.contentLengthHeader),
+          );
+          Expect.isNull(
+            serverReq.headers.value(HttpHeaders.transferEncodingHeader),
+          );
+          Expect.equals(-1, serverReq.contentLength);
+          Expect.isFalse(serverReq.headers.chunkedTransferEncoding);
+          await serverReq.response.close();
+          await (await resFuture).drain();
+          await server.close();
+        }
+      }
+    } finally {
+      // Successful CONNECT keeps the tunnel socket open until force-closed.
+      client.close(force: true);
+    }
+  }
+
+  // Positive contentLength, Transfer-Encoding (chunked or non-chunked), and
+  // non-empty body fail asynchronously via close() and done without leaking
+  // the connection (no req.abort() or force-close needed).
+  {
+    final client = HttpClient();
+    for (final method in ["TRACE", "CONNECT"]) {
+      for (final setup in [
+        (HttpClientRequest req) => req.contentLength = 10,
+        (HttpClientRequest req) => req.headers.chunkedTransferEncoding = true,
+        (HttpClientRequest req) =>
+            req.headers.add(HttpHeaders.transferEncodingHeader, "gzip"),
+        (HttpClientRequest req) => req.write("hello"),
+      ]) {
+        final server = await HttpServer.bind("127.0.0.1", 0);
+        final uri = Uri.parse("http://127.0.0.1:${server.port}/");
+        final req = await client.openUrl(method, uri);
+        setup(req);
+
+        // Must return a rejected Future (not throw synchronously).
+        Object? closeError;
+        await req.close().then<void>(
+          (_) => Expect.fail("Expected HttpException for $method"),
+          onError: (Object e) => closeError = e,
+        );
+        Expect.isTrue(closeError is HttpException);
+        Expect.equals(uri, (closeError as HttpException).uri);
+
+        Object? doneError;
+        await req.done.then<void>(
+          (_) => Expect.fail("Expected HttpException on done for $method"),
+          onError: (Object e) => doneError = e,
+        );
+        Expect.isTrue(doneError is HttpException);
+
+        await server.close();
+      }
+    }
+    client.close();
+  }
 }
 
 Future<void> main() async {
   await testContentDoesNotMatchContentLength();
   await testRequestDefaults();
   await testNegativeOneContentLengthHeaders();
+  await testMustBeAbsentRequests();
 }

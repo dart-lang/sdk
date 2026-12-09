@@ -174,6 +174,7 @@ final class Simplification extends Pass
       for (int i = 0, n = instr.inputCount; i < n; ++i) {
         replacement.setInputAt(i, instr.inputDefAt(i));
       }
+      instr.copyImplicitInputsTo(replacement);
       return replacement;
     }
     return instr;
@@ -193,6 +194,9 @@ final class Simplification extends Pass
 
   @override
   Instruction visitStoreLocal(StoreLocal instr) => instr;
+
+  @override
+  Instruction visitExceptionalInput(ExceptionalInput instr) => instr;
 
   @override
   Instruction visitLoadInstanceField(LoadInstanceField instr) => instr;
@@ -330,6 +334,7 @@ final class Simplification extends Pass
           : input as Definition;
       replacement.setInputAt(i, inputDef);
     }
+    instr.copyImplicitInputsTo(replacement);
     return replacement;
   }
 
@@ -372,6 +377,15 @@ final class Simplification extends Pass
 
   @override
   Instruction visitReachabilityFence(ReachabilityFence instr) => instr;
+
+  @override
+  Instruction visitInterruptCheck(InterruptCheck instr) => instr;
+
+  @override
+  Instruction visitFfiNativeAddress(FfiNativeAddress instr) => instr;
+
+  @override
+  Instruction visitFfiCall(FfiCall instr) => instr;
 
   @override
   Instruction visitParallelMove(ParallelMove instr) => instr;

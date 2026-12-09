@@ -64,6 +64,8 @@ static extension-member method Extension|set#setterWithClosure(lowered final sel
   }
   #this.{self::Class::field} = abs(value){(dynamic) → dynamic} as{TypeError,ForDynamic} core::int;
 }
+static extension-member method Extension|get#testInternal(lowered final self::Class #this) → () → dynamic
+  return () → dynamic => self::Extension|testInternal(#this);
 static extension-member method Extension|testInternal(lowered final self::Class #this) → dynamic {
   self::expect(1.{core::int::unary-}(){() → core::int}, #this.{self::Class::field}{core::int});
   self::Extension|set#simpleSetter(#this, 0);
@@ -90,8 +92,6 @@ static extension-member method Extension|testInternal(lowered final self::Class 
   self::expect(4.{core::int::unary-}(){() → core::int}, let final core::int #t11 = 4.{core::int::unary-}(){() → core::int} in let final void #t12 = self::Extension|set#setterWithClosure(#this, #t11) in #t11);
   self::expect(4, #this.{self::Class::field}{core::int});
 }
-static extension-member method Extension|get#testInternal(lowered final self::Class #this) → () → dynamic
-  return () → dynamic => self::Extension|testInternal(#this);
 static extension-member method GenericExtension|set#setter<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|set#setter::T%> #this, self::GenericExtension|set#setter::T% value) → void {}
 static method main() → dynamic {
   self::Class c = new self::Class::•(1.{core::int::unary-}(){() → core::int});

@@ -19,7 +19,7 @@ import 'package:analysis_server/src/protocol_server.dart'
     as server
     hide AnalysisError;
 import 'package:analysis_server/src/services/completion/dart/dart_completion_suggestion.dart';
-import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/snippets/snippet.dart';
 import 'package:analysis_server/src/utilities/extensions/list.dart';
 import 'package:analysis_server/src/utilities/extensions/string.dart';
@@ -42,6 +42,10 @@ import 'package:path/path.dart' as path;
 
 const languageSourceName = 'dart';
 
+/// The multiplier applied to [PreciseRelevance] scores before converting them
+/// to integer `sortText` strings, preserving 3 decimal places of precision.
+const _sortTextScale = 1000;
+
 /// A regex used for splitting the display text in a completion so that
 /// filterText only includes the symbol name and not any additional text (such
 /// as parens, ` => `). Match `=>` but not `==` (which may appear in overrides).
@@ -63,9 +67,12 @@ final diagnosticTagsForErrorCode = <String, List<lsp.DiagnosticTag>>{
   ],
 };
 
-/// The value to subtract relevance from to get the correct sortText for a
-/// completion item.
-final sortTextMaxValue = int.parse('9' * maximumRelevance.toString().length);
+/// The value to subtract scaled relevance from to get the correct sortText for
+/// a completion item.
+final sortTextMaxValue = int.parse(
+  '9' *
+      PreciseRelevance.maximum.scaleAndRound(_sortTextScale).toString().length,
+);
 
 /// Pattern for docComplete text on completion items that can be upgraded to
 /// the "detail" field so that it can be shown more prominently by clients.
@@ -948,20 +955,22 @@ ChangeAnnotation? recordEditAnnotation(
 /// Converts a numeric relevance to a sortable string.
 ///
 /// The servers relevance value is a number with highest being best. LSP uses a
-/// a string sort on the `sortText` field. Subtracting the relevance from a
-/// large number will produce text that will sort correctly.
+/// string sort on the `sortText` field. Multiplying by [_sortTextScale] and
+/// subtracting from a large number with the same number of digits ensures
+/// higher scores sort first while preserving fractional precision as an integer
+/// string.
 ///
-/// Relevance can be 0, so it's important to subtract from a number like 999
-/// and not 1000 or the 0 relevance items will sort at the top instead of the
+/// Relevance can be 0, so it's important to subtract from a number like 9999999
+/// and not 1000000 or the 0 relevance items will sort at the top instead of the
 /// bottom.
 ///
-/// 1000000 -> 9999999 - 1000000 -> 8 999 999
-///     555 -> 9999999 -     555 -> 9 999 444
-///      10 -> 9999999 -      10 -> 9 999 989
-///       1 -> 9999999 -       1 -> 9 999 998
-///       0 -> 9999999 -       0 -> 9 999 999
-String relevanceToSortText(int relevance) =>
-    (sortTextMaxValue - relevance).toString();
+///    1000 -> 9999999 - 1000000 -> 8999999
+///   524.5 -> 9999999 -  524500 -> 9475499
+///      10 -> 9999999 -   10000 -> 9989999
+///       1 -> 9999999 -    1000 -> 9998999
+///       0 -> 9999999 -       0 -> 9999999
+String relevanceToSortText(PreciseRelevance relevance) =>
+    (sortTextMaxValue - relevance.scaleAndRound(_sortTextScale)).toString();
 
 /// Creates a [lsp.SnippetTextEdit] for a set of edits using Linked Edit
 /// Groups.
@@ -1403,7 +1412,15 @@ lsp.CompletionItem toCompletionItem(
     deprecated: supportsCompletionDeprecatedFlag && suggestion.isDeprecated
         ? true
         : null,
-    sortText: relevanceToSortText(suggestion.relevance),
+    sortText: relevanceToSortText(
+      // We only have ints here, but this code is now only used by YAML
+      // completions (which don't have precise relevance).
+      // TODO(dantup): Try to consolidate this with the other completion
+      //  mapping code (or at least remove all the parts not required by
+      //  the simple YAML completions and inline it into the YAML completion
+      //  handling code).
+      PreciseRelevance.fromInt(suggestion.relevance),
+    ),
     filterText: filterText.orNullIfSameAs(
       label,
     ), // filterText uses label if not set

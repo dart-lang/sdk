@@ -48,7 +48,7 @@ class ConstantEvaluationConfiguration {
   /// these constant expressions.
   ///
   /// A similar issue happens for enum values, which are desugared into
-  /// synthetic [ConstructorInvocation], which never had any offsets.
+  /// synthetic [TypeQualifiedConstructorInvocation], which never had any offsets.
   /// So, we remember that any errors should be reported at the corresponding
   /// [EnumConstantDeclaration2]s.
   void addErrorNode({
@@ -176,7 +176,7 @@ class ConstantEvaluationEngine {
       // it has neither a value nor evaluation errors.
       var expression = constant.annotationAst.expression;
       var isValid = switch (expression) {
-        ConstructorInvocationImpl(:var constructorReference) =>
+        TypeQualifiedConstructorInvocationImpl(:var constructorReference) =>
           constructorReference.element?.isConst ?? false,
         NameExpressionImpl(:var resolution) =>
           resolution?.element?.denotesConstantVariable ?? false,
@@ -801,36 +801,6 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
   }
 
   @override
-  Constant visitConstructorInvocation(
-    covariant ConstructorInvocationImpl node,
-  ) {
-    if (!node.isConst) {
-      // TODO(srawlins): Use a specific error code.
-      // https://github.com/dart-lang/sdk/issues/47061
-      return InvalidConstant.genericError(node: node);
-    }
-    var constructor = node.constructorReference.element;
-    if (constructor == null) {
-      // Couldn't resolve the constructor so we can't compute a value.  No
-      // problem - the error has already been reported.
-      // TODO(kallentu): Use a better error code for this.
-      return InvalidConstant.forEntity(
-        entity: node,
-        locatableDiagnostic: diag.invalidConstant,
-      );
-    }
-
-    return _evaluationEngine.evaluateAndFormatErrorsInConstructorCall(
-      _library,
-      node,
-      constructor.returnType.typeArguments,
-      node.argumentList.arguments2,
-      constructor,
-      this,
-    );
-  }
-
-  @override
   Constant visitConstructorTearOff(ConstructorTearOff node) {
     var constructorFunctionType = node.typeOrThrow;
     if (constructorFunctionType is! FunctionTypeImpl) {
@@ -1307,6 +1277,36 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
 
   @override
   Constant visitTypeLiteral(TypeLiteral node) => evaluateConstant(node.type);
+
+  @override
+  Constant visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node,
+  ) {
+    if (!node.isConst) {
+      // TODO(srawlins): Use a specific error code.
+      // https://github.com/dart-lang/sdk/issues/47061
+      return InvalidConstant.genericError(node: node);
+    }
+    var constructor = node.constructorReference.element;
+    if (constructor == null) {
+      // Couldn't resolve the constructor so we can't compute a value.  No
+      // problem - the error has already been reported.
+      // TODO(kallentu): Use a better error code for this.
+      return InvalidConstant.forEntity(
+        entity: node,
+        locatableDiagnostic: diag.invalidConstant,
+      );
+    }
+
+    return _evaluationEngine.evaluateAndFormatErrorsInConstructorCall(
+      _library,
+      node,
+      constructor.returnType.typeArguments,
+      node.argumentList.arguments2,
+      constructor,
+      this,
+    );
+  }
 
   @override
   Constant visitUnaryOperatorInvocation(UnaryOperatorInvocation node) {
@@ -2084,7 +2084,7 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
           return diag.nonConstantDefaultValueFromDeferredLibrary;
         } else if (current is IfElement && current.expression2 == node) {
           return diag.ifElementConditionFromDeferredLibrary;
-        } else if (current is ConstructorInvocation) {
+        } else if (current is TypeQualifiedConstructorInvocation) {
           // The arguments of an annotation are the arguments of its
           // constructor invocation.
           if (current.parent2 is Annotation) {
@@ -3574,7 +3574,7 @@ class _ConstructorInvocationEvaluator {
   }) {
     if (!constructor.isConst) {
       Token? keyword;
-      if (node is ConstructorInvocation) {
+      if (node is TypeQualifiedConstructorInvocation) {
         keyword = node.keyword;
       } else if (node is DotShorthandConstructorInvocation2) {
         keyword = node.constKeyword;

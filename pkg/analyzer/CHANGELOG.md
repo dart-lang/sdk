@@ -1,9 +1,30 @@
 ## 14.8.0-dev
 
+* Added `ClassElement.directSubtypesOfSealed`, the classes, enums, and mixins in the library of a sealed class that have
+  it as a direct supertype, as used by the exhaustiveness analysis, or `null` if the class is not sealed.
+  See https://github.com/dart-lang/sdk/issues/65121.
+* Added `InterfaceType.fields`, the fields declared in the type's element with the type arguments substituted, like
+  `InterfaceType.getters`, `methods`, and `setters`.
+  See https://github.com/dart-lang/sdk/issues/65148.
 * A V1 `FunctionExpressionInvocation` or `PostfixExpression` that begins a cascade section, as in `a..b(0)(1)` or
   `a..b!`, begins at the cascade operator again, as do the nodes that contain it, such as `PropertyAccess` in `a..b!.c`.
   So its `offset`, `beginToken`, and `toSource()` include `..` or `?..`. This was a regression in 14.2.0 for
   `PostfixExpression`, and in 14.4.0 for `FunctionExpressionInvocation`, through 14.7.0.
+* `LibraryElement.documentationComment` is read only from the `library` directive, as the Dart documentation comment
+  specification says. Previously, it was read from the first directive of any kind, so a doc comment before the first
+  `import`, `export`, or `part` directive of a library without a `library` directive was returned, and a doc comment
+  before a `library` directive that is not the first directive was ignored.
+  See https://github.com/dart-lang/sdk/issues/64700.
+* Dartdoc templates in comments on `import`, `export`, `part`, and `part of` directives are no longer collected for
+  macro expansion. Templates in documentation comments on `library` directives, declarations, and members remain supported.
+* Dartdoc templates in documentation comments on declaring formal parameters of primary constructors, including the
+  representation of an extension type, are collected for macro expansion. These comments document the declared fields.
+* `ContextRoot.excluded` is unmodifiable. Previously, files and directories added to it were excluded from analysis.
+  `ContextRoot.isAnalyzed` requires an absolute and normalized path, as documented for the other paths of `ContextRoot`.
+* Deprecated the methods `logLogEntry`, `logNotification`, `logRequest`,
+  `logResponse`, `logVersion`, and  `logWatchEvent` in the class
+  `InstrumentationService` and its subclasses. These were only used by the
+  analysis server, which now uses `SessionListener` to log events.
 
 ## 14.7.0
 

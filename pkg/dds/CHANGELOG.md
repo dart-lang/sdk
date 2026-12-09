@@ -1,6 +1,34 @@
-# 5.5.0-wip
+# 6.0.0
 
-- Require devtools_shared ^14.0.0
+- **Breaking change:** DDS now validates `Host` and `Origin` headers on all
+  HTTP, WebSocket, and SSE requests. The DevTools server validates them on
+  `api/*` requests, falling back to `Sec-Fetch-Site` when `Origin` is omitted.
+  Disallowed requests are rejected with `403 Forbidden`. To opt out, pass
+  `--disable-service-origin-check` to `dart development-service` or the
+  DevTools server, or `disableServiceOriginCheck: true` to
+  `DartDevelopmentService.startDartDevelopmentService` or
+  `DevToolsServer.serveDevTools`.
+- **Breaking change:** Require `package:sse` `^5.0.0` (validates `Origin` and
+  `Sec-Fetch-Site` headers on SSE connections and uses 192-bit `Random.secure()`
+  client session IDs).
+- **Breaking change:** Require `package:devtools_shared` `^15.0.0`.
+- Updated `package:vm_service` constraint to `>=15.1.0 <16.0.0`.
+- Migrated DAP adapters to `package:dap_adapters` (`^1.1.0`);
+  `package:dds/dap.dart` now re-exports
+  `package:dap_adapters/dap_adapters.dart`.
+- Added optional `details` parameter to
+  `DartDevelopmentServiceException.failedToStart`.
+- Improved `DartDevelopmentServiceLauncher` to drain `stdout`/`stderr`, parse
+  `stderr` line-by-line with error details on failure, and preserve `wss`/`sses`
+  schemes in `wsUri` and `sseUri`.
+- Updated DTD isolate launching to support
+  `dart_tooling_daemon_aot_product.dart.snapshot` and avoid double-completing on
+  error.
+- Isolated headless Chrome launches in `DevToolsServer.launchDevTools` with a
+  temporary `--user-data-dir`, ephemeral `--remote-debugging-port=0`, and
+  drained stdio.
+- Improved 404 messages when DevTools static assets cannot be read to name the
+  missing file and directory.
 
 # 5.4.0
 

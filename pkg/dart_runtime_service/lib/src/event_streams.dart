@@ -13,6 +13,7 @@ import 'package:vm_service/vm_service.dart';
 
 import 'clients.dart';
 import 'dart_runtime_service_backend.dart';
+import 'logging_repository.dart';
 import 'rpc_exceptions.dart';
 import 'utils.dart';
 
@@ -185,6 +186,20 @@ abstract interface class EventStreamMethods {
   /// Returns true if there are any clients currently subscribed to [streamId].
   bool hasListeners(String streamId);
 
+  /// Retrieves the recorded event history for [stream], or `null` if history
+  /// is not tracked for [stream].
+  List<Map<String, Object?>>? getStreamHistory(String stream);
+
+  /// Returns the buffer size of the [stream] history repository, or `0` if
+  /// history is not tracked for [stream].
+  int getStreamHistorySize(String stream);
+
+  /// Sets the buffer size of the [stream] history repository.
+  void setStreamHistorySize(String stream, int size);
+
+  /// Clears all recorded events across all stream history repositories.
+  void clearStreamHistory();
+
   /// Cleanup stream subscriptions for `client` when it has disconnected.
   Future<void> onClientDisconnect(Client client);
 }
@@ -200,9 +215,49 @@ class EventStreamManager implements EventStreamMethods {
   final DartRuntimeServiceBackend _backend;
   late final clients = _clientsGetter();
 
+  late final _historyRepositories = <String, LoggingRepository>{
+    for (final stream in _backend.historyStreams) stream: LoggingRepository(),
+  };
+
   @override
   bool hasListeners(String streamId) {
     return streamListeners[streamId]?.isNotEmpty ?? false;
+  }
+
+  @override
+  List<Map<String, Object?>>? getStreamHistory(String stream) {
+    final repo = _historyRepositories[stream];
+    if (repo == null) {
+      return null;
+    }
+    return <Map<String, Object?>>[
+      for (final event in repo())
+        event[StreamEvent.kEvent]! as Map<String, Object?>,
+    ];
+  }
+
+  @override
+  int getStreamHistorySize(String stream) {
+    final repo = _historyRepositories[stream];
+    return repo?.bufferSize ?? 0;
+  }
+
+  @override
+  void setStreamHistorySize(String stream, int size) {
+    final repo = _historyRepositories[stream];
+    if (repo == null) {
+      throw json_rpc.RpcException.invalidParams(
+        "'$stream' stream history is not enabled.",
+      );
+    }
+    repo.resize(size);
+  }
+
+  @override
+  void clearStreamHistory() {
+    for (final repo in _historyRepositories.values) {
+      repo.clear();
+    }
   }
 
   @visibleForTesting
@@ -230,6 +285,12 @@ class EventStreamManager implements EventStreamMethods {
     required Object data,
     Client? excludedClient,
   }) {
+    if (_historyRepositories[streamId] case final loggingRepo?) {
+      if (data case final StreamEvent event) {
+        loggingRepo.add(event.toJson());
+      }
+    }
+
     final streamLogger = Logger('${_logger.name} ($streamId)');
     if (streamListeners.containsKey(streamId)) {
       final listeners = streamListeners[streamId]!;
@@ -321,14 +382,22 @@ class EventStreamManager implements EventStreamMethods {
       // Tell the backend to start sending events for this stream if this is the
       // first listener.
       if (listeners == null || listeners.isEmpty) {
-        final success = await (_pendingStreamListens[streamId] ??=
-            Future<bool>.sync(
-              () => _backend.onStreamListen(streamId: streamId, params: params),
-            ).whenComplete(() {
-              // Use a block body so `remove` does not return the completing
-              // Future itself to `whenComplete`, which would deadlock.
-              _pendingStreamListens.remove(streamId);
-            }));
+        final pendingListen = _pendingStreamListens[streamId];
+        final bool success;
+        if (pendingListen != null) {
+          success = await pendingListen;
+        } else {
+          try {
+            final listenFuture = _backend.onStreamListen(
+              streamId: streamId,
+              params: params,
+            );
+            _pendingStreamListens[streamId] = listenFuture;
+            success = await listenFuture;
+          } finally {
+            unawaited(_pendingStreamListens.remove(streamId));
+          }
+        }
         if (!success) {
           client.logger.warning(
             'Attempted to subscribe to an invalid stream ID: $streamId.',
@@ -343,6 +412,7 @@ class EventStreamManager implements EventStreamMethods {
         RpcException.streamAlreadySubscribed.throwException();
       }
       listeners.add(client);
+      _historyRepositories[streamId]?.sendHistoricalLogs(client);
       if (streamId == EventStreams.kService) {
         // Send all previously registered service extensions when a client
         // subscribes to the Service stream.

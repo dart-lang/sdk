@@ -1,0 +1,11 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/part_dart_core_ai.dart:5:6: Error: Can't use 'org-dartlang-untranslatable-uri:dart%3Acore' as a part, because it has no 'part of' declaration.
+// part 'dart:core';
+//      ^
+//
+import self as self;
+
+part dart:core /* not included */;

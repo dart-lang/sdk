@@ -99,7 +99,7 @@ import 'package:analysis_server/src/services/completion/completion_state.dart';
 import 'package:analysis_server/src/services/execution/execution_context.dart';
 import 'package:analysis_server/src/services/flutter/widget_descriptions.dart';
 import 'package:analysis_server/src/services/refactoring/legacy/refactoring_manager.dart';
-import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analysis_server/src/status/performance_logger.dart';
 import 'package:analysis_server/src/utilities/extensions/resource_provider.dart';
 import 'package:analysis_server/src/utilities/process.dart';
@@ -109,7 +109,6 @@ import 'package:analyzer/dart/analysis/session.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/exception/exception.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/instrumentation/instrumentation.dart';
 import 'package:analyzer/src/analysis_options/analysis_options.dart';
 import 'package:analyzer/src/dart/analysis/status.dart' as analysis;
 import 'package:analyzer/src/generated/sdk.dart';
@@ -157,9 +156,9 @@ class AnalysisServerOptions {
   /// stable, although it then doesn't benchmark that code.
   bool? disableFileByteStore;
 
-  /// Whether to use the experimental single-file persistent byte store.
+  /// Whether to use the single-file persistent byte store.
   /// Ignored when [disableFileByteStore] is `true` or a byte store is supplied.
-  bool useSingleFileByteStore = false;
+  bool useSingleFileByteStore = true;
 
   /// The path to the package config file override.
   /// If `null`, then the default discovery mechanism is used.
@@ -191,7 +190,13 @@ class AnalysisServerOptions {
   /// Whether to enable fine-grained dependencies.
   bool withFineDependencies = false;
 
-  bool usePlugins = true;
+  bool? usePlugins = true;
+
+  bool trustPlugins = false;
+
+  bool alwaysTrustPlugins = false;
+
+  bool neverTrustPlugins = false;
 }
 
 /// Instances of the class [LegacyAnalysisServer] implement a server that
@@ -322,6 +327,10 @@ class LegacyAnalysisServer extends AnalysisServer {
   /// notifications should be sent.
   Map<AnalysisService, Set<String>> analysisServices = {};
 
+  /// The paths of files for which [ResolvedUnitResult] was produced since
+  /// the last idle state.
+  final Set<String> _filesResolvedSinceLastIdle = {};
+
   /// The most recently registered set of client capabilities. The default is to
   /// have no registered requests and no additional capabilities.
   ///
@@ -412,8 +421,7 @@ class LegacyAnalysisServer extends AnalysisServer {
     DartSdkManager sdkManager,
     AnalyticsManager analyticsManager,
     CrashReportingAttachmentsBuilder crashReportingAttachmentsBuilder,
-    InstrumentationService instrumentationService,
-    SessionLogger sessionLogger, {
+    SessionListener sessionListener, {
     http.Client? httpClient,
     ProcessRunner? processRunner,
     super.requestStatistics,
@@ -436,8 +444,7 @@ class LegacyAnalysisServer extends AnalysisServer {
          analyticsManager,
          crashReportingAttachmentsBuilder,
          baseResourceProvider,
-         instrumentationService,
-         sessionLogger,
+         sessionListener,
          httpClient,
          processRunner,
          NotificationManager(channel, baseResourceProvider.pathContext),
@@ -706,24 +713,24 @@ class LegacyAnalysisServer extends AnalysisServer {
         } else {
           // There is no response to carry an error back to the client, so an
           // unknown notification can only be logged.
-          instrumentationService.logError(
-            'Unknown notification ${notification.event}',
-          );
-          sessionLogger.logException(
+          sessionListener.logException(
             exception: 'Unknown notification ${notification.event}',
           );
         }
         completer.complete();
       },
       (exception, stackTrace) {
-        instrumentationService.logException(
-          FatalException(
-            'Failed to handle notification: ${notification.event}',
-            exception,
-            stackTrace,
-          ),
-          null,
-          crashReportingAttachmentsBuilder.forException(exception),
+        var fatalException = FatalException(
+          'Failed to handle notification: ${notification.event}',
+          exception,
+          stackTrace,
+        );
+        var attachments = crashReportingAttachmentsBuilder.forException(
+          exception,
+        );
+        sessionListener.logException(
+          exception: fatalException,
+          attachments: attachments,
         );
         completer.complete();
       },
@@ -798,12 +805,7 @@ class LegacyAnalysisServer extends AnalysisServer {
           var attachments = crashReportingAttachmentsBuilder.forException(
             exception,
           );
-          instrumentationService.logException(
-            fatalException,
-            null,
-            attachments,
-          );
-          sessionLogger.logException(
+          sessionListener.logException(
             exception: fatalException,
             attachments: attachments,
           );
@@ -849,11 +851,6 @@ class LegacyAnalysisServer extends AnalysisServer {
   /// code paths.
   void initializeLspOverLegacy() {
     sendLspNotifications = true;
-  }
-
-  @override
-  void notifyFlutterWidgetDescriptions(String path) {
-    flutterWidgetDescriptions.flush();
   }
 
   /// Send the given LSP [notification] to the client.
@@ -1143,7 +1140,7 @@ class LegacyAnalysisServer extends AnalysisServer {
     // that the shutdown response can be sent and logged.
     unawaited(
       Future(() {
-        instrumentationService.shutdown();
+        sessionListener.shutdown();
         channel.close();
       }),
     );
@@ -1226,7 +1223,7 @@ class LegacyAnalysisServer extends AnalysisServer {
       // analyzed. Add it to driver to which it should have been added.
       contextManager.getDriverFor(file)?.addFile(file);
 
-      notifyFlutterWidgetDescriptions(file);
+      flutterWidgetDescriptions.flush();
 
       // TODO(scheglov): implement other cases
     });
@@ -1291,7 +1288,7 @@ class LegacyAnalysisServer extends AnalysisServer {
         sendAnalysisNotificationAnalyzedFiles(this);
       }
       _scheduleAnalysisImplementedNotification();
-      filesResolvedSinceLastIdle.clear();
+      _filesResolvedSinceLastIdle.clear();
     }
     // Only send status when subscribed.
     if (!serverServices.contains(ServerService.STATUS)) {
@@ -1320,7 +1317,7 @@ class LegacyAnalysisServer extends AnalysisServer {
       return;
     }
 
-    var toSend = subscribed.intersection(filesResolvedSinceLastIdle);
+    var toSend = subscribed.intersection(_filesResolvedSinceLastIdle);
     if (toSend.isEmpty) {
       return;
     }
@@ -1376,6 +1373,12 @@ class ServerContextManagerCallbacks
   }
 
   @override
+  void broadcastWatchEvent(WatchEvent event) {
+    analysisServer.flutterWidgetDescriptions.flush();
+    super.broadcastWatchEvent(event);
+  }
+
+  @override
   void flushResults(List<String> files) {
     sendAnalysisNotificationFlushResults(analysisServer, files);
   }
@@ -1383,6 +1386,7 @@ class ServerContextManagerCallbacks
   @override
   void handleResolvedUnitResult(ResolvedUnitResult result) {
     var path = result.path;
+    analysisServer._filesResolvedSinceLastIdle.add(path);
 
     var unit = result.unit;
     if (analysisServer._hasAnalysisServiceSubscription(

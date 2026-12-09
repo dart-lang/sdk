@@ -30,6 +30,7 @@ abstract class AbstractLspAnalysisServerIntegrationTest
         LspNotificationsMixin,
         LspAnalysisServerTestMixin {
   final List<String> vmArgs = [];
+  final List<String> serverArgs = [];
   LspServerClient? client;
   InstrumentationService? instrumentationService;
   final Map<Either2<int, String>, Completer<ResponseMessage>> _completers = {};
@@ -208,6 +209,7 @@ abstract class AbstractLspAnalysisServerIntegrationTest
       vmArgs: vmArgs,
       additionalServerArgs: [
         '--instrumentation-log-file=${instrumentationLogFilePath.path}',
+        ...serverArgs,
       ],
     );
     client.serverToClient.listen((message) {
@@ -293,11 +295,18 @@ class LspServerClient {
       throw Exception('Process already started');
     }
 
-    var dartBinary = path.join(dartSdkPath, 'bin', 'dart');
-    var serverPath = await getAnalysisServerPath(dartSdkPath);
+    var sdkPath = SdkPath(dartSdkPath);
+    var useKernel = vmArgs != null && vmArgs.isNotEmpty;
+    var (path: serverPath, :isAot) = await sdkPath.compileAnalysisServer(
+      useKernel: useKernel,
+    );
+
+    var dartBinary = isAot
+        ? sdkPath.executableAotRuntimePath
+        : sdkPath.executableFilePath;
 
     var arguments = [
-      ...?vmArgs,
+      if (!isAot) ...?vmArgs,
       serverPath,
       '--lsp',
       '--suppress-analytics',
@@ -327,11 +336,8 @@ class LspServerClient {
     var inputStream = _extractDevToolsLine(process.stdout);
     var outputStream = process.stdin;
 
-    channel = LspByteStreamServerChannel(
-      inputStream,
-      outputStream,
-      instrumentationService ?? InstrumentationLogAdapter(PrintableLogger()),
-    )..listen(_serverToClient.add, onDone: () => _serverToClient.close());
+    channel = LspByteStreamServerChannel(inputStream, outputStream)
+      ..listen(_serverToClient.add, onDone: () => _serverToClient.close());
   }
 
   /// Checks the first line in the [input], and if it is the DevTools URI

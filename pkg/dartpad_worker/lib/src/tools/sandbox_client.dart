@@ -10,10 +10,12 @@ import 'package:analyzer/file_system/file_system.dart';
 import 'package:dartpad/src/exceptions.dart' show rethrowAsDartPadException;
 import 'package:json_rpc_2/json_rpc_2.dart';
 import 'package:package_config/package_config.dart';
+import 'package:yaml/yaml.dart';
 
 import '../shared.dart' hide FileSystemException;
 import '../util/message_port.dart';
 import '../util/parameters_ext.dart';
+import '../util/yaml.dart';
 
 /// Read-only workspace file operations exposed as JSON-RPC handlers to the
 /// sandbox.
@@ -165,23 +167,17 @@ final class SandboxClient {
       );
     });
 
-    // Register read-only filesystem and package resolution RPC handlers
-    _peer.registerMethod('readFileAsText', fileReader.readFileAsText);
-    _peer.registerMethod('readFileAsBytes', fileReader.readFileAsBytes);
-    _peer.registerMethod('stat', fileReader.stat);
-    _peer.registerMethod('listDirectory', fileReader.listDirectory);
-    _peer.registerMethod('resolvePackage', (Parameters params) {
-      final package = params['package'].asString;
+    final p = resourceProvider.pathContext;
+
+    PackageConfig loadPackageConfig() {
       final configPath = packageConfigPath();
       if (configPath == null) {
         throw InvalidSandboxStateException('No application is running.');
       }
-      final context = resourceProvider.pathContext;
-      final PackageConfig packages;
       try {
-        packages = PackageConfig.parseString(
+        return PackageConfig.parseString(
           resourceProvider.getFile(configPath).readAsStringSync(),
-          context.toUri(configPath),
+          p.toUri(configPath),
         );
       } on FileSystemException {
         throw PackageConfigNotFoundException(
@@ -194,20 +190,52 @@ final class SandboxClient {
           data: {'path': configPath},
         );
       }
-      final pkg = packages[package];
+    }
+
+    Map<String, Object?> packageToJson(
+      Package pkg, {
+      required bool includePubspec,
+    }) {
+      final rootPath = p.normalize(p.fromUri(pkg.root));
+      Map<String, Object?>? pubspec;
+      if (includePubspec) {
+        final file = resourceProvider.getFile(p.join(rootPath, 'pubspec.yaml'));
+        pubspec =
+            yamlToJson(loadYaml(file.readAsStringSync()))
+                as Map<String, Object?>;
+      }
+      return {
+        'name': pkg.name,
+        'rootPath': rootPath,
+        'packagePath': p.normalize(p.fromUri(pkg.packageUriRoot)),
+        'languageVersion':
+            pkg.languageVersion?.toString() ??
+            version.dartVersion.split('.').take(2).join('.'),
+        'pubspec': ?pubspec,
+      };
+    }
+
+    // Register read-only filesystem and package resolution RPC handlers
+    _peer.registerMethod('readFileAsText', fileReader.readFileAsText);
+    _peer.registerMethod('readFileAsBytes', fileReader.readFileAsBytes);
+    _peer.registerMethod('stat', fileReader.stat);
+    _peer.registerMethod('listDirectory', fileReader.listDirectory);
+    _peer.registerMethod('resolvePackage', (Parameters params) {
+      final package = params['package'].asString;
+      final pkg = loadPackageConfig()[package];
       return {
         'package': pkg != null
-            ? {
-                'name': pkg.name,
-                'rootPath': context.normalize(context.fromUri(pkg.root)),
-                'packagePath': context.normalize(
-                  context.fromUri(pkg.packageUriRoot),
-                ),
-                'languageVersion':
-                    pkg.languageVersion?.toString() ??
-                    version.dartVersion.split('.').take(2).join('.'),
-              }
+            ? packageToJson(pkg, includePubspec: false)
             : null,
+      };
+    });
+    _peer.registerMethod('listPackages', (Parameters _) {
+      final packages = loadPackageConfig();
+      return {
+        'packages': [
+          for (final pkg in packages.packages)
+            packageToJson(pkg, includePubspec: true),
+        ],
       };
     });
 

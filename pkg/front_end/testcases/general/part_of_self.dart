@@ -3,3 +3,5 @@
 // BSD-style license that can be found in the LICENSE file.
 
 part 'part_of_self.dart';
+
+void foo() {}

@@ -69,8 +69,8 @@ Future runTests(Process process) {
   String outFile = path.join(tmpDir.path, 'out.js');
   String outFile2 = path.join(tmpDir.path, 'out2.js');
 
-  process.stdin.writeln('--out="$outFile" "$inFile"');
-  process.stdin.writeln('--out="$outFile2" "$inFile"');
+  process.stdin.writeln('--deprecated-js-interop --out="$outFile" "$inFile"');
+  process.stdin.writeln('--deprecated-js-interop --out="$outFile2" "$inFile"');
   process.stdin.writeln('too many arguments');
   process.stdin.writeln(r'"nonexistent file.dart"');
   process.stdin.close();

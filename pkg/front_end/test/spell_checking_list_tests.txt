@@ -268,6 +268,7 @@ decrease
 decrements
 dectcem
 deece
+deferral
 degrees
 deleting
 denylist
@@ -381,6 +382,7 @@ favors
 fb
 fd
 fec
+fg
 fi
 fibonacci
 filesize
@@ -581,6 +583,7 @@ logs
 loo
 lookahead
 loopback
+loses
 lsp
 ma
 mac
@@ -665,6 +668,7 @@ observable
 october
 offers
 offline
+ofs
 oh
 okay
 ol
@@ -822,6 +826,7 @@ retainingpath
 rev
 revealed
 revisions
+rg
 risky
 rk
 rnone

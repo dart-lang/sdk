@@ -297,7 +297,7 @@ library
         #F11 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:124) (firstTokenOffset:124) (offset:124)
           element: <testLibrary>::@topLevelVariable::x
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @128
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -458,7 +458,7 @@ library
         #F8 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:104) (firstTokenOffset:104) (offset:104)
           element: <testLibrary>::@topLevelVariable::x
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @108
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -2123,6 +2123,7 @@ library
 
   test_inferred_type_is_typedef() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef int F(String s);
 
 class C extends D {
@@ -2140,42 +2141,42 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 hasExtendsClause class C (nameOffset:32) (firstTokenOffset:26) (offset:32)
+        #F1 hasExtendsClause class C (nameOffset:48) (firstTokenOffset:42) (offset:48)
           element: <testLibrary>::@class::C
           fields
-            #F2 hasImplicitType isOriginDeclaration v (nameOffset:52) (firstTokenOffset:52) (offset:52)
+            #F2 hasImplicitType isOriginDeclaration v (nameOffset:68) (firstTokenOffset:68) (offset:68)
               element: <testLibrary>::@class::C::@field::v
               inducedGetter: #F3
               inducedSetter: #F4
           constructors
-            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
+            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           getters
-            #F3 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+            #F3 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:68)
               element: <testLibrary>::@class::C::@getter::v
               inducingVariable: #F2
           setters
-            #F4 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+            #F4 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:68)
               element: <testLibrary>::@class::C::@setter::v
               inducingVariable: #F2
               formalParameters
-                #F6 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+                #F6 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:68)
                   element: <testLibrary>::@class::C::@setter::v::@formalParameter::value
-        #F7 isAbstract class D (nameOffset:73) (firstTokenOffset:58) (offset:73)
+        #F7 isAbstract class D (nameOffset:89) (firstTokenOffset:74) (offset:89)
           element: <testLibrary>::@class::D
           fields
-            #F8 isOriginGetterSetter v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:73)
+            #F8 isOriginGetterSetter v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:89)
               element: <testLibrary>::@class::D::@field::v
           constructors
-            #F9 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:73)
+            #F9 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:89)
               element: <testLibrary>::@class::D::@constructor::new
               typeName: D
           getters
-            #F10 isAbstract isOriginDeclaration v (nameOffset:85) (firstTokenOffset:79) (offset:85)
+            #F10 isAbstract isOriginDeclaration v (nameOffset:101) (firstTokenOffset:95) (offset:101)
               element: <testLibrary>::@class::D::@getter::v
       typeAliases
-        #F11 F (nameOffset:12) (firstTokenOffset:0) (offset:12)
+        #F11 F (nameOffset:28) (firstTokenOffset:16) (offset:28)
           element: <testLibrary>::@typeAlias::F
   classes
     hasNonFinalField isSimplyBounded class C
@@ -2604,6 +2605,7 @@ library
 
   test_inferred_type_refers_to_function_typed_param_of_typedef() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(int g(String s));
 h(F f) => null;
 var v = h((y) {});
@@ -2615,29 +2617,29 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F2 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:53) (firstTokenOffset:53) (offset:53)
+        #F2 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:69) (firstTokenOffset:69) (offset:69)
           element: <testLibrary>::@topLevelVariable::v
           inducedGetter: #F3
           inducedSetter: #F4
       getters
-        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:53)
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:69)
           element: <testLibrary>::@getter::v
           inducingVariable: #F2
       setters
-        #F4 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:53)
+        #F4 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:69)
           element: <testLibrary>::@setter::v
           inducingVariable: #F2
           formalParameters
-            #F5 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:53)
+            #F5 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:69)
               element: <testLibrary>::@setter::v::@formalParameter::value
       functions
-        #F6 hasImplicitReturnType isComplete isOriginDeclaration isStatic h (nameOffset:33) (firstTokenOffset:33) (offset:33)
+        #F6 hasImplicitReturnType isComplete isOriginDeclaration isStatic h (nameOffset:49) (firstTokenOffset:49) (offset:49)
           element: <testLibrary>::@function::h
           formalParameters
-            #F7 requiredPositional isOriginDeclaration f (nameOffset:37) (firstTokenOffset:35) (offset:37)
+            #F7 requiredPositional isOriginDeclaration f (nameOffset:53) (firstTokenOffset:51) (offset:53)
               element: <testLibrary>::@function::h::@formalParameter::f
   typeAliases
     isSimplyBounded F
@@ -2682,6 +2684,7 @@ library
 
   test_inferred_type_refers_to_function_typed_parameter_type_generic_class() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<T, U> extends D<U, int> {
   void f(int x, g) {}
 }
@@ -2697,43 +2700,43 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 hasExtendsClause class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 hasExtendsClause class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+            #F2 T (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: #E0 T
-            #F3 U (nameOffset:11) (firstTokenOffset:11) (offset:11)
+            #F3 U (nameOffset:27) (firstTokenOffset:27) (offset:27)
               element: #E1 U
           constructors
-            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F5 isComplete isOriginDeclaration f (nameOffset:41) (firstTokenOffset:36) (offset:41)
+            #F5 isComplete isOriginDeclaration f (nameOffset:57) (firstTokenOffset:52) (offset:57)
               element: <testLibrary>::@class::C::@method::f
               formalParameters
-                #F6 requiredPositional isOriginDeclaration x (nameOffset:47) (firstTokenOffset:43) (offset:47)
+                #F6 requiredPositional isOriginDeclaration x (nameOffset:63) (firstTokenOffset:59) (offset:63)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::x
-                #F7 requiredPositional hasImplicitType isOriginDeclaration g (nameOffset:50) (firstTokenOffset:50) (offset:50)
+                #F7 requiredPositional hasImplicitType isOriginDeclaration g (nameOffset:66) (firstTokenOffset:66) (offset:66)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::g
-        #F8 isAbstract class D (nameOffset:74) (firstTokenOffset:59) (offset:74)
+        #F8 isAbstract class D (nameOffset:90) (firstTokenOffset:75) (offset:90)
           element: <testLibrary>::@class::D
           typeParameters
-            #F9 V (nameOffset:76) (firstTokenOffset:76) (offset:76)
+            #F9 V (nameOffset:92) (firstTokenOffset:92) (offset:92)
               element: #E2 V
-            #F10 W (nameOffset:79) (firstTokenOffset:79) (offset:79)
+            #F10 W (nameOffset:95) (firstTokenOffset:95) (offset:95)
               element: #E3 W
           constructors
-            #F11 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:74)
+            #F11 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:90)
               element: <testLibrary>::@class::D::@constructor::new
               typeName: D
           methods
-            #F12 isAbstract isOriginDeclaration f (nameOffset:91) (firstTokenOffset:86) (offset:91)
+            #F12 isAbstract isOriginDeclaration f (nameOffset:107) (firstTokenOffset:102) (offset:107)
               element: <testLibrary>::@class::D::@method::f
               formalParameters
-                #F13 requiredPositional isOriginDeclaration x (nameOffset:97) (firstTokenOffset:93) (offset:97)
+                #F13 requiredPositional isOriginDeclaration x (nameOffset:113) (firstTokenOffset:109) (offset:113)
                   element: <testLibrary>::@class::D::@method::f::@formalParameter::x
-                #F14 requiredPositional isOriginDeclaration g (nameOffset:102) (firstTokenOffset:100) (offset:102)
+                #F14 requiredPositional isOriginDeclaration g (nameOffset:118) (firstTokenOffset:116) (offset:118)
                   element: <testLibrary>::@class::D::@method::f::@formalParameter::g
   classes
     isSimplyBounded class C
@@ -2796,7 +2799,8 @@ library
 import 'b.dart';
 abstract class D extends E {}
 ''');
-    newFile('$testPackageLibPath/b.dart', r'''
+    newFileWithLanguageFeatureDirective('$testPackageLibPath/b.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 abstract class E {
   void f(int x, int g(String s));
 }
@@ -2858,6 +2862,7 @@ library
 
   test_inferred_type_refers_to_method_function_typed_parameter_type() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C extends D {
   void f(int x, g) {}
 }
@@ -2873,33 +2878,33 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 hasExtendsClause class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 hasExtendsClause class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           constructors
-            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           methods
-            #F3 isComplete isOriginDeclaration f (nameOffset:27) (firstTokenOffset:22) (offset:27)
+            #F3 isComplete isOriginDeclaration f (nameOffset:43) (firstTokenOffset:38) (offset:43)
               element: <testLibrary>::@class::C::@method::f
               formalParameters
-                #F4 requiredPositional isOriginDeclaration x (nameOffset:33) (firstTokenOffset:29) (offset:33)
+                #F4 requiredPositional isOriginDeclaration x (nameOffset:49) (firstTokenOffset:45) (offset:49)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::x
-                #F5 requiredPositional hasImplicitType isOriginDeclaration g (nameOffset:36) (firstTokenOffset:36) (offset:36)
+                #F5 requiredPositional hasImplicitType isOriginDeclaration g (nameOffset:52) (firstTokenOffset:52) (offset:52)
                   element: <testLibrary>::@class::C::@method::f::@formalParameter::g
-        #F6 isAbstract class D (nameOffset:60) (firstTokenOffset:45) (offset:60)
+        #F6 isAbstract class D (nameOffset:76) (firstTokenOffset:61) (offset:76)
           element: <testLibrary>::@class::D
           constructors
-            #F7 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:60)
+            #F7 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:76)
               element: <testLibrary>::@class::D::@constructor::new
               typeName: D
           methods
-            #F8 isAbstract isOriginDeclaration f (nameOffset:71) (firstTokenOffset:66) (offset:71)
+            #F8 isAbstract isOriginDeclaration f (nameOffset:87) (firstTokenOffset:82) (offset:87)
               element: <testLibrary>::@class::D::@method::f
               formalParameters
-                #F9 requiredPositional isOriginDeclaration x (nameOffset:77) (firstTokenOffset:73) (offset:77)
+                #F9 requiredPositional isOriginDeclaration x (nameOffset:93) (firstTokenOffset:89) (offset:93)
                   element: <testLibrary>::@class::D::@method::f::@formalParameter::x
-                #F10 requiredPositional isOriginDeclaration g (nameOffset:84) (firstTokenOffset:80) (offset:84)
+                #F10 requiredPositional isOriginDeclaration g (nameOffset:100) (firstTokenOffset:96) (offset:100)
                   element: <testLibrary>::@class::D::@method::f::@formalParameter::g
   classes
     isSimplyBounded class C
@@ -2947,6 +2952,7 @@ library
 
   test_inferred_type_refers_to_nested_function_typed_param() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 f(void g(int x, void h())) => null;
 var v = f((x, y) {});
 ''');
@@ -2957,26 +2963,26 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       topLevelVariables
-        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:40) (firstTokenOffset:40) (offset:40)
+        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:56) (firstTokenOffset:56) (offset:56)
           element: <testLibrary>::@topLevelVariable::v
           inducedGetter: #F2
           inducedSetter: #F3
       getters
-        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:40)
+        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:56)
           element: <testLibrary>::@getter::v
           inducingVariable: #F1
       setters
-        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:40)
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:56)
           element: <testLibrary>::@setter::v
           inducingVariable: #F1
           formalParameters
-            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:40)
+            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:56)
               element: <testLibrary>::@setter::v::@formalParameter::value
       functions
-        #F5 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:0) (firstTokenOffset:0) (offset:0)
+        #F5 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:16) (firstTokenOffset:16) (offset:16)
           element: <testLibrary>::@function::f
           formalParameters
-            #F6 requiredPositional isOriginDeclaration g (nameOffset:7) (firstTokenOffset:2) (offset:7)
+            #F6 requiredPositional isOriginDeclaration g (nameOffset:23) (firstTokenOffset:18) (offset:23)
               element: <testLibrary>::@function::f::@formalParameter::g
   topLevelVariables
     hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer v
@@ -3015,6 +3021,7 @@ library
 
   test_inferred_type_refers_to_nested_function_typed_param_named() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 f({void g(int x, void h())}) => null;
 var v = f(g: (x, y) {});
 ''');
@@ -3025,26 +3032,26 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       topLevelVariables
-        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:42) (firstTokenOffset:42) (offset:42)
+        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:58) (firstTokenOffset:58) (offset:58)
           element: <testLibrary>::@topLevelVariable::v
           inducedGetter: #F2
           inducedSetter: #F3
       getters
-        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)
+        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:58)
           element: <testLibrary>::@getter::v
           inducingVariable: #F1
       setters
-        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:58)
           element: <testLibrary>::@setter::v
           inducingVariable: #F1
           formalParameters
-            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)
+            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:58)
               element: <testLibrary>::@setter::v::@formalParameter::value
       functions
-        #F5 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:0) (firstTokenOffset:0) (offset:0)
+        #F5 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:16) (firstTokenOffset:16) (offset:16)
           element: <testLibrary>::@function::f
           formalParameters
-            #F6 optionalNamed isOriginDeclaration g (nameOffset:8) (firstTokenOffset:3) (offset:8)
+            #F6 optionalNamed isOriginDeclaration g (nameOffset:24) (firstTokenOffset:19) (offset:24)
               element: <testLibrary>::@function::f::@formalParameter::g
   topLevelVariables
     hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer v
@@ -3083,6 +3090,7 @@ library
 
   test_inferred_type_refers_to_setter_function_typed_parameter_type() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C extends D {
   void set f(g) {}
 }
@@ -3098,35 +3106,35 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 hasExtendsClause class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 hasExtendsClause class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           fields
-            #F2 isOriginGetterSetter f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F2 isOriginGetterSetter f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@field::f
           constructors
-            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           setters
-            #F4 isComplete isOriginDeclaration f (nameOffset:31) (firstTokenOffset:22) (offset:31)
+            #F4 isComplete isOriginDeclaration f (nameOffset:47) (firstTokenOffset:38) (offset:47)
               element: <testLibrary>::@class::C::@setter::f
               formalParameters
-                #F5 requiredPositional hasImplicitType isOriginDeclaration g (nameOffset:33) (firstTokenOffset:33) (offset:33)
+                #F5 requiredPositional hasImplicitType isOriginDeclaration g (nameOffset:49) (firstTokenOffset:49) (offset:49)
                   element: <testLibrary>::@class::C::@setter::f::@formalParameter::g
-        #F6 isAbstract class D (nameOffset:57) (firstTokenOffset:42) (offset:57)
+        #F6 isAbstract class D (nameOffset:73) (firstTokenOffset:58) (offset:73)
           element: <testLibrary>::@class::D
           fields
-            #F7 isOriginGetterSetter f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+            #F7 isOriginGetterSetter f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:73)
               element: <testLibrary>::@class::D::@field::f
           constructors
-            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:73)
               element: <testLibrary>::@class::D::@constructor::new
               typeName: D
           setters
-            #F9 isAbstract isOriginDeclaration f (nameOffset:72) (firstTokenOffset:63) (offset:72)
+            #F9 isAbstract isOriginDeclaration f (nameOffset:88) (firstTokenOffset:79) (offset:88)
               element: <testLibrary>::@class::D::@setter::f
               formalParameters
-                #F10 requiredPositional isOriginDeclaration g (nameOffset:78) (firstTokenOffset:74) (offset:78)
+                #F10 requiredPositional isOriginDeclaration g (nameOffset:94) (firstTokenOffset:90) (offset:94)
                   element: <testLibrary>::@class::D::@setter::f::@formalParameter::g
   classes
     isSimplyBounded class C
@@ -3465,6 +3473,7 @@ library
     // AnalysisContext does not set the enclosing element for the synthetic
     // FunctionElement created for the [f, g] type argument.
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 int f(int x(String y)) => null;
 String g(int x(String y)) => null;
 var v = [f, g];
@@ -3476,31 +3485,31 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       topLevelVariables
-        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:71) (firstTokenOffset:71) (offset:71)
+        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:87) (firstTokenOffset:87) (offset:87)
           element: <testLibrary>::@topLevelVariable::v
           inducedGetter: #F2
           inducedSetter: #F3
       getters
-        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
+        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:87)
           element: <testLibrary>::@getter::v
           inducingVariable: #F1
       setters
-        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:87)
           element: <testLibrary>::@setter::v
           inducingVariable: #F1
           formalParameters
-            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
+            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:87)
               element: <testLibrary>::@setter::v::@formalParameter::value
       functions
-        #F5 isComplete isOriginDeclaration isStatic f (nameOffset:4) (firstTokenOffset:0) (offset:4)
+        #F5 isComplete isOriginDeclaration isStatic f (nameOffset:20) (firstTokenOffset:16) (offset:20)
           element: <testLibrary>::@function::f
           formalParameters
-            #F6 requiredPositional isOriginDeclaration x (nameOffset:10) (firstTokenOffset:6) (offset:10)
+            #F6 requiredPositional isOriginDeclaration x (nameOffset:26) (firstTokenOffset:22) (offset:26)
               element: <testLibrary>::@function::f::@formalParameter::x
-        #F7 isComplete isOriginDeclaration isStatic g (nameOffset:39) (firstTokenOffset:32) (offset:39)
+        #F7 isComplete isOriginDeclaration isStatic g (nameOffset:55) (firstTokenOffset:48) (offset:55)
           element: <testLibrary>::@function::g
           formalParameters
-            #F8 requiredPositional isOriginDeclaration x (nameOffset:45) (firstTokenOffset:41) (offset:45)
+            #F8 requiredPositional isOriginDeclaration x (nameOffset:61) (firstTokenOffset:57) (offset:61)
               element: <testLibrary>::@function::g::@formalParameter::x
   topLevelVariables
     hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer v
@@ -3971,6 +3980,7 @@ library
 
   test_type_inference_closure_with_function_typed_parameter() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 var x = (int f(String x)) => 0;
 ''');
     checkElementText(library, r'''
@@ -3980,20 +3990,20 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       topLevelVariables
-        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic x (nameOffset:4) (firstTokenOffset:4) (offset:4)
+        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic x (nameOffset:20) (firstTokenOffset:20) (offset:20)
           element: <testLibrary>::@topLevelVariable::x
           inducedGetter: #F2
           inducedSetter: #F3
       getters
-        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:4)
+        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:20)
           element: <testLibrary>::@getter::x
           inducingVariable: #F1
       setters
-        #F3 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:4)
+        #F3 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:20)
           element: <testLibrary>::@setter::x
           inducingVariable: #F1
           formalParameters
-            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:4)
+            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:20)
               element: <testLibrary>::@setter::x::@formalParameter::value
   topLevelVariables
     hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer x
@@ -5571,6 +5581,7 @@ library
 
   test_type_invalid_topLevelVariableElement_asType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 class C<T extends V> {}
 
 typedef V F(V p);
@@ -5585,52 +5596,52 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+            #F2 T (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: #E0 T
           constructors
-            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
       typeAliases
-        #F4 F (nameOffset:35) (firstTokenOffset:25) (offset:35)
+        #F4 F (nameOffset:51) (firstTokenOffset:41) (offset:51)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F5 hasInitializer isOriginDeclaration isStatic V2 (nameOffset:57) (firstTokenOffset:57) (offset:57)
+        #F5 hasInitializer isOriginDeclaration isStatic V2 (nameOffset:73) (firstTokenOffset:73) (offset:73)
           element: <testLibrary>::@topLevelVariable::V2
           inducedGetter: #F6
           inducedSetter: #F7
-        #F8 hasInitializer isOriginDeclaration isStatic V (nameOffset:72) (firstTokenOffset:72) (offset:72)
+        #F8 hasInitializer isOriginDeclaration isStatic V (nameOffset:88) (firstTokenOffset:88) (offset:88)
           element: <testLibrary>::@topLevelVariable::V
           inducedGetter: #F9
           inducedSetter: #F10
       getters
-        #F6 isComplete isOriginVariable isStatic V2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+        #F6 isComplete isOriginVariable isStatic V2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:73)
           element: <testLibrary>::@getter::V2
           inducingVariable: #F5
-        #F9 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:72)
+        #F9 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:88)
           element: <testLibrary>::@getter::V
           inducingVariable: #F8
       setters
-        #F7 isComplete isOriginVariable isStatic V2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+        #F7 isComplete isOriginVariable isStatic V2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:73)
           element: <testLibrary>::@setter::V2
           inducingVariable: #F5
           formalParameters
-            #F11 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+            #F11 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:73)
               element: <testLibrary>::@setter::V2::@formalParameter::value
-        #F10 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:72)
+        #F10 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:88)
           element: <testLibrary>::@setter::V
           inducingVariable: #F8
           formalParameters
-            #F12 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:72)
+            #F12 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:88)
               element: <testLibrary>::@setter::V::@formalParameter::value
       functions
-        #F13 isComplete isOriginDeclaration isStatic f (nameOffset:45) (firstTokenOffset:43) (offset:45)
+        #F13 isComplete isOriginDeclaration isStatic f (nameOffset:61) (firstTokenOffset:59) (offset:61)
           element: <testLibrary>::@function::f
           formalParameters
-            #F14 requiredPositional isOriginDeclaration p (nameOffset:49) (firstTokenOffset:47) (offset:49)
+            #F14 requiredPositional isOriginDeclaration p (nameOffset:65) (firstTokenOffset:63) (offset:65)
               element: <testLibrary>::@function::f::@formalParameter::p
   classes
     isSimplyBounded class C
@@ -6101,7 +6112,7 @@ class C {}
 
 enum E { v }
 
-typedef F();
+typedef F = dynamic Function();
 C c;
 E e;
 F f;
@@ -6126,7 +6137,7 @@ library
             #F4 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:21) (firstTokenOffset:21) (offset:21)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -6185,46 +6196,46 @@ library
         #F9 F (nameOffset:34) (firstTokenOffset:26) (offset:34)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F10 isOriginDeclaration isStatic c (nameOffset:41) (firstTokenOffset:41) (offset:41)
+        #F10 isOriginDeclaration isStatic c (nameOffset:60) (firstTokenOffset:60) (offset:60)
           element: <testLibrary>::@topLevelVariable::c
           inducedGetter: #F11
           inducedSetter: #F12
-        #F13 isOriginDeclaration isStatic e (nameOffset:46) (firstTokenOffset:46) (offset:46)
+        #F13 isOriginDeclaration isStatic e (nameOffset:65) (firstTokenOffset:65) (offset:65)
           element: <testLibrary>::@topLevelVariable::e
           inducedGetter: #F14
           inducedSetter: #F15
-        #F16 isOriginDeclaration isStatic f (nameOffset:51) (firstTokenOffset:51) (offset:51)
+        #F16 isOriginDeclaration isStatic f (nameOffset:70) (firstTokenOffset:70) (offset:70)
           element: <testLibrary>::@topLevelVariable::f
           inducedGetter: #F17
           inducedSetter: #F18
       getters
-        #F11 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:41)
+        #F11 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:60)
           element: <testLibrary>::@getter::c
           inducingVariable: #F10
-        #F14 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:46)
+        #F14 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:65)
           element: <testLibrary>::@getter::e
           inducingVariable: #F13
-        #F17 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)
+        #F17 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
           element: <testLibrary>::@getter::f
           inducingVariable: #F16
       setters
-        #F12 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:41)
+        #F12 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:60)
           element: <testLibrary>::@setter::c
           inducingVariable: #F10
           formalParameters
-            #F19 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:41)
+            #F19 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:60)
               element: <testLibrary>::@setter::c::@formalParameter::value
-        #F15 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:46)
+        #F15 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:65)
           element: <testLibrary>::@setter::e
           inducingVariable: #F13
           formalParameters
-            #F20 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:46)
+            #F20 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:65)
               element: <testLibrary>::@setter::e::@formalParameter::value
-        #F18 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)
+        #F18 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
           element: <testLibrary>::@setter::f
           inducingVariable: #F16
           formalParameters
-            #F21 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)
+            #F21 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
               element: <testLibrary>::@setter::f::@formalParameter::value
   classes
     isSimplyBounded class C
@@ -6350,7 +6361,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 library l;
@@ -6434,7 +6445,7 @@ library
             #F17 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:33) (firstTokenOffset:33) (offset:33)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -6625,7 +6636,7 @@ class C {}
 
 enum E { v }
 
-typedef F();
+typedef F = dynamic Function();
 ''');
     checkElementText(library, r'''
 library
@@ -6654,7 +6665,7 @@ library
             #F5 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:49) (firstTokenOffset:49) (offset:49)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -6882,7 +6893,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     newFile('$testPackageLibPath/b.dart', r'''
 part of l;
@@ -6932,7 +6943,7 @@ library
             #F6 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:33) (firstTokenOffset:33) (offset:33)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -7160,7 +7171,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 C c;
 E e;
 F f;
@@ -7201,7 +7212,7 @@ library
             #F5 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:33) (firstTokenOffset:33) (offset:33)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -7260,46 +7271,46 @@ library
         #F10 F (nameOffset:45) (firstTokenOffset:37) (offset:45)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F11 isOriginDeclaration isStatic c (nameOffset:52) (firstTokenOffset:52) (offset:52)
+        #F11 isOriginDeclaration isStatic c (nameOffset:71) (firstTokenOffset:71) (offset:71)
           element: <testLibrary>::@topLevelVariable::c
           inducedGetter: #F12
           inducedSetter: #F13
-        #F14 isOriginDeclaration isStatic e (nameOffset:57) (firstTokenOffset:57) (offset:57)
+        #F14 isOriginDeclaration isStatic e (nameOffset:76) (firstTokenOffset:76) (offset:76)
           element: <testLibrary>::@topLevelVariable::e
           inducedGetter: #F15
           inducedSetter: #F16
-        #F17 isOriginDeclaration isStatic f (nameOffset:62) (firstTokenOffset:62) (offset:62)
+        #F17 isOriginDeclaration isStatic f (nameOffset:81) (firstTokenOffset:81) (offset:81)
           element: <testLibrary>::@topLevelVariable::f
           inducedGetter: #F18
           inducedSetter: #F19
       getters
-        #F12 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+        #F12 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
           element: <testLibrary>::@getter::c
           inducingVariable: #F11
-        #F15 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+        #F15 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:76)
           element: <testLibrary>::@getter::e
           inducingVariable: #F14
-        #F18 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)
+        #F18 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:81)
           element: <testLibrary>::@getter::f
           inducingVariable: #F17
       setters
-        #F13 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+        #F13 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
           element: <testLibrary>::@setter::c
           inducingVariable: #F11
           formalParameters
-            #F20 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+            #F20 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
               element: <testLibrary>::@setter::c::@formalParameter::value
-        #F16 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+        #F16 isComplete isOriginVariable isStatic e (nameOffset:<null>) (firstTokenOffset:<null>) (offset:76)
           element: <testLibrary>::@setter::e
           inducingVariable: #F14
           formalParameters
-            #F21 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)
+            #F21 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:76)
               element: <testLibrary>::@setter::e::@formalParameter::value
-        #F19 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)
+        #F19 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:81)
           element: <testLibrary>::@setter::f
           inducingVariable: #F17
           formalParameters
-            #F22 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)
+            #F22 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:81)
               element: <testLibrary>::@setter::f::@formalParameter::value
   classes
     isSimplyBounded class C
@@ -7664,7 +7675,7 @@ library
             #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:9) (firstTokenOffset:9) (offset:9)
               element: <testLibrary>::@enum::E::@field::v
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -7802,7 +7813,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a.dart";
@@ -7939,7 +7950,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a.dart";
@@ -8079,7 +8090,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a.dart";
@@ -8219,7 +8230,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a/a.dart";
@@ -8356,7 +8367,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a/a.dart";
@@ -8495,7 +8506,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a.dart";
@@ -8737,7 +8748,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a/b.dart";
@@ -8871,7 +8882,7 @@ class C {}
 enum E {
   v
 }
-typedef F();
+typedef F = dynamic Function();
 ''');
     var library = await buildLibrary(r'''
 import "a.dart";
@@ -9001,6 +9012,7 @@ library
 
   test_type_reference_to_typedef() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 F f;
 ''');
@@ -9011,23 +9023,23 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F2 isOriginDeclaration isStatic f (nameOffset:15) (firstTokenOffset:15) (offset:15)
+        #F2 isOriginDeclaration isStatic f (nameOffset:31) (firstTokenOffset:31) (offset:31)
           element: <testLibrary>::@topLevelVariable::f
           inducedGetter: #F3
           inducedSetter: #F4
       getters
-        #F3 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+        #F3 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)
           element: <testLibrary>::@getter::f
           inducingVariable: #F2
       setters
-        #F4 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+        #F4 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)
           element: <testLibrary>::@setter::f
           inducingVariable: #F2
           formalParameters
-            #F5 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+            #F5 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)
               element: <testLibrary>::@setter::f::@formalParameter::value
   typeAliases
     isSimplyBounded F
@@ -9065,6 +9077,7 @@ library
 
   test_type_reference_to_typedef_with_type_arguments() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef U F<T, U>(T t);
 F<int, String> f;
 ''');
@@ -9075,28 +9088,28 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
-            #F3 U (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F3 U (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E1 U
       topLevelVariables
-        #F4 isOriginDeclaration isStatic f (nameOffset:39) (firstTokenOffset:39) (offset:39)
+        #F4 isOriginDeclaration isStatic f (nameOffset:55) (firstTokenOffset:55) (offset:55)
           element: <testLibrary>::@topLevelVariable::f
           inducedGetter: #F5
           inducedSetter: #F6
       getters
-        #F5 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
+        #F5 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:55)
           element: <testLibrary>::@getter::f
           inducingVariable: #F4
       setters
-        #F6 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
+        #F6 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:55)
           element: <testLibrary>::@setter::f
           inducingVariable: #F4
           formalParameters
-            #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)
+            #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:55)
               element: <testLibrary>::@setter::f::@formalParameter::value
   typeAliases
     isSimplyBounded F
@@ -9148,6 +9161,7 @@ library
 
   test_type_reference_to_typedef_with_type_arguments_implicit() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef U F<T, U>(T t);
 F f;
 ''');
@@ -9158,28 +9172,28 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
-            #F3 U (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F3 U (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E1 U
       topLevelVariables
-        #F4 isOriginDeclaration isStatic f (nameOffset:26) (firstTokenOffset:26) (offset:26)
+        #F4 isOriginDeclaration isStatic f (nameOffset:42) (firstTokenOffset:42) (offset:42)
           element: <testLibrary>::@topLevelVariable::f
           inducedGetter: #F5
           inducedSetter: #F6
       getters
-        #F5 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:26)
+        #F5 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)
           element: <testLibrary>::@getter::f
           inducingVariable: #F4
       setters
-        #F6 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:26)
+        #F6 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)
           element: <testLibrary>::@setter::f
           inducingVariable: #F4
           formalParameters
-            #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:26)
+            #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)
               element: <testLibrary>::@setter::f::@formalParameter::value
   typeAliases
     isSimplyBounded F

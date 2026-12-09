@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analysis_server/src/services/correction/fix.dart';
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -382,6 +383,47 @@ class BaseClass {}
 ''');
   }
 
+  Future<void> test_class_importInPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:math';
+void f() {
+  Randon v = Random();
+  print(v);
+}
+''');
+    await assertHasFix('''
+part of 'main.dart';
+import 'dart:math';
+void f() {
+  Random v = Random();
+  print(v);
+}
+''');
+  }
+
+  Future<void> test_class_importInSiblingPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'other.dart';
+part 'test.dart';
+''');
+    newFile(join(testPackageLibPath, 'other.dart'), '''
+part of 'main.dart';
+import 'dart:math';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+void f() {
+  Randon v;
+  print(v);
+}
+''');
+    await assertNoFix();
+  }
+
   Future<void> test_class_prefixed() async {
     await resolveTestCode('''
 import 'dart:async' as c;
@@ -397,6 +439,85 @@ void f() {
   print(v);
 }
 ''');
+  }
+
+  Future<void> test_class_prefixed_importInParentPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'parent.dart';
+''');
+    newFile(join(testPackageLibPath, 'parent.dart'), '''
+part of 'main.dart';
+import 'dart:math' as m;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'parent.dart';
+void f() {
+  m.Randon v = m.Random();
+  print(v);
+}
+''');
+    await assertHasFix('''
+part of 'parent.dart';
+void f() {
+  m.Random v = m.Random();
+  print(v);
+}
+''');
+  }
+
+  Future<void> test_class_prefixed_importInPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:math' as m;
+void f() {
+  m.Randon v = m.Random();
+  print(v);
+}
+''');
+    await assertHasFix('''
+part of 'main.dart';
+import 'dart:math' as m;
+void f() {
+  m.Random v = m.Random();
+  print(v);
+}
+''');
+  }
+
+  Future<void> test_class_prefixed_parentDeferred_partNotDeferred() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+import 'dart:math' deferred as m;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:async' as m;
+void f() {
+  m.Randon v;
+  print(v);
+}
+''');
+    await assertNoFix();
+  }
+
+  Future<void> test_class_prefixed_parentPrefixShadowedByDeferred() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+import 'dart:math' as m;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:async' deferred as m;
+void f() {
+  m.Randon v;
+  print(v);
+}
+''');
+    await assertNoFix(filter: (e) => e.diagnosticCode == diag.undefinedClass);
   }
 
   Future<void> test_class_with() async {
@@ -593,6 +714,49 @@ void f() {
 ''');
   }
 
+  Future<void> test_function_importInParentPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'parent.dart';
+''');
+    newFile(join(testPackageLibPath, 'parent.dart'), '''
+part of 'main.dart';
+import 'dart:math';
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'parent.dart';
+void f() {
+  sqr(4);
+}
+''');
+    await assertHasFix('''
+part of 'parent.dart';
+void f() {
+  sqrt(4);
+}
+''');
+  }
+
+  Future<void> test_function_importInPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:math';
+void f() {
+  sqr(4);
+}
+''');
+    await assertHasFix('''
+part of 'main.dart';
+import 'dart:math';
+void f() {
+  sqrt(4);
+}
+''');
+  }
+
   Future<void> test_function_prefixed_fromImport() async {
     await resolveTestCode('''
 import 'dart:core' as c;
@@ -613,6 +777,61 @@ void f() {
 import 'dart:async' as c;
 void f() {
   c.f();
+}
+''');
+    await assertNoFix();
+  }
+
+  Future<void> test_function_prefixed_importInPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:math' as m;
+void f() {
+  m.sqr(4);
+}
+''');
+    await assertHasFix('''
+part of 'main.dart';
+import 'dart:math' as m;
+void f() {
+  m.sqrt(4);
+}
+''');
+  }
+
+  Future<void>
+  test_function_prefixed_parentPartPrefixShadowedByDeferred() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'parent.dart';
+''');
+    newFile(join(testPackageLibPath, 'parent.dart'), '''
+part of 'main.dart';
+import 'dart:math' as m;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'parent.dart';
+import 'dart:async' deferred as m;
+void f() {
+  m.sqr(4);
+}
+''');
+    await assertNoFix();
+  }
+
+  Future<void> test_function_prefixed_parentPrefixShadowedByDeferred() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+import 'dart:math' as m;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:async' deferred as m;
+void f() {
+  m.sqr(4);
 }
 ''');
     await assertNoFix();
@@ -656,6 +875,26 @@ void f() {
 }
 ''');
     await assertNoFix();
+  }
+
+  Future<void> test_function_prefixed_reference_importInPart() async {
+    newFile(join(testPackageLibPath, 'main.dart'), '''
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:math' as m;
+void f() {
+  print(m.sqr);
+}
+''');
+    await assertHasFix('''
+part of 'main.dart';
+import 'dart:math' as m;
+void f() {
+  print(m.sqrt);
+}
+''');
   }
 
   Future<void> test_function_thisLibrary() async {

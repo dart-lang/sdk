@@ -10,9 +10,8 @@ import 'dart:convert';
 
 import 'package:analysis_server/src/services/pub/pub_api.dart';
 import 'package:analysis_server/src/services/pub/pub_command.dart';
-import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/instrumentation/service.dart';
 import 'package:meta/meta.dart';
 
 /// Information about Pub packages that can be converted to/from JSON and
@@ -144,8 +143,7 @@ class PubPackage {
 ///
 /// Expensive results are cached to disk using [resourceProvider].
 class PubPackageService {
-  final InstrumentationService _instrumentationService;
-  final SessionLogger _sessionLogger;
+  final SessionListener _sessionListener;
 
   /// The [PubApi] used by this service.
   final PubApi api;
@@ -175,13 +173,7 @@ class PubPackageService {
   final _pubspecPackageVersions =
       <String, Map<String, PubOutdatedPackageDetails>>{};
 
-  new(
-    this._instrumentationService,
-    this._sessionLogger,
-    this.resourceProvider,
-    this.api,
-    this._command,
-  );
+  new(this._sessionListener, this.resourceProvider, this.api, this._command);
 
   /// Gets the last set of package results from the Pub API or an empty List if
   /// no results.
@@ -348,8 +340,7 @@ class PubPackageService {
         return null;
       }
     } catch (e) {
-      _instrumentationService.logError('Error reading pub cache file: $e');
-      _sessionLogger.logException(
+      _sessionListener.logException(
         exception: 'Error reading pub cache file: $e',
       );
       return null;
@@ -384,8 +375,7 @@ class PubPackageService {
       this.packageCache = packageCache;
       writeDiskCache();
     } catch (e) {
-      _instrumentationService.logError('Failed to fetch packages from Pub: $e');
-      _sessionLogger.logException(
+      _sessionListener.logException(
         exception: 'Failed to fetch packages from Pub: $e',
       );
     } finally {

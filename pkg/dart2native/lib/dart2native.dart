@@ -13,6 +13,8 @@ import 'dart2native_macho.dart' show writeAppendedMachOExecutable;
 import 'dart2native_pe.dart' show writeAppendedPortableExecutable;
 import 'sdk.dart';
 
+export 'dart2native_elf.dart' show hasCliBundleNote, writeCliBundleExecutable;
+
 // Maximum page size across all supported architectures (arm64 macOS has 16K
 // pages, some arm64 Linux distributions have 64K pages).
 const elfPageSize = 65536;

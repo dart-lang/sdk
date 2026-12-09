@@ -3,23 +3,26 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_operations.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/type_analyzer_operations.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/type_constraint.dart'
     as shared;
 import 'package:_fe_analyzer_shared/src/types/shared_type.dart' hide Variance;
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart'
-    show ClassHierarchy, ClassHierarchyBase;
+    show
+        ClassHierarchy,
+        ClassHierarchyBase,
+        ClassHierarchyBaseDartTypeExtension;
 import 'package:kernel/core_types.dart' show CoreTypes;
 import 'package:kernel/src/norm.dart';
 import 'package:kernel/type_algebra.dart';
 import 'package:kernel/type_environment.dart';
 
 import '../base/extension_scope.dart';
-import '../kernel/assigned_variables_impl.dart';
 import '../kernel/benchmarker.dart' show Benchmarker;
 import '../kernel/exhaustiveness.dart';
+import '../kernel/flow_analysis_pre_pass_impl.dart';
 import '../kernel/hierarchy/hierarchy_builder.dart' show ClassHierarchyBuilder;
 import '../kernel/hierarchy/members_builder.dart' show ClassMembersBuilder;
 import '../kernel/implicit_field_type.dart';
@@ -385,20 +388,20 @@ class TypeInferenceEngineImpl extends TypeInferenceEngine {
     required ExtensionScope extensionScope,
     InferenceDataForTesting? dataForTesting,
   }) {
-    AssignedVariablesImpl assignedVariables;
+    FlowAnalysisPrePassImpl flowAnalysisPrePass;
     bool isClosureContextLoweringEnabled =
         libraryBuilder.loader.isClosureContextLoweringEnabled;
     if (dataForTesting != null) {
       // Coverage-ignore-block(suite): Not run.
-      dataForTesting.flowAnalysisResult.assignedVariables =
-          new AssignedVariablesForTesting<InternalNode, InternalVariable>();
-      assignedVariables = new AssignedVariablesImpl(
-        dataForTesting.flowAnalysisResult.assignedVariables!,
+      dataForTesting.flowAnalysisResult.flowAnalysisPrePass =
+          new FlowAnalysisPrePassForTesting<InternalNode, InternalVariable>();
+      flowAnalysisPrePass = new FlowAnalysisPrePassImpl(
+        dataForTesting.flowAnalysisResult.flowAnalysisPrePass!,
         isClosureContextLoweringEnabled: isClosureContextLoweringEnabled,
       );
     } else {
-      assignedVariables = new AssignedVariablesImpl(
-        new AssignedVariables<InternalNode, InternalVariable>(),
+      flowAnalysisPrePass = new FlowAnalysisPrePassImpl(
+        new FlowAnalysisPrePass<InternalNode, InternalVariable>(),
         isClosureContextLoweringEnabled: isClosureContextLoweringEnabled,
       );
     }
@@ -408,7 +411,7 @@ class TypeInferenceEngineImpl extends TypeInferenceEngine {
         thisType,
         libraryBuilder,
         extensionScope,
-        assignedVariables,
+        flowAnalysisPrePass,
         dataForTesting,
       );
     }
@@ -418,7 +421,7 @@ class TypeInferenceEngineImpl extends TypeInferenceEngine {
       thisType,
       libraryBuilder,
       extensionScope,
-      assignedVariables,
+      flowAnalysisPrePass,
       dataForTesting,
       benchmarker!,
     );
@@ -457,8 +460,8 @@ class FlowAnalysisResult {
   final List<InternalNode> definitelyUnassignedNodes = [];
 
   /// The assigned variables information that computed for the member.
-  AssignedVariablesForTesting<InternalNode, InternalVariable>?
-  assignedVariables;
+  FlowAnalysisPrePassForTesting<InternalNode, InternalVariable>?
+  flowAnalysisPrePass;
 
   /// For each expression that led to an error because it was not promoted, a
   /// string describing the reason it was not promoted.
@@ -846,64 +849,40 @@ class OperationsCfe
 
   @override
   SharedTypeView? matchListType(SharedTypeView type) {
-    DartType unwrappedType = type.unwrapTypeView();
-    if (unwrappedType is TypeDeclarationType) {
-      List<DartType>? typeArguments = typeEnvironment
-          .getTypeArgumentsAsInstanceOf(
-            unwrappedType,
-            typeEnvironment.coreTypes.listClass,
-          );
-      if (typeArguments == null || typeArguments.length != 1) {
-        return null;
-      } else {
-        return new SharedTypeView(typeArguments.single);
-      }
-    } else {
-      return null;
-    }
+    DartTypeList? typeArguments = typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type.unwrapTypeView(),
+          typeEnvironment.coreTypes.listClass,
+        );
+    if (typeArguments == null) return null;
+    return new SharedTypeView(typeArguments.single);
   }
 
   @override
   ({SharedTypeView keyType, SharedTypeView valueType})? matchMapType(
     SharedTypeView type,
   ) {
-    DartType unwrappedType = type.unwrapTypeView();
-    if (unwrappedType is! TypeDeclarationType) {
-      return null;
-    } else {
-      TypeDeclarationType? mapType = typeEnvironment.getTypeAsInstanceOf(
-        unwrappedType,
-        typeEnvironment.coreTypes.mapClass,
-        typeEnvironment.coreTypes,
-      );
-      if (mapType == null) {
-        return null;
-      } else {
-        return (
-          keyType: new SharedTypeView(mapType.typeArguments[0]),
-          valueType: new SharedTypeView(mapType.typeArguments[1]),
+    DartTypeList? typeArguments = typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type.unwrapTypeView(),
+          typeEnvironment.coreTypes.mapClass,
         );
-      }
-    }
+    if (typeArguments == null) return null;
+    return (
+      keyType: new SharedTypeView(typeArguments[0]),
+      valueType: new SharedTypeView(typeArguments[1]),
+    );
   }
 
   @override
   SharedTypeView? matchStreamType(SharedTypeView type) {
-    DartType unwrappedType = type.unwrapTypeView();
-    if (unwrappedType is TypeDeclarationType) {
-      List<DartType>? typeArguments = typeEnvironment
-          .getTypeArgumentsAsInstanceOf(
-            unwrappedType,
-            typeEnvironment.coreTypes.streamClass,
-          );
-      if (typeArguments == null || typeArguments.length != 1) {
-        return null;
-      } else {
-        return new SharedTypeView(typeArguments.single);
-      }
-    } else {
-      return null;
-    }
+    DartTypeList? typeArguments = typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type.unwrapTypeView(),
+          typeEnvironment.coreTypes.streamClass,
+        );
+    if (typeArguments == null) return null;
+    return new SharedTypeView(typeArguments.single);
   }
 
   @override
@@ -915,20 +894,12 @@ class OperationsCfe
 
   @override
   DartType? matchIterableTypeInternal(DartType type) {
-    if (type is! TypeDeclarationType) {
-      return null;
-    } else {
-      TypeDeclarationType? interfaceType = typeEnvironment.getTypeAsInstanceOf(
-        type,
-        typeEnvironment.coreTypes.iterableClass,
-        typeEnvironment.coreTypes,
-      );
-      if (interfaceType == null) {
-        return null;
-      } else {
-        return interfaceType.typeArguments.single;
-      }
-    }
+    return typeEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(
+          type,
+          typeEnvironment.coreTypes.iterableClass,
+        )
+        ?.single;
   }
 
   @override

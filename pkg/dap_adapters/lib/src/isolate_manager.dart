@@ -22,6 +22,13 @@ import 'variables.dart';
 /// know about a breakpoint specifically, we must use this.
 typedef _UniqueVmBreakpointId = ({String isolateId, String breakpointId});
 
+/// Returns the package name if [uri] is a valid `package:` URI with a library
+/// path (at least two path segments), or `null` otherwise.
+String? _packageNameForUri(Uri uri) =>
+    uri.isScheme('package') && uri.pathSegments.length >= 2
+    ? uri.pathSegments.first
+    : null;
+
 /// Manages state of Isolates (called Threads by the DAP protocol).
 ///
 /// Handles incoming Isolate and Debug events to track the lifetime of isolates
@@ -34,6 +41,16 @@ class IsolateManager {
   final Map<String, Completer<void>> _isolateRegistrations = {};
   final Map<String, ThreadInfo> _threadsByIsolateId = {};
   final Map<int, ThreadInfo> _threadsByThreadId = {};
+
+  /// Session-level fallback cache mapping package names to their resolved
+  /// `lib/` folder `file:` URIs.
+  ///
+  /// Used by [resolveUriFromCache] when no active isolate can resolve a
+  /// `package:` URI (for example when an unhandled exception stack trace on
+  /// `stderr` is processed after `IsolateExit`).
+  final Map<String, Uri> _cachedPackageLibPaths = {};
+
+  final _isolateGroups = <String, _IsolateGroupInfo>{};
   int _nextThreadNumber = 1;
 
   /// Whether debugging is enabled for this session.
@@ -147,18 +164,71 @@ class IsolateManager {
   /// not exited between accessing this list and trying to use the results.
   List<ThreadInfo> get threads => _threadsByIsolateId.values.toList();
 
-  /// Re-applies debug options to all isolates/libraries.
+  /// Resolves [uri] to a local `file:` [Uri] using previously cached package
+  /// `lib/` folder mappings from isolates in this session, without contacting
+  /// the VM Service.
+  Uri? resolveUriFromCache(Uri uri) {
+    if (uri.isScheme('file')) {
+      return uri;
+    }
+    if (_packageNameForUri(uri) case final packageName?) {
+      final libUri = _cachedPackageLibPaths[packageName];
+      if (libUri != null) {
+        return libUri.replace(
+          pathSegments: [...libUri.pathSegments, ...uri.pathSegments.skip(1)],
+        );
+      }
+    }
+    return null;
+  }
+
+  static const _noRunningIsolateErrorMessage =
+      'No running isolate (inspector is not set).';
+
+  /// Re-applies debug options to all runnable isolates/libraries.
   ///
   /// This is required if options like debugSdkLibraries are modified, but is a
   /// separate step to batch together changes to multiple options.
   Future<void> applyDebugOptions() async {
     await Future.wait(
-      _threadsByThreadId.values.map(
-        // debuggable libraries is the only thing currently affected by these
-        // changable options.
-        _sendLibraryDebuggables,
+      _isolateGroups.values.toList().map(
+        (group) => group.awaitAndResetLibraryDebuggables(),
       ),
     );
+    await Future.wait(
+      _threadsByThreadId.values.where((thread) => thread.runnable).map((
+        thread,
+      ) async {
+        try {
+          // debuggable libraries is the only thing currently affected by
+          // these changable options.
+          await _sendLibraryDebuggables(thread);
+        } on Object catch (e) {
+          if (!_isIsolateExitedError(e)) {
+            rethrow;
+          }
+        }
+      }),
+    );
+  }
+
+  static bool _isIsolateExitedError(Object e) => switch (e) {
+    vm.SentinelException() => true,
+    vm.RPCError(code: RpcErrorCodes.kInternalError, :final message) =>
+      message.contains(_noRunningIsolateErrorMessage),
+    _ => false,
+  };
+
+  /// Returns a key identifying the isolate group for [isolate].
+  ///
+  /// Falls back to a per-isolate key when [vm.IsolateRef.isolateGroupId] is
+  /// missing or empty (for example on older VMs or mocks).
+  String _isolateGroupKey(vm.IsolateRef isolate) {
+    final groupId = isolate.isolateGroupId;
+    if (groupId != null && groupId.isNotEmpty) {
+      return groupId;
+    }
+    return 'isolate:${isolate.id!}';
   }
 
   Future<T> getObject<T extends vm.Response>(
@@ -241,6 +311,10 @@ class IsolateManager {
       // The first time we see an isolate, start tracking it.
       final info = ThreadInfo(this, _nextThreadNumber++, isolate);
       _threadsByThreadId[info.threadId] = info;
+      _isolateGroups
+          .putIfAbsent(_isolateGroupKey(isolate), _IsolateGroupInfo.new)
+          .isolateIds
+          .add(isolate.id!);
       // And notify the client about it.
       _adapter.sendEvent(
         ThreadEventBody(reason: 'started', threadId: info.threadId),
@@ -668,6 +742,14 @@ class IsolateManager {
       );
       _threadsByIsolateId.remove(isolateId);
       _threadsByThreadId.remove(thread.threadId);
+      final groupKey = _isolateGroupKey(thread.isolate);
+      final group = _isolateGroups[groupKey];
+      if (group != null) {
+        group.isolateIds.remove(isolateId);
+        if (group.isolateIds.isEmpty) {
+          _isolateGroups.remove(groupKey);
+        }
+      }
     }
   }
 
@@ -701,6 +783,8 @@ class IsolateManager {
     // For PausePostRequest we need to re-send all breakpoints; this happens
     // after a hot restart.
     if (eventKind == vm.EventKind.kPausePostRequest) {
+      await _isolateGroups[_isolateGroupKey(thread.isolate)]
+          ?.awaitAndResetLibraryDebuggables();
       await _configureIsolate(thread);
 
       // We always want to resume here regardless of whether startupHandled was
@@ -1179,14 +1263,63 @@ class IsolateManager {
     );
   }
 
-  /// Calls setLibraryDebuggable for all libraries in the given isolate based
-  /// on the debug settings.
+  /// Calls `setLibraryDebuggable` for all libraries in [thread]'s isolate group
+  /// based on the debug settings.
+  ///
+  /// Because libraries and their debuggable flags are shared by all isolates in
+  /// an isolate group in the Dart VM, this memoizes the configuration future on
+  /// the group until cleared (for example by [applyDebugOptions],
+  /// `PausePostRequest`, or an error).
   Future<void> _sendLibraryDebuggables(ThreadInfo thread) async {
     final service = _adapter.vmService;
     if (!debug || service == null) {
       return;
     }
 
+    final group = _isolateGroups[_isolateGroupKey(thread.isolate)];
+    if (group == null) {
+      // The isolate (and its group) has already exited, so there is nothing
+      // left to configure.
+      return;
+    }
+
+    while (true) {
+      if (group.libraryDebuggablesFuture case final existing?) {
+        try {
+          await existing;
+          return;
+        } on Object catch (e) {
+          // If the in-flight request belonged to another isolate that exited,
+          // clear the failed future and retry using this isolate.
+          if (_isIsolateExitedError(e)) {
+            if (identical(group.libraryDebuggablesFuture, existing)) {
+              group.resetLibraryDebuggables();
+            }
+            continue;
+          }
+          rethrow;
+        }
+      }
+
+      final future = _sendLibraryDebuggablesImpl(service, thread, group);
+      group.libraryDebuggablesFuture = future;
+      try {
+        await future;
+        return;
+      } on Object {
+        if (identical(group.libraryDebuggablesFuture, future)) {
+          group.resetLibraryDebuggables();
+        }
+        rethrow;
+      }
+    }
+  }
+
+  Future<void> _sendLibraryDebuggablesImpl(
+    vm.VmService service,
+    ThreadInfo thread,
+    _IsolateGroupInfo group,
+  ) async {
     final isolateId = thread.isolate.id!;
 
     final isolate = await service.getIsolate(isolateId);
@@ -1195,16 +1328,15 @@ class IsolateManager {
       return;
     }
 
-    // Pre-resolve all URIs in batch so the call below does not trigger
-    // many requests to the server.
-    if (!debugExternalPackageLibraries) {
-      final allUris = libraries
-          .map((library) => library.uri)
-          .nonNulls
-          .map(Uri.parse)
-          .toList();
-      await thread.resolveUrisToPackageLibPathsBatch(allUris);
-    }
+    // Pre-resolve one URI per package in batch so both the debuggability checks
+    // below and stack trace resolution after isolate exit (such as an unhandled
+    // exception on stderr) have package lib/ folders cached.
+    final allUris = libraries
+        .map((library) => library.uri)
+        .nonNulls
+        .map(Uri.parse)
+        .toList();
+    await thread.resolveUrisToPackageLibPathsBatch(allUris);
 
     await Future.wait(
       libraries.map((library) async {
@@ -1212,10 +1344,10 @@ class IsolateManager {
         final isDebuggableNew = libraryUri != null
             ? await _adapter.libraryIsDebuggable(thread, Uri.parse(libraryUri))
             : false;
-        final isDebuggableCurrent = thread.getIsLibraryCurrentlyDebuggable(
+        final isDebuggableCurrent = group.getIsLibraryCurrentlyDebuggable(
           library,
         );
-        thread.setIsLibraryCurrentlyDebuggable(library, isDebuggableNew);
+        group.setIsLibraryCurrentlyDebuggable(library, isDebuggableNew);
         if (isDebuggableNew == isDebuggableCurrent) {
           return;
         }
@@ -1225,17 +1357,17 @@ class IsolateManager {
             library.id!,
             isDebuggableNew,
           );
-        } on vm.RPCError catch (e) {
+        } on Object catch (e) {
           // DWDS does not currently support `setLibraryDebuggable` so instead
-          // of
-          // failing (because this code runs in a VM event handler where there's
-          // no incoming request to fail/reject), just log this error.
+          // of failing (because this code runs in a VM event handler where
+          // there's no incoming request to fail/reject), just log this error.
           // https://github.com/dart-lang/webdev/issues/606
-          if (e.code == RpcErrorCodes.kMethodNotFound) {
+          if (e case vm.RPCError(code: RpcErrorCodes.kMethodNotFound)) {
             _adapter.logger?.call(
               'setLibraryDebuggable not available ($libraryUri, $e)',
             );
           } else {
+            group.setIsLibraryCurrentlyDebuggable(library, isDebuggableCurrent);
             rethrow;
           }
         }
@@ -1391,6 +1523,13 @@ class ThreadInfo with FileUtils {
   /// Values are file URIs.
   final _resolvedPaths = <String, Future<Uri?>>{};
 
+  /// A cache of requests (Futures) to resolve package names to their `lib/`
+  /// folder `file:` URIs for this isolate.
+  ///
+  /// Keys are package names (the first segment of a `package:` URI).
+  /// Values are `file:` URIs for the `lib` folder of that package.
+  final _resolvedPackageLibPaths = <String, Future<Uri?>>{};
+
   /// Whether this isolate has an in-flight user-initiated resume request that
   /// has not yet been responded to.
   bool hasPendingUserResume = false;
@@ -1500,22 +1639,45 @@ class ThreadInfo with FileUtils {
     }
   }
 
-  /// Batch resolves source URIs from the VM to a file URI for the package
-  /// lib folder.
+  /// Batch resolves `package:` source URIs from the VM to a file URI for each
+  /// package's `lib` folder.
   ///
-  /// This method is more performant than repeatedly calling
-  /// `resolveUrisToPackageLibPath` because it resolves multiple URIs in a
-  /// single request to the VM.
-  ///
-  /// Results are cached and shared with `resolveUrisToPackageLibPath` (and
-  /// [resolveUriToPath]) so it's reasonable to call this method up-front and
-  /// then use `resolveUrisToPackageLibPath` (and [resolveUriToPath]) to read
-  /// the results later.
-  Future<List<Uri?>> resolveUrisToPackageLibPathsBatch(List<Uri> uris) async {
-    final results = await resolveUrisToPathsBatch(uris);
-    return results
-        .mapIndexed((i, filePath) => _trimPathToLibFolder(filePath, uris[i]))
-        .toList();
+  /// Only one URI per uncached package is sent to the VM Service, and the
+  /// resulting `lib` folder URI is cached per package for subsequent
+  /// [resolveUriToPackageLibPath] calls and for session-level fallback in
+  /// [IsolateManager.resolveUriFromCache].
+  Future<List<Uri?>> resolveUrisToPackageLibPathsBatch(List<Uri> uris) {
+    // Only resolve one URI per package not already cached (or in-flight) on
+    // this thread.
+    final packageUris = <String, Uri>{};
+    for (final uri in uris) {
+      final packageName = _packageNameForUri(uri);
+      if (packageName != null &&
+          !_resolvedPackageLibPaths.containsKey(packageName)) {
+        packageUris.putIfAbsent(packageName, () => uri);
+      }
+    }
+
+    if (packageUris.isNotEmpty) {
+      final batchFuture = resolveUrisToPathsBatch(packageUris.values.toList());
+      packageUris.entries.forEachIndexed((i, entry) {
+        _resolvedPackageLibPaths[entry.key] = batchFuture.then(
+          (results) => _trimPathToLibFolder(results[i], entry.value),
+        );
+      });
+    }
+
+    // Return via Future.wait directly on the stored futures so any error on
+    // batchFuture is observed through every derived future.
+    return Future.wait(
+      uris.map((uri) {
+        final packageName = _packageNameForUri(uri);
+        if (packageName == null) {
+          return Future<Uri?>.value();
+        }
+        return _resolvedPackageLibPaths[packageName] ?? Future<Uri?>.value();
+      }),
+    );
   }
 
   /// Batch resolves source URIs from the VM to a file URI.
@@ -1569,8 +1731,11 @@ class ThreadInfo with FileUtils {
         } else {
           // Otherwise, complete each one by index with the corresponding value.
           results.map(_convertUriToFilePath).forEachIndexed((i, result) {
-            final uri = requiredUris[i].toString();
-            completers[uri]!.complete(result);
+            final uri = requiredUris[i];
+            if (result != null) {
+              _cachePackageLibPath(uri, result);
+            }
+            completers[uri.toString()]!.complete(result);
           });
         }
       } catch (e) {
@@ -1607,46 +1772,6 @@ class ThreadInfo with FileUtils {
     });
     return Future.wait(futures);
   }
-
-  /// Returns whether [library] is currently debuggable according to the VM
-  /// (or there is a request in-flight to set it).
-  bool getIsLibraryCurrentlyDebuggable(vm.LibraryRef library) {
-    return _libraryIsDebuggableById[library.id!] ??
-        _getIsLibraryDebuggableByDefault(library);
-  }
-
-  /// Records whether [library] is currently debuggable for this isolate.
-  ///
-  /// This should be called whenever a `setLibraryDebuggable` request is made
-  /// to the VM.
-  void setIsLibraryCurrentlyDebuggable(
-    vm.LibraryRef library,
-    bool isDebuggable,
-  ) {
-    if (isDebuggable == _getIsLibraryDebuggableByDefault(library)) {
-      _libraryIsDebuggableById.remove(library.id!);
-    } else {
-      _libraryIsDebuggableById[library.id!] = isDebuggable;
-    }
-  }
-
-  /// Returns whether [library] is debuggable by default.
-  ///
-  /// This value is _assumed_ to avoid having to fetch each library for each
-  /// isolate.
-  bool _getIsLibraryDebuggableByDefault(vm.LibraryRef library) {
-    final isSdkLibrary = library.uri?.startsWith('dart:') ?? false;
-    return !isSdkLibrary;
-  }
-
-  /// Tracks whether libraries are currently marked as debuggable in the VM.
-  ///
-  /// If a library ID is not in the map, it is set to the default (which is
-  /// debuggable for non-SDK sources, and not-debuggable for SDK sources).
-  ///
-  /// This can be used to avoid calling setLibraryDebuggable where the value
-  /// would not be changed.
-  final _libraryIsDebuggableById = <String, bool>{};
 
   /// Resolves a source URI to a file URI for the lib folder of its
   /// package.
@@ -1718,33 +1843,52 @@ class ThreadInfo with FileUtils {
     }
   }
 
-  /// Helper to remove a libraries path from the a file path so it points at the
-  /// lib folder.
+  /// Helper to remove a library's relative path from [fileUri] so it points at
+  /// the package's `lib` folder.
   ///
-  /// [uri] should be the equivalent package: URI and is used to know how many
-  /// segments to remove from the file path to get to the lib folder.
+  /// [uri] should be the equivalent `package:` URI and is used to verify and
+  /// strip the matching trailing segments from [fileUri]. Returns `null` if
+  /// [fileUri] is shorter than the relative path or its trailing segments do
+  /// not match.
   Uri? _trimPathToLibFolder(Uri? fileUri, Uri uri) {
-    if (fileUri == null) {
+    if (fileUri == null ||
+        !fileUri.isScheme('file') ||
+        _packageNameForUri(uri) == null) {
       return null;
     }
 
-    // Track how many segments from the path are from the lib folder to the
-    // library that will need to be removed later.
-    final libraryPathSegments = uri.pathSegments.length - 1;
+    // Segments from the package's lib/ folder down to the library file.
+    final librarySegments = uri.pathSegments.sublist(1);
+    final fileSegments = fileUri.pathSegments;
+    final keepSegments = fileSegments.length - librarySegments.length;
 
-    // It should never be the case that the returned value doesn't have at
-    // least as many segments as the path of the URI.
-    assert(uri.pathSegments.length > libraryPathSegments);
-    if (uri.pathSegments.length <= libraryPathSegments) {
-      return fileUri;
+    // Require a non-empty root prefix and verify the trailing segments match
+    // the package-relative path (case-insensitively for Windows/macOS).
+    if (keepSegments <= 0) {
+      return null;
+    }
+    for (var i = 0; i < librarySegments.length; i++) {
+      if (fileSegments[keepSegments + i].toLowerCase() !=
+          librarySegments[i].toLowerCase()) {
+        return null;
+      }
     }
 
-    // Strip off the correct number of segments to the resulting path points
-    // to the root of the package:/ URI.
-    final keepSegments = fileUri.pathSegments.length - libraryPathSegments;
-    return fileUri.replace(
-      pathSegments: fileUri.pathSegments.sublist(0, keepSegments),
-    );
+    return fileUri.replace(pathSegments: fileSegments.sublist(0, keepSegments));
+  }
+
+  /// For `package:` URIs, caches the package's `lib/` folder [fileUri] on this
+  /// thread and in the session-level fallback cache.
+  void _cachePackageLibPath(Uri uri, Uri fileUri) {
+    final libUri = _trimPathToLibFolder(fileUri, uri);
+    if (libUri != null) {
+      final packageName = uri.pathSegments.first;
+      _resolvedPackageLibPaths.putIfAbsent(
+        packageName,
+        () => Future.value(libUri),
+      );
+      _manager._cachedPackageLibPaths.putIfAbsent(packageName, () => libUri);
+    }
   }
 
   /// Clears all temporary stored for this thread. This includes:
@@ -1874,4 +2018,78 @@ class StoredData {
   StoredData(this.thread, this.data);
   final ThreadInfo thread;
   final Object data;
+}
+
+/// Holds state shared across all isolates in a single VM IsolateGroup.
+class _IsolateGroupInfo {
+  /// The IDs of currently active isolates belonging to this group.
+  final isolateIds = <String>{};
+
+  /// The memoized future configuring library debuggable flags for this group,
+  /// cleared by [resetLibraryDebuggables] on error, `applyDebugOptions`, or
+  /// `PausePostRequest`.
+  Future<void>? libraryDebuggablesFuture;
+
+  /// Clears [libraryDebuggablesFuture] so the next configuration refreshes
+  /// library debuggable flags for this group.
+  void resetLibraryDebuggables() {
+    libraryDebuggablesFuture = null;
+  }
+
+  /// Waits for any in-flight [libraryDebuggablesFuture] to finish before
+  /// clearing it so earlier requests do not race with a subsequent refresh.
+  Future<void> awaitAndResetLibraryDebuggables() async {
+    final inFlight = libraryDebuggablesFuture;
+    if (inFlight != null) {
+      try {
+        await inFlight;
+      } on Object {
+        // Errors from the in-flight request are reported by its original
+        // caller.
+      }
+    }
+    if (identical(libraryDebuggablesFuture, inFlight)) {
+      resetLibraryDebuggables();
+    }
+  }
+
+  /// Tracks whether libraries are currently marked as debuggable in the VM.
+  ///
+  /// If a library ID is not in the map, it is set to the default (which is
+  /// debuggable for non-SDK sources, and not-debuggable for SDK sources).
+  ///
+  /// This can be used to avoid calling `setLibraryDebuggable` where the value
+  /// would not be changed.
+  final _libraryIsDebuggableById = <String, bool>{};
+
+  /// Returns whether [library] is currently debuggable according to the VM
+  /// (or there is a request in-flight to set it).
+  bool getIsLibraryCurrentlyDebuggable(vm.LibraryRef library) {
+    return _libraryIsDebuggableById[library.id!] ??
+        _getIsLibraryDebuggableByDefault(library);
+  }
+
+  /// Records whether [library] is currently debuggable for this isolate group.
+  ///
+  /// This should be called whenever a `setLibraryDebuggable` request is made
+  /// to the VM.
+  void setIsLibraryCurrentlyDebuggable(
+    vm.LibraryRef library,
+    bool isDebuggable,
+  ) {
+    if (isDebuggable == _getIsLibraryDebuggableByDefault(library)) {
+      _libraryIsDebuggableById.remove(library.id!);
+    } else {
+      _libraryIsDebuggableById[library.id!] = isDebuggable;
+    }
+  }
+
+  /// Returns whether [library] is debuggable by default.
+  ///
+  /// This value is _assumed_ to avoid having to fetch each library for each
+  /// isolate group.
+  bool _getIsLibraryDebuggableByDefault(vm.LibraryRef library) {
+    final isSdkLibrary = library.uri?.startsWith('dart:') ?? false;
+    return !isSdkLibrary;
+  }
 }

@@ -1,0 +1,20 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method f(core::Object? a, core::Object? b) → dynamic
+  return a;
+static method deferredLiteral(core::int? x) → dynamic {
+  return self::f(() → core::bool => x{core::int}.{core::int::isEven}{core::bool}, x = 0);
+}
+static method nestedClosure(core::int? x) → dynamic {
+  return self::f(() → () → core::bool => () → core::bool => x{core::int}.{core::int::isEven}{core::bool}, x = 0);
+}
+static method parenthesizedArgument(core::int? x) → dynamic {
+  return self::f(() → core::bool => x{core::int}.{core::int::isEven}{core::bool}, x = 0);
+}
+static method main() → dynamic {
+  self::deferredLiteral(null);
+  self::nestedClosure(null);
+  self::parenthesizedArgument(null);
+}

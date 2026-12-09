@@ -272,10 +272,12 @@ class BundleRequirementsPrinter extends ManifestPrinter {
         if (requirements.allSubtypesRequested) {
           _writelnIdListOrNull('allSubtypes', requirements.allSubtypes);
         }
-        _writelnIdListIfNotNull(
-          'directSubtypesOfSealed',
-          requirements.directSubtypesOfSealed,
-        );
+        if (requirements.directSubtypesOfSealedRequested) {
+          _writelnIdListOrNull(
+            'directSubtypesOfSealed',
+            requirements.directSubtypesOfSealed,
+          );
+        }
         sink.writeElements(
           'requestedConstructors',
           requirements.requestedConstructors.sorted,
@@ -605,12 +607,20 @@ class DriverEventsPrinter {
     });
   }
 
-  void _writeLibraryCycle(LibraryCycle cycle) {
-    var uriStrList = cycle.libraries
-        .map((library) => library.file.uriStr)
-        .sorted();
-    for (var uriStr in uriStrList) {
-      sink.writelnWithIndent(uriStr);
+  /// Writes the URIs of the libraries of [cycle], and if [manifests] are
+  /// provided, the manifest of each library.
+  void _writeLibraryCycle(
+    LibraryCycle cycle, {
+    Map<Uri, LibraryManifestHandle>? manifests,
+  }) {
+    var sortedLibraries = cycle.libraries.sortedBy(
+      (libraryKind) => libraryKind.file.uriStr,
+    );
+    for (var libraryKind in sortedLibraries) {
+      sink.writelnWithIndent(libraryKind.file.uriStr);
+      if (manifests != null) {
+        _writeLibraryManifest(manifests[libraryKind.file.uri]!);
+      }
     }
   }
 
@@ -633,6 +643,16 @@ class DriverEventsPrinter {
     }
   }
 
+  void _writeLibraryManifest(LibraryManifestHandle manifest) {
+    sink.withIndent(() {
+      LibraryManifestPrinter(
+        configuration: configuration,
+        sink: sink,
+        idProvider: idProvider,
+      ).write(manifest.instance);
+    });
+  }
+
   void _writeLinkLibraryCycle(events.LinkLibraryCycle object) {
     if (!configuration.withLinkLibraryCycle) {
       return;
@@ -646,25 +666,12 @@ class DriverEventsPrinter {
 
     sink.writelnWithIndent('[operation] $printName');
     sink.withIndent(() {
-      var sortedLibraries = object.cycle.libraries.sortedBy(
-        (libraryKind) => libraryKind.file.uriStr,
+      _writeLibraryCycle(
+        object.cycle,
+        manifests: configuration.withLibraryManifest
+            ? object.libraryManifests
+            : null,
       );
-      for (var libraryKind in sortedLibraries) {
-        sink.writelnWithIndent(libraryKind.file.uriStr);
-        if (configuration.withLibraryManifest) {
-          sink.withIndent(() {
-            var libraryElement = object.elementFactory.libraryOfUri2(
-              libraryKind.file.uri,
-            );
-            var manifest = libraryElement.manifest!;
-            LibraryManifestPrinter(
-              configuration: configuration,
-              sink: sink,
-              idProvider: idProvider,
-            ).write(manifest.instance);
-          });
-        }
-      }
       _writeRequirements(object.requirements);
     });
   }
@@ -989,7 +996,12 @@ class DriverEventsPrinter {
     } else {
       sink.writelnWithIndent('[operation] $printName');
       sink.withIndent(() {
-        _writeLibraryCycle(event.cycle);
+        _writeLibraryCycle(
+          event.cycle,
+          manifests: configuration.withReuseLinkedBundleManifests
+              ? event.libraryManifests
+              : null,
+        );
       });
     }
   }
@@ -1049,6 +1061,11 @@ class DriverEventsPrinterConfiguration {
   var withLibraryManifest = false;
   var withLinkLibraryCycle = false;
   var withResultRequirements = false;
+
+  /// Whether to print the manifests of reused bundles, so that the IDs of a
+  /// library read from bytes are not printed as new after a change.
+  var withReuseLinkedBundleManifests = false;
+
   var withSchedulerStatus = true;
   var withStreamResolvedUnitResults = true;
 
@@ -1160,8 +1177,12 @@ final class GetUnitElementEvent extends GetDriverEvent {
 
 class IdProvider {
   final Map<Object, String> _map = Map.identity();
+
   final Map<ManifestItemId, String> _manifestIdMap = {};
+  Set<ManifestItemId>? _baselineManifestIds;
+
   final Map<Hash, String> _hashIdMap = {};
+  Set<Hash>? _baselineHashes;
 
   String operator [](Object object) {
     return _map[object] ??= '#${_map.length}';
@@ -1172,12 +1193,29 @@ class IdProvider {
   }
 
   String hashId(Hash hash) {
-    return _hashIdMap[hash] ??= '#H${_hashIdMap.length}';
+    var name = _hashIdMap[hash] ??= '#H${_hashIdMap.length}';
+    var baseline = _baselineHashes;
+    if (baseline != null && !baseline.contains(hash)) {
+      return '$name(new)';
+    }
+    return name;
   }
 
   String manifestId(ManifestItemId? id) {
     if (id == null) return '<null>';
-    return _manifestIdMap[id] ??= '#M${_manifestIdMap.length}';
+    var name = _manifestIdMap[id] ??= '#M${_manifestIdMap.length}';
+    var baseline = _baselineManifestIds;
+    if (baseline != null && !baseline.contains(id)) {
+      return '$name(new)';
+    }
+    return name;
+  }
+
+  /// Remembers the manifest IDs and hashes named so far, so that the ones
+  /// named later are marked as new.
+  void markBaseline() {
+    _baselineManifestIds = _manifestIdMap.keys.toSet();
+    _baselineHashes = _hashIdMap.keys.toSet();
   }
 }
 
@@ -1347,6 +1385,8 @@ class LibraryManifestPrinter extends ManifestPrinter {
     if (configuration.withElementManifests) {
       sink.withIndent(() {
         sink.writeFlags({
+          'hasConstructorsMadeNonConstByMixins':
+              item.flags.hasConstructorsMadeNonConstByMixins,
           'hasNonFinalField': item.hasNonFinalField,
           'isAbstract': item.flags.isAbstract,
           'isBase': item.flags.isBase,
@@ -1437,11 +1477,11 @@ class LibraryManifestPrinter extends ManifestPrinter {
 
   void _writeFormalParameterDefaultValues(ExecutableItem item) {
     if (configuration.withElementManifests) {
-      var indexed = item.formalParameterDefaultValues.indexed
-          .where((entry) => entry.$2 != null)
+      var indexed = item.declaredFormalParameters.indexed
+          .where((entry) => entry.$2.defaultValue != null)
           .toList();
       sink.writeElements('formalParameterDefaultValues', indexed, (entry) {
-        _writeNode('[${entry.$1}]', entry.$2);
+        _writeNode('[${entry.$1}]', entry.$2.defaultValue);
       });
     }
   }

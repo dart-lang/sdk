@@ -2,8 +2,11 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// @dart=3.7
+
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 import 'dart:ui_web' as ui_web;
 
@@ -17,6 +20,9 @@ import '{{entrypoint}}' as entrypoint;
 @JS('console.error')
 external void _consoleError(JSString message);
 
+@JS('console.warn')
+external void _consoleWarn(JSString message);
+
 @JS(r'$dartpadWorkspace')
 external _DartPadWorkspace get _workspace;
 
@@ -24,6 +30,7 @@ extension type _DartPadWorkspace._(JSObject _) implements JSObject {
   external String? get packageRoot;
   external JSPromise<JSUint8Array> readFileAsBytes(String path);
   external JSPromise<_DartPadPackage?> resolvePackage(String package);
+  external JSPromise<JSArray<_DartPadPackage>> listPackages();
 }
 
 extension type _DartPadPackage._(JSObject _) implements JSObject {
@@ -31,6 +38,101 @@ extension type _DartPadPackage._(JSObject _) implements JSObject {
   external String get rootPath;
   external String get packagePath;
   external String get languageVersion;
+  external _JsPubspec? get pubspec;
+}
+
+extension type _JsPubspec._(JSObject _) implements JSObject {
+  List<({String family, List<String> assets})> get flutterFonts {
+    final flutter = this['flutter'];
+    if (!flutter.isA<JSObject>()) return const [];
+    final entries = (flutter as JSObject)['fonts'];
+    if (!entries.isA<JSArray>()) return const [];
+
+    final result = <({String family, List<String> assets})>[];
+    for (final entry in (entries as JSArray).toDart) {
+      if (!entry.isA<JSObject>()) continue;
+      final family = (entry as JSObject)['family'];
+      final fonts = entry['fonts'];
+      if (!family.isA<JSString>() || !fonts.isA<JSArray>()) continue;
+      final familyName = (family as JSString).toDart;
+      if (familyName.isEmpty) continue;
+
+      final assets = <String>[];
+      for (final font in (fonts as JSArray).toDart) {
+        if (!font.isA<JSObject>()) continue;
+        final asset = (font as JSObject)['asset'];
+        if (!asset.isA<JSString>()) continue;
+        final assetPath = (asset as JSString).toDart;
+        if (assetPath.isNotEmpty) assets.add(assetPath);
+      }
+      if (assets.isNotEmpty) {
+        result.add((family: familyName, assets: assets));
+      }
+    }
+    return result;
+  }
+}
+
+Future<void> _loadWorkspaceFonts(List<_DartPadPackage> packages) async {
+  final packagesByName = {for (final pkg in packages) pkg.name: pkg};
+  final packageRoot = _workspace.packageRoot;
+
+  await packages.expand((pkg) {
+    final isRoot = pkg.rootPath == packageRoot;
+    return (pkg.pubspec?.flutterFonts ?? const []).map((decl) async {
+      final familyName =
+          isRoot ? decl.family : 'packages/${pkg.name}/${decl.family}';
+      final loader = FontLoader(familyName);
+      await decl.assets
+          .map(
+            (a) => loader.addFontAsset(
+              pkg,
+              a,
+              packagesByName,
+              warnIfMissing: isRoot,
+            ),
+          )
+          .wait;
+      try {
+        await loader.load();
+      } catch (e) {
+        _consoleWarn('Failed to load font family "$familyName": $e'.toJS);
+      }
+    });
+  }).wait;
+}
+
+extension on FontLoader {
+  Future<void> addFontAsset(
+    _DartPadPackage pkg,
+    String asset,
+    Map<String, _DartPadPackage> packagesByName, {
+    required bool warnIfMissing,
+  }) async {
+    var bytes = await _readFileAsBytes('${pkg.rootPath}/$asset');
+    if (bytes == null) {
+      if (asset.split('/') case [
+        'packages',
+        final otherName,
+        ...final rest,
+      ] when otherName.isNotEmpty && rest.isNotEmpty) {
+        if (packagesByName[otherName] case final otherPkg?) {
+          bytes = await _readFileAsBytes(
+            '${otherPkg.packagePath}/${rest.join('/')}',
+          );
+        }
+      }
+    }
+    if (bytes == null) {
+      if (warnIfMissing) {
+        _consoleWarn(
+          'Failed to load font asset "$asset" for family "$family"'.toJS,
+        );
+      }
+      return;
+    }
+    addFont(Future.value(ByteData.sublistView(bytes)));
+  }
 }
 
 final class _DartPadWidgetsFlutterBinding extends WidgetsFlutterBinding {
@@ -103,6 +205,15 @@ Future<_DartPadPackage?> _resolvePackage(String package) async {
   }
 }
 
+Future<List<_DartPadPackage>> _listPackages() async {
+  try {
+    return (await _workspace.listPackages().toDart).toDart;
+  } catch (e) {
+    _consoleWarn('Failed to list packages for font loading: $e'.toJS);
+    return const [];
+  }
+}
+
 Future<void> main() async {
   // Disable URL strategy to prevent SecurityError in srcdoc iframes
   ui_web.urlStrategy = null;
@@ -112,9 +223,12 @@ Future<void> main() async {
     _consoleError(details.toString().toJS);
   };
 
+  final packagesFuture = _listPackages();
+
   await ui_web.bootstrapEngine(
     runApp: () {
       _DartPadWidgetsFlutterBinding();
+      unawaited(packagesFuture.then(_loadWorkspaceFonts));
       entrypoint.main();
     },
     registerPlugins: () {

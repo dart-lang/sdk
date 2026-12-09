@@ -5,7 +5,6 @@
 import 'package:_fe_analyzer_shared/src/messages/codes.dart'
     show LocatedMessage, Message, MessageCode;
 import 'package:_fe_analyzer_shared/src/messages/diagnostic.dart' as fe_diag;
-import 'package:_fe_analyzer_shared/src/messages/diagnostic.dart';
 import 'package:_fe_analyzer_shared/src/parser/parser.dart'
     show
         Assert,
@@ -192,11 +191,6 @@ class AstBuilder extends StackListener {
     bool wasHandled = false,
     List<LocatedMessage>? context,
   }) {
-    if (directives.isEmpty &&
-        message.code.pseudoSharedCode ==
-            PseudoSharedCode.nonPartOfDirectiveInPart) {
-      message = fe_diag.directiveAfterDeclaration;
-    }
     diagnosticReporter.reportMessage(message, charOffset, length);
   }
 
@@ -1929,6 +1923,8 @@ class AstBuilder extends StackListener {
     }
 
     if (functionTypedSuffix != null &&
+        // When the old syntax is removed, the parser reports it instead.
+        !_featureSet.isEnabled(Feature.remove_old_function_syntax) &&
         (thisKeyword != null || superKeyword != null) &&
         keyword is KeywordToken) {
       var keywordKind = keyword.keyword;
@@ -2517,7 +2513,7 @@ class AstBuilder extends StackListener {
     if (argumentList != null) {
       // An annotation with arguments can only invoke a constructor, so it is
       // built as if written with `const`, except that there is no keyword.
-      expression = ConstructorInvocationImpl(
+      expression = TypeQualifiedConstructorInvocationImpl(
         keyword: null,
         constructorReference: ConstructorReference2Impl(
           typeReference: ConstructorTypeReferenceImpl(
@@ -5766,6 +5762,11 @@ class AstBuilder extends StackListener {
   }
 
   @override
+  void handleSwitchExpressionCaseArrow(Token arrow) {
+    debugEvent("SwitchExpressionCaseArrow");
+  }
+
+  @override
   void handleSwitchExpressionCasePattern(Token token) {
     debugEvent("SwitchExpressionCasePattern");
   }
@@ -6668,7 +6669,7 @@ class AstBuilder extends StackListener {
       return;
     }
     push(
-      ConstructorInvocationImpl(
+      TypeQualifiedConstructorInvocationImpl(
         keyword: token,
         constructorReference: constructorReference,
         argumentList: argumentList,
@@ -6704,7 +6705,7 @@ class AstBuilder extends StackListener {
     switch (receiver) {
       case LiteralImpl():
       case ParenthesizedExpressionImpl():
-      case ConstructorInvocationImpl():
+      case TypeQualifiedConstructorInvocationImpl():
       case ReceiverIndexExpressionImpl():
       case ThisExpressionImpl():
         return true;

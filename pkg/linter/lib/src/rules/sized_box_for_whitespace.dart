@@ -28,17 +28,35 @@ class SizedBoxForWhitespace extends AnalysisRule {
   ) {
     var visitor = _Visitor(this);
 
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _check(node, node.argumentList, node.constructorName);
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    _check(node, node.argumentList, node.constructorName);
+  }
+
+  /// Reports [constructorName] if [node] creates a `Container` that can be
+  /// replaced.
+  void _check(
+    Expression node,
+    ArgumentList argumentList,
+    AstNode constructorName,
+  ) {
     if (!node.isWidgetTypeContainer) return;
 
-    if (_shouldReportForArguments(node.argumentList)) {
-      rule.reportAtNode(node.constructorName);
+    if (_shouldReportForArguments(argumentList)) {
+      rule.reportAtNode(constructorName);
     }
   }
 

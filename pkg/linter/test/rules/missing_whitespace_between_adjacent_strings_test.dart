@@ -18,6 +18,16 @@ class MissingWhitespaceBetweenAdjacentStringsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.missing_whitespace_between_adjacent_strings;
 
+  test_argumentToConstructor_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A(String s);
+}
+
+A x = .new([!'a b'!] 'c');
+''');
+  }
+
   test_argumentToMatches() async {
     await assertNoDiagnostics(r'''
 var x = matches('(\n)+' '(\n)+' '(\n)+');
@@ -25,9 +35,26 @@ void matches(String s) {}
 ''');
   }
 
+  test_argumentToMatches_withTarget() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void matches(String s) {}
+}
+void f(A a) {
+  a.matches([!'a b'!] 'c');
+}
+''');
+  }
+
   test_argumentToRegExpConstructor() async {
     await assertNoDiagnostics(r'''
 var x = RegExp('(\n)+' '(\n)+' '(\n)+');
+''');
+  }
+
+  test_argumentToRegExpConstructor_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+RegExp x = .new('(\n)+' '(\n)+' '(\n)+');
 ''');
   }
 

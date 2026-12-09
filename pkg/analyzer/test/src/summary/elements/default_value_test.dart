@@ -1779,6 +1779,7 @@ library
 
   test_defaultValue_genericFunction() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T>(T v);
 
 void defaultF<T>(T v) {}
@@ -1795,24 +1796,24 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class X (nameOffset:57) (firstTokenOffset:51) (offset:57)
+        #F1 class X (nameOffset:73) (firstTokenOffset:67) (offset:73)
           element: <testLibrary>::@class::X
           fields
-            #F2 isFinal isOriginDeclaration f (nameOffset:71) (firstTokenOffset:71) (offset:71)
+            #F2 isFinal isOriginDeclaration f (nameOffset:87) (firstTokenOffset:87) (offset:87)
               element: <testLibrary>::@class::X::@field::f
               inducedGetter: #F3
           constructors
-            #F4 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:76) (offset:82)
+            #F4 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:92) (offset:98)
               element: <testLibrary>::@class::X::@constructor::new
               typeName: X
-              typeNameOffset: 82
+              typeNameOffset: 98
               formalParameters
-                #F5 optionalNamed hasImplicitType isFinal isOriginDeclaration this.f (nameOffset:90) (firstTokenOffset:85) (offset:90)
+                #F5 optionalNamed hasImplicitType isFinal isOriginDeclaration this.f (nameOffset:106) (firstTokenOffset:101) (offset:106)
                   element: <testLibrary>::@class::X::@constructor::new::@formalParameter::f
                   constantInitializer2: expression_0
                     ImplicitFunctionInstantiation
                       operand: UnqualifiedNameExpression
-                        name: defaultF @93
+                        name: defaultF @109
                         resolution: ExecutableTearOffResolution
                           element: <testLibrary>::@function::defaultF
                           type: void Function<T>(T)
@@ -1823,30 +1824,30 @@ library
                   constantInitializer: expression_1
                     FunctionReference
                       function: SimpleIdentifier
-                        token: defaultF @93
+                        token: defaultF @109
                         element: <testLibrary>::@function::defaultF
                         staticType: void Function<T>(T)
                       staticType: void Function(dynamic)
                       typeArgumentTypes
                         dynamic
           getters
-            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:71)
+            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:87)
               element: <testLibrary>::@class::X::@getter::f
               inducingVariable: #F2
       typeAliases
-        #F6 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F6 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F7 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F7 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
       functions
-        #F8 isComplete isOriginDeclaration isStatic defaultF (nameOffset:30) (firstTokenOffset:25) (offset:30)
+        #F8 isComplete isOriginDeclaration isStatic defaultF (nameOffset:46) (firstTokenOffset:41) (offset:46)
           element: <testLibrary>::@function::defaultF
           typeParameters
-            #F9 T (nameOffset:39) (firstTokenOffset:39) (offset:39)
+            #F9 T (nameOffset:55) (firstTokenOffset:55) (offset:55)
               element: #E1 T
           formalParameters
-            #F10 requiredPositional isOriginDeclaration v (nameOffset:44) (firstTokenOffset:42) (offset:44)
+            #F10 requiredPositional isOriginDeclaration v (nameOffset:60) (firstTokenOffset:58) (offset:60)
               element: <testLibrary>::@function::defaultF::@formalParameter::v
   classes
     isSimplyBounded class X
@@ -1947,7 +1948,7 @@ library
                 #F7 optionalNamed hasImplicitType isOriginDeclaration a (nameOffset:51) (firstTokenOffset:51) (offset:51)
                   element: <testLibrary>::@class::B::@method::foo::@formalParameter::a
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @54
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2113,6 +2114,7 @@ library
 
   test_defaultValue_inFunctionTypedFormalParameter() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 void f( g({a: 0 is int}) ) {}
 ''');
     checkElementText(library, r'''
@@ -2122,10 +2124,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       functions
-        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:21) (firstTokenOffset:16) (offset:21)
           element: <testLibrary>::@function::f
           formalParameters
-            #F2 requiredPositional isOriginDeclaration g (nameOffset:8) (firstTokenOffset:8) (offset:8)
+            #F2 requiredPositional isOriginDeclaration g (nameOffset:24) (firstTokenOffset:24) (offset:24)
               element: <testLibrary>::@function::f::@formalParameter::g
   functions
     isOriginDeclaration isStatic f
@@ -2571,7 +2573,7 @@ library
                 #F8 optionalPositional isOriginDeclaration b (nameOffset:71) (firstTokenOffset:56) (offset:71)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @75
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2675,7 +2677,7 @@ library
                 #F7 optionalPositional isOriginDeclaration b (nameOffset:58) (firstTokenOffset:53) (offset:58)
                   element: <testLibrary>::@class::C::@constructor::new::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @62
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2786,7 +2788,7 @@ library
                 #F10 optionalPositional isOriginDeclaration a (nameOffset:124) (firstTokenOffset:119) (offset:124)
                   element: <testLibrary>::@class::C::@constructor::new::@formalParameter::a
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @128
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2894,7 +2896,7 @@ library
             #F6 optionalPositional isOriginDeclaration b (nameOffset:47) (firstTokenOffset:42) (offset:47)
               element: <testLibrary>::@function::foo::@formalParameter::b
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   keyword: const @51
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
@@ -2994,7 +2996,7 @@ library
                 #F8 optionalPositional isOriginDeclaration b (nameOffset:59) (firstTokenOffset:54) (offset:59)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @63
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -3106,7 +3108,7 @@ library
                 #F10 optionalPositional isOriginDeclaration b (nameOffset:74) (firstTokenOffset:64) (offset:74)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @78
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -3218,7 +3220,7 @@ library
                 #F8 optionalPositional isOriginDeclaration b (nameOffset:59) (firstTokenOffset:54) (offset:59)
                   element: <testLibrary>::@class::C::@method::foo::@formalParameter::b
                   constantInitializer2: expression_0
-                    ConstructorInvocation
+                    TypeQualifiedConstructorInvocation
                       keyword: const @63
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference

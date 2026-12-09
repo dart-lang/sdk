@@ -201,10 +201,7 @@ class InitializingStateMessageHandler extends ServerStateMessageHandler {
   ErrorOr<Object?> handleUnknownMessage(IncomingMessage message) {
     // Silently drop non-requests.
     if (message is! RequestMessage) {
-      server.instrumentationService.logInfo(
-        'Ignoring ${message.method} message while initializing',
-      );
-      server.sessionLogger.logInfo(
+      server.sessionListener.logInfo(
         'Ignoring ${message.method} message while initializing',
       );
       return success(null);
@@ -226,10 +223,7 @@ class ShuttingDownStateMessageHandler extends ServerStateMessageHandler {
   FutureOr<ErrorOr<Object?>> handleUnknownMessage(IncomingMessage message) {
     // Silently drop non-requests.
     if (message is! RequestMessage) {
-      server.instrumentationService.logInfo(
-        'Ignoring ${message.method} message while shutting down',
-      );
-      server.sessionLogger.logInfo(
+      server.sessionListener.logInfo(
         'Ignoring ${message.method} message while shutting down',
       );
       return success(null);
@@ -252,10 +246,7 @@ class UninitializedStateMessageHandler extends ServerStateMessageHandler {
   FutureOr<ErrorOr<Object?>> handleUnknownMessage(IncomingMessage message) {
     // Silently drop non-requests.
     if (message is! RequestMessage) {
-      server.instrumentationService.logInfo(
-        'Ignoring ${message.method} message while uninitialized',
-      );
-      server.sessionLogger.logInfo(
+      server.sessionListener.logInfo(
         'Ignoring ${message.method} message while uninitialized',
       );
       return success(null);

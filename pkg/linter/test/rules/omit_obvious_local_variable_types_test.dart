@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -67,6 +68,60 @@ f() {
   int i = .parse('1');
 }
 ''');
+  }
+
+  test_dotShorthand_hashCode() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  static A get hashCode => A();
+}
+void f() {
+  A x = .hashCode;
+  x;
+}
+''',
+      [error(diag.conflictingStaticAndInstance, 25, 8)],
+    );
+  }
+
+  test_dotShorthand_hashCode_unresolved() async {
+    await assertDiagnostics(
+      r'''
+void f() {
+  int x = .hashCode;
+  x;
+}
+''',
+      [error(diag.undefinedStaticMemberReadNotFoundDotShorthand, 22, 8)],
+    );
+  }
+
+  test_dotShorthand_toString() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  static A toString() => A();
+}
+void f() {
+  A x = .toString();
+  x;
+}
+''',
+      [error(diag.conflictingStaticAndInstance, 21, 8)],
+    );
+  }
+
+  test_dotShorthand_toString_unresolved() async {
+    await assertDiagnostics(
+      r'''
+void f() {
+  String x = .toString();
+  x;
+}
+''',
+      [error(diag.undefinedStaticMemberReadNotFoundDotShorthand, 25, 8)],
+    );
   }
 
   test_forEach_inferredList() async {

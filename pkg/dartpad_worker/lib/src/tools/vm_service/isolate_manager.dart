@@ -16,12 +16,12 @@ import '../frontend_server_compiler.dart';
 import '../sandbox_client.dart';
 
 extension RunningIsolateRefExt on RunningIsolate {
-  String get isolateId => 'isolates/$id';
+  String get isolateId => id;
 
   IsolateRef get isolateRef => IsolateRef(
     id: isolateId,
     name: name,
-    number: '$id',
+    number: id.substring(IsolateManager.kIsolateIdPrefix.length),
     isSystemIsolate: false,
   );
 }
@@ -55,12 +55,12 @@ final class _SandboxRunningIsolate extends RunningIsolate {
   final Set<String> extensionRPCs = {};
 
   _SandboxRunningIsolate({
-    required super.id,
+    required int id,
     required this.entrypointUri,
     required this.startTimeMillis,
     required Iterable<String> libraryUris,
   }) : libraryUris = {entrypointUri, ...libraryUris},
-       super(name: 'main');
+       super(id: IsolateManager.isolateIdFromNumber(id), name: 'main');
 
   Event get pauseEvent => Event(
     kind: EventKind.kResume,
@@ -82,7 +82,7 @@ final class _SandboxRunningIsolate extends RunningIsolate {
     return Isolate(
       id: isolateId,
       name: name,
-      number: '$id',
+      number: isolateRef.number,
       isSystemIsolate: false,
       startTime: startTimeMillis,
       runnable: true,
@@ -138,7 +138,8 @@ const _sdkLibraries = [
 
 /// Manages the single synthetic DDC isolate lifecycle using [IsolateManager]
 /// from `package:dart_runtime_service`.
-final class _SandboxIsolateManager extends IsolateManager {
+final class _SandboxIsolateManager
+    extends IsolateManager<_SandboxRunningIsolate> {
   final SandboxClient _client;
   final ResourceProvider _rp;
   final DartPadConfig _config;
@@ -165,20 +166,6 @@ final class _SandboxIsolateManager extends IsolateManager {
     ]);
   }
 
-  _SandboxRunningIsolate? _lookupIsolate(
-    String method,
-    Map<String, Object?> params,
-  ) {
-    if (params['isolateId'] is! String) {
-      RpcException.invalidParams.throwExceptionWithDetails(
-        details:
-            "$method: invalid 'isolateId' parameter: ${params['isolateId']}",
-      );
-    }
-    return lookupIsolateFromParams(method: method, params: params)
-        as _SandboxRunningIsolate?;
-  }
-
   @override
   Future<void> shutdown() async {
     for (final sub in _subscriptions) {
@@ -196,7 +183,7 @@ final class _SandboxIsolateManager extends IsolateManager {
     if (method.startsWith('ext.')) {
       return await _invokeExtension(method, params);
     }
-    final isolate = _lookupIsolate(method, params);
+    final isolate = lookupIsolateFromParams(method: method, params: params);
     if (isolate == null) {
       return Sentinel(
         kind: SentinelKind.kCollected,
@@ -220,7 +207,7 @@ final class _SandboxIsolateManager extends IsolateManager {
     Map<String, Object?> params,
   ) async {
     final isolate = params['isolateId'] != null
-        ? _lookupIsolate(method, params)
+        ? lookupIsolateFromParams(method: method, params: params)
         : _current;
     if (isolate == null) {
       return Sentinel(
@@ -243,7 +230,7 @@ final class _SandboxIsolateManager extends IsolateManager {
               : jsonEncode(entry.value),
     };
     final rawResult = await _client.invokeExtension(method, args);
-    final decoded = jsonDecode(rawResult);
+    final Object? decoded = jsonDecode(rawResult);
     if (decoded case {
       'code': final int code,
       'message': final String message,
@@ -288,7 +275,7 @@ final class _SandboxIsolateManager extends IsolateManager {
 
   RpcResponse _lookupResolvedPackageUris(Map<String, Object?> params) {
     final uris = params['uris'];
-    if (uris is! List) {
+    if (uris is! List<Object?>) {
       RpcException.invalidParams.throwExceptionWithDetails(
         details: "lookupResolvedPackageUris: invalid 'uris' parameter: $uris",
       );
@@ -304,7 +291,7 @@ final class _SandboxIsolateManager extends IsolateManager {
 
   RpcResponse _lookupPackageUris(Map<String, Object?> params) {
     final uris = params['uris'];
-    if (uris is! List) {
+    if (uris is! List<Object?>) {
       RpcException.invalidParams.throwExceptionWithDetails(
         details: "lookupPackageUris: invalid 'uris' parameter: $uris",
       );
@@ -416,7 +403,6 @@ final class _SandboxIsolateManager extends IsolateManager {
     final running = _current;
     if (running == null) return;
     _current = null;
-    rootIsolateId = null;
     isolateExited(id: running.id);
     _emitEvent(
       EventStreams.kIsolate,

@@ -15,9 +15,10 @@ import 'package:analysis_server/src/session_logger/session_logger.dart';
 import 'package:analysis_server/src/utilities/mocks.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/instrumentation/service.dart';
+import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/src/dart/analysis/status.dart';
 import 'package:analyzer/src/test_utilities/mock_sdk.dart';
+import 'package:analyzer/src/util/platform_info.dart';
 import 'package:analyzer_testing/resource_provider_mixin.dart';
 import 'package:http/src/response.dart' as http;
 import 'package:linter/src/rules.dart';
@@ -29,6 +30,7 @@ import 'package:unified_analytics/src/enums.dart';
 import 'package:unified_analytics/unified_analytics.dart';
 
 import '../../mocks.dart';
+import '../../shared/mixins/byte_store_test_mixin.dart';
 
 void main() {
   defineReflectiveSuite(() {
@@ -37,7 +39,7 @@ void main() {
 }
 
 @reflectiveTest
-class AnalyticsManagerTest with ResourceProviderMixin {
+class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
   final analytics = _MockAnalytics();
   late final manager = AnalyticsManager(analytics);
 
@@ -153,7 +155,6 @@ class AnalyticsManagerTest with ResourceProviderMixin {
     // Sending periodic data again sends both session and analysis data.
     await manager.sendPeriodicData();
     analytics.assertEvents([
-      _ExpectedEvent.session(),
       _ExpectedEvent.contextStructure(
         eventData: {
           'immediateFileCount': 1,
@@ -169,6 +170,7 @@ class AnalyticsManagerTest with ResourceProviderMixin {
           'numberOfPackagesInWorkspace': _IsPercentiles(),
         },
       ),
+      _ExpectedEvent.session(),
     ]);
 
     // Subsequent periodic data sends do not send them again, but shutdown
@@ -176,7 +178,6 @@ class AnalyticsManagerTest with ResourceProviderMixin {
     await manager.sendPeriodicData();
     await manager.shutdown();
     analytics.assertEvents([
-      _ExpectedEvent.session(eventData: {'duration': 0}),
       _ExpectedEvent.contextStructure(
         eventData: {
           'immediateFileCount': 1,
@@ -192,6 +193,7 @@ class AnalyticsManagerTest with ResourceProviderMixin {
           'numberOfPackagesInWorkspace': _IsPercentiles(),
         },
       ),
+      _ExpectedEvent.session(eventData: {'duration': 0}),
       _ExpectedEvent.session(eventData: {'duration': greaterThanOrEqualTo(0)}),
     ]);
   }
@@ -216,7 +218,6 @@ class AnalyticsManagerTest with ResourceProviderMixin {
 
     await manager.shutdown();
     analytics.assertEvents([
-      _ExpectedEvent.session(),
       _ExpectedEvent.contextStructure(
         eventData: {
           'immediateFileCount': 1,
@@ -232,6 +233,7 @@ class AnalyticsManagerTest with ResourceProviderMixin {
           'numberOfPackagesInWorkspace': _IsPercentiles(),
         },
       ),
+      _ExpectedEvent.session(),
     ]);
   }
 
@@ -412,12 +414,53 @@ class AnalyticsManagerTest with ResourceProviderMixin {
     _completeAnalysis();
     await manager.shutdown();
     analytics.assertEvents([
+      _ExpectedEvent.contextStructure(),
       _ExpectedEvent.session(
         eventData: {
           'parameters': 'closingLabels,onlyAnalyzeProjectsWithOpenFiles,suggestFromUnimportedLibraries',
         },
       ),
+    ]);
+  }
+
+  Future<void> test_server_request_initialize_clientInfo_known() async {
+    _defaultStartup();
+    var params = InitializeParams(
+      capabilities: ClientCapabilities(),
+      clientInfo: ClientInfo(name: 'Neovim', version: '0.10.2'),
+    );
+    manager.initialize(params);
+    _completeAnalysis();
+    await manager.shutdown();
+    analytics.assertEvents([
       _ExpectedEvent.contextStructure(),
+      _ExpectedEvent.session(
+        eventData: {
+          // IDE plugins set these environment variables, which take precedence.
+          'ideName': platform.environment['DASH__IDE_NAME'] ?? 'neovim',
+          'ideVersion': platform.environment['DASH__IDE_VERSION'] ?? '0.10.2',
+        },
+      ),
+    ]);
+  }
+
+  Future<void> test_server_request_initialize_clientInfo_unknown() async {
+    _defaultStartup();
+    var params = InitializeParams(
+      capabilities: ClientCapabilities(),
+      clientInfo: ClientInfo(name: 'My Editor', version: '1.0.0'),
+    );
+    manager.initialize(params);
+    _completeAnalysis();
+    await manager.shutdown();
+    analytics.assertEvents([
+      _ExpectedEvent.contextStructure(),
+      _ExpectedEvent.session(
+        eventData: {
+          'ideName': platform.environment['DASH__IDE_NAME'] ?? 'other',
+          'ideVersion': platform.environment['DASH__IDE_VERSION'] ?? '',
+        },
+      ),
     ]);
   }
 
@@ -512,6 +555,7 @@ class AnalyticsManagerTest with ResourceProviderMixin {
     _completeAnalysis();
     await manager.shutdown();
     analytics.assertEvents([
+      _ExpectedEvent.contextStructure(),
       _ExpectedEvent.session(
         eventData: {
           'flags': arguments.join(','),
@@ -520,7 +564,6 @@ class AnalyticsManagerTest with ResourceProviderMixin {
           'duration': greaterThan(0),
         },
       ),
-      _ExpectedEvent.contextStructure(),
     ]);
   }
 
@@ -554,6 +597,7 @@ class AnalyticsManagerTest with ResourceProviderMixin {
     _completeAnalysis();
     await manager.shutdown();
     analytics.assertEvents([
+      _ExpectedEvent.contextStructure(),
       _ExpectedEvent.session(
         eventData: {
           'flags': arguments.join(','),
@@ -562,7 +606,6 @@ class AnalyticsManagerTest with ResourceProviderMixin {
           'duration': greaterThan(0),
         },
       ),
-      _ExpectedEvent.contextStructure(),
     ]);
   }
 
@@ -625,7 +668,8 @@ class AnalyticsManagerTest with ResourceProviderMixin {
     var sdkRoot = getFolder('/sdk');
     createMockSdk(resourceProvider: resourceProvider, root: sdkRoot);
     registerLintRules();
-    return AnalysisContextCollection(
+    return AnalysisContextCollectionImpl(
+      byteStore: byteStore,
       resourceProvider: resourceProvider,
       includedPaths: [testPackageRootPath],
       sdkPath: sdkRoot.path,
@@ -648,7 +692,6 @@ class AnalyticsManagerTest with ResourceProviderMixin {
     '/some/execution/path',
     '/some/packages/path',
     TestNotificationManager(),
-    InstrumentationService.NULL_SERVICE,
     SessionLogger(),
     isLegacy: true,
   );

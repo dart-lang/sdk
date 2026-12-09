@@ -1022,11 +1022,13 @@ void f() {
 
   Future<void> test_initializingFormal_functionTyped() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   C(String this.text());
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   String Function() text;
 

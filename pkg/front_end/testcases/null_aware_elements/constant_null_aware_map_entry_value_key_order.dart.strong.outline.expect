@@ -1,0 +1,15 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static const field core::int? nullVal = null;
+static const field dynamic badKey = "not an int";
+static const field core::Map<core::int, core::int> m1 = let final core::int #t1 = 1.{core::num::~/}(0){(core::num) → core::int} in let final core::int? #t2 = self::nullVal in #t2 == null ?{core::Map<core::int, core::int>} const <core::int, core::int>{} : const <core::int, core::int>{#t1: #t2{core::int}};
+static const field core::Map<core::int, core::int> m2 = let final core::int #t3 = self::badKey as{TypeError,ForDynamic} core::int in let final core::int? #t4 = self::nullVal in #t4 == null ?{core::Map<core::int, core::int>} const <core::int, core::int>{} : const <core::int, core::int>{#t3: #t4{core::int}};
+
+
+Extra constant evaluation status:
+Evaluated: Let @ org-dartlang-testcase:///constant_null_aware_map_entry_value_key_order.dart:8:43 -> MapConstant(const <int, int>{})
+Evaluated: StaticGet @ org-dartlang-testcase:///constant_null_aware_map_entry_value_key_order.dart:9:37 -> StringConstant("not an int")
+Evaluated: Let @ org-dartlang-testcase:///constant_null_aware_map_entry_value_key_order.dart:9:43 -> MapConstant(const <int, int>{})
+Extra constant evaluation: evaluated: 9, effectively constant: 3

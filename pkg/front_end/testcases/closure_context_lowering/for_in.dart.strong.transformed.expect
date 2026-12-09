@@ -1,0 +1,28 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method main() → dynamic {
+  self::method(core::_GrowableList::_literal4<core::int>(1, 2, 3, 4));
+}
+static method method(core::List<core::int> list) → void/* scope=[
+  #ctx1: not-captured [list],
+] */ /* scope=[
+  #ctx2: not-captured [a],
+] */ {
+  core::int a = 0;
+  {
+    synthesized core::Iterator<core::int> :sync-for-iterator = list.{core::Iterable::iterator}{core::Iterator<core::int>};
+    for /* scope=[
+      #ctx3: not-captured [:sync-for-iterator],
+    ] */ (; :sync-for-iterator.{core::Iterator::moveNext}(){() → core::bool}; )/* scope=[
+      #ctx4: not-captured [#t1],
+    ] */ {
+      final core::int #t1 = :sync-for-iterator.{core::Iterator::current}{core::int};
+      {
+        a = #t1;
+        core::print("${a}");
+      }
+    }
+  }
+}

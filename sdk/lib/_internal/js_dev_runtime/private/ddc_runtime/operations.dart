@@ -1124,7 +1124,9 @@ int hashCode(obj) {
   if (obj == null) return 0;
   var probe = JS('', '#[#]', obj, extensionSymbol('hashCode'));
   if (JS<bool>('!', '# !== void 0', probe)) return JS<int>('!', '#', probe);
-  return identityHashCode(obj);
+  // Dart objects and primitives all have `hashCode` installed, so this is a
+  // JavaScript object.
+  return jsObjectHashCode(obj);
 }
 
 /// Helper method for `.toString` used when the receiver isn't statically known
@@ -1271,6 +1273,24 @@ Type runtimeType(obj) {
 }
 
 final identityHashCode_ = JS<Object>('!', 'Symbol("_identityHashCode")');
+
+final _jsObjectHashCodes = JS<Object>('!', 'new WeakMap()');
+
+/// Hash code for a non-null JavaScript object or function that is not a Dart
+/// object.
+///
+/// Unlike [identityHashCode], this does not add a property to [obj] as the
+/// object is owned by JavaScript code. Instead, hash codes are stored in a
+/// `WeakMap` keyed by the object.
+@notNull
+int jsObjectHashCode(obj) {
+  int? hash = JS<int?>('int|Null', '#.get(#)', _jsObjectHashCodes, obj);
+  if (hash == null) {
+    hash = JS<int>('!', '(Math.random() * 0x3fffffff) | 0');
+    JS('', '#.set(#, #)', _jsObjectHashCodes, obj, hash);
+  }
+  return JS<int>('!', '#', hash);
+}
 
 /// Adapts a Dart `get iterator` into a JS `[Symbol.iterator]`.
 // TODO(jmesserly): instead of an adaptor, we could compile Dart iterators

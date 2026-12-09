@@ -3,16 +3,17 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/invocation_inferrer.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/dart/type_instantiation_target.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
-import 'package:analyzer/src/error/lookup_failure_reporter.dart';
 
-/// A resolver for [ConstructorInvocation] and
+/// A resolver for [TypeQualifiedConstructorInvocation] and
 /// [DotShorthandConstructorInvocation2] nodes.
 class ConstructorInvocationResolver {
   /// The type analyzer driving this participant.
@@ -21,7 +22,7 @@ class ConstructorInvocationResolver {
   new(this._typeAnalyzer);
 
   void resolve(
-    ConstructorInvocationImpl node, {
+    TypeQualifiedConstructorInvocationImpl node, {
     required TypeImpl contextType,
   }) {
     _resolveConstructorInvocation(node, contextType: contextType);
@@ -33,20 +34,18 @@ class ConstructorInvocationResolver {
     required TypeImpl contextType,
     required DotShorthandContextResolutionImpl shorthandContext,
   }) {
-    var dotShorthandContextType = switch (shorthandContext) {
-      MissingDotShorthandContextResolutionImpl() => InvalidTypeImpl.instance,
-      InvalidDotShorthandContextResolutionImpl() => InvalidTypeImpl.instance,
-      ValidDotShorthandContextResolutionImpl(:var lookupType) => lookupType,
+    var declaration = switch (shorthandContext) {
+      MissingDotShorthandContextResolutionImpl() => null,
+      InvalidDotShorthandContextResolutionImpl() => null,
+      ValidDotShorthandContextResolutionImpl(:var declaration) => declaration,
     };
 
-    if (shorthandContext case ValidDotShorthandContextResolutionImpl(
-      lookupType: InterfaceTypeImpl(element: var contextElement),
-    )) {
+    if (declaration != null) {
       // This branch will be true if we're resolving an explicitly marked
       // const constructor invocation. Other shorthand constructor invocations
       // already have an element selected from the parsed invocation head.
       if (node.element == null) {
-        if (contextElement.getNamedConstructor(node.name.lexeme)
+        if (declaration.getNamedConstructor(node.name.lexeme)
             case ConstructorElementImpl element?
             when element.isAccessibleIn(_typeAnalyzer.definingLibrary)) {
           node.element = element;
@@ -54,7 +53,7 @@ class ConstructorInvocationResolver {
           _typeAnalyzer.diagnosticReporter.report(
             diag.constWithUndefinedConstructor
                 .withArguments(
-                  className: contextElement.displayName,
+                  className: declaration.displayName,
                   constructorName: node.name.lexeme,
                 )
                 .at(node.name),
@@ -64,8 +63,8 @@ class ConstructorInvocationResolver {
 
       var typeArguments = node.typeArguments;
       var constructorElement = node.element;
-      if (contextElement is ClassElementImpl &&
-          contextElement.isAbstract &&
+      if (declaration is ClassElementImpl &&
+          declaration.isAbstract &&
           constructorElement != null &&
           !constructorElement.isFactory) {
         _typeAnalyzer.diagnosticReporter.report(
@@ -75,7 +74,7 @@ class ConstructorInvocationResolver {
         _typeAnalyzer.diagnosticReporter.report(
           diag.wrongNumberOfTypeArgumentsDotShorthandConstructor
               .withArguments(
-                className: contextElement.displayName,
+                className: declaration.displayName,
                 constructorName: node.name.lexeme,
               )
               .at(typeArguments),
@@ -90,26 +89,32 @@ class ConstructorInvocationResolver {
     _resolveDotShorthandConstructorInvocation(
       node,
       contextType: contextType,
-      dotShorthandContextType: dotShorthandContextType,
+      declaration: declaration,
     );
   }
 
   void _resolveConstructorInvocation(
-    ConstructorInvocationImpl node, {
+    TypeQualifiedConstructorInvocationImpl node, {
     required TypeImpl contextType,
   }) {
     var whyNotPromotedArguments = <WhyNotPromotedGetter>[];
     var constructorReference = node.constructorReference;
     var typeReference = constructorReference.typeReference;
+    // `X<T>.name()`, where `X` aliases a type that is not an interface type,
+    // has no constructor to call. An invalid type, such as of an alias that
+    // expands to a type parameter, is already reported.
     if (constructorReference.selector case var selector?
-        when typeReference.type is FunctionTypeImpl) {
-      _typeAnalyzer.lookupFailureReporter.reportReadFailure(
-        domain: FunctionTypeAliasLookupDomain(
-          importPrefix: typeReference.importPrefix,
-          name: typeReference.name,
-        ),
-        name: selector.name2,
-        foundInstead: null,
+        when typeReference.type is! InvalidTypeImpl &&
+            StaticNamespace.of(typeReference.element) is EmptyStaticNamespace &&
+            !selector.name2.isSynthetic) {
+      _typeAnalyzer.diagnosticReporter.report(
+        diag.newWithUndefinedConstructorNoConstructors
+            .withArguments(
+              name: selector.name2.lexeme,
+              aliasName: typeReference.qualifiedName,
+              typeLiteral: typeReference.toSource(),
+            )
+            .at(selector.name2),
       );
     }
     var elementToInfer = _typeAnalyzer.inferenceHelper
@@ -119,7 +124,7 @@ class ConstructorInvocationResolver {
           definingLibrary: _typeAnalyzer.definingLibrary,
         );
     constructorReference.element = elementToInfer?.element;
-    _typeAnalyzer.elementResolver.visitConstructorInvocation(node);
+    _typeAnalyzer.elementResolver.visitTypeQualifiedConstructorInvocation(node);
     var target = elementToInfer == null
         ? null
         : InvocationTargetConstructorElement(
@@ -136,10 +141,11 @@ class ConstructorInvocationResolver {
       whyNotPromotedArguments: whyNotPromotedArguments,
       target: target,
     ).resolveInvocation();
+    // Read after inference, which replaces the type with its inferred type
+    // arguments.
+    var type = typeReference.type!;
     node.recordStaticType(
-      typeReference.type is FunctionTypeImpl
-          ? InvalidTypeImpl.instance
-          : typeReference.type!,
+      type is InterfaceTypeImpl ? type : InvalidTypeImpl.instance,
       typeAnalyzer: _typeAnalyzer,
     );
     _typeAnalyzer.checkForArgumentTypesNotAssignableInList(
@@ -151,13 +157,13 @@ class ConstructorInvocationResolver {
   void _resolveDotShorthandConstructorInvocation(
     DotShorthandConstructorInvocation2Impl node, {
     required TypeImpl contextType,
-    required TypeImpl dotShorthandContextType,
+    required InterfaceElementImpl? declaration,
   }) {
     var whyNotPromotedArguments = <WhyNotPromotedGetter>[];
     _typeAnalyzer.elementResolver.visitDotShorthandConstructorInvocation2(node);
     var elementToInfer = _typeAnalyzer.inferenceHelper
         .constructorElementToInfer(
-          typeElement: dotShorthandContextType.element,
+          typeElement: declaration,
           constructorName: node.name,
           definingLibrary: _typeAnalyzer.definingLibrary,
         );

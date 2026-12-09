@@ -41,59 +41,42 @@ final class ClientResumePermissions {
 ///
 /// Coordinates multi-client resume policies and tracks approvals granted by
 /// named clients before the isolate is permitted to resume execution on the VM.
-final class DdsRunningIsolate {
+final class DdsRunningIsolate extends RunningIsolate {
   DdsRunningIsolate({
-    required this.id,
+    required super.id,
     required this.isolateManager,
-    required this.name,
-  }) : _state = IsolateState.unknown;
-
-  /// The unique identifier for this isolate.
-  final String id;
+    required super.name,
+  });
 
   /// The parent [DdsIsolateManager] tracking this isolate.
   final DdsIsolateManager isolateManager;
 
-  /// The debug name of this isolate.
-  final String name;
-
-  late final _logger = Logger('Isolate ($name)');
   final _resumeApprovalsByName = <String>{};
 
-  /// The current lifecycle and execution state of this isolate.
-  IsolateState get state => _state;
-  IsolateState _state;
-
-  /// Shuts down isolate tracking when the isolate exits.
-  void shutdown() {
-    _logger.info('Shutting down.');
+  @override
+  void pausedOnExit() {
+    if (state != IsolateState.unknown) {
+      clearResumeApprovals();
+    }
+    super.pausedOnExit();
   }
 
-  /// Transitions isolate state to [IsolateState.pauseExit].
-  void pausedOnExit() => _stateChange(IsolateState.pauseExit);
+  @override
+  void pausedPostRequest() {
+    if (state != IsolateState.unknown) {
+      clearResumeApprovals();
+    }
+    super.pausedPostRequest();
+  }
 
-  /// Transitions isolate state to [IsolateState.pauseStart].
-  void pausedOnStart() => _stateChange(IsolateState.pauseStart);
-
-  /// Transitions isolate state to [IsolateState.pausePostRequest].
-  void pausedPostRequest() => _stateChange(IsolateState.pausePostRequest);
-
-  /// Transitions isolate state to [IsolateState.running].
-  void resumed() => running();
-
-  /// Transitions isolate state to [IsolateState.running].
-  void running() => _stateChange(IsolateState.running);
-
-  /// Transitions isolate state to [IsolateState.start].
-  void started() => _stateChange(IsolateState.start);
+  @override
+  void resumed() {
+    clearResumeApprovals();
+    super.resumed();
+  }
 
   /// Clears all pending resume approvals granted by clients for this isolate.
   void clearResumeApprovals() => _resumeApprovalsByName.clear();
-
-  void _stateChange(IsolateState updated) {
-    _logger.info('${_state.name} => ${updated.name}');
-    _state = updated;
-  }
 
   /// Evaluates whether this isolate meets all requirements to resume execution.
   ///
@@ -103,20 +86,28 @@ final class DdsRunningIsolate {
   ///    `--pause-isolates-on-start` or `requireUserPermissionToResume`).
   /// 3. All named client groups registered via `requirePermissionToResume` have
   ///    previously sent `readyToResume` (stored in [_resumeApprovalsByName]) or
-  ///    [resumingClient] is currently issuing approval.
+  ///    [resumingClient] is currently issuing approval (recorded unless already
+  ///    in [IsolateState.running]).
   /// 4. At least one client has approved resuming.
   bool shouldResume({Client? resumingClient}) {
-    if (resumingClient != null) {
+    if (resumingClient != null && state != IsolateState.running) {
       _resumeApprovalsByName.add(resumingClient.name);
     }
 
-    final pauseTypeMask = switch (_state) {
+    final pauseTypeMask = switch (state) {
       IsolateState.pauseStart => PauseTypeMasks.pauseOnStartMask,
       IsolateState.pauseExit => PauseTypeMasks.pauseOnExitMask,
       IsolateState.pausePostRequest => PauseTypeMasks.pauseOnReloadMask,
       _ => 0,
     };
-    if (pauseTypeMask == 0) return true;
+    // `readyToResume` can be called in any isolate state. A zero mask means
+    // the isolate is not in a DDS-managed pause (`unknown`, `start`,
+    // `running`, or paused at a debugger breakpoint or exception): returning
+    // `false` avoids sending a premature or unintended `resume` to the VM
+    // (which would resume breakpoint-paused isolates or cancel/fail a pending
+    // start pause) while keeping any early startup approval recorded above
+    // until `PauseStart` arrives.
+    if (pauseTypeMask == 0) return false;
 
     if ((isolateManager.requireUserPermissionToResumeMask & pauseTypeMask) !=
         0) {
@@ -147,7 +138,7 @@ final _logger = Logger('DdsIsolateManager');
 /// An [IsolateManager] implementation for DDS that coordinates isolate
 /// lifecycle events and enforces multi-client resume permissions across
 /// connected tooling.
-final class DdsIsolateManager extends IsolateManager {
+final class DdsIsolateManager extends IsolateManager<DdsRunningIsolate> {
   DdsIsolateManager({required this.vmServiceClient});
 
   static const _kDefaultTimeRange = -1;
@@ -156,9 +147,6 @@ final class DdsIsolateManager extends IsolateManager {
 
   /// Client connection to the target VM Service.
   final vm.VmService vmServiceClient;
-
-  /// Map of isolate IDs to active [DdsRunningIsolate] instances.
-  final ddsIsolates = <String, DdsRunningIsolate>{};
 
   /// Registered resume permissions grouped by client name.
   final clientResumePermissions = <String, ClientResumePermissions>{};
@@ -170,12 +158,41 @@ final class DdsIsolateManager extends IsolateManager {
   /// user resume permission.
   int requireUserPermissionToResumeMask = 0;
 
+  DdsRunningIsolate _isolateFor(String id, String? name) =>
+      isolates.putIfAbsent(
+        id,
+        () => DdsRunningIsolate(id: id, isolateManager: this, name: name ?? id),
+      );
+
+  Future<void> _maybeResumeIsolate(DdsRunningIsolate isolate) async {
+    if (!isolate.shouldResume()) return;
+    try {
+      await sendResumeRequest(isolate: isolate);
+    } on vm.RPCError catch (e, st) {
+      _logger.fine(
+        'Failed to automatically resume isolate ${isolate.id}',
+        e,
+        st,
+      );
+    } on Object catch (e, st) {
+      if (e is! StateError) {
+        _logger.warning(
+          'Failed to automatically resume isolate ${isolate.id}',
+          e,
+          st,
+        );
+      }
+    }
+  }
+
   /// Initializes isolate tracking for all existing isolates in the target VM.
   ///
   /// Fetches the current VM isolate list, queries their initial pause states
   /// without blocking initialization on unreachable isolates, and inspects VM
   /// flags to determine startup pause policies.
   Future<void> initializeIsolates() async {
+    await _determineRequireUserPermissionToResumeFromFlags();
+
     try {
       final vmData = await vmServiceClient.getVM();
       for (final isolateRef in vmData.isolates ?? const <vm.IsolateRef>[]) {
@@ -183,32 +200,45 @@ final class DdsIsolateManager extends IsolateManager {
           id: final id?,
           :final name,
         ) when id.isNotEmpty) {
-          final isolate = ddsIsolates.putIfAbsent(
-            id,
-            () => DdsRunningIsolate(
-              id: id,
-              isolateManager: this,
-              name: name ?? id,
-            ),
-          );
+          final isolate = _isolateFor(id, name);
+          // The calls to `getIsolate` are intentionally unawaited as it's
+          // possible for the isolate to be in a state where it is unable to
+          // process service messages, potentially indefinitely. For example,
+          // an isolate that invoked FFI code will be blocked until control is
+          // returned from native code.
+          //
+          // See b/323386606 for details.
           unawaited(
             vmServiceClient
                 .getIsolate(id)
                 .then(
-                  (iso) => _mutex.runGuarded(() {
-                    if (iso.pauseEvent?.kind case final eventKind?) {
-                      switch (eventKind) {
-                        case vm.EventKind.kPauseExit:
-                          isolate.pausedOnExit();
-                        case vm.EventKind.kPausePostRequest:
-                          isolate.pausedPostRequest();
-                        case vm.EventKind.kPauseStart:
-                          isolate.pausedOnStart();
-                        case vm.EventKind.kResume:
-                          isolate.resumed();
-                      }
-                    } else {
-                      isolate.running();
+                  (iso) => _mutex.runGuarded(() async {
+                    if (isolate.state != IsolateState.unknown) {
+                      return;
+                    }
+                    switch (iso.pauseEvent?.kind) {
+                      case vm.EventKind.kPauseExit:
+                        isolate.pausedOnExit();
+                        await _maybeResumeIsolate(isolate);
+                      case vm.EventKind.kPausePostRequest:
+                        isolate.pausedPostRequest();
+                        await _maybeResumeIsolate(isolate);
+                      case vm.EventKind.kPauseStart:
+                        isolate.pausedOnStart();
+                        await _maybeResumeIsolate(isolate);
+                      case vm.EventKind.kResume:
+                        isolate.resumed();
+                      case vm.EventKind.kNone || null:
+                        // `getIsolate` reports `None` when the isolate is not
+                        // yet runnable or a `PauseStart` is still pending
+                        // (`null` never occurs on the Dart VM), so move it to
+                        // `start` to preserve early `readyToResume` approvals.
+                        isolate.started();
+                      default:
+                        // Covers debugger pauses (`PauseBreakpoint`,
+                        // `PauseException`, `PauseInterrupted`) after user
+                        // code has started running, which DDS does not gate.
+                        isolate.running();
                     }
                   }),
                 )
@@ -229,8 +259,6 @@ final class DdsIsolateManager extends IsolateManager {
     } on vm.RPCError catch (e, st) {
       _logger.warning('Failed to fetch VM isolate list', e, st);
     }
-
-    await _determineRequireUserPermissionToResumeFromFlags();
   }
 
   Future<void> _determineRequireUserPermissionToResumeFromFlags() async {
@@ -256,44 +284,43 @@ final class DdsIsolateManager extends IsolateManager {
     }
   }
 
-  /// Handles incoming isolate lifecycle and pause events received from the
-  /// target VM.
+  /// Handles incoming isolate lifecycle and pause events from the target VM's
+  /// `Isolate` and `Debug` streams.
   ///
   /// Tracks isolate startup, exit, pause states, and resume events, updating
-  /// the corresponding [DdsRunningIsolate] state and clearing pending approvals
-  /// when an isolate resumes. State transitions are queued via [_mutex] in
-  /// FIFO order with resume operations.
+  /// the corresponding [DdsRunningIsolate] state, evaluating pending approvals
+  /// on pause entry (after clearing stale approvals on `PauseExit` and
+  /// `PausePostRequest`), and clearing approvals when an isolate resumes. State
+  /// transitions are queued via [_mutex] in FIFO order with resume operations.
   void handleIsolateEvent(vm.Event event) {
     if (event case vm.Event(
       kind: final kind?,
       isolate: vm.IsolateRef(id: final id?, :final name),
     ) when id.isNotEmpty && kind != vm.EventKind.kIsolateReload) {
       unawaited(
-        _mutex.runGuarded(() {
+        _mutex.runGuarded(() async {
           switch (kind) {
             case vm.EventKind.kIsolateStart:
-              final isolate = ddsIsolates.putIfAbsent(
-                id,
-                () => DdsRunningIsolate(
-                  id: id,
-                  isolateManager: this,
-                  name: name ?? id,
-                ),
-              );
-              isolate.started();
+              _isolateFor(id, name).started();
             case vm.EventKind.kIsolateExit:
-              ddsIsolates.remove(id)?.shutdown();
+              isolateExited(id: id);
             case vm.EventKind.kPauseExit:
-              ddsIsolates[id]?.pausedOnExit();
-            case vm.EventKind.kPausePostRequest:
-              ddsIsolates[id]?.pausedPostRequest();
-            case vm.EventKind.kPauseStart:
-              ddsIsolates[id]?.pausedOnStart();
-            case vm.EventKind.kResume:
-              if (ddsIsolates[id] case final isolate?) {
-                isolate.clearResumeApprovals();
-                isolate.resumed();
+              if (isolates[id] case final isolate?) {
+                isolate.pausedOnExit();
+                await _maybeResumeIsolate(isolate);
               }
+            case vm.EventKind.kPausePostRequest:
+              if (isolates[id] case final isolate?) {
+                isolate.pausedPostRequest();
+                await _maybeResumeIsolate(isolate);
+              }
+            case vm.EventKind.kPauseStart:
+              if (isolates[id] case final isolate?) {
+                isolate.pausedOnStart();
+                await _maybeResumeIsolate(isolate);
+              }
+            case vm.EventKind.kResume:
+              isolates[id]?.resumed();
           }
         }),
       );
@@ -416,7 +443,7 @@ final class DdsIsolateManager extends IsolateManager {
     final combinedBytes = BytesBuilder(copy: false)
       ..add(base64Decode(timeline.trace ?? ''));
 
-    for (final isolateId in ddsIsolates.keys.toList()) {
+    for (final isolateId in isolates.keys.toList()) {
       try {
         final samplesResult = await vmServiceClient.getPerfettoCpuSamples(
           isolateId,
@@ -453,15 +480,19 @@ final class DdsIsolateManager extends IsolateManager {
   /// Handles the `readyToResume` custom DDS RPC.
   ///
   /// Signals that the calling [client] approves resuming the isolate specified
-  /// by `isolateId`. If all other required clients and user permissions have
-  /// also granted approval, forwards the resume request to the target VM.
+  /// by `isolateId`. If the isolate has not yet reached `PauseStart` (i.e. is
+  /// in [IsolateState.unknown] or [IsolateState.start]), the client's approval
+  /// is recorded and preserved until `PauseStart` arrives. If the isolate is in
+  /// a DDS-managed pause state and all required clients and user permissions
+  /// have granted approval, forwards the resume request to the target VM.
   ///
   /// Returns a collected [vm.Sentinel] if `isolateId` no longer exists.
   Future<RpcResponse> readyToResume(
     json_rpc.Parameters parameters,
     Client client,
   ) => _mutex.runGuarded(() async {
-    final isolate = ddsIsolates[parameters['isolateId'].asString];
+    final isolateId = parameters[IsolateManager.kIsolateId].asString;
+    final isolate = isolates[isolateId];
     if (isolate == null) {
       return _collectedSentinel;
     }
@@ -480,7 +511,8 @@ final class DdsIsolateManager extends IsolateManager {
   /// Returns a collected [vm.Sentinel] if `isolateId` no longer exists.
   Future<RpcResponse> resume(json_rpc.Parameters parameters, Client client) =>
       _mutex.runGuarded(() async {
-        final isolate = ddsIsolates[parameters['isolateId'].asString];
+        final isolateId = parameters[IsolateManager.kIsolateId].asString;
+        final isolate = isolates[isolateId];
         if (isolate == null) {
           return _collectedSentinel;
         }
@@ -493,6 +525,9 @@ final class DdsIsolateManager extends IsolateManager {
   /// Clears resume approvals on [isolate] and sends the `resume` request to
   /// the target VM Service client with optional `step` and `frameIndex`
   /// parameters.
+  ///
+  /// Returns a [vm.Sentinel] JSON map if the isolate exited before the request
+  /// completed.
   Future<RpcResponse> sendResumeRequest({
     required DdsRunningIsolate isolate,
     json_rpc.Parameters? parameters,
@@ -507,12 +542,16 @@ final class DdsIsolateManager extends IsolateManager {
       final fi? when fi.exists => fi.asInt,
       _ => null,
     };
-    final response = await vmServiceClient.resume(
-      isolate.id,
-      frameIndex: frameIndex == invalidFrameIndex ? null : frameIndex,
-      step: step,
-    );
-    return response.json ?? response.toJson();
+    try {
+      final response = await vmServiceClient.resume(
+        isolate.id,
+        frameIndex: frameIndex == invalidFrameIndex ? null : frameIndex,
+        step: step,
+      );
+      return response.json ?? response.toJson();
+    } on vm.SentinelException catch (e) {
+      return e.sentinel.toJson();
+    }
   }
 
   /// Called when a new [client] connects to track its resume permissions.
@@ -548,13 +587,13 @@ final class DdsIsolateManager extends IsolateManager {
       perm.clients.remove(client);
       if (perm.clients.isEmpty) {
         clientResumePermissions.remove(name);
-        for (final isolate in ddsIsolates.values) {
+        for (final isolate in isolates.values) {
           isolate._resumeApprovalsByName.remove(name);
         }
         unawaited(maybeResumeIsolates());
       }
     } else {
-      for (final isolate in ddsIsolates.values) {
+      for (final isolate in isolates.values) {
         isolate._resumeApprovalsByName.remove(name);
       }
       unawaited(maybeResumeIsolates());
@@ -563,20 +602,11 @@ final class DdsIsolateManager extends IsolateManager {
 
   /// Checks all tracked isolates and forwards a `resume` request to the VM
   /// for any paused isolate that is now eligible to resume.
-  Future<void> maybeResumeIsolates() async {
-    await _mutex.runGuarded(() async {
-      for (final isolate in ddsIsolates.values) {
-        if (isolate.state
-            case IsolateState.pauseStart ||
-                IsolateState.pauseExit ||
-                IsolateState.pausePostRequest) {
-          if (isolate.shouldResume()) {
-            await sendResumeRequest(isolate: isolate);
-          }
-        }
-      }
-    });
-  }
+  Future<void> maybeResumeIsolates() => _mutex.runGuarded(() async {
+    for (final isolate in isolates.values.toList()) {
+      await _maybeResumeIsolate(isolate);
+    }
+  });
 
   @override
   Future<RpcResponse> sendToIsolate({

@@ -54,7 +54,7 @@ class DartdocInfoTest extends PubPackageResolutionTest {
     // Ask for the file, will extract templates.
     fileStateFor(testFile);
 
-    // We should have templates here now.
+    // Get the extracted template information.
     var info = driverFor(testFile).dartdocDirectiveInfo;
 
     // Apply these templates.
@@ -125,6 +125,51 @@ class A {
     );
   }
 
+  test_class_method_formalParameter() async {
+    var definition = '''
+class A {
+  void f(
+    /// {@template foo}
+    /// Body of the template.
+    /// {@endtemplate}
+    int x,
+  ) {}
+}
+''';
+
+    await expectDocumentation(definition, '{@macro foo}', '{@macro foo}');
+  }
+
+  test_class_primaryConstructor_declaringParameter() async {
+    var definition = '''
+class A(
+  /// {@template foo}
+  /// Body of the template.
+  /// {@endtemplate}
+  final int x,
+) {}
+''';
+
+    await expectDocumentation(
+      definition,
+      '{@macro foo}',
+      'Body of the template.',
+    );
+  }
+
+  test_class_primaryConstructor_formalParameter() async {
+    var definition = '''
+class A(
+  /// {@template foo}
+  /// Body of the template.
+  /// {@endtemplate}
+  int x,
+) {}
+''';
+
+    await expectDocumentation(definition, '{@macro foo}', '{@macro foo}');
+  }
+
   test_class_setter() async {
     var definition = '''
 class A {
@@ -139,6 +184,99 @@ class A {
       definition,
       '{@macro foo}',
       'Body of the template.',
+    );
+  }
+
+  test_directive_export() async {
+    await expectDocumentation(
+      '''
+/// {@template foo}
+/// Body of the template.
+/// {@endtemplate}
+export 'dart:async';
+''',
+      '{@macro foo}',
+      '{@macro foo}',
+    );
+  }
+
+  test_directive_import() async {
+    await expectDocumentation(
+      '''
+/// {@template foo}
+/// Body of the template.
+/// {@endtemplate}
+import 'dart:async';
+''',
+      '{@macro foo}',
+      '{@macro foo}',
+    );
+  }
+
+  test_directive_import_afterLibrary() async {
+    await expectDocumentation(
+      '''
+library;
+
+/// {@template foo}
+/// Body of the template.
+/// {@endtemplate}
+import 'dart:async';
+''',
+      '{@macro foo}',
+      '{@macro foo}',
+    );
+  }
+
+  test_directive_library_named() async {
+    await expectDocumentation(
+      '''
+/// {@template foo}
+/// Body of the template.
+/// {@endtemplate}
+library test;
+''',
+      '{@macro foo}',
+      'Body of the template.',
+    );
+  }
+
+  test_directive_library_unnamed() async {
+    await expectDocumentation(
+      '''
+/// {@template foo}
+/// Body of the template.
+/// {@endtemplate}
+library;
+''',
+      '{@macro foo}',
+      'Body of the template.',
+    );
+  }
+
+  test_directive_part() async {
+    await expectDocumentation(
+      '''
+/// {@template foo}
+/// Body of the template.
+/// {@endtemplate}
+part 'a.dart';
+''',
+      '{@macro foo}',
+      '{@macro foo}',
+    );
+  }
+
+  test_directive_partOf() async {
+    await expectDocumentation(
+      '''
+/// {@template foo}
+/// Body of the template.
+/// {@endtemplate}
+part of 'a.dart';
+''',
+      '{@macro foo}',
+      '{@macro foo}',
     );
   }
 
@@ -167,6 +305,25 @@ enum E {
   /// Body of the template.
   /// {@endtemplate}
   void f() {}
+}
+''';
+
+    await expectDocumentation(
+      definition,
+      '{@macro foo}',
+      'Body of the template.',
+    );
+  }
+
+  test_enum_primaryConstructor_declaringParameter() async {
+    var definition = '''
+enum E(
+  /// {@template foo}
+  /// Body of the template.
+  /// {@endtemplate}
+  final int x,
+) {
+  one(0);
 }
 ''';
 
@@ -291,6 +448,23 @@ extension type IdNumber(int id) {
   /// {@endtemplate}
   void f() {}
 }
+''';
+
+    await expectDocumentation(
+      definition,
+      '{@macro foo}',
+      'Body of the template.',
+    );
+  }
+
+  test_extensionType_representation() async {
+    var definition = '''
+extension type IdNumber(
+  /// {@template foo}
+  /// Body of the template.
+  /// {@endtemplate}
+  int id,
+) {}
 ''';
 
     await expectDocumentation(
@@ -2811,6 +2985,106 @@ driver
 ''');
   }
 
+  test_newFile_libraryDirective_partOfName() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+library foo;
+part 'b.dart';
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+library my;
+part of foo;
+''');
+
+    fileStateFor(a);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/a.dart
+        uri: package:test/a.dart
+        current
+          id: file_0
+          kind: library_0
+            name: foo
+            libraryImports
+              library_2 dart:core synthetic
+            partIncludes
+              notPart file_1
+            fileKinds: library_0
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+      /home/test/lib/b.dart
+        uri: package:test/b.dart
+        current
+          id: file_1
+          kind: library_1
+            name: my
+            libraryImports
+              library_2 dart:core synthetic
+            fileKinds: library_1
+            cycle_1
+              dependencies: dart:core
+              libraries: library_1
+              apiSignature_1
+          referencingFiles: file_0
+          unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_newFile_libraryDirective_partOfUri() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part 'b.dart';
+''');
+
+    var b = newFile('$testPackageLibPath/b.dart', r'''
+library my;
+part of 'a.dart';
+''');
+
+    fileStateFor(b);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/b.dart
+        uri: package:test/b.dart
+        current
+          id: file_0
+          kind: library_0
+            name: my
+            libraryImports
+              library_1 dart:core synthetic
+            fileKinds: library_0
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
   test_newFile_noDirectives() async {
     var a = newFile('$testPackageLibPath/a.dart', '');
 
@@ -3049,6 +3323,112 @@ driver
           id: file_0
           kind: library_0
             name: my.lib
+            libraryImports
+              library_2 dart:core synthetic
+            partIncludes
+              partOfName_1
+            fileKinds: library_0 partOfName_1
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+      /home/test/lib/b.dart
+        uri: package:test/b.dart
+        current
+          id: file_1
+          kind: partOfName_1
+            libraries: library_0
+            library: library_0
+          referencingFiles: file_0
+          unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_newFile_partOfName_libraryDirective() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+library foo;
+part 'b.dart';
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+part of foo;
+library my;
+''');
+
+    fileStateFor(a);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/a.dart
+        uri: package:test/a.dart
+        current
+          id: file_0
+          kind: library_0
+            name: foo
+            libraryImports
+              library_2 dart:core synthetic
+            partIncludes
+              partOfName_1
+            fileKinds: library_0 partOfName_1
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+      /home/test/lib/b.dart
+        uri: package:test/b.dart
+        current
+          id: file_1
+          kind: partOfName_1
+            libraries: library_0
+            library: library_0
+          referencingFiles: file_0
+          unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_newFile_partOfName_partOfUri() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+library foo;
+part 'b.dart';
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+part of foo;
+part of 'a.dart';
+''');
+
+    fileStateFor(a);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/a.dart
+        uri: package:test/a.dart
+        current
+          id: file_0
+          kind: library_0
+            name: foo
             libraryImports
               library_2 dart:core synthetic
             partIncludes
@@ -3916,6 +4296,57 @@ driver
 ''');
   }
 
+  test_newFile_partOfUri_libraryDirective() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part 'b.dart';
+''');
+
+    var b = newFile('$testPackageLibPath/b.dart', r'''
+part of 'a.dart';
+library my;
+''');
+
+    fileStateFor(b);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/a.dart
+        uri: package:test/a.dart
+        current
+          id: file_0
+          kind: library_0
+            libraryImports
+              library_2 dart:core synthetic
+            partIncludes
+              partOfUriKnown_1
+            fileKinds: library_0 partOfUriKnown_1
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+      /home/test/lib/b.dart
+        uri: package:test/b.dart
+        current
+          id: file_1
+          kind: partOfUriKnown_1
+            uriFile: file_0
+            library: library_0
+          referencingFiles: file_0
+          unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
   test_newFile_partOfUri_noRelativeUri() async {
     var a = newFile('$testPackageLibPath/a.dart', r'''
 part of ':net';
@@ -3997,6 +4428,184 @@ driver
           kind: partOfUriUnknown_0
             uri: foo:bar
           unlinkedKey: k00
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_newFile_partOfUri_partOfName() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+library foo;
+part 'b.dart';
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+part of 'a.dart';
+part of foo;
+''');
+
+    fileStateFor(a);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/a.dart
+        uri: package:test/a.dart
+        current
+          id: file_0
+          kind: library_0
+            name: foo
+            libraryImports
+              library_2 dart:core synthetic
+            partIncludes
+              partOfUriKnown_1
+            fileKinds: library_0 partOfUriKnown_1
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+      /home/test/lib/b.dart
+        uri: package:test/b.dart
+        current
+          id: file_1
+          kind: partOfUriKnown_1
+            uriFile: file_0
+            library: library_0
+          referencingFiles: file_0
+          unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_newFile_partOfUri_partOfUri_fromFirstLibrary() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+part 'c.dart';
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+part 'c.dart';
+''');
+
+    newFile('$testPackageLibPath/c.dart', r'''
+part of 'a.dart';
+part of 'b.dart';
+''');
+
+    fileStateFor(a);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/a.dart
+        uri: package:test/a.dart
+        current
+          id: file_0
+          kind: library_0
+            libraryImports
+              library_2 dart:core synthetic
+            partIncludes
+              partOfUriKnown_1
+            fileKinds: library_0 partOfUriKnown_1
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+      /home/test/lib/c.dart
+        uri: package:test/c.dart
+        current
+          id: file_1
+          kind: partOfUriKnown_1
+            uriFile: file_0
+            library: library_0
+          referencingFiles: file_0
+          unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_newFile_partOfUri_partOfUri_fromSecondLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part 'c.dart';
+''');
+
+    var b = newFile('$testPackageLibPath/b.dart', r'''
+part 'c.dart';
+''');
+
+    newFile('$testPackageLibPath/c.dart', r'''
+part of 'a.dart';
+part of 'b.dart';
+''');
+
+    fileStateFor(b);
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/a.dart
+        uri: package:test/a.dart
+        current
+          id: file_0
+          kind: library_0
+            libraryImports
+              library_3 dart:core synthetic
+            partIncludes
+              partOfUriKnown_2
+            fileKinds: library_0 partOfUriKnown_2
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+      /home/test/lib/b.dart
+        uri: package:test/b.dart
+        current
+          id: file_1
+          kind: library_1
+            libraryImports
+              library_3 dart:core synthetic
+            partIncludes
+              notPart file_2
+            fileKinds: library_1
+            cycle_1
+              dependencies: dart:core
+              libraries: library_1
+              apiSignature_1
+          unlinkedKey: k00
+      /home/test/lib/c.dart
+        uri: package:test/c.dart
+        current
+          id: file_2
+          kind: partOfUriKnown_2
+            uriFile: file_0
+            library: library_0
+          referencingFiles: file_0 file_1
+          unlinkedKey: k01
   libraryContext
     libraryCycles
     elementFactory

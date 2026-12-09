@@ -6,6 +6,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/summary2/ast_binary_flags.dart';
 import 'package:analyzer/src/summary2/ast_binary_tag.dart';
 import 'package:analyzer/src/summary2/bundle_writer.dart';
@@ -192,22 +193,6 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
     _writeNameToken(node.fieldName2);
     _sink.writeElement(node.fieldElement);
     _writeNode(node.expression2);
-  }
-
-  @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _sink.writeEnum(AstNodeTag.ConstructorInvocation);
-
-    _writeByte(
-      AstBinaryFlags.encode(
-        isConst: node.keyword?.type == Keyword.CONST,
-        isNew: node.keyword?.type == Keyword.NEW,
-      ),
-    );
-
-    _writeNode(node.constructorReference);
-    _writeNode(node.argumentList);
-    _storeExpression(node);
   }
 
   @override
@@ -925,11 +910,11 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   }
 
   @override
-  void visitStaticQualifier(StaticQualifier node) {
+  void visitStaticQualifier(covariant StaticQualifierImpl node) {
     _sink.writeEnum(AstNodeTag.StaticQualifier);
     _writeOptionalNode(node.importPrefix);
     _writeNameToken(node.name);
-    _sink.writeElement(node.element);
+    _writeStaticNamespace(node.namespace);
   }
 
   @override
@@ -1017,6 +1002,24 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   void visitTypeParameterList(TypeParameterList node) {
     _sink.writeEnum(AstNodeTag.TypeParameterList);
     _writeNodeList(node.typeParameters);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _sink.writeEnum(AstNodeTag.TypeQualifiedConstructorInvocation);
+
+    _writeByte(
+      AstBinaryFlags.encode(
+        isConst: node.keyword?.type == Keyword.CONST,
+        isNew: node.keyword?.type == Keyword.NEW,
+      ),
+    );
+
+    _writeNode(node.constructorReference);
+    _writeNode(node.argumentList);
+    _storeExpression(node);
   }
 
   @override
@@ -1163,12 +1166,9 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
         _sink.writeEnum(DotShorthandContextResolutionTag.missing);
       case InvalidDotShorthandContextResolutionImpl():
         _sink.writeEnum(DotShorthandContextResolutionTag.invalid);
-        _sink.writeType(resolution.contextType);
-        _sink.writeType(resolution.lookupType);
       case ValidDotShorthandContextResolutionImpl():
         _sink.writeEnum(DotShorthandContextResolutionTag.valid);
-        _sink.writeType(resolution.contextType);
-        _sink.writeType(resolution.lookupType);
+        _sink.writeElement(resolution.declaration);
     }
   }
 
@@ -1304,6 +1304,24 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
 
   void _writeOptionalNode(AstNode? node) {
     _sink.writeOptionalObject(node, _writeNode);
+  }
+
+  void _writeStaticNamespace(StaticNamespace namespace) {
+    switch (namespace) {
+      case EmptyStaticNamespace():
+        _sink.writeEnum(StaticNamespaceTag.empty);
+        _sink.writeElement(namespace.element);
+      case ExtensionStaticNamespace():
+        _sink.writeEnum(StaticNamespaceTag.extension);
+        _sink.writeElement(namespace.element);
+      case InterfaceStaticNamespace():
+        _sink.writeEnum(StaticNamespaceTag.interface);
+        _sink.writeElement(namespace.element);
+        _sink.writeElement(namespace.interface);
+      case InvalidStaticNamespace():
+        _sink.writeEnum(StaticNamespaceTag.invalid);
+        _sink.writeElement(namespace.element);
+    }
   }
 
   void _writeStringReference(String string) {

@@ -17,6 +17,14 @@ import 'package:test/test.dart';
 
 import 'checks_ext.dart';
 
+typedef PackageEntry = ({
+  String name,
+  String rootPath,
+  String packagePath,
+  String languageVersion,
+  Map<String, Object?>? pubspec,
+});
+
 sealed class SandboxEvent {}
 
 /// An event carrying DDC library bundles.
@@ -243,15 +251,7 @@ final class FakeSandboxedIframe {
         .toList();
   }
 
-  Future<
-    ({
-      String name,
-      String rootPath,
-      String packagePath,
-      String languageVersion,
-    })?
-  >
-  resolvePackage(String package) async {
+  Future<PackageEntry?> resolvePackage(String package) async {
     final result = await _sendRequest<Map>('resolvePackage', {
       'package': package,
     });
@@ -259,12 +259,15 @@ final class FakeSandboxedIframe {
     if (pkg == null) {
       return null;
     }
-    return (
-      name: pkg['name'] as String,
-      rootPath: pkg['rootPath'] as String,
-      packagePath: pkg['packagePath'] as String,
-      languageVersion: pkg['languageVersion'] as String,
-    );
+    return _decodePackageEntry(pkg);
+  }
+
+  Future<List<PackageEntry>> listPackages() async {
+    final result = await _sendRequest<Map>('listPackages');
+    return [
+      for (final pkg in result['packages'] as List)
+        _decodePackageEntry(pkg as Map),
+    ];
   }
 
   Future<void> close() async {
@@ -272,6 +275,14 @@ final class FakeSandboxedIframe {
     await _eventStreamController.close();
   }
 }
+
+PackageEntry _decodePackageEntry(Map pkg) => (
+  name: pkg['name'] as String,
+  rootPath: pkg['rootPath'] as String,
+  packagePath: pkg['packagePath'] as String,
+  languageVersion: pkg['languageVersion'] as String,
+  pubspec: (pkg['pubspec'] as Map?)?.cast<String, Object?>(),
+);
 
 List<CompiledModule> _decodeModules(Parameters params) => [
   for (final module in params['modules'].asList)
@@ -286,10 +297,9 @@ List<CompiledModule> _decodeModules(Parameters params) => [
 ];
 
 extension ModulesEventChecks on Subject<ModulesEvent> {
-  Subject<List<CompiledModule>> get modules =>
-      has2('modules', (e) => e.modules);
+  Subject<List<CompiledModule>> get modules => has('modules', (e) => e.modules);
   Subject<List<String>> get moduleNames =>
-      has2('moduleNames', (e) => e.moduleNames);
+      has('moduleNames', (e) => e.moduleNames);
 
   /// Some bundle contains [pattern].
   ///
@@ -300,13 +310,30 @@ extension ModulesEventChecks on Subject<ModulesEvent> {
 }
 
 extension RunMainEventChecks on Subject<RunEvent> {
-  Subject<String> get libraryUri => has2('libraryUri', (e) => e.libraryUri);
-  Subject<String> get mode => has2('mode', (e) => e.mode);
-  Subject<String> get packageRoot => has2('packageRoot', (e) => e.packageRoot);
+  Subject<String> get libraryUri => has('libraryUri', (e) => e.libraryUri);
+  Subject<String> get mode => has('mode', (e) => e.mode);
+  Subject<String> get packageRoot => has('packageRoot', (e) => e.packageRoot);
 }
 
 extension InvokeExtensionEventChecks on Subject<InvokeExtensionEvent> {
-  Subject<String> get method => has2('method', (e) => e.method);
+  Subject<String> get method => has('method', (e) => e.method);
   Subject<Map<String, dynamic>> get parameters =>
-      has2('parameters', (e) => e.parameters);
+      has('parameters', (e) => e.parameters);
+}
+
+extension PackageEntryChecks on Subject<PackageEntry> {
+  Subject<String> get name => has('name', (p) => p.name);
+  Subject<String> get rootPath => has('rootPath', (p) => p.rootPath);
+  Subject<String> get packagePath => has('packagePath', (p) => p.packagePath);
+  Subject<String> get languageVersion =>
+      has('languageVersion', (p) => p.languageVersion);
+  Subject<Map<String, Object?>?> get pubspec =>
+      has('pubspec', (p) => p.pubspec);
+}
+
+extension IterablePackageEntryChecks on Subject<Iterable<PackageEntry>> {
+  Subject<PackageEntry?> operator [](String name) => has(
+    'package "$name"',
+    (packages) => packages.where((p) => p.name == name).firstOrNull,
+  );
 }

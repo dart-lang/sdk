@@ -140,6 +140,14 @@ abstract class SourceCompilationUnit
   // TODO(johnniwinther): Remove this.
   bool get forPatchLibrary;
 
+  /// This unit was read as a part.
+  bool get readAsPart;
+
+  /// This unit was read as a part, but not included as a part.
+  ///
+  /// This is only valid after `SourceLoader.resolveParts` has be called.
+  bool get readAsPartButNotIncluded;
+
   /// If this is an compilation unit for an augmentation library, returns the
   /// import uri for the origin library. Otherwise the [importUri] for the
   /// compilation unit itself.
@@ -214,17 +222,10 @@ abstract class SourceCompilationUnit
   /// compilation unit for the parts to the [libraryBuilder] by adding them
   /// to [includedParts]
   ///
-  /// [usedParts] is used to ensure that a compilation unit is only included in
-  /// one library. If the compilation unit is part of two libraries, it is only
-  /// included in the first and reported as an error on the second.
-  ///
   /// This should only be called on the main compilation unit for
   /// [libraryBuilder]. Inclusion of nested parts is from within this method,
   /// using [becomePart] for each individual subpart.
-  void includeParts(
-    List<SourceCompilationUnit> includedParts,
-    Set<Uri> usedParts,
-  );
+  void includeParts(List<SourceCompilationUnit> includedParts);
 
   /// Includes this compilation unit as a part of [libraryBuilder] with
   /// [parentCompilationUnit] as the parent compilation unit.
@@ -242,10 +243,12 @@ abstract class SourceCompilationUnit
     SourceLibraryBuilder libraryBuilder,
     LibraryNameSpaceBuilder libraryNameSpaceBuilder,
     SourceCompilationUnit parentCompilationUnit,
-    List<SourceCompilationUnit> includedParts,
-    Set<Uri> usedParts, {
+    List<SourceCompilationUnit> includedParts, {
     required bool allowPartInParts,
+    required PartDirective? partDirective,
   });
+
+  Iterable<PartDirective> get partDirectives;
 
   void buildOutlineExpressions({
     required Annotatable annotatable,

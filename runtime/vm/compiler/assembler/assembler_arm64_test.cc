@@ -5930,6 +5930,42 @@ ASSEMBLER_TEST_RUN(Vabsd, test) {
       "ret\n");
 }
 
+ASSEMBLER_TEST_GENERATE(Vabsw, assembler) {
+  __ fldrq(V0, Address(R0, 0));
+  __ vabsw(V1, V0);
+  __ fstrq(V1, Address(R0, 16));
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Vabsw, test) {
+  typedef void (*VabswCode)(intptr_t) DART_UNUSED;
+  struct {
+    int32_t values[4];
+    int32_t result[4];
+  } buffer;
+  auto check = [&](const int32_t (&values)[4], const int32_t (&expected)[4]) {
+    for (intptr_t i = 0; i < 4; i++) {
+      buffer.values[i] = values[i];
+      buffer.result[i] = static_cast<int32_t>(0xAAAAAAAA);
+    }
+    EXECUTE_TEST_CODE_INTPTR_INTPTR(VabswCode, test->entry(),
+                                    reinterpret_cast<intptr_t>(&buffer));
+    for (intptr_t i = 0; i < 4; i++) {
+      EXPECT_EQ(expected[i], buffer.result[i]);
+    }
+  };
+  check({5, -6, 7, -8}, {5, 6, 7, 8});
+  check({-5, 6, -7, 8}, {5, 6, 7, 8});
+  check({0, -1, kMaxInt32, 1}, {0, 1, kMaxInt32, 1});
+  check({kMinInt32, kMinInt32 + 1, kMaxInt32, 0},
+        {kMinInt32, kMaxInt32, kMaxInt32, 0});
+  EXPECT_DISASSEMBLY(
+      "fldrq v0, [r0]\n"
+      "vabsw v1, v0\n"
+      "fstrq v1, [r0, #16]\n"
+      "ret\n");
+}
+
 ASSEMBLER_TEST_GENERATE(Vnegs, assembler) {
   __ LoadDImmediate(V1, 42.0);
   __ LoadDImmediate(V2, -84.0);
@@ -6005,6 +6041,41 @@ ASSEMBLER_TEST_RUN(Vnegd, test) {
       "vinsd v5[0], v4[0]\n"
       "vinsd v6[0], v4[1]\n"
       "faddd v0, v5, v6\n"
+      "ret\n");
+}
+
+ASSEMBLER_TEST_GENERATE(Vnegw, assembler) {
+  __ fldrq(V0, Address(R0, 0));
+  __ vnegw(V1, V0);
+  __ fstrq(V1, Address(R0, 16));
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Vnegw, test) {
+  typedef void (*VnegwCode)(intptr_t) DART_UNUSED;
+  struct {
+    int32_t values[4];
+    int32_t result[4];
+  } buffer;
+  auto check = [&](const int32_t (&values)[4], const int32_t (&expected)[4]) {
+    for (intptr_t i = 0; i < 4; i++) {
+      buffer.values[i] = values[i];
+      buffer.result[i] = static_cast<int32_t>(0xAAAAAAAA);
+    }
+    EXECUTE_TEST_CODE_INTPTR_INTPTR(VnegwCode, test->entry(),
+                                    reinterpret_cast<intptr_t>(&buffer));
+    for (intptr_t i = 0; i < 4; i++) {
+      EXPECT_EQ(expected[i], buffer.result[i]);
+    }
+  };
+  check({5, -6, 7, -8}, {-5, 6, -7, 8});
+  check({0, -1, kMaxInt32, 1}, {0, 1, -kMaxInt32, -1});
+  check({kMinInt32, kMinInt32 + 1, kMaxInt32, 0},
+        {kMinInt32, kMaxInt32, -kMaxInt32, 0});
+  EXPECT_DISASSEMBLY(
+      "fldrq v0, [r0]\n"
+      "vnegw v1, v0\n"
+      "fstrq v1, [r0, #16]\n"
       "ret\n");
 }
 
@@ -6864,6 +6935,45 @@ ASSEMBLER_TEST_RUN(Vaddw, test) {
       "add r0, r0, r1\n"
       "add r0, r0, r2\n"
       "add r0, r0, r3\n"
+      "ret\n");
+}
+
+ASSEMBLER_TEST_GENERATE(Vmulw, assembler) {
+  __ fldrq(V0, Address(R0, 0));
+  __ fldrq(V1, Address(R0, 16));
+  __ vmulw(V2, V0, V1);
+  __ fstrq(V2, Address(R0, 32));
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Vmulw, test) {
+  typedef void (*VmulwCode)(intptr_t) DART_UNUSED;
+  struct {
+    int32_t left[4];
+    int32_t right[4];
+    int32_t result[4];
+  } buffer;
+  auto check = [&](const int32_t (&left)[4], const int32_t (&right)[4],
+                   const int32_t (&expected)[4]) {
+    for (intptr_t i = 0; i < 4; i++) {
+      buffer.left[i] = left[i];
+      buffer.right[i] = right[i];
+      buffer.result[i] = static_cast<int32_t>(0xAAAAAAAA);
+    }
+    EXECUTE_TEST_CODE_INTPTR_INTPTR(VmulwCode, test->entry(),
+                                    reinterpret_cast<intptr_t>(&buffer));
+    for (intptr_t i = 0; i < 4; i++) {
+      EXPECT_EQ(expected[i], buffer.result[i]);
+    }
+  };
+  check({3, -5, 7, -9}, {7, 11, -13, -15}, {21, -55, -91, 135});
+  check({0x10001, kMaxInt32, kMinInt32, 0x55555555}, {0x10001, -1, -1, 3},
+        {0x20001, -kMaxInt32, kMinInt32, -1});
+  EXPECT_DISASSEMBLY(
+      "fldrq v0, [r0]\n"
+      "fldrq v1, [r0, #16]\n"
+      "vmulw v2, v0, v1\n"
+      "fstrq v2, [r0, #32]\n"
       "ret\n");
 }
 
@@ -8931,6 +9041,23 @@ ASSEMBLER_TEST_RUN(Bti, test) {
       "bti c\n"
       "bti j\n"
       "bti jc\n"
+      "ret\n");
+}
+
+ASSEMBLER_TEST_GENERATE(Dmb, assembler) {
+  __ dmb_ish();
+  __ StoreStoreFence();
+  __ ReadReadFence();
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Dmb, test) {
+  typedef int64_t (*Int64Return)() DART_UNUSED;
+  EXECUTE_TEST_CODE_INT64(Int64Return, test->entry());
+  EXPECT_DISASSEMBLY(
+      "dmb ish\n"
+      "dmb ishst\n"
+      "dmb ishld\n"
       "ret\n");
 }
 

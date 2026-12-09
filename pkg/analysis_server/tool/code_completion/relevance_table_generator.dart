@@ -7,7 +7,11 @@ import 'dart:io' as io;
 
 import 'package:_fe_analyzer_shared/src/base/syntactic_entity.dart';
 import 'package:analysis_server/src/protocol_server.dart' show ElementKind;
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
+import 'package:analysis_server/src/utilities/extensions/ast.dart';
+import 'package:analysis_server/src/utilities/extensions/file_state.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/context_root.dart';
 import 'package:analyzer/dart/analysis/results.dart';
@@ -15,18 +19,24 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart'
+    as analyzer
+    show ElementKind;
+import 'package:analyzer/dart/element/element.dart'
     show Element, InterfaceElement, LibraryElement;
 import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/src/dart/analysis/results.dart';
+import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
 import 'package:analyzer/src/utilities/extensions/ast.dart';
 import 'package:analyzer/src/utilities/extensions/diagnostic.dart';
-import 'package:analyzer/src/utilities/extensions/flutter.dart';
 import 'package:analyzer_testing/package_root.dart' as package_root;
 import 'package:analyzer_utilities/tools.dart';
 import 'package:args/args.dart';
+
+import 'metrics_util.dart';
 
 /// Compute metrics to determine whether they should be used to compute a
 /// relevance score for completion suggestions.
@@ -38,7 +48,11 @@ Future<void> main(List<String> args) async {
     var provider = PhysicalResourceProvider.INSTANCE;
     var packageRoot = provider.pathContext.normalize(package_root.packageRoot);
 
-    void writeRelevanceTable(RelevanceData data, {String suffix = ''}) {
+    void writeRelevanceTable(
+      RelevanceData data,
+      RelevanceData testData, {
+      String suffix = '',
+    }) {
       var generatedFilePath = provider.pathContext.join(
         packageRoot,
         'analysis_server',
@@ -51,24 +65,33 @@ Future<void> main(List<String> args) async {
       );
       var generatedFile = provider.getFile(generatedFilePath);
 
+      var tables = GeneratedRelevanceTables.compute(
+        data: data,
+        testData: testData,
+      );
       var buffer = StringBuffer();
       var writer = RelevanceTableWriter(buffer);
-      writer.write(data);
+      writer.write(tables);
       generatedFile.writeAsStringSync(buffer.toString());
       DartFormat.formatFile(io.File(generatedFile.path));
     }
 
     if (result.wasParsed('reduceDir')) {
       var data = RelevanceData();
+      var testData = RelevanceData();
       var dir = provider.getFolder(result['reduceDir'] as String);
       var suffix = result.rest.isNotEmpty ? result.rest[0] : '';
       for (var child in dir.getChildren()) {
         if (child is File) {
-          var newData = RelevanceData.fromJson(child.readAsStringSync());
-          data.addData(newData);
+          var decoded = decodeRelevanceData(
+            child.readAsStringSync(),
+            sourcePath: child.path,
+          );
+          data.addData(decoded.data);
+          testData.addData(decoded.testData);
         }
       }
-      writeRelevanceTable(data, suffix: suffix);
+      writeRelevanceTable(data, testData, suffix: suffix);
       return;
     }
 
@@ -80,9 +103,14 @@ Future<void> main(List<String> args) async {
     await computer.compute(rootPath, verbose: result['verbose'] as bool);
     if (result.wasParsed('mapFile')) {
       var mapFile = provider.getFile(result['mapFile'] as String);
-      mapFile.writeAsStringSync(computer.data.toJson());
+      mapFile.writeAsStringSync(
+        json.encode({
+          'data': computer.data.toMap(),
+          'testData': computer.testData.toMap(),
+        }),
+      );
     } else {
-      writeRelevanceTable(computer.data);
+      writeRelevanceTable(computer.data, computer.testData);
     }
     stopwatch.stop();
 
@@ -120,6 +148,32 @@ ArgParser createArgParser() {
     negatable: false,
   );
   return parser;
+}
+
+/// Decodes a JSON-encoded relevance data map file containing both non-test
+/// (`data`) and test (`testData`) tables.
+///
+/// Throws a [FormatException] if [content] does not have the expected format.
+({RelevanceData data, RelevanceData testData}) decodeRelevanceData(
+  String content, {
+  String? sourcePath,
+}) {
+  var decoded = json.decode(content);
+  if (decoded case {
+    'data': Map<String, Object?> rawData,
+    'testData': Map<String, Object?> rawTestData,
+  }) {
+    return (
+      data: RelevanceData.fromMap(rawData),
+      testData: RelevanceData.fromMap(rawTestData),
+    );
+  }
+  var sourceDescription = sourcePath != null ? ' "$sourcePath"' : '';
+  throw FormatException(
+    'Invalid relevance map file$sourceDescription: expected a JSON object '
+    'with "data" and "testData" maps. Re-generate map files with the '
+    'current version of relevance_table_generator.dart.',
+  );
 }
 
 /// Print usage information for this tool.
@@ -177,28 +231,176 @@ bool validateDir(ArgParser parser, String dirPath) {
   return true;
 }
 
+/// Pre-computed completion relevance tables for non-test and test files.
+class GeneratedRelevanceTables {
+  /// The minimum number of recorded observations required at a completion
+  /// location before generating a relevance table for it.
+  ///
+  /// Locations with very few observations (for example, unbraced
+  /// `ForStatement_body` due to `curly_braces_in_flow_control_structures`)
+  /// can produce single-entry tables with `[0.000, 1.000]` or noisy
+  /// distributions that distort ranking.
+  ///
+  /// When the primary dataset (`data` or `testData`) has fewer than this many
+  /// observations at a location, [_computeTables] falls back to the other
+  /// dataset if it meets the threshold, and otherwise omits the location so
+  /// completion falls back to neutral `0.0` relevance instead of skewed
+  /// numbers.
+  static const int defaultMinimumSampleCount = 25;
+
+  /// The relevance table for element kinds in non-test files.
+  final Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
+  elementKindRelevance;
+
+  /// The relevance table for keywords in non-test files.
+  final Map<CompletionLocation, Map<String, ProbabilityRange>> keywordRelevance;
+
+  /// The relevance table for element kinds in test files.
+  final Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
+  testElementKindRelevance;
+
+  /// The relevance table for keywords in test files.
+  final Map<CompletionLocation, Map<String, ProbabilityRange>>
+  testKeywordRelevance;
+
+  /// Initializes a set of generated relevance tables.
+  const new({
+    required this.elementKindRelevance,
+    required this.keywordRelevance,
+    required this.testElementKindRelevance,
+    required this.testKeywordRelevance,
+  });
+
+  /// Computes the non-test and test relevance tables from [data] and
+  /// [testData], pre-computing fallbacks from the opposite dataset for any
+  /// location missing from a dataset or having fewer than
+  /// [minimumSampleCount] total observations.
+  factory compute({
+    required RelevanceData data,
+    required RelevanceData testData,
+    int minimumSampleCount = defaultMinimumSampleCount,
+  }) {
+    var (elementKindRelevance, keywordRelevance) = _computeTables(
+      data: data,
+      fallback: testData,
+      minimumSampleCount: minimumSampleCount,
+    );
+    var (testElementKindRelevance, testKeywordRelevance) = _computeTables(
+      data: testData,
+      fallback: data,
+      minimumSampleCount: minimumSampleCount,
+    );
+    return GeneratedRelevanceTables(
+      elementKindRelevance: elementKindRelevance,
+      keywordRelevance: keywordRelevance,
+      testElementKindRelevance: testElementKindRelevance,
+      testKeywordRelevance: testKeywordRelevance,
+    );
+  }
+
+  static (
+    Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>,
+    Map<CompletionLocation, Map<String, ProbabilityRange>>,
+  )
+  _computeTables({
+    required RelevanceData data,
+    required RelevanceData fallback,
+    required int minimumSampleCount,
+  }) {
+    var elementKindTable =
+        <CompletionLocation, Map<ElementKind, ProbabilityRange>>{};
+    var keywordTable = <CompletionLocation, Map<String, ProbabilityRange>>{};
+    var locations = {...data._byKind.keys, ...fallback._byKind.keys}.toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    for (var completionLocation in locations) {
+      var counts =
+          _countsFor(data, completionLocation, minimumSampleCount) ??
+          _countsFor(fallback, completionLocation, minimumSampleCount);
+      if (counts != null) {
+        var totalCount = _totalCount(counts);
+        // TODO(brianwilkerson): If two entries have the same count they ought to
+        //  have the same probability. This doesn't correctly do that.
+        var entries = counts.entries.toList()
+          ..sort((first, second) => first.value.compareTo(second.value));
+
+        var elementKindLocationTable = <ElementKind, ProbabilityRange>{};
+        var keywordLocationTable = <String, ProbabilityRange>{};
+        var cumulativeCount = 0;
+        var lowerBound = 0.0;
+        for (var entry in entries) {
+          var kind = entry.key;
+          cumulativeCount += entry.value;
+          var upperBound = cumulativeCount / totalCount;
+          var range = ProbabilityRange(lower: lowerBound, upper: upperBound);
+          if (kind is _ElementKind) {
+            elementKindLocationTable[kind.elementKind] = range;
+          } else if (kind is _Keyword) {
+            keywordLocationTable[kind.lexeme] = range;
+          }
+          lowerBound = upperBound;
+        }
+        if (elementKindLocationTable.isNotEmpty) {
+          elementKindTable[completionLocation] = elementKindLocationTable;
+        }
+        if (keywordLocationTable.isNotEmpty) {
+          keywordTable[completionLocation] = keywordLocationTable;
+        }
+      }
+    }
+    return (elementKindTable, keywordTable);
+  }
+
+  /// Returns the counts map for [completionLocation] in [data] if it has at
+  /// least [minimumSampleCount] total observations, or `null` otherwise.
+  static Map<_Kind, int>? _countsFor(
+    RelevanceData data,
+    CompletionLocation completionLocation,
+    int minimumSampleCount,
+  ) {
+    var counts = data._byKind[completionLocation];
+    if (counts != null &&
+        counts.isNotEmpty &&
+        _totalCount(counts) >= minimumSampleCount) {
+      return counts;
+    }
+    return null;
+  }
+
+  /// Return the total of the counts in the given table of [counts].
+  static int _totalCount(Map<_Kind, int> counts) {
+    return counts.values.fold(
+      0,
+      (previousValue, value) => previousValue + value,
+    );
+  }
+}
+
 /// An object that records the data used to compute the tables.
 class RelevanceData {
   /// A table mapping element kinds and keywords to counts by context.
-  final Map<String, Map<_Kind, int>> _byKind = {};
+  final Map<CompletionLocation, Map<_Kind, int>> _byKind = {};
 
   /// Initialize a newly created set of relevance data to be empty.
   new();
 
   /// Initialize a newly created set of relevance data based on the content of
-  /// the JSON encoded string.
-  new fromJson(String encoded) {
-    var map = json.decode(encoded) as Map<String, dynamic>;
+  /// [map].
+  new fromMap(Map<String, Object?> map) {
     for (var contextEntry in map.entries) {
-      var contextMap = _byKind.putIfAbsent(contextEntry.key, () => {});
+      var context = CompletionLocation.values.byName(contextEntry.key);
+      var contextMap = _byKind.putIfAbsent(context, () => {});
       for (var kindEntry
-          in (contextEntry.value as Map<String, dynamic>).entries) {
+          in (contextEntry.value as Map<String, Object?>).entries) {
         _Kind kind;
         var key = kindEntry.key;
         if (key.startsWith('e')) {
           kind = _ElementKind(ElementKind.values.byName(key.substring(1)));
         } else if (key.startsWith('k')) {
-          kind = _Keyword(Keyword.keywords[key.substring(1)]!);
+          var lexeme = key.substring(1);
+          if (!lexeme.split(' ').every(Keyword.keywords.containsKey)) {
+            throw StateError('Invalid keyword in unique key "$key"');
+          }
+          kind = _Keyword(lexeme);
         } else {
           throw StateError('Invalid initial character in unique key "$key"');
         }
@@ -221,30 +423,41 @@ class RelevanceData {
 
   /// Record that an element of the given [kind] was found in the given
   /// [context].
-  void recordElementKind(String context, ElementKind kind) {
+  void recordElementKind(CompletionLocation context, ElementKind kind) {
     var contextMap = _byKind.putIfAbsent(context, () => {});
     var key = _ElementKind(kind);
     contextMap[key] = (contextMap[key] ?? 0) + 1;
   }
 
   /// Record that the given [keyword] was found in the given [context].
-  void recordKeyword(String context, Keyword keyword) {
+  void recordKeyword(CompletionLocation context, Keyword keyword) {
     var contextMap = _byKind.putIfAbsent(context, () => {});
-    var key = _Keyword(keyword);
+    var key = _Keyword(keyword.lexeme);
     contextMap[key] = (contextMap[key] ?? 0) + 1;
   }
 
-  /// Convert this data to a JSON encoded format.
-  String toJson() {
+  /// Record that the given sequence of [keywords] was found in the given
+  /// [context].
+  void recordKeywordSequence(
+    CompletionLocation context,
+    List<Keyword> keywords,
+  ) {
+    var contextMap = _byKind.putIfAbsent(context, () => {});
+    var key = _Keyword(keywords.map((keyword) => keyword.lexeme).join(' '));
+    contextMap[key] = (contextMap[key] ?? 0) + 1;
+  }
+
+  /// Convert this data to a JSON-encodable map.
+  Map<String, Map<String, String>> toMap() {
     var map = <String, Map<String, String>>{};
     for (var contextEntry in _byKind.entries) {
       var kindMap = <String, String>{};
       for (var kindEntry in contextEntry.value.entries) {
         kindMap[kindEntry.key.uniqueKey] = kindEntry.value.toString();
       }
-      map[contextEntry.key] = kindMap;
+      map[contextEntry.key.name] = kindMap;
     }
-    return json.encode(map);
+    return map;
   }
 }
 
@@ -260,7 +473,15 @@ class RelevanceData {
 /// [AstVisitor] won't force them to be added to this class).
 class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   static const List<Keyword> declarationKeywords = [
+    Keyword.ABSTRACT,
+    Keyword.BASE,
+    Keyword.DYNAMIC,
+    Keyword.EXTENSION,
+    Keyword.EXTERNAL,
+    Keyword.INTERFACE,
+    Keyword.LATE,
     Keyword.MIXIN,
+    Keyword.SEALED,
     Keyword.TYPEDEF,
   ];
 
@@ -294,8 +515,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   ];
 
   static const List<Keyword> memberKeywords = [
+    Keyword.ABSTRACT,
+    Keyword.COVARIANT,
+    Keyword.DYNAMIC,
+    Keyword.EXTERNAL,
     Keyword.FACTORY,
     Keyword.GET,
+    Keyword.LATE,
     Keyword.OPERATOR,
     Keyword.SET,
     Keyword.STATIC,
@@ -303,6 +529,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   static const List<Keyword> patternKeywords = [
     Keyword.CONST,
+    Keyword.DYNAMIC,
     Keyword.FALSE,
     Keyword.FINAL,
     Keyword.NULL,
@@ -312,7 +539,14 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   static const List<Keyword> noKeywords = [];
 
-  static const List<Keyword> statementKeywords = [Keyword.AWAIT, Keyword.YIELD];
+  static const List<Keyword> statementKeywords = [
+    Keyword.AWAIT,
+    Keyword.DYNAMIC,
+    Keyword.LATE,
+    Keyword.YIELD,
+  ];
+
+  static const List<Keyword> typeKeywords = [Keyword.DYNAMIC];
 
   /// The relevance data being collected.
   final RelevanceData data;
@@ -320,11 +554,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   /// The compilation unit in which data is currently being collected.
   late CompilationUnit unit;
 
-  /// A list of the identifier and keyword tokens in the compilation unit being
+  /// A set of the identifier and keyword tokens in the compilation unit being
   /// analyzed.
   ///
   /// Used to find tokens that are not included in the tables but should be.
-  final List<Token> _identifiersAndKeywords = [];
+  final Set<Token> _identifiersAndKeywords = {};
 
   /// The library containing the compilation unit being visited.
   late LibraryElement enclosingLibrary;
@@ -355,12 +589,19 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     }
   }
 
-  void recordKeyword(String context, Token keyword) {
+  void recordKeyword(CompletionLocation context, Token keyword) {
     // TODO(brianwilkerson): Figure out whether this method is needed. It seems
     //  like the keyword should already have been removed from the list. If
     //  that's not the case we should understand why.
     data.recordKeyword(context, keyword.keyword!);
     _identifiersAndKeywords.remove(keyword);
+  }
+
+  void recordKeywordSequence(CompletionLocation context, List<Token> keywords) {
+    data.recordKeywordSequence(context, [
+      for (var token in keywords) token.keyword!,
+    ]);
+    _identifiersAndKeywords.removeAll(keywords);
   }
 
   @override
@@ -371,7 +612,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitAnnotation(Annotation node) {
-    _recordDataForNode('Annotation_name', node.name);
+    _recordDataForNode(CompletionLocation.annotationName, node.name);
     super.visitAnnotation(node);
   }
 
@@ -395,12 +636,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitArgumentList(ArgumentList node) {
-    var context = _argumentListContext(node);
     for (var argument in node.arguments) {
       var realArgument = argument.argumentExpression;
-      var argumentKind = argument is NamedArgument ? 'named' : 'unnamed';
       _recordDataForNode(
-        'ArgumentList_${context}_$argumentKind',
+        _argumentListLocation(node, isNamed: argument is NamedArgument),
         realArgument,
         allowedKeywords: expressionKeywords,
       );
@@ -412,19 +651,23 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitAsExpression(AsExpression node) {
     // There is only one token that is valid at this point.
     _unrecorded(node.asOperator);
-    _recordDataForNode('AsExpression_type', node.type);
+    _recordDataForNode(
+      CompletionLocation.asExpressionType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     super.visitAsExpression(node);
   }
 
   @override
   void visitAssertInitializer(AssertInitializer node) {
     _recordDataForNode(
-      'AssertInitializer_condition',
+      CompletionLocation.assertInitializerCondition,
       node.condition,
       allowedKeywords: expressionKeywords,
     );
     _recordDataForNode(
-      'AssertInitializer_message',
+      CompletionLocation.assertInitializerMessage,
       node.message,
       allowedKeywords: expressionKeywords,
     );
@@ -434,12 +677,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitAssertStatement(AssertStatement node) {
     _recordDataForNode(
-      'AssertStatement_condition',
+      CompletionLocation.assertStatementCondition,
       node.condition,
       allowedKeywords: expressionKeywords,
     );
     _recordDataForNode(
-      'AssertStatement_message',
+      CompletionLocation.assertStatementMessage,
       node.message,
       allowedKeywords: expressionKeywords,
     );
@@ -448,14 +691,17 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitAssignedVariablePattern(AssignedVariablePattern node) {
-    _recordElementKind('AssignedVariablePattern_identifier', node);
+    _recordElementKind(
+      CompletionLocation.assignedVariablePatternIdentifier,
+      node,
+    );
     super.visitAssignedVariablePattern(node);
   }
 
   @override
   void visitAssignmentExpression(AssignmentExpression node) {
     _recordDataForNode(
-      'AssignmentExpression_rightHandSide',
+      CompletionLocation.assignmentExpressionRightHandSide,
       node.rightHandSide,
       allowedKeywords: expressionKeywords,
     );
@@ -465,7 +711,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitAwaitExpression(AwaitExpression node) {
     _recordDataForNode(
-      'AwaitExpression_expression',
+      CompletionLocation.awaitExpressionExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -474,25 +720,46 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitBinaryExpression(BinaryExpression node) {
-    _recordDataForNode(
-      'BinaryExpression_${node.operator}_rightOperand',
-      node.rightOperand,
-      allowedKeywords: expressionKeywords,
+    var location = CompletionLocation.binaryExpressionRightOperand(
+      node.operator.type,
     );
+    if (location != null) {
+      _recordDataForNode(
+        location,
+        node.rightOperand,
+        allowedKeywords: expressionKeywords,
+      );
+    }
     super.visitBinaryExpression(node);
   }
 
   @override
   void visitBlock(Block node) {
+    Statement? previousStatement;
     for (var statement in node.statements) {
       // Function declaration statements that have no return type begin with an
       // identifier but don't have an element kind associated with the
       // identifier.
+      //
+      // Statements immediately following an incomplete `if` (no `else`) or
+      // `try` (with catch/on clauses and no `finally`) are recorded under
+      // their clause continuation locations so `else`, `catch`, `on`, and
+      // `finally` compete directly with the next statement without
+      // double-counting in `Block_statement`.
+      var context = switch (previousStatement) {
+        Statement(canHaveTrailingElse: true) =>
+          CompletionLocation.ifStatementAfterThen,
+        TryStatement(:var catchClauses, finallyBlock: null)
+            when catchClauses.isNotEmpty =>
+          CompletionLocation.tryStatementCatch,
+        _ => CompletionLocation.blockStatement,
+      };
       _recordDataForNode(
-        'Block_statement',
+        context,
         statement,
         allowedKeywords: statementKeywords,
       );
+      previousStatement = statement;
     }
     super.visitBlock(node);
   }
@@ -509,7 +776,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitBlockFunctionBody(BlockFunctionBody node) {
     _recordKeyword(
-      'BlockFunctionBody_start',
+      CompletionLocation.blockFunctionBodyStart,
       node,
       allowedKeywords: functionBodyKeywords,
     );
@@ -518,7 +785,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitBooleanLiteral(BooleanLiteral node) {
-    _recordKeyword('BooleanLiteral_start', node);
+    _recordKeyword(CompletionLocation.booleanLiteralStart, node);
     super.visitBooleanLiteral(node);
   }
 
@@ -532,7 +799,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitCascadeExpression(CascadeExpression node) {
     for (var cascade in node.cascadeSections) {
-      _recordDataForNode('CascadeExpression_cascadeSection', cascade);
+      _recordDataForNode(
+        CompletionLocation.cascadeExpressionCascadeSection,
+        cascade,
+      );
     }
     super.visitCascadeExpression(node);
   }
@@ -542,7 +812,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // No other completions are valid here.
     _unrecorded(node.caseKeyword);
     _recordDataForNode(
-      'CaseClause_guardedPattern',
+      CompletionLocation.caseClausePattern,
       node.guardedPattern,
       allowedKeywords: patternKeywords,
     );
@@ -553,13 +823,21 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitCastPattern(CastPattern node) {
     // There is only one token available at this point.
     _unrecorded(node.asToken);
-    _recordDataForNode('CastPattern_type', node.type);
+    _recordDataForNode(
+      CompletionLocation.castPatternType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     super.visitCastPattern(node);
   }
 
   @override
   void visitCatchClause(CatchClause node) {
-    _recordDataForNode('CatchClause_exceptionType', node.exceptionType);
+    _recordDataForNode(
+      CompletionLocation.catchClauseExceptionType,
+      node.exceptionType,
+      allowedKeywords: typeKeywords,
+    );
     // No other completions are valid here.
     if (node.catchKeyword case var keyword?) _unrecorded(keyword);
     super.visitCatchClause(node);
@@ -582,29 +860,29 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
       node.classKeyword,
     );
 
-    var context = 'name';
+    var location = CompletionLocation.classDeclarationName;
     _recordDeclaration(node.namePart.typeName);
     if (node.extendsClause != null) {
       _recordKeyword(
-        'ClassDeclaration_$context',
+        location,
         node.extendsClause,
         allowedKeywords: [Keyword.EXTENDS],
       );
-      context = 'extends';
+      location = CompletionLocation.classDeclarationExtends;
     }
     if (node.withClause != null) {
-      _recordKeyword('ClassDeclaration_$context', node.withClause);
-      context = 'with';
+      _recordKeyword(location, node.withClause);
+      location = CompletionLocation.classDeclarationWith;
     }
     _recordKeyword(
-      'ClassDeclaration_$context',
+      location,
       node.implementsClause,
       allowedKeywords: [Keyword.IMPLEMENTS],
     );
 
     for (var member in node.body.members) {
       _recordDataForNode(
-        'ClassDeclaration_member',
+        CompletionLocation.classDeclarationMember,
         member,
         allowedKeywords: memberKeywords,
       );
@@ -615,11 +893,18 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitClassTypeAlias(ClassTypeAlias node) {
     _recordDeclaration(node.name);
-    _recordDataForNode('ClassTypeAlias_superclass', node.superclass);
-    var context = 'superclass';
-    _recordKeyword('ClassTypeAlias_$context', node.withClause);
-    context = 'with';
-    _recordKeyword('ClassTypeAlias_$context', node.implementsClause);
+    _recordDataForNode(
+      CompletionLocation.classTypeAliasSuperclass,
+      node.superclass,
+    );
+    _recordKeyword(
+      CompletionLocation.classTypeAliasSuperclass,
+      node.withClause,
+    );
+    _recordKeyword(
+      CompletionLocation.classTypeAliasWith,
+      node.implementsClause,
+    );
     super.visitClassTypeAlias(node);
   }
 
@@ -631,7 +916,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitCommentReference(CommentReference node) {
-    _recordDataForNode('CommentReference_expression', node.expression);
+    _recordDataForNode(
+      CompletionLocation.commentReferenceIdentifier,
+      node.expression,
+    );
     super.visitCommentReference(node);
   }
 
@@ -642,16 +930,50 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     typeSystem = enclosingLibrary.typeSystem;
     featureComputer = FeatureComputer(typeSystem, typeProvider);
 
-    for (var directive in node.directives) {
-      _recordKeyword(
-        'CompilationUnit_directive',
-        directive,
-        allowedKeywords: directiveKeywords,
+    void recordDirective(CompletionLocation location, Directive directive) {
+      if (directive is PartOfDirective) {
+        // Record `part of` separately from `part` so `part` and `part of` do
+        // not share a key in `CompilationUnit_start` /
+        // `CompilationUnit_directive`.
+        recordKeywordSequence(location, [
+          directive.partKeyword,
+          directive.ofKeyword,
+        ]);
+      } else {
+        _recordKeyword(location, directive, allowedKeywords: directiveKeywords);
+      }
+    }
+
+    if (node.directives case [var firstDirective, ...var restDirectives]) {
+      recordDirective(CompletionLocation.compilationUnitStart, firstDirective);
+      for (var directive in restDirectives) {
+        recordDirective(CompletionLocation.compilationUnitDirective, directive);
+      }
+    }
+    // InScopeCompletionPass uses `CompilationUnit_start` before any directives
+    // or declarations, and `CompilationUnit_directive` after at least one
+    // directive and before the first declaration. Record the first declaration
+    // in `CompilationUnit_start` (since files often start with a declaration
+    // before imports are added automatically) and, when the file has
+    // directives, also in `CompilationUnit_directive`, so declaration keywords
+    // and types compete directly with directives in both locations.
+    if (node.declarations.firstOrNull case var firstDeclaration?) {
+      _recordDataForNode(
+        CompletionLocation.compilationUnitStart,
+        firstDeclaration,
+        allowedKeywords: declarationKeywords,
       );
+      if (node.directives.isNotEmpty) {
+        _recordDataForNode(
+          CompletionLocation.compilationUnitDirective,
+          firstDeclaration,
+          allowedKeywords: declarationKeywords,
+        );
+      }
     }
     for (var declaration in node.declarations) {
       _recordDataForNode(
-        'CompilationUnit_declaration',
+        CompletionLocation.compilationUnitDeclaration,
         declaration,
         allowedKeywords: declarationKeywords,
       );
@@ -662,12 +984,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitConditionalExpression(ConditionalExpression node) {
     _recordDataForNode(
-      'ConditionalExpression_thenExpression',
+      CompletionLocation.conditionalExpressionThenExpression,
       node.thenExpression,
       allowedKeywords: expressionKeywords,
     );
     _recordDataForNode(
-      'ConditionalExpression_elseExpression',
+      CompletionLocation.conditionalExpressionElseExpression,
       node.elseExpression,
       allowedKeywords: expressionKeywords,
     );
@@ -687,7 +1009,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitConstantPattern(ConstantPattern node) {
     _recordDataForNode(
-      'ConstantPattern_expression',
+      CompletionLocation.constantPatternExpression,
       node.expression,
       allowedKeywords: [Keyword.CONST],
     );
@@ -699,15 +1021,25 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // The type name must always be the same as the enclosing class.
     if (node.typeName?.token case var name?) _unrecorded(name);
     if (node.name case var name?) _recordDeclaration(name);
-    var factoryKeyword = node.factoryKeyword;
-    if (factoryKeyword != null &&
-        factoryKeyword != node.firstTokenAfterCommentAndMetadata) {
-      _unrecorded(factoryKeyword);
+
+    for (var keyword in [node.newKeyword, node.factoryKeyword]) {
+      if (keyword != null &&
+          keyword != node.firstTokenAfterCommentAndMetadata) {
+        _unrecorded(keyword);
+      }
     }
 
-    _recordDataForNode('ConstructorDeclaration_returnType', node.typeName!);
+    if (node.typeName case var typeName?) {
+      _recordDataForNode(
+        CompletionLocation.constructorDeclarationReturnType,
+        typeName,
+      );
+    }
     for (var initializer in node.initializers) {
-      _recordDataForNode('ConstructorDeclaration_initializer', initializer);
+      _recordDataForNode(
+        CompletionLocation.constructorDeclarationInitializer,
+        initializer,
+      );
     }
     var redirectedConstructor = node.redirectedConstructor;
     if (redirectedConstructor != null) {
@@ -720,8 +1052,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
+    if (node.thisKeyword != null) {
+      _recordMember(node.fieldName.token);
+    }
     _recordDataForNode(
-      'ConstructorFieldInitializer_expression',
+      CompletionLocation.constructorFieldInitializerExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -758,14 +1093,22 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitDeclaredIdentifier(DeclaredIdentifier node) {
-    // There are no completions.
+    _recordDataForNode(
+      CompletionLocation.variableDeclarationListType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     _recordDeclaration(node.name);
     super.visitDeclaredIdentifier(node);
   }
 
   @override
   void visitDeclaredVariablePattern(DeclaredVariablePattern node) {
-    // There are no completions.
+    _recordDataForNode(
+      CompletionLocation.declaredVariablePatternType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     _recordDeclaration(node.name);
     super.visitDeclaredVariablePattern(node);
   }
@@ -775,12 +1118,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // There's only one valid choice at this location.
     _unrecorded(node.whileKeyword);
     _recordDataForNode(
-      'DoStatement_body',
+      CompletionLocation.doStatementBody,
       node.body,
       allowedKeywords: statementKeywords,
     );
     _recordDataForNode(
-      'DoStatement_condition',
+      CompletionLocation.doStatementCondition,
       node.condition,
       allowedKeywords: expressionKeywords,
     );
@@ -792,7 +1135,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     DotShorthandConstructorInvocation node,
   ) {
     _recordDataForNode(
-      'DotShorthandConstructorInvocation_constructorName',
+      CompletionLocation.dotShorthandConstructorInvocationConstructorName,
       node.constructorName,
     );
     super.visitDotShorthandConstructorInvocation(node);
@@ -800,14 +1143,17 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitDotShorthandInvocation(DotShorthandInvocation node) {
-    _recordDataForNode('DotShorthandInvocation_memberName', node.memberName);
+    _recordDataForNode(
+      CompletionLocation.dotShorthandInvocationMemberName,
+      node.memberName,
+    );
     super.visitDotShorthandInvocation(node);
   }
 
   @override
   void visitDotShorthandPropertyAccess(DotShorthandPropertyAccess node) {
     _recordDataForNode(
-      'DotShorthandPropertyAccess_propertyName',
+      CompletionLocation.dotShorthandPropertyAccessPropertyName,
       node.propertyName,
     );
     super.visitDotShorthandPropertyAccess(node);
@@ -862,34 +1208,43 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
     _recordDeclaration(node.namePart.typeName);
     _recordKeyword(
-      'EnumDeclaration_name',
+      CompletionLocation.enumDeclarationName,
       node.implementsClause,
       allowedKeywords: [Keyword.IMPLEMENTS],
     );
+
+    for (var member in node.body.members) {
+      _recordDataForNode(
+        CompletionLocation.enumDeclarationMember,
+        member,
+        allowedKeywords: memberKeywords,
+      );
+    }
+
     super.visitEnumDeclaration(node);
   }
 
   @override
   void visitExportDirective(ExportDirective node) {
-    var context = 'uri';
+    var location = CompletionLocation.importDirectiveUri;
     if (node.configurations.isNotEmpty) {
       _recordKeyword(
-        'ImportDirective_$context',
+        location,
         node.configurations[0],
         allowedKeywords: exportKeywords,
       );
-      context = 'configurations';
+      location = CompletionLocation.importDirectiveConfigurations;
     }
     if (node.combinators.isNotEmpty) {
       _recordKeyword(
-        'ImportDirective_$context',
+        location,
         node.combinators[0],
         allowedKeywords: exportKeywords,
       );
     }
     for (var combinator in node.combinators) {
       _recordKeyword(
-        'ImportDirective_combinator',
+        CompletionLocation.importDirectiveCombinator,
         combinator,
         allowedKeywords: exportKeywords,
       );
@@ -900,12 +1255,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitExpressionFunctionBody(ExpressionFunctionBody node) {
     _recordKeyword(
-      'ExpressionFunctionBody_start',
+      CompletionLocation.expressionFunctionBodyStart,
       node,
       allowedKeywords: functionBodyKeywords,
     );
     _recordDataForNode(
-      'ExpressionFunctionBody_expression',
+      CompletionLocation.expressionFunctionBodyExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -915,7 +1270,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitExpressionStatement(ExpressionStatement node) {
     _recordDataForNode(
-      'ExpressionStatement_expression',
+      CompletionLocation.expressionStatementExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -924,7 +1279,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitExtendsClause(ExtendsClause node) {
-    _recordDataForNode('ExtendsClause_superclass', node.superclass);
+    _recordDataForNode(
+      CompletionLocation.extendsClauseSuperclass,
+      node.superclass,
+    );
     super.visitExtendsClause(node);
   }
 
@@ -941,11 +1299,18 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     if (node.name case var name?) {
       _recordDeclaration(name);
     }
-    _recordDataForNode('ExtensionDeclaration_onClause', node.onClause);
+    if (node.onClause case var onClause?) {
+      // Recording `on` here would produce a 1-entry `{ 'on': 1.000 }` table
+      // (`type` for `extension type` is not a scanner Keyword and isn't
+      // recorded), boosting `on` above filename-based extension name
+      // suggestions and `type` at `extension ^`. Extended types after `on` are
+      // recorded separately under `ExtensionOnClause_extendedType`.
+      _unrecorded(onClause.onKeyword);
+    }
     if (node.body case BlockClassBody body) {
       for (var member in body.members) {
         _recordDataForNode(
-          'ExtensionDeclaration_member',
+          CompletionLocation.extensionDeclarationMember,
           member,
           allowedKeywords: memberKeywords,
         );
@@ -956,13 +1321,21 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitExtensionOnClause(ExtensionOnClause node) {
-    _recordDataForNode('ExtensionOnClause_extendedType', node.extendedType);
+    _recordDataForNode(
+      CompletionLocation.extensionOnClauseExtendedType,
+      node.extendedType,
+      allowedKeywords: typeKeywords,
+    );
     super.visitExtensionOnClause(node);
   }
 
   @override
   void visitExtensionOverride(ExtensionOverride node) {
-    // There are no completions.
+    // If there's a prefix, it's handled by the surrounding context and we still
+    // need to handle the member.
+    if (node.importPrefix != null) {
+      _recordMember(node.name);
+    }
     super.visitExtensionOverride(node);
   }
 
@@ -982,7 +1355,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
     for (var member in node.body.members) {
       _recordDataForNode(
-        'ExtensionTypeDeclaration_member',
+        CompletionLocation.extensionTypeDeclarationMember,
         member,
         allowedKeywords: memberKeywords,
       );
@@ -992,7 +1365,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
-    _recordDataForNode('FieldDeclaration_fields', node.fields);
+    _recordDataForNode(
+      CompletionLocation.fieldDeclarationFields,
+      node.fields,
+      allowedKeywords: [Keyword.DYNAMIC, Keyword.LATE],
+    );
     super.visitFieldDeclaration(node);
   }
 
@@ -1010,11 +1387,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // No other completions are valid here.
     _unrecorded(node.inKeyword);
     _recordDataForNode(
-      'ForEachPartsWithDeclaration_loopVariable',
+      CompletionLocation.forEachPartsWithDeclarationLoopVariable,
       node.loopVariable,
+      allowedKeywords: typeKeywords,
     );
     _recordDataForNode(
-      'ForEachPartsWithDeclaration_iterable',
+      CompletionLocation.forEachPartsIterable,
       node.iterable,
       allowedKeywords: expressionKeywords,
     );
@@ -1026,11 +1404,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // No other completions are valid here.
     _unrecorded(node.inKeyword);
     _recordDataForNode(
-      'ForEachPartsWithIdentifier_identifier',
+      CompletionLocation.forEachPartsWithIdentifierIdentifier,
       node.identifier,
     );
     _recordDataForNode(
-      'ForEachPartsWithIdentifier_iterable',
+      CompletionLocation.forEachPartsIterable,
       node.iterable,
       allowedKeywords: expressionKeywords,
     );
@@ -1042,12 +1420,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // No other completions are valid here.
     _unrecorded(node.inKeyword);
     _recordDataForNode(
-      'ForEachPartsWithPattern_pattern',
+      CompletionLocation.forEachPartsWithPatternPattern,
       node.pattern,
       allowedKeywords: patternKeywords,
     );
     _recordDataForNode(
-      'ForEachPartsWithPattern_iterable',
+      CompletionLocation.forEachPartsWithPatternIterable,
       node.iterable,
       allowedKeywords: expressionKeywords,
     );
@@ -1056,15 +1434,24 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitForElement(ForElement node) {
-    _recordDataForNode('ForElement_forLoopParts', node.forLoopParts);
-    _recordDataForNode('ForElement_body', node.body);
+    if (node.awaitKeyword != null) _unrecorded(node.forKeyword);
+    _recordDataForNode(
+      CompletionLocation.forElementForLoopParts,
+      node.forLoopParts,
+      allowedKeywords: typeKeywords,
+    );
+    _recordDataForNode(
+      CompletionLocation.forElementBody,
+      node.body,
+      allowedKeywords: expressionKeywords,
+    );
     super.visitForElement(node);
   }
 
   @override
   void visitFormalParameterDefaultClause(FormalParameterDefaultClause node) {
     _recordDataForNode(
-      'DefaultFormalParameter_defaultValue',
+      CompletionLocation.defaultFormalParameterDefaultValue,
       node.value,
       allowedKeywords: expressionKeywords,
     );
@@ -1075,9 +1462,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitFormalParameterList(FormalParameterList node) {
     for (var parameter in node.parameters) {
       _recordDataForNode(
-        'FormalParameterList_parameter',
+        CompletionLocation.formalParameterListParameter,
         parameter,
-        allowedKeywords: [Keyword.COVARIANT],
+        allowedKeywords: [Keyword.COVARIANT, Keyword.DYNAMIC, Keyword.REQUIRED],
       );
     }
     super.visitFormalParameterList(node);
@@ -1086,13 +1473,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitForPartsWithDeclarations(ForPartsWithDeclarations node) {
     _recordDataForNode(
-      'ForParts_condition',
+      CompletionLocation.forPartsCondition,
       node.condition,
       allowedKeywords: expressionKeywords,
     );
     for (var updater in node.updaters) {
       _recordDataForNode(
-        'ForParts_updater',
+        CompletionLocation.forPartsUpdater,
         updater,
         allowedKeywords: expressionKeywords,
       );
@@ -1103,13 +1490,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitForPartsWithExpression(ForPartsWithExpression node) {
     _recordDataForNode(
-      'ForParts_condition',
+      CompletionLocation.forPartsCondition,
       node.condition,
       allowedKeywords: expressionKeywords,
     );
     for (var updater in node.updaters) {
       _recordDataForNode(
-        'ForParts_updater',
+        CompletionLocation.forPartsUpdater,
         updater,
         allowedKeywords: expressionKeywords,
       );
@@ -1120,13 +1507,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitForPartsWithPattern(ForPartsWithPattern node) {
     _recordDataForNode(
-      'ForParts_condition',
+      CompletionLocation.forPartsCondition,
       node.condition,
       allowedKeywords: expressionKeywords,
     );
     for (var updater in node.updaters) {
       _recordDataForNode(
-        'ForParts_updater',
+        CompletionLocation.forPartsUpdater,
         updater,
         allowedKeywords: expressionKeywords,
       );
@@ -1136,9 +1523,14 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitForStatement(ForStatement node) {
-    _recordDataForNode('ForStatement_forLoopParts', node.forLoopParts);
+    if (node.awaitKeyword != null) _unrecorded(node.forKeyword);
     _recordDataForNode(
-      'ForStatement_body',
+      CompletionLocation.forStatementForLoopParts,
+      node.forLoopParts,
+      allowedKeywords: typeKeywords,
+    );
+    _recordDataForNode(
+      CompletionLocation.forStatementBody,
       node.body,
       allowedKeywords: statementKeywords,
     );
@@ -1148,7 +1540,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitFunctionDeclaration(FunctionDeclaration node) {
     _recordDeclaration(node.name);
-    _recordDataForNode('FunctionDeclaration_returnType', node.returnType);
+    _recordDataForNode(
+      CompletionLocation.functionDeclarationReturnType,
+      node.returnType,
+      allowedKeywords: typeKeywords,
+    );
     if (node.propertyKeyword case var keyword?) _unrecorded(keyword);
     super.visitFunctionDeclaration(node);
   }
@@ -1202,9 +1598,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitGenericTypeAlias(GenericTypeAlias node) {
     _recordDeclaration(node.name);
     _recordDataForNode(
-      'GenericTypeAlias_type',
+      CompletionLocation.genericTypeAliasType,
       node.type,
-      allowedKeywords: [Keyword.FUNCTION],
+      allowedKeywords: [Keyword.DYNAMIC, Keyword.FUNCTION],
     );
     super.visitGenericTypeAlias(node);
   }
@@ -1218,43 +1614,56 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitHideCombinator(HideCombinator node) {
     for (var hiddenName in node.hiddenNames) {
-      _recordDataForNode('HideCombinator_hiddenName', hiddenName);
+      _recordDataForNode(
+        CompletionLocation.hideCombinatorHiddenName,
+        hiddenName,
+      );
     }
     super.visitHideCombinator(node);
   }
 
   @override
   void visitIfElement(IfElement node) {
-    // This is handled by locations where an expression is expected.
-    if (node.elseKeyword case var keyword?) _unrecorded(keyword);
+    if (node.elseKeyword case var keyword?) {
+      recordKeyword(CompletionLocation.ifElementAfterThen, keyword);
+    }
 
     _recordDataForNode(
-      'IfElement_condition',
+      CompletionLocation.ifElementCondition,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
-    _recordDataForNode('IfElement_thenElement', node.thenElement);
-    _recordDataForNode('IfElement_elseElement', node.elseElement);
+    _recordDataForNode(
+      CompletionLocation.ifElementThenElement,
+      node.thenElement,
+      allowedKeywords: expressionKeywords,
+    );
+    _recordDataForNode(
+      CompletionLocation.ifElementElseElement,
+      node.elseElement,
+      allowedKeywords: expressionKeywords,
+    );
     super.visitIfElement(node);
   }
 
   @override
   void visitIfStatement(IfStatement node) {
-    // This is handled by locations where a statement is expected.
-    if (node.elseKeyword case var keyword?) _unrecorded(keyword);
+    if (node.elseKeyword case var keyword?) {
+      recordKeyword(CompletionLocation.ifStatementAfterThen, keyword);
+    }
 
     _recordDataForNode(
-      'IfStatement_condition',
+      CompletionLocation.ifStatementCondition,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
     _recordDataForNode(
-      'IfStatement_thenStatement',
+      CompletionLocation.ifStatementThenStatement,
       node.thenStatement,
       allowedKeywords: statementKeywords,
     );
     _recordDataForNode(
-      'IfStatement_elseStatement',
+      CompletionLocation.ifStatementElseStatement,
       node.elseStatement,
       allowedKeywords: statementKeywords,
     );
@@ -1267,7 +1676,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     _unrecorded(node.implementsKeyword);
     // At the start of each type name.
     for (var namedType in node.interfaces) {
-      _recordDataForNode('ImplementsClause_interface', namedType);
+      _recordDataForNode(
+        CompletionLocation.implementsClauseInterface,
+        namedType,
+      );
     }
     super.visitImplementsClause(node);
   }
@@ -1285,35 +1697,35 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     if (node.asKeyword case var keyword?) _unrecorded(keyword);
     if (node.prefix case var prefix?) _recordDeclaration(prefix.token);
 
-    var context = 'uri';
+    var location = CompletionLocation.importDirectiveUri;
     var deferredKeyword = node.deferredKeyword;
     if (deferredKeyword != null) {
-      recordKeyword('ImportDirective_$context', deferredKeyword);
-      context = 'deferred';
+      recordKeyword(location, deferredKeyword);
+      location = CompletionLocation.importDirectiveDeferred;
     }
     var asKeyword = node.asKeyword;
     if (asKeyword != null) {
-      recordKeyword('ImportDirective_$context', asKeyword);
-      context = 'prefix';
+      recordKeyword(location, asKeyword);
+      location = CompletionLocation.importDirectivePrefix;
     }
     if (node.configurations.isNotEmpty) {
       _recordKeyword(
-        'ImportDirective_$context',
+        location,
         node.configurations[0],
         allowedKeywords: importKeywords,
       );
-      context = 'configurations';
+      location = CompletionLocation.importDirectiveConfigurations;
     }
     if (node.combinators.isNotEmpty) {
       _recordKeyword(
-        'ImportDirective_$context',
+        location,
         node.combinators[0],
         allowedKeywords: importKeywords,
       );
     }
     for (var combinator in node.combinators) {
       _recordKeyword(
-        'ImportDirective_combinator',
+        CompletionLocation.importDirectiveCombinator,
         combinator,
         allowedKeywords: importKeywords,
       );
@@ -1330,7 +1742,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitIndexExpression(IndexExpression node) {
     _recordDataForNode(
-      'IndexExpression_index',
+      CompletionLocation.indexExpressionIndex,
       node.index,
       allowedKeywords: expressionKeywords,
     );
@@ -1340,7 +1752,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     _recordDataForNode(
-      'InstanceCreationExpression_constructorName',
+      CompletionLocation.instanceCreationExpressionConstructorName,
       node.constructorName,
     );
     super.visitInstanceCreationExpression(node);
@@ -1357,7 +1769,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // TODO(brianwilkerson): Consider splitting this based on whether the
     //  expression is a simple identifier ('$') or a full expression ('${').
     _recordDataForNode(
-      'InterpolationExpression_expression',
+      CompletionLocation.interpolationExpressionExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -1373,7 +1785,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitIsExpression(IsExpression node) {
     _recordMember(node.isOperator);
-    _recordDataForNode('IsExpression_type', node.type);
+    _recordDataForNode(
+      CompletionLocation.isExpressionType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     super.visitIsExpression(node);
   }
 
@@ -1387,7 +1803,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitLabeledStatement(LabeledStatement node) {
     _recordDataForNode(
-      'LabeledStatement_statement',
+      CompletionLocation.labeledStatementStatement,
       node.statement,
       allowedKeywords: statementKeywords,
     );
@@ -1396,7 +1812,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitLibraryDirective(LibraryDirective node) {
-    // There are no completions.
+    if (node.name case var name?) {
+      for (var token in name.tokens) {
+        _recordDeclaration(token);
+      }
+    }
     super.visitLibraryDirective(node);
   }
 
@@ -1404,7 +1824,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitListLiteral(ListLiteral node) {
     for (var element in node.elements) {
       _recordDataForNode(
-        'ListLiteral_element',
+        CompletionLocation.listLiteralElement,
         element,
         allowedKeywords: expressionKeywords,
       );
@@ -1416,7 +1836,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitListPattern(ListPattern node) {
     for (var element in node.elements) {
       _recordDataForNode(
-        'ListPattern_element',
+        CompletionLocation.listPatternElement,
         element,
         allowedKeywords: patternKeywords,
       );
@@ -1427,7 +1847,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitLogicalAndPattern(LogicalAndPattern node) {
     _recordDataForNode(
-      'LogicalAndPattern_rightOperand',
+      CompletionLocation.logicalAndPatternRightOperand,
       node.rightOperand,
       allowedKeywords: patternKeywords,
     );
@@ -1437,7 +1857,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitLogicalOrPattern(LogicalOrPattern node) {
     _recordDataForNode(
-      'LogicalOrPattern_rightOperand',
+      CompletionLocation.logicalOrPatternRightOperand,
       node.rightOperand,
       allowedKeywords: patternKeywords,
     );
@@ -1449,7 +1869,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // The information about the key is recorded in `visitSetOrMapLiteral` under
     // the key 'SetOrMapLiteral_element'.
     _recordDataForNode(
-      'MapLiteralEntry_value',
+      CompletionLocation.mapLiteralEntryValue,
       node.value,
       allowedKeywords: expressionKeywords,
     );
@@ -1465,12 +1885,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitMapPatternEntry(MapPatternEntry node) {
     _recordDataForNode(
-      'MapPatternEntry_key',
+      CompletionLocation.mapPatternEntryKey,
       node.key,
       allowedKeywords: expressionKeywords,
     );
     _recordDataForNode(
-      'MapPatternEntry_value',
+      CompletionLocation.mapPatternEntryValue,
       node.value,
       allowedKeywords: patternKeywords,
     );
@@ -1483,7 +1903,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     if (node.operatorKeyword case var keyword?) _unrecorded(keyword);
     _recordDeclaration(node.name);
 
-    _recordDataForNode('MethodDeclaration_returnType', node.returnType);
+    _recordDataForNode(
+      CompletionLocation.methodDeclarationReturnType,
+      node.returnType,
+      allowedKeywords: typeKeywords,
+    );
     super.visitMethodDeclaration(node);
   }
 
@@ -1505,17 +1929,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     );
 
     _recordDeclaration(node.name);
-    var context = 'name';
+    var location = CompletionLocation.mixinDeclarationName;
     if (node.onClause != null) {
-      _recordKeyword(
-        'MixinDeclaration_$context',
-        node.onClause,
-        allowedKeywords: [Keyword.ON],
-      );
-      context = 'on';
+      _recordKeyword(location, node.onClause, allowedKeywords: [Keyword.ON]);
+      location = CompletionLocation.mixinDeclarationOn;
     }
     _recordKeyword(
-      'MixinDeclaration_$context',
+      location,
       node.implementsClause,
       allowedKeywords: [Keyword.IMPLEMENTS],
     );
@@ -1523,7 +1943,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     if (node.body case BlockClassBody body) {
       for (var member in body.members) {
         _recordDataForNode(
-          'MixinDeclaration_member',
+          CompletionLocation.mixinDeclarationMember,
           member,
           allowedKeywords: memberKeywords,
         );
@@ -1535,7 +1955,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitMixinOnClause(MixinOnClause node) {
     for (var constraint in node.superclassConstraints) {
-      _recordDataForNode('OnClause_superclassConstraint', constraint);
+      _recordDataForNode(
+        CompletionLocation.onClauseSuperclassConstraint,
+        constraint,
+      );
     }
     super.visitMixinOnClause(node);
   }
@@ -1543,6 +1966,9 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitNamedArgument(NamedArgument node) {
     // Named expressions only occur in argument lists and are handled there.
+    // The label token (`name:`) uses fixed `Relevance.[required]namedArgument`
+    // score rather than relevance tables.
+    _unrecorded(node.name);
     super.visitNamedArgument(node);
   }
 
@@ -1582,7 +2008,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitNullAwareElement(NullAwareElement node) {
-    _recordDataForNode('NullAwareElement_value', node.value);
+    _recordDataForNode(
+      CompletionLocation.nullAwareElementValue,
+      node.value,
+      allowedKeywords: expressionKeywords,
+    );
     super.visitNullAwareElement(node);
   }
 
@@ -1600,14 +2030,18 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitObjectPattern(ObjectPattern node) {
-    // There are no completions.
+    _recordDataForNode(
+      CompletionLocation.objectPatternType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     super.visitObjectPattern(node);
   }
 
   @override
   void visitParenthesizedExpression(ParenthesizedExpression node) {
     _recordDataForNode(
-      'ParenthesizedExpression_expression',
+      CompletionLocation.parenthesizedExpressionExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -1617,7 +2051,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitParenthesizedPattern(ParenthesizedPattern node) {
     _recordDataForNode(
-      'ParenthesizedPattern_pattern',
+      CompletionLocation.parenthesizedPatternPattern,
       node.pattern,
       allowedKeywords: patternKeywords,
     );
@@ -1632,24 +2066,54 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitPartOfDirective(PartOfDirective node) {
-    // No other completions are valid here.
-    _unrecorded(node.ofKeyword);
+    // Both `part` and `of` are recorded together in `visitCompilationUnit`.
     super.visitPartOfDirective(node);
   }
 
   @override
   void visitPatternAssignment(PatternAssignment node) {
-    _recordDataForNode('PatternAssignment_expression', node.expression);
+    _recordDataForNode(
+      CompletionLocation.patternAssignmentExpression,
+      node.expression,
+      allowedKeywords: expressionKeywords,
+    );
     super.visitPatternAssignment(node);
   }
 
   @override
   void visitPatternField(PatternField node) {
-    _recordDataForNode(
-      'PatternField_pattern',
-      node.pattern,
-      allowedKeywords: patternKeywords,
-    );
+    var name = node.name;
+    if (name != null && name.name == null) {
+      // Shorthand field patterns (`: final f`, `: var f`, `: T f`, `: f`)
+      // complete directly to a member/field suggestion on the matched type
+      // rather than starting with a pattern keyword, so mark the leading token
+      // unrecorded and record the resolved member's element kind instead.
+      if (_leftMostToken(node.pattern) case var token?) {
+        _unrecorded(token);
+      }
+      var element = node.element;
+      if (element != null) {
+        data.recordElementKind(
+          CompletionLocation.patternFieldPattern,
+          featureComputer.computeElementKind2(element),
+        );
+      } else if (node.parent is RecordPattern) {
+        // Record fields have no `Element` and are scored as `ElementKind.FIELD`
+        // by `RelevanceComputer`. Check `RecordPattern` explicitly so an
+        // unresolved shorthand on `dynamic` (e.g. `dynamic(: final x)`) is not
+        // misrecorded as a field.
+        data.recordElementKind(
+          CompletionLocation.patternFieldPattern,
+          ElementKind.FIELD,
+        );
+      }
+    } else {
+      _recordDataForNode(
+        CompletionLocation.patternFieldPattern,
+        node.pattern,
+        allowedKeywords: patternKeywords,
+      );
+    }
     super.visitPatternField(node);
   }
 
@@ -1664,12 +2128,12 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitPatternVariableDeclaration(PatternVariableDeclaration node) {
     _recordDataForNode(
-      'PatternVariableDeclaration_pattern',
+      CompletionLocation.patternVariableDeclarationPattern,
       node.pattern,
       allowedKeywords: patternKeywords,
     );
     _recordDataForNode(
-      'PatternVariableDeclaration_expression',
+      CompletionLocation.patternVariableDeclarationExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -1699,25 +2163,40 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitPrefixExpression(PrefixExpression node) {
-    _recordDataForNode(
-      'PrefixExpression_${node.operator}_operand',
-      node.operand,
-      allowedKeywords: expressionKeywords,
+    var location = CompletionLocation.prefixExpressionOperand(
+      node.operator.type,
     );
+    if (location != null) {
+      _recordDataForNode(
+        location,
+        node.operand,
+        allowedKeywords: expressionKeywords,
+      );
+    }
     super.visitPrefixExpression(node);
   }
 
   @override
   void visitPrimaryConstructorBody(PrimaryConstructorBody node) {
     for (var initializer in node.initializers) {
-      _recordDataForNode('ConstructorDeclaration_initializer', initializer);
+      _recordDataForNode(
+        CompletionLocation.constructorDeclarationInitializer,
+        initializer,
+      );
     }
     super.visitPrimaryConstructorBody(node);
   }
 
   @override
   void visitPrimaryConstructorDeclaration(PrimaryConstructorDeclaration node) {
-    // There are no completions.
+    if (node.constKeyword case var keyword?) _unrecorded(keyword);
+    for (var parameter in node.formalParameters.parameters) {
+      _recordDataForNode(
+        CompletionLocation.primaryConstructorDeclarationFieldType,
+        parameter,
+        allowedKeywords: [Keyword.COVARIANT, Keyword.DYNAMIC, Keyword.REQUIRED],
+      );
+    }
     super.visitPrimaryConstructorDeclaration(node);
   }
 
@@ -1731,16 +2210,29 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitPropertyAccess(PropertyAccess node) {
     _recordMember(node.propertyName.token);
-    _recordDataForNode('PropertyAccess_propertyName', node.propertyName);
+    _recordDataForNode(
+      CompletionLocation.propertyAccessPropertyName,
+      node.propertyName,
+    );
     super.visitPropertyAccess(node);
   }
 
   @override
   void visitRecordLiteral(RecordLiteral node) {
     for (var field in node.fields) {
-      _recordDataForNode('RecordLiteral_fieldName', field);
       if (field is RecordLiteralNamedField) {
-        _recordDataForNode('RecordListeral_fieldValue', field.fieldExpression);
+        _recordDeclaration(field.name);
+        _recordDataForNode(
+          CompletionLocation.recordLiteralFields,
+          field.fieldExpression,
+          allowedKeywords: expressionKeywords,
+        );
+      } else {
+        _recordDataForNode(
+          CompletionLocation.recordLiteralFields,
+          field,
+          allowedKeywords: expressionKeywords,
+        );
       }
     }
     super.visitRecordLiteral(node);
@@ -1762,7 +2254,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitRecordTypeAnnotationNamedField(
     RecordTypeAnnotationNamedField node,
   ) {
-    _recordDataForNode('RecordType_fieldType', node.type);
+    _recordDataForNode(
+      CompletionLocation.recordTypeAnnotationFields,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     _recordDeclaration(node.name);
     super.visitRecordTypeAnnotationNamedField(node);
   }
@@ -1779,7 +2275,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitRecordTypeAnnotationPositionalField(
     RecordTypeAnnotationPositionalField node,
   ) {
-    _recordDataForNode('RecordType_fieldType', node.type);
+    _recordDataForNode(
+      CompletionLocation.recordTypeAnnotationFields,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     if (node.name case var name?) _recordDeclaration(name);
     super.visitRecordTypeAnnotationPositionalField(node);
   }
@@ -1797,7 +2297,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitRegularFormalParameter(RegularFormalParameter node) {
-    _recordDataForNode('SimpleFormalParameter_type', node.type);
+    _recordDataForNode(
+      CompletionLocation.simpleFormalParameterType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     if (node.name case var name?) {
       _recordDeclaration(name);
     }
@@ -1806,18 +2310,23 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitRelationalPattern(RelationalPattern node) {
-    _recordDataForNode(
-      'RelationalPattern_${node.operator}_operand',
-      node.operand,
-      allowedKeywords: expressionKeywords,
+    var location = CompletionLocation.relationalPatternOperatorOperand(
+      node.operator.type,
     );
+    if (location != null) {
+      _recordDataForNode(
+        location,
+        node.operand,
+        allowedKeywords: expressionKeywords,
+      );
+    }
     super.visitRelationalPattern(node);
   }
 
   @override
   void visitRestPatternElement(RestPatternElement node) {
     _recordDataForNode(
-      'RestPatternElement_pattern',
+      CompletionLocation.restPatternElementPattern,
       node.pattern,
       allowedKeywords: patternKeywords,
     );
@@ -1833,7 +2342,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitReturnStatement(ReturnStatement node) {
     _recordDataForNode(
-      'ReturnStatement_expression',
+      CompletionLocation.returnStatementExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -1850,7 +2359,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitSetOrMapLiteral(SetOrMapLiteral node) {
     for (var element in node.elements) {
       _recordDataForNode(
-        'SetOrMapLiteral_element',
+        CompletionLocation.setOrMapLiteralElement,
         element,
         allowedKeywords: expressionKeywords,
       );
@@ -1861,7 +2370,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitShowCombinator(ShowCombinator node) {
     for (var name in node.shownNames) {
-      _recordDataForNode('ShowCombinator_shownName', name);
+      _recordDataForNode(CompletionLocation.showCombinatorShownName, name);
     }
     super.visitShowCombinator(node);
   }
@@ -1881,7 +2390,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitSpreadElement(SpreadElement node) {
     _recordDataForNode(
-      'SpreadElement_expression',
+      CompletionLocation.spreadElementExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -1921,13 +2430,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // No other completions are valid here.
     _unrecorded(node.keyword);
     _recordDataForNode(
-      'SwitchCase_expression',
+      CompletionLocation.switchCaseExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
     for (var statement in node.statements) {
       _recordDataForNode(
-        'SwitchMember_statement',
+        CompletionLocation.switchMemberStatement,
         statement,
         allowedKeywords: statementKeywords,
       );
@@ -1941,7 +2450,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     _unrecorded(node.keyword);
     for (var statement in node.statements) {
       _recordDataForNode(
-        'SwitchMember_statement',
+        CompletionLocation.switchMemberStatement,
         statement,
         allowedKeywords: statementKeywords,
       );
@@ -1952,7 +2461,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitSwitchExpression(SwitchExpression node) {
     _recordDataForNode(
-      'SwitchExpression_expression',
+      CompletionLocation.switchExpressionExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -1962,12 +2471,15 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitSwitchExpressionCase(SwitchExpressionCase node) {
     _recordDataForNode(
-      'SwitchExpressionCase_guardedPattern',
+      CompletionLocation.switchExpressionPattern,
       node.guardedPattern,
       allowedKeywords: patternKeywords,
     );
     _recordDataForNode(
-      'SwitchExpressionCase_expression',
+      node.guardedPattern.pattern.hasDeclaredVariable
+          ? CompletionLocation
+                .switchExpressionCaseExpressionWithPatternVariables
+          : CompletionLocation.switchExpressionCaseExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -1979,13 +2491,13 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // No other completions are valid here.
     _unrecorded(node.keyword);
     _recordDataForNode(
-      'SwitchPatternCase_guardedPattern',
+      CompletionLocation.switchPatternCasePattern,
       node.guardedPattern,
       allowedKeywords: patternKeywords,
     );
     for (var statement in node.statements) {
       _recordDataForNode(
-        'SwitchPatternCase_statement',
+        CompletionLocation.switchMemberStatement,
         statement,
         allowedKeywords: statementKeywords,
       );
@@ -1996,7 +2508,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitSwitchStatement(SwitchStatement node) {
     _recordDataForNode(
-      'SwitchStatement_expression',
+      CompletionLocation.switchStatementExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -2021,7 +2533,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitThrowExpression(ThrowExpression node) {
     _recordDataForNode(
-      'ThrowExpression_expression',
+      CompletionLocation.throwExpressionExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
@@ -2036,18 +2548,14 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitTryStatement(TryStatement node) {
-    var context = 'try';
+    var location = CompletionLocation.tryStatementTry;
     for (var clause in node.catchClauses) {
-      _recordKeyword(
-        'TryStatement_$context',
-        clause,
-        allowedKeywords: [Keyword.ON],
-      );
-      context = 'catch';
+      _recordKeyword(location, clause, allowedKeywords: [Keyword.ON]);
+      location = CompletionLocation.tryStatementCatch;
     }
     var finallyKeyword = node.finallyKeyword;
     if (finallyKeyword != null) {
-      recordKeyword('TryStatement_$context', finallyKeyword);
+      recordKeyword(location, finallyKeyword);
     }
     super.visitTryStatement(node);
   }
@@ -2055,7 +2563,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitTypeArgumentList(TypeArgumentList node) {
     for (var typeArgument in node.arguments) {
-      _recordDataForNode('TypeArgumentList_argument', typeArgument);
+      _recordDataForNode(
+        CompletionLocation.typeArgumentListArgument,
+        typeArgument,
+        allowedKeywords: typeKeywords,
+      );
     }
     super.visitTypeArgumentList(node);
   }
@@ -2075,7 +2587,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
     _recordDeclaration(node.name);
     if (node.bound != null) {
-      _recordDataForNode('TypeParameter_bound', node.bound);
+      _recordDataForNode(
+        CompletionLocation.typeParameterBound,
+        node.bound,
+        allowedKeywords: typeKeywords,
+      );
     }
     super.visitTypeParameter(node);
   }
@@ -2089,13 +2605,10 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitVariableDeclaration(VariableDeclaration node) {
     _recordDeclaration(node.name);
-    var keywords = node.parent?.parent is FieldDeclaration
-        ? [Keyword.COVARIANT, ...expressionKeywords]
-        : expressionKeywords;
     _recordDataForNode(
-      'VariableDeclaration_initializer',
+      CompletionLocation.variableDeclarationInitializer,
       node.initializer,
-      allowedKeywords: keywords,
+      allowedKeywords: expressionKeywords,
     );
     super.visitVariableDeclaration(node);
   }
@@ -2107,7 +2620,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
         _unrecorded(keyword);
       }
     }
-    _recordDataForNode('VariableDeclarationList_type', node.type);
+    _recordDataForNode(
+      CompletionLocation.variableDeclarationListType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     super.visitVariableDeclarationList(node);
   }
 
@@ -2121,19 +2638,23 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   void visitWhenClause(WhenClause node) {
     // No other completions are valid here.
     _unrecorded(node.whenKeyword);
-    _recordDataForNode('WhenClause_expression', node.expression);
+    _recordDataForNode(
+      CompletionLocation.whenClauseExpression,
+      node.expression,
+      allowedKeywords: expressionKeywords,
+    );
     super.visitWhenClause(node);
   }
 
   @override
   void visitWhileStatement(WhileStatement node) {
     _recordDataForNode(
-      'WhileStatement_condition',
+      CompletionLocation.whileStatementCondition,
       node.condition,
       allowedKeywords: expressionKeywords,
     );
     _recordDataForNode(
-      'WhileStatement_body',
+      CompletionLocation.whileStatementBody,
       node.body,
       allowedKeywords: statementKeywords,
     );
@@ -2142,7 +2663,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   @override
   void visitWildcardPattern(WildcardPattern node) {
-    // There are no completions.
+    _recordDataForNode(
+      CompletionLocation.wildcardPatternType,
+      node.type,
+      allowedKeywords: typeKeywords,
+    );
     _unrecorded(node.name);
     super.visitWildcardPattern(node);
   }
@@ -2152,7 +2677,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     // The set of keywords available at this point is small and deterministic.
     _unrecorded(node.withKeyword);
     for (var namedType in node.mixinTypes) {
-      _recordDataForNode('WithClause_mixinType', namedType);
+      _recordDataForNode(CompletionLocation.withClauseMixinType, namedType);
     }
     super.visitWithClause(node);
   }
@@ -2160,49 +2685,25 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   @override
   void visitYieldStatement(YieldStatement node) {
     _recordDataForNode(
-      'YieldStatement_expression',
+      CompletionLocation.yieldStatementExpression,
       node.expression,
       allowedKeywords: expressionKeywords,
     );
     super.visitYieldStatement(node);
   }
 
-  /// Return the context in which the [node] occurs. The [node] is expected to
-  /// be the parent of the argument expression.
-  String _argumentListContext(AstNode node) {
-    if (node is ArgumentList) {
-      var parent = node.parent;
-      if (parent is Annotation) {
-        return 'annotation';
-      } else if (parent is EnumConstantArguments) {
-        return 'enumConstant';
-      } else if (parent is ExtensionOverride) {
-        return 'extensionOverride';
-      } else if (parent is FunctionExpressionInvocation) {
-        return 'function';
-      } else if (parent is InstanceCreationExpression) {
-        if (parent.staticType.isWidgetType) {
-          return 'widgetConstructor';
-        }
-        return 'constructor';
-      } else if (parent is MethodInvocation) {
-        return 'method';
-      } else if (parent is RedirectingConstructorInvocation) {
-        return 'constructorRedirect';
-      } else if (parent is SuperConstructorInvocation) {
-        return 'constructorRedirect';
-      }
-    } else if (node is AssignmentExpression ||
-        node is BinaryExpression ||
-        node is PrefixExpression ||
-        node is PostfixExpression) {
-      return 'operator';
-    } else if (node is IndexExpression) {
-      return 'index';
+  CompletionLocation _argumentListLocation(
+    ArgumentList node, {
+    required bool isNamed,
+  }) {
+    var location = CompletionLocation.argumentList(node, isNamed: isNamed);
+
+    if (location == null) {
+      throw ArgumentError(
+        'Unknown parent of ${node.runtimeType}: ${node.parent.runtimeType}',
+      );
     }
-    throw ArgumentError(
-      'Unknown parent of ${node.runtimeType}: ${node.parent.runtimeType}',
-    );
+    return location;
   }
 
   /// Return the first child of the [node] that is neither a comment nor an
@@ -2219,25 +2720,55 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   }
 
   /// Return the element associated with the left-most identifier that is a
-  /// child of the [node].
-  Element? _leftMostElement(AstNode node) => _leftMostIdentifier(node)?.element;
-
-  /// Return the left-most child of the [node] if it is a simple identifier, or
-  /// `null` if the left-most child is not a simple identifier. Comments and
-  /// annotations are ignored for this purpose.
-  SimpleIdentifier? _leftMostIdentifier(AstNode node) {
+  /// child of the [node], or `null` if the left-most token is not an
+  /// identifier reference (for example, a keyword, literal, or declared name).
+  ///
+  /// Comments and annotations are ignored, and a leading `new` or `const`
+  /// keyword on an [InstanceCreationExpression] is stepped past so that the
+  /// constructor (or import prefix) is still returned.
+  Element? _leftMostElement(AstNode node) {
     AstNode? currentNode = node;
-    while (currentNode != null && currentNode is! SimpleIdentifier) {
+    while (currentNode != null) {
+      // For `new Foo()` or `const Foo()`, step past the leading keyword into
+      // `constructorName` so the constructor (or import prefix) is still
+      // recorded in outer expression locations.
+      if (currentNode is InstanceCreationExpression) {
+        currentNode = currentNode.constructorName;
+        continue;
+      }
+
+      // For an unqualified `ConstructorName` in an
+      // `InstanceCreationExpression`, return the constructor rather than
+      // descending to `NamedType` (which resolves to the class).
+      if (currentNode is ConstructorName &&
+          currentNode.parent is InstanceCreationExpression &&
+          currentNode.type.importPrefix == null) {
+        return currentNode.element;
+      }
+
       var firstChild = _firstChild(currentNode);
       if (firstChild is AstNode) {
         currentNode = firstChild;
       } else {
-        currentNode = null;
+        return switch (currentNode) {
+          AssignedVariablePattern() => currentNode.element,
+          ExtensionOverride() => currentNode.element,
+          ImportPrefixReference() => currentNode.element,
+          NamedType() =>
+            // `dynamic` resolves to `DynamicElement` and `Never` resolves to
+            // `NeverElementImpl` (both mapped to `ElementKind.UNKNOWN`),
+            // whereas completion suggests `dynamic` as a keyword and `Never` as
+            // a `NameSuggestion` (fixed relevance), never via `ElementKind`.
+            switch (currentNode.element?.kind) {
+              analyzer.ElementKind.DYNAMIC ||
+              analyzer.ElementKind.NEVER => null,
+              _ => currentNode.element,
+            },
+          SimpleIdentifier() when !currentNode.inDeclarationContext() =>
+            currentNode.writeOrReadElement,
+          _ => null,
+        };
       }
-    }
-    if (currentNode is SimpleIdentifier &&
-        !currentNode.inDeclarationContext()) {
-      return currentNode;
     }
     return null;
   }
@@ -2245,9 +2776,6 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   /// Return the element kind of the element associated with the left-most
   /// identifier that is a child of the [node].
   ElementKind? _leftMostKind(AstNode node) {
-    if (node is InstanceCreationExpression) {
-      return featureComputer.computeElementKind2(node.constructorName.element!);
-    }
     var element = _leftMostElement(node);
     if (element == null) {
       return null;
@@ -2276,33 +2804,54 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
   /// Record information about the given [node] occurring in the given
   /// [context].
   void _recordDataForNode(
-    String context,
+    CompletionLocation context,
     AstNode? node, {
     List<Keyword> allowedKeywords = noKeywords,
   }) {
     // Skip past the null-aware operator if present. This is making the
     // assumption that the probability of the next token is not dependent on the
     // presence or absence of the null-aware operator.
-    var token = node?.beginToken;
+    var token = node != null ? _leftMostToken(node) : null;
     if (node is MapLiteralEntry && node.keyQuestion == token) {
       token = token?.next;
     } else if (node is NullAwareElement && node.question == token) {
       token = token?.next;
     }
     _identifiersAndKeywords.remove(token);
-    _recordElementKind(context, node);
-    _recordKeyword(context, node, allowedKeywords: allowedKeywords);
+
+    if (_recordElementKind(context, node)) {
+      // Exit if we recorded an element so we won't also record a keyword if the
+      // identifier is something like `await` or `late`. However, if the
+      // expression starts with `const` (such as `const Foo()`), still record
+      // `const` alongside the constructor/prefix because completion suggests
+      // `const` as a keyword in non-const expression locations (and requires it
+      // in locations like parameter defaults).
+      if (token?.keyword == Keyword.CONST) {
+        _recordKeywordToken(context, token, allowedKeywords: allowedKeywords);
+      }
+      return;
+    }
+
+    // Also don't record a keyword for an untyped parameter whose name is a
+    // keyword, like `void f(dynamic)`.
+    if (node is FormalParameter && token == node.name) {
+      return;
+    }
+
+    _recordKeywordToken(context, token, allowedKeywords: allowedKeywords);
     // Record data for all of the keywords in a formal parameter. This is
     // contrary to the way other strings of keywords are handled, and probably
     // needs a good justification (or needs to be changed).
-    if (node is FormalParameter && token!.isKeyword) {
+    if (node is FormalParameter && token != null && token.isKeyword) {
       token = token.next;
-      do {
-        _identifiersAndKeywords.remove(token);
-        _recordElementKind(context, node);
-        _recordKeyword(context, node, allowedKeywords: allowedKeywords);
-        token = token?.next;
-      } while (token != null && token.isKeyword);
+      while (token != null && token.isKeyword && token != node.name) {
+        _recordKeywordToken(context, token, allowedKeywords: allowedKeywords);
+        token = token.next;
+      }
+      if (node.type case var type?) {
+        _identifiersAndKeywords.remove(_leftMostToken(type));
+        _recordElementKind(context, type);
+      }
     }
   }
 
@@ -2319,44 +2868,57 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
   /// Record the element kind of the element associated with the left-most
   /// identifier that is a child of the [node] in the given [context].
-  void _recordElementKind(String context, AstNode? node) {
+  ///
+  /// Return `true` if an element kind was recorded.
+  bool _recordElementKind(CompletionLocation context, AstNode? node) {
     if (node != null) {
       var kind = _leftMostKind(node);
       if (kind != null) {
         data.recordElementKind(context, kind);
         if (node is Expression) {
-          data.recordElementKind('Expression', kind);
+          data.recordElementKind(.expression, kind);
         } else if (node is Statement) {
-          data.recordElementKind('Statement', kind);
+          data.recordElementKind(.statement, kind);
         }
+        return true;
       }
     }
+    return false;
   }
 
   /// If the left-most token of the [node] is a keyword, then record that it
   /// occurred in the given [context].
   void _recordKeyword(
-    String context,
+    CompletionLocation context,
     AstNode? node, {
     List<Keyword> allowedKeywords = noKeywords,
   }) {
     if (node != null) {
       var token = _leftMostToken(node);
-      if (token != null && token.isKeyword) {
-        _identifiersAndKeywords.remove(token);
-        var keyword = token.keyword!;
-        if (keyword == Keyword.NEW) {
-          // We don't suggest `new`, so we don't care about the frequency with
-          // which it is used.
-          return;
-        } else if (keyword.isBuiltInOrPseudo &&
-            !allowedKeywords.contains(keyword)) {
-          // These keywords can be used as identifiers, so determine whether
-          // it is being used as a keyword or an identifier.
-          return;
-        }
-        recordKeyword(context, token);
+      _recordKeywordToken(context, token, allowedKeywords: allowedKeywords);
+    }
+  }
+
+  /// Record that [token] occurred in the given context.
+  void _recordKeywordToken(
+    CompletionLocation context,
+    Token? token, {
+    List<Keyword> allowedKeywords = noKeywords,
+  }) {
+    if (token != null && token.isKeyword) {
+      _identifiersAndKeywords.remove(token);
+      var keyword = token.keyword!;
+      if (keyword == Keyword.NEW) {
+        // We don't suggest `new`, so we don't care about the frequency with
+        // which it is used.
+        return;
+      } else if (keyword.isBuiltInOrPseudo &&
+          !allowedKeywords.contains(keyword)) {
+        // These keywords can be used as identifiers, so determine whether
+        // it is being used as a keyword or an identifier.
+        return;
       }
+      recordKeyword(context, token);
     }
   }
 
@@ -2396,8 +2958,11 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
 
 /// An object used to compute metrics for a single file or directory.
 class RelevanceMetricsComputer {
-  /// The metrics data that was computed.
+  /// The metrics data computed from non-test files.
   final RelevanceData data = RelevanceData();
+
+  /// The metrics data computed from test files.
+  final RelevanceData testData = RelevanceData();
 
   /// Initialize a newly created metrics computer that can compute the metrics
   /// in one or more files and directories.
@@ -2412,18 +2977,25 @@ class RelevanceMetricsComputer {
       resourceProvider: PhysicalResourceProvider.INSTANCE,
     );
     var collector = RelevanceDataCollector(data);
+    var testCollector = RelevanceDataCollector(testData);
     for (var context in collection.contexts) {
-      await _computeInContext(context.contextRoot, collector, verbose: verbose);
+      await _computeInContext(
+        context.contextRoot,
+        collector,
+        testCollector,
+        verbose: verbose,
+      );
     }
   }
 
   /// Compute the metrics for the files in the context [root], creating a
-  /// separate context collection to prevent accumulating memory. The metrics
-  /// should be captured in the [collector]. Include additional details in the
-  /// output if [verbose] is `true`.
+  /// separate context collection to prevent accumulating memory. Non-test files
+  /// are recorded into [collector] and test files into [testCollector].
+  /// Include additional details in the output if [verbose] is `true`.
   Future<void> _computeInContext(
     ContextRoot root,
-    RelevanceDataCollector collector, {
+    RelevanceDataCollector collector,
+    RelevanceDataCollector testCollector, {
     required bool verbose,
   }) async {
     // Create a new collection to avoid consuming large quantities of memory.
@@ -2434,59 +3006,62 @@ class RelevanceMetricsComputer {
     var context = collection.contexts[0];
     var pathContext = context.contextRoot.resourceProvider.pathContext;
     for (var filePath in context.contextRoot.analyzedFiles()) {
-      if (file_paths.isDart(pathContext, filePath)) {
-        try {
-          var resolvedUnitResult = await context.currentSession.getResolvedUnit(
-            filePath,
-          );
-          //
-          // Check for errors that cause the file to be skipped.
-          //
-          if (resolvedUnitResult is! ResolvedUnitResult) {
-            print("File $filePath skipped because it couldn't be analyzed.");
-            if (verbose) {
-              print('');
-            }
-            continue;
-          } else if (resolvedUnitResult.diagnostics.errors.isNotEmpty) {
-            if (verbose) {
-              print('File $filePath skipped due to errors:');
-              for (var diagnostic in resolvedUnitResult.diagnostics.errors) {
-                print('  ${diagnostic.toString()}');
-              }
-              print('');
-            } else {
-              print('File $filePath skipped due to analysis errors.');
-            }
-            continue;
+      if (!file_paths.isDart(pathContext, filePath) ||
+          shouldSkipFile(pathContext, filePath)) {
+        continue;
+      }
+      try {
+        var resolvedUnitResult = await context.currentSession.getResolvedUnit(
+          filePath,
+        );
+        //
+        // Check for errors that cause the file to be skipped.
+        //
+        if (resolvedUnitResult is! ResolvedUnitResultImpl) {
+          print("File $filePath skipped because it couldn't be analyzed.");
+          if (verbose) {
+            print('');
           }
-
-          collector.initializeFrom(resolvedUnitResult);
-          resolvedUnitResult.unit.accept(collector);
-          var identifiersAndKeywords = collector._identifiersAndKeywords;
-          if (identifiersAndKeywords.isNotEmpty) {
-            print('Unrecorded identifiers and keywords in $filePath:');
-            for (var token in identifiersAndKeywords) {
-              print(_tokenInContext(token));
-              var ancestors = resolvedUnitResult.unit
-                  .nodeCovering(offset: token.offset)
-                  ?.withAncestors;
-              if (ancestors == null) {
-                print('*** Node not found');
-              } else {
-                print(
-                  ancestors
-                      .map((node) => node.runtimeType.toString())
-                      .join(', '),
-                );
-              }
+          continue;
+        } else if (resolvedUnitResult.diagnostics.errors.isNotEmpty) {
+          if (verbose) {
+            print('File $filePath skipped due to errors:');
+            for (var diagnostic in resolvedUnitResult.diagnostics.errors) {
+              print('  ${diagnostic.toString()}');
             }
+            print('');
+          } else {
+            print('File $filePath skipped due to analysis errors.');
           }
-        } catch (exception, stacktrace) {
-          print('Exception caught analyzing: "$filePath"');
-          print(exception);
-          print(stacktrace);
+          continue;
         }
+
+        var fileCollector = resolvedUnitResult.fileState.isTestFile
+            ? testCollector
+            : collector;
+        fileCollector.initializeFrom(resolvedUnitResult);
+        resolvedUnitResult.unit.accept(fileCollector);
+        var identifiersAndKeywords = fileCollector._identifiersAndKeywords;
+        if (identifiersAndKeywords.isNotEmpty) {
+          print('Unrecorded identifiers and keywords in $filePath:');
+          for (var token in identifiersAndKeywords) {
+            print(_tokenInContext(token));
+            var ancestors = resolvedUnitResult.unit
+                .nodeCovering(offset: token.offset)
+                ?.withAncestors;
+            if (ancestors == null) {
+              print('*** Node not found');
+            } else {
+              print(
+                ancestors.map((node) => node.runtimeType.toString()).join(', '),
+              );
+            }
+          }
+        }
+      } catch (exception, stacktrace) {
+        print('Exception caught analyzing: "$filePath"');
+        print(exception);
+        print(stacktrace);
       }
     }
   }
@@ -2529,69 +3104,61 @@ class RelevanceTableWriter {
 
   new(this.sink);
 
-  void write(RelevanceData data) {
+  /// Writes the non-test and test relevance [tables] to [sink].
+  void write(GeneratedRelevanceTables tables) {
     writeFileHeader();
-    writeElementKindTable(data);
-    writeKeywordTable(data);
+    writeElementKindTable(
+      'defaultElementKindRelevance',
+      tables.elementKindRelevance,
+    );
+    writeKeywordTable('defaultKeywordRelevance', tables.keywordRelevance);
+    writeElementKindTable(
+      'defaultTestElementKindRelevance',
+      tables.testElementKindRelevance,
+    );
+    writeKeywordTable(
+      'defaultTestKeywordRelevance',
+      tables.testKeywordRelevance,
+    );
     writeFileFooter();
   }
 
-  void writeElementKindTable(RelevanceData data) {
-    sink.writeln();
-    sink.write('''
-const defaultElementKindRelevance = {
-''');
-
-    var byKind = data._byKind;
-    var entries = byKind.entries.toList()
-      ..sort((first, second) => first.key.compareTo(second.key));
-    for (var entry in entries) {
-      var completionLocation = entry.key;
-      var counts = entry.value;
-      if (_hasElementKind(counts)) {
-        var totalCount = _totalCount(counts);
-        // TODO(brianwilkerson): If two element kinds have the same count they
-        //  ought to have the same probability. This doesn't correctly do that.
-        var entries = counts.entries.toList()
-          ..sort((first, second) => first.value.compareTo(second.value));
-
-        sink.write("  '");
-        sink.write(completionLocation);
-        sink.writeln("': {");
-        var cumulativeCount = 0;
-        var lowerBound = 0.0;
-        for (var entry in entries) {
-          var kind = entry.key;
-          cumulativeCount += entry.value;
-          var upperBound = cumulativeCount / totalCount;
-          if (kind is _ElementKind) {
-            sink.write('    ElementKind.');
-            sink.write(kind.elementKind.name);
-            sink.write(': ProbabilityRange(lower: ');
-            sink.write(lowerBound.toStringAsFixed(3));
-            sink.write(', upper: ');
-            sink.write(upperBound.toStringAsFixed(3));
-            sink.writeln('),');
-          }
-          lowerBound = upperBound;
-        }
-        sink.writeln('  },');
-      }
-    }
-    sink.writeln('};');
+  void writeElementKindTable(
+    String name,
+    Map<CompletionLocation, Map<ElementKind, ProbabilityRange>> table,
+  ) {
+    _writeTable(
+      name,
+      table,
+      'ElementKind',
+      (kind) => 'ElementKind.${kind.name}',
+    );
   }
 
   void writeFileFooter() {
     sink.write('''
+
 /// A table keyed by completion location and element kind whose values are the
 /// ranges of the relevance of those element kinds in those locations.
-Map<String, Map<ElementKind, ProbabilityRange>> elementKindRelevance =
-    defaultElementKindRelevance;
+Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
+elementKindRelevance = defaultElementKindRelevance;
 
 /// A table keyed by completion location and keyword whose values are the
 /// ranges of the relevance of those keywords in those locations.
-Map<String, Map<String, ProbabilityRange>> keywordRelevance =
+Map<CompletionLocation, Map<String, ProbabilityRange>> keywordRelevance =
     defaultKeywordRelevance;
+
+/// A table keyed by completion location and element kind whose values are the
+/// ranges of the relevance of those element kinds in those locations when
+/// completing in test files.
+Map<CompletionLocation, Map<ElementKind, ProbabilityRange>>
+testElementKindRelevance = defaultTestElementKindRelevance;
+
+/// A table keyed by completion location and keyword whose values are the
+/// ranges of the relevance of those keywords in those locations when
+/// completing in test files.
+Map<CompletionLocation, Map<String, ProbabilityRange>> testKeywordRelevance =
+    defaultTestKeywordRelevance;
 ''');
   }
 
@@ -2603,88 +3170,52 @@ Map<String, Map<String, ProbabilityRange>> keywordRelevance =
 
 // This file has been automatically generated. Please do not edit it manually.
 // To regenerate the file, use the script
-// "pkg/analysis_server/tool/completion_metrics/relevance_table_generator.dart",
+// "pkg/analysis_server/tool/code_completion/relevance_table_generator.dart",
 // passing it the location of a corpus of code that is large enough for the
 // computed values to be statistically meaningful.
 
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 ''');
   }
 
-  void writeKeywordTable(RelevanceData data) {
+  void writeKeywordTable(
+    String name,
+    Map<CompletionLocation, Map<String, ProbabilityRange>> table,
+  ) {
+    _writeTable(name, table, 'String', (keyword) => "'$keyword'");
+  }
+
+  void _writeTable<K>(
+    String tableName,
+    Map<CompletionLocation, Map<K, ProbabilityRange>> table,
+    String keyType,
+    String Function(K) formatKey,
+  ) {
     sink.writeln();
-    sink.write('''
-const defaultKeywordRelevance = {
-''');
+    sink.writeln(
+      'const Map<CompletionLocation, Map<$keyType, ProbabilityRange>> '
+      '$tableName = {',
+    );
 
-    var byKind = data._byKind;
-    var entries = byKind.entries.toList()
-      ..sort((first, second) => first.key.compareTo(second.key));
-    for (var entry in entries) {
-      var completionLocation = entry.key;
-      var counts = entry.value;
-      if (_hasKeyword(counts)) {
-        var totalCount = _totalCount(counts);
-        // TODO(brianwilkerson): If two keywords have the same count they ought to
-        //  have the same probability. This doesn't correctly do that.
-        var entries = counts.entries.toList()
-          ..sort((first, second) => first.value.compareTo(second.value));
-
-        sink.write("  '");
-        sink.write(completionLocation);
-        sink.writeln("': {");
-        var cumulativeCount = 0;
-        var lowerBound = 0.0;
-        for (var entry in entries) {
-          var kind = entry.key;
-          cumulativeCount += entry.value;
-          var upperBound = cumulativeCount / totalCount;
-          if (kind is _Keyword) {
-            sink.write("    '");
-            sink.write(kind.keyword.lexeme);
-            sink.write("': ProbabilityRange(lower: ");
-            sink.write(lowerBound.toStringAsFixed(3));
-            sink.write(', upper: ');
-            sink.write(upperBound.toStringAsFixed(3));
-            sink.writeln('),');
-          }
-          lowerBound = upperBound;
-        }
-        sink.writeln('  },');
+    for (var MapEntry(key: completionLocation, value: ranges)
+        in table.entries) {
+      sink.write('  .');
+      sink.write(completionLocation.name);
+      sink.writeln(': {');
+      for (var MapEntry(key: kind, value: range) in ranges.entries) {
+        sink.write('    ');
+        sink.write(formatKey(kind));
+        sink.write(': ProbabilityRange(lower: ');
+        sink.write(range.lower.toStringAsFixed(3));
+        sink.write(', upper: ');
+        sink.write(range.upper.toStringAsFixed(3));
+        sink.writeln('),');
       }
+      sink.writeln('  },');
     }
     sink.writeln('};');
-  }
-
-  /// Return `true` if the table of [counts] contains at least one key that is
-  /// an element kind.
-  bool _hasElementKind(Map<_Kind, int> counts) {
-    for (var kind in counts.keys) {
-      if (kind is _ElementKind) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /// Return `true` if the table of [counts] contains at least one key that is a
-  /// keyword.
-  bool _hasKeyword(Map<_Kind, int> counts) {
-    for (var kind in counts.keys) {
-      if (kind is _Keyword) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /// Return the total of the counts in the given table of [counts].
-  int _totalCount(Map<_Kind, int> counts) {
-    return counts.values.fold(
-      0,
-      (previousValue, value) => previousValue + value,
-    );
   }
 }
 
@@ -2707,17 +3238,17 @@ class _ElementKind extends _Kind {
 /// A wrapper for a keyword to allow keywords and element kinds to be used as
 /// keys in a single table.
 class _Keyword extends _Kind {
-  static final Map<Keyword, _Keyword> instances = {};
+  static final Map<String, _Keyword> instances = {};
 
-  final Keyword keyword;
+  final String lexeme;
 
-  factory(Keyword keyword) =>
-      instances.putIfAbsent(keyword, () => _Keyword._(keyword));
+  factory(String lexeme) =>
+      instances.putIfAbsent(lexeme, () => _Keyword._(lexeme));
 
-  new _(this.keyword);
+  new _(this.lexeme);
 
   @override
-  String get uniqueKey => 'k${keyword.lexeme}';
+  String get uniqueKey => 'k$lexeme';
 }
 
 /// A superclass for [_ElementKind] and [_Keyword] to allow keywords and element

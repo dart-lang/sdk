@@ -14,7 +14,7 @@ namespace bin {
 
 Dart_Handle FileSystemWatcher::ReadEvents(intptr_t id, intptr_t path_id) {
   errno = ENOSYS;
-  return DartUtils::NewDartOSError();
+  return Dart_NewUnhandledExceptionError(DartUtils::NewDartOSError());
 }
 
 intptr_t FileSystemWatcher::GetSocketId(intptr_t id, intptr_t path_id) {

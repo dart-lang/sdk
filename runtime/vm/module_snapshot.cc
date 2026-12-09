@@ -79,7 +79,9 @@ class ModuleSnapshot : public AllStatic {
     kLibraryRefs,
     kLibraries,
     kPrivateNames,
+    kQualifiedPrivateNames,
     kScripts,
+    kLineStarts,
     kClassRefs,
     kClasses,
     kFieldRefs,
@@ -130,6 +132,28 @@ class ModuleSnapshot : public AllStatic {
     kNativeFunction,
   };
 };
+
+// List of stubs included into a platform snapshot.
+// Should match StubFactory.platformStubs
+// declared in pkg/native_compiler/lib/back_end/stub_code_generator.dart.
+#define PLATFORM_STUB_LIST(V)                                                  \
+  V(DynamicInvocationForwarder)                                                \
+  V(InvokeDartCode)                                                            \
+  V(InvokeDartCodeFromBytecode)                                                \
+  V(Await)                                                                     \
+  V(AwaitWithTypeCheck)                                                        \
+  V(YieldAsyncStar)                                                            \
+  V(SuspendSyncStarAtStart)                                                    \
+  V(SuspendSyncStarAtYield)                                                    \
+  V(InitAsync)                                                                 \
+  V(InitAsyncStar)                                                             \
+  V(InitSyncStar)                                                              \
+  V(Resume)                                                                    \
+  V(ReturnAsync)                                                               \
+  V(ReturnAsyncNotFuture)                                                      \
+  V(ReturnAsyncStar)                                                           \
+  V(AsyncExceptionHandler)                                                     \
+  V(CloneSuspendState)
 
 class Deserializer;
 
@@ -233,6 +257,12 @@ class Deserializer : public ThreadStackResource {
   DeserializationCluster* ReadCluster();
   bool ReadRoots();
 
+  void set_classes_range(intptr_t start_index, intptr_t stop_index) {
+    ASSERT(classes_start_index_ == 0 && classes_stop_index_ == 0);
+    classes_start_index_ = start_index;
+    classes_stop_index_ = stop_index;
+  }
+
   uword instructions() const {
     return reinterpret_cast<uword>(instructions_buffer_);
   }
@@ -292,6 +322,8 @@ class Deserializer : public ThreadStackResource {
   Array& refs_array_;
   ArrayPtr refs_;
   intptr_t next_ref_index_ = kFirstReference;
+  intptr_t classes_start_index_ = 0;
+  intptr_t classes_stop_index_ = 0;
   DeserializationCluster** clusters_ = nullptr;
 };
 
@@ -470,10 +502,60 @@ class ScriptDeserializationCluster : public DeserializationCluster {
       script->untag()->debug_positions_ = static_cast<ArrayPtr>(d.null());
       script->untag()->kernel_program_info_ =
           static_cast<KernelProgramInfoPtr>(d.null());
-      script->untag()->source_ = static_cast<StringPtr>(d.null());
+      script->untag()->source_ = d.null();
       script->untag()->load_timestamp_ = 0;
       script->untag()->kernel_script_index_ = -1;
       script->untag()->flags_and_max_position_ = 0;
+    }
+  }
+};
+
+class LineStartsDeserializationCluster : public DeserializationCluster {
+ public:
+  LineStartsDeserializationCluster() : DeserializationCluster("LineStarts") {}
+  ~LineStartsDeserializationCluster() {}
+
+  void ReadAlloc(Deserializer* d) override {
+    start_index_ = d->next_index();
+    const intptr_t count = d->ReadUnsigned();
+    for (intptr_t i = 0; i < count; i++) {
+      const intptr_t length_in_bytes = d->ReadUnsigned();
+      d->AssignRef(d->Allocate(TypedData::InstanceSize(length_in_bytes)));
+    }
+    stop_index_ = d->next_index();
+  }
+
+  void ReadFill(Deserializer* d_) override {
+    Deserializer::Local d(d_);
+
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      TypedDataPtr data = static_cast<TypedDataPtr>(d.Ref(id));
+      const intptr_t encoded_length = d.ReadUnsigned();
+      const intptr_t length = encoded_length >> 1;
+      const intptr_t cid = (encoded_length & 0x1) == 0
+                               ? kTypedDataUint16ArrayCid
+                               : kTypedDataUint32ArrayCid;
+      const intptr_t element_size = TypedData::ElementSizeInBytes(cid);
+      const intptr_t length_in_bytes = length * element_size;
+      Deserializer::InitializeHeader(data, cid,
+                                     TypedData::InstanceSize(length_in_bytes));
+      data->untag()->length_ = Smi::New(length);
+      data->untag()->RecomputeDataField();
+      intptr_t value = 0;
+      if (cid == kTypedDataUint16ArrayCid) {
+        uint16_t* elements = reinterpret_cast<uint16_t*>(data->untag()->data());
+        for (intptr_t j = 0; j < length; ++j) {
+          value += d.ReadUnsigned();
+          ASSERT(value <= kMaxUint16);
+          elements[j] = static_cast<uint16_t>(value);
+        }
+      } else {
+        uint32_t* elements = reinterpret_cast<uint32_t*>(data->untag()->data());
+        for (intptr_t j = 0; j < length; ++j) {
+          value += d.ReadUnsigned();
+          elements[j] = static_cast<uint32_t>(value);
+        }
+      }
     }
   }
 };
@@ -531,9 +613,13 @@ class ClassDeserializationCluster : public DeserializationCluster {
     const intptr_t num_cids = d.ReadUnsigned();
     const intptr_t num_toplevel_cids = d.ReadUnsigned();
 
-    table->AllocateIndex(cid + num_cids);
-    table->AllocateIndex(
-        ClassTable::CidFromTopLevelIndex(toplevel_cid + num_toplevel_cids));
+    if (num_cids > 0) {
+      table->AllocateIndex(cid + num_cids - 1);
+    }
+    if (num_toplevel_cids > 0) {
+      table->AllocateIndex(ClassTable::CidFromTopLevelIndex(
+          toplevel_cid + num_toplevel_cids - 1));
+    }
 
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
       ClassPtr cls = static_cast<ClassPtr>(d.Ref(id));
@@ -596,8 +682,8 @@ class ClassDeserializationCluster : public DeserializationCluster {
       }
     }
 
-    ASSERT(table->NumCids() == cid + 1);
-    ASSERT(table->NumTopLevelCids() == toplevel_cid + 1);
+    ASSERT(table->NumCids() == cid);
+    ASSERT(table->NumTopLevelCids() == toplevel_cid);
   }
 
   void PostLoad(Deserializer* d, const Array& refs) override {
@@ -607,6 +693,7 @@ class ClassDeserializationCluster : public DeserializationCluster {
     auto& function = Function::Handle(d->zone());
     auto& field = Field::Handle(d->zone());
     auto& name = String::Handle(d->zone());
+    d->set_classes_range(start_index_, stop_index_);
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
       cls ^= refs.At(id);
       array = cls.functions();
@@ -656,6 +743,34 @@ class PrivateNameDeserializationCluster : public DeserializationCluster {
 
  private:
   Library& library_;
+  String& name_;
+};
+
+class QualifiedPrivateNameDeserializationCluster
+    : public DeserializationCluster {
+ public:
+  explicit QualifiedPrivateNameDeserializationCluster(Zone* zone)
+      : DeserializationCluster("QualifiedPrivateName"),
+        class_name_(String::Handle(zone)),
+        name_(String::Handle(zone)) {}
+  ~QualifiedPrivateNameDeserializationCluster() {}
+
+  void PreLoad(Deserializer* d) override {
+    const intptr_t count = d->ReadUnsigned();
+    for (intptr_t i = 0; i < count; i++) {
+      class_name_ = static_cast<StringPtr>(d->ReadRef());
+      name_ = static_cast<StringPtr>(d->ReadRef());
+      GrowableHandlePtrArray<const String> pieces(d->zone(), 3);
+      pieces.Add(class_name_);
+      pieces.Add(Symbols::Dot());
+      pieces.Add(name_);
+      name_ = Symbols::FromConcatAll(d->thread(), pieces);
+      d->AssignRefPreLoad(name_);
+    }
+  }
+
+ private:
+  String& class_name_;
   String& name_;
 };
 
@@ -924,11 +1039,7 @@ class ClosureDeserializationCluster : public DeserializationCluster {
           ((length == 1) && UntaggedClosure::HasDelayedTypeArgumentsBit::decode(
                                 length_and_flags)));
       if (length > 0) {
-        // TODO(alexmarkov): use sentinel for uninitialized type arguments.
-        ObjectPtr type_args = d.ReadRef();
-        closure->untag()->data()[0] = type_args == Object::sentinel().ptr()
-                                          ? Object::empty_type_arguments().ptr()
-                                          : type_args;
+        closure->untag()->data()[0] = d.ReadRef();
       }
     }
   }
@@ -1030,10 +1141,13 @@ class ClosureDataDeserializationCluster : public DeserializationCluster {
       data->untag()->context_scope_ = static_cast<ContextScopePtr>(d.null());
       data->untag()->parent_function_ = static_cast<FunctionPtr>(d.ReadRef());
       data->untag()->closure_ = static_cast<ClosurePtr>(d.null());
+      const intptr_t num_parent_type_args = d.ReadUnsigned();
       data->untag()->packed_fields_ =
           UntaggedClosureData::PackedAwaiterLinkDepth::update(
               UntaggedClosureData::kNoAwaiterLinkDepth,
-              UntaggedClosureData::PackedAwaiterLinkIndex::encode(-1));
+              UntaggedClosureData::PackedAwaiterLinkIndex::encode(-1) |
+                  UntaggedClosureData::PackedNumParentTypeArguments::encode(
+                      num_parent_type_args));
     }
   }
 };
@@ -1071,7 +1185,26 @@ class FunctionDeserializationCluster : public DeserializationCluster {
           TokenPosition::Deserialize(d.ReadUnsigned() - 1);
       func->untag()->end_token_pos_ =
           TokenPosition::Deserialize(d.ReadUnsigned() - 1);
-      func->untag()->kind_tag_ = d.ReadUnsigned();
+      const uint32_t kind_tag = d.ReadUnsigned();
+      func->untag()->kind_tag_ = kind_tag;
+      if (Function::NativeBit::decode(kind_tag) &&
+          !Function::ExternalBit::decode(kind_tag)) {
+        StringPtr native_name = static_cast<StringPtr>(d.ReadRef());
+        ArrayPtr native_data = static_cast<ArrayPtr>(d_->Allocate(
+            Array::InstanceSize(Function::NativeFunctionData::kLength)));
+        Deserializer::InitializeHeader(
+            native_data, kArrayCid,
+            Array::InstanceSize(Function::NativeFunctionData::kLength));
+        native_data->untag()->type_arguments_ =
+            static_cast<TypeArgumentsPtr>(d.null());
+        native_data->untag()->length_ =
+            Smi::New(Function::NativeFunctionData::kLength);
+        native_data->untag()
+            ->data()[Function::NativeFunctionData::kNativeName] = native_name;
+        native_data->untag()->data()[Function::NativeFunctionData::kTearOff] =
+            d.null();
+        func->untag()->data_ = native_data;
+      }
       func->untag()->kernel_offset_ = 0;
       func->untag()->usage_counter_ = 0;
       func->untag()->optimized_instruction_count_ = 0;
@@ -1683,8 +1816,8 @@ class TypeParameterTypeDeserializationCluster : public DeserializationCluster {
       tp->untag()->type_test_stub_ = static_cast<CodePtr>(d.null());
       tp->untag()->hash_ = Smi::New(0);
       tp->untag()->owner_ = owner;
-      tp->untag()->base_ = 0;
-      tp->untag()->index_ = d.ReadUnsigned();
+      tp->untag()->index_in_owner_ = d.ReadUnsigned();
+      tp->untag()->index_in_tav_ = d.ReadUnsigned();
     }
   }
 
@@ -2177,7 +2310,7 @@ char* Deserializer::VerifyVersionAndFeatures() {
   }
   stream_.Advance(features_length + 1);
 
-  const char* expected_features = kHostArchitectureName;
+  const char* expected_features = kTargetArchitectureName;
   if (strcmp(expected_features, features) != 0) {
     return OS::SCreate(
         nullptr, "Invalid module snapshot configuration '%s' (expected '%s')",
@@ -2200,8 +2333,12 @@ DeserializationCluster* Deserializer::ReadCluster() {
       return new (Z) LibraryDeserializationCluster(Z);
     case ModuleSnapshot::kPrivateNames:
       return new (Z) PrivateNameDeserializationCluster(Z);
+    case ModuleSnapshot::kQualifiedPrivateNames:
+      return new (Z) QualifiedPrivateNameDeserializationCluster(Z);
     case ModuleSnapshot::kScripts:
       return new (Z) ScriptDeserializationCluster();
+    case ModuleSnapshot::kLineStarts:
+      return new (Z) LineStartsDeserializationCluster();
     case ModuleSnapshot::kClassRefs:
       return new (Z) ClassRefDeserializationCluster(Z);
     case ModuleSnapshot::kClasses:
@@ -2338,6 +2475,7 @@ void Deserializer::Deserialize() {
   AddBaseObject(Bool::True());
   AddBaseObject(Bool::False());
   AddBaseObject(Object::sentinel());
+  AddBaseObject(Object::empty_type_arguments());
   AddBaseObject(Object::dynamic_type());
   AddBaseObject(Object::void_type());
   AddBaseObject(Type::Handle(zone(), object_store->null_type()));
@@ -2350,19 +2488,10 @@ void Deserializer::Deserialize() {
   AddBaseObject(Object::uninitialized_index());
   AddBaseObject(Object::uninitialized_data());
   AddBaseObject(Object::mutable_empty_array());
+#define ADD_STUB_BASE_OBJECT(stub) AddBaseObject(StubCode::stub());
+  PLATFORM_STUB_LIST(ADD_STUB_BASE_OBJECT)
+#undef ADD_STUB_BASE_OBJECT
   AddBaseObject(StubCode::InstantiateTypeArguments());
-  AddBaseObject(StubCode::InitAsync());
-  AddBaseObject(StubCode::InitAsyncStar());
-  AddBaseObject(StubCode::InitSyncStar());
-  AddBaseObject(StubCode::Await());
-  AddBaseObject(StubCode::AwaitWithTypeCheck());
-  AddBaseObject(StubCode::YieldAsyncStar());
-  AddBaseObject(StubCode::SuspendSyncStarAtStart());
-  AddBaseObject(StubCode::SuspendSyncStarAtYield());
-  AddBaseObject(StubCode::ReturnAsync());
-  AddBaseObject(StubCode::ReturnAsyncNotFuture());
-  AddBaseObject(StubCode::ReturnAsyncStar());
-  AddBaseObject(StubCode::CloneSuspendState());
   AddBaseObject(StubCode::CallBootstrapNative());
 
   if (num_base_objects_ != (next_ref_index_ - kFirstReference)) {
@@ -2430,6 +2559,14 @@ void Deserializer::Deserialize() {
   bool is_platform = ReadRoots();
   if (is_platform) {
     heap_->old_space()->EvaluateAfterLoading();
+    ClassFinalizer::EnsureAllClassSuperTablesUpdated(thread());
+  } else {
+    Class& cls = Class::Handle(zone_);
+    for (intptr_t i = classes_start_index_; i < classes_stop_index_; i++) {
+      HANDLESCOPE(thread());
+      cls ^= refs_array_.At(i);
+      ClassFinalizer::EnsureClassSuperTablesUpdated(thread(), cls);
+    }
   }
 
   if (isolate_group->snapshot_is_dontneed_safe()) {

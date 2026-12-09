@@ -61,7 +61,10 @@
 #include "vm/perfetto_utils.h"
 #endif  // defined(SUPPORT_PERFETTO)
 
-#if defined(DART_HOST_OS_WINDOWS)
+#if defined(DART_HOST_OS_FUCHSIA)
+#include <zircon/process.h>
+#include <zircon/syscalls.h>
+#elif defined(DART_HOST_OS_WINDOWS)
 #include <psapi.h>
 #endif  // defined(DART_HOST_OS_WINDOWS)
 
@@ -3080,7 +3083,7 @@ static void BuildExpressionEvaluationScope(Thread* thread, JSONStream* js) {
 
     ActivationFrame* frame = stack->FrameAt(framePos);
     script_uri = frame->SourceUrl();
-    token_pos = frame->TokenPos();
+    token_pos = frame->TokenPos().ToRealIfSynthetic();
     frame->BuildParameters(param_names, param_values, type_params_names,
                            type_params_bounds, type_params_defaults);
 
@@ -3827,9 +3830,11 @@ static void GetQueuedMicrotasks(Thread* thread, JSONStream* js) {
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
 static const char* const report_enum_names[] = {
-    SourceReport::kCallSitesStr,           SourceReport::kCoverageStr,
-    SourceReport::kPossibleBreakpointsStr, SourceReport::kProfileStr,
-    SourceReport::kBranchCoverageStr,      nullptr,
+    SourceReport::kCoverageStr,
+    SourceReport::kPossibleBreakpointsStr,
+    SourceReport::kProfileStr,
+    SourceReport::kBranchCoverageStr,
+    nullptr,
 };
 #endif
 
@@ -3856,9 +3861,7 @@ static void GetSourceReport(Thread* thread, JSONStream* js) {
   const char** riter = reports;
   intptr_t report_set = 0;
   while (*riter != nullptr) {
-    if (strcmp(*riter, SourceReport::kCallSitesStr) == 0) {
-      report_set |= SourceReport::kCallSites;
-    } else if (strcmp(*riter, SourceReport::kCoverageStr) == 0) {
+    if (strcmp(*riter, SourceReport::kCoverageStr) == 0) {
       report_set |= SourceReport::kCoverage;
     } else if (strcmp(*riter, SourceReport::kPossibleBreakpointsStr) == 0) {
       report_set |= SourceReport::kPossibleBreakpoints;
@@ -4828,6 +4831,42 @@ static void RequestHeapSnapshot(Thread* thread, JSONStream* js) {
   PrintSuccess(js);
 }
 
+#if defined(DART_HOST_OS_FUCHSIA)
+static void AddVMMappings(JSONArray* rss_children) {
+  size_t count = 128;
+  size_t actual;
+  size_t available;
+  zx_info_maps_t* maps = nullptr;
+  for (int attempt = 0; attempt < 3; attempt++) {
+    maps = reinterpret_cast<zx_info_maps_t*>(
+        dart::realloc(maps, count * sizeof(zx_info_maps_t)));
+    zx_status_t status =
+        zx_object_get_info(zx_process_self(), ZX_INFO_PROCESS_MAPS, maps,
+                           count * sizeof(zx_info_maps_t), &actual, &available);
+    if (status != ZX_OK) {
+      OS::PrintErr("Could not get VM mappings\n");
+      free(maps);
+      return;
+    }
+    if (actual == available) {
+      break;
+    }
+    count = available * 2;
+  }
+
+  for (size_t i = 0; i < actual; i++) {
+    JSONObject mapping(rss_children);
+    mapping.AddProperty("name", maps[i].name);
+    mapping.AddProperty("description",
+                        "Mapped file / shared library / executable");
+    mapping.AddProperty64("size", maps[i].u.mapping.committed_bytes);
+    JSONArray(&mapping, "children");
+  }
+
+  free(maps);
+}
+#endif
+
 #if defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_ANDROID)
 struct VMMapping {
   char path[256];
@@ -4991,7 +5030,7 @@ static void AddVMMappings(JSONArray* rss_children) {
 }
 #endif
 
-static intptr_t GetProcessMemoryUsageHelper(JSONStream* js) {
+static void GetProcessMemoryUsageHelper(JSONStream* js) {
   JSONObject response(js);
   response.AddProperty("type", "ProcessMemoryUsage");
 
@@ -5099,14 +5138,14 @@ static intptr_t GetProcessMemoryUsageHelper(JSONStream* js) {
     vm.AddProperty64("size", vm_size);
   }
 
-#if defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_ANDROID)
+#if defined(DART_HOST_OS_FUCHSIA)
+  AddVMMappings(&rss_children);
+#elif defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_ANDROID)
   AddVMMappings(&rss_children);
 #elif defined(DART_HOST_OS_WINDOWS) && !defined(DART_TARGET_OS_WINDOWS_UWP)
   AddVMMappings(&rss_children);
 #endif
   // TODO(46166): Implement for other operating systems.
-
-  return vm_size;
 }
 
 static const MethodParameter* const get_process_memory_usage_params[] = {
@@ -5732,11 +5771,8 @@ void Service::PrintJSONForVM(JSONStream* js, bool ref) {
       }
     });
   }
-  {
-    JSONStream discard_js;
-    intptr_t vm_memory = GetProcessMemoryUsageHelper(&discard_js);
-    jsobj.AddProperty("_currentMemory", vm_memory);
-  }
+  jsobj.AddProperty("_currentMemory",
+                    static_cast<intptr_t>(VirtualMemory::Used()));
 }
 
 static void GetVM(Thread* thread, JSONStream* js) {

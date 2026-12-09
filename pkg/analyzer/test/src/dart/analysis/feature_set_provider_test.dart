@@ -234,6 +234,91 @@ class FeatureSetProviderTest with ResourceProviderMixin {
     });
   }
 
+  test_package() {
+    var packages = Packages({
+      'aaa': Package(
+        name: 'aaa',
+        rootFolder: getFolder('/packages/aaa'),
+        libFolder: getFolder('/packages/aaa/lib'),
+        languageVersion: null,
+      ),
+      'bbb': Package(
+        name: 'bbb',
+        rootFolder: getFolder('/packages/aaa/bbb'),
+        libFolder: getFolder('/packages/aaa/bbb/lib'),
+        languageVersion: null,
+      ),
+    });
+
+    provider = FeatureSetProvider.build(
+      sourceFactory: sourceFactory,
+      resourceProvider: resourceProvider,
+      packages: packages,
+    );
+
+    void check({
+      required String uriStr,
+      required String posixPath,
+      required String? expected,
+    }) {
+      var uri = Uri.parse(uriStr);
+      var path = convertPath(posixPath);
+      expect(
+        provider
+            .getFeatureSetAndLanguageVersion(
+              path,
+              uri,
+              contextFeatures: latestLanguageVersionFeatures,
+            )
+            .package
+            ?.name,
+        expected,
+      );
+    }
+
+    // The package of the `package:` URI, even if the path is elsewhere.
+    check(
+      uriStr: 'package:aaa/a.dart',
+      posixPath: '/generated/aaa/lib/a.dart',
+      expected: 'aaa',
+    );
+
+    // The inner-most package that contains the `file:` URI, even if the path
+    // is elsewhere.
+    check(
+      uriStr: toUriStr('/packages/aaa/bbb/test/b.dart'),
+      posixPath: '/generated/bbb/test/b.dart',
+      expected: 'bbb',
+    );
+
+    // The inner-most package that contains the path, if the URI does not
+    // give a package.
+    check(
+      uriStr: 'package:ccc/c.dart',
+      posixPath: '/packages/aaa/bbb/lib/c.dart',
+      expected: 'bbb',
+    );
+
+    check(
+      uriStr: toUriStr('/packages/aaa/test/a.dart'),
+      posixPath: '/packages/aaa/test/a.dart',
+      expected: 'aaa',
+    );
+
+    // SDK libraries don't belong to any package.
+    check(
+      uriStr: 'dart:core',
+      posixPath: '/packages/aaa/lib/core.dart',
+      expected: null,
+    );
+
+    check(
+      uriStr: toUriStr('/other/a.dart'),
+      posixPath: '/other/a.dart',
+      expected: null,
+    );
+  }
+
   test_packages_contextExperiments_nested() {
     var packages = Packages({
       'aaa': Package(
@@ -279,7 +364,7 @@ class FeatureSetProviderTest with ResourceProviderMixin {
               uri,
               contextFeatures: latestLanguageVersionFeatures,
             )
-            .$2,
+            .languageVersion,
         expected,
       );
     }
@@ -469,7 +554,7 @@ class FeatureSetProviderTest with ResourceProviderMixin {
           uri,
           contextFeatures: contextFeatures,
         )
-        .$1;
+        .featureSet;
   }
 
   FeatureSet _getSdkFeatureSet(
@@ -484,7 +569,7 @@ class FeatureSetProviderTest with ResourceProviderMixin {
           uri,
           contextFeatures: contextFeatures,
         )
-        .$1;
+        .featureSet;
   }
 
   void _newSdkExperimentsFile(String content) {

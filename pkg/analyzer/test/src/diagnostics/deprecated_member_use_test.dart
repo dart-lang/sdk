@@ -322,6 +322,31 @@ void f(A a) {
 ''');
   }
 
+  test_assignmentExpression_simple_deprecatedField_combinedSignature_covariance() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+abstract class A {
+  set foo(covariant int _);
+}
+
+class B {
+  @deprecated
+  num foo = 0;
+}
+
+class C extends B implements A {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f(C c) {
+  c.foo = 0;
+//  ^^^
+// [diag.deprecatedMemberUse] 'foo' is deprecated and shouldn't be used.
+}
+''');
+  }
+
   test_assignmentExpression_simple_deprecatedGetter() async {
     newFile('$aaaPackageRootPath/lib/a.dart', r'''
 @deprecated
@@ -487,6 +512,7 @@ class A {}
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 @deprecated
@@ -1317,6 +1343,7 @@ class C {}
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 f({@deprecated C? callback()?}) {}
@@ -1649,6 +1676,56 @@ import 'package:aaa/a.dart';
 
 void f(A a) {
   a.foo();
+//  ^^^
+// [diag.deprecatedMemberUse] 'foo' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_methodInvocation_combinedSignature_covariance() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+abstract class A {
+  void foo(covariant int x);
+}
+
+class B {
+  @deprecated
+  void foo(num x) {}
+}
+
+class C extends B implements A {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f(C c) {
+  c.foo(0);
+//  ^^^
+// [diag.deprecatedMemberUse] 'foo' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_methodInvocation_combinedSignature_mergedType() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+abstract class A {
+  Future<dynamic> foo();
+}
+
+class B {
+  @deprecated
+  Future<void> foo() async {}
+}
+
+class C extends B implements A {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f(C c) {
+  c.foo();
 //  ^^^
 // [diag.deprecatedMemberUse] 'foo' is deprecated and shouldn't be used.
 }
@@ -2097,6 +2174,30 @@ void f(A a) {
 ''');
   }
 
+  test_parameter_named_ofMethod_combinedSignature_covariance() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+abstract class A {
+  void foo({covariant int? a});
+}
+
+class B {
+  void foo({@deprecated num? a}) {}
+}
+
+class C extends B implements A {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f(C c) {
+  c.foo(a: 0);
+//      ^
+// [diag.deprecatedMemberUse] 'a' is deprecated and shouldn't be used.
+}
+''');
+  }
+
   test_parameter_namedInPrimaryConstructor() async {
     newFile('$aaaPackageRootPath/lib/a.dart', r'''
 class A({@deprecated int x = 0});
@@ -2462,6 +2563,31 @@ void f() {
 ''');
   }
 
+  test_prefixedIdentifier_identifier_combinedSignature_mergedType() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+abstract class A {
+  Future<dynamic> get foo;
+}
+
+class B {
+  @deprecated
+  final Future<void> foo = Future.value();
+}
+
+class C extends B implements A {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f(C c) {
+  c.foo;
+//  ^^^
+// [diag.deprecatedMemberUse] 'foo' is deprecated and shouldn't be used.
+}
+''');
+  }
+
   test_prefixedIdentifier_prefix() async {
     newFile('$aaaPackageRootPath/lib/a.dart', r'''
 @deprecated
@@ -2580,7 +2706,8 @@ class A {
   }
 
   test_redirectedParameter_redirectingFactoryConstructor_deprecatedFunctionTypedParameter() async {
-    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$aaaPackageRootPath/lib/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:test/test.dart';
 class B extends A {
   B([@deprecated void p()?]);
@@ -2588,6 +2715,7 @@ class B extends A {
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 class A {
@@ -2614,7 +2742,8 @@ class A {
   }
 
   test_redirectedParameter_redirectingFactoryConstructor_functionTypedParameter() async {
-    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$aaaPackageRootPath/lib/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:test/test.dart';
 class B extends A {
   B([@deprecated void p()?]);
@@ -2622,6 +2751,7 @@ class B extends A {
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:aaa/a.dart';
 
 class A {

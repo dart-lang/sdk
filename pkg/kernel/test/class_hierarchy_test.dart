@@ -76,6 +76,10 @@ void main() {
 
   new ClosedWorldClassHierarchyTest()
       .test_getTypeAsInstanceOf_generic_extends();
+
+  new ClosedWorldClassHierarchyTest().test_asInstanceOf();
+
+  new ClosedWorldClassHierarchyTest().test_typeArgumentsAsInstanceOf();
 }
 
 class ClosedWorldClassHierarchyTest {
@@ -1774,6 +1778,131 @@ class B<T? = dynamic> extends self::A<self::B::T%, core::bool> {}
     expect(
       hierarchy.getInterfaceTypeAsInstanceOfClass(b_int, objectClass),
       new InterfaceType(objectClass, Nullability.nonNullable),
+    );
+  }
+
+  void test_asInstanceOf() {
+    var f = _setUpAsInstanceOfTest();
+    var a_int = new InterfaceType(
+      f.a,
+      Nullability.nonNullable,
+      new DartTypeList(f.intType),
+    );
+    var a_int_nullable = new InterfaceType(
+      f.a,
+      Nullability.nullable,
+      new DartTypeList(f.intType),
+    );
+
+    // Interface types.
+    expect(hierarchy.asInstanceOf(f.bType, f.a), a_int);
+    expect(hierarchy.asInstanceOf(f.bNullableType, f.a), a_int_nullable);
+    expect(hierarchy.asInstanceOf(f.bType, f.c), isNull);
+
+    // Type parameter types and intersection types.
+    expect(hierarchy.asInstanceOf(f.xType, f.a), a_int);
+    expect(hierarchy.asInstanceOf(f.yType, f.a), a_int);
+    expect(hierarchy.asInstanceOf(f.xNullableType, f.a), a_int_nullable);
+    expect(hierarchy.asInstanceOf(f.xType, f.c), isNull);
+    expect(hierarchy.asInstanceOf(f.zType, f.a), isNull);
+    expect(hierarchy.asInstanceOf(f.zAndBType, f.a), a_int);
+
+    // Types that aren't type declaration types.
+    for (var type in f.nonTypeDeclarationTypes) {
+      expect(hierarchy.asInstanceOf(type, f.a), isNull);
+    }
+  }
+
+  void test_typeArgumentsAsInstanceOf() {
+    var f = _setUpAsInstanceOfTest();
+    var int_ = new DartTypeList(f.intType);
+
+    // Interface types.
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.bType, f.a), int_);
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.bNullableType, f.a), int_);
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.bType, f.c), isNull);
+
+    // Type parameter types and intersection types.
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.xType, f.a), int_);
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.yType, f.a), int_);
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.xNullableType, f.a), int_);
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.xType, f.c), isNull);
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.zType, f.a), isNull);
+    expect(hierarchy.typeArgumentsAsInstanceOf(f.zAndBType, f.a), int_);
+
+    // Types that aren't type declaration types.
+    for (var type in f.nonTypeDeclarationTypes) {
+      expect(hierarchy.typeArgumentsAsInstanceOf(type, f.a), isNull);
+    }
+  }
+
+  /// Sets up the classes and types used by [test_asInstanceOf] and
+  /// [test_typeArgumentsAsInstanceOf]:
+  ///
+  ///     class A<T> {}
+  ///     class B extends A<int> {}
+  ///     class C {}
+  ///     X extends B, Y extends X, Z extends Object?
+  ({
+    InterfaceType intType,
+    Class a,
+    Class c,
+    InterfaceType bType,
+    InterfaceType bNullableType,
+    TypeParameterType xType,
+    TypeParameterType xNullableType,
+    TypeParameterType yType,
+    TypeParameterType zType,
+    IntersectionType zAndBType,
+    List<DartType> nonTypeDeclarationTypes,
+  })
+  _setUpAsInstanceOfTest() {
+    var int = coreTypes.intNonNullableRawType;
+    var a = addGenericClass('A', ['T']);
+    var b = addClass(
+      new Class(
+        name: 'B',
+        supertype: new Supertype(a, new DartTypeList(int)),
+        fileUri: library.fileUri,
+      ),
+    );
+    var c = addClass(
+      new Class(name: 'C', supertype: objectSuper, fileUri: library.fileUri),
+    );
+
+    _assertTestLibraryText('''
+class A<T? = dynamic> {}
+class B extends self::A<core::int> {}
+class C {}
+''');
+
+    var bType = new InterfaceType(b, Nullability.nonNullable);
+    var x = new TypeParameter('X', bType, bType);
+    var xType = new TypeParameterType(x, Nullability.nonNullable);
+    var y = new TypeParameter('Y', xType, xType);
+    var z = new TypeParameter(
+      'Z',
+      coreTypes.objectNullableRawType,
+      const DynamicType(),
+    );
+    var zType = new TypeParameterType(z, Nullability.undetermined);
+    return (
+      intType: int,
+      a: a,
+      c: c,
+      bType: bType,
+      bNullableType: new InterfaceType(b, Nullability.nullable),
+      xType: xType,
+      xNullableType: new TypeParameterType(x, Nullability.nullable),
+      yType: new TypeParameterType(y, Nullability.nonNullable),
+      zType: zType,
+      zAndBType: new IntersectionType(zType, bType),
+      nonTypeDeclarationTypes: [
+        const DynamicType(),
+        new FunctionType(DartTypeList.empty, int, Nullability.nonNullable),
+        new FutureOrType(int, Nullability.nonNullable),
+        const NullType(),
+      ],
     );
   }
 

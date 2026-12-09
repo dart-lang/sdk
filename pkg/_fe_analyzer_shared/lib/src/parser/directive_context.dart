@@ -13,11 +13,20 @@ class DirectiveContext {
 
   DirectiveState state = DirectiveState.Unknown;
 
+  /// Whether the file starts with `part of`.
+  ///
+  /// Unlike [state], which is [DirectiveState.PartOf] only until the next
+  /// directive or declaration, this stays `true` to the end of the file.
+  bool _isPart = false;
+
+  /// The script tag of the file, until it is reported.
+  Token? _scriptTag;
+
   new({required this.isEnhancedPartsFeatureEnabled});
 
   void checkScriptTag(Parser parser, Token token) {
-    if (state == DirectiveState.Unknown) {
-      state = DirectiveState.Script;
+    if (state == DirectiveState.Unknown && _scriptTag == null) {
+      _scriptTag = token;
       return;
     }
     // The scanner only produces the SCRIPT_TAG
@@ -26,15 +35,17 @@ class DirectiveContext {
   }
 
   void checkDeclaration() {
-    if (state != DirectiveState.PartOf) {
-      state = DirectiveState.Declarations;
+    // Without enhanced parts, any directive after `part of` is an error,
+    // whether or not declarations are between them.
+    if (state == DirectiveState.PartOf && !isEnhancedPartsFeatureEnabled) {
+      return;
     }
+    state = DirectiveState.Declarations;
   }
 
   void checkExport(Parser parser, Token token) {
     switch (state) {
       case DirectiveState.Unknown:
-      case DirectiveState.Script:
       case DirectiveState.Library:
       case DirectiveState.ImportAndExport:
         state = DirectiveState.ImportAndExport;
@@ -54,7 +65,6 @@ class DirectiveContext {
   void checkImport(Parser parser, Token token) {
     switch (state) {
       case DirectiveState.Unknown:
-      case DirectiveState.Script:
       case DirectiveState.Library:
       case DirectiveState.ImportAndExport:
         state = DirectiveState.ImportAndExport;
@@ -77,10 +87,10 @@ class DirectiveContext {
       return;
     }
     // Recovery
-    if (state == DirectiveState.Library) {
+    if (_isPart) {
+      parser.reportRecoverableError(token, diag.partWithLibraryDirective);
+    } else if (state == DirectiveState.Library) {
       parser.reportRecoverableError(token, diag.multipleLibraryDirectives);
-    } else if (state == DirectiveState.PartOf) {
-      parser.reportRecoverableError(token, diag.nonPartOfDirectiveInPart);
     } else {
       parser.reportRecoverableError(token, diag.libraryDirectiveNotFirst);
     }
@@ -89,14 +99,13 @@ class DirectiveContext {
   void checkPart(Parser parser, Token token) {
     switch (state) {
       case DirectiveState.Unknown:
-      case DirectiveState.Script:
       case DirectiveState.Library:
       case DirectiveState.ImportAndExport:
       case DirectiveState.Part:
         state = DirectiveState.Part;
       case DirectiveState.PartOf:
         if (isEnhancedPartsFeatureEnabled) {
-          state = DirectiveState.ImportAndExport;
+          state = DirectiveState.Part;
         } else {
           parser.reportRecoverableError(token, diag.nonPartOfDirectiveInPart);
         }
@@ -106,14 +115,26 @@ class DirectiveContext {
   }
 
   void checkPartOf(Parser parser, Token token) {
+    if (_scriptTag case Token scriptTag?) {
+      _scriptTag = null;
+      parser.reportRecoverableError(scriptTag, diag.scriptTagInPartFile);
+    }
+
     if (state == DirectiveState.Unknown) {
       state = DirectiveState.PartOf;
+      _isPart = true;
       return;
     }
     // Recovery
-    if (state == DirectiveState.PartOf) {
+    if (_isPart) {
       parser.reportRecoverableError(token, diag.partOfTwice);
+    } else if (state == DirectiveState.Declarations) {
+      parser.reportRecoverableError(token, diag.directiveAfterDeclaration);
+    } else if (isEnhancedPartsFeatureEnabled) {
+      parser.reportRecoverableError(token, diag.partOfDirectiveNotFirst);
     } else {
+      // Without enhanced parts, moving the part-of directive first is not
+      // enough, because a part can't have any other directives.
       parser.reportRecoverableError(token, diag.nonPartOfDirectiveInPart);
     }
   }
@@ -124,7 +145,6 @@ class DirectiveContext {
 
 enum DirectiveState {
   Unknown,
-  Script,
   Library,
   ImportAndExport,
   Part,

@@ -60,6 +60,7 @@ void f(Future<void> future) {
 
   test_closureIsArgument_namedOptional() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 void f(C c) {
   c.map(({e}) => e?.isEven);
 }
@@ -71,6 +72,7 @@ class C {
 
   test_closureIsArgument_optionalNullable() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 void f(C c) {
   c.map(([e]) => e?.isEven);
 }
@@ -82,6 +84,7 @@ class C {
 
   test_closureIsArgument_optionalWithDefault() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 void f(C c) {
   c.map(({e = 7}) => e?.isEven);
 }
@@ -93,6 +96,7 @@ class C {
 
   test_closureIsArgument_parameterIsTyped_dynamic() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 void f(C c) {
   c.map((dynamic p) => p);
 }
@@ -104,6 +108,7 @@ class C {
 
   test_closureIsArgument_parameterIsTyped_functionType() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(List<int Function(int)> list) {
   list.map(([!int p(int x)!]) => p(0));
 }
@@ -112,6 +117,7 @@ void f(List<int Function(int)> list) {
 
   test_closureIsArgument_parameterIsTyped_namedRequired() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(C c) {
   c.map(({required [!int!] p}) => p);
 }
@@ -123,6 +129,7 @@ class C {
 
   test_closureIsArgument_parameterIsTyped_optionalNullable() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(C c) {
   c.map(([[!int?!] p]) => p);
 }
@@ -134,6 +141,7 @@ class C {
 
   test_closureIsArgument_parameterIsTyped_optionalWithDefault() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f(C c) {
   c.map(([[!int!] p = 0]) => p);
 }

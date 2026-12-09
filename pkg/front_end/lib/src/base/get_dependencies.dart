@@ -63,8 +63,8 @@ Future<List<Uri>> getDependencies(
       uriTranslator,
     );
 
-    kernelTarget.setEntryPoints(<Uri>[script]);
     dillTarget.buildOutlines();
+    await kernelTarget.setEntryPoints(<Uri>[script]);
     await kernelTarget.loader.buildOutlines();
     return new List<Uri>.of(tracker.dependencies);
   });

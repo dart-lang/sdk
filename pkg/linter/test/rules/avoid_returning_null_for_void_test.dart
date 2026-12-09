@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:linter/src/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -16,6 +17,25 @@ void main() {
 class AvoidReturningNullForVoidTest extends LintRuleTest {
   @override
   String get lintRule => 'avoid_returning_null_for_void';
+
+  test_closure_blockBody_returnNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+void Function() f = () {
+  [!return null;!]
+};
+''', code: diag.avoidReturningNullForVoidFromFunction);
+  }
+
+  test_closure_nonVoid_inVoidFunction_returnNull() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  int? Function() g = () {
+    return null;
+  };
+  g();
+}
+''');
+  }
 
   test_function_async_returnsFutureVoid_blockBody_returnNull() async {
     await assertDiagnosticsFromMarkup(r'''
@@ -92,6 +112,16 @@ void f() => nullFromGetter;
 ''');
   }
 
+  test_getter_inClass_blockBody_returnNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  void get g {
+    [!return null;!]
+  }
+}
+''', code: diag.avoidReturningNullForVoidFromMethod);
+  }
+
   test_localFunction_async_returnsFutureVoid_blockBody_returnNull() async {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
@@ -116,6 +146,29 @@ void f() {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
   void g() [!=> null;!]
+}
+''');
+  }
+
+  test_localFunction_inNonVoidFunction_blockBody_returnNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+int f() {
+  void g() {
+    [!return null;!]
+  }
+  g();
+  return 0;
+}
+''', code: diag.avoidReturningNullForVoidFromFunction);
+  }
+
+  test_localFunction_nonVoid_inVoidFunction_returnNull() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  int? g() {
+    return null;
+  }
+  g();
 }
 ''');
   }
@@ -170,6 +223,26 @@ mixin M {
 ''');
   }
 
+  test_operator_inClass_blockBody_returnNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  void operator +(int other) {
+    [!return null;!]
+  }
+}
+''', code: diag.avoidReturningNullForVoidFromMethod);
+  }
+
+  test_setter_inClass_blockBody_returnNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  set s(int value) {
+    [!return null;!]
+  }
+}
+''', code: diag.avoidReturningNullForVoidFromMethod);
+  }
+
   test_staticMethod_inClass_blockBody_returnNull() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -178,5 +251,21 @@ class C {
   }
 }
 ''');
+  }
+
+  test_topLevelGetter_blockBody_returnNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+void get g {
+  [!return null;!]
+}
+''', code: diag.avoidReturningNullForVoidFromFunction);
+  }
+
+  test_topLevelSetter_blockBody_returnNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+set s(int value) {
+  [!return null;!]
+}
+''', code: diag.avoidReturningNullForVoidFromFunction);
   }
 }

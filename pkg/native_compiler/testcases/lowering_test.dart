@@ -123,6 +123,31 @@ void nestedFunctionTypeParameters2<S>() {
   nested1();
 }
 
+class G<T> {
+  void defaultFunctionTypeArguments<U>() {
+    void local1<V>() {
+      print(V);
+    }
+
+    void local2<V extends T>() {
+      print(V);
+    }
+
+    void local3<V extends List<U>>() {
+      print(V);
+    }
+
+    void local4<V extends Map<T, U>, W extends V>() {
+      print(W);
+    }
+
+    print(local1);
+    print(local2);
+    print(local3);
+    print(local4);
+  }
+}
+
 class D<S, T> {}
 
 class E<T, U> extends D<String, T> {}
@@ -145,5 +170,51 @@ void instantiateClosures<T1, T2>(
   int Function(T2) baz = bar;
   print(baz);
 }
+
+void lateLocalVar1(bool c1, bool c2) {
+  late int i;
+  if (c1) {
+    i = 10;
+  }
+  if (c2) {
+    print(i);
+  }
+}
+
+void lateLocalVar2(bool c1, bool c2) {
+  late final int i;
+  if (c1) {
+    i = 10;
+  }
+  if (c2) {
+    i = 20;
+  }
+  print(i);
+}
+
+void lateLocalVar3(bool c1, bool c2) {
+  int Function()? init;
+  late final int i = init?.call() ?? 10;
+  init = () {
+    init = null;
+    print(i);
+    return 20;
+  };
+  print(i);
+}
+
+void interruptCheckInLoops(int n) {
+  for (var i = 0; i < n; ++i) {
+    for (var j = 0; j < i; ++j) {
+      print(j);
+    }
+  }
+  for (;;) {}
+}
+
+// Call is introduced by lowering.
+String interruptCheckInEntryBlock(Object o) => '$o';
+
+int noInterruptCheckWithoutCalls(int x) => x + 1;
 
 void main() {}

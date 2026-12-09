@@ -34,11 +34,11 @@ extension Extension on core::int {
   static field _field = test::Extension|_field;
 }
 static field core::int Extension|_field = #C2 /* from org-dartlang-testcase:///patch_lib.dart */;
+static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#method(lowered final core::int #this) → () → core::int
+  return () → core::int => test::Extension|method(#this);
 @#C1
 static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|method(lowered final core::int #this) → core::int
   return #C2;
-static extension-member method /* from org-dartlang-testcase:///patch_lib.dart */ Extension|get#method(lowered final core::int #this) → () → core::int
-  return () → core::int => test::Extension|method(#this);
 
 library;
 import self as self2;

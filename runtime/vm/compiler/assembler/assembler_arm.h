@@ -470,6 +470,7 @@ class Assembler : public AssemblerBase {
   void Breakpoint() override { bkpt(0); }
 
   void StoreStoreFence() override { dmb_ishst(); }
+  void ReadReadFence() override { dmb_ish(); }
 
   // Data-processing instructions.
   void and_(Register rd, Register rn, Operand o, Condition cond = AL);
@@ -743,9 +744,11 @@ class Assembler : public AssemblerBase {
   void vabss(SRegister sd, SRegister sm, Condition cond = AL);
   void vabsd(DRegister dd, DRegister dm, Condition cond = AL);
   void vabsqs(QRegister qd, QRegister qm);
+  void vabsqi(QRegister qd, QRegister qm);
   void vnegs(SRegister sd, SRegister sm, Condition cond = AL);
   void vnegd(DRegister dd, DRegister dm, Condition cond = AL);
   void vnegqs(QRegister qd, QRegister qm);
+  void vnegqi(QRegister qd, QRegister qm);
   void vsqrts(SRegister sd, SRegister sm, Condition cond = AL);
   void vsqrtd(DRegister dd, DRegister dm, Condition cond = AL);
 

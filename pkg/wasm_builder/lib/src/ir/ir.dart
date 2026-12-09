@@ -44,6 +44,7 @@ export 'type.dart'
         HeapType,
         NumType,
         PackedType,
+        RecGroup,
         RefType,
         StorageType,
         StructType,

@@ -5,13 +5,13 @@
 import 'type.dart';
 
 class Types {
-  /// Types defined in this module.
-  final List<List<DefType>> recursionGroups;
+  /// Recursion groups defined in this module, in valid topological order.
+  final List<RecGroup> groups;
 
-  late final List<DefType> defined;
+  /// Flat list of all types in [groups], indexed by their Wasm type index.
+  final List<DefType> defined;
 
-  Types(this.recursionGroups)
-    : defined = recursionGroups.expand((g) => g).toList();
+  Types(this.groups) : defined = [for (final group in groups) ...group.types];
 
   DefType operator [](int index) => defined[index];
 

@@ -1,0 +1,2 @@
+import 'part_of_multiple_name_clash_in_one_lib1.dart';
+import 'part_of_multiple_name_clash_in_one_lib2.dart';

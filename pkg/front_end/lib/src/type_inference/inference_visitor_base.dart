@@ -11,7 +11,10 @@ import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
 import 'package:front_end/src/codes/diagnostic.dart' as diag;
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart'
-    show ClassHierarchyBase, ClassHierarchyMembers;
+    show
+        ClassHierarchyBase,
+        ClassHierarchyBaseDartTypeExtension,
+        ClassHierarchyMembers;
 import 'package:kernel/core_types.dart' show CoreTypes;
 import 'package:kernel/names.dart';
 import 'package:kernel/src/bounds_checks.dart'
@@ -29,9 +32,9 @@ import '../base/messages.dart';
 import '../base/problems.dart' show internalProblem, unhandled;
 import '../builder/declaration_builders.dart';
 import '../builder/member_builder.dart';
-import '../kernel/assigned_variables_impl.dart';
 import '../kernel/constructor_tearoff_lowering.dart';
 import '../kernel/external_ast_helper.dart' as extern;
+import '../kernel/flow_analysis_pre_pass_impl.dart';
 import '../kernel/hierarchy/class_member.dart';
 import '../kernel/internal_ast.dart';
 import '../kernel/kernel_helper.dart';
@@ -60,75 +63,7 @@ import 'type_schema_environment.dart'
         AllTypeParameterEliminator,
         TypeSchemaEnvironment;
 
-/// Given an [InternalFunctionExpression], computes a set whose elements consist
-/// of (a) an integer corresponding to the zero-based index of each positional
-/// parameter of the function expression that has an explicit type annotation,
-/// and (b) a string corresponding to the name of each named parameter of the
-/// function expression that has an explicit type annotation.
-Set<Object> _computeExplicitlyTypedParameterSet(
-  InternalFunctionExpression functionExpression,
-) {
-  Set<Object> result = {};
-  int unnamedParameterIndex = 0;
-  for (InternalVariable positionalParameter
-      in functionExpression.function.positionalParameters) {
-    int key = unnamedParameterIndex++;
-    if (!positionalParameter.isImplicitlyTyped) {
-      result.add(key);
-    }
-  }
-  for (InternalVariable namedParameter
-      in functionExpression.function.namedParameters) {
-    String key = namedParameter.cosmeticName!;
-    if (!namedParameter.isImplicitlyTyped) {
-      result.add(key);
-    }
-  }
-  return result;
-}
-
-/// Given an function type, computes a map based on the parameters whose keys
-/// are either the parameter name (for named parameters) or the zero-based
-/// integer index (for unnamed parameters), and whose values are the parameter
-/// types.
-Map<Object, DartType> _computeParameterMap(FunctionType functionType) => {
-  for (int i = 0; i < functionType.positionalParameters.length; i++)
-    i: functionType.positionalParameters[i],
-  for (NamedType namedType in functionType.namedParameters)
-    namedType.name: namedType.type,
-};
-
-/// Enum denoting the kinds of contravariance check that might need to be
-/// inserted for a method call.
-enum MethodContravarianceCheckKind {
-  /// No contravariance check is needed.
-  none,
-
-  /// The return value from the method call needs to be checked.
-  checkMethodReturn,
-
-  /// The method call needs to be desugared into a getter call, followed by an
-  /// "as" check, followed by an invocation of the resulting function object.
-  checkGetterReturn,
-}
-
-Expression _hoist(
-  Expression expression,
-  DartType type,
-  List<CachedExpression>? hoistedExpressions,
-) {
-  if (hoistedExpressions != null &&
-      !isThisExpression(expression) &&
-      expression is! FunctionExpression) {
-    CachedExpression hoistedExpression = extern.createCachedExpression(
-      expression: expression,
-      type: type,
-    );
-    hoistedExpressions.add(hoistedExpression);
-    return extern.createVariableGet(hoistedExpression.variable);
-  }
-  return expression;
-}
+part 'inference_helpers.dart';
 
 abstract class InferenceVisitorBase implements InferenceVisitor {
   final TypeInferrerImpl _inferrer;
@@ -148,7 +83,8 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   bool get isClosureContextLoweringEnabled =>
       _inferrer.libraryBuilder.loader.isClosureContextLoweringEnabled;
 
-  AssignedVariablesImpl get assignedVariables => _inferrer.assignedVariables;
+  FlowAnalysisPrePassImpl get flowAnalysisPrePass =>
+      _inferrer.flowAnalysisPrePass;
 
   InterfaceType? get thisType => _inferrer.thisType;
 
@@ -384,6 +320,8 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   ///
   /// [assignedNode] is the internal node for the expression that is being
   /// checked for assignability.
+  ///
+  /// Errors are reported use using [errorTemplates].
   Expression ensureAssignable(
     DartType expectedType,
     DartType expressionType,
@@ -393,13 +331,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     DartType? runtimeCheckedType,
     bool isVoidAllowed = false,
     bool coerceExpression = true,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    errorTemplate,
+    AssignabilityErrors errorTemplates = invalidAssignment,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
@@ -411,7 +343,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       runtimeCheckedType: runtimeCheckedType,
       isVoidAllowed: isVoidAllowed,
       coerceExpression: coerceExpression,
-      errorTemplate: errorTemplate,
+      errorTemplates: errorTemplates,
       whyNotPromoted: whyNotPromoted,
       assignedNode: assignedNode,
     ).expression;
@@ -422,7 +354,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   /// If the expression is assignable without coercion, [inferenceResult]
   /// is returned unchanged. If no coercion is possible for the given types,
   /// `null` is returned.
-  ExpressionInferenceResult? coerceExpressionForAssignment(
+  CoercionResult? coerceExpressionForAssignment(
     DartType contextType,
     ExpressionInferenceResult inferenceResult, {
     int? fileOffset,
@@ -446,22 +378,30 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       internalNodeForTesting: internalNodeForTesting,
     );
 
+    CoercionResult? coercionResult;
     if (assignabilityResult.needsTearOff) {
       TypedTearoff typedTearoff = _tearOffCall(
         inferenceResult.expression,
         inferenceResult.inferredType,
         fileOffset,
       );
-      inferenceResult = new ExpressionInferenceResult(
+      coercionResult = new CoercionResult(
+        new ExpressionInferenceResult(
+          typedTearoff.tearoffType,
+          typedTearoff.tearoff,
+        ),
         typedTearoff.tearoffType,
-        typedTearoff.tearoff,
       );
     }
-    if (assignabilityResult.implicitInstantiation != null) {
-      inferenceResult = _applyImplicitInstantiation(
-        assignabilityResult.implicitInstantiation,
-        inferenceResult.inferredType,
-        inferenceResult.expression,
+    ImplicitInstantiation? implicitInstantiation =
+        assignabilityResult.implicitInstantiation;
+    if (implicitInstantiation != null) {
+      coercionResult = new CoercionResult(
+        _applyImplicitInstantiation(
+          implicitInstantiation,
+          coercionResult?.result ?? inferenceResult,
+        ),
+        implicitInstantiation.instantiatedType,
       );
     }
 
@@ -469,7 +409,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     Expression expression = inferenceResult.expression;
     switch (assignabilityResult.kind) {
       case AssignabilityKind.assignable:
-        return inferenceResult;
+        return coercionResult;
       case AssignabilityKind.assignableCast:
         // Insert an implicit downcast.
         Expression asExpression =
@@ -478,10 +418,9 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
               ..isForDynamic = expressionType is DynamicType
               ..fileOffset = fileOffset;
         storeExpressionInfo(asExpression, getExpressionInfo(expression));
-        return new ExpressionInferenceResult(
-          expressionType,
-          asExpression,
-          postCoercionType: initialContextType,
+        return new CoercionResult(
+          new ExpressionInferenceResult(expressionType, asExpression),
+          initialContextType,
         );
       case AssignabilityKind.unassignable:
         // Error: not assignable.  Perform error recovery.
@@ -496,7 +435,8 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     }
   }
 
-  /// Performs assignability checks on an expression
+  /// Performs assignability checks on an expression, reporting any error using
+  /// [errorTemplates].
   ///
   /// [inferenceResult.expression] of type [inferenceResult.inferredType] is
   /// checked for assignability to [contextType]. The errors are reported on the
@@ -517,18 +457,10 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     DartType? runtimeCheckedType,
     bool isVoidAllowed = false,
     bool isCoercionAllowed = true,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    errorTemplate,
+    AssignabilityErrors errorTemplates = invalidAssignment,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
-    errorTemplate ??= diag.invalidAssignmentError;
-
     fileOffset ??= inferenceResult.expression.fileOffset;
     contextType = computeGreatestClosure(contextType);
 
@@ -554,15 +486,13 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     }
     if (assignabilityResult.implicitInstantiation != null) {
       inferenceResult = _applyImplicitInstantiation(
-        assignabilityResult.implicitInstantiation,
-        inferenceResult.inferredType,
-        inferenceResult.expression,
+        assignabilityResult.implicitInstantiation!,
+        inferenceResult,
       );
     }
 
     DartType expressionType = inferenceResult.inferredType;
     Expression expression = inferenceResult.expression;
-    DartType? postCoercionType = inferenceResult.postCoercionType;
     Expression? result;
     switch (assignabilityResult.kind) {
       case AssignabilityKind.assignable:
@@ -575,7 +505,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
           expression: expression,
           expressionType: expressionType,
           contextType: contextType,
-          message: errorTemplate.withArguments(
+          message: errorTemplates.regular.withArguments(
             actualType: expressionType,
             expectedType: declaredContextType ?? contextType,
           ),
@@ -599,6 +529,21 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
         result = _wrapTearoffErrorExpression(expression, contextType);
         break;
       case AssignabilityKind.unassignableNullability:
+        // If the expression can only be `null` (`Null`, `Never?`, or a type
+        // parameter bounded by one of these), the problem isn't that a
+        // non-null value might be `null`, so a nullability-specific message
+        // would be misleading; use [errorTemplate] instead.
+        Template<
+          Message Function({
+            required DartType actualType,
+            required DartType expectedType,
+          })
+        >
+        template =
+            errorTemplates.nullability != null &&
+                !coreTypes.isNull(expressionType.nonTypeParameterBound)
+            ? errorTemplates.nullability!
+            : errorTemplates.regular;
         if (expressionType == assignabilityResult.subtype &&
             contextType == assignabilityResult.supertype &&
             expression is! NullLiteral &&
@@ -610,7 +555,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
             expression: expression,
             expressionType: expressionType,
             contextType: contextType,
-            message: errorTemplate.withArguments(
+            message: template.withArguments(
               actualType: expressionType,
               expectedType: declaredContextType ?? contextType,
             ),
@@ -627,7 +572,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
             expression: expression,
             expressionType: expressionType,
             contextType: contextType,
-            message: errorTemplate.withArguments(
+            message: template.withArguments(
               actualType: expressionType,
               expectedType: declaredContextType ?? contextType,
             ),
@@ -639,11 +584,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
 
     if (result != null) {
       storeExpressionInfo(result, getExpressionInfo(expression));
-      return new ExpressionInferenceResult(
-        expressionType,
-        result,
-        postCoercionType: postCoercionType,
-      );
+      return new ExpressionInferenceResult(expressionType, result);
     } else {
       return inferenceResult;
     }
@@ -663,13 +604,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     DartType? runtimeCheckedType,
     bool isVoidAllowed = false,
     bool coerceExpression = true,
-    Template<
-      Message Function({
-        required DartType actualType,
-        required DartType expectedType,
-      })
-    >?
-    errorTemplate,
+    AssignabilityErrors errorTemplates = invalidAssignment,
     Map<SharedTypeView, NonPromotionReason> Function()? whyNotPromoted,
     required InternalNode assignedNode,
   }) {
@@ -683,7 +618,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
         isVoidAllowed: isVoidAllowed,
         coerceExpression: coerceExpression,
         internalNodeForTesting: assignedNode,
-      );
+      )?.result;
       if (coercionResult != null) {
         return coercionResult;
       }
@@ -697,7 +632,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       runtimeCheckedType: runtimeCheckedType,
       isVoidAllowed: isVoidAllowed,
       isCoercionAllowed: coerceExpression,
-      errorTemplate: errorTemplate,
+      errorTemplates: errorTemplates,
       whyNotPromoted: whyNotPromoted,
       assignedNode: assignedNode,
     );
@@ -1627,14 +1562,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   }
 
   DartType? getDerivedTypeArgumentOf(DartType type, Class class_) {
-    if (type is TypeDeclarationType) {
-      List<DartType>? typeArgumentsAsInstanceOfClass = hierarchyBuilder
-          .getTypeArgumentsAsInstanceOf(type, class_);
-      if (typeArgumentsAsInstanceOfClass != null) {
-        return typeArgumentsAsInstanceOfClass[0];
-      }
-    }
-    return null;
+    return hierarchyBuilder.typeArgumentsAsInstanceOf(type, class_)?[0];
   }
 
   DartType getTypeArgumentOf(DartType type, Class class_) {
@@ -1971,6 +1899,14 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
         }
         for (int j = 0; j < stage.length; j++) {
           _DeferredArgumentInfo deferredArgument = stage[j];
+          if (actualArguments.isSyntacticArgumentList) {
+            // Synthesized argument lists (e.g., for an operator invoked on
+            // `super`) aren't recorded by the pre-traversal, so `writtenAfter`
+            // isn't adjusted for them. This is conservative.
+            flowAnalysis.deferredFunctionLiteralArgument(
+              deferredArgument.unparenthesizedExpression,
+            );
+          }
           ExpressionInferenceResult result = inferArgument(deferredArgument);
           DartType inferredType = result.inferredType;
           Expression expression = result.expression;
@@ -2100,10 +2036,11 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
               argumentResult,
               isVoidAllowed: expectedType is VoidType,
               internalNodeForTesting: argumentInfo.argument,
-            );
+            )?.result;
 
         if (coercionResult != null) {
           argumentResult = coercionResult;
+          argumentInfo.hasBeenCoerced = true;
           argumentInfo.inferredExpression = argumentResult.expression;
 
           // Feed the coercion result back to the inference.
@@ -2179,14 +2116,25 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
         DartType expectedType = argumentInfo.computeInferredFormalType(
           instantiator,
         );
-        argumentResultToCheck = reportAssignabilityErrors(
-          expectedType,
-          argumentResultToCheck,
-          isVoidAllowed: expectedType is VoidType,
-          isCoercionAllowed: argumentInfo.coerceExpression,
-          errorTemplate: diag.argumentTypeNotAssignable,
-          assignedNode: argumentInfo.argument,
-        );
+        if (argumentInfo.hasBeenCoerced) {
+          argumentResultToCheck = reportAssignabilityErrors(
+            expectedType,
+            argumentResultToCheck,
+            isVoidAllowed: expectedType is VoidType,
+            isCoercionAllowed: argumentInfo.coerceExpression,
+            errorTemplates: argumentTypeNotAssignable,
+            assignedNode: argumentInfo.argument,
+          );
+        } else {
+          argumentResultToCheck = ensureAssignableResult(
+            expectedType,
+            argumentResultToCheck,
+            isVoidAllowed: expectedType is VoidType,
+            coerceExpression: argumentInfo.coerceExpression,
+            assignedNode: argumentInfo.argument,
+            errorTemplates: argumentTypeNotAssignable,
+          );
+        }
 
         argumentInfo.inferredExpression = argumentResultToCheck.expression;
       }
@@ -4859,100 +4807,116 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     return null;
   }
 
-  /// Infers [iterable] as the iterable of a for-in loop with the given
-  /// [elementType].
-  ExpressionInferenceResult inferForInIterable(
-    InternalExpression iterable,
-    DartType elementType, {
+  /// Infers the [declaredVariable] occurring as the element in for-in header
+  /// with the given [iterable].
+  ///
+  /// [computeLoopVariable] computes the variable used in the encoding given its
+  /// inferred type.
+  ///
+  /// [computeEncoding] computes the encoding of the for-in element given the
+  /// loop-variable computed by [computeLoopVariable].
+  ///
+  /// [inferBody] is called to infer the loop body, inside the loop.
+  ForInData inferForInHeader({
+    required InternalNode node,
+    required InternalVariable? declaredVariable,
+    required DartType elementTypeContext,
+    required InternalExpression iterable,
+    required DeclaredVariable Function(DartType) computeLoopVariable,
+    required ForInEncoding Function(DeclaredVariable) computeEncoding,
+    required void Function() inferBody,
     required bool isAsync,
   });
 
   /// Infers the [pattern] occurring as the element in for-in header with the
   /// given [iterable].
+  ///
+  /// [inferBody] is called to infer the loop body, inside the loop and after
+  /// the pattern is matched.
   PatternForInData inferPatternForInHeader({
     required InternalNode node,
     required InternalPattern pattern,
     required InternalExpression iterable,
     required bool isAsync,
     required int inOffset,
+    required void Function() inferBody,
   });
 
   ExpressionInferenceResult _applyImplicitInstantiation(
-    ImplicitInstantiation? implicitInstantiation,
-    DartType tearOffType,
-    Expression expression,
+    ImplicitInstantiation implicitInstantiation,
+    ExpressionInferenceResult expressionInferenceResult,
   ) {
-    if (implicitInstantiation != null) {
-      FunctionType uninstantiatedType = implicitInstantiation.functionType;
+    DartType tearOffType = expressionInferenceResult.inferredType;
+    Expression expression = expressionInferenceResult.expression;
+    FunctionType uninstantiatedType = implicitInstantiation.functionType;
 
-      DartTypeList typeArguments = implicitInstantiation.typeArguments;
-      checkBoundsInInstantiation(
-        uninstantiatedType,
-        typeArguments,
-        expression.fileOffset,
-        inferred: true,
+    DartTypeList typeArguments = implicitInstantiation.typeArguments;
+    checkBoundsInInstantiation(
+      uninstantiatedType,
+      typeArguments,
+      expression.fileOffset,
+      inferred: true,
+    );
+
+    if (expression is TypedefTearOff) {
+      FunctionTypeInstantiator instantiator =
+          new FunctionTypeInstantiator.fromIterables(
+            expression.structuralParameters,
+            typeArguments,
+          );
+      final DartTypeList targetTypeArguments = expression.typeArguments;
+      typeArguments = new DartTypeList.generate(
+        targetTypeArguments.length,
+        (i) => instantiator.substitute(targetTypeArguments[i]),
+      );
+      expression = expression.expression;
+    } else {
+      LoweredTypedefTearOff? loweredTypedefTearOff =
+          LoweredTypedefTearOff.fromExpression(expression);
+      if (loweredTypedefTearOff != null) {
+        Substitution substitution = Substitution.fromPairs(
+          loweredTypedefTearOff.typedefTearOff.function.typeParameters,
+          typeArguments,
+        );
+        typeArguments = new DartTypeList.generate(
+          loweredTypedefTearOff.typeArguments.length,
+          (i) => substitution.substituteType(
+            loweredTypedefTearOff.typeArguments[i],
+          ),
+        );
+        expression = loweredTypedefTearOff.targetTearOff;
+      }
+    }
+    tearOffType = implicitInstantiation.instantiatedType;
+    if (uninstantiatedType.isPotentiallyNullable) {
+      // Replace expression with:
+      // `let t = expression in t == null ? null : t<...>`
+      CachedExpression cache = extern.createCachedExpression(
+        expression: expression,
+        type: uninstantiatedType,
       );
 
-      if (expression is TypedefTearOff) {
-        FunctionTypeInstantiator instantiator =
-            new FunctionTypeInstantiator.fromIterables(
-              expression.structuralParameters,
-              typeArguments,
-            );
-        final DartTypeList targetTypeArguments = expression.typeArguments;
-        typeArguments = new DartTypeList.generate(
-          targetTypeArguments.length,
-          (i) => instantiator.substitute(targetTypeArguments[i]),
-        );
-        expression = expression.expression;
-      } else {
-        LoweredTypedefTearOff? loweredTypedefTearOff =
-            LoweredTypedefTearOff.fromExpression(expression);
-        if (loweredTypedefTearOff != null) {
-          Substitution substitution = Substitution.fromPairs(
-            loweredTypedefTearOff.typedefTearOff.function.typeParameters,
-            typeArguments,
-          );
-          typeArguments = new DartTypeList.generate(
-            loweredTypedefTearOff.typeArguments.length,
-            (i) => substitution.substituteType(
-              loweredTypedefTearOff.typeArguments[i],
-            ),
-          );
-          expression = loweredTypedefTearOff.targetTearOff;
-        }
-      }
-      tearOffType = implicitInstantiation.instantiatedType;
-      if (uninstantiatedType.isPotentiallyNullable) {
-        // Replace expression with:
-        // `let t = expression in t == null ? null : t<...>`
-        CachedExpression cache = extern.createCachedExpression(
-          expression: expression,
-          type: uninstantiatedType,
-        );
+      Expression nullCheck = new EqualsNull(
+        new VariableGet(cache.variable)..fileOffset = expression.fileOffset,
+      )..fileOffset = expression.fileOffset;
 
-        Expression nullCheck = new EqualsNull(
-          new VariableGet(cache.variable)..fileOffset = expression.fileOffset,
-        )..fileOffset = expression.fileOffset;
-
-        ConditionalExpression conditional = new ConditionalExpression(
-          nullCheck,
-          extern.createNullLiteral(fileOffset: expression.fileOffset),
-          new Instantiation(
-            new VariableGet(cache.variable, uninstantiatedType.toNonNull()),
-            typeArguments,
-          )..fileOffset = expression.fileOffset,
-          tearOffType,
-        );
-        expression = extern.createLet(
-          cache: cache,
-          body: conditional,
-          fileOffset: expression.fileOffset,
-        );
-      } else {
-        expression = new Instantiation(expression, typeArguments)
-          ..fileOffset = expression.fileOffset;
-      }
+      ConditionalExpression conditional = new ConditionalExpression(
+        nullCheck,
+        extern.createNullLiteral(fileOffset: expression.fileOffset),
+        new Instantiation(
+          new VariableGet(cache.variable, uninstantiatedType.toNonNull()),
+          typeArguments,
+        )..fileOffset = expression.fileOffset,
+        tearOffType,
+      );
+      expression = extern.createLet(
+        cache: cache,
+        body: conditional,
+        fileOffset: expression.fileOffset,
+      );
+    } else {
+      expression = new Instantiation(expression, typeArguments)
+        ..fileOffset = expression.fileOffset;
     }
     return new ExpressionInferenceResult(tearOffType, expression);
   }
@@ -4972,11 +4936,14 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
       context,
       internalNodeForTesting: tearOffNode,
     );
-    return _applyImplicitInstantiation(
-      implicitInstantiation,
-      tearoffType,
-      expression,
-    );
+    ExpressionInferenceResult expressionInferenceResult =
+        new ExpressionInferenceResult(tearoffType, expression);
+    return implicitInstantiation != null
+        ? _applyImplicitInstantiation(
+            implicitInstantiation,
+            expressionInferenceResult,
+          )
+        : expressionInferenceResult;
   }
 
   /// True if the returned [type] has non-covariant occurrences of any of
@@ -5880,66 +5847,6 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   void endFieldInference(ScopeProviderInfo scopeProviderInfo);
 }
 
-/// Describes assignability kind of one type to another.
-enum AssignabilityKind {
-  /// Unconditionally assignable.
-  assignable,
-
-  /// Assignable, but needs an implicit downcast.
-  assignableCast,
-
-  /// Unconditionally unassignable.
-  unassignable,
-
-  /// Trying to use void in an inappropriate context.
-  unassignableVoid,
-
-  /// Unassignable because the tear-off can't be done on the nullable receiver.
-  unassignableCantTearoff,
-
-  /// Unassignable only because of nullability modifiers.
-  unassignableNullability,
-}
-
-class AssignabilityResult {
-  final AssignabilityKind kind;
-  final DartType? subtype; // Can be null.
-  final DartType? supertype; // Can be null.
-  final bool needsTearOff;
-  final ImplicitInstantiation? implicitInstantiation;
-
-  const new(this.kind, {required this.needsTearOff, this.implicitInstantiation})
-    : subtype = null,
-      supertype = null;
-
-  new withTypes(
-    this.kind,
-    this.subtype,
-    this.supertype, {
-    required this.needsTearOff,
-    this.implicitInstantiation,
-  });
-}
-
-/// Convenient way to return both a tear-off expression and its type.
-class TypedTearoff {
-  final DartType tearoffType;
-  final Expression tearoff;
-
-  new(this.tearoffType, this.tearoff);
-}
-
-FunctionType replaceReturnType(FunctionType functionType, DartType returnType) {
-  return new FunctionType(
-    functionType.positionalParameters,
-    returnType,
-    functionType.declaredNullability,
-    requiredParameterCount: functionType.requiredParameterCount,
-    namedParameters: functionType.namedParameters,
-    typeParameters: functionType.typeParameters,
-  );
-}
-
 class _WhyNotPromotedVisitor
     implements
         NonPromotionReasonVisitor<
@@ -6154,509 +6061,5 @@ class _WhyNotPromotedVisitor
             .withLocation(member.fileUri, member.fileOffset, noLength),
       );
     }
-  }
-}
-
-class ImplicitInstantiation {
-  /// The type arguments for the instantiation.
-  final DartTypeList typeArguments;
-
-  /// The function type before the instantiation.
-  final FunctionType functionType;
-
-  /// The function type after the instantiation.
-  final DartType instantiatedType;
-
-  new(this.typeArguments, this.functionType, this.instantiatedType);
-}
-
-/// Information about an invocation argument that needs to be resolved later due
-/// to the fact that it's a function literal and the `inference-update-1`
-/// feature is enabled.
-class _DeferredArgumentInfo extends _ArgumentInfo {
-  /// The unparenthesized argument expression.
-  final InternalFunctionExpression unparenthesizedExpression;
-
-  new({
-    required super.argument,
-    required super.formalType,
-    required this.unparenthesizedExpression,
-  });
-}
-
-/// Extension of the shared [FunctionLiteralDependencies] logic used by the
-/// front end.
-class _FunctionLiteralDependencies
-    extends
-        FunctionLiteralDependencies<
-          StructuralParameter,
-          _ArgumentInfo,
-          _DeferredArgumentInfo
-        > {
-  new(
-    Iterable<_DeferredArgumentInfo> deferredParamInfo,
-    Iterable<StructuralParameter> typeParameters,
-    List<_ArgumentInfo> undeferredParamInfo,
-  ) : super(deferredParamInfo, typeParameters, undeferredParamInfo);
-
-  @override
-  Iterable<StructuralParameter> typeVarsFreeInParamParams(
-    _DeferredArgumentInfo param,
-  ) {
-    DartType type = param.formalType;
-    if (type is FunctionType) {
-      Map<Object, DartType> parameterMap = _computeParameterMap(type);
-      Set<Object> explicitlyTypedParameters =
-          _computeExplicitlyTypedParameterSet(param.unparenthesizedExpression);
-      Set<StructuralParameter> result = {};
-      for (MapEntry<Object, DartType> entry in parameterMap.entries) {
-        if (explicitlyTypedParameters.contains(entry.key)) continue;
-        result.addAll(allFreeTypeParameters(entry.value));
-      }
-      return result;
-    } else {
-      return const [];
-    }
-  }
-
-  @override
-  Iterable<StructuralParameter> typeVarsFreeInParamReturns(
-    _ArgumentInfo param,
-  ) {
-    DartType type = param.formalType;
-    if (type is FunctionType) {
-      return allFreeTypeParameters(type.returnType);
-    } else {
-      return allFreeTypeParameters(type);
-    }
-  }
-}
-
-/// Information about an invocation argument that may or may not have already
-/// been resolved.
-class _ArgumentInfo {
-  /// The actual argument.
-  final Argument argument;
-
-  /// The (unsubstituted) type of the formal parameter corresponding to this
-  /// argument.
-  final DartType formalType;
-
-  /// The actual type of the argument.
-  ///
-  /// Initially we don't have an inferred type, so we fill it in with
-  /// [UnknownType].  Later, when we infer a type, we'll replace it.
-  DartType actualType = const UnknownType();
-
-  /// The (substituted) type of the formal parameter corresponding to this
-  /// argument.
-  DartType computeInferredFormalType(FunctionTypeInstantiator? instantiator) =>
-      instantiator != null ? instantiator.substitute(formalType) : formalType;
-
-  /// If this is an argument to a call to `identical`, this will hold the
-  /// flow analysis information computed during inference.
-  ExpressionInfo? identicalInfo;
-
-  /// The holds the possibly coerced result of the inference.
-  ///
-  /// This is used to check the argument for assignability.
-  ExpressionInferenceResult? argumentInferenceResult;
-
-  /// Set to `true` if this argument is a duplicate named argument.
-  ///
-  /// If `true`, the argument is not included in the output AST.
-  bool isDuplicateNamed = false;
-
-  new({required this.argument, required this.formalType});
-
-  /// Indicates whether this is a named argument.
-  bool get isNamed => argument is NamedArgument;
-
-  /// Returns `true` if the argument expression should be coerced.
-  bool get coerceExpression => !argument.isSuperParameter;
-
-  /// The inferred expression.
-  late Expression inferredExpression;
-}
-
-extension on List<_ArgumentInfo> {
-  (ExpressionList positional, NamedExpressionList named) computeArguments({
-    required List<CachedExpression>? hoistedExpressions,
-    required int hoistingEndIndex,
-  }) {
-    int positionalCount = 0;
-    int namedCount = 0;
-    for (int index = 0; index < length; index++) {
-      _ArgumentInfo argumentInfo = this[index];
-      if (argumentInfo.isDuplicateNamed) {
-        continue;
-      }
-      switch (argumentInfo.argument) {
-        case PositionalArgument():
-          positionalCount++;
-        case NamedArgument():
-          namedCount++;
-      }
-    }
-    ExpressionList positional = new ExpressionList.filled(
-      positionalCount,
-      dummyExpression,
-    );
-    NamedExpressionList named = new NamedExpressionList.filled(
-      namedCount,
-      dummyNamedExpression,
-    );
-    int positionalIndex = 0;
-    int namedIndex = 0;
-    for (int index = 0; index < length; index++) {
-      _ArgumentInfo argumentInfo = this[index];
-      if (argumentInfo.isDuplicateNamed) {
-        continue;
-      }
-      Argument argument = argumentInfo.argument;
-      if (index < hoistingEndIndex) {
-        ExpressionInferenceResult inferenceResult =
-            argumentInfo.argumentInferenceResult!;
-        argumentInfo.inferredExpression = _hoist(
-          inferenceResult.expression,
-          inferenceResult.postCoercionType ?? inferenceResult.inferredType,
-          hoistedExpressions,
-        );
-      }
-      switch (argument) {
-        case PositionalArgument():
-          positional[positionalIndex++] = argumentInfo.inferredExpression;
-        case NamedArgument():
-          named[namedIndex++] = extern.createNamedExpression(
-            argument.name,
-            argumentInfo.inferredExpression,
-            fileOffset: argument.namedExpression.fileOffset,
-          );
-      }
-    }
-    return (positional, named);
-  }
-}
-
-class _ObjectAccessDescriptor {
-  final DartType receiverType;
-  final Name name;
-  final DartType receiverBound;
-  final Class classNode;
-  final bool hasNonObjectMemberAccess;
-  final bool isSetter;
-  final int fileOffset;
-
-  new({
-    required this.receiverType,
-    required this.name,
-    required this.receiverBound,
-    required this.classNode,
-    required this.hasNonObjectMemberAccess,
-    required this.isSetter,
-    required this.fileOffset,
-  });
-
-  /// Returns the [ObjectAccessTarget] corresponding to this descriptor.
-  ObjectAccessTarget findNonExtensionTarget(InferenceVisitorBase visitor) {
-    return _findNonExtensionTargetInternal(visitor, name, isSetter: isSetter);
-  }
-
-  ObjectAccessTarget _findNonExtensionTargetInternal(
-    InferenceVisitorBase visitor,
-    Name name, {
-    required bool isSetter,
-  }) {
-    final DartType receiverBound = this.receiverBound;
-
-    if (receiverBound is InterfaceType) {
-      // This is what happens most often: Skip the other `if`s.
-    } else if (receiverBound is FunctionType && name == callName && !isSetter) {
-      return hasNonObjectMemberAccess
-          ? new ObjectAccessTarget.callFunction(receiverType)
-          : new ObjectAccessTarget.nullableCallFunction(receiverType);
-    } else if (receiverBound is NeverType) {
-      switch (receiverBound.nullability) {
-        case Nullability.nonNullable:
-          Member? interfaceMember = visitor._getInterfaceMember(
-            classNode,
-            name,
-            isSetter,
-          );
-          FunctionType? functionType;
-          if (interfaceMember is Procedure) {
-            // The member exists on `Object` but has a special function type
-            // that we compute here.
-            FunctionNode function = interfaceMember.function;
-            assert(
-              function.namedParameters.isEmpty,
-              "Unexpected named parameters on $classNode member "
-              "$interfaceMember.",
-            );
-            assert(
-              function.typeParameters.isEmpty,
-              "Unexpected type parameters on $classNode member "
-              "$interfaceMember.",
-            );
-            functionType = new FunctionType(
-              new DartTypeList.filledWithDynamic(
-                function.positionalParameters.length,
-              ),
-              const NeverType.nonNullable(),
-              Nullability.nonNullable,
-            );
-          }
-          return new ObjectAccessTarget.never(
-            member: interfaceMember,
-            functionType: functionType,
-          );
-        case Nullability.nullable:
-          // Never? is equivalent to Null.
-          return visitor.findInterfaceMember(
-            const NullType(),
-            name,
-            fileOffset,
-            isSetter: isSetter,
-          );
-        // Coverage-ignore(suite): Not run.
-        case Nullability.undetermined:
-          return internalProblem(
-            diag.internalProblemUnsupportedNullability.withArguments(
-              nullability: "${receiverBound.nullability}",
-              type: receiverBound,
-            ),
-            fileOffset,
-            visitor.libraryBuilder.fileUri,
-          );
-      }
-    } else if (receiverBound is RecordType && !isSetter) {
-      String text = name.text;
-      int? index = tryParseRecordPositionalGetterName(
-        text,
-        receiverBound.positional.length,
-      );
-      if (index != null) {
-        DartType fieldType = receiverBound.positional[index];
-        return hasNonObjectMemberAccess
-            ? new RecordIndexTarget.nonNullable(receiverBound, fieldType, index)
-            : new RecordIndexTarget.nullable(receiverBound, fieldType, index);
-      }
-      for (NamedType field in receiverBound.named) {
-        if (field.name == text) {
-          return hasNonObjectMemberAccess
-              ? new RecordNameTarget.nonNullable(
-                  receiverBound,
-                  field.type,
-                  field.name,
-                )
-              : new RecordNameTarget.nullable(
-                  receiverBound,
-                  field.type,
-                  field.name,
-                );
-        }
-      }
-    } else if (receiverBound is ExtensionType) {
-      ObjectAccessTarget? target = visitor._findExtensionTypeMember(
-        receiverType,
-        receiverBound,
-        name,
-        fileOffset,
-        isSetter: isSetter,
-        hasNonObjectMemberAccess: hasNonObjectMemberAccess,
-      );
-      if (target != null) {
-        return target;
-      }
-    }
-
-    ObjectAccessTarget? target;
-    Member? interfaceMember = visitor._getInterfaceMember(
-      classNode,
-      name,
-      isSetter,
-    );
-    if (interfaceMember != null) {
-      target = new ObjectAccessTarget.interfaceMember(
-        receiverType,
-        interfaceMember,
-        hasNonObjectMemberAccess: hasNonObjectMemberAccess,
-      );
-    } else if (receiverBound is DynamicType) {
-      target = const ObjectAccessTarget.dynamic();
-    } else if (receiverBound is InvalidType) {
-      target = const ObjectAccessTarget.invalid();
-    } else if (receiverBound is InterfaceType &&
-        receiverBound.classNode == visitor.coreTypes.functionClass &&
-        name == callName &&
-        !isSetter) {
-      target = hasNonObjectMemberAccess
-          ? new ObjectAccessTarget.callFunction(receiverType)
-          : new ObjectAccessTarget.nullableCallFunction(receiverType);
-    } else {
-      target = const ObjectAccessTarget.missing();
-    }
-    return target;
-  }
-
-  Name? _complementaryName;
-
-  bool? _complementaryIsSetter;
-
-  void _computeComplementaryNameAndKind() {
-    if (_complementaryName == null) {
-      Name otherName = name;
-      bool otherIsSetter;
-      if (name == indexGetName) {
-        // [] must be checked against []=.
-        otherName = indexSetName;
-        otherIsSetter = false;
-      } else if (name == indexSetName) {
-        // []= must be checked against [].
-        otherName = indexGetName;
-        otherIsSetter = false;
-      } else {
-        otherName = name;
-        otherIsSetter = !isSetter;
-      }
-      _complementaryName = otherName;
-      _complementaryIsSetter = otherIsSetter;
-    }
-  }
-
-  /// Returns `true` if this descriptor has a valid target for the complementary
-  /// getter/setter access corresponding to this descriptor.
-  bool hasComplementaryTarget(InferenceVisitorBase visitor) {
-    _computeComplementaryNameAndKind();
-    Name otherName = _complementaryName!;
-    bool otherIsSetter = _complementaryIsSetter!;
-    ObjectAccessTarget other = _findNonExtensionTargetInternal(
-      visitor,
-      otherName,
-      isSetter: otherIsSetter,
-    );
-    switch (other.kind) {
-      case ObjectAccessTargetKind.instanceMember:
-      case ObjectAccessTargetKind.objectMember:
-      case ObjectAccessTargetKind.superMember:
-      case ObjectAccessTargetKind.callFunction:
-      case ObjectAccessTargetKind.dynamic:
-      case ObjectAccessTargetKind.never:
-      case ObjectAccessTargetKind.invalid:
-      case ObjectAccessTargetKind.ambiguous:
-      case ObjectAccessTargetKind.recordIndexed:
-      case ObjectAccessTargetKind.recordNamed:
-      case ObjectAccessTargetKind.extensionTypeMember:
-      case ObjectAccessTargetKind.extensionTypeRepresentation:
-        return true;
-      case ObjectAccessTargetKind.nullableInstanceMember:
-      case ObjectAccessTargetKind.nullableCallFunction:
-      case ObjectAccessTargetKind.extensionMember:
-      case ObjectAccessTargetKind.nullableExtensionMember:
-      case ObjectAccessTargetKind.missing:
-      case ObjectAccessTargetKind.nullableRecordIndexed:
-      case ObjectAccessTargetKind.nullableRecordNamed:
-      case ObjectAccessTargetKind.nullableExtensionTypeMember:
-      // Coverage-ignore(suite): Not run.
-      case ObjectAccessTargetKind.nullableExtensionTypeRepresentation:
-      // Coverage-ignore(suite): Not run.
-      case ObjectAccessTargetKind.expressionEvaluationParameter:
-        return false;
-    }
-  }
-}
-
-/// Data needed for the inference of a write to an instance property.
-class PropertySetData {
-  final Expression receiver;
-  final DartType receiverType;
-  final DartType writeContext;
-  final ObjectAccessTarget target;
-
-  new({
-    required this.receiver,
-    required this.receiverType,
-    required this.writeContext,
-    required this.target,
-  });
-}
-
-/// Data needed for the inference of a write to an extension setter.
-class ExtensionSetData {
-  final Expression receiver;
-  final DartType inferredReceiverType;
-  final DartType valueType;
-  final InternalNode valueNode;
-  final DartTypeList extensionTypeArguments;
-  final Procedure setter;
-
-  new({
-    required this.receiver,
-    required this.inferredReceiverType,
-    required this.valueType,
-    required this.valueNode,
-    required this.extensionTypeArguments,
-    required this.setter,
-  });
-}
-
-/// Data resulting from the inference of a pattern in a for-in element.
-class PatternForInData {
-  final DeclaredVariable loopVariable;
-  final Expression iterable;
-  final PatternVariableDeclaration Function() computePatternVariableDeclaration;
-
-  new({
-    required this.loopVariable,
-    required this.iterable,
-    required this.computePatternVariableDeclaration,
-  });
-}
-
-class LocalFunctionResult {
-  final DartType returnType;
-  final List<PositionalParameter> positionalParameters;
-  final List<NamedParameter> namedParameters;
-  final Statement? body;
-  final DartType? emittedValueType;
-
-  new({
-    required this.returnType,
-    required this.positionalParameters,
-    required this.namedParameters,
-    required this.body,
-    required this.emittedValueType,
-  });
-
-  FunctionType computeInferredType(InternalFunctionNode function) {
-    return FunctionNode.computeFunctionTypeFromData(
-      returnType: returnType,
-      typeParameters: function.typeParameters,
-      positionalParameters: positionalParameters,
-      namedParameters: namedParameters,
-      nullability: Nullability.nonNullable,
-      requiredParameterCount: function.requiredParameterCount,
-    );
-  }
-
-  FunctionNode computeFunctionNode({
-    required InternalFunctionNode function,
-    required Scope? scope,
-    required List<VariableContext>? capturedContexts,
-  }) {
-    return extern.createFunctionNode(
-      body,
-      returnType: returnType,
-      typeParameters: function.typeParameters,
-      positionalParameters: positionalParameters,
-      namedParameters: namedParameters,
-      requiredParameterCount: function.requiredParameterCount,
-      fileOffset: function.fileOffset,
-      fileEndOffset: function.fileEndOffset,
-      asyncMarker: function.asyncMarker,
-      emittedValueType: emittedValueType,
-      scope: scope,
-      capturedContexts: capturedContexts,
-    );
   }
 }

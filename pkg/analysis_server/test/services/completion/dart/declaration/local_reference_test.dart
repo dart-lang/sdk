@@ -185,6 +185,7 @@ suggestions
   Future<void>
   test_argumentList_instanceCreationExpression_functionalArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f0()) {}
@@ -204,13 +205,13 @@ void f0() {
     assertResponse(r'''
 suggestions
   A0
-    kind: class
+    kind: constructorInvocation
   B0
-    kind: class
+    kind: constructorInvocation
   A0
-    kind: constructorInvocation
+    kind: class
   B0
-    kind: constructorInvocation
+    kind: class
   b0
     kind: functionInvocation
   h0
@@ -220,6 +221,7 @@ suggestions
 
   Future<void> test_argumentList_instanceCreationExpression_typedefArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 typedef Funct();
 class A0 {
@@ -240,13 +242,13 @@ void f0() {
     assertResponse(r'''
 suggestions
   A0
-    kind: class
+    kind: constructorInvocation
   B0
-    kind: class
+    kind: constructorInvocation
   A0
-    kind: constructorInvocation
+    kind: class
   B0
-    kind: constructorInvocation
+    kind: class
   b0
     kind: functionInvocation
   h0
@@ -313,6 +315,7 @@ suggestions
 
   Future<void> test_argumentList_methodInvocation_functionalArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f0()) {}
@@ -321,6 +324,7 @@ bool h0(int expected) => true;
 void b2() {}
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {}
@@ -332,6 +336,8 @@ void f0() {
 ''');
     assertResponse(r'''
 suggestions
+  b1
+    kind: functionInvocation
   A0
     kind: constructorInvocation
   B0
@@ -342,8 +348,6 @@ suggestions
     kind: class
   b0
     kind: functionInvocation
-  b1
-    kind: functionInvocation
   h0
     kind: functionInvocation
 ''');
@@ -351,6 +355,7 @@ suggestions
 
   Future<void> test_argumentList_methodInvocation_functionalArg2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f()) {}
@@ -359,6 +364,7 @@ bool h0(int expected) => true;
 void b2() {}
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {}
@@ -370,17 +376,17 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  A0
-    kind: constructorInvocation
-  B0
-    kind: constructorInvocation
-  A0
-    kind: class
-  B0
-    kind: class
-  b0
-    kind: functionInvocation
   b1
+    kind: functionInvocation
+  A0
+    kind: class
+  B0
+    kind: class
+  A0
+    kind: constructorInvocation
+  B0
+    kind: constructorInvocation
+  b0
     kind: functionInvocation
   h0
     kind: functionInvocation
@@ -389,6 +395,7 @@ suggestions
 
   Future<void> test_argumentList_methodInvocation_methodArg() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 library A0;
 class A0 {
   A0(f0()) {}
@@ -397,6 +404,7 @@ bool h0(int expected) => true;
 void b0() {}
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {
@@ -423,6 +431,7 @@ suggestions
 
   Future<void> test_argumentList_namedFieldParam_tear_off() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -503,6 +512,7 @@ suggestions
 
   Future<void> test_argumentList_namedParam_tear_off() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -529,6 +539,7 @@ suggestions
 
   Future<void> test_argumentList_namedParam_tear_off_1() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -555,6 +566,7 @@ suggestions
 
   Future<void> test_argumentList_namedParam_tear_off_2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 typedef void VoidCallback();
 
 class Button {
@@ -812,10 +824,10 @@ class A0 {
 ''');
     assertResponse(r'''
 suggestions
-  A0
-    kind: class
   y0
     kind: methodInvocation
+  A0
+    kind: class
   A0
     kind: constructorInvocation
 ''');
@@ -843,16 +855,16 @@ class B0 extends A0 {
 ''');
     assertResponse(r'''
 suggestions
-  A0
-    kind: class
-  B0
-    kind: class
   a0
     kind: methodInvocation
   f0
     kind: methodInvocation
   y0
     kind: methodInvocation
+  A0
+    kind: class
+  B0
+    kind: class
   A0
     kind: constructorInvocation
   B0
@@ -964,10 +976,16 @@ class Z0 {}
 suggestions
   f0
     kind: localVariable
+  l0
+    kind: functionInvocation
   b1
     kind: setter
   c0
     kind: getter
+  a0
+    kind: methodInvocation
+  b0
+    kind: methodInvocation
   A0
     kind: class
   C0
@@ -980,14 +998,6 @@ suggestions
     kind: class
   g0.G0
     kind: class
-  D0
-    kind: functionInvocation
-  l0
-    kind: functionInvocation
-  a0
-    kind: methodInvocation
-  b0
-    kind: methodInvocation
   T0
     kind: topLevelVariable
   T1
@@ -996,6 +1006,8 @@ suggestions
     kind: setter
   _T2
     kind: topLevelVariable
+  D0
+    kind: functionInvocation
   A0
     kind: constructorInvocation
   C0
@@ -1423,16 +1435,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -1481,16 +1493,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -1537,16 +1549,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -1588,16 +1600,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -1639,16 +1651,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -1690,16 +1702,16 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
-  i0
-    kind: field
-  m0
-    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
+  i0
+    kind: field
+  m0
+    kind: field
   e1
     kind: methodInvocation
   f3
@@ -2238,11 +2250,13 @@ suggestions
 
   Future<void> test_combinator_show() async {
     newFile('$testPackageLibPath/ab.dart', '''
+// @dart = 3.14
 part 'partAB.dart';
 class A {}
 class B {}
 ''');
     newFile('$testPackageLibPath/partAB.dart', '''
+// @dart = 3.14
 part of 'ab.dart';
 var T1;
 PB F1() => new PB();
@@ -2849,6 +2863,10 @@ void f(E0 e) {
 suggestions
   E0
     kind: enum
+  E0.one
+    kind: enumConstant
+  E0.two
+    kind: enumConstant
   F0
     kind: enum
 ''');
@@ -3083,6 +3101,10 @@ class C2 {
 ''');
     assertResponse(r'''
 suggestions
+  b0
+    kind: methodInvocation
+  f0
+    kind: methodInvocation
   A0
     kind: class
   C1
@@ -3091,10 +3113,6 @@ suggestions
     kind: class
   F0
     kind: functionInvocation
-  b0
-    kind: methodInvocation
-  f0
-    kind: methodInvocation
   A0
     kind: constructorInvocation
   C1
@@ -3737,6 +3755,7 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -3746,6 +3765,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -3769,6 +3789,7 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -3778,6 +3799,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -3801,6 +3823,7 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment3() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -3810,6 +3833,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -4143,14 +4167,14 @@ class C0 {
 suggestions
   f0
     kind: localVariable
-  T0
-    kind: topLevelVariable
-  T1
-    kind: topLevelVariable
   A0
     kind: class
   C0
     kind: class
+  T0
+    kind: topLevelVariable
+  T1
+    kind: topLevelVariable
   A0
     kind: constructorInvocation
   C0
@@ -4260,12 +4284,6 @@ suggestions
     kind: field
   x2
     kind: field
-  A0
-    kind: class
-  A1
-    kind: class
-  B0
-    kind: class
   b0
     kind: methodInvocation
   f0
@@ -4276,6 +4294,12 @@ suggestions
     kind: methodInvocation
   y2
     kind: methodInvocation
+  A0
+    kind: class
+  A1
+    kind: class
+  B0
+    kind: class
   A0
     kind: constructorInvocation
   A1
@@ -4607,6 +4631,7 @@ suggestions
 
   Future<void> test_interpolationExpression_block() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -4616,6 +4641,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -4630,6 +4656,10 @@ void f() {
 suggestions
   n0
     kind: localVariable
+  F0
+    kind: functionInvocation
+  F1
+    kind: functionInvocation
   C0
     kind: class
   C1
@@ -4638,10 +4668,6 @@ suggestions
     kind: topLevelVariable
   T1
     kind: topLevelVariable
-  F0
-    kind: functionInvocation
-  F1
-    kind: functionInvocation
   C0
     kind: constructorInvocation
   C1
@@ -5083,6 +5109,7 @@ suggestions
 
   Future<void> test_mapLiteralEntry() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5092,6 +5119,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5126,6 +5154,7 @@ suggestions
 
   Future<void> test_mapLiteralEntry1() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F1() {}
 typedef D1();
@@ -5135,6 +5164,7 @@ class C1 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F2() {}
@@ -5155,6 +5185,7 @@ suggestions
 
   Future<void> test_mapLiteralEntry2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F1() {}
 typedef D1();
@@ -5164,6 +5195,7 @@ class C1 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F2() {}
@@ -5497,11 +5529,11 @@ class Z {}
 suggestions
   _g0
     kind: getter
+  a0
+    kind: methodInvocation
   f0
     kind: getter
     deprecated: true
-  a0
-    kind: methodInvocation
 ''');
   }
 
@@ -5555,11 +5587,11 @@ class Z {}
 suggestions
   _g0
     kind: field
+  _a0
+    kind: methodInvocation
   f0
     kind: field
     deprecated: true
-  _a0
-    kind: methodInvocation
 ''');
   }
 
@@ -5641,17 +5673,18 @@ suggestions
     kind: parameter
   y0
     kind: parameter
+  a0
+    kind: methodInvocation
   b0
     kind: functionInvocation
   f0
     kind: functionInvocation
-  a0
-    kind: methodInvocation
 ''');
   }
 
   Future<void> test_methodDeclaration_returnType() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5661,6 +5694,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5712,6 +5746,7 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterBlockComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5721,6 +5756,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5772,6 +5808,7 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterDocComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5781,6 +5818,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5806,6 +5844,7 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterEolDocComment() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 int T0 = 0;
 F0() {}
 typedef D0();
@@ -5815,6 +5854,7 @@ class C0 {
 }
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
@@ -5994,12 +6034,12 @@ class C extends B with M1, M2 {
 ''');
     assertResponse(r'''
 suggestions
+  m0
+    kind: methodInvocation
   M1
     kind: class
   M2
     kind: class
-  m0
-    kind: methodInvocation
   M1
     kind: constructorInvocation
   M2
@@ -6929,14 +6969,14 @@ suggestions
     kind: constructorInvocation
   B0
     kind: constructorInvocation
+  f0
+    kind: field
   A1
     kind: class
   A2
     kind: class
   B0
     kind: class
-  f0
-    kind: field
 ''');
   }
 
@@ -6966,14 +7006,14 @@ class B0 extends A1 with A2 {
 ''');
     assertResponse(r'''
 suggestions
+  f0
+    kind: methodInvocation
   A1
     kind: class
   A2
     kind: class
   B0
     kind: class
-  f0
-    kind: methodInvocation
   A1
     kind: constructorInvocation
   A2
@@ -7391,6 +7431,7 @@ suggestions
 
   Future<void> test_typeArgumentList() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 class C0 {
   int x = 0;
 }
@@ -7398,6 +7439,7 @@ F0() => 0;
 typedef String T0(int blat);
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";'
 class C1 {
   int x;
@@ -7424,6 +7466,7 @@ suggestions
 
   Future<void> test_typeArgumentList2() async {
     newFile('$testPackageLibPath/a.dart', '''
+// @dart = 3.14
 class C0 {
   int x = 0;
 }
@@ -7431,6 +7474,7 @@ F1() => 0;
 typedef String T1(int blat);
 ''');
     await computeSuggestions('''
+// @dart = 3.14
 import "a.dart";'
 class C1 {
   int x;

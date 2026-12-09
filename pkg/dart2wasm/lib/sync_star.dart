@@ -137,44 +137,6 @@ class SyncStarStateMachineCodeGenerator extends StateMachineCodeGenerator {
   w.Local get _pendingStackTraceLocal => function.locals[2];
 
   @override
-  void setSuspendStateCurrentException(void Function() emitValue) {
-    b.local_get(_suspendStateLocal);
-    emitValue();
-    b.struct_set(
-      suspendStateInfo.struct,
-      FieldIndex.suspendStateCurrentException,
-    );
-  }
-
-  @override
-  void getSuspendStateCurrentException() {
-    b.local_get(_suspendStateLocal);
-    b.struct_get(
-      suspendStateInfo.struct,
-      FieldIndex.suspendStateCurrentException,
-    );
-  }
-
-  @override
-  void setSuspendStateCurrentStackTrace(void Function() emitValue) {
-    b.local_get(_suspendStateLocal);
-    emitValue();
-    b.struct_set(
-      suspendStateInfo.struct,
-      FieldIndex.suspendStateCurrentExceptionStackTrace,
-    );
-  }
-
-  @override
-  void getSuspendStateCurrentStackTrace() {
-    b.local_get(_suspendStateLocal);
-    b.struct_get(
-      suspendStateInfo.struct,
-      FieldIndex.suspendStateCurrentExceptionStackTrace,
-    );
-  }
-
-  @override
   void setSuspendStateCurrentReturnValue(void Function() emitValue) {}
 
   @override

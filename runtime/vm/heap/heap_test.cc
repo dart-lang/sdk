@@ -17,6 +17,7 @@
 #include "vm/globals.h"
 #include "vm/heap/become.h"
 #include "vm/heap/heap.h"
+#include "vm/interpreter.h"
 #include "vm/message_handler.h"
 #include "vm/message_snapshot.h"
 #include "vm/object_graph.h"
@@ -776,6 +777,44 @@ ISOLATE_UNIT_TEST_CASE(WeakSmi) {
   EXPECT(old_weakarray.At(0) == Smi::New(42));
   EXPECT(new_finalizer.value() == Smi::New(42));
   EXPECT(old_finalizer.value() == Smi::New(42));
+}
+
+// The scavenger visits WeakReference::type_arguments_ and
+// FinalizerEntry::token_ separately from the other fields. When these
+// objects are old and the fields still point to new space after a scavenge,
+// the objects must be added back to the remembered set.
+ISOLATE_UNIT_TEST_CASE(WeakReferenceAndFinalizerEntry_OldRemembered) {
+  WeakReference& weak_ref =
+      WeakReference::Handle(WeakReference::New(Heap::kOld));
+  FinalizerEntry& entry = FinalizerEntry::Handle(
+      FinalizerEntry::New(FinalizerBase::Handle(), Heap::kOld));
+  {
+    HANDLESCOPE(thread);
+    // A target that is not otherwise reachable.
+    weak_ref.set_target(String::Handle(String::New("target", Heap::kNew)));
+    // Canonical type arguments are old, so use non-canonical ones.
+    weak_ref.ptr()->untag()->set_type_arguments(
+        TypeArguments::New(1, Heap::kNew));
+    entry.set_token(String::Handle(String::New("token", Heap::kNew)));
+  }
+
+  // Copies the type arguments and token within new space.
+  GCTestHelper::CollectNewSpace();
+  EXPECT(weak_ref.target() == Object::null());
+  EXPECT(weak_ref.ptr()->untag()->type_arguments()->IsNewObject());
+  EXPECT(weak_ref.ptr()->untag()->IsRemembered());
+  EXPECT(Object::Handle(entry.token()).IsNew());
+  EXPECT(entry.ptr()->untag()->IsRemembered());
+
+  // Promotes the type arguments and token.
+  GCTestHelper::CollectNewSpace();
+  const auto& type_args =
+      TypeArguments::Handle(weak_ref.ptr()->untag()->type_arguments());
+  EXPECT(type_args.IsOld());
+  EXPECT_EQ(1, type_args.Length());
+  const auto& token = Object::Handle(entry.token());
+  EXPECT(token.IsOld());
+  EXPECT(String::Cast(token).Equals("token"));
 }
 
 enum Generation {
@@ -1610,5 +1649,44 @@ TEST_CASE_WITH_EXPECTATION(CompressedHeapGuardHigh, "Crash") {
   *reinterpret_cast<volatile uint8_t*>(highest_reach) = 0;
 }
 #endif  // defined(DART_COMPRESSED_POINTERS)
+
+#if defined(DART_DYNAMIC_MODULES)
+// The GC clears the lookup cache of the interpreter of a thread running in the
+// isolate group without an isolate, such as for an isolate group bound
+// callback, as it may move the cached objects.
+TEST_CASE(Heap_ClearsLookupCacheOfIsolateGroupMutator) {
+  Isolate* isolate = thread->isolate();
+  IsolateGroup* isolate_group = thread->isolate_group();
+  thread->ExitSafepointFromNative();
+  thread->set_execution_state(Thread::kThreadInVM);
+  Thread::ExitIsolate(/*isolate_shutdown=*/false);
+  Thread::EnterIsolateGroupAsMutator(isolate_group, /*bypass_safepoint=*/false);
+  {
+    Thread* mutator = Thread::Current();
+    EXPECT(mutator->isolate() == nullptr);
+    StackZone zone(mutator);
+    HANDLESCOPE(mutator);
+    const auto& object_class =
+        Class::Handle(isolate_group->object_store()->object_class());
+    const auto& function = Function::Handle(
+        object_class.LookupFunctionAllowPrivate(Symbols::EqualOperator()));
+    EXPECT(!function.IsNull());
+    const auto& arguments_descriptor =
+        Array::Handle(ArgumentsDescriptor::NewBoxed(0, 1));
+    LookupCache* lookup_cache = Interpreter::Current()->lookup_cache();
+    lookup_cache->Insert(kInstanceCid, Symbols::EqualOperator().ptr(),
+                         arguments_descriptor.ptr(), function.ptr());
+    EXPECT(!lookup_cache->IsEmpty());
+    isolate_group->heap()->CollectAllGarbage(GCReason::kDebugging,
+                                             /*compact=*/true);
+    EXPECT(lookup_cache->IsEmpty());
+  }
+  Thread::ExitIsolateGroupAsMutator(/*bypass_safepoint=*/false);
+  Thread::EnterIsolate(isolate);
+  thread = Thread::Current();
+  thread->set_execution_state(Thread::kThreadInNative);
+  thread->EnterSafepoint();
+}
+#endif  // defined(DART_DYNAMIC_MODULES)
 
 }  // namespace dart

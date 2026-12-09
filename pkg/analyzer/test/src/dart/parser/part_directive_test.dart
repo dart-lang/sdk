@@ -68,6 +68,90 @@ PartDirective
 ''');
   }
 
+  test_inPart_afterDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+class A {}
+part 'b.dart';
+// [diag.directiveAfterDeclaration][column 1][length 4] Directives must appear before any declarations.
+''');
+
+    var node = parseResult.findNode.singlePartDirective;
+    assertParsedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'b.dart'
+  semicolon: ;
+''');
+  }
+
+  test_inPart_afterDeclaration_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+class A {}
+part 'b.dart';
+// [diag.nonPartOfDirectiveInPart][column 1][length 4] The part-of directive must be the only directive in a part.
+''');
+
+    var node = parseResult.findNode.singlePartDirective;
+    assertParsedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'b.dart'
+  semicolon: ;
+''');
+  }
+
+  test_inPart_afterImport() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+import 'b.dart';
+part 'c.dart';
+''');
+
+    var node = parseResult.findNode.singlePartDirective;
+    assertParsedNodeText(node, r'''
+PartDirective
+  partKeyword: part
+  uri: SimpleStringLiteral
+    literal: 'c.dart'
+  semicolon: ;
+''');
+  }
+
+  test_inPart_afterPart() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+part 'b.dart';
+part 'c.dart';
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  directives
+    PartOfDirective
+      partKeyword: part
+      ofKeyword: of
+      uri: SimpleStringLiteral
+        literal: 'a.dart'
+      semicolon: ;
+    PartDirective
+      partKeyword: part
+      uri: SimpleStringLiteral
+        literal: 'b.dart'
+      semicolon: ;
+    PartDirective
+      partKeyword: part
+      uri: SimpleStringLiteral
+        literal: 'c.dart'
+      semicolon: ;
+''');
+  }
+
   test_it() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 part 'a.dart';

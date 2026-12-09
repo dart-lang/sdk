@@ -8,7 +8,9 @@ library;
 import 'package:analysis_server/src/lsp/completion_utils.dart';
 import 'package:analysis_server/src/protocol_server.dart'
     show CompletionSuggestionKind;
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/suggestion_builder.dart';
 import 'package:analysis_server/src/services/completion/dart/utilities.dart';
 import 'package:analysis_server/src/utilities/extensions/object.dart';
@@ -35,7 +37,7 @@ sealed class CandidateSuggestion {
   ///
   /// The relevance score isn't computed until after the list of candidate
   /// suggestions has been completed.
-  int relevanceScore = -1;
+  PreciseRelevance relevanceScore = PreciseRelevance.unset;
 
   new({required this.matcherScore}) : assert(matcherScore >= 0);
 
@@ -790,9 +792,17 @@ final class LocalFunctionSuggestion extends ExecutableSuggestion
   @override
   final LocalFunctionElement element;
 
+  /// The number of local declarations between the completion location and the
+  /// declaration of this function.
+  final int distance;
+
   /// Initialize a newly created candidate suggestion to suggest the [element].
-  new({required super.kind, required this.element, required super.matcherScore})
-    : super(importData: null);
+  new({
+    required super.kind,
+    required this.element,
+    required this.distance,
+    required super.matcherScore,
+  }) : super(importData: null);
 
   @override
   String get completion => element.displayName;
@@ -1974,7 +1984,7 @@ extension SuggestionBuilderExtension on SuggestionBuilder {
   Future<void> suggestFromCandidates(
     List<CandidateSuggestion> suggestions,
     bool preferConstants,
-    String? completionLocation,
+    CompletionLocation? completionLocation,
   ) async {
     relevanceComputer.preferConstants =
         preferConstants || request.inConstantContext;

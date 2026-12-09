@@ -15,6 +15,24 @@ DEFINE_FLAG(int,
             5000,
             "Free workers when they have been idle for this amount of time.");
 
+static bool CanRetireWorker() {
+#if defined(DART_HOST_OS_WINDOWS)
+  // Exiting a thread on Windows cancels any thread-bound pending I/O
+  // (STATUS_CANCELLED / ERROR_OPERATION_ABORTED). Even I/O expected to be
+  // thread-agnostic (such as IOCP-associated socket I/O with hEvent == NULL)
+  // becomes permanently thread-bound if another process duplicates or inherits
+  // a handle to the same FILE_OBJECT and then closes it (ntoskrnl sets
+  // FO_QUEUE_IRP_TO_THREAD in IopCancelIrpsInFileObjectList). Keep the worker
+  // alive while it has pending thread-bound I/O.
+  // See https://github.com/dart-lang/sdk/issues/65118.
+  BOOL io_pending = FALSE;
+  if (GetThreadIOPendingFlag(GetCurrentThread(), &io_pending)) {
+    return io_pending == FALSE;
+  }
+#endif
+  return true;
+}
+
 static int64_t ComputeTimeout(int64_t idle_start) {
   int64_t worker_timeout_micros =
       FLAG_worker_timeout_millis * kMicrosecondsPerMillisecond;
@@ -225,7 +243,7 @@ void ThreadPool::WorkerLoop(Worker* worker) {
     }
 
     // Sleep until we get a new task, we time out or we're shutdown.
-    const int64_t idle_start = OS::GetCurrentMonotonicMicros();
+    int64_t idle_start = OS::GetCurrentMonotonicMicros();
     bool done = false;
     while (!done) {
       const auto result = worker->Sleep(ComputeTimeout(idle_start));
@@ -233,7 +251,16 @@ void ThreadPool::WorkerLoop(Worker* worker) {
       // We have to drain all pending tasks.
       if (!tasks_.IsEmpty()) break;
 
-      if (shutting_down_ || result == ConditionVariable::kTimedOut) {
+      if (shutting_down_) {
+        done = true;
+        break;
+      }
+
+      if (result == ConditionVariable::kTimedOut) {
+        if (!CanRetireWorker()) {
+          idle_start = OS::GetCurrentMonotonicMicros();
+          continue;
+        }
         done = true;
         break;
       }

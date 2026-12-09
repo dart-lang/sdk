@@ -14,17 +14,14 @@ import 'native_bindings.dart';
 /// A running isolate for the Dart VM.
 final class VmRunningIsolate extends RunningIsolate {
   VmRunningIsolate({
-    required super.id,
+    required int id,
     required super.name,
     required this.sendPort,
-    required this.isSystemIsolate,
-  });
+    required super.isSystemIsolate,
+  }) : super(id: IsolateManager.isolateIdFromNumber(id));
 
   /// The port used to send service requests to the isolate within the VM.
   final SendPort sendPort;
-
-  /// Whether this is a system isolate.
-  final bool isSystemIsolate;
 
   /// The set of ports for outstanding requests that are used by the VM to send
   /// responses.
@@ -41,7 +38,7 @@ final class VmRunningIsolate extends RunningIsolate {
 }
 
 /// Manages and tracks running isolates in the Dart VM.
-final class VmIsolateManager extends IsolateManager {
+final class VmIsolateManager extends IsolateManager<VmRunningIsolate> {
   /// Initializes the [VmIsolateManager].
   ///
   /// [runningIsolatesStream] should be a stream of [VmRunningIsolate]s reported
@@ -79,7 +76,7 @@ final class VmIsolateManager extends IsolateManager {
     if (_logger.isLoggable(Level.FINE)) {
       _logger.fine('Isolate startup message received for $isolate');
     }
-    isolateStarted(isolate: isolate, isSystemIsolate: isSystemIsolate);
+    isolateStarted(isolate: isolate);
   }
 
   /// Reports that an isolate is shutting down based on a message over the
@@ -88,7 +85,7 @@ final class VmIsolateManager extends IsolateManager {
     if (_logger.isLoggable(Level.FINE)) {
       _logger.fine('Received isolate shutdown message for isolate $id');
     }
-    isolateExited(id: id);
+    isolateExited(id: IsolateManager.isolateIdFromNumber(id));
   }
 
   @override
@@ -96,9 +93,7 @@ final class VmIsolateManager extends IsolateManager {
     required String method,
     required Map<String, Object?> params,
   }) async {
-    final isolate =
-        lookupIsolateFromParams(method: method, params: params)
-            as VmRunningIsolate?;
+    final isolate = lookupIsolateFromParams(method: method, params: params);
     if (isolate == null) {
       // There is some chance that this isolate may have lived before,
       // so return a sentinel rather than an error.

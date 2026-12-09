@@ -309,9 +309,11 @@ class C(this.test) {
   Future<void>
   test_parameterDeclaration_primary_declaring_functionTyped() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C(var int ^test(String));
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class C(this.test) {
   int Function(String) test;
 }

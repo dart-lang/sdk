@@ -4,7 +4,7 @@ library;
 //
 // pkg/front_end/testcases/patterns/pattern_types.dart:6:1: Error: 'Invalid' is imported from both 'pkg/front_end/testcases/patterns/pattern_types_lib1.dart' and 'pkg/front_end/testcases/patterns/pattern_types_lib2.dart'.
 // import 'pattern_types_lib2.dart';
-// ^^^^^^^
+// ^
 //
 // pkg/front_end/testcases/patterns/pattern_types.dart:79:19: Error: Undefined name 'field'.
 //     case Invalid(:field): // invalid get
@@ -220,9 +220,9 @@ static extension-type-member synthetic method ExtensionType|constructor#_#new#te
   return self::ExtensionType|constructor#(it);
 static extension-type-member method ExtensionType|get#getter(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → core::int
   return 42;
-static extension-type-member method ExtensionType|method(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType|get#method(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → () → void
   return () → void => self::ExtensionType|method(#this);
+static extension-type-member method ExtensionType|method(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this) → void {}
 static extension-type-member method ExtensionType|<(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this, core::int i) → core::bool
   return true;
 static extension-type-member method ExtensionType|>(lowered final self::ExtensionType% /* erasure=core::int, declared=! */ #this, core::int i) → core::int

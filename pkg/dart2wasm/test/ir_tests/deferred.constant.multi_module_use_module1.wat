@@ -1,6 +1,6 @@
 (module $M1
-  (type $#Top (struct
-    (field $#classId i32)))
+  (type $#Top (sub (struct
+    (field $#classId i32))))
   (type $JSExternWrapper (sub $Object (struct
     (field $#classId i32)
     (field $#identityHash (mut i32))
@@ -17,17 +17,17 @@
   (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 17 funcref)
   (global $"\"bad\"" (ref $JSExternWrapper) <...>)
   (global $MyConstClass (ref $MyConstClass)
-    (i32.const 114)
+    (i32.const 117)
     (i32.const 0)
-    (i32.const 68)
+    (i32.const 67)
     (i32.const 0)
     (global.get $.h1-nonshared-const)
     (struct.new $JSExternWrapper)
     (struct.new $MyConstClass))
   (global $MyConstClass_15 (ref $MyConstClass)
-    (i32.const 114)
+    (i32.const 117)
     (i32.const 0)
-    (i32.const 68)
+    (i32.const 67)
     (i32.const 0)
     (global.get $.shared-const)
     (struct.new $JSExternWrapper)

@@ -13,9 +13,9 @@ import 'package:native_compiler/back_end/asm_intrinsics.dart';
 import 'package:native_compiler/back_end/code.dart';
 import 'package:native_compiler/back_end/stub_code_generator.dart';
 import 'package:native_compiler/configuration.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/front_end/recognized_methods.dart';
 import 'package:native_compiler/runtime/type_utils.dart';
-import 'package:native_compiler/runtime/vm_defs.dart';
 import 'package:native_compiler/snapshot/image_writer.dart';
 import 'package:native_compiler/snapshot/snapshot.dart';
 
@@ -24,10 +24,12 @@ class CompilationSet {
   final List<ast.Library> libraries;
   final Configuration config;
   final FunctionRegistry functionRegistry = FunctionRegistry();
+  final FfiUtils ffiUtils = FfiUtils();
   final List<CFunction> _pendingFunctions = [];
   final ImageWriter _imageWriter;
   late final RecognizedMethods recognizedMethods = VmRecognizedMethods(
     functionRegistry,
+    ffiUtils,
     config.objectLayout,
     config.targetCPU,
     config.targetOS,
@@ -45,7 +47,7 @@ class CompilationSet {
       compilePlatform: config.compilePlatform,
     );
     _stubFactory = config.createStubFactory(_consumeGeneratedCode);
-    _asmIntrinsics = config.createAsmIntrinsics(functionRegistry);
+    _asmIntrinsics = config.createAsmIntrinsics(functionRegistry, _stubFactory);
 
     // Currently VM loads declarations of core libraries from core snapshot.
     if (!config.compilePlatform) {
@@ -110,19 +112,10 @@ class CompilationSet {
     }
 
     if (config.compilePlatform) {
-      // Generate stubs for the VM.
-      _snapshot.addRootStub(
-        StubCode.DynamicInvocationForwarder,
-        _stubFactory.dynamicInvocationForwarderStub,
-      );
-      _snapshot.addRootStub(
-        StubCode.InvokeDartCode,
-        _stubFactory.invokeDartCodeStub,
-      );
-      _snapshot.addRootStub(
-        StubCode.InvokeDartCodeFromBytecode,
-        _stubFactory.invokeDartCodeFromBytecodeStub,
-      );
+      // Ensure all platform stubs are generated and included into the snapshot.
+      for (final stub in StubFactory.platformStubs) {
+        _snapshot.addRootStub(stub, _stubFactory.getPlatformStub(stub) as Code);
+      }
     }
   }
 
@@ -174,6 +167,7 @@ class CompilationSet {
         .createPipeline(
           function,
           functionRegistry,
+          ffiUtils,
           _stubFactory,
           _asmIntrinsics,
           _consumeGeneratedCode,

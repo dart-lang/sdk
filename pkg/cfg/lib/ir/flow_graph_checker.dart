@@ -79,32 +79,54 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
 
   void verifyInputs(Instruction instr) {
     for (int i = 0, n = instr.inputCount; i < n; ++i) {
-      final input = instr.inputAt(i);
-      assert(input.getInstruction(graph) == instr);
-      final def = input.getDefinition(graph);
-      // Check that input can be found in the use list of 'def'.
-      var seen = false;
-      for (final use in def.inputUses) {
-        if (use == input) {
-          assert(!seen);
-          seen = true;
-        }
+      _verifyInput(instr, i, instr.inputAt(i), isImplicit: false);
+    }
+    for (int i = 0, n = instr.implicitInputCount; i < n; ++i) {
+      _verifyInput(instr, i, instr.implicitInputAt(i), isImplicit: true);
+    }
+  }
+
+  void _verifyInput(
+    Instruction instr,
+    int i,
+    Use input, {
+    required bool isImplicit,
+  }) {
+    assert(input.getInstruction(graph) == instr);
+    final def = input.getDefinition(graph);
+    assert(def.isInGraph);
+    assert(graph.preorder[def.block!.preorderNumber] == def.block);
+    // Check that input can be found in the use list of 'def'.
+    var seen = false;
+    for (final use in isImplicit ? def.implicitUses : def.inputUses) {
+      if (use == input) {
+        assert(!seen);
+        seen = true;
       }
-      assert(seen);
-      // Check that every use is dominated by def.
-      if (instr is Phi) {
-        assert(instr.block!.predecessors[i].lastInstruction.isDominatedBy(def));
-      } else {
-        assert(instr.isDominatedBy(def));
-      }
+    }
+    assert(seen);
+    // Check that every use is dominated by def.
+    if (instr is Phi) {
+      assert(!isImplicit);
+      assert(instr.block!.predecessors[i].lastInstruction.isDominatedBy(def));
+    } else {
+      assert(instr.isDominatedBy(def));
     }
   }
 
   void verifyUses(Definition def) {
+    _verifyUseList(def, def.inputUses);
+    _verifyUseList(def, def.implicitUses);
+  }
+
+  void _verifyUseList(Definition def, UsesIterable uses) {
     Use previous = Use.Null;
-    for (final use in def.inputUses) {
+    for (final use in uses) {
       assert(use != Use.Null);
       assert(use.getDefinition(graph) == def);
+      final user = use.getInstruction(graph);
+      assert(user.isInGraph);
+      assert(graph.preorder[user.block!.preorderNumber] == user.block);
       assert(use.getPrevious(graph) == previous);
       if (previous != Use.Null) {
         assert(previous.getNext(graph) == use);
@@ -160,6 +182,10 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
           assert(user.typeArguments == def);
         case Suspend(op: .awaitWithTypeCheck):
           assert(user.typeArguments == def);
+        case StoreLocal(:var variable) || Phi(:var variable)
+            when variable.isFunctionTypeParametersVariable:
+          // Default function type arguments of a generic closure.
+          assert(graph.function.hasOptionalFunctionTypeParameters);
         default:
           throw 'Unexpected user ${IrToText.instruction(user)} of type arguments ${IrToText.instruction(def)}';
       }
@@ -349,6 +375,23 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
   }
 
   @override
+  void visitExceptionalInput(ExceptionalInput instr) {
+    assert(graph.inSSAForm);
+    final variable = instr.variable;
+    assert(variable == graph.localVariables[variable.index]);
+    // There should be a catch block parameter corresponding to the
+    // variable in one of the enclosing exception handlers.
+    CatchBlock? handler = instr.block!.exceptionHandler;
+    while (handler != null) {
+      if (handler.findParameter(variable) != null) {
+        break;
+      }
+      handler = handler.exceptionHandler;
+    }
+    assert(handler != null);
+  }
+
+  @override
   void visitLoadInstanceField(LoadInstanceField instr) {}
 
   @override
@@ -414,7 +457,13 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
 
   @override
   void visitTypeParameters(TypeParameters instr) {
-    assert(instr.block is EntryBlock);
+    // Function type parameters of generic closures may follow
+    // a check for optional function type arguments in the prologue.
+    assert(
+      instr.block is EntryBlock ||
+          (instr.kind == .functionTypeParameters &&
+              graph.function.hasOptionalFunctionTypeParameters),
+    );
     // TypeParameters can only be used in TypeCast, TypeTest,
     // TypeArguments, TypeLiteral, SubtypeCheck and StoreInstanceField
     // for capturing.
@@ -631,6 +680,29 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
 
   @override
   void visitReachabilityFence(ReachabilityFence instr) {}
+
+  @override
+  void visitInterruptCheck(InterruptCheck instr) {}
+
+  @override
+  void visitFfiNativeAddress(FfiNativeAddress instr) {}
+
+  @override
+  void visitFfiCall(FfiCall instr) {
+    assert(instr.address.type is IntType);
+    for (var i = 0, n = instr.argumentTypes.length; i < n; ++i) {
+      final argType = instr.argumentAt(i).type;
+      switch (instr.argumentTypes[i].representationType) {
+        case IntType():
+          assert(argType is IntType);
+        case DoubleType():
+          assert(argType is DoubleType);
+        case BoolType():
+          assert(argType is BoolType);
+        default:
+      }
+    }
+  }
 
   @override
   void visitParallelMove(ParallelMove instr) {}

@@ -205,6 +205,8 @@ base class _HashMap<K, V> extends MapBase<K, V> implements HashMap<K, V> {
   }
 
   void clear() {
+    // Nothing to clear, and the buckets already have the initial capacity.
+    if (_elementCount == 0 && _buckets.length == _INITIAL_CAPACITY) return;
     _buckets = List.filled(_INITIAL_CAPACITY, null);
     if (_elementCount > 0) {
       _elementCount = 0;
@@ -389,6 +391,29 @@ base class _CustomHashMap<K, V> extends _HashMap<K, V> {
       entry = next;
     }
     return null;
+  }
+
+  @override
+  V update(K key, V Function(V value) update, {V Function()? ifAbsent}) {
+    final hashCode = _hashCode(key);
+    final buckets = _buckets;
+    final length = buckets.length;
+    final index = hashCode & (length - 1);
+    var entry = buckets[index];
+    while (entry != null) {
+      if (hashCode == entry.hashCode &&
+          _equals(unsafeCast<K>(entry.key), unsafeCast<K>(key))) {
+        return entry.value = update(unsafeCast<V>(entry.value));
+      }
+      entry = entry.next;
+    }
+    if (ifAbsent != null) {
+      V newValue = ifAbsent();
+      _addEntry(buckets, index, length, key, newValue, hashCode);
+      return newValue;
+    } else {
+      throw ArgumentError.value(key, "key", "Key not in map.");
+    }
   }
 
   Set<K> _newKeySet() => _CustomHashSet<K>(_equals, _hashCode, _validKey);
@@ -783,6 +808,8 @@ base class _HashSet<E> extends _SetBase<E> implements HashSet<E> {
   }
 
   void clear() {
+    // Nothing to clear, and the buckets already have the initial capacity.
+    if (_elementCount == 0 && _buckets.length == _INITIAL_CAPACITY) return;
     _buckets = List<_HashSetEntry<E>?>.filled(_INITIAL_CAPACITY, null);
     if (_elementCount > 0) {
       _elementCount = 0;

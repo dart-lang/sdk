@@ -19,6 +19,10 @@ void main() {
     await ctx.ws.writeFileFromText('main.dart', '''
       import 'dart:convert';
       import 'dart:developer' as developer;
+      import 'dart:js_interop';
+
+      @JS('console.error')
+      external void _consoleError(JSString message);
 
       void main() {
         developer.registerExtension('ext.dartpad.echo', (method, params) async {
@@ -33,6 +37,7 @@ void main() {
           );
         });
         print('stdout from main');
+        _consoleError('stderr from main'.toJS);
         developer.log(
           'structured log message',
           name: 'my.logger',
@@ -42,6 +47,11 @@ void main() {
           stackTrace: StackTrace.current,
         );
         developer.postEvent('my.custom.event', {'count': 7});
+        developer.postEvent(
+          'my.routed.event',
+          {'routed': true},
+          stream: 'CustomStream',
+        );
       }
     ''');
 
@@ -58,22 +68,30 @@ void main() {
       final version = await service.getVersion();
       check(version.major).equals(4);
 
-      check(service.onServiceEvent).withQueue.emitsThrough(
-        .it()
-          ..kind.equals(EventKind.kServiceRegistered)
-          ..service.equals('hotRestart'),
-      );
+      await check(service.getIsolate('isolates/root')).throws<RPCError>();
+
+      final serviceRegistered = check(service.onServiceEvent).withQueue
+          .emitsThrough(
+            .it()
+              ..kind.equals(EventKind.kServiceRegistered)
+              ..service.equals('hotRestart'),
+          );
 
       await service.streamListen(EventStreams.kIsolate);
       await service.streamListen(EventStreams.kStdout);
+      await service.streamListen(EventStreams.kStderr);
       await service.streamListen(EventStreams.kLogging);
       await service.streamListen(EventStreams.kExtension);
+      await service.streamListen('CustomStream');
       await service.streamListen(EventStreams.kService);
 
-      check(service.onStdoutEvent).withQueue.emitsThrough(
+      final stdoutEvent = check(service.onStdoutEvent).withQueue.emitsThrough(
         .it()..decodedBytes.contains('stdout from main'),
       );
-      check(service.onLoggingEvent).withQueue.emitsThrough(
+      final stderrEvent = check(service.onStderrEvent).withQueue.emitsThrough(
+        .it()..decodedBytes.contains('stderr from main'),
+      );
+      final loggingEvent = check(service.onLoggingEvent).withQueue.emitsThrough(
         .it()
           ..logRecord.isNotNull().which(
             .it()
@@ -89,23 +107,44 @@ void main() {
               ),
           ),
       );
-      check(service.onExtensionEvent).withQueue.emitsThrough(
-        .it()
-          ..extensionKind.equals('my.custom.event')
-          ..extensionData.isNotNull().data.isNotNull().deepEquals({'count': 7}),
-      );
-      check(service.onIsolateEvent).withQueue.emitsThrough(
+      final extensionEvent = check(service.onExtensionEvent).withQueue
+          .emitsThrough(
+            .it()
+              ..extensionKind.equals('my.custom.event')
+              ..extensionData.isNotNull().data.isNotNull().deepEquals({
+                'count': 7,
+              }),
+          );
+      final customStreamEvent = check(service.onEvent('CustomStream')).withQueue
+          .emitsThrough(
+            .it()
+              ..extensionKind.equals('my.routed.event')
+              ..extensionData.isNotNull().data.isNotNull().deepEquals({
+                'routed': true,
+              }),
+          );
+      final echoAdded = check(service.onIsolateEvent).withQueue.emitsThrough(
         .it()
           ..kind.equals(EventKind.kServiceExtensionAdded)
           ..extensionRPC.equals('ext.dartpad.echo'),
       );
-      check(service.onIsolateEvent).withQueue.emitsThrough(
+      final failAdded = check(service.onIsolateEvent).withQueue.emitsThrough(
         .it()
           ..kind.equals(EventKind.kServiceExtensionAdded)
           ..extensionRPC.equals('ext.dartpad.fail'),
       );
 
       await ctx.sandbox.run('main.dart', mode: 'console');
+      await Future.wait([
+        serviceRegistered,
+        stdoutEvent,
+        stderrEvent,
+        loggingEvent,
+        extensionEvent,
+        customStreamEvent,
+        echoAdded,
+        failAdded,
+      ]);
 
       final vm = await service.getVM();
       check(vm.name).equals('WebSocketDebugProxy');
@@ -113,9 +152,14 @@ void main() {
 
       final isolateId = vm.isolates!.first.id!;
       final isolate = await service.getIsolate(isolateId);
+      check(isolate.number).equals('1');
       check(isolate.runnable).equals(true);
       check(isolate.pauseEvent?.kind).equals(EventKind.kResume);
       check(isolate.extensionRPCs).isNotNull().contains('ext.dartpad.echo');
+
+      await check(
+        service.getIsolate('isolates/root'),
+      ).completes(.it()..id.equals(isolateId));
 
       final scripts = await service.getScripts(isolateId);
       check(scripts.scripts).isNotNull().isEmpty;
@@ -176,26 +220,34 @@ void main() {
         ),
       ).throws<RPCError>();
 
+      await check(service.callMethod('unsupportedVmMethod')).throws<RPCError>();
+
       // Connect a late subscriber after run() to verify DDS-style history
-      // replay for Stdout, Logging, and Extension streams.
+      // replay for Stdout, Stderr, Logging, and Extension streams.
       final lateService = await ctx.sandbox.startServiceProtocol();
       try {
-        check(lateService.onStdoutEvent).withQueue.emitsThrough(
-          .it()..decodedBytes.contains('stdout from main'),
-        );
-        check(lateService.onLoggingEvent).withQueue.emitsThrough(
-          .it()
-            ..logRecord.isNotNull().message.isNotNull().valueAsString.equals(
-              'structured log message',
-            ),
-        );
-        check(lateService.onExtensionEvent).withQueue.emitsThrough(
-          .it()..extensionKind.equals('my.custom.event'),
-        );
+        final lateStdout = check(lateService.onStdoutEvent).withQueue
+            .emitsThrough(.it()..decodedBytes.contains('stdout from main'));
+        final lateStderr = check(lateService.onStderrEvent).withQueue
+            .emitsThrough(.it()..decodedBytes.contains('stderr from main'));
+        final lateLogging = check(lateService.onLoggingEvent).withQueue
+            .emitsThrough(
+              .it()
+                ..logRecord
+                    .isNotNull()
+                    .message
+                    .isNotNull()
+                    .valueAsString
+                    .equals('structured log message'),
+            );
+        final lateExtension = check(lateService.onExtensionEvent).withQueue
+            .emitsThrough(.it()..extensionKind.equals('my.custom.event'));
 
         await lateService.streamListen(EventStreams.kStdout);
+        await lateService.streamListen(EventStreams.kStderr);
         await lateService.streamListen(EventStreams.kLogging);
         await lateService.streamListen(EventStreams.kExtension);
+        await Future.wait([lateStdout, lateStderr, lateLogging, lateExtension]);
       } finally {
         await lateService.dispose();
       }
@@ -246,22 +298,31 @@ void main() {
           }
         ''');
 
-        check(service.onIsolateEvent).withQueue.emitsThrough(
-          .it()
-            ..kind.equals(EventKind.kIsolateExit)
-            ..isolate.isNotNull().id.equals('isolates/1'),
-        );
-        check(service.onIsolateEvent).withQueue.emitsThrough(
-          .it()
-            ..kind.equals(EventKind.kIsolateStart)
-            ..isolate.isNotNull().id.equals('isolates/2'),
-        );
+        final isolateExitEvent = check(service.onIsolateEvent).withQueue
+            .emitsThrough(
+              .it()
+                ..kind.equals(EventKind.kIsolateExit)
+                ..isolate.isNotNull().id.equals('isolates/1'),
+            );
+        final isolateStartEvent = check(service.onIsolateEvent).withQueue
+            .emitsThrough(
+              .it()
+                ..kind.equals(EventKind.kIsolateStart)
+                ..isolate.isNotNull().id.equals('isolates/2'),
+            );
 
         await ctx.sandbox.hotRestart();
+        await Future.wait([isolateExitEvent, isolateStartEvent]);
         await ctx.checkConsole(.it()..contains('generation 2'));
 
         final vm2 = await service.getVM();
         check(vm2.isolates!.first.id).equals('isolates/2');
+        await check(
+          service.getIsolate('isolates/1'),
+        ).throws<SentinelException>();
+        await check(
+          service.getIsolate('isolates/root'),
+        ).completes(.it()..id.equals('isolates/2'));
       } finally {
         await service.dispose();
         await clientChannel.sink.close();

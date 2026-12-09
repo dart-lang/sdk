@@ -17,11 +17,38 @@ class UseFullHexValuesForFlutterColorsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.use_full_hex_values_for_flutter_colors;
 
+  test_annotation() async {
+    // Known false negative: annotations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+library dart.ui;
+
+@Color(0xFF)
+void f() {}
+
+class Color {
+  const Color(int v);
+}
+''');
+  }
+
   test_decimal() async {
     await assertDiagnosticsFromMarkup(r'''
 library dart.ui;
 
 var c = Color([!1!]);
+
+class Color {
+  Color(int v);
+}
+''');
+  }
+
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+library dart.ui;
+
+Color c = .new([!0x000000!]);
 
 class Color {
   Color(int v);

@@ -8,8 +8,11 @@ import 'package:analysis_server/protocol/protocol_generated.dart';
 import 'package:analysis_server/src/analytics/analytics_manager.dart';
 import 'package:analysis_server/src/legacy_analysis_server.dart';
 import 'package:analysis_server/src/server/crash_reporting_attachments.dart';
-import 'package:analysis_server/src/server/error_notifier.dart';
+import 'package:analysis_server/src/server/features.dart';
+import 'package:analysis_server/src/session_logger/forwarding_session_listener.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/user_notifying_session_listener.dart';
 import 'package:analysis_server/src/utilities/mocks.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/memory_file_system.dart';
@@ -23,6 +26,7 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import 'package:unified_analytics/unified_analytics.dart';
 
 import 'constants.dart';
+import 'shared/mixins/byte_store_test_mixin.dart';
 
 void main() {
   defineReflectiveSuite(() {
@@ -31,7 +35,7 @@ void main() {
 }
 
 @reflectiveTest
-class AnalysisServerTest with ResourceProviderMixin {
+class AnalysisServerTest with ResourceProviderMixin, ByteStoreTestMixin {
   @override
   MemoryResourceProvider resourceProvider = MemoryResourceProvider(
     // Force the in-memory file watchers to be slowly initialized to emulate
@@ -40,7 +44,7 @@ class AnalysisServerTest with ResourceProviderMixin {
   );
 
   late MockServerChannel channel;
-  late ErrorNotifier errorNotifier;
+  late SessionListener sessionListener;
   late LegacyAnalysisServer server;
 
   void setUp() {
@@ -50,7 +54,11 @@ class AnalysisServerTest with ResourceProviderMixin {
     var sdkRoot = newFolder('/sdk');
     createMockSdk(resourceProvider: resourceProvider, root: sdkRoot);
 
-    errorNotifier = ErrorNotifier();
+    var userNotifyingSessionListener = UserNotifyingSessionListener();
+    sessionListener = ForwardingSessionListener([
+      SessionLogger(),
+      userNotifyingSessionListener,
+    ]);
     server = LegacyAnalysisServer(
       channel,
       resourceProvider,
@@ -58,10 +66,10 @@ class AnalysisServerTest with ResourceProviderMixin {
       DartSdkManager(sdkRoot.path),
       AnalyticsManager(NoOpAnalytics()),
       CrashReportingAttachmentsBuilder.empty,
-      errorNotifier,
-      SessionLogger(),
+      sessionListener,
+      providedByteStore: byteStore,
     );
-    errorNotifier.server = server;
+    userNotifyingSessionListener.server = server;
   }
 
   /// See https://github.com/dart-lang/sdk/issues/50496
@@ -178,8 +186,37 @@ class X extends A with M {}
     }
   }
 
+  /// With the search feature disabled (as `dart analyze` runs the server), the
+  /// search index is never queried, so the drivers should not build it.
+  Future<void> test_enableIndex_falseWhenSearchDisabled() async {
+    var searchDisabledServer = _createServerWithOptions(
+      AnalysisServerOptions()..featureSet = FeatureSet(search: false),
+    );
+    var lib = convertPath('/lib');
+    newFile('/lib/a.dart', 'var x = 0;');
+    await searchDisabledServer.setAnalysisRoots('0', [lib], []);
+    await searchDisabledServer.onAnalysisComplete;
+
+    var drivers = searchDisabledServer.contextManager.driverMap.values;
+    expect(drivers, isNotEmpty);
+    expect(drivers.every((driver) => !driver.enableIndex), isTrue);
+  }
+
+  /// With the search feature enabled (the default), the drivers build the
+  /// search index so that search requests can be served.
+  Future<void> test_enableIndex_trueWhenSearchEnabled() async {
+    var lib = convertPath('/lib');
+    newFile('/lib/a.dart', 'var x = 0;');
+    await server.setAnalysisRoots('0', [lib], []);
+    await server.onAnalysisComplete;
+
+    var drivers = server.contextManager.driverMap.values;
+    expect(drivers, isNotEmpty);
+    expect(drivers.every((driver) => driver.enableIndex), isTrue);
+  }
+
   Future<void> test_errorNotification_errorNotifier() async {
-    errorNotifier.logException(Exception('dummy exception'));
+    sessionListener.logException(exception: Exception('dummy exception'));
 
     var errors = channel.notificationsReceived.where(
       (notification) => notification.event == serverNotificationError,
@@ -362,5 +399,30 @@ analyzer:
     var packagePath = '/packages/$name';
     var file = newFile('$packagePath/lib/$name.dart', content);
     return file.parent;
+  }
+
+  /// Creates a second server (reusing the mock SDK and byte store from [setUp])
+  /// configured with the given [options].
+  LegacyAnalysisServer _createServerWithOptions(AnalysisServerOptions options) {
+    var serverChannel = MockServerChannel(
+      printMessages: debugPrintCommunication,
+    );
+    var notifyingListener = UserNotifyingSessionListener();
+    var listener = ForwardingSessionListener([
+      SessionLogger(),
+      notifyingListener,
+    ]);
+    var newServer = LegacyAnalysisServer(
+      serverChannel,
+      resourceProvider,
+      options,
+      DartSdkManager(convertPath('/sdk')),
+      AnalyticsManager(NoOpAnalytics()),
+      CrashReportingAttachmentsBuilder.empty,
+      listener,
+      providedByteStore: byteStore,
+    );
+    notifyingListener.server = newServer;
+    return newServer;
   }
 }

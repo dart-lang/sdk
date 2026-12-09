@@ -90,7 +90,6 @@ class VerifySharedMessageExamplesTest {
         'Analyzer also reports expected_representation_field',
     'missingPrimaryConstructorParameters/script':
         'Analyzer also reports expected_representation_field',
-    'partOfTwice/script1': 'Analyzer also reports part_of_different_library',
     'typeArgumentsOnTypeVariable/script1':
         'Analyzer reports wrong_number_of_type_arguments instead',
   };

@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:args/args.dart';
+import 'package:compiler/src/commandline_options.dart';
 import 'package:expect/async_helper.dart';
 import 'package:compiler/src/serialization/strategies.dart';
 
@@ -37,7 +38,7 @@ main(List<String> args) {
       entryPoint: entryPoint,
       packageConfig: packageConfig,
       librariesSpecificationUri: librariesSpecificationUri,
-      options: options,
+      options: [Flags.deprecatedJsInterop, ...options],
       strategy: strategy,
       useDataKinds: useDataKinds,
     );

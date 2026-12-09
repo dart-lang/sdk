@@ -212,6 +212,7 @@ void Breakpoint::PrintJSON(JSONStream* stream) {
 
 void CodeBreakpoint::VisitObjectPointers(ObjectPointerVisitor* visitor) {
   visitor->VisitPointer(reinterpret_cast<ObjectPtr*>(&code_));
+  visitor->VisitPointer(reinterpret_cast<ObjectPtr*>(&bytecode_));
   visitor->VisitPointer(reinterpret_cast<ObjectPtr*>(&saved_value_));
 }
 
@@ -534,14 +535,52 @@ void ActivationFrame::GetPcDescriptors() {
   }
 }
 
+#if defined(DART_DYNAMIC_MODULES)
+// Returns whether the bytecode instruction before return_address is a pause
+// point for single stepping: either it starts the source position range that
+// starts at range_start, or it is a return, as compiled code checks for single
+// stepping before every return.
+static bool IsPausePointInBytecode(uword range_start, uword return_address) {
+  if (range_start == 0) {
+    return false;
+  }
+  if (KernelBytecode::Next(range_start) == return_address) {
+    return true;
+  }
+  // Find the instruction before return_address by walking forward from the
+  // start of its range.
+  uword instr = range_start;
+  for (uword next = KernelBytecode::Next(instr); next < return_address;
+       next = KernelBytecode::Next(instr)) {
+    instr = next;
+  }
+  return KernelBytecode::IsReturnOpcode(
+      reinterpret_cast<const KBCInstr*>(instr));
+}
+#endif
+
 // If not token_pos_initialized_, compute token_pos_, try_index_ and,
 // if not IsInterpreted(), also compute deopt_id_.
 TokenPosition ActivationFrame::TokenPos() {
   if (!token_pos_initialized_) {
     token_pos_ = TokenPosition::kNoSource;
     if (IsInterpreted()) {
+#if defined(DART_DYNAMIC_MODULES)
+      uword range_start = 0;
+      token_pos_ = bytecode().GetTokenIndexOfPC(pc_, &range_start);
+      // TokenPos uses the position of the function for the whole bytecode of
+      // implicit accessors, which has no source positions.
+      is_bytecode_pause_point_ = !bytecode().HasSourcePositions() ||
+                                 IsPausePointInBytecode(range_start, pc_);
+#else
       token_pos_ = bytecode().GetTokenIndexOfPC(pc_);
+#endif
       try_index_ = bytecode().GetTryIndexAtPc(pc_);
+      // Implicit field accessors run shared bytecode without source
+      // positions, so use the position of the field, as the JIT does.
+      if (!token_pos_.IsReal() && function().IsImplicitGetterOrSetter()) {
+        token_pos_ = function().token_pos();
+      }
     } else {
       GetPcDescriptors();
       PcDescriptors::Iterator iter(pc_desc_, UntaggedPcDescriptors::kAnyKind);
@@ -631,6 +670,14 @@ bool ActivationFrame::IsDebuggable() const {
   ASSERT(!function().IsNull());
   return Debugger::IsDebuggable(function());
 }
+
+#if defined(DART_DYNAMIC_MODULES)
+bool ActivationFrame::IsBytecodePausePoint() {
+  ASSERT(IsInterpreted());
+  TokenPos();  // Computes is_bytecode_pause_point_.
+  return is_bytecode_pause_point_;
+}
+#endif
 
 void ActivationFrame::PrintContextLevelError(const char* message) {
   OS::PrintErr("Cannot locate context level: %s\n", message);
@@ -843,7 +890,7 @@ void ActivationFrame::GetDescIndices() {
   }
   GetVarDescriptors();
 
-  TokenPosition activation_token_pos = TokenPos();
+  TokenPosition activation_token_pos = TokenPos().ToRealIfSynthetic();
   if (!activation_token_pos.IsDebugPause() || kind_ != kRegular) {
     // We don't have a token position for this frame, so can't determine
     // which variables are visible.
@@ -988,7 +1035,221 @@ ObjectPtr ActivationFrame::GetStackVar(VariableIndex variable_index) {
   }
 }
 
-bool ActivationFrame::IsRewindable() const {
+// Reasons the debugger cannot rewind to a frame, as set by
+// ActivationFrame::IsRewindable. Each starts with a connective, so it follows
+// "Cannot rewind to frame N" in error messages.
+struct RewindRefusalReasons : public AllStatic {
+  // The frame is not at a call, or is at a call that cannot be executed again,
+  // such as a closure call.
+  static constexpr const char* kNotAtRewindableCall =
+      "as the frame is not paused at a call that can be executed again";
+  // Values of the optimized frame needed to deoptimize it were optimized out.
+  static constexpr const char* kOptimizedOut =
+      "due to conflicting compiler optimizations. Run the vm with "
+      "--no-prune-dead-locals to disallow these optimizations";
+  // Native code called compiled code above the compiled frame.
+  static constexpr const char* kCompiledOverNativeFrames =
+      "as rewinding compiled frames over native frames is not supported";
+  // There are interpreted frames above the compiled frame.
+  static constexpr const char* kCompiledOverInterpretedFrames =
+      "as rewinding compiled frames over interpreted frames is not supported";
+  // Native code other than the interpreter's calls into and out of compiled
+  // code is above the interpreted frame.
+  static constexpr const char* kInterpretedOverNativeFrames =
+      "as rewinding interpreted frames over frames of native code, such as FFI "
+      "calls and callbacks, is not supported";
+  // There are compiled frames above the interpreted frame, which are on the
+  // simulator stack.
+  static constexpr const char* kInterpretedOverSimulatedFrames =
+      "as rewinding interpreted frames over compiled frames is not supported "
+      "on the simulator";
+  // The frame runs optimized code that cannot be deoptimized, such as code
+  // in the AOT runtime.
+  static constexpr const char* kNotDeoptimizable =
+      "as the frame runs optimized code that cannot be deoptimized";
+};
+
+#if defined(DART_DYNAMIC_MODULES)
+// Given a return address in [bytecode], find the "rewind" pc, which is the pc
+// of the corresponding call instruction, or 0 if the instruction before the
+// return address is not a call that can be executed again.
+static uword LookupInterpretedRewindPc(const Bytecode& bytecode,
+                                       uword return_address) {
+  const uword call_pc = bytecode.GetInstructionBefore(return_address);
+  if (call_pc == 0) return 0;
+  auto opcode =
+      KernelBytecode::DecodeOpcode(reinterpret_cast<const KBCInstr*>(call_pc));
+  if (KernelBytecode::IsBreakpointOpcode(opcode)) {
+    uint32_t patched_opcode;
+    if (!IsolateGroup::Current()->debugger()->TryGetPatchedOpcode(
+            return_address, &patched_opcode)) {
+      return 0;
+    }
+    opcode = static_cast<KernelBytecode::Opcode>(patched_opcode);
+  }
+  // Closure calls replace the closure on the stack with its function, so they
+  // cannot be executed again. Compiled code cannot rewind them either.
+  if (opcode == KernelBytecode::kUncheckedClosureCall ||
+      opcode == KernelBytecode::kUncheckedClosureCall_Wide) {
+    return 0;
+  }
+  return KernelBytecode::IsCallOpcode(opcode) ? call_pc : 0;
+}
+
+// Whether [frame] is a compiled entry or exit frame of [stub]. Compares the
+// frame's code slot to the stub without checking what the slot holds, as the
+// slot of a frame running other code may refer to code the GC has since moved.
+static bool IsFrameOfStub(StackFrame* frame, const Code& stub) {
+  ASSERT(frame->IsEntryFrame() || frame->IsExitFrame());
+  if (frame->is_interpreted()) {
+    return false;
+  }
+#if defined(DART_PRECOMPILED_RUNTIME)
+  return frame->GetCodeObject() == stub.ptr();
+#else
+  return *reinterpret_cast<ObjectPtr*>(
+             frame->fp() + runtime_frame_layout.code_from_fp * kWordSize) ==
+         stub.ptr();
+#endif  // defined(DART_PRECOMPILED_RUNTIME)
+}
+#endif  // defined(DART_DYNAMIC_MODULES)
+
+// Whether the debugger can jump to the frame with [fp], which is interpreted
+// if [is_interpreted], by unwinding the native stack above it. If not, and
+// [reason] is not null, sets it to one of RewindRefusalReasons.
+//
+// This is only safe if the frames above are those of Dart code, as other
+// native frames may hold state such as API scopes. For an interpreted target,
+// these may include frames of compiled Dart code called from the interpreter
+// and of the interpreter called back from compiled Dart code, as the
+// interpreter jumps to the target by unwinding the native stack to where it
+// last left the interpreter from that frame.
+static bool CanJumpToFrame(uword fp, bool is_interpreted, const char** reason) {
+#if defined(DART_DYNAMIC_MODULES)
+#if defined(DART_INCLUDE_SIMULATOR)
+  // Compiled frames are on the simulator stack, which the interpreter does
+  // not unwind.
+  const bool allow_compiled_frames = !FLAG_use_simulator;
+#else
+  const bool allow_compiled_frames = true;
+#endif
+  // Whether the previous frame entered the interpreter, in which case this
+  // frame must be the exit frame of the stub calling the interpreter from
+  // compiled code.
+  bool after_interpreter_entry = false;
+#endif  // defined(DART_DYNAMIC_MODULES)
+  StackFrameIterator iterator(ValidationPolicy::kDontValidateFrames,
+                              Thread::Current(),
+                              StackFrameIterator::kNoCrossThreadIteration);
+  for (StackFrame* frame = iterator.NextFrame(); frame != nullptr;
+       frame = iterator.NextFrame()) {
+    if (frame->IsDartFrame() && frame->is_interpreted() == is_interpreted &&
+        frame->fp() == fp) {
+      return true;
+    }
+    if (!is_interpreted) {
+      // Rewinding a compiled frame jumps directly to it, so only compiled
+      // frames may be above it. The code above an entry frame was called from
+      // native code or from the interpreter.
+      if (frame->IsEntryFrame()) {
+        if (reason != nullptr) {
+          *reason = RewindRefusalReasons::kCompiledOverNativeFrames;
+#if defined(DART_DYNAMIC_MODULES)
+          // Compiled code called the interpreter above, or the interpreter
+          // called the compiled code above. Either way, there are interpreted
+          // frames between this frame and the target.
+          //
+          // Supporting this would mean undoing what the skipped native frames
+          // of the interpreter would have undone: restoring the interpreter's
+          // fp_, pp_ and argdesc_ from the outermost interpreter entry frame
+          // above the target, dropping the newer setjmp buffers, and
+          // restoring the top stack resource saved by Interpreter::Run, which
+          // would first have to be saved in the entry frame. It is not done,
+          // as compiled frames below interpreted frames are almost always SDK
+          // frames, which the debugger only shows when dart: libraries are
+          // made debuggable.
+          if (frame->is_interpreted() ||
+              IsFrameOfStub(frame, StubCode::InvokeDartCodeFromBytecode())) {
+            *reason = RewindRefusalReasons::kCompiledOverInterpretedFrames;
+          }
+#endif  // defined(DART_DYNAMIC_MODULES)
+        }
+        return false;
+      }
+      continue;
+    }
+#if defined(DART_DYNAMIC_MODULES)
+    if (after_interpreter_entry) {
+      after_interpreter_entry = false;
+      // Otherwise native code called the interpreter.
+      if (!frame->IsExitFrame() ||
+          !IsFrameOfStub(frame, StubCode::InterpretCall())) {
+        if (reason != nullptr) {
+          *reason = RewindRefusalReasons::kInterpretedOverNativeFrames;
+        }
+        return false;
+      }
+      continue;
+    }
+    if (frame->is_interpreted()) {
+      after_interpreter_entry = frame->IsEntryFrame();
+    } else if (frame->IsEntryFrame()) {
+      // Otherwise native code called the compiled code above.
+      if (!IsFrameOfStub(frame, StubCode::InvokeDartCodeFromBytecode())) {
+        if (reason != nullptr) {
+          *reason = RewindRefusalReasons::kInterpretedOverNativeFrames;
+        }
+        return false;
+      }
+      if (!allow_compiled_frames) {
+        if (reason != nullptr) {
+          *reason = RewindRefusalReasons::kInterpretedOverSimulatedFrames;
+        }
+        return false;
+      }
+    }
+#endif  // defined(DART_DYNAMIC_MODULES)
+  }
+  // The frame is on the stack, as DebuggerStackTrace::Collect found it there.
+  UNREACHABLE();
+  return false;
+}
+
+static uword LookupRewindPc(const Code& code, uword return_address);
+
+bool ActivationFrame::IsRewindable(const char** reason) const {
+  // Only frames on the stack, which are regular frames, can be rewound to.
+  if (kind() != kRegular) {
+    if (reason != nullptr) *reason = RewindRefusalReasons::kNotAtRewindableCall;
+    return false;
+  }
+  // Checked before whether the frame is at a call, as frames above the target
+  // that cannot be jumped over explain why frames further down cannot be
+  // rewound either.
+  if (!CanJumpToFrame(fp(), IsInterpreted(), reason)) {
+    return false;
+  }
+  // Rewinding an interpreted or unoptimized frame re-executes its call.
+  // Optimized frames are deoptimized first. Their code and pc are those of
+  // the unoptimized code the deoptimized frame resumes in, so the same check
+  // applies to them.
+  bool at_rewindable_call;
+  if (IsInterpreted()) {
+#if defined(DART_DYNAMIC_MODULES)
+    at_rewindable_call = LookupInterpretedRewindPc(bytecode(), pc()) != 0;
+#else
+    UNREACHABLE();
+#endif  // defined(DART_DYNAMIC_MODULES)
+  } else if (code().is_optimized()) {
+    if (reason != nullptr) *reason = RewindRefusalReasons::kNotDeoptimizable;
+    return false;
+  } else {
+    at_rewindable_call = LookupRewindPc(code(), pc()) != 0;
+  }
+  if (!at_rewindable_call) {
+    if (reason != nullptr) *reason = RewindRefusalReasons::kNotAtRewindableCall;
+    return false;
+  }
   if (deopt_frame_.IsNull()) {
     return true;
   }
@@ -999,6 +1260,7 @@ bool ActivationFrame::IsRewindable() const {
   for (int i = 0; i < deopt_frame_.Length(); i++) {
     obj = deopt_frame_.At(i);
     if (obj.ptr() == Object::optimized_out().ptr()) {
+      if (reason != nullptr) *reason = RewindRefusalReasons::kOptimizedOut;
       return false;
     }
   }
@@ -1331,7 +1593,7 @@ void ActivationFrame::PrintToJSONObjectRegular(JSONObject* jsobj) {
   const Script& script = Script::Handle(SourceScript());
   jsobj->AddProperty("type", "Frame");
   jsobj->AddProperty("kind", KindToCString(kind_));
-  const TokenPosition& pos = TokenPos();
+  const TokenPosition& pos = TokenPos().ToRealIfSynthetic();
   jsobj->AddLocation(script, pos);
   jsobj->AddProperty("function", function());
   if (IsInterpreted()) {
@@ -1373,7 +1635,7 @@ void ActivationFrame::PrintToJSONObjectAsyncAwaiter(JSONObject* jsobj) {
   jsobj->AddProperty("type", "Frame");
   jsobj->AddProperty("kind", KindToCString(kind_));
   const Script& script = Script::Handle(SourceScript());
-  const TokenPosition& pos = TokenPos();
+  const TokenPosition& pos = TokenPos().ToRealIfSynthetic();
   jsobj->AddLocation(script, pos);
   jsobj->AddProperty("function", function());
   if (IsInterpreted()) {
@@ -2595,7 +2857,10 @@ void GroupDebugger::MakeCodeBreakpointAtUnsafe(Thread* thread,
     const uword start = bytecode.PayloadStart();
     bytecode::BytecodeSourcePositionsIterator iter(zone, bytecode);
     while (iter.MoveNext()) {
-      if (iter.TokenPos() == loc->token_pos_) {
+      // Don't break at the return address of a call to debugger(), which has
+      // the same position as the call. Stepping out of debugger() pauses
+      // there instead.
+      if (iter.TokenPos() == loc->token_pos_ && !iter.IsDebuggerCallReturn()) {
         // Breakpoints are set and located using the address of the instruction
         // following the breakpoint instruction, since frames contain
         // return addresses.
@@ -2614,6 +2879,9 @@ void GroupDebugger::MakeCodeBreakpointAtUnsafe(Thread* thread,
     ASSERT(!code.IsNull());
     const uword start = code.PayloadStart();
     const auto& desc = PcDescriptors::Handle(zone, code.pc_descriptors());
+    // The debug step check at the return address of a call to debugger() has
+    // the same position as the call, but has its own descriptor kind that
+    // is not included here, so no breakpoint is set there.
     PcDescriptors::Iterator iter(desc, kSafepointKind);
     while (iter.MoveNext()) {
       if (iter.TokenPos() == loc->token_pos_) {
@@ -3639,6 +3907,16 @@ void Debugger::HandleSteppingRequest() {
     }
     NotifySingleStepping(true);
     SetSyncSteppingFramePointer(sync_caller);
+    // In interpreted code, the instruction after a call can still be a pause
+    // point with the position of the call, for example the ReturnTOS of
+    // `=> foo()`, so without this the debugger can pause again at the call
+    // in the caller after the return. Compiled code has no pause point there,
+    // so setting this is harmless in that case.
+    //
+    // Note: there is one case where a pause immediately after stepping out
+    // is wanted: a call to debugger(). Thus, PauseDeveloper must reset the last
+    // stepping information after calling this method.
+    SetLastSteppingInformation(sync_caller);
     if (FLAG_verbose_debug) {
       OS::PrintErr("HandleSteppingRequest- kStepOut %" Px "\n", stepping_fp_);
     }
@@ -3703,25 +3981,19 @@ static bool CanRewindFrame(intptr_t frame_index, const char** error) {
     return false;
   }
   ActivationFrame* frame = stack->FrameAt(frame_index);
-  if (!frame->IsRewindable()) {
-    intptr_t next_index = FindNextRewindFrameIndex(stack, frame_index);
-    if (next_index > 0) {
-      *error = Thread::Current()->zone()->PrintToString(
-          "Cannot rewind to frame %" Pd
-          " due to conflicting compiler "
-          "optimizations. "
-          "Run the vm with --no-prune-dead-locals to disallow these "
-          "optimizations. "
-          "Next valid rewind frame is %" Pd ".",
-          frame_index, next_index);
-    } else {
-      *error = Thread::Current()->zone()->PrintToString(
-          "Cannot rewind to frame %" Pd
-          " due to conflicting compiler "
-          "optimizations. "
-          "Run the vm with --no-prune-dead-locals to disallow these "
-          "optimizations.",
-          frame_index);
+  const char* reason = nullptr;
+  if (!frame->IsRewindable(&reason)) {
+    if (error != nullptr) {
+      intptr_t next_index = FindNextRewindFrameIndex(stack, frame_index);
+      if (next_index > 0) {
+        *error = Thread::Current()->zone()->PrintToString(
+            "Cannot rewind to frame %" Pd " %s. Next valid rewind frame is %" Pd
+            ".",
+            frame_index, reason, next_index);
+      } else {
+        *error = Thread::Current()->zone()->PrintToString(
+            "Cannot rewind to frame %" Pd " %s.", frame_index, reason);
+      }
     }
     return false;
   }
@@ -3761,6 +4033,19 @@ void Debugger::RewindToFrame(intptr_t frame_index) {
   Zone* zone = thread->zone();
   Code& code = Code::Handle(zone);
   Function& function = Function::Handle(zone);
+#if defined(DART_DYNAMIC_MODULES)
+  Bytecode& bytecode = Bytecode::Handle(zone);
+  // Whether the frame called by the next interpreted frame is compiled code,
+  // in which case an interpreted exit frame separates them.
+  bool callee_is_compiled = false;
+  // The frame pointer of the entry frame of the outermost compiled frames
+  // called from the interpreter so far, which are below it on the native
+  // stack.
+  uword compiled_frames_end = 0;
+#endif  // defined(DART_DYNAMIC_MODULES)
+  // Frames are counted as in DebuggerStackTrace::Collect, which CanRewindFrame
+  // used to check the target frame.
+  DEBUG_ONLY(const uword target_fp = StackTrace()->FrameAt(frame_index)->fp());
 
   // Find the requested frame.
   StackFrameIterator iterator(ValidationPolicy::kDontValidateFrames,
@@ -3770,26 +4055,63 @@ void Debugger::RewindToFrame(intptr_t frame_index) {
   for (StackFrame* frame = iterator.NextFrame(); frame != nullptr;
        frame = iterator.NextFrame()) {
     ASSERT(frame->IsValid());
+#if defined(DART_DYNAMIC_MODULES)
+    if (!frame->is_interpreted() && frame->IsEntryFrame()) {
+      compiled_frames_end = frame->fp();
+    }
+    if (frame->is_interpreted()) {
+      if (frame->IsExitFrame()) {
+        callee_is_compiled = true;
+      } else if (frame->IsDartFrame()) {
+        const bool called_compiled_code = callee_is_compiled;
+        callee_is_compiled = false;
+        function = frame->LookupDartFunction();
+        if (!IsFunctionVisible(function)) {
+          continue;
+        }
+        if (current_frame == frame_index) {
+          DEBUG_ASSERT(frame->fp() == target_fp);
+          bytecode = frame->LookupDartBytecode();
+          RewindToInterpretedFrame(frame, bytecode, called_compiled_code,
+                                   compiled_frames_end);
+          UNREACHABLE();
+        }
+        current_frame++;
+      }
+      continue;
+    }
+#endif  // defined(DART_DYNAMIC_MODULES)
     if (frame->IsDartFrame()) {
       code = frame->LookupDartCode();
       function = code.function();
-      if (!IsFunctionVisible(function)) {
-        continue;
-      }
       if (code.is_optimized()) {
+#if !defined(DART_PRECOMPILED_RUNTIME)
+        // Skipped by DebuggerStackTrace::AppendCodeFrames.
+        if (!code.can_be_deoptimized()) {
+          continue;
+        }
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
         intptr_t sub_index = 0;
         for (InlinedFunctionsIterator it(code, frame->pc()); !it.Done();
              it.Advance()) {
-          if (current_frame == frame_index) {
-            RewindToOptimizedFrame(frame, code, sub_index);
-            UNREACHABLE();
+          function = it.function();
+          if (IsFunctionVisible(function)) {
+            if (current_frame == frame_index) {
+              DEBUG_ASSERT(frame->fp() == target_fp);
+              RewindToOptimizedFrame(frame, code, sub_index);
+              UNREACHABLE();
+            }
+            current_frame++;
           }
-          current_frame++;
           sub_index++;
         }
       } else {
+        if (!IsFunctionVisible(function)) {
+          continue;
+        }
         if (current_frame == frame_index) {
           // We are rewinding to an unoptimized frame.
+          DEBUG_ASSERT(frame->fp() == target_fp);
           RewindToUnoptimizedFrame(frame, code);
           UNREACHABLE();
         }
@@ -3823,9 +4145,49 @@ void Debugger::RewindToUnoptimizedFrame(StackFrame* frame, const Code& code) {
         rewind_pc, rewind_pc - code.PayloadStart(), frame->sp(), frame->fp());
   }
   Exceptions::JumpToFrame(Thread::Current(), rewind_pc, frame->sp(),
-                          frame->fp(), true /* clear lazy deopt at target */);
+                          frame->fp(),
+                          /*clear_lazy_deopts_below=*/frame->fp() + 1);
   UNREACHABLE();
 }
+
+#if defined(DART_DYNAMIC_MODULES)
+void Debugger::RewindToInterpretedFrame(StackFrame* frame,
+                                        const Bytecode& bytecode,
+                                        bool callee_is_compiled,
+                                        uword compiled_frames_end) {
+  // We will be jumping out of the debugger rather than exiting this
+  // function, so prepare the debugger state.
+  ClearCachedStackTraces();
+  set_resume_action(kContinue);
+  resume_frame_index_ = -1;
+  EnterSingleStepMode();
+
+  // As for unoptimized compiled code, the call is executed again with its
+  // arguments still on the stack of the frame.
+  const uword rewind_pc = LookupInterpretedRewindPc(bytecode, frame->pc());
+  ASSERT(rewind_pc != 0);
+  // The stack pointer of the frame is just below the target of the call when
+  // the callee is interpreted, or at it when the callee is compiled, see
+  // Interpreter::InvokeBytecode and Interpreter::InvokeCompiled. The call
+  // pushes the target again, so restore the stack pointer to before it.
+  const uword rewind_sp =
+      callee_is_compiled ? frame->sp() - kWordSize : frame->sp();
+  if (FLAG_trace_rewind) {
+    OS::PrintErr(
+        "===============================\n"
+        "Rewinding to interpreted frame:\n"
+        "    rewind_pc(0x%" Px " offset:0x%" Px ") sp(0x%" Px ") fp(0x%" Px
+        ")\n"
+        "===============================\n",
+        rewind_pc, rewind_pc - bytecode.PayloadStart(), rewind_sp, frame->fp());
+  }
+  // Any compiled frames between are unwound from the native stack, so clear
+  // their pending lazy deoptimizations, if there are any.
+  Exceptions::JumpToFrame(Thread::Current(), rewind_pc, rewind_sp, frame->fp(),
+                          /*clear_lazy_deopts_below=*/compiled_frames_end);
+  UNREACHABLE();
+}
+#endif  // defined(DART_DYNAMIC_MODULES)
 
 void Debugger::RewindToOptimizedFrame(StackFrame* frame,
                                       const Code& optimized_code,
@@ -3852,7 +4214,7 @@ void Debugger::RewindToOptimizedFrame(StackFrame* frame,
   thread->set_resume_pc(frame->pc());
   uword deopt_stub_pc = StubCode::DeoptForRewind().EntryPoint();
   Exceptions::JumpToFrame(thread, deopt_stub_pc, frame->sp(), frame->fp(),
-                          true /* clear lazy deopt at target */);
+                          /*clear_lazy_deopts_below=*/frame->fp() + 1);
   UNREACHABLE();
 }
 
@@ -4005,27 +4367,25 @@ static bool IsAtAsyncJump(ActivationFrame* top_frame) {
       !top_frame->function().IsAsyncGenerator()) {
     return false;
   }
+  const TokenPosition looking_for = top_frame->TokenPos();
   if (top_frame->IsInterpreted()) {
 #if defined(DART_DYNAMIC_MODULES)
+    // Match the compiled code behavior below: any pause at the token position
+    // of a yield point counts. The pause may happen at an earlier instruction
+    // with the same position, for example the loop header of an await for.
     const auto& bytecode = top_frame->bytecode();
     ASSERT(bytecode.HasSourcePositions());
-    const uword pc_offset = top_frame->pc() - bytecode.PayloadStart();
-    // pc_offset could equal to bytecode size if the last instruction is Throw.
-    ASSERT(pc_offset <= static_cast<uword>(bytecode.Size()));
     bytecode::BytecodeSourcePositionsIterator iter(zone, bytecode);
-    bool is_yield_point = false;
     while (iter.MoveNext()) {
-      if (pc_offset <= iter.PcOffset()) {
-        break;
+      if (iter.IsYieldPoint() && iter.TokenPos() == looking_for) {
+        return true;
       }
-      is_yield_point = iter.IsYieldPoint();
     }
-    return is_yield_point;
+    return false;
 #else
     UNREACHABLE();
 #endif
   } else {
-    const TokenPosition looking_for = top_frame->TokenPos();
     const auto& pc_descriptors =
         PcDescriptors::Handle(zone, top_frame->code().pc_descriptors());
     if (!pc_descriptors.IsNull()) {
@@ -4125,6 +4485,17 @@ ErrorPtr Debugger::PauseStepping() {
     // bytecode interpreter which checks single stepping at each instruction.
     return Error::null();
   }
+
+#if defined(DART_DYNAMIC_MODULES)
+  // The bytecode interpreter checks single stepping at every instruction,
+  // but only some instructions are pause points, like the explicit checks in
+  // compiled code. In particular, the instructions after a call inherit the
+  // source position of the call, and compiled code does not pause at the call
+  // again after it returns.
+  if (frame->IsInterpreted() && !frame->IsBytecodePausePoint()) {
+    return Error::null();
+  }
+#endif
 
   // If there is an active breakpoint at this pc, then the last stepping
   // information should have been set appropriately to bail out above.
@@ -4275,9 +4646,10 @@ void Debugger::PauseDeveloper(const String& msg) {
   // gets a better experience by not seeing this call. To accomplish
   // this, we continue execution until the call exits (step out).
   SetResumeAction(kStepOut);
-  // Reset the last stepping information to ensure we pause after stepping out.
-  ResetLastSteppingInformation();
   HandleSteppingRequest();
+  // HandleSteppingRequest sets the last stepping information, so reset
+  // it, otherwise the debugger does not pause after stepping out.
+  ResetLastSteppingInformation();
   ClearCachedStackTraces();
 }
 
@@ -4484,13 +4856,23 @@ CodePtr GroupDebugger::GetPatchedStubAddress(uword breakpoint_address) {
 }
 
 uint32_t GroupDebugger::GetPatchedOpcode(uword breakpoint_address) {
-  SafepointReadRwLocker sl(Thread::Current(), code_breakpoints_lock());
-  CodeBreakpoint* cbpt = GetCodeBreakpoint(breakpoint_address);
-  if (cbpt != nullptr) {
-    return cbpt->OrigOpcode();
+  uint32_t opcode;
+  if (TryGetPatchedOpcode(breakpoint_address, &opcode)) {
+    return opcode;
   }
   UNREACHABLE();
   return kMaxUint32;
+}
+
+bool GroupDebugger::TryGetPatchedOpcode(uword breakpoint_address,
+                                        uint32_t* opcode) {
+  SafepointReadRwLocker sl(Thread::Current(), code_breakpoints_lock());
+  CodeBreakpoint* cbpt = GetCodeBreakpoint(breakpoint_address);
+  if (cbpt != nullptr) {
+    *opcode = cbpt->OrigOpcode();
+    return true;
+  }
+  return false;
 }
 
 bool Debugger::SetBreakpointState(Breakpoint* bpt, bool enable) {

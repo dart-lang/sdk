@@ -18,6 +18,17 @@ class AvoidShadowingTypeParametersTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.avoid_shadowing_type_parameters;
 
+  test_closure_shadowingClass() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C<T> {
+  void f() {
+    var g = <[!T!]>() {};
+    g<int>();
+  }
+}
+''');
+  }
+
   test_enclosingElementsWithoutTypeParameters() async {
     // Make sure we don't hit any null pointers when none of a function or
     // method's ancestors have type parameters.
@@ -53,6 +64,7 @@ typedef Fn1<T> = void Function<[!T!]>(T);
 
   test_functionTypedParameter_shadowingFunction() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void fn2<T>(void Function<[!T!]>()) {}
 ''');
   }
@@ -80,6 +92,15 @@ class C<T> {
     void g<[!T!]>() {}
   }
 }
+''');
+  }
+
+  test_localFunction_shadowingClosure() async {
+    await assertDiagnosticsFromMarkup(r'''
+var f = <T>() {
+  void g<[!T!]>() {}
+  g<int>();
+};
 ''');
   }
 

@@ -329,6 +329,43 @@ class C {
 ''');
   }
 
+  test_forElement_notInFunction() async {
+    // Known false negative: variables outside of a function body are skipped,
+    // even though `i` is never reassigned.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+var a = [for (var i = 0; ;) i];
+''');
+  }
+
+  test_forElement_notReassigned() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  [for ([!var!] i = 0; ;) i];
+}
+''');
+  }
+
+  test_forLoop_notReassigned() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  for ([!var!] i = 0; ;) {
+    print(i);
+  }
+}
+''');
+  }
+
+  test_forLoop_reassigned() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  for (var i = 0; ; i++) {
+    print(i);
+  }
+}
+''');
+  }
+
   test_ifPatternList() async {
     await assertDiagnosticsFromMarkup(r'''
 f(Object o) {

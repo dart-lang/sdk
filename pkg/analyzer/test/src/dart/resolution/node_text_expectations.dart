@@ -162,6 +162,16 @@ class NodeTextExpectationsCollector {
       argument: _ArgumentIndex(1),
     ),
     _AssertMethod(
+      className: 'InterfaceTypeImplTest',
+      methodName: '_assertFieldsText',
+      argument: _ArgumentIndex(1),
+    ),
+    _AssertMethod(
+      className: 'InterfaceTypeImplTest',
+      methodName: '_assertExecutablesText',
+      argument: _ArgumentIndex(1),
+    ),
+    _AssertMethod(
       className: 'LibraryElementTest_scope',
       methodName: '_assertLibraryExtensions',
       argument: _ArgumentIndex(1),

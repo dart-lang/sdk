@@ -1,0 +1,7 @@
+castPattern(List<Object?> list) {}
+
+nullAssertPattern(List<Object?> list) {}
+
+restPatternWithSubpattern(List<Object?> list) {}
+
+nestedPatterns(List<Object?> list) {}

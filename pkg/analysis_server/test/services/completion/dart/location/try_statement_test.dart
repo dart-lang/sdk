@@ -18,20 +18,22 @@ class TryStatementTest extends AbstractCompletionDriverTest
 
 mixin TryStatementTestCases on AbstractCompletionDriverTest {
   Future<void> test_afterCatchClause_beforeEnd_partial() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} catch (e) {} c^}
 ''');
     assertResponse(r'''
+location: tryStatementCatch
 replacement
   left: 1
 suggestions
-  switch
-    kind: keyword
   catch
     kind: keyword
   const
     kind: keyword
   dynamic
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -44,13 +46,13 @@ void f() {try {} on SomeException {} c^}
 replacement
   left: 1
 suggestions
-  switch
-    kind: keyword
   catch
     kind: keyword
   const
     kind: keyword
   dynamic
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -65,21 +67,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -89,13 +91,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -107,30 +109,32 @@ suggestions
   }
 
   Future<void> test_afterCatchClause_beforeEnd_withoutOn() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} catch (e) {} ^}
 ''');
     assertResponse(r'''
+location: tryStatementCatch
 suggestions
   return
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -140,13 +144,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -167,21 +171,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -191,13 +195,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -218,21 +222,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -242,13 +246,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -269,21 +273,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -293,13 +297,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -321,21 +325,21 @@ suggestions
     kind: keyword
   if
     kind: keyword
+  finally
+    kind: keyword
   final
     kind: keyword
-  var
+  catch
     kind: keyword
-  throw
-    kind: keyword
-  for
-    kind: keyword
-  switch
+  on
     kind: keyword
   try
     kind: keyword
-  assert
+  for
     kind: keyword
-  catch
+  var
+    kind: keyword
+  assert
     kind: keyword
   const
     kind: keyword
@@ -345,13 +349,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  finally
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  on
+  switch
+    kind: keyword
+  throw
     kind: keyword
   true
     kind: keyword
@@ -402,16 +406,18 @@ suggestions
   }
 
   Future<void> test_afterTryBlock_beforeEnd() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} ^}
 ''');
     assertResponse(r'''
+location: tryStatementTry
 suggestions
   catch
     kind: keyword
-  finally
-    kind: keyword
   on
+    kind: keyword
+  finally
     kind: keyword
 ''');
   }
@@ -443,10 +449,12 @@ suggestions
   }
 
   Future<void> test_afterTryBlock_beforeFinallyClause() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {try {} ^ finally {}}
 ''');
     assertResponse(r'''
+location: tryStatementTry
 suggestions
   catch
     kind: keyword
@@ -481,9 +489,9 @@ void f() {try {} ^;}
 suggestions
   catch
     kind: keyword
-  finally
-    kind: keyword
   on
+    kind: keyword
+  finally
     kind: keyword
 ''');
   }
@@ -496,9 +504,72 @@ void f() {try {} ^ Foo foo;}
 suggestions
   catch
     kind: keyword
+  on
+    kind: keyword
   finally
     kind: keyword
+''');
+  }
+
+  /// Between `catch` and `finally`, only another `catch`/`on` is valid.
+  Future<void> test_location_afterCatchClause_beforeFinallyClause() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {try {} catch (e) {} ^ finally {}}
+''');
+    assertResponse(r'''
+location: tryStatementCatch
+suggestions
+  catch
+    kind: keyword
   on
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterFinallyClause() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {try {} catch (e) {} finally {} ^}
+''');
+    assertResponse(r'''
+location: blockStatement
+suggestions
+  final
+    kind: keyword
+  if
+    kind: keyword
+  return
+    kind: keyword
+  for
+    kind: keyword
+  var
+    kind: keyword
+  try
+    kind: keyword
+  throw
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  switch
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
     kind: keyword
 ''');
   }

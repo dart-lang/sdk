@@ -1289,6 +1289,16 @@ invalidVoid:
     - "class Foo extends void {}"
   exampleAllowOtherCodes: true
 
+invalidVoidAfterAs:
+  pseudoSharedCode: EXPECTED_TYPE_NAME
+  parameters: none
+  problemMessage: "The type 'void' can't be used after 'as'."
+  correctionMessage: "Try removing the cast or using a different type."
+  script:
+    - "main() { 0 as void; }"
+    - "main() { if (0 case _ as void) {} }"
+  exampleAllowOtherCodes: true
+
 finalFieldNotInitialized:
   parameters:
     Name fieldName: The name of the uninitialized field.
@@ -3074,6 +3084,18 @@ typedefTypeParameterNotConstructorCause:
   problemMessage: "This is the type variable ultimately denoted."
   severity: CONTEXT
 
+typeAliasWithoutStaticMembers:
+  parameters:
+    Name aliasName: The name of the type alias, with its import prefix.
+    Name memberName: The name of the static member that was not found.
+  problemMessage: "The type alias '#aliasName' doesn't have a static member named '#memberName'."
+  correctionMessage: "Try wrapping '#aliasName' in parentheses to access '#memberName' on the 'Type' object."
+  script: |
+    typedef F = void Function();
+    void f() {
+      F.toString();
+    }
+
 typedefNullableType:
   parameters: none
   problemMessage: "Can't create typedef from nullable type."
@@ -3107,17 +3129,7 @@ partTwice:
     part.dart: "part of 'main.dart';"
     main.dart: "part 'part.dart'; part 'part.dart';"
 
-partOfTwoLibraries:
-  parameters:
-    Uri uri: The URI that is used as a part in more than one library.
-  problemMessage: "Can't use '#uri' as a part of more than one library."
-  correctionMessage: "Try moving the shared declarations into the libraries, or into a new library."
-  script:
-    main.dart: "library lib; import 'lib.dart'; part 'part.dart';"
-    lib.dart: "library lib; part 'part.dart';"
-    part.dart: "part of lib;"
-
-partOfTwoLibrariesContext:
+partTwiceContext:
   parameters: none
   problemMessage: "Used as a part in this library."
   severity: CONTEXT
@@ -3141,8 +3153,8 @@ missingMethodParameters:
 missingTypedefParameters:
   pseudoSharedCode: MISSING_TYPEDEF_PARAMETERS
   parameters: none
-  problemMessage: "A typedef needs an explicit list of parameters."
-  correctionMessage: "Try adding a parameter list to the typedef."
+  problemMessage: "A typedef needs to specify the type that it aliases."
+  correctionMessage: "Try using the form 'typedef Name = Type;'."
   script:
     - "typedef void F;"
 
@@ -3159,6 +3171,7 @@ partOfInLibrary:
     Uri uri: The URI of the invalid library.
   problemMessage: "Can't import '#uri', because it has a 'part of' declaration."
   correctionMessage: "Try removing the 'part of' declaration, or using '#uri' as a part."
+  exampleAllowOtherCodes: true
   script:
     main.dart: |
       import "part.dart";
@@ -3177,14 +3190,17 @@ partInPart:
   correctionMessage: "Try moving the 'part' declaration to the containing library."
   script:
     main.dart: |
+      // @dart=3.14
       part "part.dart";
       main() {}
 
     part.dart: |
+      // @dart=3.14
       part of "main.dart";
       part "part_part.dart";
 
     part_part.dart: |
+      // @dart=3.14
       part of "part.dart";
 
 partInPartLibraryContext:
@@ -3196,11 +3212,15 @@ partOrphan:
   parameters: none
   problemMessage: "This part doesn't have a containing library."
   correctionMessage: "Try removing the 'part of' declaration."
-  script: "part of none; main() {}"
+  script: |
+    // @dart=3.14
+    part of none;
+    main() {}
 
 partExport:
   parameters: none
   problemMessage: "Can't export this file because it contains a 'part of' declaration."
+  exampleAllowOtherCodes: true
   script:
     main.dart: |
       export "part.dart";
@@ -3435,9 +3455,11 @@ partOfLibraryNameMismatch:
   problemMessage: "Using '#uri' as part of '#libraryName' but its 'part of' declaration says '#partOfName'."
   script:
     main.dart: |
+      // @dart=3.14
       library foo;
       part 'lib.dart';
     lib.dart: |
+      // @dart=3.14
       part of bar;
 
 partOfUseUri:
@@ -3449,8 +3471,10 @@ partOfUseUri:
   correctionMessage: "Try changing the 'part of' declaration to use a relative file name."
   script:
     main.dart: |
+      // @dart=3.14
       part 'lib.dart';
     lib.dart: |
+      // @dart=3.14
       part of foo;
 
 partOfUriMismatch:
@@ -4239,6 +4263,17 @@ forInLoopTypeNotIterable:
   script: |
     method() {
       String list = '';
+      for (int i in list) {}
+    }
+
+forInLoopTypeNotIterableNullability:
+  parameters:
+    Type actualType: The type of the iterable, which can be null.
+    Type expectedType: The type that was required.
+  problemMessage: "The type '#actualType' used in the 'for' loop must implement '#expectedType', but it can be 'null'."
+  correctionMessage: "Try checking that the value isn't 'null' before using it in the 'for' loop."
+  script: |
+    method(List<int>? list) {
       for (int i in list) {}
     }
 
@@ -6122,13 +6157,6 @@ jsInteropFunctionToJSNamedParameters:
   problemMessage: "Functions converted via '#conversion' cannot declare named parameters."
   correctionMessage: "Remove the declared named parameters from the function."
 
-jsInteropFunctionToJSReturnFutureOptionalParameters:
-  parameters:
-    String conversion: The "toJS" conversion in use.
-    Type type: The Future return type.
-  problemMessage: "Functions converted via '#conversion' that return '#type' cannot declare optional parameters."
-  correctionMessage: "Remove the declared optional parameters from the function."
-
 jsInteropFunctionToJSRequiresStaticType:
   parameters:
     String conversion: The "toJS" conversion in use.
@@ -6147,7 +6175,7 @@ jsInteropFunctionToJSTypeViolation:
     String conversion: The "toJS" conversion in use.
     String typeWithDiasllowedPartsHighlighted: The function type, with disallowed types surrounded by asterisks.
   problemMessage: "Function converted via '#conversion' contains invalid types in its function signature: '#typeWithDiasllowedPartsHighlighted'."
-  correctionMessage: "Use one of these valid types instead: JS types from 'dart:js_interop', ExternalDartReference, void, bool, num, double, int, String, extension types that erase to one of these types, '@staticInterop' types, 'dart:html' types when compiling to JS, or a type parameter that is a subtype of a valid non-primitive type. If the return type is a Future, then the result type must be a subtype of 'JSAny?' or 'void'."
+  correctionMessage: "Use one of these valid types instead: JS types from 'dart:js_interop', ExternalDartReference, void, bool, num, double, int, String, extension types that erase to one of these types, '@staticInterop' types, 'dart:html' types when compiling to JS, or a type parameter that is a subtype of a valid non-primitive type."
 
 jsInteropInvalidStaticClassMemberName:
   parameters: none
@@ -7237,12 +7265,30 @@ wasmImportOrExportInUserCode:
 wasmExternMemoryMissingAnnotation:
   parameters: none
   problemMessage: "This external getter returns a memory instance, but no annotation describing it was found"
-  correctionMessage: "Try adding a `@MemoryType()` or `@Import.memory()` annotation."
+  correctionMessage: "Try adding a `@pragma('wasm:memory-type', MemoryType(...))` annotation."
+
+wasmExternTableMissingAnnotation:
+  parameters: none
+  problemMessage: "This external getter returns a table instance, but no annotation describing it was found"
+  correctionMessage: "Try adding a `@pragma('wasm:table-type', TableType(...))` annotation."
+
+wasmTableInvalidElementType:
+  parameters:
+    Type type: The invalid element type.
+  problemMessage: "Type '#type' is not a valid Wasm table element type."
+
+wasmTableCallIndirectInvalidUsage:
+  parameters: none
+  problemMessage: "'WasmTable.callIndirect' must be invoked directly with a valid Wasm function type argument."
 
 wasmSharedMemoryMissingMaximum:
   parameters: none
   problemMessage: "A shared WebAssembly memory must specify a maximum size."
   correctionMessage: "Try specifying a maximum size."
+
+wasmInvalidLimits:
+  parameters: none
+  problemMessage: "WebAssembly limits must have a non-negative minimum and a maximum not less than the minimum."
 
 wasmConstantLaneOutOfRange:
   parameters:
@@ -7270,11 +7316,11 @@ wasmIntrinsicTearOff:
 
 wasmImportInvalidPragma:
   parameters: none
-  problemMessage: "The 'wasm:import' pragma is only allowed on external static functions or memory getters, and must specify a '<module>.<name>' argument."
+  problemMessage: "The 'wasm:import' pragma is only allowed on external static functions, memory getters, or table getters, and must specify a '<module>.<name>' argument."
 
 wasmExportInvalidPragma:
   parameters: none
-  problemMessage: "The 'wasm:export' and 'wasm:weak-export' pragmas are only allowed on non-external static functions, and 'wasm:export' is also allowed on external memory getters."
+  problemMessage: "The 'wasm:export' and 'wasm:weak-export' pragmas are only allowed on non-external static functions, and 'wasm:export' is also allowed on external memory or table getters."
 
 wasmImportOrExportInvalidSignature:
   parameters: none
@@ -7410,17 +7456,6 @@ jointPatternVariableWithLabelDefault:
   problemMessage: "The variable '#variableName' is not available because there is a label or 'default' case."
   script: |
     test(x) { switch(x) { case var a: default: return a; } }
-
-scriptTagInPartFile:
-  parameters: none
-  problemMessage: "A part file cannot have script tag."
-  correctionMessage: "Try removing the script tag or the 'part of' directive."
-  script:
-    main.dart: |
-      part 'part.dart';
-    part.dart: |
-      #!dart
-      part of 'main.dart';
 
 nonCovariantTypeParameterInRepresentationType:
   parameters: none
@@ -7602,10 +7637,6 @@ awaitOfExtensionTypeNotFuture:
   script: |
     extension type E(num foo) { test(E e) async { await e; } }
 
-futureTypeMustBeSubtypeOfJSAnyForConversionToJSPromise:
-  parameters: none
-  problemMessage: "Calling 'toJS' on a function returning 'Future<T>' requires 'T' to be a subtype of 'JSAny?' or 'void'."
-
 namedParametersInExtensionTypeDeclaration:
   parameters: none
   problemMessage: "Extension type declarations can't have named parameters."
@@ -7781,24 +7812,13 @@ partOfName:
   problemMessage: "The 'part of' directive can't use a name with the enhanced-parts feature."
   correctionMessage: "Try using 'part of' with a URI instead."
   experiments: enhanced-parts
+  exampleAllowMultipleReports: true
   script:
     main.dart: |
       library lib;
       part 'lib.dart';
     lib.dart: |
       part of lib;
-
-partWithLibraryDirective:
-  parameters: none
-  problemMessage: "A part cannot have a library directive."
-  correctionMessage: "Try removing the library directive."
-  script:
-    main.dart: |
-      library lib;
-      part 'lib.dart';
-    lib.dart: |
-      library;
-      part of 'main.dart';
 
 fieldInitializedPrimaryConstructorDuplicateContext:
   parameters: none

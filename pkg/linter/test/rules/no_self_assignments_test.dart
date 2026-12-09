@@ -17,6 +17,22 @@ class NoSelfAssignmentsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.no_self_assignments;
 
+  test_cascadeTarget() async {
+    // Known false negative: the rule only compares two `Identifier`s by name;
+    // the cascade section `..x` is a `PropertyAccess`, so the self assignment
+    // `c..x = c.x` is not reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  int x = 0;
+}
+
+void f(C c) {
+  c..x = c.x;
+}
+''');
+  }
+
   test_classMemberAssignment() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -125,6 +141,19 @@ class C {
 ''');
   }
 
+  test_importPrefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+int x = 0;
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as prefix;
+
+void f() {
+  [!prefix.x = prefix.x!];
+}
+''');
+  }
+
   test_propertyAssignment() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -139,6 +168,35 @@ class C {
   void example() {
     [!x = x!];
   }
+}
+''');
+  }
+
+  test_propertyOfLocal() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  int x = 0;
+}
+
+void f(C c) {
+  [!c.x = c.x!];
+}
+''');
+  }
+
+  test_propertyOfProperty() async {
+    // Known false negative: the rule only compares two `Identifier`s by name;
+    // `c.c.x` is a `PropertyAccess`, so this self assignment is not reported,
+    // while `c.x = c.x` is.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C {
+  int x = 0;
+  late C c;
+}
+
+void f(C c) {
+  c.c.x = c.c.x;
 }
 ''');
   }

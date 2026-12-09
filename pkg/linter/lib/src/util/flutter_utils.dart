@@ -59,8 +59,7 @@ extension FlutterElementExtension on Element? {
       this != null && name == 'kDebugMode' && library?.uri == _uriFoundation;
 }
 
-extension FlutterInstanceCreationExpressionExtension
-    on InstanceCreationExpression {
+extension FlutterExpressionExtension on Expression {
   bool get isWidgetTypeContainer {
     var type = staticType;
     return type is InterfaceType &&

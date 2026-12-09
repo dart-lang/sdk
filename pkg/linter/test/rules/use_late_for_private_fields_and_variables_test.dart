@@ -222,6 +222,15 @@ class C {
 ''');
   }
 
+  test_staticField_private_onClass_readByDotShorthand() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static C? _c;
+}
+C? f() => ._c;
+''');
+  }
+
   test_staticField_private_onExtension() async {
     await assertDiagnosticsFromMarkup('''
 extension E on int {
@@ -259,6 +268,15 @@ extension on int {
 int? [!_i!];
 void f() {
   _i = 1;
+}
+''');
+  }
+
+  test_topLevel_assignedInForEach() async {
+    await assertNoDiagnostics('''
+int? _i;
+void f(List<int?> l) {
+  for (_i in l) {}
 }
 ''');
   }
@@ -343,6 +361,40 @@ f() {
 int? _i;
 f(int? i) {
   f(_i);
+}
+''');
+  }
+
+  test_topLevel_postfixIncrement_nullableOperator() async {
+    // Known false positive: the variable is written by the user-defined
+    // operator, which can return `null`, but this write is not counted as
+    // nullable.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup('''
+extension on int? {
+  int? operator +(int other) => null;
+  int? operator -(int other) => null;
+}
+int? [!_i!];
+void f() {
+  _i++;
+}
+''');
+  }
+
+  test_topLevel_prefixDecrement_nullableOperator() async {
+    // Known false positive: the variable is written by the user-defined
+    // operator, which can return `null`, but this write is not counted as
+    // nullable.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup('''
+extension on int? {
+  int? operator +(int other) => null;
+  int? operator -(int other) => null;
+}
+int? [!_i!];
+void f() {
+  --_i;
 }
 ''');
   }

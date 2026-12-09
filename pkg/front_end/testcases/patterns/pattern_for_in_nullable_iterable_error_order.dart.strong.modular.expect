@@ -1,0 +1,98 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:9:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+//  - 'List' is from 'dart:core'.
+//  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   for (var (a,) in x) {
+//                    ^
+//
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:10:7: Error: The method 'undefinedMethod' isn't defined for the type 'int'.
+// Try correcting the name to the name of an existing method, or defining a method named 'undefinedMethod'.
+//     a.undefinedMethod();
+//       ^^^^^^^^^^^^^^^
+//
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+//  - 'List' is from 'dart:core'.
+//  - 'Iterable' is from 'dart:core'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   for (var (a,) in x) a.undefinedGetter,
+//                    ^
+//
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:25: Error: The getter 'undefinedGetter' isn't defined for the type 'int'.
+// Try correcting the name to the name of an existing getter, or defining a getter or field named 'undefinedGetter'.
+//   for (var (a,) in x) a.undefinedGetter,
+//                         ^^^^^^^^^^^^^^^
+//
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:19:26: Error: The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
+//  - 'Stream' is from 'dart:async'.
+// Try checking that the value isn't 'null' before using it in the 'for' loop.
+//   await for (var (a,) in x) {
+//                          ^
+//
+// pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:20:7: Error: The method 'undefinedMethod' isn't defined for the type 'int'.
+// Try correcting the name to the name of an existing method, or defining a method named 'undefinedMethod'.
+//     a.undefinedMethod();
+//       ^^^^^^^^^^^^^^^
+//
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+static method forStatement(core::List<(core::int)>? x) → void {
+  for (final(core::int) #t1 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:9:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+ - 'List' is from 'dart:core'.
+ - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  for (var (a,) in x) {
+                   ^" in x as{TypeError} core::Iterable<dynamic>) {
+    hoisted core::int a;
+    {
+      final synthesized(core::int) #0#0 = #t1;
+      a = #0#0.$1{core::int};
+    }
+    invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:10:7: Error: The method 'undefinedMethod' isn't defined for the type 'int'.
+Try correcting the name to the name of an existing method, or defining a method named 'undefinedMethod'.
+    a.undefinedMethod();
+      ^^^^^^^^^^^^^^^" in a{<unresolved>}.undefinedMethod();
+  }
+}
+static method forElement(core::List<(core::int)>? x) → core::List<core::int>
+  return block {
+    final core::List<core::int> #t2 = <core::int>[];
+    for (final(core::int) #t3 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:20: Error: The type 'List<(int)>?' used in the 'for' loop must implement 'Iterable<dynamic>', but it can be 'null'.
+ - 'List' is from 'dart:core'.
+ - 'Iterable' is from 'dart:core'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  for (var (a,) in x) a.undefinedGetter,
+                   ^" in x as{TypeError} core::Iterable<dynamic>) {
+      hoisted core::int a;
+      {
+        final synthesized(core::int) #0#0 = #t3;
+        a = #0#0.$1{core::int};
+      }
+      #t2.{core::List::add}{Invariant}(invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:15:25: Error: The getter 'undefinedGetter' isn't defined for the type 'int'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'undefinedGetter'.
+  for (var (a,) in x) a.undefinedGetter,
+                        ^^^^^^^^^^^^^^^" in a{<unresolved>}.undefinedGetter as{TypeError,ForDynamic} core::int){(core::int) → void};
+    }
+  } =>#t2;
+static method awaitForStatement(asy::Stream<(core::int)>? x) → asy::Future<void> async /* emittedValueType= void */ {
+  await for (final(core::int) #t4 in invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:19:26: Error: The type 'Stream<(int)>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
+ - 'Stream' is from 'dart:async'.
+Try checking that the value isn't 'null' before using it in the 'for' loop.
+  await for (var (a,) in x) {
+                         ^" in x as{TypeError} asy::Stream<dynamic>) {
+    hoisted core::int a;
+    {
+      final synthesized(core::int) #0#0 = #t4;
+      a = #0#0.$1{core::int};
+    }
+    invalid-expression "pkg/front_end/testcases/patterns/pattern_for_in_nullable_iterable_error_order.dart:20:7: Error: The method 'undefinedMethod' isn't defined for the type 'int'.
+Try correcting the name to the name of an existing method, or defining a method named 'undefinedMethod'.
+    a.undefinedMethod();
+      ^^^^^^^^^^^^^^^" in a{<unresolved>}.undefinedMethod();
+  }
+}

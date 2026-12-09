@@ -6,11 +6,13 @@ import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:native_compiler/back_end/arm64/assembler.dart';
+import 'package:native_compiler/back_end/arm64/ffi_calling_convention.dart';
 import 'package:native_compiler/back_end/arm64/stub_code_generator.dart';
 import 'package:native_compiler/back_end/constraints.dart';
 import 'package:native_compiler/back_end/locations.dart';
 import 'package:native_compiler/back_end/safepoint.dart';
 import 'package:native_compiler/back_end/stack_frame.dart';
+import 'package:native_compiler/runtime/type_utils.dart';
 
 /// Defines arm64 register allocation contraints for
 /// inputs/outputs/temporaries of the IR instructions.
@@ -20,7 +22,7 @@ final class Arm64Constraints extends Constraints {
 
   final StackFrame stackFrame;
 
-  late final allRegisters = <Constraint>[
+  late final allRegisters = <PhysicalRegister>[
     ...getAllocatableRegisters(),
     ...getAllocatableFPRegisters(),
   ];
@@ -36,7 +38,7 @@ final class Arm64Constraints extends Constraints {
 
   List<Constraint?>? _parameters;
 
-  Arm64Constraints(this.stackFrame);
+  Arm64Constraints(super.unboxing, this.stackFrame);
 
   @override
   int getNumberOfRegisters() => numberOfRegisters;
@@ -50,12 +52,12 @@ final class Arm64Constraints extends Constraints {
   @override
   List<FPRegister> getAllocatableFPRegisters() => allocatableFPRegisters;
 
-  List<Constraint> volatileRegistersExcept(PhysicalRegister reg) => [
+  List<PhysicalRegister> volatileRegistersExcept(PhysicalRegister reg) => [
     for (final r in volatileRegisters)
       if (r != reg) r,
   ];
 
-  List<Constraint> allRegistersExcept(
+  List<PhysicalRegister> allRegistersExcept(
     Constraint? result,
     List<Constraint?> inputs,
   ) => [
@@ -75,10 +77,11 @@ final class Arm64Constraints extends Constraints {
         instr.inputCount,
         (int i) => anyLocationOrImmediate(instr.inputDefAt(i)),
       ),
+      const [],
+      Safepoint(),
       (resultReg == returnFPReg)
           ? volatileRegistersExceptFPReturnReg
           : volatileRegistersExceptReturnReg,
-      Safepoint(),
     );
   }
 
@@ -92,20 +95,24 @@ final class Arm64Constraints extends Constraints {
     if (paramConstraint != null) {
       return paramConstraint;
     }
-    if (function.hasOptionalPositionalParameters ||
+    if (paramIndex == 0 && function.hasOptionalFunctionTypeParameters) {
+      // Optional function type arguments are loaded to the register
+      // in the prologue.
+      paramConstraint = argumentRegisters[0];
+    } else if (function.hasOptionalPositionalParameters ||
         function.hasNamedParameters) {
       if (paramIndex < argumentRegisters.length) {
         paramConstraint = argumentRegisters[paramIndex];
       } else {
         paramConstraint = stackFrame.getParameterSlot(
           paramIndex,
-          registerClass(instr),
+          registerClass(instr, unboxing),
         );
       }
     } else {
       paramConstraint = stackFrame.getParameterSlot(
         paramIndex,
-        registerClass(instr),
+        registerClass(instr, unboxing),
       );
     }
     final parameters = (_parameters ??= List<Constraint?>.filled(
@@ -189,7 +196,8 @@ final class Arm64Constraints extends Constraints {
       } else if (variable.isStackTraceVariable) {
         result = stackTraceObjectReg;
       } else {
-        result = anyLocation(instr);
+        assert(instr.hasExceptionalInputs);
+        result = stackFrame.getCatchSlot(variable);
       }
     }
     return InstructionConstraints(result, const []);
@@ -202,6 +210,10 @@ final class Arm64Constraints extends Constraints {
   @override
   InstructionConstraints? visitStoreLocal(StoreLocal instr) =>
       throw 'Unexpected StoreLocal';
+
+  @override
+  InstructionConstraints? visitExceptionalInput(ExceptionalInput instr) =>
+      InstructionConstraints(null, [anyLocationOrImmediate(instr.value)]);
 
   @override
   InstructionConstraints? visitLoadInstanceField(LoadInstanceField instr) {
@@ -388,6 +400,16 @@ final class Arm64Constraints extends Constraints {
       InstructionConstraints(anyCpuRegister, [anyCpuRegister], [], Safepoint());
 
   @override
+  InstructionConstraints? visitInterruptCheck(InterruptCheck instr) =>
+      InstructionConstraints(
+        null,
+        [],
+        // TODO: save live registers on slow path instead of clobbering them.
+        allRegisters,
+        Safepoint(),
+      );
+
+  @override
   InstructionConstraints? visitIndexCheck(IndexCheck instr) =>
       InstructionConstraints(
         anyCpuRegister,
@@ -411,16 +433,7 @@ final class Arm64Constraints extends Constraints {
   @override
   InstructionConstraints? visitTypeCast(TypeCast instr) {
     final callsTypeTestingStub =
-        instr.isChecked &&
-        switch (instr.testedType) {
-          ObjectType() ||
-          NullType() ||
-          IntType() ||
-          DoubleType() ||
-          BoolType() ||
-          StringType() => false,
-          _ => true,
-        };
+        instr.isChecked && getSpecializedTypeCheck(instr.testedType) == null;
     if (callsTypeTestingStub) {
       final inputs = [
         TypeTestingStub.instanceReg,
@@ -454,15 +467,8 @@ final class Arm64Constraints extends Constraints {
 
   @override
   InstructionConstraints? visitTypeTest(TypeTest instr) {
-    final callsSubtypeTestCacheStub = switch (instr.testedType) {
-      ObjectType() ||
-      NullType() ||
-      IntType() ||
-      DoubleType() ||
-      BoolType() ||
-      StringType() => false,
-      _ => true,
-    };
+    final callsSubtypeTestCacheStub =
+        getSpecializedTypeCheck(instr.testedType) == null;
     if (callsSubtypeTestCacheStub) {
       final inputs = [
         SubtypeTestCacheStub.instanceReg,
@@ -770,6 +776,44 @@ final class Arm64Constraints extends Constraints {
   @override
   InstructionConstraints? visitUnaryBoolOp(UnaryBoolOp instr) =>
       const InstructionConstraints(anyCpuRegister, [anyCpuRegister]);
+
+  @override
+  InstructionConstraints? visitFfiNativeAddress(FfiNativeAddress instr) =>
+      InstructionConstraints(
+        returnReg,
+        const [],
+        // Slow path calls Dart function to resolve native symbol.
+        // TODO: save registers on slow path
+        volatileRegistersExceptReturnReg,
+        Safepoint(),
+      );
+
+  @override
+  InstructionConstraints? visitFfiCall(FfiCall instr) {
+    final callingConvention = Arm64FfiCallingConvention(instr);
+    final result = callingConvention.resultLocation;
+    final inputs = <Constraint?>[
+      Arm64FfiCallingConvention.targetReg,
+      for (
+        var i = 0, n = callingConvention.argumentLocations.length;
+        i < n;
+        ++i
+      )
+        callingConvention.argumentLocations[i] ??
+            anyLocation(instr.argumentAt(i)),
+    ];
+    return InstructionConstraints(
+      result,
+      inputs,
+      const [],
+      // GC can happen while native code is running
+      // (thread is in a safepoint during non-leaf FFI calls).
+      instr.isLeaf ? null : Safepoint(),
+      // Native code can clobber any register which is not callee-saved.
+      // TODO: add callee-save registers
+      allRegistersExcept(result, const []),
+    );
+  }
 
   @override
   InstructionConstraints? visitEnterSuspendableFunction(

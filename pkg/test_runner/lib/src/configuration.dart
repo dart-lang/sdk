@@ -74,6 +74,7 @@ class TestConfiguration {
     this.printPassingStdout = false,
     this.noSandbox = false,
     this.headless = true,
+    this.precompiledCfe = false,
   }) : packages = packages ?? '.dart_tool/package_config.json';
 
   final Map<String, RegExp?> selectors;
@@ -105,6 +106,7 @@ class TestConfiguration {
   final bool printPassingStdout;
   final bool noSandbox;
   final bool headless;
+  final bool precompiledCfe;
 
   Architecture get architecture => configuration.architecture;
   Compiler get compiler => configuration.compiler;

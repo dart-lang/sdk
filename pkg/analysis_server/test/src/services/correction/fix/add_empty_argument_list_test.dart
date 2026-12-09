@@ -13,6 +13,7 @@ void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(AddEmptyArgumentListTest);
     defineReflectiveTests(AddEmptyArgumentListMultiTest);
+    defineReflectiveTests(AddEmptyArgumentListRemoveOldFunctionSyntaxTest);
   });
 }
 
@@ -43,7 +44,8 @@ main() {}
 }
 
 @reflectiveTest
-class AddEmptyArgumentListTest extends FixProcessorForBuiltInDiagnosticTest {
+class AddEmptyArgumentListRemoveOldFunctionSyntaxTest
+    extends FixProcessorForBuiltInDiagnosticTest {
   @override
   FixKind get kind => DartFixKind.addEmptyArgumentList;
 
@@ -68,7 +70,39 @@ main() {}
     await resolveTestCode('''
 typedef F<E>;
 ''');
+    await assertNoFix();
+  }
+}
+
+@reflectiveTest
+class AddEmptyArgumentListTest extends FixProcessorForBuiltInDiagnosticTest {
+  @override
+  FixKind get kind => DartFixKind.addEmptyArgumentList;
+
+  Future<void> test_annotationConstructorMissingArgs() async {
+    await resolveTestCode('''
+class A {
+  const A();
+}
+@A
+main() {}
+''');
     await assertHasFix('''
+class A {
+  const A();
+}
+@A()
+main() {}
+''');
+  }
+
+  Future<void> test_missingTypedefParameters() async {
+    await resolveTestCode('''
+// @dart = 3.14
+typedef F<E>;
+''');
+    await assertHasFix('''
+// @dart = 3.14
 typedef F<E>();
 ''');
   }

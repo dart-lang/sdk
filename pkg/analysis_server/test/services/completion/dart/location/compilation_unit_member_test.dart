@@ -144,48 +144,75 @@ suggestions
 suggestions
   import '^';
     kind: keyword
-  export '^';
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
     kind: keyword
   abstract
     kind: keyword
+  part of '^';
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
-  extension
-    kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
   late
     kind: keyword
-  library
-    kind: keyword
-  mixin
-    kind: keyword
   part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
   sealed
     kind: keyword
-  typedef
-    kind: keyword
   var
     kind: keyword
-  void
+''');
+  }
+
+  Future<void> test_afterBOF_beforeExport_prefix_part() async {
+    await computeSuggestions('''
+par^
+export "package:foo/foo.dart";
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+  part of '^';
     kind: keyword
+''');
+  }
+
+  Future<void> test_afterBOF_beforeExport_prefix_part_preEnhancedParts() async {
+    await computeSuggestions('''
+// @dart=3.5
+par^
+export "package:foo/foo.dart";
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
 ''');
   }
 
@@ -201,47 +228,47 @@ import "package:foo/foo.dart";
 suggestions
   import '^';
     kind: keyword
-  export '^';
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
     kind: keyword
   abstract
     kind: keyword
+  part of '^';
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
-  extension
-    kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
   late
     kind: keyword
-  library
-    kind: keyword
-  mixin
-    kind: keyword
   part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
   sealed
     kind: keyword
-  typedef
-    kind: keyword
   var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -259,45 +286,45 @@ import "package:foo/foo.dart";
 suggestions
   import '^';
     kind: keyword
-  export '^';
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
     kind: keyword
   abstract
     kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
-  extension
-    kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
   late
     kind: keyword
-  library
-    kind: keyword
-  mixin
-    kind: keyword
   part '^';
     kind: keyword
   sealed
     kind: keyword
-  typedef
-    kind: keyword
   var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -311,13 +338,11 @@ import foo;
 suggestions
   import '^';
     kind: keyword
+  part of '^';
+    kind: keyword
   export '^';
     kind: keyword
   library
-    kind: keyword
-  part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
 ''');
   }
@@ -335,8 +360,6 @@ suggestions
   export '^';
     kind: keyword
   library
-    kind: keyword
-  part '^';
     kind: keyword
 ''');
   }
@@ -379,13 +402,11 @@ replacement
 suggestions
   import '^';
     kind: keyword
+  part of '^';
+    kind: keyword
   export '^';
     kind: keyword
   library
-    kind: keyword
-  part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
 ''');
   }
@@ -406,8 +427,6 @@ suggestions
     kind: keyword
   library
     kind: keyword
-  part '^';
-    kind: keyword
 ''');
   }
 
@@ -420,17 +439,23 @@ class A {}
 suggestions
   class
     kind: keyword
-  const
-    kind: keyword
-  void
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   enum
     kind: keyword
-  typedef
+  void
     kind: keyword
   abstract
+    kind: keyword
+  extension
+    kind: keyword
+  typedef
+    kind: keyword
+  late
+    kind: keyword
+  mixin
     kind: keyword
   base
     kind: keyword
@@ -438,15 +463,9 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  extension
-    kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  late
-    kind: keyword
-  mixin
     kind: keyword
   sealed
     kind: keyword
@@ -488,27 +507,31 @@ import "foo";
 suggestions
   import '^';
     kind: keyword
+  class
+    kind: keyword
   export '^';
+    kind: keyword
+  final
+    kind: keyword
+  part '^';
+    kind: keyword
+  const
     kind: keyword
   abstract
     kind: keyword
+  enum
+    kind: keyword
+  void
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
   extension
     kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
@@ -516,15 +539,11 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  part '^';
-    kind: keyword
   sealed
     kind: keyword
   typedef
     kind: keyword
   var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -538,11 +557,11 @@ c^
 replacement
   left: 1
 suggestions
-  abstract
-    kind: keyword
   class
     kind: keyword
   const
+    kind: keyword
+  abstract
     kind: keyword
   covariant
     kind: keyword
@@ -669,6 +688,44 @@ suggestions
 ''');
   }
 
+  Future<void> test_afterPart_export() async {
+    await computeSuggestions('''
+part 'a.dart';
+exp^
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+''');
+  }
+
+  Future<void> test_afterPart_import() async {
+    await computeSuggestions('''
+part 'a.dart';
+imp^
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+''');
+  }
+
+  Future<void> test_afterPart_part() async {
+    await computeSuggestions('''
+part 'a.dart';
+par^
+''');
+    assertResponse(r'''
+replacement
+  left: 3
+suggestions
+  part '^';
+    kind: keyword
+''');
+  }
+
   Future<void> test_afterPartOf() async {
     await computeSuggestions('''
 part of foo;
@@ -679,27 +736,31 @@ part of foo;
 suggestions
   import '^';
     kind: keyword
+  class
+    kind: keyword
   export '^';
+    kind: keyword
+  final
+    kind: keyword
+  part '^';
+    kind: keyword
+  const
     kind: keyword
   abstract
     kind: keyword
+  enum
+    kind: keyword
+  void
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
   extension
     kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
@@ -707,15 +768,11 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  part '^';
-    kind: keyword
   sealed
     kind: keyword
   typedef
     kind: keyword
   var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -740,13 +797,11 @@ replacement
 suggestions
   import '^';
     kind: keyword
+  part of '^';
+    kind: keyword
   export '^';
     kind: keyword
   library
-    kind: keyword
-  part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
 ''');
   }
@@ -767,8 +822,6 @@ suggestions
     kind: keyword
   library
     kind: keyword
-  part '^';
-    kind: keyword
 ''');
   }
 
@@ -782,9 +835,9 @@ replacement
 suggestions
   abstract
     kind: keyword
-  base
-    kind: keyword
   library
+    kind: keyword
+  base
     kind: keyword
 ''');
   }
@@ -797,48 +850,58 @@ suggestions
 suggestions
   import '^';
     kind: keyword
-  export '^';
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
     kind: keyword
   abstract
     kind: keyword
+  part of '^';
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
-  extension
-    kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
   late
     kind: keyword
-  library
-    kind: keyword
-  mixin
-    kind: keyword
   part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
   sealed
     kind: keyword
-  typedef
-    kind: keyword
   var
     kind: keyword
-  void
-    kind: keyword
+''');
+  }
+
+  Future<void> test_beforeLibrary() async {
+    await computeSuggestions('''
+^
+library;
+''');
+    assertResponse(r'''
+suggestions
 ''');
   }
 
@@ -850,47 +913,47 @@ suggestions
 suggestions
   import '^';
     kind: keyword
-  export '^';
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
     kind: keyword
   abstract
     kind: keyword
+  part of '^';
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
-  extension
-    kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
   late
     kind: keyword
-  library
-    kind: keyword
-  mixin
-    kind: keyword
   part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
   sealed
     kind: keyword
-  typedef
-    kind: keyword
   var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -904,17 +967,23 @@ class A {}
 suggestions
   class
     kind: keyword
-  const
-    kind: keyword
-  void
-    kind: keyword
   final
+    kind: keyword
+  const
     kind: keyword
   enum
     kind: keyword
-  typedef
+  void
     kind: keyword
   abstract
+    kind: keyword
+  extension
+    kind: keyword
+  typedef
+    kind: keyword
+  late
+    kind: keyword
+  mixin
     kind: keyword
   base
     kind: keyword
@@ -922,15 +991,9 @@ suggestions
     kind: keyword
   dynamic
     kind: keyword
-  extension
-    kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  late
-    kind: keyword
-  mixin
     kind: keyword
   sealed
     kind: keyword
@@ -949,9 +1012,9 @@ replacement
 suggestions
   abstract
     kind: keyword
-  base
-    kind: keyword
   library
+    kind: keyword
+  base
     kind: keyword
 ''');
   }
@@ -966,11 +1029,11 @@ replacement
 suggestions
   final
     kind: keyword
-  interface
-    kind: keyword
   part of '^';
     kind: keyword
   typedef
+    kind: keyword
+  interface
     kind: keyword
 ''');
   }
@@ -986,21 +1049,21 @@ replacement
 suggestions
   import '^';
     kind: keyword
-  covariant
-    kind: keyword
-  dynamic
-    kind: keyword
-  extension
-    kind: keyword
   final
     kind: keyword
-  interface
+  void
+    kind: keyword
+  extension
     kind: keyword
   library
     kind: keyword
   mixin
     kind: keyword
-  void
+  covariant
+    kind: keyword
+  dynamic
+    kind: keyword
+  interface
     kind: keyword
 ''');
   }
@@ -1013,18 +1076,29 @@ s^ mixin M {}
 replacement
   left: 1
 suggestions
-  abstract
-    kind: keyword
-  base
-    kind: keyword
   class
     kind: keyword
   const
     kind: keyword
+  abstract
+    kind: keyword
   extension
+    kind: keyword
+  base
     kind: keyword
   sealed
     kind: keyword
+''');
+  }
+
+  Future<void> test_beforePartOf() async {
+    newFile('$testPackageLibPath/lib.dart', '');
+    await computeSuggestions('''
+^
+part of 'lib.dart';
+''');
+    assertResponse(r'''
+suggestions
 ''');
   }
 
@@ -1067,47 +1141,47 @@ suggestions
 suggestions
   import '^';
     kind: keyword
-  export '^';
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
     kind: keyword
   abstract
     kind: keyword
+  part of '^';
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
   base
-    kind: keyword
-  class
-    kind: keyword
-  const
     kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
-  enum
-    kind: keyword
-  extension
-    kind: keyword
   external
-    kind: keyword
-  final
     kind: keyword
   interface
     kind: keyword
   late
     kind: keyword
-  library
-    kind: keyword
-  mixin
-    kind: keyword
   part '^';
-    kind: keyword
-  part of '^';
     kind: keyword
   sealed
     kind: keyword
-  typedef
-    kind: keyword
   var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -1135,11 +1209,11 @@ replacement
 suggestions
   final
     kind: keyword
-  interface
-    kind: keyword
   part of '^';
     kind: keyword
   typedef
+    kind: keyword
+  interface
     kind: keyword
 ''');
   }
@@ -1155,21 +1229,148 @@ replacement
 suggestions
   import '^';
     kind: keyword
+  final
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  library
+    kind: keyword
+  mixin
+    kind: keyword
+  covariant
+    kind: keyword
+  dynamic
+    kind: keyword
+  interface
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterBOF() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+^
+''');
+    assertResponse(r'''
+location: compilationUnitStart
+suggestions
+  import '^';
+    kind: keyword
+  class
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  enum
+    kind: keyword
+  abstract
+    kind: keyword
+  part of '^';
+    kind: keyword
+  void
+    kind: keyword
+  extension
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
+  base
+    kind: keyword
+  covariant
+    kind: keyword
+  dynamic
+    kind: keyword
+  external
+    kind: keyword
+  interface
+    kind: keyword
+  late
+    kind: keyword
+  part '^';
+    kind: keyword
+  sealed
+    kind: keyword
+  var
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterBOF_beforeImport() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+^
+import 'dart:async';
+''');
+    assertResponse(r'''
+location: compilationUnitStart
+suggestions
+  import '^';
+    kind: keyword
+  part of '^';
+    kind: keyword
+  export '^';
+    kind: keyword
+  library
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterDirective_import() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+import 'dart:async';
+^
+''');
+    assertResponse(r'''
+location: compilationUnitDirective
+suggestions
+  import '^';
+    kind: keyword
+  class
+    kind: keyword
+  export '^';
+    kind: keyword
+  final
+    kind: keyword
+  part '^';
+    kind: keyword
+  const
+    kind: keyword
+  abstract
+    kind: keyword
+  enum
+    kind: keyword
+  void
+    kind: keyword
+  base
+    kind: keyword
   covariant
     kind: keyword
   dynamic
     kind: keyword
   extension
     kind: keyword
-  final
+  external
     kind: keyword
   interface
     kind: keyword
-  library
+  late
     kind: keyword
   mixin
     kind: keyword
-  void
+  sealed
+    kind: keyword
+  typedef
+    kind: keyword
+  var
     kind: keyword
 ''');
   }
@@ -1184,11 +1385,11 @@ replacement
 suggestions
   import '^';
     kind: keyword
-  dynamic
-    kind: keyword
   enum
     kind: keyword
   mixin
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -1201,15 +1402,15 @@ s^
 replacement
   left: 1
 suggestions
-  abstract
-    kind: keyword
-  base
-    kind: keyword
   class
     kind: keyword
   const
     kind: keyword
+  abstract
+    kind: keyword
   extension
+    kind: keyword
+  base
     kind: keyword
   sealed
     kind: keyword

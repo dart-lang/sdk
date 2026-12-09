@@ -89,8 +89,8 @@ File::~File() {
 
 void File::Close() {
   ASSERT(handle_->fd() >= 0);
-  if (handle_->fd() == STDOUT_FILENO) {
-    // If stdout, redirect fd to /dev/null.
+  if (handle_->fd() == STDOUT_FILENO || handle_->fd() == STDERR_FILENO) {
+    // If stdout/err, redirect fd to /dev/null.
     int null_fd = TEMP_FAILURE_RETRY(open("/dev/null", O_WRONLY));
     ASSERT(null_fd >= 0);
     VOID_TEMP_FAILURE_RETRY(dup2(null_fd, handle_->fd()));
@@ -301,6 +301,8 @@ File* File::Open(Namespace* namespc,
       (((mode & kWriteOnly) != 0) && ((mode & kTruncate) == 0))) {
     int64_t position = NO_RETRY_EXPECTED(lseek64(fd, 0, SEEK_END));
     if (position < 0) {
+      // Pipes and terminals fail with ESPIPE. The descriptor is already open.
+      FDUtils::SaveErrorAndClose(fd);
       return nullptr;
     }
   }

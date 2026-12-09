@@ -16,6 +16,41 @@ main() {
 
 @reflectiveTest
 class UriDoesNotExistInDocImportTest extends PubPackageResolutionTest {
+  test_libraryDirective_afterPartOfName() async {
+    await resolveTestCodeWithDiagnostics(r'''
+part of foo;
+//      ^^^
+// [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
+/// @docImport 'missing.dart';
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+  }
+
+  test_libraryDirective_afterPartOfUri() async {
+    await resolveTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+/// @docImport 'missing.dart';
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+  }
+
+  test_libraryDirective_afterPartOfUri_included() async {
+    var part = getFile('$testPackageLibPath/part.dart');
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+''',
+      part: r'''
+part of 'test.dart';
+/// @docImport 'missing.dart';
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''',
+    });
+  }
+
   test_libraryDirective_cannotResolve_dart() async {
     await resolveTestCodeWithDiagnostics(r'''
 /// @docImport 'dart:foo';
@@ -102,6 +137,15 @@ library;
 ''');
   }
 
+  test_partOfNameDirective_orphan() async {
+    await resolveTestCodeWithDiagnostics(r'''
+/// @docImport 'missing.dart';
+part of foo;
+//      ^^^
+// [diag.partOfName] The 'part of' directive can't use a name with the enhanced-parts feature.
+''');
+  }
+
   test_partOfUriDirective_cannotResolve_file() async {
     var part = getFile('$testPackageLibPath/part.dart');
     await resolveFilesWithDiagnostics({
@@ -115,5 +159,12 @@ part 'part.dart';
 part of 'test.dart';
 ''',
     });
+  }
+
+  test_partOfUriDirective_orphan() async {
+    await resolveTestCodeWithDiagnostics(r'''
+/// @docImport 'missing.dart';
+part of 'a.dart';
+''');
   }
 }

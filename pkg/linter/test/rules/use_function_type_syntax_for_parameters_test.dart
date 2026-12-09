@@ -19,22 +19,37 @@ class UseFunctionTypeSyntaxForParametersTest extends LintRuleTest {
 
   test_classicSyntax() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 void f1([!bool f(int e)!]) {}
 ''');
   }
 
   test_classicSyntax_declaring() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 class C([!final bool x(int e)!]);
 ''');
   }
 
   test_classicSyntax_fieldFormal() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 class C {
   C([!bool this.x(int e)!]);
 
   bool Function(int) x;
+}
+''');
+  }
+
+  test_classicSyntax_superFormal() async {
+    await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
+class A {
+  A(void Function() f);
+}
+class B extends A {
+  B([!void super.f()!]);
 }
 ''');
   }

@@ -1,7 +1,4 @@
 main = <No Member>;
-library from "org-dartlang-malformed-uri:?+package%3Afoo%2Fbar.dart" as ?+p {
-
-}
 library from "org-dartlang-test:///main.dart" as main {
 //
 // Problems in library:
@@ -16,5 +13,5 @@ library from "org-dartlang-test:///main.dart" as main {
 //       ^
 //
 
-  part  package:foo/bar.dart;
+  part  package:foo/bar.dart /* not included */;
 }

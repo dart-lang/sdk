@@ -13,6 +13,18 @@ test() {
     for (var (int _) in x) {}
     x.expectStaticType<Exactly<List<dynamic>>>();
   }
+  {
+    // If matching the pattern can't complete normally, the loop body is
+    // unreachable. But the code after the loop is reachable, since if the
+    // iterable is empty, the pattern is never matched (see
+    // https://github.com/dart-lang/sdk/issues/64689).
+    int? reachability0 = 0;
+    if (expr<bool>()) {
+      for (var (_!) in expr<List<Null>>()) {}
+      reachability0 = null;
+    }
+    reachability0.expectStaticType<Exactly<int?>>();
+  }
 }
 
 T expr<T>() => throw UnimplementedError();

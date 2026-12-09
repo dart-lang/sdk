@@ -68,4 +68,16 @@ void f(Set<int>? p) {
 }
 ''');
   }
+
+  test_superToList() async {
+    await assertDiagnosticsFromMarkup(r'''
+abstract class A<E> implements Iterable<E> {
+  @override
+  List<E> toList({bool growable = true}) => [];
+}
+abstract class B<E> extends A<E> {
+  List<E> f() => [...super.[!toList!]()];
+}
+''');
+  }
 }

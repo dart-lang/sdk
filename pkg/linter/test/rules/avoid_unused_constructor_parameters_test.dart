@@ -169,6 +169,18 @@ class C([final int p = 0]);
 ''');
   }
 
+  test_unused_mentionedInCommentReference() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  C([!int a!]) {
+    /// [a]
+    void f() {}
+    f();
+  }
+}
+''');
+  }
+
   test_unused_optionalPositional() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {
@@ -196,6 +208,56 @@ class C {
 class C {
   C({int p = 0}) {
     p;
+  }
+}
+''');
+  }
+
+  test_usedInConstructorBody_assignment() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C(int a) {
+    a = 1;
+  }
+}
+''');
+  }
+
+  test_usedInConstructorBody_callInvocation() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C(void Function() a) {
+    a();
+  }
+}
+''');
+  }
+
+  test_usedInConstructorBody_compoundAssignment() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C(int a) {
+    a += 1;
+  }
+}
+''');
+  }
+
+  test_usedInConstructorBody_forEachTarget() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C(int a) {
+    for (a in [1]) {}
+  }
+}
+''');
+  }
+
+  test_usedInConstructorBody_increment() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C(int a) {
+    a++;
   }
 }
 ''');

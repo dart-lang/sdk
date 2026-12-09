@@ -505,6 +505,19 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
       _writeElement('element', node.element);
+      if (node.lookupInterface case var lookupInterface?) {
+        _writeElement('lookupInterface', lookupInterface);
+      }
+    });
+  }
+
+  @override
+  void visitCommentReferenceTypeArgumentList(
+    CommentReferenceTypeArgumentList node,
+  ) {
+    _sink.writeln('CommentReferenceTypeArgumentList');
+    _sink.withIndent(() {
+      _writeNamedChildEntities(node);
     });
   }
 
@@ -585,16 +598,6 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
       _writeElement('fieldElement', node.fieldElement);
-    });
-  }
-
-  @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _sink.writeln('ConstructorInvocation');
-    _sink.withIndent(() {
-      _writeNamedChildEntities(node);
-      _writeParameterElement(node);
-      _writeType('staticType', node.staticType);
     });
   }
 
@@ -2674,6 +2677,18 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
   }
 
   @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _sink.writeln('TypeQualifiedConstructorInvocation');
+    _sink.withIndent(() {
+      _writeNamedChildEntities(node);
+      _writeParameterElement(node);
+      _writeType('staticType', node.staticType);
+    });
+  }
+
+  @override
   void visitUnaryOperatorInvocation(UnaryOperatorInvocation node) {
     _sink.writeln('UnaryOperatorInvocation');
     _sink.withIndent(() {
@@ -3209,15 +3224,10 @@ Expected previous: ${_describeEntity(token)}
         _sink.writelnWithIndent('$name: MissingDotShorthandContextResolution');
       case InvalidDotShorthandContextResolutionImpl():
         _sink.writelnWithIndent('$name: InvalidDotShorthandContextResolution');
-        _sink.withIndent(() {
-          _writeType('contextType', resolution.contextType);
-          _writeType('lookupType', resolution.lookupType);
-        });
       case ValidDotShorthandContextResolutionImpl():
         _sink.writelnWithIndent('$name: ValidDotShorthandContextResolution');
         _sink.withIndent(() {
-          _writeType('contextType', resolution.contextType);
-          _writeType('lookupType', resolution.lookupType);
+          _writeElement('declaration', resolution.declaration);
         });
     }
   }

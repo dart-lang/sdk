@@ -17,6 +17,21 @@ class PreferConstructorsOverStaticMethodsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.prefer_constructors_over_static_methods;
 
+  test_annotationInBody_ok() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A();
+
+  static A f(A a) {
+    @A()
+    var x = 1;
+    print(x);
+    return a;
+  }
+}
+''');
+  }
+
   test_extensionMethod() async {
     await assertNoDiagnostics(r'''
 class A {
@@ -53,6 +68,15 @@ class A {
 class A {
   A.named();
   static A [!staticM!]() => A.named();
+}
+''');
+  }
+
+  test_staticMethod_expressionBody_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A.named();
+  static A [!staticM!]() => .named();
 }
 ''');
   }

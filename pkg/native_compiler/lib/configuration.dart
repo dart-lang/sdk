@@ -8,6 +8,7 @@ import 'package:cfg/ir/ir_to_text.dart';
 import 'package:cfg/ir/ssa_computation.dart';
 import 'package:cfg/passes/constant_propagation.dart';
 import 'package:cfg/passes/control_flow_optimizations.dart';
+import 'package:cfg/passes/dead_code_elimination.dart';
 import 'package:cfg/passes/pass.dart';
 import 'package:cfg/passes/simplification.dart';
 import 'package:cfg/passes/value_numbering.dart';
@@ -25,6 +26,7 @@ import 'package:native_compiler/back_end/regalloc_checker.dart';
 import 'package:native_compiler/back_end/register_allocator.dart';
 import 'package:native_compiler/back_end/stack_frame.dart';
 import 'package:native_compiler/back_end/stub_code_generator.dart';
+import 'package:native_compiler/front_end/ffi_utils.dart';
 import 'package:native_compiler/passes/lowering.dart';
 import 'package:native_compiler/passes/reorder_blocks.dart';
 import 'package:native_compiler/passes/unboxing.dart';
@@ -77,14 +79,16 @@ abstract base class Configuration(
   Pipeline createPipeline(
     CFunction function,
     FunctionRegistry functionRegistry,
+    FfiUtils ffiUtils,
     StubFactory stubFactory,
     AsmIntrinsics asmIntrinsics,
     CodeConsumer consumeGeneratedCode,
   );
 
-  Constraints createConstraints(StackFrame stackFrame) => switch (targetCPU) {
-    TargetCPU.arm64 => Arm64Constraints(stackFrame),
-  };
+  Constraints createConstraints(Unboxing unboxing, StackFrame stackFrame) =>
+      switch (targetCPU) {
+        TargetCPU.arm64 => Arm64Constraints(unboxing, stackFrame),
+      };
 
   StackFrame createStackFrame(CFunction function) => switch (targetCPU) {
     TargetCPU.arm64 => Arm64StackFrame(function),
@@ -94,11 +98,13 @@ abstract base class Configuration(
     BackEndState backEndState,
     AsmIntrinsics asmIntrinsics,
     FunctionRegistry functionRegistry,
+    FfiUtils ffiUtils,
   ) => switch (targetCPU) {
     TargetCPU.arm64 => Arm64CodeGenerator(
       backEndState,
       asmIntrinsics,
       functionRegistry,
+      ffiUtils,
     ),
   };
 
@@ -108,17 +114,21 @@ abstract base class Configuration(
           vmOffsets,
           objectLayout,
           consumeGeneratedCode,
+          compilePlatform: compilePlatform,
         ),
       };
 
-  AsmIntrinsics createAsmIntrinsics(FunctionRegistry functionRegistry) =>
-      switch (targetCPU) {
-        TargetCPU.arm64 => Arm64AsmIntrinsics(
-          functionRegistry,
-          vmOffsets,
-          objectLayout,
-        ),
-      };
+  AsmIntrinsics createAsmIntrinsics(
+    FunctionRegistry functionRegistry,
+    StubFactory stubFactory,
+  ) => switch (targetCPU) {
+    TargetCPU.arm64 => Arm64AsmIntrinsics(
+      functionRegistry,
+      vmOffsets,
+      objectLayout,
+      stubFactory,
+    ),
+  };
 
   ImageWriter createImageWriter() => switch (imageFormat) {
     ImageFormat.macho => MachoImageWriter(targetCPU, outputLibraryName),
@@ -160,6 +170,7 @@ final class DevelopmentCompilerConfiguration extends Configuration {
   Pipeline createPipeline(
     CFunction function,
     FunctionRegistry functionRegistry,
+    FfiUtils ffiUtils,
     StubFactory stubFactory,
     AsmIntrinsics asmIntrinsics,
     CodeConsumer consumeGeneratedCode,
@@ -173,7 +184,7 @@ final class DevelopmentCompilerConfiguration extends Configuration {
     backEndState.unboxing = unboxing;
     backEndState.stackFrame = stackFrame;
     backEndState.consumeGeneratedCode = consumeGeneratedCode;
-    final constraints = createConstraints(stackFrame);
+    final constraints = createConstraints(unboxing, stackFrame);
 
     void Function(Pass)? afterPass;
     if (printFlowGraphFor(function)) {
@@ -197,14 +208,21 @@ final class DevelopmentCompilerConfiguration extends Configuration {
       SSAComputation(),
       ValueNumbering(simplification: Simplification()),
       ConstantPropagation(),
+      DeadCodeElimination(),
       ControlFlowOptimizations(),
       Lowering(functionRegistry, objectLayout),
       unboxing,
       ValueNumbering(simplification: Simplification()),
+      DeadCodeElimination(),
       ReorderBlocks(backEndState),
       LinearScanRegisterAllocator(backEndState, constraints),
       RegisterAllocationChecker(backEndState, constraints),
-      createCodeGenerator(backEndState, asmIntrinsics, functionRegistry),
+      createCodeGenerator(
+        backEndState,
+        asmIntrinsics,
+        functionRegistry,
+        ffiUtils,
+      ),
     ], afterPass: afterPass);
   }
 }

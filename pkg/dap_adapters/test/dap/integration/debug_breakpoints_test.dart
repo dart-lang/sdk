@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as path;
@@ -636,6 +637,91 @@ void main(List<String> args) async {
         (e) => e.reason == 'changed',
       );
       expect(bpResolved.breakpoint.line, breakpoint2Line);
+    });
+
+    test('only sends setLibraryDebuggable once per isolate group', () async {
+      final client = dap.client;
+      final (otherPackageUri, _) = await dap.createFooPackage();
+      final spawnedScript = dap.createTestFile('''
+void main(List<String> args) {
+  print('spawned');
+}
+''', filename: 'spawned.dart');
+      final testFile = dap.createTestFile('''
+import 'dart:isolate';
+import '$otherPackageUri';
+
+Future<void> main(List<String> args) async {
+  await Isolate.run(_worker);
+  final exitPort = ReceivePort();
+  await Isolate.spawnUri(
+    Uri.file(${jsonEncode(spawnedScript.path)}),
+    const <String>[],
+    null,
+    onExit: exitPort.sendPort,
+  );
+  await exitPort.first;
+  exitPort.close();
+}
+
+void _worker() {
+  foo(); $breakpointMarker
+  foo(); $stepMarker
+}
+''');
+      final breakpointLine = lineWith(testFile, breakpointMarker);
+      final stepLine = lineWith(testFile, stepMarker);
+
+      final setLibraryDebuggableIsolateIds = <String>{};
+      final logSubscription = client.events('dart.log').listen((event) {
+        final body = event.body as Map<String, Object?>;
+        final message = body['message'] as String;
+        const outgoingPrefix = '==> [VM] ';
+        if (!message.startsWith(outgoingPrefix)) {
+          return;
+        }
+        final decoded = jsonDecode(message.substring(outgoingPrefix.length));
+        if (decoded case {
+          'method': 'setLibraryDebuggable',
+          'params': {'isolateId': final String isolateId},
+        }) {
+          setLibraryDebuggableIsolateIds.add(isolateId);
+        }
+      });
+      addTearDown(logSubscription.cancel);
+
+      // Launch with non-default settings for both SDK and external packages so
+      // every configured isolate group sends `setLibraryDebuggable` requests.
+      final stop = await client.hitBreakpoint(
+        testFile,
+        breakpointLine,
+        launch: () => client.launch(
+          testFile.path,
+          debugSdkLibraries: true,
+          debugExternalPackageLibraries: false,
+          sendLogsToClient: true,
+        ),
+      );
+
+      // Stepping in inside the `Isolate.run` worker must still skip external
+      // package code (`foo()`) because `Library.is_debuggable` is shared across
+      // the isolate group even though DAP did not re-send
+      // `setLibraryDebuggable` for the worker isolate.
+      await Future.wait([
+        client.expectStop('step', file: testFile, line: stepLine),
+        client.stepIn(stop.threadId!),
+      ], eagerError: true);
+
+      // Continue until `Isolate.spawnUri` finishes and the program terminates.
+      await Future.wait([
+        client.event('terminated'),
+        client.continue_(stop.threadId!),
+      ], eagerError: true);
+
+      // Expect exactly 2 distinct isolates received `setLibraryDebuggable`:
+      // the main isolate (shared with `Isolate.run`) and the `Isolate.spawnUri`
+      // isolate (separate isolate group).
+      expect(setLibraryDebuggableIsolateIds, hasLength(2));
     });
 
     test('does not fail if two debug clients resume the same thread', () async {

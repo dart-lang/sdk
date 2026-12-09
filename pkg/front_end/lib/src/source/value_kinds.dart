@@ -5,14 +5,14 @@
 import 'dart:core' as type;
 import 'dart:core';
 
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart'
+    as type;
 import 'package:_fe_analyzer_shared/src/parser/stack_listener.dart'
     show NullValues;
 import 'package:_fe_analyzer_shared/src/parser/stack_listener.dart' as type;
 import 'package:_fe_analyzer_shared/src/scanner/scanner.dart'
     as type
     show Token;
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart'
-    as type;
 import 'package:_fe_analyzer_shared/src/util/value_kind.dart';
 import 'package:kernel/ast.dart' as type;
 
@@ -62,8 +62,8 @@ class ValueKinds {
       const SingleValueKind<type.ActualArguments>(NullValues.Arguments);
   static const ValueKind ArgumentsTokenOrNull =
       const SingleValueKind<type.Token>(NullValues.Arguments);
-  static const ValueKind AssignedVariablesNodeInfo =
-      const SingleValueKind<type.AssignedVariablesNodeInfo>();
+  static const ValueKind FlowAnalysisPrePassNodeInfo =
+      const SingleValueKind<type.FlowAnalysisPrePassNodeInfo>();
   static const ValueKind AsyncModifier =
       const SingleValueKind<type.AsyncModifier>();
   static const ValueKind AwaitTokenOrNull = const SingleValueKind<type.Token>(

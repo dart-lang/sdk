@@ -430,7 +430,10 @@ class VoidType implements TypeInfo {
   @override
   Token ensureTypeNotVoid(Token token, Parser parser) {
     // Report an error, then parse `void` as if it were a type name.
-    parser.reportRecoverableError(token.next!, diag.invalidVoid);
+    parser.reportRecoverableError(
+      token.next!,
+      token.isA(Keyword.AS) ? diag.invalidVoidAfterAs : diag.invalidVoid,
+    );
     return simpleType.parseTypeNotVoid(token, parser);
   }
 
@@ -1437,7 +1440,13 @@ class ComplexTypeParamOrArgInfo extends TypeParamOrArgInfo {
         // Recovery
         while (typeInfo == noType && next.next!.isA(TokenType.AT)) {
           Token atToken = next.next!;
-          next = skipMetadata(next);
+          // Parsing continues after the annotation, so the token stream must
+          // be properly modified, but ensure that parser events are ignored
+          // by replacing the listener.
+          final Listener originalListener = parser.listener;
+          parser.listener = new ForwardingListener();
+          next = skipMetadata(next, parser: parser);
+          parser.listener = originalListener;
           parser.reportRecoverableErrorWithEnd(
             atToken,
             next,
@@ -1484,19 +1493,13 @@ class ComplexTypeParamOrArgInfo extends TypeParamOrArgInfo {
     while (true) {
       token = parser.parseMetadataStar(next);
 
-      Token variance = next.next!;
+      Token variance = token.next!;
       Token? identifier = variance.next;
-      if (allowsVariance &&
-          isVariance(variance) &&
-          identifier != null &&
-          identifier.isKeywordOrIdentifier) {
+      if (allowsVariance && _isVarianceModifier(variance)) {
         variances = variances.prepend(variance);
 
         // Recovery for multiple variance modifiers
-        while (identifier != null &&
-            isVariance(identifier) &&
-            identifier.next != null &&
-            identifier.next!.isKeywordOrIdentifier) {
+        while (identifier != null && _isVarianceModifier(identifier)) {
           // Report an error and skip actual identifier
           parser.reportRecoverableError(
             identifier,
@@ -1714,6 +1717,19 @@ class ComplexTypeParamOrArgInfo extends TypeParamOrArgInfo {
         token = token.next!;
       }
     } else {
+      // The scanner pairs `<` only with `>`, `>>`, and `>>>`, so `endGroup` is
+      // `null` if the closer is `>=`, `>>=`, or `>>>=`. [skipEnd] is a split
+      // copy that is not in the token stream, and [compute] ran before any
+      // rewriting, so use its offset to find the closer, and recover `<a b>=`
+      // the same way as `<a b> =`.
+      Token beforeCloser = token;
+      while (!beforeCloser.next!.isEof &&
+          beforeCloser.next!.charOffset < skipEnd!.charOffset) {
+        beforeCloser = beforeCloser.next!;
+      }
+      if (parseCloser(beforeCloser)) {
+        return beforeCloser;
+      }
       endGroup = syntheticGt(next);
       endGroup.setNext(next);
       token.setNext(endGroup);
@@ -1744,6 +1760,22 @@ bool isVariance(Token token) {
   return token.isA(Keyword.IN) ||
       token.isA(Keyword.INOUT) ||
       token.isA(Keyword.OUT);
+}
+
+/// Returns `true` if [token] is a variance modifier rather than a type
+/// parameter name.
+///
+/// A variance keyword is treated as a modifier when followed by another
+/// identifier or keyword, except `extends`, which introduces a bound on a type
+/// parameter named `out` or `inout`.
+///
+/// Additionally, since `in` is a reserved word and cannot be a type parameter
+/// name, it is still treated as a modifier before `extends` for error recovery.
+bool _isVarianceModifier(Token token) {
+  if (!isVariance(token)) return false;
+  Token next = token.next!;
+  return next.isKeywordOrIdentifier &&
+      (!next.isA(Keyword.EXTENDS) || token.isA(Keyword.IN));
 }
 
 /// Return `true` if [token] is one of `>`, `>>`, `>>>`, `>=`, `>>=`, or `>>>=`.

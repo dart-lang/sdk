@@ -1,0 +1,100 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_parts/part_directive_order_part1.dart:7:1: Error: Import directives must precede part directives.
+// Try moving the import directives before the part directives.
+// import 'dart:math';
+// ^^^^^^
+//
+// pkg/front_end/testcases/enhanced_parts/part_directive_order_part2.dart:7:1: Error: Export directives must precede part directives.
+// Try moving the export directives before the part directives.
+// export 'dart:math';
+// ^^^^^^
+//
+// pkg/front_end/testcases/enhanced_parts/part_directive_order_part3.dart:7:1: Error: Directives must appear before any declarations.
+// Try moving the directive before any declarations.
+// import 'dart:math';
+// ^^^^^^
+//
+// pkg/front_end/testcases/enhanced_parts/part_directive_order_part4.dart:7:1: Error: Directives must appear before any declarations.
+// Try moving the directive before any declarations.
+// part 'part_directive_order_part4_part.dart';
+// ^^^^
+//
+// pkg/front_end/testcases/enhanced_parts/part_directive_order_part5.dart:7:1: Error: Only one part-of directive may be declared in a file.
+// Try removing all but one of the part-of directives.
+// part of 'part_directive_order.dart';
+// ^^^^
+//
+// pkg/front_end/testcases/enhanced_parts/part_directive_order_part6.dart:7:1: Error: A part can't have a library directive.
+// Try removing the library directive.
+// library;
+// ^^^^^^^
+//
+// pkg/front_end/testcases/enhanced_parts/part_directive_order_part7.dart:6:1: Error: Directives must appear before any declarations.
+// Try moving the directive before any declarations.
+// part of 'part_directive_order.dart';
+// ^^^^
+//
+import self as self;
+import "dart:core" as core;
+import "dart:math" as math;
+additionalExports = (math::Point,
+  math::Random,
+  math::Rectangle,
+  math::MutableRectangle,
+  math::min,
+  math::max,
+  math::pow,
+  math::atan2,
+  math::sin,
+  math::cos,
+  math::tan,
+  math::acos,
+  math::asin,
+  math::atan,
+  math::sqrt,
+  math::imul32,
+  math::exp,
+  math::log,
+  math::e,
+  math::ln10,
+  math::ln2,
+  math::log2e,
+  math::log10e,
+  math::pi,
+  math::sqrt1_2,
+  math::sqrt2)
+
+import "dart:math";
+export "dart:math";
+import "dart:math";
+import "dart:math";
+import "dart:math";
+
+part part_directive_order_part1.dart;
+part part_directive_order_part2.dart;
+part part_directive_order_part3.dart;
+part part_directive_order_part4.dart;
+part part_directive_order_part5.dart;
+part part_directive_order_part6.dart;
+part part_directive_order_part7.dart;
+part part_directive_order_part1_part.dart;
+part part_directive_order_part2_part.dart;
+part part_directive_order_part4_part.dart;
+class A extends core::Object { // from org-dartlang-testcase:///part_directive_order_part3.dart
+  synthetic constructor •() → self::A
+    : super core::Object::•()
+    ;
+}
+class B extends core::Object { // from org-dartlang-testcase:///part_directive_order_part4.dart
+  synthetic constructor •() → self::B
+    : super core::Object::•()
+    ;
+}
+class C extends core::Object { // from org-dartlang-testcase:///part_directive_order_part7.dart
+  synthetic constructor •() → self::C
+    : super core::Object::•()
+    ;
+}

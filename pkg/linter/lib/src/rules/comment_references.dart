@@ -25,17 +25,20 @@ class CommentReferences extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    var visitor = _Visitor(this);
+    var visitor = _Visitor(this, context);
     registry.addComment(this, visitor);
     registry.addCommentReference(this, visitor);
   }
 }
 
-class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
+class _Visitor(final AnalysisRule rule, final RuleContext context)
+    extends SimpleAstVisitor<void> {
   static final _commentStartPattern = RegExp(r'^///+\s*$');
+  static final _whitespacePattern = RegExp(r'\s+');
 
-  /// Recognized Markdown link references (see
-  /// https://spec.commonmark.org/0.31.2/#link-reference-definitions).
+  /// Labels of recognized Markdown link references (see
+  /// https://spec.commonmark.org/0.31.2/#link-reference-definitions),
+  /// normalized with [_normalizeLinkLabel].
   final linkReferences = <String>[];
 
   @override
@@ -61,7 +64,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
         // definition](https://spec.commonmark.org/0.31.2/#link-reference-definitions).
         var reference = comment.substring(leftIndex + 1, rightIndex);
         if (rightIndex + 1 < comment.length && comment[rightIndex + 1] == ':') {
-          linkReferences.add(reference);
+          linkReferences.add(_normalizeLinkLabel(reference));
         }
       }
 
@@ -84,20 +87,28 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     var expression = node.expression;
     if (expression.isSynthetic) return;
 
-    if (expression is Identifier &&
-        expression.element == null &&
-        !linkReferences.contains(expression.name)) {
-      rule.reportAtNode(expression);
+    if (expression is Identifier && expression.element == null) {
+      if (!_isLinkReference(node)) {
+        rule.reportAtNode(expression);
+      }
     } else if (expression is PropertyAccess &&
         expression.propertyName.element == null) {
-      var target = expression.target;
-      if (target is PrefixedIdentifier) {
-        var name = '${target.name}.${expression.propertyName.name}';
-        if (!linkReferences.contains(name)) {
-          rule.reportAtNode(expression);
-        }
+      if (expression.target is PrefixedIdentifier && !_isLinkReference(node)) {
+        rule.reportAtNode(expression);
       }
     }
+  }
+
+  /// Whether [node] is written as the label of a Markdown link reference, so
+  /// it is a link, not a reference to a Dart element.
+  ///
+  /// The reference is compared as written, including type arguments and `?`,
+  /// which the V1 `expression` does not keep.
+  bool _isLinkReference(CommentReference node) {
+    var content = context.currentUnit?.content;
+    if (content == null) return false;
+    var text = content.substring(node.offset, node.end);
+    return linkReferences.contains(_normalizeLinkLabel(text));
   }
 
   bool _isParserSpecialCase(String reference) =>
@@ -105,6 +116,14 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       reference == 'null' ||
       reference == 'true' ||
       reference == 'false';
+
+  /// Normalizes [label] as CommonMark does to match link labels: trims it,
+  /// and collapses each run of whitespace to a single space.
+  ///
+  /// CommonMark also folds case, but this rule has always compared labels
+  /// case-sensitively.
+  String _normalizeLinkLabel(String label) =>
+      label.trim().replaceAll(_whitespacePattern, ' ');
 }
 
 extension on String {

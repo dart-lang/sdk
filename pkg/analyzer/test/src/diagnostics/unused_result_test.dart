@@ -703,6 +703,29 @@ void main() {
 ''');
   }
 
+  test_field_result_unassigned_combinedSignature_mergedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+abstract class A {
+  Future<dynamic> get foo;
+}
+
+class B {
+  @useResult
+  final Future<void> foo = Future.value();
+}
+
+class C extends B implements A {}
+
+void f(C c) {
+  c.foo;
+//  ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
   test_field_result_unassigned_conditional_if() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -936,6 +959,22 @@ int get foo => 0;
 
 void f() {
   foo.isEven.hashCode;
+}
+''');
+  }
+
+  test_getter_result_logicalOperators() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool get foo => false;
+}
+
+void f(A a, bool b) {
+  if (a.foo && b) {}
+  while (b || A().foo) {}
 }
 ''');
   }
@@ -1502,6 +1541,48 @@ f() {
 
 @useResult
 List<String> g() => [];
+''');
+  }
+
+  test_method_result_logicalAnd() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+bool f(A a) => a.foo() && a.foo();
+''');
+  }
+
+  test_method_result_logicalOperators_nested() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  static bool foo() => false;
+}
+
+void f(bool b) {
+  if (!A.foo() && b) {}
+  while (b && (A.foo() || !A.foo())) {}
+}
+''');
+  }
+
+  test_method_result_logicalOr() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+bool f(A a) => a.foo() || a.foo();
 ''');
   }
 

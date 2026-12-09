@@ -9,6 +9,7 @@ import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 import 'package:analysis_server_plugin/src/plugin_server.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_handler.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
@@ -110,6 +111,34 @@ plugins:
     // as per
     // https://github.com/dart-lang/sdk/issues/51005#issuecomment-1382109840.
     expect(pluginErrorParams.stackTrace, '');
+  }
+
+  Future<void>
+  test_handleAnalysisSetContextRoots_throwingLibraryEndHandler() async {
+    pluginServer = PluginServer(
+      resourceProvider: resourceProvider,
+      plugins: [_RuleThrowsAtLibraryEndPlugin()],
+    );
+    await startPlugin();
+
+    var filePath = join(packagePath, 'lib', 'test.dart');
+    newFile(filePath, 'bool b = false;');
+    var contextRoot = protocol.ContextRoot(packagePath, []);
+
+    await _setRoots([contextRoot]);
+
+    var pluginErrorParamsQueue = StreamQueue(
+      channel.notifications
+          .where((n) => n.event == protocol.PLUGIN_NOTIFICATION_ERROR)
+          .map((n) => protocol.PluginErrorParams.fromNotification(n)),
+    );
+    var pluginErrorParams = await pluginErrorParamsQueue.next;
+    expect(pluginErrorParams.isFatal, false);
+    expect(pluginErrorParams.message, 'Bad state: A message.');
+    expect(
+      pluginErrorParams.stackTrace,
+      contains('_LibraryEndThrowsRule.handleLibraryEnd'),
+    );
   }
 
   Future<void> test_handleAnalysisSetContextRoots_throwingSyncError() async {
@@ -488,6 +517,16 @@ class _RuleThrowsAsyncErrorPlugin extends Plugin {
   }
 }
 
+class _RuleThrowsAtLibraryEndPlugin extends Plugin {
+  @override
+  String get name => 'Rule Throws At Library End Plugin';
+
+  @override
+  void register(PluginRegistry registry) {
+    registry.registerWarningRule(_LibraryEndThrowsRule());
+  }
+}
+
 class _RuleThrowsSyncErrorPlugin extends Plugin {
   @override
   String get name => 'Rule Throws Sync Error Plugin';
@@ -567,6 +606,29 @@ class _ThrowsSyncErrorFix extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) {
+    throw StateError('A message.');
+  }
+}
+
+// ignore: experimental_member_use
+class _LibraryEndThrowsRule extends AnalysisRule implements LibraryEndHandler {
+  static const LintCode code = LintCode(
+    'no_bools',
+    'No bools message',
+    uniqueName: 'LintCode.no_bools',
+  );
+
+  new() : super(name: 'no_bools', description: 'No bools desc');
+
+  @override
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  // ignore: experimental_member_use
+  RuleHandler? createHandler(RuleContext context) => this;
+
+  @override
+  void handleLibraryEnd() {
     throw StateError('A message.');
   }
 }

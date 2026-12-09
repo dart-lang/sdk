@@ -21,7 +21,6 @@ part 'dart:_foreign_helper';
 // [analyzer] COMPILE_TIME_ERROR.PART_OF_NON_PART
 // [cfe] Can't access platform private library.
 // [cfe] Can't use 'org-dartlang-untranslatable-uri:dart%3A_foreign_helper' as a part, because it has no 'part of' declaration.
-// [cfe] Dart library 'dart:_foreign_helper' is not available on this platform.
 
 void main() {
   JS('int', '0');

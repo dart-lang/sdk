@@ -50,7 +50,8 @@ dartdev/test/smoke/*: Slow, Pass
 dartpad_worker/test/ci_test: Slow, Pass
 dev_compiler/test/modular/*: Slow, Pass
 dev_compiler/test/options/*: Skip # test needs fixes
-dev_compiler/test/sourcemap/*: SkipByDesign # Skip sourcemap tests
+dev_compiler/test/sourcemap/sourcemaps_canary_test: Slow, Pass # Runs every test in the suite in Chrome.
+dev_compiler/test/sourcemap/sourcemaps_test: Slow, Pass # Runs every test in the suite in Chrome.
 dev_compiler/test/sourcemap/testfiles/*: SkipByDesign # Skip dev_compiler codegen tests
 dev_compiler/test/worker/*: Skip # test needs fixes
 dwds/test/integration/*: Pass, Slow
@@ -75,12 +76,23 @@ vm_service/*: Slow, Pass
 vm_service/test/valid_source_locations_test: ExtraSlow, Pass # Iterates through all libraries and checks for valid source locations.
 vm_snapshot_analysis/test/instruction_sizes_test: Pass, Slow # https://github.com/dart-lang/sdk/issues/60067
 
+[ $builder_tag != ddc ]
+dev_compiler/test/sourcemap/sourcemaps_test: SkipByDesign # Needs the stable DDC SDK build and Chrome.
+
+[ $builder_tag != ddc_canary ]
+dev_compiler/test/sourcemap/sourcemaps_canary_test: SkipByDesign # Needs the canary DDC SDK build and Chrome.
+
 [ $compiler == dart2analyzer ]
 dev_compiler/test/options/*: SkipByDesign
 
 [ $compiler == dart2bytecode ]
+vm_service/test/heap_snapshot_graph_test: ExtraSlow, Pass # Verifies the whole heap snapshot in interpreted code.
 vm_service/test/mirror_references_test: SkipByDesign # Uses 'dart:mirrors' library
+vm_service/test/rewind_optimized_out_test: SkipByDesign # Interpreted frames are never optimized.
 vm_service/test/weak_properties_test: SkipByDesign # Uses 'dart:mirrors' library
+
+[ $compiler != dart2bytecode ]
+vm_service/test/rewind_compiled_over_interpreted_test: SkipByDesign # Needs interpreted frames above compiled frames.
 
 [ $compiler == dart2js ]
 _fe_analyzer_shared/test/*: SkipByDesign # Only meant to run on vm
@@ -120,6 +132,7 @@ vm_service/test/async_scope_test: SkipByDesign # Debugger is disabled in AOT mod
 vm_service/test/async_single_step_exception_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/awaiter_async_stack_contents_2_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/awaiter_async_stack_contents_test: SkipByDesign # Debugger is disabled in AOT mode.
+vm_service/test/awaiter_link_nested_context_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/branch_coverage_test: SkipByDesign # Hot reload is disabled in AOT mode.
 vm_service/test/break*: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/capture_stdio_test: SkipByDesign # Debugger is disabled in AOT mode.
@@ -173,6 +186,7 @@ vm_service/test/issue_57040_test: SkipByDesign # Debugger is disabled in AOT mod
 vm_service/test/issue_59653_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/issue_59661_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/kill_paused_test: SkipByDesign # Debugger is disabled in AOT mode.
+vm_service/test/library_dependency_shared_prefix_test: SkipByDesign # Library dependencies are dropped in AOT mode.
 vm_service/test/library_dependency_test: SkipByDesign # Uses 'dart:mirrors' library.
 vm_service/test/local_variable_declaration_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/local_variable_in_awaiter_async_frame_test: SkipByDesign # Debugger is disabled in AOT mode.
@@ -246,6 +260,7 @@ analyzer/tool/experiments/experiments_test: Skip # https://github.com/dart-lang/
 analyzer_plugin/test/src/utilities/change_builder/change_builder_dart_test: Slow, Pass
 analyzer_plugin/test/src/utilities/completion/optype_test: Slow, Pass
 dap_adapters/test/dap/integration/*: Slow, Pass
+dart_data_home/test/dart_data_home_node_test: SkipByDesign # Uses dart:js_interop
 dartdev/test/*: Slow, Pass
 dds/test/devtools_server/server_connection_api_test: Slow, Pass
 dds/test/devtools_server/server_connection_vm_service_test: Slow, Pass
@@ -254,6 +269,8 @@ test_runner/test/update_error_cmdline_test: Slow, Pass
 [ $runtime != vm ]
 dap_adapters/test/*: SkipByDesign # Only meant to run on vm
 dart2js_info/test/*: SkipByDesign # Only meant to run on vm
+dart_data_home/test/dart_data_home_test: SkipByDesign # Uses dart:io
+dart_data_home/test/pid_files_test: SkipByDesign # Uses dart:io
 dds/test/*: SkipByDesign # Only meant to run on vm
 dev_compiler/test/options/*: SkipByDesign
 frontend_server/test/*: SkipByDesign # Only meant to run on vm
@@ -317,6 +334,7 @@ analyzer/test/src/task/strong/inferred_type_test: Slow, Pass
 
 [ $arch != x64 && ($system == linux || $system == windows) ]
 dart_runtime_service/test/sse_client_test: Skip # Chrome not available
+dartdev/test/web/serve/integration/serve_in_chrome_test: Skip # Chrome not available
 dartpad_worker/test/ci_test: Skip # Chrome not available
 dds/test/devtools_server/instance_reuse_test: Skip # Chrome not available
 dds/test/devtools_server/remote_control_test: Skip # Chrome not available

@@ -35,19 +35,73 @@ suggestions
     kind: class
   A01
     kind: constructorInvocation
-  const
-    kind: keyword
   false
-    kind: keyword
-  final
-    kind: keyword
-  null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
+  null
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  switch
+    kind: keyword
   var
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_const_prefixed() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case const ^E0.v0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  null
+    kind: keyword
+  true
+    kind: keyword
+  false
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_const_simple() async {
+    await computeSuggestions('''
+const c0 = 0;
+
+void f(int x) {
+  switch (x) {
+    case const ^c0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  c0
+    kind: topLevelVariable
+  null
+    kind: keyword
+  true
+    kind: keyword
+  false
     kind: keyword
 ''');
   }
@@ -81,6 +135,59 @@ suggestions
     kind: class
   A02
     kind: class
+''');
+  }
+
+  Future<void> test_afterCase_enum_unqualified_ranksContextEnumFirst() async {
+    await computeSuggestions('''
+enum E02 { x01 }
+
+enum E01 {
+  v01,
+  v02;
+
+  String f() {
+    switch (this) {
+      case ^v01:
+        return '';
+    }
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 3
+suggestions
+  E01
+    kind: enum
+  E01.v01
+    kind: enumConstant
+  E01.v02
+    kind: enumConstant
+  v01
+    kind: enumConstant
+  v02
+    kind: enumConstant
+  E02
+    kind: enum
+  null
+    kind: keyword
+  false
+    kind: keyword
+  true
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  super
+    kind: keyword
+  switch
+    kind: keyword
+  this
+    kind: keyword
+  var
+    kind: keyword
 ''');
   }
 
@@ -128,10 +235,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -155,10 +262,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -184,10 +291,10 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: class
+  A01
+    kind: constructorInvocation
   A02
     kind: constructorInvocation
 ''');
@@ -229,6 +336,105 @@ replacement
   left: 2
 suggestions
   true
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_qualified_partial() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case E^0.v0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  left: 1
+  right: 1
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  false
+    kind: keyword
+  true
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_qualified_prefix() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case ^E0.v0:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  null
+    kind: keyword
+  false
+    kind: keyword
+  true
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  switch
+    kind: keyword
+  var
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterCase_qualified_when() async {
+    await computeSuggestions('''
+enum E0 { v0 }
+
+void f(E0 e) {
+  switch (e) {
+    case ^E0.v0 when true:
+      break;
+  }
+}
+''');
+    assertResponse(r'''
+replacement
+  right: 2
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  null
+    kind: keyword
+  false
+    kind: keyword
+  true
+    kind: keyword
+  final
+    kind: keyword
+  const
+    kind: keyword
+  switch
+    kind: keyword
+  var
     kind: keyword
 ''');
   }
@@ -291,21 +497,21 @@ class A01 {}
 suggestions
   return
     kind: keyword
+  break
+    kind: keyword
   if
     kind: keyword
-  A01
-    kind: class
   final
-    kind: keyword
-  for
     kind: keyword
   throw
     kind: keyword
   A01
+    kind: class
+  var
+    kind: keyword
+  A01
     kind: constructorInvocation
   assert
-    kind: keyword
-  break
     kind: keyword
   case
     kind: keyword
@@ -319,6 +525,8 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  for
+    kind: keyword
   late
     kind: keyword
   null
@@ -328,8 +536,6 @@ suggestions
   true
     kind: keyword
   try
-    kind: keyword
-  var
     kind: keyword
   void
     kind: keyword

@@ -83,6 +83,14 @@ class ExperimentalFlag {
     experimentReleasedVersion: const Version(3, 0),
   );
 
+  static const ExperimentalFlag closureCreationOrder = const ExperimentalFlag(
+    name: 'closure-creation-order',
+    isEnabledByDefault: false,
+    isExpired: false,
+    experimentEnabledVersion: defaultLanguageVersion,
+    experimentReleasedVersion: defaultLanguageVersion,
+  );
+
   static const ExperimentalFlag constFunctions = const ExperimentalFlag(
     name: 'const-functions',
     isEnabledByDefault: false,
@@ -332,6 +340,15 @@ class ExperimentalFlag {
     experimentReleasedVersion: const Version(3, 0),
   );
 
+  static const ExperimentalFlag removeOldFunctionSyntax =
+      const ExperimentalFlag(
+        name: 'remove-old-function-syntax',
+        isEnabledByDefault: false,
+        isExpired: false,
+        experimentEnabledVersion: defaultLanguageVersion,
+        experimentReleasedVersion: defaultLanguageVersion,
+      );
+
   static const ExperimentalFlag sealedClass = const ExperimentalFlag(
     name: 'sealed-class',
     isEnabledByDefault: true,
@@ -526,6 +543,10 @@ class GlobalFeatures {
     ExperimentalFlag.classModifiers,
   );
 
+  GlobalFeature? _closureCreationOrder;
+  GlobalFeature get closureCreationOrder => _closureCreationOrder ??=
+      _computeGlobalFeature(ExperimentalFlag.closureCreationOrder);
+
   GlobalFeature? _constFunctions;
   GlobalFeature get constFunctions => _constFunctions ??= _computeGlobalFeature(
     ExperimentalFlag.constFunctions,
@@ -653,6 +674,10 @@ class GlobalFeatures {
   GlobalFeature get records =>
       _records ??= _computeGlobalFeature(ExperimentalFlag.records);
 
+  GlobalFeature? _removeOldFunctionSyntax;
+  GlobalFeature get removeOldFunctionSyntax => _removeOldFunctionSyntax ??=
+      _computeGlobalFeature(ExperimentalFlag.removeOldFunctionSyntax);
+
   GlobalFeature? _sealedClass;
   GlobalFeature get sealedClass =>
       _sealedClass ??= _computeGlobalFeature(ExperimentalFlag.sealedClass);
@@ -749,6 +774,14 @@ class LibraryFeatures {
   LibraryFeature get classModifiers =>
       _classModifiers ??= globalFeatures._computeLibraryFeature(
         ExperimentalFlag.classModifiers,
+        canonicalUri,
+        libraryVersion,
+      );
+
+  LibraryFeature? _closureCreationOrder;
+  LibraryFeature get closureCreationOrder =>
+      _closureCreationOrder ??= globalFeatures._computeLibraryFeature(
+        ExperimentalFlag.closureCreationOrder,
         canonicalUri,
         libraryVersion,
       );
@@ -1001,6 +1034,14 @@ class LibraryFeatures {
         libraryVersion,
       );
 
+  LibraryFeature? _removeOldFunctionSyntax;
+  LibraryFeature get removeOldFunctionSyntax =>
+      _removeOldFunctionSyntax ??= globalFeatures._computeLibraryFeature(
+        ExperimentalFlag.removeOldFunctionSyntax,
+        canonicalUri,
+        libraryVersion,
+      );
+
   LibraryFeature? _sealedClass;
   LibraryFeature get sealedClass =>
       _sealedClass ??= globalFeatures._computeLibraryFeature(
@@ -1124,6 +1165,8 @@ class LibraryFeatures {
         return augmentations;
       case shared.ExperimentalFlag.classModifiers:
         return classModifiers;
+      case shared.ExperimentalFlag.closureCreationOrder:
+        return closureCreationOrder;
       case shared.ExperimentalFlag.constFunctions:
         return constFunctions;
       case shared.ExperimentalFlag.constantUpdate2018:
@@ -1186,6 +1229,8 @@ class LibraryFeatures {
         return recordUse;
       case shared.ExperimentalFlag.records:
         return records;
+      case shared.ExperimentalFlag.removeOldFunctionSyntax:
+        return removeOldFunctionSyntax;
       case shared.ExperimentalFlag.sealedClass:
         return sealedClass;
       case shared.ExperimentalFlag.setLiterals:
@@ -1228,6 +1273,8 @@ ExperimentalFlag? parseExperimentalFlag(String flag) {
       return ExperimentalFlag.augmentations;
     case "class-modifiers":
       return ExperimentalFlag.classModifiers;
+    case "closure-creation-order":
+      return ExperimentalFlag.closureCreationOrder;
     case "const-functions":
       return ExperimentalFlag.constFunctions;
     case "constant-update-2018":
@@ -1290,6 +1337,8 @@ ExperimentalFlag? parseExperimentalFlag(String flag) {
       return ExperimentalFlag.recordUse;
     case "records":
       return ExperimentalFlag.records;
+    case "remove-old-function-syntax":
+      return ExperimentalFlag.removeOldFunctionSyntax;
     case "sealed-class":
       return ExperimentalFlag.sealedClass;
     case "set-literals":
@@ -1331,6 +1380,8 @@ final Map<ExperimentalFlag, bool> defaultExperimentalFlags = {
       ExperimentalFlag.augmentations.isEnabledByDefault,
   ExperimentalFlag.classModifiers:
       ExperimentalFlag.classModifiers.isEnabledByDefault,
+  ExperimentalFlag.closureCreationOrder:
+      ExperimentalFlag.closureCreationOrder.isEnabledByDefault,
   ExperimentalFlag.constFunctions:
       ExperimentalFlag.constFunctions.isEnabledByDefault,
   ExperimentalFlag.constantUpdate2018:
@@ -1386,6 +1437,8 @@ final Map<ExperimentalFlag, bool> defaultExperimentalFlags = {
       ExperimentalFlag.receiverTypeInference.isEnabledByDefault,
   ExperimentalFlag.recordUse: ExperimentalFlag.recordUse.isEnabledByDefault,
   ExperimentalFlag.records: ExperimentalFlag.records.isEnabledByDefault,
+  ExperimentalFlag.removeOldFunctionSyntax:
+      ExperimentalFlag.removeOldFunctionSyntax.isEnabledByDefault,
   ExperimentalFlag.sealedClass: ExperimentalFlag.sealedClass.isEnabledByDefault,
   ExperimentalFlag.setLiterals: ExperimentalFlag.setLiterals.isEnabledByDefault,
   ExperimentalFlag.singleCombinators:
@@ -1425,6 +1478,8 @@ ExperimentalFlag fromSharedExperimentalFlag(
   shared.ExperimentalFlag.anonymousMethods => ExperimentalFlag.anonymousMethods,
   shared.ExperimentalFlag.augmentations => ExperimentalFlag.augmentations,
   shared.ExperimentalFlag.classModifiers => ExperimentalFlag.classModifiers,
+  shared.ExperimentalFlag.closureCreationOrder =>
+    ExperimentalFlag.closureCreationOrder,
   shared.ExperimentalFlag.constFunctions => ExperimentalFlag.constFunctions,
   shared.ExperimentalFlag.constantUpdate2018 =>
     ExperimentalFlag.constantUpdate2018,
@@ -1468,6 +1523,8 @@ ExperimentalFlag fromSharedExperimentalFlag(
     ExperimentalFlag.receiverTypeInference,
   shared.ExperimentalFlag.recordUse => ExperimentalFlag.recordUse,
   shared.ExperimentalFlag.records => ExperimentalFlag.records,
+  shared.ExperimentalFlag.removeOldFunctionSyntax =>
+    ExperimentalFlag.removeOldFunctionSyntax,
   shared.ExperimentalFlag.sealedClass => ExperimentalFlag.sealedClass,
   shared.ExperimentalFlag.setLiterals => ExperimentalFlag.setLiterals,
   shared.ExperimentalFlag.singleCombinators =>

@@ -25,7 +25,8 @@ main(List<String> args) {
       entryPoint: entryPoint,
       packageConfig: packageConfig,
       librariesSpecificationUri: librariesSpecificationUri,
-      options: [Flags.useTrivialAbstractValueDomain]..addAll(options),
+      options: [Flags.useTrivialAbstractValueDomain, Flags.deprecatedJsInterop]
+        ..addAll(options),
     );
   });
 }

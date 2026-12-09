@@ -21,6 +21,7 @@ import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/extension_member_resolver.dart';
 import 'package:analyzer/src/dart/resolver/lexical_lookup.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/this_lookup.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
@@ -282,14 +283,11 @@ class PropertyElementResolver with ScopeHelpers {
     required DotShorthandContextResolutionImpl shorthandContext,
   }) {
     if (shorthandContext case ValidDotShorthandContextResolutionImpl(
-      lookupType: var context,
+      :var declaration,
     )) {
       // Find constructor tearoffs.
-      var element = context.lookUpConstructor(
-        node.name.lexeme,
-        _definingLibrary,
-      );
-      if (element != null) {
+      var element = declaration.getNamedConstructor(node.name.lexeme);
+      if (element != null && element.isAccessibleIn(_definingLibrary)) {
         if (!element.isFactory) {
           var enclosingElement = element.enclosingElement;
           if (enclosingElement is ClassElementImpl &&
@@ -303,7 +301,7 @@ class PropertyElementResolver with ScopeHelpers {
         // Infer type parameters.
         var elementToInfer = _typeAnalyzer.inferenceHelper
             .constructorElementToInfer(
-              typeElement: context.element,
+              typeElement: declaration,
               constructorName: node.name,
               definingLibrary: _typeAnalyzer.definingLibrary,
             );
@@ -326,14 +324,13 @@ class PropertyElementResolver with ScopeHelpers {
       }
 
       // Didn't find any constructor tearoffs, look for static getters.
-      var contextElement = context.element;
       var result = _resolveTargetInterfaceElement(
-        typeReference: contextElement,
+        typeReference: declaration,
         isCascaded: false,
         propertyName: node.name,
         hasRead: true,
         hasWrite: false,
-        dotShorthandContext: shorthandContext,
+        isDotShorthand: true,
         readPosition: ReadPosition.of(node),
       );
       return _dotShorthandReadResolution(result);
@@ -342,11 +339,7 @@ class PropertyElementResolver with ScopeHelpers {
     if (shorthandContext is MissingDotShorthandContextResolutionImpl) {
       diagnosticReporter.report(diag.dotShorthandMissingContext.at(node));
     } else if (shorthandContext is InvalidDotShorthandContextResolutionImpl) {
-      _lookupFailureReporter.reportReadFailure(
-        domain: DotShorthandLookupDomain.invalid(shorthandContext),
-        name: node.name,
-        foundInstead: null,
-      );
+      _typeAnalyzer.reportDotShorthandLookupInInvalidContext(node.name);
     }
     return InvalidNamedReadResolutionImpl(recoveryElement: null);
   }
@@ -1069,7 +1062,7 @@ class PropertyElementResolver with ScopeHelpers {
             propertyName: node.name,
             hasRead: true,
             hasWrite: true,
-            dotShorthandContext: null,
+            isDotShorthand: false,
             readPosition: ReadPosition.other,
           );
           return _propertyReadWriteTargetResult(result);
@@ -1673,54 +1666,47 @@ class PropertyElementResolver with ScopeHelpers {
         nameToken: receiver.name,
       );
     }
-    var element = receiver.element;
-    var interfaceElement = switch (element) {
-      InterfaceElementImpl element => element,
-      TypeAliasElementImpl(aliasedType: InterfaceTypeImpl(:var element)) =>
-        element,
-      _ => null,
-    };
-    if (interfaceElement != null) {
-      return _resolveTargetInterfaceElement(
-        typeReference: interfaceElement,
-        isCascaded: false,
-        propertyName: name,
-        hasRead: hasRead,
-        hasWrite: hasWrite,
-        dotShorthandContext: null,
-        readPosition: readPosition,
-      );
-    } else if (element is ExtensionElementImpl) {
-      return _resolveTargetExtensionElement(
-        extension: element,
-        propertyName: name,
-        hasRead: hasRead,
-        hasWrite: hasWrite,
-        readPosition: readPosition,
-      );
-    } else if (element case TypeAliasElement(aliasedType: FunctionType())) {
-      if (hasRead) {
-        _lookupFailureReporter.reportReadFailure(
-          domain: FunctionTypeAliasLookupDomain(
-            importPrefix: receiver.importPrefix,
-            name: receiver.name,
-          ),
-          name: name,
-          foundInstead: null,
+    switch (receiver.namespace) {
+      case InterfaceStaticNamespace(:var interface):
+        return _resolveTargetInterfaceElement(
+          typeReference: interface,
+          isCascaded: false,
+          propertyName: name,
+          hasRead: hasRead,
+          hasWrite: hasWrite,
+          isDotShorthand: false,
+          readPosition: readPosition,
         );
-      } else if (hasWrite) {
-        _lookupFailureReporter.reportWriteFailure(
-          domain: FunctionTypeAliasLookupDomain(
-            importPrefix: receiver.importPrefix,
-            name: receiver.name,
-          ),
-          name: name,
-          foundInstead: null,
+      case ExtensionStaticNamespace(element: var extension):
+        return _resolveTargetExtensionElement(
+          extension: extension,
+          propertyName: name,
+          hasRead: hasRead,
+          hasWrite: hasWrite,
+          readPosition: readPosition,
         );
-      }
-      return PropertyElementResolverResult();
+      case EmptyStaticNamespace():
+        var domain = EmptyStaticNamespaceLookupDomain(
+          importPrefix: receiver.importPrefix,
+          name: receiver.name,
+        );
+        if (hasRead) {
+          _lookupFailureReporter.reportReadFailure(
+            domain: domain,
+            name: name,
+            foundInstead: null,
+          );
+        } else if (hasWrite) {
+          _lookupFailureReporter.reportWriteFailure(
+            domain: domain,
+            name: name,
+            foundInstead: null,
+          );
+        }
+        return PropertyElementResolverResult();
+      case InvalidStaticNamespace():
+        return PropertyElementResolverResult();
     }
-    throw StateError('Unexpected static qualifier element: $element');
   }
 
   PropertyElementResolverResult _resolveTargetExtensionElement({
@@ -1862,7 +1848,7 @@ class PropertyElementResolver with ScopeHelpers {
     required Token propertyName,
     required bool hasRead,
     required bool hasWrite,
-    required ValidDotShorthandContextResolutionImpl? dotShorthandContext,
+    required bool isDotShorthand,
     required ReadPosition readPosition,
   }) {
     if (isCascaded) {
@@ -1903,8 +1889,8 @@ class PropertyElementResolver with ScopeHelpers {
         isReadFailure = true;
         readElementRecovery = element;
         _lookupFailureReporter.reportReadFailure(
-          domain: dotShorthandContext != null
-              ? DotShorthandLookupDomain.declaration(dotShorthandContext)
+          domain: isDotShorthand
+              ? DotShorthandLookupDomain.declaration(typeReference)
               : StaticLookupDomain(typeReference),
           name: propertyName,
           foundInstead:

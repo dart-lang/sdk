@@ -30,28 +30,55 @@ class SizedBoxShrinkExpand extends AnalysisRule {
   ) {
     var visitor = _Visitor(this);
 
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
 
 class _Visitor(final SizedBoxShrinkExpand rule) extends SimpleAstVisitor<void> {
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    var constructorName = node.constructorName;
+    _check(node, constructorName.name, node.argumentList, constructorName);
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    var constructorName = node.constructorName;
+    _check(
+      node,
+      constructorName.name?.name ?? 'new',
+      node.argumentList,
+      constructorName,
+    );
+  }
+
+  /// Reports [constructorName] if [node] invokes the unnamed `SizedBox`
+  /// constructor, named [name], with arguments that `shrink` or `expand`
+  /// replace.
+  void _check(
+    Expression node,
+    String name,
+    ArgumentList argumentList,
+    AstNode constructorName,
+  ) {
     // Only interested in the default constructor for the SizedBox widget
-    if (!node.isWidgetTypeSizedBox || node.constructorName.name != null) {
+    if (!node.isWidgetTypeSizedBox || name != 'new') {
       return;
     }
 
-    var data = _analyzeArguments(node.argumentList);
+    var data = _analyzeArguments(argumentList);
     if (data == null) {
       return;
     }
 
     if (data.width == 0 && data.height == 0) {
-      rule.reportAtNode(node.constructorName, arguments: ['shrink']);
+      rule.reportAtNode(constructorName, arguments: ['shrink']);
     } else if (data.width == double.infinity &&
         data.height == double.infinity) {
-      rule.reportAtNode(node.constructorName, arguments: ['expand']);
+      rule.reportAtNode(constructorName, arguments: ['expand']);
     }
   }
 

@@ -825,6 +825,7 @@ class C(in^t this.x) {
 
   Future<void> test_type_functionTyped() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C(int x^(String s)) {
   final int Function(String s) x;
 

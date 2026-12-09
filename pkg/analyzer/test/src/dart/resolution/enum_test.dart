@@ -1618,6 +1618,7 @@ V1: EnumDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_final() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 enum A(final int a(String x)) { v(foo) }
 int foo(String _) => 0;
 ''');
@@ -1648,11 +1649,11 @@ EnumDeclaration2
                     element: dart:core::@class::String
                     type: String
                   name: x
-                  declaredFragment: <testLibraryFragment> x@26
+                  declaredFragment: <testLibraryFragment> x@42
                     element: isPublic
                       type: String
               rightParenthesis: )
-          declaredFragment: <testLibraryFragment> a@17
+          declaredFragment: <testLibraryFragment> a@33
             element: isFinal isPublic
               type: int Function(String)
               field: <testLibrary>::@enum::A::@field::a
@@ -1678,9 +1679,9 @@ EnumDeclaration2
                 staticType: int Function(String)
             rightParenthesis: )
         constructorElement: <testLibrary>::@enum::A::@constructor::new
-        declaredFragment: <testLibraryFragment> v@32
+        declaredFragment: <testLibraryFragment> v@48
     rightBracket: }
-  declaredFragment: <testLibraryFragment> A@5
+  declaredFragment: <testLibraryFragment> A@21
 V1: EnumDeclaration
   enumKeyword: enum
   namePart: PrimaryConstructorDeclaration
@@ -1703,11 +1704,11 @@ V1: EnumDeclaration
                 element: dart:core::@class::String
                 type: String
               name: x
-              declaredFragment: <testLibraryFragment> x@26
+              declaredFragment: <testLibraryFragment> x@42
                 element: isPublic
                   type: String
             rightParenthesis: )
-        declaredFragment: <testLibraryFragment> a@17
+        declaredFragment: <testLibraryFragment> a@33
           element: isFinal isPublic
             type: int Function(String)
             field: <testLibrary>::@enum::A::@field::a
@@ -1731,9 +1732,9 @@ V1: EnumDeclaration
                 staticType: int Function(String)
             rightParenthesis: )
         constructorElement: <testLibrary>::@enum::A::@constructor::new
-        declaredFragment: <testLibraryFragment> v@32
+        declaredFragment: <testLibraryFragment> v@48
     rightBracket: }
-  declaredFragment: <testLibraryFragment> A@5
+  declaredFragment: <testLibraryFragment> A@21
 ''');
   }
 
@@ -3269,6 +3270,141 @@ V1: FieldDeclaration
           element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
           staticType: int
         declaredFragment: <testLibraryFragment> bar@40
+  semicolon: ;
+  declaredFragment: <null>
+''');
+  }
+
+  test_primaryInitializerScope_fieldInitializer_instance_inAugmentation() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum A(int foo) {
+  v(0);
+}
+
+augment enum A {
+  ;
+  final bar = foo;
+}
+''');
+
+    var node = result.findNode.singleFieldsDeclaration;
+    assertResolvedNodeText(node, r'''
+FieldsDeclaration
+  constFinalOrVarKeyword: final
+  fields
+    Field
+      name: bar
+      equals: =
+      initializer: UnqualifiedNameExpression
+        name: foo
+        resolution: VariableReadResolution
+          element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+          type: int
+        staticType: int
+      declaredFragment: <testLibraryFragment> bar@58
+  semicolon: ;
+V1: FieldDeclaration
+  fields: VariableDeclarationList
+    keyword: final
+    variables
+      VariableDeclaration
+        name: bar
+        equals: =
+        initializer: SimpleIdentifier
+          token: foo
+          element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+          staticType: int
+        declaredFragment: <testLibraryFragment> bar@58
+  semicolon: ;
+  declaredFragment: <null>
+''');
+  }
+
+  test_primaryInitializerScope_fieldInitializer_instance_inAugmentation_part() async {
+    var results = await resolveFilesWithDiagnostics({
+      getFile('$testPackageLibPath/b.dart'): r'''
+class B {}
+''',
+      testFile: r'''
+part 'part.dart';
+
+enum A(int foo) {
+  v(0);
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+import 'b.dart';
+
+augment enum A {
+  ;
+  final bar = (foo, B());
+}
+''',
+    });
+    var result = results[getFile('$testPackageLibPath/part.dart')]!;
+
+    var node = result.findNode.singleFieldsDeclaration;
+    assertResolvedNodeText(node, r'''
+FieldsDeclaration
+  constFinalOrVarKeyword: final
+  fields
+    Field
+      name: bar
+      equals: =
+      initializer: RecordLiteral
+        leftParenthesis: (
+        fields2
+          UnqualifiedNameExpression
+            name: foo
+            resolution: VariableReadResolution
+              element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+              type: int
+            staticType: int
+          TypeQualifiedConstructorInvocation
+            constructorReference: ConstructorReference2
+              typeReference: ConstructorTypeReference
+                name: B
+                element: package:test/b.dart::@class::B
+                type: B
+              element: package:test/b.dart::@class::B::@constructor::new
+            argumentList: ArgumentList
+              leftParenthesis: (
+              rightParenthesis: )
+            staticType: B
+        rightParenthesis: )
+        staticType: (int, B)
+      declaredFragment: package:test/part.dart bar@69
+  semicolon: ;
+V1: FieldDeclaration
+  fields: VariableDeclarationList
+    keyword: final
+    variables
+      VariableDeclaration
+        name: bar
+        equals: =
+        initializer: RecordLiteral
+          leftParenthesis: (
+          fields
+            SimpleIdentifier
+              token: foo
+              element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo
+              staticType: int
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: B
+                  element: package:test/b.dart::@class::B
+                  type: B
+                element: package:test/b.dart::@class::B::@constructor::new
+              argumentList: ArgumentList
+                leftParenthesis: (
+                rightParenthesis: )
+              staticType: B
+          rightParenthesis: )
+          staticType: (int, B)
+        declaredFragment: package:test/part.dart bar@69
   semicolon: ;
   declaredFragment: <null>
 ''');

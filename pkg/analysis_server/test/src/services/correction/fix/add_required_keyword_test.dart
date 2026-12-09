@@ -125,12 +125,14 @@ class A {
 
   Future<void> test_withRequiredAnnotation_functionParam() async {
     await resolveTestCode('''
+// @dart = 3.14
 import 'package:meta/meta.dart';
 
 // ignore: deprecated_member_use
 void f({@required int g(String)}) { }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 import 'package:meta/meta.dart';
 
 // ignore: deprecated_member_use

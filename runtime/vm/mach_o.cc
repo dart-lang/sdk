@@ -36,9 +36,18 @@ DEFINE_FLAG(charp,
 
 DEFINE_FLAG(bool,
             macho_reduce_padding,
-            false,
-            "Whether to use a smaller alignment size for segments and the "
-            "text/const sections in Mach-O outputs.")
+            true,
+            "Whether to use a smaller alignment size for the text/const "
+            "sections in Mach-O outputs and for segments in Mach-O "
+            "relocatable objects.")
+
+// The alignment used for the text/const sections, and for segments in
+// relocatable objects, when --macho-reduce-padding is used.
+static constexpr intptr_t kReducedPadding = 64;
+
+static intptr_t TextSectionAlignment() {
+  return FLAG_macho_reduce_padding ? kReducedPadding : MachOWriter::kPageSize;
+}
 
 #if defined(DART_TARGET_OS_MACOS_IOS)
 static constexpr bool kDefaultEncryptable = true;
@@ -204,9 +213,11 @@ class MachOWriteStream : public SharedObjectWriter::WriteStream {
   // than n bytes, then the remainder of the space is padded with '\0'.
   void WriteFixedLengthCString(const char* str, intptr_t n) {
     const intptr_t len = strlen(str);
-    WriteBytes(str, n - len <= 0 ? n : len);
-    for (intptr_t i = n - len; i > 0; --i) {
-      WriteByte('\0');
+    if (len >= n) {
+      WriteBytes(str, n);
+    } else {
+      WriteBytes(str, len);
+      WriteFill(n - len);
     }
   }
 
@@ -291,6 +302,9 @@ class NonHashingMachOWriteStream
   void WriteBytes(const void* bytes, intptr_t len) override {
     SharedObjectWriter::DelegatingWriteStream::WriteBytes(bytes, len);
   }
+  void WriteFill(intptr_t count, uint8_t fill_byte = 0) override {
+    SharedObjectWriter::DelegatingWriteStream::WriteFill(count, fill_byte);
+  }
   intptr_t Align(intptr_t alignment,
                  intptr_t offset = 0,
                  uint8_t fill_byte = 0) override {
@@ -349,6 +363,9 @@ class HashingMachOWriteStream : public BaseWriteStream,
   }
   void WriteBytes(const void* bytes, intptr_t len) override {
     BaseWriteStream::WriteBytes(bytes, len);
+  }
+  void WriteFill(intptr_t count, uint8_t fill_byte = 0) override {
+    BaseWriteStream::WriteFill(count, fill_byte);
   }
   intptr_t Align(intptr_t alignment,
                  intptr_t offset = 0,
@@ -833,7 +850,8 @@ class MachOSection : public MachOContents {
   }
 
  private:
-  uint32_t HeaderInfoSize() const { return sizeof(SectionType); }
+  static constexpr intptr_t kHeaderInfoSize = sizeof(SectionType);
+  uint32_t HeaderInfoSize() const { return kHeaderInfoSize; }
 
   // Called during MachOSegment::WriteLoadCommand.
   void WriteHeaderInfo(MachOWriteStream* stream) const {
@@ -900,6 +918,12 @@ class MachOSegment : public MachOCommand {
   static constexpr uint32_t kCommandCode = mach_o::LC_SEGMENT_64;
 #endif
 
+  // The size of a segment load command with the given number of sections.
+  static constexpr intptr_t CommandSize(intptr_t num_sections) {
+    return sizeof(SegmentCommandType) +
+           num_sections * MachOSection::kHeaderInfoSize;
+  }
+
   MachOSegment(Zone* zone,
                SnapshotType type,
                const char* name,
@@ -935,10 +959,15 @@ class MachOSegment : public MachOCommand {
   }
 
   intptr_t Alignment() const override {
-    // TODO(dartbug.com/61973): Use the reduced padding size as the default
-    // for native (macOS/iOS) snapshots once the loading issue is resolved, or
-    // document why we can't use it for native snapshots loaded by the Dart VM.
-    return FLAG_macho_reduce_padding ? 64 : MachOWriter::kPageSize;
+    // Only segments in relocatable objects use reduced padding. dyld maps
+    // each segment of a loaded snapshot from the file separately, which
+    // requires segments to start on page boundaries both in memory and in
+    // the file. This also pads an encryptable text segment to a page, so the
+    // encrypted contents end on a page boundary.
+    if (type_ == SnapshotType::Object && FLAG_macho_reduce_padding) {
+      return kReducedPadding;
+    }
+    return MachOWriter::kPageSize;
   }
 
   // The text segment has a file and memory offset of 0, so the superclass's
@@ -983,7 +1012,7 @@ class MachOSegment : public MachOCommand {
     if (PadFileSizeToAlignment()) {
       file_size = Utils::RoundUp(file_size, Alignment());
     }
-    return AddRequiredPadding(file_size);
+    return file_size;
   }
 
   intptr_t UnpaddedMemorySize() const {
@@ -997,8 +1026,7 @@ class MachOSegment : public MachOCommand {
   }
 
   intptr_t MemorySize() const override {
-    intptr_t memory_size = Utils::RoundUp(UnpaddedMemorySize(), Alignment());
-    return AddRequiredPadding(memory_size);
+    return Utils::RoundUp(UnpaddedMemorySize(), Alignment());
   }
 
   // The initial segment of the Mach-O file always includes the header
@@ -1094,13 +1122,6 @@ class MachOSegment : public MachOCommand {
   }
 
  private:
-  intptr_t AddRequiredPadding(intptr_t unpadded_size) const {
-    // Pad the text segment to page size if it is encryptable.
-    return HasEncryptionInfo(type_) && HasName(mach_o::SEG_TEXT)
-               ? Utils::RoundUp(unpadded_size, MachOWriter::kPageSize)
-               : unpadded_size;
-  }
-
   const SnapshotType type_;
   const char* const name_;
   bool has_contents_ = false;
@@ -1520,10 +1541,10 @@ class MachOSymbolTable : public MachOCommand {
       return base + section_offset_or_value;
     }
 
-    static int Compare(const Symbol* a, const Symbol* b) {
-      ASSERT(a != nullptr && a->name != nullptr);
-      ASSERT(b != nullptr && b->name != nullptr);
-      return strcmp(a->name, b->name);
+    static bool Compare(const Symbol& a, const Symbol& b) {
+      ASSERT(a.name != nullptr);
+      ASSERT(b.name != nullptr);
+      return strcmp(a.name, b.name) < 0;
     }
 
     // The index of the name in the symbol table's string table.
@@ -2049,22 +2070,14 @@ class MachOHeader : public MachOContents {
     return SelfFileSize();
   }
 
-  intptr_t MemorySize() const override {
-    if (!IsAllocated()) return 0;
-    return AddRequiredPadding(SelfMemorySize());
-  }
-
+  // The header is padded with zeros after the load commands when required,
+  // so the padding is included in its own size.
   intptr_t SelfFileSize() const override {
-    intptr_t size = SizeWithoutLoadCommands();
-    for (auto* const command : commands_) {
-      size += command->cmdsize();
-    }
-    return size;
+    return AddRequiredPadding(Utils::Maximum(UnpaddedSize(), min_size_));
   }
 
-  intptr_t FileSize() const override {
-    return AddRequiredPadding(SelfFileSize());
-  }
+  // Overridden because the header is not allocated in relocatable objects.
+  intptr_t FileSize() const override { return SelfFileSize(); }
 
   uint32_t filetype() const {
     switch (type_) {
@@ -2154,6 +2167,8 @@ class MachOHeader : public MachOContents {
       ASSERT_EQUAL(stream->Position() - load_start,
                    static_cast<intptr_t>(command->cmdsize()));
     }
+    // Pad the header with zeros after the load commands.
+    stream->WriteFill(SelfFileSize() - (stream->Position() - start));
   }
 
   // Returns the command with the given concrete subclass of MachOCommand
@@ -2225,6 +2240,30 @@ class MachOHeader : public MachOContents {
       commands_.Add(text_segment_);
     }
     return text_segment_;
+  }
+
+  // Creates the remaining sections and load commands needed for the output.
+  // Called by Finalize() if not called earlier.
+  void PrepareCommands();
+  bool commands_prepared() const { return commands_prepared_; }
+
+  // The size of the header and its load commands, including space reserved
+  // for omitted load commands, without padding to a minimum size.
+  intptr_t UnpaddedSize() const {
+    intptr_t size = SizeWithoutLoadCommands() + reserved_commands_size_;
+    for (auto* const command : commands_) {
+      size += command->cmdsize();
+    }
+    return size;
+  }
+
+  // Pads the header with zeros after the load commands to at least the given
+  // size. A snapshot and its separate debugging information use the same
+  // padded size, so that the contents following the header have the same
+  // addresses in both even though their load commands differ.
+  void set_min_size(intptr_t min_size) {
+    ASSERT(Utils::IsAligned(min_size, MachOCommand::kLoadCommandAlignment));
+    min_size_ = min_size;
   }
 
   void Finalize();
@@ -2316,6 +2355,11 @@ class MachOHeader : public MachOContents {
   // For relocatable objects, the "text" segment is the unnamed segment that
   // holds all sections. Otherwise, it is the text segment as expected.
   MachOSegment* text_segment_ = nullptr;
+  bool commands_prepared_ = false;
+  intptr_t min_size_ = 0;
+  // Space reserved in the header for load commands omitted from this output
+  // but present in related outputs.
+  intptr_t reserved_commands_size_ = 0;
 
   DISALLOW_COPY_AND_ASSIGN(MachOHeader);
 };
@@ -2388,9 +2432,11 @@ MachOWriter::MachOWriter(Zone* zone,
                          const char* id,
                          const char* path,
                          Dwarf* dwarf,
-                         MachOWriter* object_writer)
+                         MachOWriter* object_writer,
+                         MachOWriter* debug_info_writer)
     : SharedObjectWriter(zone, stream, type, dwarf),
       object_writer_(object_writer),
+      debug_info_writer_(debug_info_writer),
       header_(*new (zone) MachOHeader(
           zone,
           type,
@@ -2401,6 +2447,9 @@ MachOWriter::MachOWriter(Zone* zone,
           path,
           dwarf)) {
   ASSERT(type == Type::Snapshot || object_writer == nullptr);
+  ASSERT(type == Type::Snapshot || debug_info_writer == nullptr);
+  ASSERT(debug_info_writer == nullptr ||
+         debug_info_writer->type() == Type::DebugInfo);
 }
 
 void MachOWriter::AddText(const char* name,
@@ -2417,7 +2466,7 @@ void MachOWriter::AddText(const char* name,
     const intptr_t attributes =
         mach_o::S_ATTR_PURE_INSTRUCTIONS | mach_o::S_ATTR_SOME_INSTRUCTIONS;
     text_section = new (zone()) MachOSection(
-        zone(), mach_o::SECT_TEXT, mach_o::SEG_TEXT, text_segment->Alignment(),
+        zone(), mach_o::SECT_TEXT, mach_o::SEG_TEXT, TextSectionAlignment(),
         mach_o::S_REGULAR, attributes, has_contents);
     text_segment->AddContents(text_section);
   }
@@ -2440,7 +2489,7 @@ void MachOWriter::AddROData(const char* name,
   if (const_section == nullptr) {
     const bool has_contents = type_ != Type::DebugInfo;
     const_section = new (zone()) MachOSection(
-        zone(), mach_o::SECT_CONST, mach_o::SEG_TEXT, text_segment->Alignment(),
+        zone(), mach_o::SECT_CONST, mach_o::SEG_TEXT, TextSectionAlignment(),
         mach_o::S_REGULAR, mach_o::S_NO_ATTRIBUTES, has_contents);
     text_segment->AddContents(const_section);
   }
@@ -2505,6 +2554,18 @@ class WriteRelocationsVisitor : public MachOContents::Visitor {
 };
 
 void MachOWriter::Finalize() {
+  if (debug_info_writer_ != nullptr) {
+    // Pad the headers of the snapshot and its separate debugging information
+    // to the same size, so that the sections that follow the header in the
+    // text segment have the same addresses in both.
+    auto& debug_header = debug_info_writer_->header_;
+    header_.PrepareCommands();
+    debug_header.PrepareCommands();
+    const intptr_t header_size =
+        Utils::Maximum(header_.UnpaddedSize(), debug_header.UnpaddedSize());
+    header_.set_min_size(header_size);
+    debug_header.set_min_size(header_size);
+  }
   header_.Finalize();
   if (header_.HasCommand(MachOCodeSignature::kCommandCode)) {
     HashingMachOWriteStream wrapped(zone_, unwrapped_stream_, *this);
@@ -2526,17 +2587,6 @@ void MachOWriter::Finalize() {
 }
 
 void MachOWriter::AssertConsistency(const SharedObjectWriter* debug) const {
-  if (FLAG_macho_reduce_padding) {
-    // TODO(sstrickl): This currently fails because the reduced padding
-    // and difference in header sizes means the virtual addresses won't
-    // align (though symbolicizing the symbol+offset (PCOffset) information
-    // in traces still gives appropriately matching information).
-    //
-    // However, the only usecase for this reduced padding creates a .dSYM
-    // for symbolization instead of using the separate debug info, so
-    // ignore this mismatch for now.
-    return;
-  }
   if (auto* const debug_macho = debug->AsMachOWriter()) {
     AssertConsistency(this, debug_macho);
   } else {
@@ -2545,6 +2595,20 @@ void MachOWriter::AssertConsistency(const SharedObjectWriter* debug) const {
 }
 
 void MachOHeader::Finalize() {
+  if (!commands_prepared_) {
+    PrepareCommands();
+  }
+
+  // Calculate file and memory offsets, and finalizes symbol values in any
+  // symbol tables.
+  ComputeOffsets();
+}
+
+void MachOHeader::PrepareCommands() {
+  // Not idempotent.
+  ASSERT(!commands_prepared_);
+  commands_prepared_ = true;
+
   // Generate the UUID now that we have all user-provided sections.
   GenerateUuid();
 
@@ -2572,10 +2636,6 @@ void MachOHeader::Finalize() {
   // Reorders the added commands as well as adding segments and commands
   // that must appear at the end of the file.
   FinalizeCommands();
-
-  // Calculate file and memory offsets, and finalizes symbol values in any
-  // symbol tables.
-  ComputeOffsets();
 }
 
 void MachOWriter::AssertConsistency(const MachOWriter* snapshot,
@@ -3043,8 +3103,20 @@ void MachOHeader::InitializeSymbolTables() {
   }
 }
 
+// The number of sections in the DWARF segment.
+static constexpr intptr_t kNumDwarfSections = 3;
+
 void MachOHeader::FinalizeDwarfSections() {
-  if (dwarf_ == nullptr) return;
+  if (dwarf_ == nullptr) {
+    if (type_ == SnapshotType::Snapshot && !has_separate_object_) {
+      // Reserve space in the header of a stripped snapshot for the DWARF
+      // segment of the unstripped snapshot, so that the contents following
+      // the header have the same addresses in both.
+      ASSERT(is_stripped_);
+      reserved_commands_size_ = MachOSegment::CommandSize(kNumDwarfSections);
+    }
+    return;
+  }
 
   if (has_separate_object_) {
     // If there is an associated relocatable object, do not emit the DWARF
@@ -3108,18 +3180,15 @@ void MachOHeader::FinalizeDwarfSections() {
     dwarf_->WriteLineNumberProgram(&dwarf_stream);
     add_debug(mach_o::SECT_DEBUG_LINE, dwarf_stream);
   }
+
+  ASSERT(type_ == SnapshotType::Object ||
+         dwarf_segment->NumSections() == kNumDwarfSections);
 }
 
-static int SortCommand(MachOCommand* const* a, MachOCommand* const* b) {
-  ASSERT((*a)->order() != kNoOrder);
-  ASSERT((*b)->order() != kNoOrder);
-  if ((*a)->order() < (*b)->order()) {
-    return -1;
-  } else if ((*a)->order() > (*b)->order()) {
-    return 1;
-  } else {
-    return 0;
-  }
+static bool SortCommand(MachOCommand* const& a, MachOCommand* const& b) {
+  ASSERT(a->order() != kNoOrder);
+  ASSERT(b->order() != kNoOrder);
+  return a->order() < b->order();
 }
 
 void MachOHeader::FinalizeCommands() {

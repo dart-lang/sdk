@@ -33,16 +33,43 @@ final class _Compound implements NativeType {
   _Compound._fromTypedData(TypedData typedData, int offset, int sizeInBytes)
     : _typedDataBase = typedData,
       _offsetInBytes = typedData.elementSizeInBytes * offset {
-    if (typedData.lengthInBytes <
-        typedData.elementSizeInBytes * offset + sizeInBytes) {
+    // Every TypedData has elementSizeInBytes <= 16 (2^4), so requiring
+    // 0 <= offset < 2^59 guarantees `_offsetInBytes` did not overflow int64.
+    if ((offset >>> 59) != 0 ||
+        _offsetInBytes > typedData.lengthInBytes - sizeInBytes) {
+      _throwBoundsError(typedData, offset, sizeInBytes);
+    }
+  }
+
+  @pragma('vm:never-inline')
+  static Never _throwBoundsError(
+    TypedData typedData,
+    int offset,
+    int sizeInBytes,
+  ) {
+    if (offset < 0) {
+      throw RangeError.range(offset, 0, null, 'offset');
+    }
+    final lengthInBytes = typedData.lengthInBytes;
+    if (lengthInBytes < sizeInBytes) {
       throw RangeError.range(
-        typedData.lengthInBytes,
-        sizeInBytes + typedData.elementSizeInBytes * offset,
+        lengthInBytes,
+        sizeInBytes,
         null,
         'typedData.lengthInBytes',
         'The typed list is not large enough',
       );
     }
+    const maxAllowedOffset = (1 << 59) - 1;
+    final maxOffset =
+        (lengthInBytes - sizeInBytes) ~/ typedData.elementSizeInBytes;
+    throw RangeError.range(
+      offset,
+      0,
+      maxOffset < maxAllowedOffset ? maxOffset : maxAllowedOffset,
+      'offset',
+      'The typed list is not large enough',
+    );
   }
 }
 

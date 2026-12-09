@@ -121,6 +121,9 @@ class StackFrame : public ValueObject {
   FunctionPtr LookupDartFunction() const;
   CodePtr LookupDartCode() const;
   BytecodePtr LookupDartBytecode() const;
+  // Returns the code object of a compiled frame, which may be a stub, unlike
+  // LookupDartCode.
+  CodePtr GetCodeObject() const;
   bool FindExceptionHandler(Thread* thread,
                             uword* handler_pc,
                             bool* needs_stacktrace,
@@ -155,7 +158,6 @@ class StackFrame : public ValueObject {
   Thread* thread() const { return thread_; }
 
  private:
-  CodePtr GetCodeObject() const;
   BytecodePtr GetBytecodeObject() const;
 
   uword GetCallerFp() const {

@@ -133,14 +133,14 @@ suggestions
     kind: parameter
   $1
     kind: parameter
-  this.named
-    kind: getter
-  this.$1
-    kind: getter
   this?.$1
     kind: identifier
   this?.named
     kind: identifier
+  this.named
+    kind: getter
+  this.$1
+    kind: getter
 ''');
   }
 
@@ -409,10 +409,10 @@ class C {
 suggestions
   foo
     kind: parameter
-  C
-    kind: class
   this.foo
     kind: methodInvocation
+  C
+    kind: class
   C.foo
     kind: constructorInvocation
 ''');
@@ -494,10 +494,10 @@ class C {
 suggestions
   foo
     kind: parameter
-  C
-    kind: class
   C.foo
     kind: methodInvocation
+  C
+    kind: class
   C
     kind: constructorInvocation
 ''');

@@ -136,6 +136,22 @@ export 'dart:_js_annotations' show JS, staticInterop;
       ''');
   }
 
+  // Make sure we don't check supertypes in catch clause.
+  test_catchClause_js_type_in_supertype() async {
+    await assertNoDiagnostics(r'''
+        import 'dart:js_interop';
+
+        class R<T> {}
+        class D extends R<JSString> {}
+
+        void test() {
+          try {
+          } on D catch (_) {
+          }
+        }
+      ''');
+  }
+
   test_catchClause_js_type_nested() async {
     await assertDiagnosticsFromMarkup(r'''
         import 'dart:js_interop';
@@ -552,34 +568,43 @@ export 'dart:_js_annotations' show JS, staticInterop;
   }
 
   test_genericTypesAs_dart_type_generic_as_js_type_generic() async {
-    await _testCasts([_AsCast('List<int>', 'List<JSNumber>')]);
+    await _testCasts([
+      _AsCast('List<int>', 'List<JSNumber>'),
+      // `Future<JSNumber>` is unrelated to `int`, so it doesn't make the type
+      // test valid.
+      _AsCast('int', 'FutureOr<JSNumber>'),
+    ]);
   }
 
-  // For the purpose of this lint, generics on `dart:js_interop` types are
-  // ignored.
+  // For the purpose of this lint, generics on JS interop types are ignored.
   test_genericTypesAs_generic_js_type_as_generic_js_type() async {
-    await _testCasts([
-      _AsCast('JSArray<JSString>', 'JSArray<JSAny>', lint: false),
-      _AsCast('JSArray<JSAny>', 'JSArray<JSString>', lint: false),
-      _AsCast('JSArray<JSString>', 'JSArray<JSBoolean>', lint: false),
-      _AsCast('JSExportedDartFunction', 'JSFunction', lint: false),
-      _AsCast(
-        'JSExportedDartFunction<void Function()>',
-        'JSFunction<int Function()>',
-        lint: false,
-      ),
-      _AsCast(
-        'JSExportedDartFunction',
-        'JSExportedDartFunction',
-        lint: false,
-        unnecessary: true,
-      ),
-      _AsCast(
-        'JSExportedDartFunction<void Function()>',
-        'JSExportedDartFunction<int Function()>',
-        lint: false,
-      ),
-    ]);
+    await _testCasts(
+      [
+        _AsCast('JSArray<JSString>', 'JSArray<JSAny>', lint: false),
+        _AsCast('JSArray<JSAny>', 'JSArray<JSString>', lint: false),
+        _AsCast('JSArray<JSString>', 'JSArray<JSBoolean>', lint: false),
+        _AsCast('JSExportedDartFunction', 'JSFunction', lint: false),
+        _AsCast(
+          'JSExportedDartFunction<void Function()>',
+          'JSFunction<int Function()>',
+          lint: false,
+        ),
+        _AsCast(
+          'JSExportedDartFunction',
+          'JSExportedDartFunction',
+          lint: false,
+          unnecessary: true,
+        ),
+        _AsCast(
+          'JSExportedDartFunction<void Function()>',
+          'JSExportedDartFunction<int Function()>',
+          lint: false,
+        ),
+        // User interop type generics are ignored currently.
+        _AsCast('G<JSString>', 'G<int>', lint: false),
+      ],
+      typeDeclarations: ['extension type G<T>(JSObject _) {}'],
+    );
   }
 
   test_genericTypesAs_generic_type_with_multiple_type_parameter_as() async {
@@ -598,22 +623,79 @@ export 'dart:_js_annotations' show JS, staticInterop;
   }
 
   test_genericTypesAs_js_type_generic_as_dart_type_generic() async {
-    await _testCasts([_AsCast('List<JSString>', 'List<String>')]);
+    await _testCasts([
+      _AsCast('List<JSString>', 'List<String>'),
+      _AsCast('FutureOr<JSString>', 'String'),
+    ]);
   }
 
   test_genericTypesAs_js_type_generic_as_same_js_type_generic() async {
     await _testCasts([
       _AsCast('Set<JSString>', 'Set<JSString>', lint: false, unnecessary: true),
+      _AsCast(
+        'FutureOr<JSString>',
+        'FutureOr<JSString>',
+        lint: false,
+        unnecessary: true,
+      ),
     ]);
   }
 
   test_genericTypesAs_js_type_generic_as_subtype_generic() async {
-    await _testCasts([_AsCast('List<JSAny>', 'List<JSObject>', lint: false)]);
+    await _testCasts(
+      [
+        _AsCast('List<JSAny>', 'List<JSObject>', lint: false),
+        _AsCast('FutureOr<JSAny>', 'FutureOr<JSObject>', lint: false),
+        _AsCast('JSAny', 'FutureOr<JSObject>', lint: false),
+        _AsCast('JSAny', 'FutureOr<FutureOr<JSObject>>', lint: false),
+        _AsCast(
+          'List<FutureOr<JSAny>>',
+          'List<FutureOr<JSObject>>',
+          lint: false,
+        ),
+        // The value may be a `Future`, which is a Dart value that is cast to a
+        // JS interop type. Users can avoid this by first checking that the
+        // value `is! Future`, which promotes it to the JS interop type.
+        _AsCast('FutureOr<JSAny>', 'JSAny'),
+        // TODO(srujzs): This shouldn't lint, as `T` is a `Future<JSAny>`, which
+        // can be cast to `Future<JSObject>`. However, type parameters have no
+        // nested type pairs, so the cast to `Future<JSObject>` doesn't make the
+        // type test valid.
+        _AsCast('T', 'FutureOr<JSObject>'),
+        // F-bounded type parameters shouldn't loop indefinitely.
+        _AsCast('(F, JSString)', '(FutureOr<G>, JSAny)', lint: false),
+      ],
+      typeParameters: [
+        'T extends Future<JSAny>',
+        'F extends Future<F>',
+        'G extends Future<G>',
+      ],
+    );
   }
 
   test_genericTypesAs_js_type_generic_as_supertype_generic() async {
     await _testCasts([
       _AsCast('Future<JSArray>', 'Future<JSObject>', lint: false),
+      // The value only needs to match one alternative of the `FutureOr`.
+      _AsCast('Future<JSObject>', 'FutureOr<Future<JSAny>>', lint: false),
+      _AsCast(
+        'Future<Future<JSObject>>',
+        'FutureOr<Future<JSAny>>',
+        lint: false,
+      ),
+      _AsCast(
+        'Future<Future<Future<JSString>>>',
+        'FutureOr<Future<Future<JSAny>>>',
+        lint: false,
+      ),
+      _AsCast(
+        'Future<FutureOr<JSString>>',
+        'FutureOr<Future<FutureOr<JSAny>>>',
+        lint: false,
+      ),
+      // The value may be a `Future<FutureOr<JSString>>`, which is compared
+      // with `Future<JSAny>`.
+      _AsCast('FutureOr<FutureOr<JSString>>', 'FutureOr<JSAny>'),
     ]);
   }
 
@@ -621,6 +703,7 @@ export 'dart:_js_annotations' show JS, staticInterop;
     await _testCasts([
       _AsCast('List<JSAny>', 'List<Object>', lint: false),
       _AsCast('List<JSAny>', 'List<dynamic>', lint: false),
+      _AsCast('FutureOr<JSObject>', 'Object', lint: false),
     ]);
   }
 
@@ -655,6 +738,8 @@ export 'dart:_js_annotations' show JS, staticInterop;
         _AsCast('C<String>', 'R<JSString>'),
         _AsCast('R<JSString>', 'D', lint: false),
         _AsCast('R<JSBoolean>', 'D'),
+        _AsCast('D', 'R<String>'),
+        _AsCast('R<String>', 'D'),
       ],
       typeDeclarations: [
         'class R<T> {}',
@@ -666,52 +751,98 @@ export 'dart:_js_annotations' show JS, staticInterop;
     );
   }
 
+  test_genericTypesAs_js_type_in_supertypes_as() async {
+    await _testCasts(
+      [
+        // `D` is only a `S<JSString>`, so `R<String>` doesn't involve interop
+        // types.
+        _AsCast('R<String>', 'D', lint: false),
+        _AsCast('D', 'R<String>', lint: false),
+        _AsCast('S<String>', 'D'),
+        _AsCast('D', 'S<String>'),
+        // The interop type is in a supertype of a type argument of a
+        // supertype.
+        _AsCast('R<S<String>>', 'F'),
+        _AsCast('R<S<JSString>>', 'F', lint: false),
+        // Cyclic supertypes.
+        _AsCast('Comparable<String>', 'C', lint: false),
+        _AsCast('R<String>', 'E', lint: false),
+        _AsCast('R<JSString>', 'E'),
+        // Supertypes that make nested type pairs repeat or grow indefinitely.
+        _AsCast('R<H>', 'H', lint: false),
+        _AsCast('R<I<int>>', 'I<int>', lint: false),
+      ],
+      typeDeclarations: [
+        'class R<T> {}',
+        'class S<T> {}',
+        'class D extends R<String> implements S<JSString> {}',
+        'class F extends R<G> {}',
+        'class G extends S<JSString> {}',
+        'abstract class C implements Comparable<C> {}',
+        'class E extends R<E> {}',
+        'class H extends R<R<H>> implements S<JSString> {}',
+        'class I<T> extends R<R<I<R<T>>>> implements S<JSString> {}',
+      ],
+    );
+  }
+
   test_genericTypesAs_top_type_generic_as_js_type_generic() async {
     await _testCasts([
       _AsCast('List<Object>', 'List<JSAny>', lint: false),
       _AsCast('List<dynamic>', 'List<JSArray>', lint: false),
+      // The value may be either alternative of the `FutureOr`.
+      _AsCast('Object', 'FutureOr<JSAny>', lint: false),
+      _AsCast('Future<Object>', 'FutureOr<Future<JSAny>>', lint: false),
     ]);
   }
 
   test_genericTypesIs_dart_type_generic_is_js_type_generic() async {
-    await _testChecks([_IsCheck('List<int>', 'List<JSNumber>')]);
+    await _testChecks([
+      _IsCheck('List<int>', 'List<JSNumber>'),
+      // `Future<JSNumber>` is unrelated to `int`, so it doesn't make the type
+      // test valid.
+      _IsCheck('int', 'FutureOr<JSNumber>'),
+    ]);
   }
 
-  // For the purpose of this lint, generics on `dart:js_interop` types are
-  // ignored.
+  // For the purpose of this lint, generics on JS interop types are ignored.
   test_genericTypesIs_generic_js_type_is_generic_js_type() async {
-    await _testChecks([
-      _IsCheck(
-        'JSArray<JSString>',
-        'JSArray<JSAny>',
-        lint: false,
-        unnecessary: true,
-      ),
-      _IsCheck('JSArray<JSAny>', 'JSArray<JSString>', lint: false),
-      _IsCheck('JSArray<JSString>', 'JSArray<JSBoolean>', lint: false),
-      _IsCheck(
-        'JSExportedDartFunction',
-        'JSFunction',
-        lint: false,
-        unnecessary: true,
-      ),
-      _IsCheck(
-        'JSExportedDartFunction<void Function()>',
-        'JSFunction<int Function()>',
-        lint: false,
-      ),
-      _IsCheck(
-        'JSExportedDartFunction',
-        'JSExportedDartFunction',
-        lint: false,
-        unnecessary: true,
-      ),
-      _IsCheck(
-        'JSExportedDartFunction<void Function()>',
-        'JSExportedDartFunction<int Function()>',
-        lint: false,
-      ),
-    ]);
+    await _testChecks(
+      [
+        _IsCheck(
+          'JSArray<JSString>',
+          'JSArray<JSAny>',
+          lint: false,
+          unnecessary: true,
+        ),
+        _IsCheck('JSArray<JSAny>', 'JSArray<JSString>', lint: false),
+        _IsCheck('JSArray<JSString>', 'JSArray<JSBoolean>', lint: false),
+        _IsCheck(
+          'JSExportedDartFunction',
+          'JSFunction',
+          lint: false,
+          unnecessary: true,
+        ),
+        _IsCheck(
+          'JSExportedDartFunction<void Function()>',
+          'JSFunction<int Function()>',
+          lint: false,
+        ),
+        _IsCheck(
+          'JSExportedDartFunction',
+          'JSExportedDartFunction',
+          lint: false,
+          unnecessary: true,
+        ),
+        _IsCheck(
+          'JSExportedDartFunction<void Function()>',
+          'JSExportedDartFunction<int Function()>',
+          lint: false,
+        ),
+        _IsCheck('G<JSString>', 'G<int>', lint: false),
+      ],
+      typeDeclarations: ['extension type G<T>(JSObject _) {}'],
+    );
   }
 
   test_genericTypesIs_generic_type_with_multiple_type_parameter_is() async {
@@ -735,7 +866,10 @@ export 'dart:_js_annotations' show JS, staticInterop;
   }
 
   test_genericTypesIs_js_type_generic_is_dart_type_generic() async {
-    await _testChecks([_IsCheck('List<JSString>', 'List<String>')]);
+    await _testChecks([
+      _IsCheck('List<JSString>', 'List<String>'),
+      _IsCheck('FutureOr<JSString>', 'String'),
+    ]);
   }
 
   test_genericTypesIs_js_type_generic_is_same_js_type_generic() async {
@@ -746,11 +880,37 @@ export 'dart:_js_annotations' show JS, staticInterop;
         lint: false,
         unnecessary: true,
       ),
+      _IsCheck(
+        'FutureOr<JSString>',
+        'FutureOr<JSString>',
+        lint: false,
+        unnecessary: true,
+      ),
     ]);
   }
 
   test_genericTypesIs_js_type_generic_is_subtype_generic() async {
-    await _testChecks([_IsCheck('List<JSAny>', 'List<JSObject>')]);
+    await _testChecks(
+      [
+        _IsCheck('List<JSAny>', 'List<JSObject>'),
+        _IsCheck('FutureOr<JSAny>', 'FutureOr<JSObject>'),
+        _IsCheck('JSAny', 'FutureOr<JSObject>'),
+        _IsCheck('JSAny', 'FutureOr<FutureOr<JSObject>>'),
+        _IsCheck('List<FutureOr<JSAny>>', 'List<FutureOr<JSObject>>'),
+        _IsCheck('FutureOr<JSAny>', 'JSAny'),
+        // TODO(srujzs): This lints because `T` is compared with `JSObject`, but
+        // it should lint because `JSAny` is compared with `JSObject`. Type
+        // parameters have no nested type pairs.
+        _IsCheck('T', 'FutureOr<JSObject>'),
+        // F-bounded type parameters shouldn't loop indefinitely.
+        _IsCheck('(F, JSString)', '(FutureOr<G>, JSAny)', lint: false),
+      ],
+      typeParameters: [
+        'T extends Future<JSAny>',
+        'F extends Future<F>',
+        'G extends Future<G>',
+      ],
+    );
   }
 
   test_genericTypesIs_js_type_generic_is_supertype_generic() async {
@@ -761,6 +921,34 @@ export 'dart:_js_annotations' show JS, staticInterop;
         lint: false,
         unnecessary: true,
       ),
+      // The value only needs to match one alternative of the `FutureOr`.
+      _IsCheck(
+        'Future<JSObject>',
+        'FutureOr<Future<JSAny>>',
+        lint: false,
+        unnecessary: true,
+      ),
+      _IsCheck(
+        'Future<Future<JSObject>>',
+        'FutureOr<Future<JSAny>>',
+        lint: false,
+        unnecessary: true,
+      ),
+      _IsCheck(
+        'Future<Future<Future<JSString>>>',
+        'FutureOr<Future<Future<JSAny>>>',
+        lint: false,
+        unnecessary: true,
+      ),
+      _IsCheck(
+        'Future<FutureOr<JSString>>',
+        'FutureOr<Future<FutureOr<JSAny>>>',
+        lint: false,
+        unnecessary: true,
+      ),
+      // The value may be a `Future<FutureOr<JSString>>`, which is compared
+      // with `Future<JSAny>`.
+      _IsCheck('FutureOr<FutureOr<JSString>>', 'FutureOr<JSAny>'),
     ]);
   }
 
@@ -768,6 +956,7 @@ export 'dart:_js_annotations' show JS, staticInterop;
     await _testChecks([
       _IsCheck('List<JSAny>', 'List<Object>', lint: false, unnecessary: true),
       _IsCheck('List<JSAny>', 'List<dynamic>', lint: false, unnecessary: true),
+      _IsCheck('FutureOr<JSObject>', 'Object', lint: false, unnecessary: true),
     ]);
   }
 
@@ -812,6 +1001,8 @@ export 'dart:_js_annotations' show JS, staticInterop;
         _IsCheck('C<String>', 'R<JSString>'),
         _IsCheck('R<JSString>', 'D', lint: false),
         _IsCheck('R<JSBoolean>', 'D'),
+        _IsCheck('D', 'R<String>'),
+        _IsCheck('R<String>', 'D'),
       ],
       typeDeclarations: [
         'class R<T> {}',
@@ -823,10 +1014,59 @@ export 'dart:_js_annotations' show JS, staticInterop;
     );
   }
 
+  // TODO(srujzs): `E is List<String>` should lint, as `E` erases to
+  // `List<JSString>`. However, the check for whether a type test involves
+  // interop types doesn't visit the representation types of extension types
+  // that are not JS interop types, so no lint is reported.
+  test_genericTypesIs_js_type_in_extension_type_representation_is() async {
+    await _testChecks(
+      [_IsCheck('E', 'List<String>', lint: false)],
+      typeDeclarations: ['extension type E(List<JSString> _) {}'],
+    );
+  }
+
+  test_genericTypesIs_js_type_in_supertypes_is() async {
+    await _testChecks(
+      [
+        // `D` is only a `S<JSString>`, so `R<String>` doesn't involve interop
+        // types.
+        _IsCheck('R<String>', 'D', lint: false),
+        _IsCheck('D', 'R<String>', lint: false, unnecessary: true),
+        _IsCheck('S<String>', 'D'),
+        _IsCheck('D', 'S<String>'),
+        // The interop type is in a supertype of a type argument of a
+        // supertype.
+        _IsCheck('R<S<String>>', 'F'),
+        _IsCheck('R<S<JSString>>', 'F', lint: false),
+        // Cyclic supertypes.
+        _IsCheck('Comparable<String>', 'C', lint: false),
+        _IsCheck('R<String>', 'E', lint: false),
+        _IsCheck('R<JSString>', 'E'),
+        // Supertypes that make nested type pairs repeat or grow indefinitely.
+        _IsCheck('R<H>', 'H', lint: false),
+        _IsCheck('R<I<int>>', 'I<int>', lint: false),
+      ],
+      typeDeclarations: [
+        'class R<T> {}',
+        'class S<T> {}',
+        'class D extends R<String> implements S<JSString> {}',
+        'class F extends R<G> {}',
+        'class G extends S<JSString> {}',
+        'abstract class C implements Comparable<C> {}',
+        'class E extends R<E> {}',
+        'class H extends R<R<H>> implements S<JSString> {}',
+        'class I<T> extends R<R<I<R<T>>>> implements S<JSString> {}',
+      ],
+    );
+  }
+
   test_genericTypesIs_top_type_generic_is_js_type_generic() async {
     await _testChecks([
       _IsCheck('List<Object>', 'List<JSAny>'),
       _IsCheck('List<dynamic>', 'List<JSArray>'),
+      // The value may be either alternative of the `FutureOr`.
+      _IsCheck('Object', 'FutureOr<JSAny>'),
+      _IsCheck('Future<Object>', 'FutureOr<Future<JSAny>>'),
     ]);
   }
 
@@ -1337,6 +1577,50 @@ export 'dart:_js_annotations' show JS, staticInterop;
     );
   }
 
+  test_userInteropAs_nested_user_interop_type_argument_as() async {
+    await _testCasts(
+      [
+        _AsCast('List<A>', 'List<A>', lint: false, unnecessary: true),
+        _AsCast('List<A>', 'List<B>', lint: false),
+        _AsCast('List<JSObject>', 'List<A>', lint: false),
+        _AsCast('List<A>', 'List<JSObject>', lint: false),
+        _AsCast('List<A>', 'List<D>'),
+        _AsCast('(A,)', '(B,)', lint: false),
+        _AsCast('FutureOr<A>', 'FutureOr<B>', lint: false),
+        _AsCast('List<JSObject>', 'List<T>', lint: false),
+        _AsCast('List<JSObject>', 'List<C>', lint: false),
+        _AsCast('E', 'List<B>', lint: false),
+        _AsCast('List<SubA>', 'List<A>', lint: false),
+        _AsCast('List<A>', 'List<SubA>', lint: false),
+        _AsCast('List<T>', 'List<A>', lint: false),
+        _AsCast('List<T>', 'List<B>', lint: false),
+      ],
+      typeParameters: ['T extends A'],
+      typeDeclarations: [
+        r'''
+      extension type A(JSObject _) {}
+      ''',
+        r'''
+      extension type B(JSObject _) {}
+      ''',
+        r'''
+      @JS()
+      @staticInterop
+      class C {}
+      ''',
+        r'''
+      extension type D(JSBoolean _) {}
+      ''',
+        r'''
+      extension type E(List<A> _) {}
+      ''',
+        r'''
+      extension type SubA(JSObject _) implements A {}
+      ''',
+      ],
+    );
+  }
+
   test_userInteropAs_nested_user_interop_type_as_js_type() async {
     await _testCasts(
       [
@@ -1412,6 +1696,50 @@ export 'dart:_js_annotations' show JS, staticInterop;
       typeDeclarations: [
         r'''
       extension type A(JSObject _) {}
+      ''',
+      ],
+    );
+  }
+
+  test_userInteropIs_nested_user_interop_type_argument_is() async {
+    await _testChecks(
+      [
+        _IsCheck('List<A>', 'List<A>', lint: false, unnecessary: true),
+        _IsCheck('List<A>', 'List<B>'),
+        _IsCheck('List<JSObject>', 'List<A>'),
+        _IsCheck('List<A>', 'List<JSObject>', lint: false),
+        _IsCheck('List<A>', 'List<D>'),
+        _IsCheck('(A,)', '(B,)'),
+        _IsCheck('FutureOr<A>', 'FutureOr<B>'),
+        _IsCheck('List<JSObject>', 'List<T>'),
+        _IsCheck('List<JSObject>', 'List<C>'),
+        _IsCheck('E', 'List<B>'),
+        _IsCheck('List<SubA>', 'List<A>', lint: false, unnecessary: true),
+        _IsCheck('List<A>', 'List<SubA>'),
+        _IsCheck('List<T>', 'List<A>', lint: false, unnecessary: true),
+        _IsCheck('List<T>', 'List<B>'),
+      ],
+      typeParameters: ['T extends A'],
+      typeDeclarations: [
+        r'''
+      extension type A(JSObject _) {}
+      ''',
+        r'''
+      extension type B(JSObject _) {}
+      ''',
+        r'''
+      @JS()
+      @staticInterop
+      class C {}
+      ''',
+        r'''
+      extension type D(JSBoolean _) {}
+      ''',
+        r'''
+      extension type E(List<A> _) {}
+      ''',
+        r'''
+      extension type SubA(JSObject _) implements A {}
       ''',
       ],
     );
@@ -1640,6 +1968,7 @@ export 'dart:_js_annotations' show JS, staticInterop;
   }) {
     var lints = <ExpectedDiagnostic>[];
     var code = StringBuffer(
+      "// ignore: unused_import\nimport 'dart:async';\n"
       "// ignore: unused_import\nimport 'dart:html' hide JS;\n"
       "// ignore: unused_import\nimport 'dart:js';\n"
       "// ignore: unused_import\nimport 'dart:js_interop';\n"

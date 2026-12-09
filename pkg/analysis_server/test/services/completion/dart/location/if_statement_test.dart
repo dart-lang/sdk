@@ -35,6 +35,10 @@ int f01() => 0;
 ''');
     assertResponse(r'''
 suggestions
+  final
+    kind: keyword
+  var
+    kind: keyword
   A1
     kind: class
   c01
@@ -43,13 +47,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  final
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -79,12 +79,12 @@ replacement
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   A02
     kind: topLevelVariable
   A03
     kind: topLevelVariable
+  A01
+    kind: constructorInvocation
   A04
     kind: functionInvocation
   false
@@ -104,8 +104,6 @@ void f() { if (true) {} else ^ }
 suggestions
   if
     kind: keyword
-  return
-    kind: keyword
   assert
     kind: keyword
   const
@@ -123,6 +121,8 @@ suggestions
   late
     kind: keyword
   null
+    kind: keyword
+  return
     kind: keyword
   switch
     kind: keyword
@@ -187,13 +187,13 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
+    kind: keyword
+  this
     kind: keyword
 ''');
   }
@@ -577,18 +577,20 @@ suggestions
   }
 
   Future<void> test_afterThen_beforeEnd_partial() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() { if (true) {} e^ }
 ''');
     assertResponse(r'''
+location: ifStatementAfterThen
 replacement
   left: 1
 suggestions
   return
     kind: keyword
-  assert
-    kind: keyword
   else
+    kind: keyword
+  assert
     kind: keyword
   false
     kind: keyword
@@ -635,6 +637,160 @@ suggestions
   const
     kind: keyword
   switch
+    kind: keyword
+''');
+  }
+
+  /// A complete `if`/`else` returns the next statement to `Block_statement`.
+  Future<void> test_location_afterElse() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f(bool b) {
+  if (b) {} else {} ^
+}
+''');
+    assertResponse(r'''
+location: blockStatement
+suggestions
+  final
+    kind: keyword
+  if
+    kind: keyword
+  return
+    kind: keyword
+  for
+    kind: keyword
+  var
+    kind: keyword
+  try
+    kind: keyword
+  throw
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  switch
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
+    kind: keyword
+''');
+  }
+
+  /// An `else if` without a final `else` still uses `IfStatement_afterThen`
+  /// because it's valid to have `else`.
+  Future<void> test_location_afterElseIf() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f(bool a, bool b) {
+  if (a) {} else if (b) {} ^
+}
+''');
+    assertResponse(r'''
+location: ifStatementAfterThen
+suggestions
+  final
+    kind: keyword
+  if
+    kind: keyword
+  return
+    kind: keyword
+  else
+    kind: keyword
+  try
+    kind: keyword
+  var
+    kind: keyword
+  for
+    kind: keyword
+  throw
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  switch
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
+    kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterThen() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f(bool b) {
+  if (b) {} ^
+}
+''');
+    assertResponse(r'''
+location: ifStatementAfterThen
+suggestions
+  final
+    kind: keyword
+  if
+    kind: keyword
+  return
+    kind: keyword
+  else
+    kind: keyword
+  try
+    kind: keyword
+  var
+    kind: keyword
+  for
+    kind: keyword
+  throw
+    kind: keyword
+  assert
+    kind: keyword
+  const
+    kind: keyword
+  do
+    kind: keyword
+  dynamic
+    kind: keyword
+  false
+    kind: keyword
+  late
+    kind: keyword
+  null
+    kind: keyword
+  switch
+    kind: keyword
+  true
+    kind: keyword
+  void
+    kind: keyword
+  while
     kind: keyword
 ''');
   }

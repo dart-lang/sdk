@@ -894,7 +894,7 @@ Map<String, num> benchmark(
 }
 
 late final RegExp _extractPerfNumbers = new RegExp(
-  r"([\d+\,\.]+)\s+(.+)\s*",
+  r"^\s*(\d[\d,.]*)\s+(.+)\s*",
   caseSensitive: false,
 );
 

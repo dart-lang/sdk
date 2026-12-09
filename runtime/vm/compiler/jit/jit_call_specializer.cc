@@ -44,15 +44,20 @@ bool JitCallSpecializer::TryOptimizeStaticCallUsingStaticTypes(
 
 void JitCallSpecializer::ReplaceWithStaticCall(InstanceCallInstr* instr,
                                                const Function& target,
-                                               intptr_t call_count) {
+                                               intptr_t call_count,
+                                               bool receiver_class_checked) {
   StaticCallInstr* call =
       StaticCallInstr::FromCall(Z, instr, target, call_count);
   const CallTargets& targets = instr->Targets();
   if (targets.IsMonomorphic() && targets.MonomorphicExactness().IsExact()) {
+    const intptr_t receiver_cid = targets.MonomorphicReceiverCid();
     if (targets.MonomorphicExactness().IsTriviallyExact()) {
-      flow_graph()->AddExactnessGuard(instr, targets.MonomorphicReceiverCid());
+      flow_graph()->AddExactnessGuard(instr, receiver_cid);
+      call->set_entry_kind(Code::EntryKind::kUnchecked);
+    } else if (receiver_class_checked ||
+               instr->Receiver()->Type()->ToNullableCid() == receiver_cid) {
+      call->set_entry_kind(Code::EntryKind::kUnchecked);
     }
-    call->set_entry_kind(Code::EntryKind::kUnchecked);
   }
   instr->ReplaceWith(call, current_iterator());
 }
@@ -121,7 +126,8 @@ void JitCallSpecializer::VisitInstanceCall(InstanceCallInstr* instr) {
     const Function& target = targets.FirstTarget();
     if (flow_graph()->CheckForInstanceCall(instr, target.kind()) ==
         FlowGraph::ToCheck::kNoCheck) {
-      ReplaceWithStaticCall(instr, target, targets.AggregateCallCount());
+      ReplaceWithStaticCall(instr, target, targets.AggregateCallCount(),
+                            /*receiver_class_checked=*/false);
       return;
     }
   }
@@ -144,7 +150,8 @@ void JitCallSpecializer::VisitInstanceCall(InstanceCallInstr* instr) {
 
     // Call can still deoptimize, do not detach environment from instr.
     const Function& target = targets.FirstTarget();
-    ReplaceWithStaticCall(instr, target, targets.AggregateCallCount());
+    ReplaceWithStaticCall(instr, target, targets.AggregateCallCount(),
+                          /*receiver_class_checked=*/true);
   } else {
     PolymorphicInstanceCallInstr* call =
         PolymorphicInstanceCallInstr::FromCall(Z, instr, targets,

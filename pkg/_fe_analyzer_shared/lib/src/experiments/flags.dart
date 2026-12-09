@@ -34,6 +34,14 @@ enum ExperimentalFlag {
     experimentReleasedVersion: const Version(3, 0),
   ),
 
+  closureCreationOrder(
+    name: 'closure-creation-order',
+    isEnabledByDefault: false,
+    isExpired: false,
+    experimentEnabledVersion: defaultLanguageVersion,
+    experimentReleasedVersion: defaultLanguageVersion,
+  ),
+
   constFunctions(
     name: 'const-functions',
     isEnabledByDefault: false,
@@ -280,6 +288,14 @@ enum ExperimentalFlag {
     isExpired: true,
     experimentEnabledVersion: const Version(3, 0),
     experimentReleasedVersion: const Version(3, 0),
+  ),
+
+  removeOldFunctionSyntax(
+    name: 'remove-old-function-syntax',
+    isEnabledByDefault: false,
+    isExpired: false,
+    experimentEnabledVersion: defaultLanguageVersion,
+    experimentReleasedVersion: defaultLanguageVersion,
   ),
 
   sealedClass(

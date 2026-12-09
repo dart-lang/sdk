@@ -1,0 +1,11 @@
+f(x) => switch (x) {
+1 when true: 'one',
+2 when false: 'two'
+};
+
+
+f[StringToken]([BeginToken]x[StringToken])[SimpleToken] =>[SimpleToken] switch[KeywordToken] ([BeginToken]x[StringToken])[SimpleToken] {[BeginToken]
+1[StringToken] when[KeywordToken] true[KeywordToken]:[SimpleToken] 'one'[StringToken],[SimpleToken]
+2[StringToken] when[KeywordToken] false[KeywordToken]:[SimpleToken] 'two'[StringToken]
+}[SimpleToken];[SimpleToken]
+[SimpleToken]

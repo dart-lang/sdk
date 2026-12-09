@@ -472,7 +472,7 @@ abstract class _HttpInboundMessage extends Stream<Uint8List> {
 }
 
 class _HttpRequest extends _HttpInboundMessage implements HttpRequest {
-  final HttpResponse response;
+  final _HttpResponse response;
 
   final _HttpServer _httpServer;
 
@@ -489,9 +489,7 @@ class _HttpRequest extends _HttpInboundMessage implements HttpRequest {
     this._httpConnection,
   ) : super(_incoming) {
     if (headers.protocolVersion == "1.1") {
-      response.headers
-        ..chunkedTransferEncoding = true
-        ..persistentConnection = headers.persistentConnection;
+      response.headers.persistentConnection = headers.persistentConnection;
     }
 
     if (_httpServer._sessionManagerInstance != null) {
@@ -542,24 +540,110 @@ class _HttpRequest extends _HttpInboundMessage implements HttpRequest {
     }
 
     var proto = headers['x-forwarded-proto'];
-    var scheme = proto != null
-        ? proto.first
-        : _httpConnection._socket is SecureSocket
-        ? "https"
-        : "http";
-    var hostList = headers['x-forwarded-host'];
-    String host;
-    if (hostList != null) {
-      host = hostList.first;
+    String scheme;
+    if (proto != null) {
+      scheme = proto.first;
+      if (scheme.isEmpty) {
+        throw FormatException("Invalid empty scheme", scheme, 0);
+      }
     } else {
-      hostList = headers[HttpHeaders.hostHeader];
-      if (hostList != null) {
-        host = hostList.first;
+      scheme = _httpConnection._socket is SecureSocket ? "https" : "http";
+    }
+
+    var hostList =
+        headers['x-forwarded-host'] ?? headers[HttpHeaders.hostHeader];
+    String host;
+    int? port;
+    if (hostList != null) {
+      (host, port) = _parseHostHeader(hostList.first);
+    } else {
+      host = _httpServer.address.host;
+      port = _httpServer.port;
+    }
+
+    // In HTTP/1.1 (RFC 9112 Section 3.2.1), an origin-form target like
+    // `GET //foo/bar` is a path with an empty first segment, but `Uri.parse`
+    // parses it as a network-path reference (`authority: "foo"`, `path: "/bar"`).
+    // Reconstruct the full path `//foo/bar` under the request's host.
+    var path = uri.hasAuthority ? "//${uri.authority}${uri.path}" : uri.path;
+    return _requestedUri = Uri(
+      scheme: scheme,
+      host: host,
+      port: port,
+      path: path,
+      query: uri.hasQuery && uri.query.isNotEmpty ? uri.query : null,
+      queryParameters: uri.hasQuery && uri.query.isEmpty ? const {} : null,
+      fragment: uri.hasFragment ? uri.fragment : null,
+    );
+  }
+
+  /// Parses a `Host` or `X-Forwarded-Host` header value into `(host, port)`.
+  ///
+  /// Per RFC 9110 Section 7.2, `Host = uri-host [ ":" port ]` (userinfo is not
+  /// permitted), where RFC 3986 Section 3.2.2 defines:
+  ///   host       = IP-literal / IPv4address / reg-name
+  ///   IP-literal = "[" ( IPv6address / IPvFuture ) "]"
+  /// and RFC 3986 Section 3.2.3 defines `port = *DIGIT`.
+  static (String, int?) _parseHostHeader(String hostHeader) {
+    String host;
+    int portStart = hostHeader.length;
+    if (hostHeader.startsWith('[')) {
+      // IP-literal (RFC 3986 Section 3.2.2): `[IPv6address]` or `[IPvFuture]`,
+      // optionally followed by `:` and a port. Full IP-literal validation is
+      // delegated to `Uri(host: ...)`.
+      var closeBracket = hostHeader.indexOf(']');
+      if (closeBracket < 0) {
+        throw FormatException(
+          "Missing end `]` to match `[` in host",
+          hostHeader,
+          0,
+        );
+      }
+      host = hostHeader.substring(0, closeBracket + 1);
+      if (closeBracket + 1 < hostHeader.length) {
+        if (hostHeader.codeUnitAt(closeBracket + 1) != _CharCode.COLON) {
+          throw FormatException(
+            "Invalid character in host",
+            hostHeader,
+            closeBracket + 1,
+          );
+        }
+        portStart = closeBracket + 2;
+      }
+    } else {
+      // `reg-name` or `IPv4address` (RFC 3986 Section 3.2.2), optionally
+      // followed by `:` and a port. Unbracketed IPv6 literals are rejected
+      // because any additional `:` fails port parsing. Delimiter validation
+      // and normalization of `host` are delegated to `Uri(host: ...)`.
+      var colon = hostHeader.indexOf(':');
+      if (colon < 0) {
+        host = hostHeader;
       } else {
-        host = "${_httpServer.address.host}:${_httpServer.port}";
+        host = hostHeader.substring(0, colon);
+        portStart = colon + 1;
       }
     }
-    return _requestedUri = Uri.parse("$scheme://$host$uri");
+
+    if (host.isEmpty) {
+      throw FormatException("Empty host", hostHeader, 0);
+    }
+
+    int? port;
+    if (portStart < hostHeader.length) {
+      var parsedPort = 0;
+      for (var i = portStart; i < hostHeader.length; i++) {
+        var digit = hostHeader.codeUnitAt(i) ^ _CharCode.ZERO;
+        if (digit > 9) {
+          throw FormatException("Invalid port", hostHeader, i);
+        }
+        parsedPort = parsedPort * 10 + digit;
+        if (parsedPort > 0xFFFF) {
+          throw FormatException("Invalid port", hostHeader, portStart);
+        }
+      }
+      port = parsedPort;
+    }
+    return (host, port);
   }
 
   String get method => _incoming.method!;
@@ -678,7 +762,37 @@ class _HttpClientResponse extends _HttpInboundMessageListInt
           redirects,
         );
       }
-      url = Uri.parse(location);
+      // The Location header comes from the server. Report a URL that cannot
+      // be parsed or has an invalid scheme, host, or port as a
+      // RedirectException, not as a FormatException or ArgumentError.
+      var parsed = Uri.tryParse(location);
+      var resolved = parsed == null
+          ? null
+          : _httpRequest.uri.resolveUri(parsed);
+      var validPort = false;
+      if (resolved != null) {
+        try {
+          var port = resolved.port;
+          validPort = port >= 0 && port <= 0xFFFF;
+        } on FormatException {
+          validPort = false;
+        }
+      }
+      if (parsed == null ||
+          resolved == null ||
+          !validPort ||
+          (method != "CONNECT" &&
+              (resolved.host.isEmpty ||
+                  (_httpClient._connectionFactory == null &&
+                      !resolved.isScheme("http") &&
+                      !resolved.isScheme("https"))))) {
+        throw RedirectException(
+          "Server response has an invalid Location header for redirect: "
+          "$location",
+          redirects,
+        );
+      }
+      url = parsed;
     }
     if (followLoops != true) {
       for (var redirect in redirects) {
@@ -976,6 +1090,9 @@ class _StreamSinkImpl<T> implements StreamSink<T> {
     Future targetAddStream() {
       return _target.addStream(stream).whenComplete(() {
         _isBound = false;
+        if (_hasTargetError) {
+          _closeTarget();
+        }
       });
     }
 
@@ -999,8 +1116,13 @@ class _StreamSinkImpl<T> implements StreamSink<T> {
     controller.close();
     return future.whenComplete(() {
       _isBound = false;
+      if (_hasTargetError) {
+        _closeTarget();
+      }
     });
   }
+
+  bool get _hasTargetError => false;
 
   Future close() {
     if (_isBound) {
@@ -1051,22 +1173,25 @@ class _StreamSinkImpl<T> implements StreamSink<T> {
           .addStream(_controller.stream)
           .then(
             (_) {
+              final completer = _controllerCompleter;
+              _controllerCompleter = null;
+              _controllerInstance = null;
               if (_isBound) {
                 // A new stream takes over - forward values to that stream.
-                _controllerCompleter!.complete(this);
-                _controllerCompleter = null;
-                _controllerInstance = null;
+                completer!.complete(this);
               } else {
-                // No new stream, .close was called. Close _target.
+                // No new stream, .close was called (or target stopped early).
+                // Close _target.
                 _closeTarget();
               }
             },
             onError: (Object error, StackTrace stackTrace) {
+              final completer = _controllerCompleter;
+              _controllerCompleter = null;
+              _controllerInstance = null;
               if (_isBound) {
                 // A new stream takes over - forward errors to that stream.
-                _controllerCompleter!.completeError(error, stackTrace);
-                _controllerCompleter = null;
-                _controllerInstance = null;
+                completer!.completeError(error, stackTrace);
               } else {
                 // No new stream. No need to close target, as it has already
                 // failed.
@@ -1140,6 +1265,54 @@ class _IOSinkImpl extends _StreamSinkImpl<List<int>> implements IOSink {
   }
 }
 
+enum _BodyExpectation {
+  /// Message normally carries a body.
+  ///
+  /// Enables `Transfer-Encoding: chunked` on HTTP/1.1+ if body data is written
+  /// without `Content-Length`. If closed without writing body data (and headers
+  /// were not already written) with `Content-Length` unset, clears
+  /// `Transfer-Encoding: chunked` and sends `Content-Length: 0`.
+  expected,
+
+  /// Message normally has no body (e.g. GET, HEAD, DELETE requests).
+  ///
+  /// Defaults `Content-Length` to `0` (omitting `Content-Length: 0` on the
+  /// wire when closed without body data), while honoring an explicit
+  /// `Transfer-Encoding: chunked` or non-default `Content-Length`. If body data
+  /// is written after clearing `Content-Length` to `-1` on HTTP/1.1+, enables
+  /// `Transfer-Encoding: chunked`.
+  usuallyAbsent,
+
+  /// Message must not carry a body or framing headers (`Content-Length` or
+  /// `Transfer-Encoding`), e.g. TRACE and CONNECT requests.
+  ///
+  /// If `Content-Length` is set to `0`, the header is removed rather than
+  /// throwing an error.
+  mustBeAbsent,
+
+  /// Message must not carry a body on the wire, e.g. responses to HEAD
+  /// requests.
+  ///
+  /// Allows `Content-Length` and `Transfer-Encoding` headers to be sent as
+  /// metadata without framing a body, and discards any written body data after
+  /// writing headers.
+  ignored;
+
+  bool get sendsBody => this == expected || this == usuallyAbsent;
+
+  static _BodyExpectation forRequest(String method) {
+    return switch (method) {
+      "GET" || "HEAD" || "DELETE" => .usuallyAbsent,
+      "TRACE" || "CONNECT" => .mustBeAbsent,
+      _ => .expected,
+    };
+  }
+
+  static _BodyExpectation forResponse(String requestMethod) {
+    return requestMethod == "HEAD" ? .ignored : .expected;
+  }
+}
+
 abstract class _HttpOutboundMessage<T> extends _IOSinkImpl {
   // Used to mark when the body should be written. This is used for HEAD
   // requests and in error handling.
@@ -1151,6 +1324,7 @@ abstract class _HttpOutboundMessage<T> extends _IOSinkImpl {
   final _HttpOutgoing _outgoing;
 
   final _HttpHeaders headers;
+  final _BodyExpectation bodyExpectation;
 
   _HttpOutboundMessage(
     Uri uri,
@@ -1158,7 +1332,7 @@ abstract class _HttpOutboundMessage<T> extends _IOSinkImpl {
     _HttpOutgoing outgoing,
     _HttpProfileData? profileData, {
     _HttpHeaders? initialHeaders,
-    bool bodylessRequest = false,
+    this.bodyExpectation = _BodyExpectation.expected,
   }) : _uri = uri,
        headers = _HttpHeaders(
          protocolVersion,
@@ -1166,7 +1340,6 @@ abstract class _HttpOutboundMessage<T> extends _IOSinkImpl {
              ? HttpClient.defaultHttpsPort
              : HttpClient.defaultHttpPort,
          initialHeaders: initialHeaders,
-         bodylessRequest: bodylessRequest,
        ),
        _outgoing = outgoing,
        super(outgoing, latin1, profileData) {
@@ -1249,20 +1422,24 @@ class _HttpResponse extends _HttpOutboundMessage<HttpResponse>
     String protocolVersion,
     _HttpOutgoing outgoing,
     HttpHeaders defaultHeaders,
-    String? serverHeader,
-  ) : super(
-        uri,
-        protocolVersion,
-        outgoing,
-        null,
-        initialHeaders: defaultHeaders as _HttpHeaders,
-      ) {
+    String? serverHeader, {
+    required _BodyExpectation bodyExpectation,
+  }) : super(
+         uri,
+         protocolVersion,
+         outgoing,
+         null,
+         initialHeaders: defaultHeaders as _HttpHeaders,
+         bodyExpectation: bodyExpectation,
+       ) {
     if (serverHeader != null) {
       headers.set(HttpHeaders.serverHeader, serverHeader);
     }
   }
 
   bool get _isConnectionClosed => _httpRequest!._httpConnection._isClosing;
+
+  bool get _hasTargetError => _outgoing._socketError;
 
   List<Cookie> get cookies => _cookies ??= <Cookie>[];
 
@@ -1275,7 +1452,25 @@ class _HttpResponse extends _HttpOutboundMessage<HttpResponse>
   String get reasonPhrase => _findReasonPhrase(statusCode);
   void set reasonPhrase(String reasonPhrase) {
     if (_outgoing.headersWritten) throw StateError("Header already sent");
+    _validateReasonPhrase(reasonPhrase);
     _reasonPhrase = reasonPhrase;
+  }
+
+  static void _validateReasonPhrase(String reasonPhrase) {
+    // RFC 9112 section 4: reason-phrase = 1*( HTAB / SP / VCHAR / obs-text )
+    for (int i = 0; i < reasonPhrase.length; i++) {
+      int codeUnit = reasonPhrase.codeUnitAt(i);
+      if (codeUnit != _CharCode.HT &&
+          (codeUnit < _CharCode.SP ||
+              codeUnit == _CharCode.DEL ||
+              codeUnit > 0xFF)) {
+        throw FormatException(
+          "Invalid HTTP reason phrase: ${json.encode(reasonPhrase)}",
+          reasonPhrase,
+          i,
+        );
+      }
+    }
   }
 
   Future redirect(Uri location, {int status = HttpStatus.movedTemporarily}) {
@@ -1291,8 +1486,9 @@ class _HttpResponse extends _HttpOutboundMessage<HttpResponse>
     var future = _httpRequest!._httpConnection.detachSocket();
     if (writeHeaders) {
       var headersFuture = _outgoing.writeHeaders(
-        drainRequest: false,
-        setOutgoing: false,
+        // We are switching protocols so don't add any implicit headers which
+        // are needed for default payload framing
+        switchingProtocols: true,
       );
       assert(headersFuture == null);
     } else {
@@ -1511,16 +1707,12 @@ class _HttpClientRequest extends _HttpOutboundMessage<HttpClientResponse>
         "1.1",
         outgoing,
         _profileData,
-        bodylessRequest: method == "GET" || method == "HEAD",
+        bodyExpectation: _BodyExpectation.forRequest(method),
       ) {
     _profileData?.requestEvent('Request sent');
-    // GET and HEAD have 'content-length: 0' by default.
-    if (method == "GET" || method == "HEAD") {
+    if (bodyExpectation == .usuallyAbsent) {
       contentLength = 0;
-    } else {
-      headers.chunkedTransferEncoding = true;
     }
-
     _responseCompleter.future.then((response) {
       _profileData?.requestEvent('Waiting (TTFB)');
       _profileData?.startResponse(
@@ -1693,14 +1885,7 @@ class _HttpClientRequest extends _HttpOutboundMessage<HttpClientResponse>
     headers._finalize();
 
     // Write headers.
-    headers._build(
-      buffer,
-      skipZeroContentLength:
-          method == "CONNECT" ||
-          method == "DELETE" ||
-          method == "GET" ||
-          method == "HEAD",
-    );
+    headers._build(buffer);
     buffer.addByte(_CharCode.CR);
     buffer.addByte(_CharCode.LF);
     Uint8List headerBytes = buffer.takeBytes();
@@ -1770,7 +1955,6 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
   final Completer<Socket> _doneCompleter = Completer<Socket>();
   final Socket socket;
 
-  bool ignoreBody = false;
   bool headersWritten = false;
 
   Uint8List? _buffer;
@@ -1794,60 +1978,97 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
 
   bool _socketError = false;
 
-  _HttpOutboundMessage? outbound;
+  late final _HttpOutboundMessage outbound;
 
   _HttpOutgoing(this.socket);
 
-  // Returns either a future or 'null', if it was able to write headers
-  // immediately.
-  Future<void>? writeHeaders({
-    bool drainRequest = true,
-    bool setOutgoing = true,
-  }) {
-    if (headersWritten) return null;
-    headersWritten = true;
-    Future<void>? drainFuture;
-    bool gzip = false;
-    var response = outbound!;
-    if (response is _HttpResponse) {
-      // Server side.
-      if (response._httpRequest!._httpServer.autoCompress &&
-          response.bufferOutput &&
-          response.headers.chunkedTransferEncoding) {
-        List<String>? acceptEncodings =
-            response._httpRequest!.headers[HttpHeaders.acceptEncodingHeader];
-        List<String>? contentEncoding =
-            response.headers[HttpHeaders.contentEncodingHeader];
-        if (acceptEncodings != null &&
-            contentEncoding == null &&
-            acceptEncodings
-                .expand((list) => list.split(","))
-                .any((encoding) => encoding.trim().toLowerCase() == "gzip")) {
-          response.headers.set(HttpHeaders.contentEncodingHeader, "gzip");
-          gzip = true;
-        }
-      }
-      if (drainRequest && !response._httpRequest!._incoming.hasSubscriber) {
-        drainFuture = response._httpRequest!.drain<void>().catchError((_) {});
-      }
-    } else {
-      drainRequest = false;
+  /// Writes outbound HTTP headers and prepares for the body to be written.
+  ///
+  /// Returns either a future or 'null', if it was able to write headers
+  /// immediately.
+  ///
+  /// Unless [switchingProtocols] is set this function prepares for default
+  /// payload framing based on the headers and the method of the request.
+  Future<void>? writeHeaders({bool switchingProtocols = false}) {
+    if (headersWritten) {
+      throw HttpException("Headers already written");
     }
-    if (!ignoreBody) {
-      if (setOutgoing) {
-        int contentLength = response.headers.contentLength;
-        if (response.headers.chunkedTransferEncoding) {
-          chunked = true;
-          if (gzip) this.gzip = true;
+
+    final outbound = this.outbound;
+
+    if (outbound.bodyExpectation == .mustBeAbsent) {
+      if (outbound.headers.contentLength == 0) {
+        outbound.headers.contentLength = -1;
+      } else if (outbound.headers.contentLength > 0) {
+        var error = HttpException(
+          "This request must not have Content-Length header",
+          uri: outbound._uri,
+        );
+        _doneCompleter.completeError(error);
+        return Future.error(error);
+      }
+      if (outbound.headers._headers.containsKey(
+        HttpHeaders.transferEncodingHeader,
+      )) {
+        var error = HttpException(
+          "This request must not have Transfer-Encoding header",
+          uri: outbound._uri,
+        );
+        _doneCompleter.completeError(error);
+        return Future.error(error);
+      }
+    }
+
+    headersWritten = true;
+
+    if (!switchingProtocols) {
+      if (outbound.bodyExpectation.sendsBody) {
+        bool chunked = outbound.headers.chunkedTransferEncoding;
+        int contentLength = outbound.headers.contentLength;
+        if (chunked) {
+          this.chunked = true;
         } else if (contentLength >= 0) {
           this.contentLength = contentLength;
         }
-      }
-      if (drainFuture != null) {
-        return drainFuture.then((_) => response._writeHeader());
+
+        if (outbound.bodyExpectation == .usuallyAbsent && contentLength == 0) {
+          // Do not send `Content-Length: 0` for requests which do not
+          // expect body (but allow it).
+          outbound.headers.contentLength = -1;
+        }
+
+        if (outbound is _HttpResponse) {
+          if (outbound._httpRequest!._httpServer.autoCompress &&
+              outbound.bufferOutput &&
+              chunked) {
+            List<String>? acceptEncodings = outbound
+                ._httpRequest!
+                .headers[HttpHeaders.acceptEncodingHeader];
+            List<String>? contentEncoding =
+                outbound.headers[HttpHeaders.contentEncodingHeader];
+            if (acceptEncodings != null &&
+                contentEncoding == null &&
+                acceptEncodings
+                    .expand((list) => list.split(","))
+                    .any(
+                      (encoding) => encoding.trim().toLowerCase() == "gzip",
+                    )) {
+              outbound.headers.set(HttpHeaders.contentEncodingHeader, "gzip");
+              gzip = true;
+            }
+          }
+
+          if (!outbound._httpRequest!._incoming.hasSubscriber) {
+            final drainFuture = outbound._httpRequest!.drain<void>().catchError(
+              (_) {},
+            );
+            return drainFuture.then((_) => outbound._writeHeader());
+          }
+        }
       }
     }
-    response._writeHeader();
+
+    outbound._writeHeader();
     return null;
   }
 
@@ -1856,11 +2077,13 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
       stream.listen(null).cancel();
       return Future.value(outbound);
     }
-    if (ignoreBody) {
+    if (outbound.bodyExpectation == .ignored) {
       stream.drain().catchError((_) {});
-      var future = writeHeaders();
-      if (future != null) {
-        return future.then((_) => close());
+      if (!headersWritten) {
+        final future = writeHeaders();
+        if (future != null) {
+          return future.then((_) => close());
+        }
       }
       return close();
     }
@@ -1869,15 +2092,37 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
     // pausing.
     var controller = StreamController<List<int>>(sync: true);
 
+    late final StreamSubscription<List<int>> sub;
+
     void onData(List<int> data) {
       if (_socketError) return;
       if (data.isEmpty) return;
+      if (outbound.bodyExpectation == .mustBeAbsent) {
+        controller.addError(
+          HttpException(
+            "This request must not have a body",
+            uri: outbound._uri,
+          ),
+        );
+        return;
+      }
       if (!headersWritten) {
-        if (outbound?.headers.contentLength == -1) {
-          chunked = true;
-          outbound?.headers.chunkedTransferEncoding = true;
+        // We got a body chunk, we don't know how many more are coming.
+        // If Content-Length is unknown send Transfer-Encoding: chunked so that
+        // we can properly stream the body.
+        if (outbound.headers.contentLength == -1 &&
+            outbound.headers.protocolVersion != "1.0") {
+          outbound.headers.chunkedTransferEncoding = true;
         }
-        writeHeaders();
+        final future = writeHeaders();
+        if (future != null) {
+          sub.pause();
+          future.then((_) {
+            onData(data);
+            sub.resume();
+          }, onError: controller.addError);
+          return;
+        }
       }
       if (chunked) {
         if (_gzip) {
@@ -1908,7 +2153,7 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
       _addChunk(data, controller.add);
     }
 
-    var sub = stream.listen(
+    sub = stream.listen(
       onData,
       onError: controller.addError,
       onDone: controller.close,
@@ -1917,26 +2162,23 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
     controller.onCancel = sub.cancel;
     controller.onPause = sub.pause;
     controller.onResume = sub.resume;
-    // Write headers now that we are listening to the stream.
-    if (!headersWritten) {
-      // We allow (for some reason) developers to attach bodies to GET and HEAD
-      // requests. For those methods, if the developer hasn't forced chunked
-      // transfer encoding on or set a specific content length, we need to
-      // defer writing the headers until we know whether we have a body and
-      // therefore need to add a transfer encoding header.
-      var deferHeaders =
-          outbound?.headers._bodylessRequest == true &&
-          outbound?.headers.contentLength == -1 &&
-          !outbound!.headers.chunkedTransferEncoding;
-      if (!deferHeaders) {
-        var future = writeHeaders();
-        if (future != null) {
-          // While incoming is being drained, the pauseFuture is non-null. Pause
-          // output until it's drained.
-          sub.pause(future);
-        }
+
+    // Write headers now that we are listening to the stream. Note that at
+    // this point we don't know whether or not request is going to have a
+    // body, which means we can only send headers if caller explicitly
+    // specified `Content-Length` or set `Transfer-Encoding: chunked`.
+    if (!headersWritten &&
+        outbound.bodyExpectation.sendsBody &&
+        (outbound.headers.contentLength != -1 ||
+            outbound.headers.chunkedTransferEncoding)) {
+      var future = writeHeaders();
+      if (future != null) {
+        // While incoming is being drained, the pauseFuture is non-null. Pause
+        // output until it's drained.
+        sub.pause(future);
       }
     }
+
     return socket
         .addStream(controller.stream)
         .then(
@@ -1962,18 +2204,18 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
     var closeFuture = _closeFuture;
     if (closeFuture != null) return closeFuture;
 
-    var outbound = this.outbound!;
     // If we earlier saw an error, return immediate. The notification to
     // _Http*Connection is already done.
     if (_socketError) return Future.value(outbound);
     if (outbound._isConnectionClosed) return Future.value(outbound);
-    if (!headersWritten && !ignoreBody) {
+    if (!headersWritten && outbound.bodyExpectation.sendsBody) {
       if (outbound.headers.contentLength == -1) {
-        // If no body was written, ignoreBody is false (it's not a HEAD
-        // request) and the content-length is unspecified, set contentLength to
-        // 0.
-        outbound.headers.chunkedTransferEncoding = false;
-        outbound.headers.contentLength = 0;
+        if (outbound.bodyExpectation == .expected) {
+          // If no body was written and request method expects a body and
+          // the content-length is unspecified, set contentLength to 0 and
+          // drop any `Transfer-Encoding` header.
+          outbound.headers.contentLength = 0;
+        }
       } else if (outbound.headers.contentLength > 0) {
         var error = HttpException(
           "No content even though contentLength was specified to be "
@@ -2047,9 +2289,11 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
       );
     }
 
-    var future = writeHeaders();
-    if (future != null) {
-      return _closeFuture = future.whenComplete(finalize);
+    if (!headersWritten) {
+      final future = writeHeaders();
+      if (future != null) {
+        return _closeFuture = future.then((_) => finalize());
+      }
     }
     return _closeFuture = finalize();
   }
@@ -2084,7 +2328,7 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
       outbound is HttpResponse;
 
   void _addGZipChunk(List<int> chunk, void Function(List<int> data) add) {
-    var bufferOutput = outbound!.bufferOutput;
+    var bufferOutput = outbound.bufferOutput;
     if (!bufferOutput) {
       add(chunk);
       return;
@@ -2112,7 +2356,7 @@ class _HttpOutgoing implements StreamConsumer<List<int>> {
   }
 
   void _addChunk(List<int> chunk, void Function(List<int> data) add) {
-    var bufferOutput = outbound!.bufferOutput;
+    var bufferOutput = outbound.bufferOutput;
     if (!bufferOutput) {
       if (_buffer != null) {
         // If _buffer is not null, we have not written the header yet. Write
@@ -2227,11 +2471,9 @@ class _HttpClientConnection {
           );
         }
 
-        // Check for status code '100 Continue'. In that case just
-        // consume that response as the final response will follow
-        // it. There is currently no API for the client to wait for
-        // the '100 Continue' response.
-        if (incoming.statusCode == 100) {
+        // Consume interim 1xx informational responses (except 101 Switching
+        // Protocols) as the final response will follow.
+        if (_isInterimResponseStatusCode(incoming.statusCode!)) {
           incoming
               .drain()
               .then((_) {
@@ -2395,6 +2637,7 @@ class _HttpClientConnection {
               }
               if (!closing &&
                   !_dispose &&
+                  incoming.statusCode != HttpStatus.switchingProtocols &&
                   incoming.headers.persistentConnection &&
                   request.persistentConnection) {
                 // Return connection, now we are done.
@@ -3387,6 +3630,7 @@ final class _HttpConnection extends LinkedListEntry<_HttpConnection>
           outgoing,
           _httpServer.defaultResponseHeaders,
           _httpServer.serverHeader,
+          bodyExpectation: _BodyExpectation.forResponse(incoming.method!),
         );
         // Parser found badRequest and sent out Response.
         if (incoming.statusCode == HttpStatus.badRequest) {
@@ -3418,7 +3662,6 @@ final class _HttpConnection extends LinkedListEntry<_HttpConnection>
             destroy();
           },
         );
-        outgoing.ignoreBody = request.method == "HEAD";
         response._httpRequest = request;
         _httpServer._handleRequest(request);
       },

@@ -18,6 +18,7 @@
 #include "bin/file.h"
 #include "bin/secure_socket_filter.h"
 #include "bin/secure_socket_utils.h"
+#include "bin/utils.h"
 #include "platform/syslog.h"
 
 namespace dart {
@@ -128,7 +129,10 @@ static void ReleaseCertificate(void* isolate_data, void* context_pointer) {
 
 static intptr_t EstimateX509Size(X509* certificate) {
   intptr_t length = i2d_X509(certificate, nullptr);
-  length = length > 0 ? length : 0;
+  if (length < 0) {
+    ERR_clear_error();
+    length = 0;
+  }
   // An X509 is a tree of structures, which are either opaque or will be opaque
   // in the future. Estimate the overhead to 512 bytes by rounding up
   // sizeof(X509) + sizeof(X509_CINF).
@@ -171,6 +175,183 @@ Dart_Handle X509Helper::WrappedX509Certificate(X509* certificate) {
                             ReleaseCertificate);
   return result;
 }
+
+#if defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
+
+// Request layout shared by CertificateVerificationCallback and
+// TrustEvaluateHandler: [task, leaf_cert, reply_port].
+static constexpr int kNumTrustEvaluateRequestParams = 3;
+
+static void ReleaseTrustEvaluateTask(void* isolate_data, void* task_ptr) {
+  delete reinterpret_cast<TrustEvaluateTask*>(task_ptr);
+}
+
+static void PostReply(Dart_Port reply_port_id,
+                      bool success,
+                      X509* certificate) {
+  ASSERT(certificate != nullptr);
+  Dart_CObject dart_cobject_success;
+  dart_cobject_success.type = Dart_CObject_kBool;
+  dart_cobject_success.value.as_bool = success;
+
+  Dart_CObject dart_cobject_certificate;
+  dart_cobject_certificate.type = Dart_CObject_kNativePointer;
+  dart_cobject_certificate.value.as_native_pointer.ptr =
+      reinterpret_cast<intptr_t>(certificate);
+  dart_cobject_certificate.value.as_native_pointer.size =
+      EstimateX509Size(certificate);
+  dart_cobject_certificate.value.as_native_pointer.callback =
+      ReleaseCertificate;
+
+  Dart_CObject array;
+  array.type = Dart_CObject_kArray;
+  array.value.as_array.length = 2;
+  Dart_CObject* values[] = {&dart_cobject_success, &dart_cobject_certificate};
+  array.value.as_array.values = values;
+
+  // Transfers ownership of `certificate` to the VM: if delivered, Dart's
+  // `_newX509CertificateWrapper` wraps it in a finalizable X509Certificate; if
+  // posting fails or the isolate shuts down before handling the message, the VM
+  // invokes `ReleaseCertificate`.
+  Dart_PostOrDropCObject(reply_port_id, &array);
+}
+
+// Custom verify callback (see SSL_CTX_set_custom_verify in
+// third_party/boringssl/src/include/openssl/ssl.h). Runs inside
+// SSL_do_handshake on the isolate's thread.
+//
+// Platform certificate chain verification on macOS/iOS and Windows can block on
+// disk or network I/O (e.g., AIA fetches or AuthRoot root downloads), so it
+// runs on the concurrent native port SSLFilter::TrustEvaluateReplyPort():
+// - Pass 1: unless PrepareTrustEvaluate resolves verification synchronously,
+//   post a request and return ssl_verify_retry, which pauses the handshake with
+//   SSL_ERROR_WANT_CERTIFICATE_VERIFY. The Dart side
+//   (_SecureFilterImpl.handshake in
+//   sdk/lib/_internal/vm/bin/secure_socket_patch.dart) waits for the reply on
+//   `rpEvaluateResponse`, calls `badCertificateCallback` if the chain was
+//   rejected, records the verdict with `_markAsTrusted` and retries the
+//   handshake.
+// - Pass 2: BoringSSL calls this again, and the verdict recorded in
+//   `certificate_trust_state` for `leaf_cert` is returned synchronously.
+static ssl_verify_result_t CertificateVerificationCallback(SSL* ssl,
+                                                           uint8_t* out_alert) {
+  SSLFilter* filter = static_cast<SSLFilter*>(
+      SSL_get_ex_data(ssl, SSLFilter::filter_ssl_index));
+  SSLCertContext* context = static_cast<SSLCertContext*>(
+      SSL_get_ex_data(ssl, SSLFilter::ssl_cert_context_index));
+
+  const X509TrustState* certificate_trust_state =
+      filter->certificate_trust_state();
+
+  STACK_OF(X509)* chain = SSL_get_peer_full_cert_chain(ssl);
+  if (chain == nullptr || sk_X509_num(chain) == 0) {
+    return ssl_verify_invalid;
+  }
+  X509* leaf_cert = sk_X509_value(chain, 0);
+  ASSERT(leaf_cert != nullptr);
+  if (certificate_trust_state != nullptr) {
+    // Callback has been previously called to explicitly evaluate leaf_cert.
+    if (certificate_trust_state->x509() == leaf_cert) {
+      return certificate_trust_state->is_trusted() ? ssl_verify_ok
+                                                   : ssl_verify_invalid;
+    }
+  }
+
+  auto [prep_result, task] =
+      context->PrepareTrustEvaluate(ssl, filter, chain, leaf_cert);
+  // Clear any errors pushed onto BoringSSL's thread-local error queue during
+  // custom-store verification, hostname matching, or DER serialization:
+  // SSL_get_error checks ERR_peek_error before rwstate, so a stale entry would
+  // turn ssl_verify_retry into SSL_ERROR_SSL instead of
+  // SSL_ERROR_WANT_CERTIFICATE_VERIFY.
+  ERR_clear_error();
+  if (prep_result != ssl_verify_retry) {
+    return prep_result;
+  }
+  ASSERT(task != nullptr);
+
+  const intptr_t task_size = task->ApproximateSize();
+  Dart_CObject dart_cobject_task;
+  dart_cobject_task.type = Dart_CObject_kNativePointer;
+  dart_cobject_task.value.as_native_pointer.ptr =
+      reinterpret_cast<intptr_t>(task.release());
+  dart_cobject_task.value.as_native_pointer.size = task_size;
+  dart_cobject_task.value.as_native_pointer.callback = ReleaseTrustEvaluateTask;
+
+  const intptr_t leaf_cert_size = EstimateX509Size(leaf_cert);
+  X509_up_ref(leaf_cert);
+  Dart_CObject dart_cobject_leaf_cert;
+  dart_cobject_leaf_cert.type = Dart_CObject_kNativePointer;
+  dart_cobject_leaf_cert.value.as_native_pointer.ptr =
+      reinterpret_cast<intptr_t>(leaf_cert);
+  dart_cobject_leaf_cert.value.as_native_pointer.size = leaf_cert_size;
+  dart_cobject_leaf_cert.value.as_native_pointer.callback = ReleaseCertificate;
+
+  Dart_CObject reply_send_port;
+  reply_send_port.type = Dart_CObject_kSendPort;
+  reply_send_port.value.as_send_port.id = filter->reply_port();
+  reply_send_port.value.as_send_port.origin_id = ILLEGAL_PORT;
+
+  Dart_CObject array;
+  array.type = Dart_CObject_kArray;
+  array.value.as_array.length = kNumTrustEvaluateRequestParams;
+  Dart_CObject* values[] = {&dart_cobject_task, &dart_cobject_leaf_cert,
+                            &reply_send_port};
+  array.value.as_array.values = values;
+
+  if (!Dart_PostOrDropCObject(SSLFilter::TrustEvaluateReplyPort(), &array)) {
+    return ssl_verify_invalid;
+  }
+  return ssl_verify_retry;
+}
+
+// Runs on the concurrent `SSLCertContextTrustEvaluate` worker pool. Must not
+// access `SSL*` or `SSLFilter*`, which may be destroyed on the Dart isolate
+// thread while trust evaluation is in flight.
+static void TrustEvaluateHandler(Dart_Port dest_port_id,
+                                 Dart_CObject* message) {
+  // This is used for testing to confirm that trust evaluation doesn't block
+  // the Dart isolate.
+  // First sleep exposes bugs where SSL data structures are released/freed by
+  // the main isolate before this handler has a chance to run.
+  // Second sleep (below) maintains the same total certificate verification
+  // delay after unpacking the message.
+  if (SSLCertContext::long_ssl_cert_evaluation()) {
+    TimerUtils::Sleep(2000 /* 2 s */);
+  }
+
+  CObjectArray request(message);
+  if (request.Length() != kNumTrustEvaluateRequestParams) {
+    FATAL("Malformed trust evaluate message: got %" Pd
+          " parameters expected %d\n",
+          request.Length(), kNumTrustEvaluateRequestParams);
+  }
+  CObjectIntptr task_cobject(request[0]);
+  std::unique_ptr<TrustEvaluateTask> task(
+      reinterpret_cast<TrustEvaluateTask*>(task_cobject.Value()));
+  CObjectIntptr leaf_cert_cobject(request[1]);
+  X509* leaf_cert = reinterpret_cast<X509*>(leaf_cert_cobject.Value());
+  CObjectSendPort reply_port(request[2]);
+  Dart_Port reply_port_id = reply_port.Value();
+
+  if (SSLCertContext::long_ssl_cert_evaluation()) {
+    TimerUtils::Sleep(3000 /* 3 s */);
+  }
+
+  const bool trusted = task->Evaluate();
+  task.reset();
+  PostReply(reply_port_id, trusted, leaf_cert);
+}
+
+void SSLCertContext::RegisterCallbacks(SSL* ssl) {
+  SSL_set_custom_verify(ssl, SSL_VERIFY_PEER, CertificateVerificationCallback);
+}
+
+TrustEvaluateHandlerFunc SSLCertContext::GetTrustEvaluateHandler() {
+  return &TrustEvaluateHandler;
+}
+
+#endif  // defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
 
 static int SetTrustedCertificatesBytesPKCS12(SSL_CTX* context,
                                              ScopedMemBIO* bio,

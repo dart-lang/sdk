@@ -275,7 +275,7 @@
     },
     "web-dev-canary-unittest-asserts-linux": {
       "options": {
-        "builder-tag": "ddc-canary",
+        "builder-tag": "ddc_canary",
         "compiler": "dartk",
         "enable-asserts": true,
         "mode": "release",
@@ -690,7 +690,7 @@
         ]
       }
     },
-    "vm-modaot-mac-(debug|product|release)-(arm64|arm64c)": {},
+    "vm-modaot-(linux|mac|win)-(debug|product|release)-(arm64|arm64c|simarm64|simarm64c)": {},
     "ddc-(linux|win)-chrome": {
       "options": {
         "checked": true,
@@ -845,6 +845,7 @@
           "name": "front_end strong tests",
           "arguments": [
             "-ncfe-strong-${system}",
+            "--precompiled-cfe",
             "co19",
             "corelib",
             "ffi",
@@ -853,6 +854,25 @@
           ],
           "fileset": "front-end",
           "shards": 2
+        }
+      ]
+    },
+    {
+      "builders": [
+        "vm-aot-android-debug-riscv64",
+        "vm-aot-android-release-riscv64"
+      ],
+      "meta": {
+        "description": "Build-only configuration."
+      },
+      "steps": [
+        {
+          "name": "build dart",
+          "script": "tools/build.py",
+          "arguments": [
+            "--os=android",
+            "android_bot"
+          ]
         }
       ]
     },
@@ -2053,14 +2073,6 @@
           ]
         },
         {
-          "name": "ddc sourcemap tests",
-          "script": "out/ReleaseX64/dart",
-          "arguments": [
-            "pkg/dev_compiler/test/sourcemap/sourcemaps_suite.dart",
-            "-rnone"
-          ]
-        },
-        {
           "name": "ddc sourcemap stacktrace tests",
           "script": "out/ReleaseX64/dart",
           "arguments": [
@@ -2145,14 +2157,6 @@
             "-nddc-mac-chrome",
             "--verbose",
             "--use-sdk"
-          ]
-        },
-        {
-          "name": "ddc sourcemap tests",
-          "script": "xcodebuild/ReleaseARM64/dart",
-          "arguments": [
-            "pkg/dev_compiler/test/sourcemap/sourcemaps_suite.dart",
-            "-rnone"
           ]
         },
         {
@@ -2253,58 +2257,15 @@
           "name": "ddc sdk tests",
           "arguments": [
             "-nddc-${system}-firefox",
+            "-j4",
+            "co19",
             "corelib",
             "dartdevc",
             "language",
             "lib",
             "web"
           ],
-          "shards": 6,
-          "fileset": "js_platform"
-        },
-        {
-          "name": "ddc co19 Language tests",
-          "arguments": [
-            "-nddc-${system}-firefox",
-            "co19/Language"
-          ],
-          "shards": 3,
-          "fileset": "js_platform"
-        },
-        {
-          "name": "ddc co19 LanguageFeatures tests",
-          "arguments": [
-            "-nddc-${system}-firefox",
-            "co19/LanguageFeatures"
-          ],
-          "shards": 3,
-          "fileset": "js_platform"
-        },
-        {
-          "name": "ddc co19 LibTest tests",
-          "arguments": [
-            "-nddc-${system}-firefox",
-            "co19/LibTest"
-          ],
-          "shards": 3,
-          "fileset": "js_platform"
-        },
-        {
-          "name": "ddc co19 TypeSystem tests",
-          "arguments": [
-            "-nddc-${system}-firefox",
-            "co19/TypeSystem"
-          ],
-          "shards": 3,
-          "fileset": "js_platform"
-        },
-        {
-          "name": "ddc co19 Utils tests",
-          "arguments": [
-            "-nddc-${system}-firefox",
-            "co19/Utils"
-          ],
-          "shards": 3,
+          "shards": 12,
           "fileset": "js_platform"
         }
       ]
@@ -2376,14 +2337,6 @@
             "-nddc-canary-linux-chrome",
             "--verbose",
             "--use-sdk"
-          ]
-        },
-        {
-          "name": "ddc sourcemap tests",
-          "script": "out/ReleaseX64/dart",
-          "arguments": [
-            "pkg/dev_compiler/test/sourcemap/sourcemaps_canary_suite.dart",
-            "-rnone"
           ]
         },
         {
@@ -3248,15 +3201,24 @@
       },
       "steps": [
         {
-          "name": "validate pkg/ pubspec files",
-          "script": "tools/package_deps/bin/package_deps.dart"
-        },
-        {
           "name": "build dart",
           "script": "tools/build.py",
           "arguments": [
             "pkg_bot"
           ]
+        },
+        {
+          "name": "package unit tests",
+          "arguments": [
+            "-nunittest-asserts-${mode}-${system}-${arch}",
+            "pkg/pkg/(?!(analyzer*|analysis_server|analysis_server_plugin|compiler|dart2wasm|dev_compiler|dwds/test/integration|js_runtime|front_end|kernel|frontend_server|nnbd_migration|dartdev/test/native_assets|vm_service)/)"
+          ],
+          "shards": 4,
+          "fileset": "vm"
+        },
+        {
+          "name": "validate pkg/ pubspec files",
+          "script": "tools/package_deps/bin/package_deps.dart"
         },
         {
           "name": "validate SDK API docs",
@@ -3350,15 +3312,6 @@
             "--fatal-infos",
             "tools"
           ]
-        },
-        {
-          "name": "package unit tests",
-          "arguments": [
-            "-nunittest-asserts-${mode}-${system}-${arch}",
-            "pkg/pkg/(?!(analyzer*|analysis_server|analysis_server_plugin|compiler|dart2wasm|dev_compiler|dwds/test/integration|js_runtime|front_end|kernel|frontend_server|nnbd_migration|dartdev/test/native_assets|vm_service)/)"
-          ],
-          "shards": 3,
-          "fileset": "vm"
         }
       ]
     },
@@ -3590,11 +3543,38 @@
           ]
         },
         {
+          "name": "build dart (release asan)",
+          "script": "tools/build.py",
+          "arguments": [
+            "--mode=release",
+            "--sanitizer=asan",
+            "iso_stress"
+          ]
+        },
+        {
+          "name": "build dart (release msan)",
+          "script": "tools/build.py",
+          "arguments": [
+            "--mode=release",
+            "--sanitizer=msan",
+            "iso_stress"
+          ]
+        },
+        {
           "name": "build dart (release tsan)",
           "script": "tools/build.py",
           "arguments": [
             "--mode=release",
             "--sanitizer=tsan",
+            "iso_stress"
+          ]
+        },
+        {
+          "name": "build dart (release ubsan)",
+          "script": "tools/build.py",
+          "arguments": [
+            "--mode=release",
+            "--sanitizer=ubsan",
             "iso_stress"
           ]
         },
@@ -3635,7 +3615,7 @@
             "--arch=${arch}",
             "--copy-coredumps"
           ],
-          "shards": 4,
+          "shards": 8,
           "fileset": "vm"
         }
       ]

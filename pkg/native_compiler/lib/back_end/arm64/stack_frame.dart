@@ -26,6 +26,7 @@ import 'package:native_compiler/back_end/stack_frame.dart';
 ///        -------------------------------------------------------------+
 ///  0     [suspend state (only for async/async*/sync* functions)]      |
 ///        [shadow space for optional parameters]                       |
+///        [catch slots (values of local variables for catch blocks)]   |
 ///  |     [spill slot 0]                                               | Allocated frame
 ///  V     ...                                                          | (frameSizeInSlots)
 ///        [spill slot M]                                               |
@@ -37,8 +38,6 @@ import 'package:native_compiler/back_end/stack_frame.dart';
 /// Stack slots are numbered in the order of growing stack, starting with the
 /// slot immediately following fixed frame. This numbering matches the
 /// bit numbering in the stack maps used by safepoints.
-///
-/// TODO: add catch block entry parameters area.
 final class Arm64StackFrame extends StackFrame {
   /// Stack frame alignment in stack slots (words).
   static const int frameSizeAlignmentInSlots = 2;
@@ -50,11 +49,24 @@ final class Arm64StackFrame extends StackFrame {
   /// Offset of the last parameter slot, relative to FP
   static const int lastParameterOffsetFromFP = 2 * wordSize;
 
+  /// Offset of the saved caller FP relative to FP.
+  static const int savedCallerFpOffsetFromFP = 0;
+
+  /// Offset of the saved caller PC relative to FP.
+  static const int savedCallerPcOffsetFromFP = 1 * wordSize;
+
+  /// Offset of the Code object relative to FP.
+  static const int codeOffsetFromFP = -1 * wordSize;
+
   /// Offset of the saved pool pointer relative to FP.
   static const int poolPointerOffsetFromFP = -2 * wordSize;
 
   /// Offset of the 0-th allocated stack slot, relative to FP
-  static const int _firstSlotOffsetFromFP = -3 * wordSize;
+  static const int firstSlotOffsetFromFP = -3 * wordSize;
+
+  /// Offset of the suspend state relative to FP, in bytes.
+  /// If present, suspend state always occupies the first slot in the frame.
+  static const int suspendStateOffsetFromFP = firstSlotOffsetFromFP;
 
   /// Number of stack slots used by suspend state.
   late final int _suspendStateStackSlots = (function.isSuspendable ? 1 : 0);
@@ -75,14 +87,16 @@ final class Arm64StackFrame extends StackFrame {
   }
 
   @override
-  int spillSlotSizeInWords(RegisterClass registerClass, bool isSimdValue) =>
-      isSimdValue ? 2 : 1;
+  int spillSlotSizeInWords(ValueClass valueClass) => switch (valueClass) {
+    .object || .int64 || .float64 => 1,
+    .simd128 => 2,
+  };
 
   @override
-  int spillSlotAlignmentInWords(
-    RegisterClass registerClass,
-    bool isSimdValue,
-  ) => isSimdValue ? 2 : 1;
+  int spillSlotAlignmentInWords(ValueClass valueClass) => switch (valueClass) {
+    .object || .int64 || .float64 => 1,
+    .simd128 => 2,
+  };
 
   @override
   int argumentsStackSlots(Instruction instr) {
@@ -132,6 +146,8 @@ final class Arm64StackFrame extends StackFrame {
         return 1; // Result + 0 arguments for NullCastError runtime call.
       case IndexCheck():
         return 1; // Result for RangeErrorUnboxedInt64 runtime call.
+      case InterruptCheck():
+        return 1; // Result for InterruptOrStackOverflow runtime call.
       case SubtypeCheck():
         return 6; // Result + 5 arguments for SubtypeCheck call.
       case BinaryIntOp(:var op)
@@ -151,13 +167,17 @@ final class Arm64StackFrame extends StackFrame {
         return 1; // Result for BoxDouble runtime call.
       case BoxSimd():
         return 1; // Result for BoxFloat32x4/BoxFloat64x2/BoxInt32x4 runtime call.
+      case FfiNativeAddress():
+        return 3; // 3 arguments for Native._ffi_resolver_function call.
+      case FfiCall():
+        return instr.numberOfHandleArguments; // Slots for handle arguments.
       default:
         return 0;
     }
   }
 
   int _slotOffsetFromFP(int stackSlotIndex) =>
-      _firstSlotOffsetFromFP - stackSlotIndex * wordSize;
+      firstSlotOffsetFromFP - stackSlotIndex * wordSize;
 
   @override
   int offsetFromFP(StackLocation location) {
@@ -165,12 +185,6 @@ final class Arm64StackFrame extends StackFrame {
     return _slotOffsetFromFP(
       location.stackSlotIndex + (location is SimdSpillSlot ? 1 : 0),
     );
-  }
-
-  @override
-  int get suspendStateOffsetFromFP {
-    assert(function.isSuspendable);
-    return _slotOffsetFromFP(0);
   }
 
   int _parameterSlotIndex(int paramIndex) {
@@ -217,5 +231,13 @@ final class Arm64StackFrame extends StackFrame {
   void recordReservedLocations(Safepoint safepoint) {
     // TODO: unboxed parameters
     safepoint.addLiveStackSlots(0, _reservedStackSlots, isObjectPointer: true);
+    // TODO: unboxed catch slots
+    for (final slot in catchSlots) {
+      safepoint.addLiveStackSlots(
+        slot.stackSlotIndex,
+        1,
+        isObjectPointer: true,
+      );
+    }
   }
 }

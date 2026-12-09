@@ -124,8 +124,8 @@ Future<bool> main() async {
       );
     }
 
-    kernelTarget.setEntryPoints(c.options.inputs);
     dillTarget.buildOutlines();
+    await kernelTarget.setEntryPoints(c.options.inputs);
     await kernelTarget.loader.buildOutlines();
 
     {

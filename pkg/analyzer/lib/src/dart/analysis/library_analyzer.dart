@@ -308,8 +308,16 @@ class LibraryAnalyzer {
         }
       }
       var usedElements = UsedLocalElements.merge(usedLocalElements);
+      var importsTrackingByFragment = {
+        for (var fileAnalysis in _libraryFiles.values)
+          fileAnalysis.fragment: fileAnalysis.importsTracking,
+      };
       for (var fileAnalysis in _libraryFiles.values) {
-        _computeWarnings(fileAnalysis, usedElements: usedElements);
+        _computeWarnings(
+          fileAnalysis,
+          usedElements: usedElements,
+          importsTrackingByFragment: importsTrackingByFragment,
+        );
       }
     }
 
@@ -378,6 +386,9 @@ class LibraryAnalyzer {
     );
     _registerLintRules((rule) {
       rule.registerNodeProcessors2(nodeRegistry, context);
+      if (rule.createHandler(context) case var handler?) {
+        nodeRegistry.addHandler(rule, handler);
+      }
     });
 
     var visitor = AnalysisRuleVisitor2(
@@ -464,6 +475,8 @@ class LibraryAnalyzer {
   void _computeWarnings(
     FileAnalysis fileAnalysis, {
     required UsedLocalElements usedElements,
+    required Map<LibraryFragmentImpl, ImportsTracking>
+    importsTrackingByFragment,
   }) {
     var diagnosticReporter = fileAnalysis.diagnosticReporter;
     var unit = fileAnalysis.unit;
@@ -494,7 +507,10 @@ class LibraryAnalyzer {
 
     // Verify imports.
     if (!_hasDiagnosticReportedThatPreventsImportWarnings()) {
-      var verifier = ImportsVerifier(fileAnalysis: fileAnalysis);
+      var verifier = ImportsVerifier(
+        fileAnalysis: fileAnalysis,
+        importsTrackingByFragment: importsTrackingByFragment,
+      );
       verifier.addImports(unit);
       verifier.generateDuplicateExportWarnings(diagnosticReporter);
       verifier.generateDuplicateImportWarnings(diagnosticReporter);
@@ -680,6 +696,28 @@ class LibraryAnalyzer {
     _computeConstants();
   }
 
+  /// Returns the diagnostic for including [part] into [container], if they are
+  /// not in the same package, or not both inside or outside of `lib`.
+  LocatableDiagnostic? _partBoundaryDiagnostic({
+    required FileState container,
+    required FileState part,
+  }) {
+    if (!_libraryElement.featureSet.isEnabled(Feature.enhanced_parts)) {
+      return null;
+    }
+
+    if (part.languagePackage != container.languagePackage) {
+      return diag.partInDifferentPackage;
+    }
+
+    // Exactly the files in `lib` have `package:` URIs.
+    if (part.uri.isScheme('package') != container.uri.isScheme('package')) {
+      return diag.partAcrossLibDirectory;
+    }
+
+    return null;
+  }
+
   /// Invokes [register] for each enabled lint rule, timing it if enabled.
   void _registerLintRules(void Function(AbstractAnalysisRule rule) register) {
     for (var rule in _analysisOptions.lintRules) {
@@ -794,6 +832,11 @@ class LibraryAnalyzer {
           partElement: fileFragment.parts[index],
           diagnosticReporter: containerDiagnosticReporter,
         );
+      } else if (directive is PartOfDirectiveImpl) {
+        var uri = directive.uri;
+        if (uri != null && uri.stringValue == null) {
+          containerDiagnosticReporter.report(diag.uriWithInterpolation.at(uri));
+        }
       }
     }
   }
@@ -815,21 +858,10 @@ class LibraryAnalyzer {
     required DocImportScope? parent,
     required DiagnosticReporter diagnosticReporter,
   }) {
-    var directives = containerUnit.directives;
-    Directive? directive = switch (fileKind) {
-      LibraryFileKind() =>
-        directives.whereType<LibraryDirectiveImpl>().firstOrNull,
-      PartOfNameFileKind() =>
-        directives
-            .whereType<PartOfDirectiveImpl>()
-            .where((directive) => directive.libraryName != null)
-            .firstOrNull,
-      PartOfUriFileKind() =>
-        directives
-            .whereType<PartOfDirectiveImpl>()
-            .where((directive) => directive.uri != null)
-            .firstOrNull,
-      _ => null,
+    // An orphan part analyzed as its own library has no doc import states.
+    var directive = switch (fileKind) {
+      LibraryFileKind(recoveredFrom: _?) => null,
+      _ => FileState.firstKindDirective(containerUnit.directives),
     };
 
     var docImports = directive?.documentationComment?.docImports;
@@ -848,6 +880,7 @@ class LibraryAnalyzer {
     }
 
     var states = fileKind.docLibraryImports;
+    assert(states.length == docImports.length);
     var elementFactory = _libraryElement.session.elementFactory;
     var prefixes = <String, DocImportPrefixElementImpl>{};
     var imports = <LibraryImportImpl>[];
@@ -869,6 +902,7 @@ class LibraryAnalyzer {
 
       var import = LibraryImportImpl(
         isSynthetic: false,
+        isConditional: state.unlinked.configurations.isNotEmpty,
         combinators: buildNamespaceCombinators(state.unlinked.combinators),
         importKeywordOffset: state.unlinked.importKeywordOffset,
         prefix: prefixFragment,
@@ -1079,31 +1113,55 @@ class LibraryAnalyzer {
     if (partElementUri is! DirectiveUriWithUnitImpl) {
       switch (includedKind) {
         case PartOfNameFileKind():
-          if (!_libraryElement.featureSet.isEnabled(Feature.enhanced_parts)) {
-            var name = includedKind.unlinked.name;
-            var libraryName = _libraryElement.name;
-            if (libraryName.isEmpty) {
-              reportOnDirectiveUri(
-                diag.partOfUnnamedLibrary.withArguments(libraryName: name),
-              );
-            } else {
+          var partOfName = includedKind.unlinked.name;
+          switch (partState.container) {
+            case LibraryFileKind(name: var libraryName?):
               reportOnDirectiveUri(
                 diag.partOfDifferentLibrary.withArguments(
                   expectedName: libraryName,
-                  actualName: name,
+                  actualName: partOfName,
                 ),
               );
-            }
+            case LibraryFileKind():
+              reportOnDirectiveUri(
+                diag.partOfUnnamedLibrary.withArguments(partOfName: partOfName),
+              );
+            case PartFileKind():
+              reportOnDirectiveUri(
+                diag.partOfDifferentLibrary.withArguments(
+                  expectedName: enclosingFile.file.uriStr,
+                  actualName: partOfName,
+                ),
+              );
           }
         case PartOfUriFileKind():
-          reportOnDirectiveUri(
-            diag.partOfDifferentLibrary.withArguments(
-              expectedName: enclosingFile.file.uriStr,
-              actualName: includedFile.uriStr,
-            ),
-          );
+          // A part in `lib` resolves a relative `part of` URI against its
+          // `package:` URI, so a boundary crossing is the likely reason for the
+          // mismatch, and the better error.
+          if (_partBoundaryDiagnostic(
+                container: enclosingFile.file,
+                part: includedFile,
+              )
+              case var diagnostic?) {
+            reportOnDirectiveUri(diagnostic);
+          } else {
+            reportOnDirectiveUri(
+              diag.partOfDifferentLibrary.withArguments(
+                expectedName: enclosingFile.file.uriStr,
+                actualName: includedKind.parentUriStr,
+              ),
+            );
+          }
       }
       return;
+    }
+
+    if (_partBoundaryDiagnostic(
+          container: enclosingFile.file,
+          part: includedFile,
+        )
+        case var diagnostic?) {
+      reportOnDirectiveUri(diagnostic);
     }
 
     if (directive != null) {

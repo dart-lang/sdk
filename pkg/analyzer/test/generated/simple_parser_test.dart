@@ -43,7 +43,7 @@ CompilationUnit
               metadata
                 Annotation
                   atSign: @
-                  expression: ConstructorInvocation
+                  expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
                       typeReference: ConstructorTypeReference
                         importPrefix: ImportPrefixReference
@@ -494,7 +494,7 @@ class C {}
     assertParsedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -556,7 +556,7 @@ class C {}
     assertParsedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -631,7 +631,7 @@ class C {}
     assertParsedNodeText(node, r'''
 Annotation
   atSign: @
-  expression: ConstructorInvocation
+  expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         importPrefix: ImportPrefixReference
@@ -1709,7 +1709,7 @@ CompilationUnit
             token: A
         Annotation
           atSign: @
-          expression: ConstructorInvocation
+          expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
               typeReference: ConstructorTypeReference
                 name: B
@@ -1953,8 +1953,10 @@ Configuration
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var v = new A.n();
 ''');
-    var node =
-        parseResult.findNode.singleConstructorInvocation.constructorReference;
+    var node = parseResult
+        .findNode
+        .singleTypeQualifiedConstructorInvocation
+        .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
   typeReference: ConstructorTypeReference
@@ -1969,8 +1971,10 @@ ConstructorReference2
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var v = new p.A.n();
 ''');
-    var node =
-        parseResult.findNode.singleConstructorInvocation.constructorReference;
+    var node = parseResult
+        .findNode
+        .singleTypeQualifiedConstructorInvocation
+        .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
   typeReference: ConstructorTypeReference
@@ -1988,8 +1992,10 @@ ConstructorReference2
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var v = new A();
 ''');
-    var node =
-        parseResult.findNode.singleConstructorInvocation.constructorReference;
+    var node = parseResult
+        .findNode
+        .singleTypeQualifiedConstructorInvocation
+        .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
   typeReference: ConstructorTypeReference
@@ -2001,8 +2007,10 @@ ConstructorReference2
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var v = new p.A();
 ''');
-    var node =
-        parseResult.findNode.singleConstructorInvocation.constructorReference;
+    var node = parseResult
+        .findNode
+        .singleTypeQualifiedConstructorInvocation
+        .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
   typeReference: ConstructorTypeReference
@@ -2457,7 +2465,7 @@ CompilationUnit
           initializer: ParsedValueArguments
             operand: ParsedTypeArguments
               operand: ParsedNameAccess
-                operand: ConstructorInvocation
+                operand: TypeQualifiedConstructorInvocation
                   keyword: new
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference

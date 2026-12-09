@@ -12,6 +12,28 @@ const w.ValueType _eqRef = w.RefType.eq(nullable: false);
 class DevRuntime {
   final w.ModuleBuilder module;
 
+  late final w.Table staticFunctionsTable = module.tables.import(
+    'wasm_dev_rt',
+    'static-functions-table',
+    const w.RefType.func(nullable: true),
+    0,
+  );
+
+  /// The tag of Dart exceptions, which take the exception object and its stack
+  /// trace.
+  ///
+  /// Keep in sync with `pkg/dart2wasm/bin/run_wasm_dev.js`.
+  /// Currently `eqref` due to
+  ///   a) not able to express non-nullable types in JS
+  ///   b) not able to define & export tag in Dart
+  late final w.Tag dartExceptionTag = module.tags.import(
+    'wasm_dev_rt',
+    'dartExceptionTag',
+    module.types.defineFunction(const [
+      w.RefType.eq(nullable: true),
+      w.RefType.eq(nullable: true),
+    ], const []),
+  );
   late final w.BaseFunction print = _import('print', [_jsString]);
   late final w.BaseFunction staticId = _import(
     'staticId',
@@ -22,11 +44,6 @@ class DevRuntime {
     w.NumType.i32,
     _funcRef,
   ]);
-  late final w.BaseFunction lookupStatic = _import(
-    'lookupStatic',
-    [w.NumType.i32],
-    [_funcRef],
-  );
   late final w.BaseFunction classId = _import(
     'classId',
     [_jsString],
@@ -41,13 +58,18 @@ class DevRuntime {
     [_jsString],
     [w.NumType.i32],
   );
+  late final w.BaseFunction shapeId = _import(
+    'shapeId',
+    [_jsString],
+    [w.NumType.i32],
+  );
   late final w.BaseFunction startInstanceMemberDefinitions = _import(
     'startInstanceMemberDefinitions',
     [w.NumType.i32],
   );
   late final w.BaseFunction defineInstanceMember = _import(
     'defineInstanceMember',
-    [w.NumType.i32, w.NumType.i32, _funcRef],
+    [w.NumType.i32, w.NumType.i32, w.NumType.i32, _funcRef],
   );
   late final w.BaseFunction endInstanceMemberDefinitions = _import(
     'endInstanceMemberDefinitions',
@@ -55,7 +77,7 @@ class DevRuntime {
   );
   late final w.BaseFunction findTarget = _import(
     'findTarget',
-    [w.NumType.i32, w.NumType.i32],
+    [w.NumType.i32, w.NumType.i32, w.NumType.i32],
     [_funcRef],
   );
   late final w.BaseFunction defaultValueSentinel = _import(

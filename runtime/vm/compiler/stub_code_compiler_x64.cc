@@ -3554,18 +3554,37 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
   Label smi_case;
   __ testq(RDX, Immediate(kSmiTagMask));
   // Jump out of line for smi case.
-  __ j(ZERO, &smi_case, Assembler::kNearJump);
+  __ j(ZERO, &smi_case,
+       FLAG_target_thread_sanitizer ? Assembler::kFarJump
+                                    : Assembler::kNearJump);
 
   // Loads the cid of the object.
   __ LoadClassId(RAX, RDX);
 
   Label cid_loaded;
   __ Bind(&cid_loaded);
-  __ movq(R9,
-          FieldAddress(IC_DATA_REG, target::MegamorphicCache::mask_offset()));
-  __ movq(RDI, FieldAddress(IC_DATA_REG,
-                            target::MegamorphicCache::buckets_offset()));
-  // R9: mask as a smi - load first to support insertion w/o stopping Dart code.
+  // Load buckets first. Under TSAN use LoadAcquire to pair with
+  // set_buckets<release> in MegamorphicCache::InsertLocked; otherwise x64 TSO
+  // and address dependency from RDI order length_ and element loads. Deriving
+  // mask from buckets->length_ keeps buckets and mask consistent across
+  // resizes.
+  if (FLAG_target_thread_sanitizer) {
+    __ LoadAcquire(
+        RDI,
+        FieldAddress(IC_DATA_REG, target::MegamorphicCache::buckets_offset()));
+  } else {
+    __ movq(RDI, FieldAddress(IC_DATA_REG,
+                              target::MegamorphicCache::buckets_offset()));
+  }
+  __ movq(ARGS_DESC_REG,
+          FieldAddress(IC_DATA_REG,
+                       target::CallSiteData::arguments_descriptor_offset()));
+  // buckets->length_ is Smi(2 * capacity) where capacity is a power of two.
+  ASSERT(MegamorphicCache::kEntryLength == 2);
+  __ LoadCompressedSmi(R9, FieldAddress(RDI, target::Array::length_offset()));
+  __ shrq(R9, Immediate(1));
+  __ subq(R9, Immediate(target::ToRawSmi(1)));
+  // R9: mask as a smi.
   // RDI: cache buckets array.
 
   // Tag cid as a smi.
@@ -3584,7 +3603,11 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
   const intptr_t base = target::Array::data_offset();
   // RCX is smi tagged, but table entries are two words, so TIMES_8.
   Label probe_failed;
-  __ OBJ(cmp)(RAX, FieldAddress(RDI, RCX, TIMES_COMPRESSED_WORD_SIZE, base));
+  // Load class id with acquire to pair with release store in
+  // MegamorphicCache::InsertEntryLocked.
+  __ LoadAcquire(R8, FieldAddress(RDI, RCX, TIMES_COMPRESSED_WORD_SIZE, base),
+                 kObjectBytes);
+  __ OBJ(cmp)(RAX, R8);
   __ j(NOT_EQUAL, &probe_failed, Assembler::kNearJump);
 
   Label load_target;
@@ -3596,9 +3619,6 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
   __ LoadCompressed(FUNCTION_REG,
                     FieldAddress(RDI, RCX, TIMES_COMPRESSED_WORD_SIZE,
                                  base + target::kCompressedWordSize));
-  __ movq(ARGS_DESC_REG,
-          FieldAddress(IC_DATA_REG,
-                       target::CallSiteData::arguments_descriptor_offset()));
   __ movq(RCX,
           FieldAddress(FUNCTION_REG, target::Function::entry_point_offset()));
   if (!FLAG_precompiled_mode) {
@@ -3609,8 +3629,8 @@ void StubCodeCompiler::GenerateMegamorphicCallStub() {
 
   // Probe failed, check if it is a miss.
   __ Bind(&probe_failed);
-  __ OBJ(cmp)(FieldAddress(RDI, RCX, TIMES_COMPRESSED_WORD_SIZE, base),
-              Immediate(target::ToRawSmi(kIllegalCid)));
+  ASSERT(kIllegalCid == 0);
+  __ OBJ(test)(R8, R8);
   Label miss;
   __ j(ZERO, &miss, Assembler::kNearJump);
 

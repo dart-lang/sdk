@@ -19,6 +19,8 @@ final _knownFeatures = <String, ExperimentalFeature>{
   EnableString.anonymous_methods: ExperimentalFeatures.anonymous_methods,
   EnableString.augmentations: ExperimentalFeatures.augmentations,
   EnableString.class_modifiers: ExperimentalFeatures.class_modifiers,
+  EnableString.closure_creation_order:
+      ExperimentalFeatures.closure_creation_order,
   EnableString.const_functions: ExperimentalFeatures.const_functions,
   EnableString.constant_update_2018: ExperimentalFeatures.constant_update_2018,
   EnableString.constructor_tearoffs: ExperimentalFeatures.constructor_tearoffs,
@@ -57,6 +59,8 @@ final _knownFeatures = <String, ExperimentalFeature>{
       ExperimentalFeatures.receiver_type_inference,
   EnableString.record_use: ExperimentalFeatures.record_use,
   EnableString.records: ExperimentalFeatures.records,
+  EnableString.remove_old_function_syntax:
+      ExperimentalFeatures.remove_old_function_syntax,
   EnableString.sealed_class: ExperimentalFeatures.sealed_class,
   EnableString.set_literals: ExperimentalFeatures.set_literals,
   EnableString.single_combinators: ExperimentalFeatures.single_combinators,
@@ -82,6 +86,8 @@ Feature fromSharedExperimentalFlags(
   shared.ExperimentalFlag.augmentations => ExperimentalFeatures.augmentations,
   shared.ExperimentalFlag.classModifiers =>
     ExperimentalFeatures.class_modifiers,
+  shared.ExperimentalFlag.closureCreationOrder =>
+    ExperimentalFeatures.closure_creation_order,
   shared.ExperimentalFlag.constFunctions =>
     ExperimentalFeatures.const_functions,
   shared.ExperimentalFlag.constantUpdate2018 =>
@@ -133,6 +139,8 @@ Feature fromSharedExperimentalFlags(
     ExperimentalFeatures.receiver_type_inference,
   shared.ExperimentalFlag.recordUse => ExperimentalFeatures.record_use,
   shared.ExperimentalFlag.records => ExperimentalFeatures.records,
+  shared.ExperimentalFlag.removeOldFunctionSyntax =>
+    ExperimentalFeatures.remove_old_function_syntax,
   shared.ExperimentalFlag.sealedClass => ExperimentalFeatures.sealed_class,
   shared.ExperimentalFlag.setLiterals => ExperimentalFeatures.set_literals,
   shared.ExperimentalFlag.singleCombinators =>
@@ -169,6 +177,9 @@ class EnableString {
 
   /// String to enable the experiment "class-modifiers"
   static const String class_modifiers = 'class-modifiers';
+
+  /// String to enable the experiment "closure-creation-order"
+  static const String closure_creation_order = 'closure-creation-order';
 
   /// String to enable the experiment "const-functions"
   static const String const_functions = 'const-functions';
@@ -264,6 +275,9 @@ class EnableString {
   /// String to enable the experiment "records"
   static const String records = 'records';
 
+  /// String to enable the experiment "remove-old-function-syntax"
+  static const String remove_old_function_syntax = 'remove-old-function-syntax';
+
   /// String to enable the experiment "sealed-class"
   static const String sealed_class = 'sealed-class';
 
@@ -341,8 +355,19 @@ class ExperimentalFeatures {
     channels: ["stable", "beta", "dev", "main"],
   );
 
-  static final const_functions = ExperimentalFeature(
+  static final closure_creation_order = ExperimentalFeature(
     index: 3,
+    enableString: EnableString.closure_creation_order,
+    isEnabledByDefault: IsEnabledByDefault.closure_creation_order,
+    isExpired: IsExpired.closure_creation_order,
+    documentation: 'Only demote variables on closure entry if they might be written after the closure is created (https://github.com/dart-lang/language/issues/1536)',
+    experimentalReleaseVersion: null,
+    releaseVersion: null,
+    channels: ["stable", "beta", "dev", "main"],
+  );
+
+  static final const_functions = ExperimentalFeature(
+    index: 4,
     enableString: EnableString.const_functions,
     isEnabledByDefault: IsEnabledByDefault.const_functions,
     isExpired: IsExpired.const_functions,
@@ -354,7 +379,7 @@ class ExperimentalFeatures {
   );
 
   static final constant_update_2018 = ExperimentalFeature(
-    index: 4,
+    index: 5,
     enableString: EnableString.constant_update_2018,
     isEnabledByDefault: IsEnabledByDefault.constant_update_2018,
     isExpired: IsExpired.constant_update_2018,
@@ -365,7 +390,7 @@ class ExperimentalFeatures {
   );
 
   static final constructor_tearoffs = ExperimentalFeature(
-    index: 5,
+    index: 6,
     enableString: EnableString.constructor_tearoffs,
     isEnabledByDefault: IsEnabledByDefault.constructor_tearoffs,
     isExpired: IsExpired.constructor_tearoffs,
@@ -377,7 +402,7 @@ class ExperimentalFeatures {
   );
 
   static final control_flow_collections = ExperimentalFeature(
-    index: 6,
+    index: 7,
     enableString: EnableString.control_flow_collections,
     isEnabledByDefault: IsEnabledByDefault.control_flow_collections,
     isExpired: IsExpired.control_flow_collections,
@@ -388,7 +413,7 @@ class ExperimentalFeatures {
   );
 
   static final data_assets = ExperimentalFeature(
-    index: 7,
+    index: 8,
     enableString: EnableString.data_assets,
     isEnabledByDefault: IsEnabledByDefault.data_assets,
     isExpired: IsExpired.data_assets,
@@ -399,7 +424,7 @@ class ExperimentalFeatures {
   );
 
   static final digit_separators = ExperimentalFeature(
-    index: 8,
+    index: 9,
     enableString: EnableString.digit_separators,
     isEnabledByDefault: IsEnabledByDefault.digit_separators,
     isExpired: IsExpired.digit_separators,
@@ -410,7 +435,7 @@ class ExperimentalFeatures {
   );
 
   static final dot_shorthands = ExperimentalFeature(
-    index: 9,
+    index: 10,
     enableString: EnableString.dot_shorthands,
     isEnabledByDefault: IsEnabledByDefault.dot_shorthands,
     isExpired: IsExpired.dot_shorthands,
@@ -421,7 +446,7 @@ class ExperimentalFeatures {
   );
 
   static final enhanced_enums = ExperimentalFeature(
-    index: 10,
+    index: 11,
     enableString: EnableString.enhanced_enums,
     isEnabledByDefault: IsEnabledByDefault.enhanced_enums,
     isExpired: IsExpired.enhanced_enums,
@@ -432,7 +457,7 @@ class ExperimentalFeatures {
   );
 
   static final enhanced_parts = ExperimentalFeature(
-    index: 11,
+    index: 12,
     enableString: EnableString.enhanced_parts,
     isEnabledByDefault: IsEnabledByDefault.enhanced_parts,
     isExpired: IsExpired.enhanced_parts,
@@ -443,7 +468,7 @@ class ExperimentalFeatures {
   );
 
   static final extension_methods = ExperimentalFeature(
-    index: 12,
+    index: 13,
     enableString: EnableString.extension_methods,
     isEnabledByDefault: IsEnabledByDefault.extension_methods,
     isExpired: IsExpired.extension_methods,
@@ -454,7 +479,7 @@ class ExperimentalFeatures {
   );
 
   static final generic_metadata = ExperimentalFeature(
-    index: 13,
+    index: 14,
     enableString: EnableString.generic_metadata,
     isEnabledByDefault: IsEnabledByDefault.generic_metadata,
     isExpired: IsExpired.generic_metadata,
@@ -465,7 +490,7 @@ class ExperimentalFeatures {
   );
 
   static final getter_setter_error = ExperimentalFeature(
-    index: 14,
+    index: 15,
     enableString: EnableString.getter_setter_error,
     isEnabledByDefault: IsEnabledByDefault.getter_setter_error,
     isExpired: IsExpired.getter_setter_error,
@@ -476,7 +501,7 @@ class ExperimentalFeatures {
   );
 
   static final inference_update_1 = ExperimentalFeature(
-    index: 15,
+    index: 16,
     enableString: EnableString.inference_update_1,
     isEnabledByDefault: IsEnabledByDefault.inference_update_1,
     isExpired: IsExpired.inference_update_1,
@@ -487,7 +512,7 @@ class ExperimentalFeatures {
   );
 
   static final inference_update_2 = ExperimentalFeature(
-    index: 16,
+    index: 17,
     enableString: EnableString.inference_update_2,
     isEnabledByDefault: IsEnabledByDefault.inference_update_2,
     isExpired: IsExpired.inference_update_2,
@@ -498,7 +523,7 @@ class ExperimentalFeatures {
   );
 
   static final inference_update_3 = ExperimentalFeature(
-    index: 17,
+    index: 18,
     enableString: EnableString.inference_update_3,
     isEnabledByDefault: IsEnabledByDefault.inference_update_3,
     isExpired: IsExpired.inference_update_3,
@@ -510,7 +535,7 @@ class ExperimentalFeatures {
   );
 
   static final inference_update_4 = ExperimentalFeature(
-    index: 18,
+    index: 19,
     enableString: EnableString.inference_update_4,
     isEnabledByDefault: IsEnabledByDefault.inference_update_4,
     isExpired: IsExpired.inference_update_4,
@@ -521,7 +546,7 @@ class ExperimentalFeatures {
   );
 
   static final inference_using_bounds = ExperimentalFeature(
-    index: 19,
+    index: 20,
     enableString: EnableString.inference_using_bounds,
     isEnabledByDefault: IsEnabledByDefault.inference_using_bounds,
     isExpired: IsExpired.inference_using_bounds,
@@ -533,7 +558,7 @@ class ExperimentalFeatures {
   );
 
   static final inline_class = ExperimentalFeature(
-    index: 20,
+    index: 21,
     enableString: EnableString.inline_class,
     isEnabledByDefault: IsEnabledByDefault.inline_class,
     isExpired: IsExpired.inline_class,
@@ -544,7 +569,7 @@ class ExperimentalFeatures {
   );
 
   static final macros = ExperimentalFeature(
-    index: 21,
+    index: 22,
     enableString: EnableString.macros,
     isEnabledByDefault: IsEnabledByDefault.macros,
     isExpired: IsExpired.macros,
@@ -555,7 +580,7 @@ class ExperimentalFeatures {
   );
 
   static final named_arguments_anywhere = ExperimentalFeature(
-    index: 22,
+    index: 23,
     enableString: EnableString.named_arguments_anywhere,
     isEnabledByDefault: IsEnabledByDefault.named_arguments_anywhere,
     isExpired: IsExpired.named_arguments_anywhere,
@@ -566,7 +591,7 @@ class ExperimentalFeatures {
   );
 
   static final native_assets = ExperimentalFeature(
-    index: 23,
+    index: 24,
     enableString: EnableString.native_assets,
     isEnabledByDefault: IsEnabledByDefault.native_assets,
     isExpired: IsExpired.native_assets,
@@ -577,7 +602,7 @@ class ExperimentalFeatures {
   );
 
   static final non_nullable = ExperimentalFeature(
-    index: 24,
+    index: 25,
     enableString: EnableString.non_nullable,
     isEnabledByDefault: IsEnabledByDefault.non_nullable,
     isExpired: IsExpired.non_nullable,
@@ -588,7 +613,7 @@ class ExperimentalFeatures {
   );
 
   static final nonfunction_type_aliases = ExperimentalFeature(
-    index: 25,
+    index: 26,
     enableString: EnableString.nonfunction_type_aliases,
     isEnabledByDefault: IsEnabledByDefault.nonfunction_type_aliases,
     isExpired: IsExpired.nonfunction_type_aliases,
@@ -599,7 +624,7 @@ class ExperimentalFeatures {
   );
 
   static final null_aware_elements = ExperimentalFeature(
-    index: 26,
+    index: 27,
     enableString: EnableString.null_aware_elements,
     isEnabledByDefault: IsEnabledByDefault.null_aware_elements,
     isExpired: IsExpired.null_aware_elements,
@@ -610,7 +635,7 @@ class ExperimentalFeatures {
   );
 
   static final patterns = ExperimentalFeature(
-    index: 27,
+    index: 28,
     enableString: EnableString.patterns,
     isEnabledByDefault: IsEnabledByDefault.patterns,
     isExpired: IsExpired.patterns,
@@ -621,7 +646,7 @@ class ExperimentalFeatures {
   );
 
   static final primary_constructors = ExperimentalFeature(
-    index: 28,
+    index: 29,
     enableString: EnableString.primary_constructors,
     isEnabledByDefault: IsEnabledByDefault.primary_constructors,
     isExpired: IsExpired.primary_constructors,
@@ -632,7 +657,7 @@ class ExperimentalFeatures {
   );
 
   static final private_named_parameters = ExperimentalFeature(
-    index: 29,
+    index: 30,
     enableString: EnableString.private_named_parameters,
     isEnabledByDefault: IsEnabledByDefault.private_named_parameters,
     isExpired: IsExpired.private_named_parameters,
@@ -644,7 +669,7 @@ class ExperimentalFeatures {
   );
 
   static final promotion_chain_intersection_join = ExperimentalFeature(
-    index: 30,
+    index: 31,
     enableString: EnableString.promotion_chain_intersection_join,
     isEnabledByDefault: IsEnabledByDefault.promotion_chain_intersection_join,
     isExpired: IsExpired.promotion_chain_intersection_join,
@@ -655,7 +680,7 @@ class ExperimentalFeatures {
   );
 
   static final receiver_type_inference = ExperimentalFeature(
-    index: 31,
+    index: 32,
     enableString: EnableString.receiver_type_inference,
     isEnabledByDefault: IsEnabledByDefault.receiver_type_inference,
     isExpired: IsExpired.receiver_type_inference,
@@ -666,7 +691,7 @@ class ExperimentalFeatures {
   );
 
   static final record_use = ExperimentalFeature(
-    index: 32,
+    index: 33,
     enableString: EnableString.record_use,
     isEnabledByDefault: IsEnabledByDefault.record_use,
     isExpired: IsExpired.record_use,
@@ -677,7 +702,7 @@ class ExperimentalFeatures {
   );
 
   static final records = ExperimentalFeature(
-    index: 33,
+    index: 34,
     enableString: EnableString.records,
     isEnabledByDefault: IsEnabledByDefault.records,
     isExpired: IsExpired.records,
@@ -687,8 +712,19 @@ class ExperimentalFeatures {
     channels: ["stable", "beta", "dev", "main"],
   );
 
+  static final remove_old_function_syntax = ExperimentalFeature(
+    index: 35,
+    enableString: EnableString.remove_old_function_syntax,
+    isEnabledByDefault: IsEnabledByDefault.remove_old_function_syntax,
+    isExpired: IsExpired.remove_old_function_syntax,
+    documentation: 'Remove the old syntax for function-typed parameters and function typedefs.',
+    experimentalReleaseVersion: null,
+    releaseVersion: null,
+    channels: ["stable", "beta", "dev", "main"],
+  );
+
   static final sealed_class = ExperimentalFeature(
-    index: 34,
+    index: 36,
     enableString: EnableString.sealed_class,
     isEnabledByDefault: IsEnabledByDefault.sealed_class,
     isExpired: IsExpired.sealed_class,
@@ -699,7 +735,7 @@ class ExperimentalFeatures {
   );
 
   static final set_literals = ExperimentalFeature(
-    index: 35,
+    index: 37,
     enableString: EnableString.set_literals,
     isEnabledByDefault: IsEnabledByDefault.set_literals,
     isExpired: IsExpired.set_literals,
@@ -710,7 +746,7 @@ class ExperimentalFeatures {
   );
 
   static final single_combinators = ExperimentalFeature(
-    index: 36,
+    index: 38,
     enableString: EnableString.single_combinators,
     isEnabledByDefault: IsEnabledByDefault.single_combinators,
     isExpired: IsExpired.single_combinators,
@@ -721,7 +757,7 @@ class ExperimentalFeatures {
   );
 
   static final sound_flow_analysis = ExperimentalFeature(
-    index: 37,
+    index: 39,
     enableString: EnableString.sound_flow_analysis,
     isEnabledByDefault: IsEnabledByDefault.sound_flow_analysis,
     isExpired: IsExpired.sound_flow_analysis,
@@ -732,7 +768,7 @@ class ExperimentalFeatures {
   );
 
   static final spread_collections = ExperimentalFeature(
-    index: 38,
+    index: 40,
     enableString: EnableString.spread_collections,
     isEnabledByDefault: IsEnabledByDefault.spread_collections,
     isExpired: IsExpired.spread_collections,
@@ -743,7 +779,7 @@ class ExperimentalFeatures {
   );
 
   static final static_extensions = ExperimentalFeature(
-    index: 39,
+    index: 41,
     enableString: EnableString.static_extensions,
     isEnabledByDefault: IsEnabledByDefault.static_extensions,
     isExpired: IsExpired.static_extensions,
@@ -754,7 +790,7 @@ class ExperimentalFeatures {
   );
 
   static final super_parameters = ExperimentalFeature(
-    index: 40,
+    index: 42,
     enableString: EnableString.super_parameters,
     isEnabledByDefault: IsEnabledByDefault.super_parameters,
     isExpired: IsExpired.super_parameters,
@@ -765,7 +801,7 @@ class ExperimentalFeatures {
   );
 
   static final test_experiment = ExperimentalFeature(
-    index: 41,
+    index: 43,
     enableString: EnableString.test_experiment,
     isEnabledByDefault: IsEnabledByDefault.test_experiment,
     isExpired: IsExpired.test_experiment,
@@ -776,7 +812,7 @@ class ExperimentalFeatures {
   );
 
   static final this_promotion = ExperimentalFeature(
-    index: 42,
+    index: 44,
     enableString: EnableString.this_promotion,
     isEnabledByDefault: IsEnabledByDefault.this_promotion,
     isExpired: IsExpired.this_promotion,
@@ -787,7 +823,7 @@ class ExperimentalFeatures {
   );
 
   static final triple_shift = ExperimentalFeature(
-    index: 43,
+    index: 45,
     enableString: EnableString.triple_shift,
     isEnabledByDefault: IsEnabledByDefault.triple_shift,
     isExpired: IsExpired.triple_shift,
@@ -798,7 +834,7 @@ class ExperimentalFeatures {
   );
 
   static final unnamed_libraries = ExperimentalFeature(
-    index: 44,
+    index: 46,
     enableString: EnableString.unnamed_libraries,
     isEnabledByDefault: IsEnabledByDefault.unnamed_libraries,
     isExpired: IsExpired.unnamed_libraries,
@@ -809,7 +845,7 @@ class ExperimentalFeatures {
   );
 
   static final unquoted_imports = ExperimentalFeature(
-    index: 45,
+    index: 47,
     enableString: EnableString.unquoted_imports,
     isEnabledByDefault: IsEnabledByDefault.unquoted_imports,
     isExpired: IsExpired.unquoted_imports,
@@ -820,7 +856,7 @@ class ExperimentalFeatures {
   );
 
   static final variance = ExperimentalFeature(
-    index: 46,
+    index: 48,
     enableString: EnableString.variance,
     isEnabledByDefault: IsEnabledByDefault.variance,
     isExpired: IsExpired.variance,
@@ -831,7 +867,7 @@ class ExperimentalFeatures {
   );
 
   static final wildcard_variables = ExperimentalFeature(
-    index: 47,
+    index: 49,
     enableString: EnableString.wildcard_variables,
     isEnabledByDefault: IsEnabledByDefault.wildcard_variables,
     isExpired: IsExpired.wildcard_variables,
@@ -854,6 +890,9 @@ class IsEnabledByDefault {
 
   /// Default state of the experiment "class-modifiers"
   static const bool class_modifiers = true;
+
+  /// Default state of the experiment "closure-creation-order"
+  static const bool closure_creation_order = false;
 
   /// Default state of the experiment "const-functions"
   static const bool const_functions = false;
@@ -948,6 +987,9 @@ class IsEnabledByDefault {
   /// Default state of the experiment "records"
   static const bool records = true;
 
+  /// Default state of the experiment "remove-old-function-syntax"
+  static const bool remove_old_function_syntax = false;
+
   /// Default state of the experiment "sealed-class"
   static const bool sealed_class = true;
 
@@ -1003,6 +1045,9 @@ class IsExpired {
 
   /// Expiration status of the experiment "class-modifiers"
   static const bool class_modifiers = true;
+
+  /// Expiration status of the experiment "closure-creation-order"
+  static const bool closure_creation_order = false;
 
   /// Expiration status of the experiment "const-functions"
   static const bool const_functions = false;
@@ -1097,6 +1142,9 @@ class IsExpired {
   /// Expiration status of the experiment "records"
   static const bool records = true;
 
+  /// Expiration status of the experiment "remove-old-function-syntax"
+  static const bool remove_old_function_syntax = false;
+
   /// Expiration status of the experiment "sealed-class"
   static const bool sealed_class = true;
 
@@ -1150,6 +1198,10 @@ mixin _CurrentState {
 
   /// Current state for the flag "class-modifiers"
   bool get class_modifiers => isEnabled(ExperimentalFeatures.class_modifiers);
+
+  /// Current state for the flag "closure-creation-order"
+  bool get closure_creation_order =>
+      isEnabled(ExperimentalFeatures.closure_creation_order);
 
   /// Current state for the flag "const-functions"
   bool get const_functions => isEnabled(ExperimentalFeatures.const_functions);
@@ -1260,6 +1312,10 @@ mixin _CurrentState {
 
   /// Current state for the flag "records"
   bool get records => isEnabled(ExperimentalFeatures.records);
+
+  /// Current state for the flag "remove-old-function-syntax"
+  bool get remove_old_function_syntax =>
+      isEnabled(ExperimentalFeatures.remove_old_function_syntax);
 
   /// Current state for the flag "sealed-class"
   bool get sealed_class => isEnabled(ExperimentalFeatures.sealed_class);

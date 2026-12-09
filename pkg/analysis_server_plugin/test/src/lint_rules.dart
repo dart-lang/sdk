@@ -4,12 +4,36 @@
 
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_handler.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
+
+// ignore: experimental_member_use
+class LibraryEndRule extends AnalysisRule implements LibraryEndHandler {
+  static const LintCode code = LintCode(
+    'library_end',
+    'Library end message',
+    uniqueName: 'LintCode.library_end',
+  );
+
+  new() : super(name: 'library_end', description: 'Library end desc');
+
+  @override
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  // ignore: experimental_member_use
+  RuleHandler? createHandler(RuleContext context) => this;
+
+  @override
+  void handleLibraryEnd() {
+    reportAtOffset(0, 0);
+  }
+}
 
 class NeedsPackageRule extends AnalysisRule {
   static const LintCode code = LintCode(
@@ -156,6 +180,29 @@ class NoDoublesRule extends AnalysisRule {
   ) {
     var visitor = _NoDoublesVisitor(this);
     registry.addDoubleLiteral(this, visitor);
+  }
+}
+
+// ignore: experimental_member_use
+class NoNullsRule extends AnalysisRule implements NullLiteralHandler {
+  static const LintCode code = LintCode(
+    'no_nulls',
+    'No nulls message',
+    uniqueName: 'LintCode.no_nulls',
+  );
+
+  new() : super(name: 'no_nulls', description: 'No nulls desc');
+
+  @override
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  // ignore: experimental_member_use
+  RuleHandler? createHandler(RuleContext context) => this;
+
+  @override
+  void handleNullLiteral(NullLiteral node) {
+    reportAtNode(node);
   }
 }
 

@@ -86,6 +86,17 @@ class C {}
 ''');
   }
 
+  test_markdown_referenceLink_indexOperator() async {
+    // Link labels cannot contain unescaped brackets, so the last line is not
+    // a link reference definition, and does not define `A.[]`.
+    await assertDiagnosticsFromMarkup(r'''
+/// See [[!A.[]!]].
+///
+/// [A.[]]: https://example.com
+class C {}
+''');
+  }
+
   test_markdown_referenceLink_onePeriod() async {
     await assertNoDiagnostics(r'''
 /// A link to [Sha256.Sha256][rfc] hash function.
@@ -113,11 +124,61 @@ class C {}
 ''');
   }
 
+  test_markdown_referenceLink_shortcut_question() async {
+    await assertNoDiagnostics(r'''
+/// A link to [rfc?] hash function.
+///
+/// [rfc?]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
   test_markdown_referenceLink_shortcut_twoPeriods() async {
     await assertNoDiagnostics(r'''
 /// A link to [rfc.rfc.rfc][] hash function.
 ///
 /// [rfc.rfc.rfc]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_typeArguments() async {
+    await assertNoDiagnostics(r'''
+/// A link to [rfc<rfc>], [rfc<rfc,rfc>], and [rfc<rfc, rfc>].
+///
+/// [rfc<rfc>]: http://tools.ietf.org/html/rfc6234
+/// [rfc<rfc,rfc>]: http://tools.ietf.org/html/rfc6234
+/// [rfc<rfc, rfc>]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_typeArguments_differentSpacing() async {
+    // CommonMark collapses runs of whitespace in link labels but does not
+    // remove it, so `[rfc<rfc, rfc>]` does not match the `[rfc<rfc,rfc>]:`
+    // definition, is not a link, and the unresolved `rfc` is reported.
+    await assertDiagnosticsFromMarkup(r'''
+/// A link to [[!rfc!]<rfc, rfc>].
+///
+/// [rfc<rfc,rfc>]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_typeArguments_twoPeriods() async {
+    await assertNoDiagnostics(r'''
+/// A link to [a.b.c<d>].
+///
+/// [a.b.c<d>]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_whitespaceNotRemoved() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// See [Foo Bar] and [[!FooBar!]].
+///
+/// [Foo Bar]: https://example.com
 class C {}
 ''');
   }
@@ -134,6 +195,36 @@ class C {}
   test_null() async {
     await assertDiagnosticsFromMarkup(r'''
 /// [[!null!]]
+class C {}
+''');
+  }
+
+  test_operator_defined() async {
+    await assertNoDiagnostics(r'''
+class C {
+  /// [operator +]
+  int operator +(int other) => 0;
+}
+''');
+  }
+
+  test_operator_index_prefixed_unknown() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// Text [[!C.[]!]].
+class C {}
+''');
+  }
+
+  test_operator_prefixed_undefined() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// [[!C.operator +!]]
+class C {}
+''');
+  }
+
+  test_operator_undefined() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// [operator [!+!]]
 class C {}
 ''');
   }

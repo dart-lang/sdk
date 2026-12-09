@@ -126,6 +126,16 @@ FutureOr<Handler> defaultHandler({
     return devtoolsStaticAssetHandler(request);
   }
 
+  bool isAllowedOrigin(String origin) {
+    return validation.isAllowedOrigin(
+      origin,
+      allowedUris: [
+        if (dds?.uri case final uri?) uri,
+        if (serverUri case final uri?) uri,
+      ],
+    );
+  }
+
   // Support DevTools client-server interface via SSE.
   // Note: the handler path needs to match the full *original* path, not the
   // current request URL (we remove '/devtools' in the initial router but we
@@ -134,6 +144,11 @@ FutureOr<Handler> defaultHandler({
   final devToolsApiHandler = SseHandler(
     Uri.parse(devToolsSseHandlerPath),
     keepAlive: sseKeepAlive,
+    originCheck: (origin) =>
+        (dds != null
+            ? dds.disableServiceOriginCheck
+            : disableServiceOriginCheck) ||
+        isAllowedOrigin(origin),
   );
 
   clientManager ??= ClientManager(requestNotificationPermissions: false);
@@ -144,16 +159,6 @@ FutureOr<Handler> defaultHandler({
       enableLogging: dds?.shouldLogRequests ?? false,
     ),
   );
-
-  bool isAllowedOrigin(String origin) {
-    return validation.isAllowedOrigin(
-      origin,
-      allowedUris: [
-        if (dds?.uri case final uri?) uri,
-        if (serverUri case final uri?) uri,
-      ],
-    );
-  }
 
   bool isAllowedHost(String hostHeader) {
     return validation.isAllowedHost(
@@ -189,8 +194,17 @@ FutureOr<Handler> defaultHandler({
       // to, even though such a request's Host header legitimately matches
       // this server (Host reflects the request's destination, not the page
       // that issued it, so the check above does not protect against this).
+      // Browsers omit Origin on no-CORS GET requests (e.g. <img>, <script>,
+      // fetch(mode: 'no-cors')), so fall back to Sec-Fetch-Site when Origin
+      // is absent.
       final origin = request.headers['Origin'];
-      if (origin != null && !isAllowedOrigin(origin)) {
+      if (origin != null) {
+        if (!isAllowedOrigin(origin)) {
+          return Response.forbidden('forbidden origin');
+        }
+      } else if (!validation.isAllowedSecFetchSite(
+        request.headers[validation.secFetchSiteHeader],
+      )) {
         return Response.forbidden('forbidden origin');
       }
     }
@@ -230,6 +244,21 @@ FutureOr<Handler> defaultHandler({
   };
 }
 
+/// Describes a failure to read the DevTools asset [file].
+///
+/// A DevTools build that is absent from the SDK is the common case. The
+/// exception on its own does not say so, and for a request to the DevTools
+/// root request.url.path is empty, so a 404 that quotes the request path
+/// names nothing at all.
+String _readFailureMessage(File file, Object error) {
+  final directory = file.parent;
+  if (!directory.existsSync()) {
+    return 'Could not read ${file.path}: ${directory.path} does not exist. '
+        'Has DevTools been built into this SDK?';
+  }
+  return 'Could not read ${file.path}: $error';
+}
+
 /// Serves [file] for all requests.
 ///
 /// For files with [contentType] 'text/html' and a provided [baseHref] value,
@@ -254,9 +283,7 @@ Future<Response> _serveStaticFile(
       try {
         fileBytes = file.readAsBytesSync();
       } catch (e) {
-        return Response.notFound(
-          'could not read file as bytes: ${request.url.path}',
-        );
+        return Response.notFound(_readFailureMessage(file, e));
       }
     }
     return Response.ok(fileBytes, headers: headers);
@@ -266,9 +293,7 @@ Future<Response> _serveStaticFile(
   try {
     contents = file.readAsStringSync();
   } catch (e) {
-    return Response.notFound(
-      'could not read file as String: ${request.url.path}',
-    );
+    return Response.notFound(_readFailureMessage(file, e));
   }
 
   if (baseHref != null) {

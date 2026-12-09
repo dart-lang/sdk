@@ -142,6 +142,75 @@ ObjectPattern
 ''');
   }
 
+  test_class_generic_withTypeArguments_annotationInTypeArgument() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A(int _);
+}
+
+void f(Object? x) {
+  if (x case List<(@A(0) int,)>()) {}
+}
+''');
+    var node = result.findNode.singleGuardedPattern.pattern;
+    assertResolvedNodeText(node, r'''
+ObjectPattern
+  type: NamedType
+    name: List
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        RecordTypeAnnotation
+          leftParenthesis: (
+          positionalFields
+            RecordTypeAnnotationPositionalField
+              metadata
+                Annotation
+                  atSign: @
+                  expression: TypeQualifiedConstructorInvocation
+                    constructorReference: ConstructorReference2
+                      typeReference: ConstructorTypeReference
+                        name: A
+                        element: <testLibrary>::@class::A
+                        type: A
+                      element: <testLibrary>::@class::A::@constructor::new
+                    argumentList: ArgumentList
+                      leftParenthesis: (
+                      arguments2
+                        IntegerLiteral
+                          literal: 0
+                          correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                          staticType: int
+                      rightParenthesis: )
+                    staticType: A
+                  name: SimpleIdentifier
+                    token: A
+                    element: <testLibrary>::@class::A
+                    staticType: null
+                  arguments: ArgumentList
+                    leftParenthesis: (
+                    arguments
+                      IntegerLiteral
+                        literal: 0
+                        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                        staticType: int
+                    rightParenthesis: )
+                  element: <testLibrary>::@class::A::@constructor::new
+              type: NamedType
+                name: int
+                element: dart:core::@class::int
+                type: int
+          rightParenthesis: )
+          type: (int,)
+      rightBracket: >
+    element: dart:core::@class::List
+    type: List<(int,)>
+  leftParenthesis: (
+  rightParenthesis: )
+  matchedValueType: Object?
+''');
+  }
+
   test_class_generic_withTypeArguments_hasName_variable_untyped() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 abstract class A<T> {
@@ -1309,7 +1378,7 @@ PatternVariableDeclaration
     rightParenthesis: )
     matchedValueType: A<int>
   equals: =
-  expression2: ConstructorInvocation
+  expression2: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
@@ -1385,7 +1454,7 @@ PatternVariableDeclaration
     rightParenthesis: )
     matchedValueType: A<dynamic>
   equals: =
-  expression2: ConstructorInvocation
+  expression2: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference

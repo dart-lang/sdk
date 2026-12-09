@@ -521,6 +521,7 @@ class A {}
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 import 'package:aaa/a.dart';
 
@@ -1100,6 +1101,7 @@ class C {}
 ''');
 
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 import 'package:meta/meta.dart';
 import 'package:aaa/a.dart';
 

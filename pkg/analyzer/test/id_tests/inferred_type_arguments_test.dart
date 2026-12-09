@@ -61,7 +61,7 @@ class _InferredTypeArgumentsDataExtractor
   List<DartType>? computeNodeValue(Id id, AstNode node) {
     TypeArgumentList? typeArguments;
     List<DartType> typeArgumentTypes;
-    if (node is ConstructorInvocation) {
+    if (node is TypeQualifiedConstructorInvocation) {
       typeArguments = node.constructorReference.typeReference.typeArguments;
       typeArgumentTypes = (node.staticType as InterfaceType).typeArguments;
     } else if (node is FunctionInvocation) {

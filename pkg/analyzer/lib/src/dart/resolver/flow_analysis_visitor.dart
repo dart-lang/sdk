@@ -8,7 +8,7 @@ library;
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_log.dart';
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_operations.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/type_analyzer.dart'
     show TypeAnalyzerOptions;
 import 'package:_fe_analyzer_shared/src/type_inference/type_analyzer_operations.dart';
@@ -58,9 +58,9 @@ class FlowAnalysisDataForTesting {
   /// information that was computed for it.
   final Map<
     AstNode,
-    AssignedVariablesForTesting<AstNode, PromotableElementImpl>
+    FlowAnalysisPrePassForTesting<AstNode, PromotableElementImpl>
   >
-  assignedVariables = {};
+  flowAnalysisPrePass = {};
 
   /// For each expression that led to an error because it was not promoted, a
   /// string describing the reason it was not promoted.
@@ -81,7 +81,7 @@ class FlowAnalysisHelper {
   final TypeSystemOperations typeOperations;
 
   /// Precomputed sets of potentially assigned variables.
-  AssignedVariables<AstNodeImpl, PromotableElementImpl>? assignedVariables;
+  FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>? flowAnalysisPrePass;
 
   /// The result for post-resolution stages of analysis, for testing only.
   final FlowAnalysisDataForTesting? dataForTesting;
@@ -177,6 +177,32 @@ class FlowAnalysisHelper {
     }
   }
 
+  /// Computes the [FlowAnalysisPrePass] map for the given [node].
+  FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
+  computeFlowAnalysisPrePass(
+    AstNodeImpl node,
+    List<FormalParameterElementImpl>? parameters, {
+    bool retainDataForTesting = false,
+    void Function(AstVisitor2<Object?> visitor)? visit,
+  }) {
+    FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
+    flowAnalysisPrePass = retainDataForTesting
+        ? FlowAnalysisPrePassForTesting()
+        : FlowAnalysisPrePass();
+    var flowAnalysisPrePassVisitor = _FlowAnalysisPrePassVisitor(
+      flowAnalysisPrePass,
+      typeAnalyzerOptions: typeAnalyzerOptions,
+    );
+    flowAnalysisPrePassVisitor._declareParameters(parameters);
+    if (visit != null) {
+      visit(flowAnalysisPrePassVisitor);
+    } else {
+      node.visitChildren2(flowAnalysisPrePassVisitor);
+    }
+    flowAnalysisPrePass.finish();
+    return flowAnalysisPrePass;
+  }
+
   void continueStatement(ContinueStatement node) {
     var target = getLabelTarget(node, node.label?.element, isBreak: false);
     flow!.handleContinue(target, offset: node.semicolon.offset);
@@ -253,16 +279,16 @@ class FlowAnalysisHelper {
     assert(flow == null);
     assert(_flowAnalysisRoot == null);
     _flowAnalysisRoot = node;
-    assignedVariables = computeAssignedVariables(
+    flowAnalysisPrePass = computeFlowAnalysisPrePass(
       node,
       parameters,
       retainDataForTesting: dataForTesting != null,
       visit: visit,
     );
     if (dataForTesting != null) {
-      dataForTesting!.assignedVariables[node] =
-          assignedVariables
-              as AssignedVariablesForTesting<
+      dataForTesting!.flowAnalysisPrePass[node] =
+          flowAnalysisPrePass
+              as FlowAnalysisPrePassForTesting<
                 AstNodeImpl,
                 PromotableElementImpl
               >;
@@ -275,7 +301,7 @@ class FlowAnalysisHelper {
             PromotableElementImpl
           >(
             typeOperations,
-            assignedVariables!,
+            flowAnalysisPrePass!,
             typeAnalyzerOptions: typeAnalyzerOptions,
             enableLog: enableLog,
           )
@@ -297,7 +323,7 @@ class FlowAnalysisHelper {
     // cascading failures.
     var flow = this.flow;
     this.flow = null;
-    assignedVariables = null;
+    flowAnalysisPrePass = null;
     var flowAnalysisRoot = _flowAnalysisRoot;
     _flowAnalysisRoot = null;
 
@@ -452,29 +478,6 @@ class FlowAnalysisHelper {
     var result = operation();
     flowAnalysisRoot_exit();
     return result;
-  }
-
-  /// Computes the [AssignedVariables] map for the given [node].
-  static AssignedVariables<AstNodeImpl, PromotableElementImpl>
-  computeAssignedVariables(
-    AstNodeImpl node,
-    List<FormalParameterElementImpl>? parameters, {
-    bool retainDataForTesting = false,
-    void Function(AstVisitor2<Object?> visitor)? visit,
-  }) {
-    AssignedVariables<AstNodeImpl, PromotableElementImpl> assignedVariables =
-        retainDataForTesting
-        ? AssignedVariablesForTesting()
-        : AssignedVariables();
-    var assignedVariablesVisitor = _AssignedVariablesVisitor(assignedVariables);
-    assignedVariablesVisitor._declareParameters(parameters);
-    if (visit != null) {
-      visit(assignedVariablesVisitor);
-    } else {
-      node.visitChildren2(assignedVariablesVisitor);
-    }
-    assignedVariables.finish();
-    return assignedVariables;
   }
 
   /// Return the target of the `break` or `continue` statement with the
@@ -1092,10 +1095,12 @@ class TypeSystemOperations
 
 /// The visitor that gathers local variables that are potentially assigned
 /// in corresponding statements, such as loops, `switch` and `try`.
-class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
-  final AssignedVariables<AstNode, PromotableElementImpl> assignedVariables;
+class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
+  final FlowAnalysisPrePass<AstNode, PromotableElementImpl> flowAnalysisPrePass;
 
-  new(this.assignedVariables);
+  final TypeAnalyzerOptions typeAnalyzerOptions;
+
+  new(this.flowAnalysisPrePass, {required this.typeAnalyzerOptions});
 
   @override
   void visitAnonymousMethodInvocation(AnonymousMethodInvocation node) {
@@ -1105,7 +1110,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
       for (var parameter in parameters.allFormalParameters) {
         var element = parameter.declaredFragment?.element;
         if (element is FormalParameterElementImpl) {
-          assignedVariables.declare(element);
+          flowAnalysisPrePass.declare(element);
         }
       }
       parameters.accept2(this);
@@ -1114,10 +1119,23 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitArgumentList(ArgumentList node) {
+    super.visitArgumentList(node);
+    for (var argument in node.arguments2) {
+      var value = argument.argumentExpression2.unParenthesized2;
+      if (value is FunctionExpression) {
+        flowAnalysisPrePass.recordFunctionLiteralArgument(
+          flowAnalysisPrePass.getInfoForNode(value),
+        );
+      }
+    }
+  }
+
+  @override
   void visitAssignedVariablePattern(AssignedVariablePattern node) {
     var element = node.element;
     if (element is PromotableElementImpl) {
-      assignedVariables.write(element);
+      flowAnalysisPrePass.write(element);
     }
   }
 
@@ -1128,7 +1146,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
       node.stackTraceParameter,
     ]) {
       if (identifier != null) {
-        assignedVariables.declare(identifier.declaredFragment!.element);
+        flowAnalysisPrePass.declare(identifier.declaredFragment!.element);
       }
     }
     super.visitCatchClause(node);
@@ -1146,10 +1164,17 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitConditionalExpression(ConditionalExpression node) {
     node.condition2.accept2(this);
-    assignedVariables.beginNode();
+    // The "then" and "else" branches are mutually exclusive (see
+    // [FlowAnalysisPrePass.beginExclusiveGroup]). Since the "else" branch is
+    // last, it doesn't need to be marked as an arm.
+    flowAnalysisPrePass.beginExclusiveGroup();
+    flowAnalysisPrePass.beginNode();
+    flowAnalysisPrePass.beginArm();
     node.thenExpression2.accept2(this);
-    assignedVariables.endNode(node);
+    flowAnalysisPrePass.endArm();
+    flowAnalysisPrePass.endNode(node);
     node.elseExpression2.accept2(this);
+    flowAnalysisPrePass.endExclusiveGroup();
   }
 
   @override
@@ -1165,9 +1190,9 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
 
   @override
   void visitDoStatement(DoStatement node) {
-    assignedVariables.beginNode();
+    flowAnalysisPrePass.beginNode();
     super.visitDoStatement(node);
-    assignedVariables.endNode(node);
+    flowAnalysisPrePass.endNode(node, isLoop: true);
   }
 
   @override
@@ -1187,11 +1212,11 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
 
   @override
   void visitFunctionExpression(covariant FunctionExpressionImpl node) {
-    assignedVariables.beginNode();
+    flowAnalysisPrePass.beginNode();
     var element = node.declaredFragment!.element;
     _declareParameters(element.formalParameters);
     super.visitFunctionExpression(node);
-    assignedVariables.endNode(node, isClosureOrLateVariableInitializer: true);
+    flowAnalysisPrePass.endNode(node, isClosureOrLateVariableInitializer: true);
   }
 
   @override
@@ -1207,9 +1232,9 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitIfNull(IfNull node) {
     node.leftOperand.accept2(this);
-    assignedVariables.beginNode();
+    flowAnalysisPrePass.beginNode();
     node.rightOperand.accept2(this);
-    assignedVariables.endNode(node);
+    flowAnalysisPrePass.endNode(node);
   }
 
   @override
@@ -1239,21 +1264,35 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   void visitLocalFunctionDeclaration(
     covariant LocalFunctionDeclarationImpl node,
   ) {
-    assignedVariables.beginNode();
+    // The metadata and return type are resolved in the enclosing function,
+    // before the local function's own flow analysis begins (see
+    // [TypeAnalyzer.visitLocalFunctionDeclaration]). In valid code, they
+    // contain only constant expressions, but in invalid code they may contain
+    // writes, closures, and suspension points, which need to be visited outside
+    // the local function's node.
+    node.documentationComment?.accept2(this);
+    node.metadata.accept2(this);
+    node.returnType?.accept2(this);
+    flowAnalysisPrePass.beginNode();
     var element = node.declaredFragment!.element;
     _declareParameters(element.formalParameters);
-    super.visitLocalFunctionDeclaration(node);
-    assignedVariables.endNode(node, isClosureOrLateVariableInitializer: true);
+    node.typeParameters?.accept2(this);
+    node.formalParameters.accept2(this);
+    node.body.accept2(this);
+    flowAnalysisPrePass.endNode(node, isClosureOrLateVariableInitializer: true);
   }
 
   @override
   void visitLocalVariable(covariant LocalVariableImpl node) {
     var declaredElement = node.declaredFragment!.element;
-    assignedVariables.declare(declaredElement);
+    flowAnalysisPrePass.declare(declaredElement);
     if (declaredElement.isLate && node.initializer != null) {
-      assignedVariables.beginNode();
+      flowAnalysisPrePass.beginNode();
       super.visitLocalVariable(node);
-      assignedVariables.endNode(node, isClosureOrLateVariableInitializer: true);
+      flowAnalysisPrePass.endNode(
+        node,
+        isClosureOrLateVariableInitializer: true,
+      );
     } else {
       super.visitLocalVariable(node);
     }
@@ -1262,9 +1301,9 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitLogicalAnd(LogicalAnd node) {
     node.leftOperand.accept2(this);
-    assignedVariables.beginNode();
+    flowAnalysisPrePass.beginNode();
     node.rightOperand.accept2(this);
-    assignedVariables.endNode(node);
+    flowAnalysisPrePass.endNode(node);
   }
 
   @override
@@ -1278,11 +1317,20 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitPatternAssignment(PatternAssignment node) {
+    // The writes performed by the pattern happen after the expression is
+    // evaluated, so visit the expression first (see
+    // [FlowAnalysisPrePass.writtenAfter]).
+    node.expression2.accept2(this);
+    node.pattern.accept2(this);
+  }
+
+  @override
   void visitPatternVariableDeclaration(
     covariant PatternVariableDeclarationImpl node,
   ) {
     for (var variable in node.elements) {
-      assignedVariables.declare(variable);
+      flowAnalysisPrePass.declare(variable);
     }
     super.visitPatternVariableDeclaration(node);
   }
@@ -1296,21 +1344,33 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   void visitSwitchExpression(covariant SwitchExpressionImpl node) {
     node.expression2.accept2(this);
 
+    // The case bodies are mutually exclusive (see
+    // [FlowAnalysisPrePass.beginExclusiveGroup]).
+    flowAnalysisPrePass.beginExclusiveGroup();
     for (var case_ in node.cases) {
       var guardedPattern = case_.guardedPattern;
       var variables = guardedPattern.variables;
       for (var variable in variables.values) {
-        assignedVariables.declare(variable);
+        flowAnalysisPrePass.declare(variable);
       }
-      case_.accept2(this);
+      guardedPattern.accept2(this);
+      // The guard is not part of the arm, since it may execute before later
+      // cases.
+      flowAnalysisPrePass.beginArm();
+      case_.expression2.accept2(this);
+      flowAnalysisPrePass.endArm();
     }
+    flowAnalysisPrePass.endExclusiveGroup();
   }
 
   @override
   void visitSwitchStatement(covariant SwitchStatementImpl node) {
     node.expression2.accept2(this);
 
-    assignedVariables.beginNode();
+    flowAnalysisPrePass.beginNode();
+    // The bodies of the member groups are mutually exclusive (see
+    // [FlowAnalysisPrePass.beginExclusiveGroup]).
+    flowAnalysisPrePass.beginExclusiveGroup();
     for (var group in node.memberGroups) {
       for (var member in group.members) {
         if (member is SwitchCaseImpl) {
@@ -1319,7 +1379,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
           var guardedPattern = member.guardedPattern;
           guardedPattern.pattern.accept2(this);
           for (var variable in guardedPattern.variables.values) {
-            assignedVariables.declare(variable);
+            flowAnalysisPrePass.declare(variable);
           }
           guardedPattern.whenClause?.accept2(this);
         }
@@ -1328,11 +1388,20 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
         // We pass `ignoreDuplicates: true` because this variable might be the
         // same as one of the variables declared earlier under a specific switch
         // case.
-        assignedVariables.declare(variable, ignoreDuplicates: true);
+        flowAnalysisPrePass.declare(variable, ignoreDuplicates: true);
       }
+      flowAnalysisPrePass.beginArm();
       group.statements.accept2(this);
+      flowAnalysisPrePass.endArm();
     }
-    assignedVariables.endNode(node);
+    flowAnalysisPrePass.endExclusiveGroup();
+    // A labeled case can be the target of a backward `continue`, so the switch
+    // statement is treated as a loop. This must match the `hasLabels` argument
+    // passed to `FlowAnalysis.switch_endAlternatives`.
+    flowAnalysisPrePass.endNode(
+      node,
+      isLoop: node.memberGroups.any((group) => group.hasLabels),
+    );
   }
 
   @override
@@ -1343,13 +1412,24 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitTryStatement(TryStatement node) {
     var finallyBlock = node.finallyBlock;
-    assignedVariables.beginNode(); // Begin info for [node].
-    assignedVariables.beginNode(); // Begin info for [node.body].
+    // The catch clauses are mutually exclusive (see
+    // [FlowAnalysisPrePass.beginExclusiveGroup]). The try body is not an arm,
+    // since a catch clause may execute after it.
+    flowAnalysisPrePass.beginExclusiveGroup();
+    flowAnalysisPrePass.beginNode(); // Begin info for [node].
+    flowAnalysisPrePass.beginNode(); // Begin info for [node.body].
     node.body.accept2(this);
-    assignedVariables.endNode(node.body);
+    flowAnalysisPrePass.endNode(node.body);
 
-    node.catchClauses.accept2(this);
-    assignedVariables.endNode(node);
+    for (var catchClause in node.catchClauses) {
+      flowAnalysisPrePass.beginArm();
+      catchClause.accept2(this);
+      flowAnalysisPrePass.endArm();
+    }
+    flowAnalysisPrePass.endNode(node);
+    // The finally block is not part of the group, since it may execute after
+    // any of the catch clauses.
+    flowAnalysisPrePass.endExclusiveGroup();
 
     finallyBlock?.accept2(this);
   }
@@ -1359,21 +1439,21 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
     covariant UnqualifiedNameExpressionImpl node,
   ) {
     if (node.scopeLookupResult?.getter case PromotableElementImpl element) {
-      assignedVariables.read(element);
+      flowAnalysisPrePass.read(element);
     }
   }
 
   @override
   void visitWhileStatement(WhileStatement node) {
-    assignedVariables.beginNode();
+    flowAnalysisPrePass.beginNode();
     super.visitWhileStatement(node);
-    assignedVariables.endNode(node);
+    flowAnalysisPrePass.endNode(node, isLoop: true);
   }
 
   void _declareParameters(List<FormalParameterElementImpl>? parameters) {
     if (parameters == null) return;
     for (var parameter in parameters) {
-      assignedVariables.declare(parameter);
+      flowAnalysisPrePass.declare(parameter);
     }
   }
 
@@ -1389,16 +1469,33 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
             forLoopParts.variables.accept2(this);
         }
 
-        assignedVariables.beginNode();
+        flowAnalysisPrePass.beginNode();
         forLoopParts.condition2?.accept2(this);
         body.accept2(this);
         forLoopParts.updaters2.accept2(this);
-        assignedVariables.endNode(node);
+        flowAnalysisPrePass.endNode(node, isLoop: true);
       case ForEachPartsImpl():
         var iterable = forLoopParts.iterable2;
 
+        // The loop variable's (or pattern's) metadata and type are resolved
+        // before the iterable (see [ForResolver]). In valid code, they contain
+        // only constant expressions, but in invalid code they may contain
+        // writes, closures, and suspension points, which need to be visited
+        // in the same order (see [FlowAnalysisPrePass.writtenAfter]). (The loop
+        // variable itself is declared below, inside the loop node.)
+        switch (forLoopParts) {
+          case ForEachPartsWithDeclarationImpl():
+            forLoopParts.loopVariable.accept2(this);
+          case ForEachPartsWithPatternImpl():
+            forLoopParts.metadata.accept2(this);
+          case ForEachPartsWithIdentifierImpl():
+            break;
+        }
+
         iterable.accept2(this);
 
+        PromotableElementImpl? implicitlyWrittenElement;
+        PromotableElementImpl? loopVariable;
         switch (forLoopParts) {
           case ForEachPartsWithIdentifierImpl():
             // Assigned-variable collection runs before expression resolution
@@ -1406,19 +1503,58 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
             // recorded the scope lookup used by this prepass.
             var element = forLoopParts.target.scopeLookupResult?.getter;
             if (element is PromotableElementImpl) {
-              assignedVariables.write(element);
+              flowAnalysisPrePass.write(element);
+              implicitlyWrittenElement = element;
             }
           case ForEachPartsWithDeclarationImpl():
-            var variable = forLoopParts.loopVariable.declaredFragment!.element;
-            assignedVariables.declare(variable);
+            loopVariable = forLoopParts.loopVariable.declaredFragment!.element;
+            // The loop variable is declared here, and then moved into the loop
+            // node (see below). This way, if the loop variable's metadata
+            // refers to the loop variable (an error, but [ScopeAnalyzer]
+            // resolves it to the loop variable anyway), the reference is
+            // moved into the loop node too.
+            flowAnalysisPrePass.declare(loopVariable);
           case ForEachPartsWithPatternImpl():
+            if (!typeAnalyzerOptions.closureCreationOrderEnabled) {
+              // Without the "closure-creation-order" feature, the pattern's
+              // variables are declared outside the loop node, so the pattern
+              // is visited outside it too.
+              forLoopParts.pattern.accept2(this);
+            }
+            // The pattern's variables are declared here. With the
+            // "closure-creation-order" feature, they're then moved into the
+            // loop node (see below). This way, if the metadata refers to one
+            // of them (an error, but [ScopeAnalyzer] resolves it to the
+            // pattern variable anyway), the reference is moved into the loop
+            // node too.
             for (var variable in forLoopParts.variables) {
-              assignedVariables.declare(variable);
+              flowAnalysisPrePass.declare(variable);
             }
         }
-        assignedVariables.beginNode();
+        flowAnalysisPrePass.beginNode();
+        if (loopVariable != null) {
+          // The loop variable is declared inside the loop node, since each
+          // iteration gets a fresh copy of it.
+          flowAnalysisPrePass.moveDeclarationIntoCurrentNode(loopVariable);
+        }
+        if (typeAnalyzerOptions.closureCreationOrderEnabled &&
+            forLoopParts is ForEachPartsWithPatternImpl) {
+          // With the "closure-creation-order" feature, the pattern's variables
+          // are declared inside the loop node, since each iteration gets fresh
+          // copies of them.
+          for (var variable in forLoopParts.variables) {
+            flowAnalysisPrePass.moveDeclarationIntoCurrentNode(variable);
+          }
+          forLoopParts.pattern.accept2(this);
+        }
         body.accept2(this);
-        assignedVariables.endNode(node);
+        flowAnalysisPrePass.endNode(node, isLoop: true);
+        if (implicitlyWrittenElement != null) {
+          flowAnalysisPrePass.recordImplicitLoopWrite(
+            flowAnalysisPrePass.getInfoForNode(node),
+            implicitlyWrittenElement,
+          );
+        }
     }
   }
 
@@ -1429,7 +1565,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
       // recorded the scope lookup used by this prepass.
       var element = target.scopeLookupResult?.getter;
       if (element is PromotableElementImpl) {
-        assignedVariables.read(element);
+        flowAnalysisPrePass.read(element);
       }
     }
   }
@@ -1437,22 +1573,36 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
   void _visitIf(IfElementOrStatementImpl node) {
     node.expression2.accept2(this);
 
+    // The "then" branch and the "else" branch are mutually exclusive (see
+    // [FlowAnalysisPrePass.beginExclusiveGroup]). Since the "else" branch is
+    // last, it doesn't need to be marked as an arm.
     var caseClause = node.caseClause;
     if (caseClause != null) {
       var guardedPattern = caseClause.guardedPattern;
-      assignedVariables.beginNode();
+      flowAnalysisPrePass.beginNode();
+      guardedPattern.pattern.accept2(this);
       for (var variable in guardedPattern.variables.values) {
-        assignedVariables.declare(variable);
+        flowAnalysisPrePass.declare(variable);
       }
       guardedPattern.whenClause?.accept2(this);
+      // The guard is not part of the arm, since it may execute before the
+      // "else" branch.
+      flowAnalysisPrePass.beginExclusiveGroup();
+      flowAnalysisPrePass.beginArm();
       node.ifTrue2.accept2(this);
-      assignedVariables.endNode(node);
+      flowAnalysisPrePass.endArm();
+      flowAnalysisPrePass.endNode(node);
       node.ifFalse2?.accept2(this);
+      flowAnalysisPrePass.endExclusiveGroup();
     } else {
-      assignedVariables.beginNode();
+      flowAnalysisPrePass.beginExclusiveGroup();
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.beginArm();
       node.ifTrue2.accept2(this);
-      assignedVariables.endNode(node);
+      flowAnalysisPrePass.endArm();
+      flowAnalysisPrePass.endNode(node);
       node.ifFalse2?.accept2(this);
+      flowAnalysisPrePass.endExclusiveGroup();
     }
   }
 
@@ -1463,7 +1613,7 @@ class _AssignedVariablesVisitor extends RecursiveAstVisitor2<void> {
       // recorded the scope lookup used by this prepass.
       var element = target.scopeLookupResult?.getter;
       if (element is PromotableElementImpl) {
-        assignedVariables.write(element);
+        flowAnalysisPrePass.write(element);
       }
     }
   }

@@ -213,7 +213,7 @@ void BytecodeReaderHelper::ReadCode(const Function& function,
 
   AlternativeReadingScope alt(&reader_, code_offset);
   const auto& signature = FunctionType::Handle(Z, function.signature());
-  FunctionTypeScope function_type_scope(this, signature);
+  FunctionTypeScope function_type_scope(this, function, signature);
 
   const intptr_t flags = reader_.ReadUInt();
   const bool has_exceptions_table =
@@ -394,11 +394,10 @@ void BytecodeReaderHelper::ReadClosureDeclaration(const Function& function,
   const int kIsAsyncFlag = 1 << 4;
   const int kIsAsyncStarFlag = 1 << 5;
   const int kIsSyncStarFlag = 1 << 6;
-  const int kIsDebuggableFlag = 1 << 7;
-  const int kHasParameterFlagsFlag = 1 << 8;
-  const int kHasAnnotationsFlag = 1 << 9;
-  const int kHasPragmaFlag = 1 << 10;
-  const int kIsInvisibleFlag = 1 << 11;
+  const int kHasParameterFlagsFlag = 1 << 7;
+  const int kHasAnnotationsFlag = 1 << 8;
+  const int kHasPragmaFlag = 1 << 9;
+  const int kIsInvisibleFlag = 1 << 10;
 
   const intptr_t flags = reader_.ReadUInt();
   const bool has_pragma = (flags & kHasPragmaFlag) != 0;
@@ -436,7 +435,6 @@ void BytecodeReaderHelper::ReadClosureDeclaration(const Function& function,
     closure.set_modifier(UntaggedFunction::kAsyncGen);
     closure.set_is_inlinable(false);
   }
-  closure.set_is_debuggable((flags & kIsDebuggableFlag) != 0);
   closure.set_is_visible((flags & kIsInvisibleFlag) == 0);
   closure.set_has_pragma(has_pragma);
 
@@ -465,8 +463,16 @@ FunctionTypePtr BytecodeReaderHelper::ReadFunctionSignature(
     bool has_optional_named_params,
     bool has_type_params,
     bool has_positional_param_names,
-    bool has_parameter_flags) {
-  FunctionTypeScope function_type_scope(this, signature);
+    bool has_parameter_flags,
+    intptr_t num_parent_type_args) {
+  // Function types (which are not function signatures) do not have
+  // parent type arguments in the VM.
+  FunctionTypeScope function_type_scope(
+      this, signature,
+      closure_function.IsNull() ? num_parent_type_args
+                                : closure_function.NumParentTypeArguments(),
+      closure_function.IsNull() ? 0
+                                : closure_function.NumParentTypeArguments());
 
   if (has_type_params) {
     ReadTypeParametersDeclaration(Class::Handle(Z), signature);
@@ -658,7 +664,8 @@ intptr_t BytecodeReaderHelper::ReadConstantPool(const Function& function,
 
         const auto& signature =
             FunctionType::Handle(Z, Function::Cast(obj).signature());
-        FunctionTypeScope function_type_scope(this, signature);
+        FunctionTypeScope function_type_scope(this, Function::Cast(obj),
+                                              signature);
 
         // Read constant pool until corresponding EndClosureFunctionScope.
         i = ReadConstantPool(function, pool, i + 1);
@@ -780,19 +787,17 @@ intptr_t BytecodeReaderHelper::ReadConstantPool(const Function& function,
         continue;
       }
       case ConstantPoolTag::kDeferredLibraryPrefix: {
-        name ^= ReadObject();
-        ASSERT(name.IsSymbol());
         const auto& enclosing_library = Library::CheckedHandle(Z, ReadObject());
-        const auto& target_library = Library::CheckedHandle(Z, ReadObject());
-        obj = enclosing_library.LookupLocalLibraryPrefix(name);
-        if (obj.IsNull()) {
-          obj = Namespace::New(target_library, Object::null_array(),
-                               Object::null_array(), enclosing_library);
-          obj = LibraryPrefix::New(name, Namespace::Cast(obj),
-                                   /*deferred_load=*/true, enclosing_library);
-          enclosing_library.AddObject(LibraryPrefix::Cast(obj), name);
-        }
-        ASSERT(LibraryPrefix::Cast(obj).GetLibrary(0) == target_library.ptr());
+        const intptr_t dependency_index = reader_.ReadUInt();
+        // As in the compiler, the prefix is found by the index of the deferred
+        // import in the dependencies of the enclosing library. As in the
+        // kernel loader, a deferred import can share a prefix with a
+        // non-deferred import with the same name in another part, in which
+        // case the prefix is not deferred.
+        const auto& deps = Array::Handle(Z, enclosing_library.dependencies());
+        ASSERT(!deps.IsNull());
+        obj = deps.At(dependency_index);
+        ASSERT(obj.IsLibraryPrefix());
       } break;
       case ConstantPoolTag::kAllocateClosure: {
         const intptr_t closure_index = reader_.ReadUInt();
@@ -1584,20 +1589,28 @@ ObjectPtr BytecodeReaderHelper::ReadType(intptr_t tag,
         type = Function::Cast(parent).TypeParameterAt(index_in_parent,
                                                       nullability);
       } else if (parent.IsNull()) {
+        // Type parameters of the enclosing function types are numbered
+        // sequentially in the bytecode, according to the number of
+        // parent type arguments encoded in the bytecode.
         ASSERT(!enclosing_function_types_.is_empty());
+        intptr_t num_parent_type_args = 0;
+        intptr_t vm_num_parent_type_args = 0;
         for (intptr_t i = enclosing_function_types_.length() - 1; i >= 0; --i) {
           parent = enclosing_function_types_[i]->ptr();
+          num_parent_type_args =
+              enclosing_function_types_num_parent_type_args_[i];
+          vm_num_parent_type_args =
+              enclosing_function_types_vm_num_parent_type_args_[i];
           ASSERT(index_in_parent <
-                 FunctionType::Cast(parent).NumTypeArguments());
-          if (index_in_parent >=
-              FunctionType::Cast(parent).NumParentTypeArguments()) {
+                 num_parent_type_args +
+                     FunctionType::Cast(parent).NumTypeParameters());
+          if (index_in_parent >= num_parent_type_args) {
             break;
           }
         }
         type = FunctionType::Cast(parent).TypeParameterAt(
-            index_in_parent -
-                FunctionType::Cast(parent).NumParentTypeArguments(),
-            nullability);
+            index_in_parent - num_parent_type_args, nullability,
+            vm_num_parent_type_args);
       } else {
         UNREACHABLE();
       }
@@ -1624,10 +1637,11 @@ ObjectPtr BytecodeReaderHelper::ReadType(intptr_t tag,
         ASSERT(num_parent_type_args > 0);
         ASSERT(!enclosing_function_types_.is_empty());
         ASSERT(num_parent_type_args ==
-               enclosing_function_types_.Last()->NumTypeArguments());
+               enclosing_function_types_num_parent_type_args_.Last() +
+                   enclosing_function_types_.Last()->NumTypeParameters());
       }
-      auto& signature_type = FunctionType::Handle(
-          Z, FunctionType::New(num_parent_type_args, nullability));
+      auto& signature_type =
+          FunctionType::Handle(Z, FunctionType::New(nullability));
       // TODO(alexmarkov): skip type finalization
       return ReadFunctionSignature(
           signature_type, Function::null_function(),
@@ -1635,7 +1649,7 @@ ObjectPtr BytecodeReaderHelper::ReadType(intptr_t tag,
           (flags & kFlagHasOptionalNamedParams) != 0,
           (flags & kFlagHasTypeParams) != 0,
           /* has_positional_param_names = */ false,
-          (flags & kFlagHasParameterFlags) != 0);
+          (flags & kFlagHasParameterFlags) != 0, num_parent_type_args);
     }
     case kRecordType: {
       const intptr_t num_positional = reader_.ReadUInt();
@@ -2156,6 +2170,7 @@ void BytecodeReaderHelper::ReadFunctionDeclarations(const Class& cls) {
   const int kHasCustomScriptFlag = 1 << 23;
   const int kIsExtensionTypeMemberFlag = 1 << 24;
   const int kIsInvisibleFlag = 1 << 25;
+  const int kIsRedirectingFactoryFlag = 1 << 26;
 
   const intptr_t num_functions = reader_.ReadListLength();
   ASSERT(function_index_ + num_functions == functions_->Length());
@@ -2223,7 +2238,7 @@ void BytecodeReaderHelper::ReadFunctionDeclarations(const Class& cls) {
     // At this moment, owner class is not fully loaded yet and it won't be
     // able to serve function lookup requests.
     FunctionScope function_scope(this, function, name, cls);
-    FunctionTypeScope function_type_scope(this, signature);
+    FunctionTypeScope function_type_scope(this, function, signature);
 
     // Set the expression evaluation function now so that references to it
     // can be appropriately substituted as needed when reading objects below.
@@ -2238,6 +2253,11 @@ void BytecodeReaderHelper::ReadFunctionDeclarations(const Class& cls) {
     function.set_is_reflectable((flags & kIsReflectableFlag) != 0);
     function.set_is_debuggable((flags & kIsDebuggableFlag) != 0);
     function.set_is_visible((flags & kIsInvisibleFlag) == 0);
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    function.SetIsRedirectingFactory((flags & kIsRedirectingFactoryFlag) != 0);
+#else
+    USE(kIsRedirectingFactoryFlag);
+#endif
     function.set_is_extension_member(is_extension_member);
     function.set_is_extension_type_member(is_extension_type_member);
 
@@ -2489,7 +2509,12 @@ void BytecodeReaderHelper::ReadClassDeclaration(const Class& cls) {
   }
 
   if ((flags & kHasAnnotationsFlag) != 0) {
-    ReadAnnotations(cls, cls, has_pragma);
+    // As in the kernel loader, annotations of the top-level class are those
+    // of its library.
+    const auto& declaration = Object::Handle(
+        Z, cls.IsTopLevel() ? static_cast<ObjectPtr>(cls.library())
+                            : static_cast<ObjectPtr>(cls.ptr()));
+    ReadAnnotations(cls, declaration, has_pragma);
   }
 
   const intptr_t members_offset = reader_.ReadUInt();
@@ -2524,13 +2549,12 @@ void BytecodeReaderHelper::ReadLibraryDeclaration(const Library& library,
   // pkg/dart2bytecode/lib/declarations.dart.
   // const int kUsesDartMirrorsFlag = 1 << 0;
   // const int kUsesDartFfiFlag = 1 << 1;
+  const int kHasDependenciesFlag = 1 << 2;
 
   ASSERT(!library.Loaded());
   ASSERT(library.toplevel_class() == Object::null());
 
-  // TODO(alexmarkov): fill in library.used_scripts.
-
-  reader_.ReadUInt();  // Flags.
+  const intptr_t flags = reader_.ReadUInt();
 
   auto& name = String::CheckedHandle(Z, ReadObject());
   ASSERT(name.ptr() !=
@@ -2540,6 +2564,18 @@ void BytecodeReaderHelper::ReadLibraryDeclaration(const Library& library,
   const auto& script = Script::CheckedHandle(Z, ReadObject());
 
   library.SetLoadInProgress();
+
+  if (library.url() == Symbols::vm_ffi_native_assets().ptr()) {
+    // As in the kernel loader, the native assets library is looked up by
+    // its URI.
+    IG->object_store()->set_native_assets_library(library);
+  }
+
+  if ((flags & kHasDependenciesFlag) != 0) {
+    ReadLibraryDependencies(library);
+  } else {
+    library.set_dependencies(Object::empty_array());
+  }
 
   const intptr_t num_classes = reader_.ReadUInt();
   ASSERT(num_classes > 0);
@@ -2574,6 +2610,73 @@ void BytecodeReaderHelper::ReadLibraryDeclaration(const Library& library,
   library.SetLoaded();
 }
 
+void BytecodeReaderHelper::ReadLibraryDependencies(const Library& library) {
+  // Library dependency flags, must be in sync with LibraryDependency constants
+  // in pkg/dart2bytecode/lib/declarations.dart.
+  const int kIsExportFlag = 1 << 0;
+  const int kIsDeferredFlag = 1 << 1;
+  const int kIsPrefixedFlag = 1 << 2;
+
+  auto& target_library = Library::Handle(Z);
+  auto& prefix_name = String::Handle(Z);
+  auto& show_names = Array::Handle(Z);
+  auto& hide_names = Array::Handle(Z);
+  auto& ns = Namespace::Handle(Z);
+  auto& library_prefix = LibraryPrefix::Handle(Z);
+
+  const intptr_t num_dependencies = reader_.ReadUInt();
+  // As in the kernel loader, record the namespace or prefix of each
+  // dependency, so that deferred prefixes can be found by their import.
+  const auto& deps = Array::Handle(Z, Array::New(num_dependencies, Heap::kOld));
+  for (intptr_t i = 0; i < num_dependencies; ++i) {
+    const intptr_t flags = reader_.ReadUInt();
+    target_library ^= ReadObject();
+    prefix_name = String::null();
+    if ((flags & kIsPrefixedFlag) != 0) {
+      prefix_name ^= ReadObject();
+    }
+    show_names = ReadNameList();
+    hide_names = ReadNameList();
+
+    ns = Namespace::New(target_library, show_names, hide_names, library);
+    if ((flags & kIsExportFlag) != 0) {
+      library.AddExport(ns);
+      deps.SetAt(i, ns);
+    } else if (prefix_name.IsNull()) {
+      library.AddImport(ns);
+      deps.SetAt(i, ns);
+    } else {
+      // As in the kernel loader, imports with the same prefix name share a
+      // prefix. Parts can import with the same prefix name.
+      library_prefix = library.LookupLocalLibraryPrefix(prefix_name);
+      if (!library_prefix.IsNull()) {
+        library_prefix.AddImport(ns);
+      } else {
+        const bool is_deferred = (flags & kIsDeferredFlag) != 0;
+        library_prefix =
+            LibraryPrefix::New(prefix_name, ns, is_deferred, library);
+        library.AddObject(library_prefix, prefix_name);
+      }
+      deps.SetAt(i, library_prefix);
+    }
+  }
+  library.set_dependencies(deps);
+}
+
+ArrayPtr BytecodeReaderHelper::ReadNameList() {
+  const intptr_t length = reader_.ReadUInt();
+  if (length == 0) {
+    return Array::null();
+  }
+  const auto& names = Array::Handle(Z, Array::New(length, Heap::kOld));
+  auto& name = String::Handle(Z);
+  for (intptr_t i = 0; i < length; ++i) {
+    name ^= ReadObject();
+    names.SetAt(i, name);
+  }
+  return names.ptr();
+}
+
 void BytecodeReaderHelper::ReadLibraryDeclarations(
     intptr_t num_libraries,
     const GrowableObjectArray& pending_objects,
@@ -2598,22 +2701,32 @@ void BytecodeReaderHelper::ReadLibraryDeclarations(
     }
   }
 
+  // Create all libraries before reading their declarations, so that
+  // dependencies between libraries of the dynamic module can be resolved.
+  const auto& libraries =
+      Array::Handle(Z, Array::New(num_libraries, Heap::kOld));
+  GrowableArray<intptr_t> library_offsets(Z, num_libraries);
   for (intptr_t i = 0; i < num_libraries; ++i) {
     uri ^= ReadObject();
-    const intptr_t library_offset =
-        bytecode_component_->GetLibrariesOffset() + reader_.ReadUInt();
+    library_offsets.Add(bytecode_component_->GetLibrariesOffset() +
+                        reader_.ReadUInt());
 
-    bool register_classes = true;
     library = Library::New(uri);
     if (uri.ptr() == Symbols::EvalSourceUri().ptr()) {
       thread_->bytecode_loader()->SetExpressionEvaluationLibrary(library);
-      register_classes = false;
     } else {
       library.Register(thread_);
     }
     ASSERT(!library.Loaded());
+    libraries.SetAt(i, library);
+  }
 
-    AlternativeReadingScope alt(&reader_, library_offset);
+  for (intptr_t i = 0; i < num_libraries; ++i) {
+    library ^= libraries.At(i);
+    // Classes of the expression evaluation library are not registered.
+    const bool register_classes =
+        library.url() != Symbols::EvalSourceUri().ptr();
+    AlternativeReadingScope alt(&reader_, library_offsets[i]);
     ReadLibraryDeclaration(library, register_classes);
   }
 
@@ -3030,7 +3143,10 @@ static void CollectBytecodeFunctionTokenPositions(
   if (bytecode.HasSourcePositions()) {
     BytecodeSourcePositionsIterator iter(zone, bytecode);
     while (iter.MoveNext()) {
-      CollectTokenPosition(iter.TokenPos(), token_positions);
+      // Synthetic token positions also encode the source position, so collect
+      // their real counterparts.
+      CollectTokenPosition(iter.TokenPos().ToRealIfSynthetic(),
+                           token_positions);
     }
     if (!function.IsNonImplicitClosureFunction()) {
       // Find closure functions in the object pool.
@@ -3210,6 +3326,36 @@ LocalVarDescriptorsPtr BytecodeReader::ComputeLocalVarDescriptors(
 }
 
 #endif  // !defined(PRODUCT) && !defined(DART_PRECOMPILED_RUNTIME)
+
+#if !defined(DART_PRECOMPILED_RUNTIME)
+bool BytecodeReader::EvaluationFunctionUsesReceiver(Zone* zone,
+                                                    const Function& function) {
+  ASSERT(!function.is_static() && function.HasBytecode());
+  ASSERT(!function.HasOptionalParameters());
+  ASSERT(!function.IsSuspendableFunction());
+  const auto& bytecode = Bytecode::Handle(zone, function.GetBytecode());
+  auto* pc = reinterpret_cast<const KBCInstr*>(bytecode.PayloadStart());
+  auto* const end = pc + bytecode.Size();
+  ASSERT(KernelBytecode::IsEntryOpcode(pc));
+  // As there are no optional parameters, the parameters are not copied into
+  // locals, and the receiver, parameter 0 of n, stays in frame slot
+  // -kKBCParamEndSlotFromFp - n. The receiver is immutable, so only pushes
+  // can use it.
+  const intptr_t receiver_slot =
+      -kKBCParamEndSlotFromFp - function.NumParameters();
+  for (; pc < end; pc = KernelBytecode::Next(pc)) {
+    switch (KernelBytecode::DecodeOpcode(pc)) {
+      case KernelBytecode::kPush:
+      case KernelBytecode::kPush_Wide:
+        if (KernelBytecode::DecodeX(pc) == receiver_slot) return true;
+        break;
+      default:
+        break;
+    }
+  }
+  return false;
+}
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 }  // namespace bytecode
 }  // namespace dart

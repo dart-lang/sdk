@@ -1,0 +1,7 @@
+const Map<int, int> m1 = <int, int>{1 ~/ 0: ?nullVal};
+
+const Map<int, int> m2 = <int, int>{badKey: ?nullVal};
+
+const dynamic badKey = "not an int";
+
+const int? nullVal = null;

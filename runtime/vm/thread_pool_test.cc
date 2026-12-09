@@ -207,6 +207,129 @@ THREAD_POOL_UNIT_TEST_CASE(ThreadPool_WorkerTimeout) {
   FLAG_worker_timeout_millis = saved_timeout;
 }
 
+#if defined(DART_HOST_OS_WINDOWS)
+class PendingIOTask : public ThreadPool::Task {
+ public:
+  PendingIOTask(HANDLE pipe,
+                OVERLAPPED* overlapped,
+                char* buffer,
+                DWORD buffer_size,
+                Monitor* sync,
+                bool* started)
+      : pipe_(pipe),
+        overlapped_(overlapped),
+        buffer_(buffer),
+        buffer_size_(buffer_size),
+        sync_(sync),
+        started_(started) {}
+
+  virtual void Run() {
+    BOOL ok = ReadFile(pipe_, buffer_, buffer_size_, nullptr, overlapped_);
+    EXPECT(!ok);
+    EXPECT_EQ(static_cast<DWORD>(ERROR_IO_PENDING), GetLastError());
+
+    BOOL io_pending = FALSE;
+    EXPECT(GetThreadIOPendingFlag(GetCurrentThread(), &io_pending));
+    EXPECT(io_pending != FALSE);
+
+    MonitorLocker ml(sync_);
+    *started_ = true;
+    ml.Notify();
+  }
+
+ private:
+  HANDLE pipe_;
+  OVERLAPPED* overlapped_;
+  char* buffer_;
+  DWORD buffer_size_;
+  Monitor* sync_;
+  bool* started_;
+};
+
+THREAD_POOL_UNIT_TEST_CASE(ThreadPool_WorkerTimeoutWithPendingIO) {
+  int saved_timeout = FLAG_worker_timeout_millis;
+  FLAG_worker_timeout_millis = 1;
+
+  wchar_t pipe_name[128];
+  swprintf(pipe_name, ARRAY_SIZE(pipe_name),
+           L"\\\\.\\pipe\\dart_thread_pool_test_%lu_%llu",
+           GetCurrentProcessId(),
+           static_cast<uint64_t>(OS::GetCurrentMonotonicMicros()));
+
+  HANDLE server_pipe =
+      CreateNamedPipeW(pipe_name, PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
+                       PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT, 1, 4096,
+                       4096, 0, nullptr);
+  EXPECT(server_pipe != INVALID_HANDLE_VALUE);
+
+  HANDLE client_pipe =
+      CreateFileW(pipe_name, GENERIC_READ | GENERIC_WRITE, 0, nullptr,
+                  OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
+  EXPECT(client_pipe != INVALID_HANDLE_VALUE);
+
+  OVERLAPPED overlapped = {};
+  overlapped.hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+  EXPECT(overlapped.hEvent != nullptr);
+  char read_buf[16] = {};
+
+  {
+    ThreadPool thread_pool;
+    Monitor sync;
+    bool started = false;
+    thread_pool.Run<PendingIOTask>(server_pipe, &overlapped, read_buf,
+                                   sizeof(read_buf), &sync, &started);
+    {
+      MonitorLocker ml(&sync);
+      while (!started) {
+        ml.Wait();
+      }
+    }
+
+    // Sleep well past worker_timeout_millis: the worker must stay alive while
+    // its pending I/O has not completed.
+    OS::Sleep(100);
+    EXPECT_EQ(1U, thread_pool.workers_started());
+    EXPECT(!thread_pool.has_pending_dead_worker());
+    EXPECT_EQ(static_cast<DWORD>(WAIT_TIMEOUT),
+              WaitForSingleObject(overlapped.hEvent, 0));
+
+    // Complete the pending read from the client end.
+    const char kPayload[] = "ok";
+    DWORD written = 0;
+    OVERLAPPED write_ov = {};
+    write_ov.hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    EXPECT(write_ov.hEvent != nullptr);
+    BOOL write_ok = WriteFile(client_pipe, kPayload, 2, &written, &write_ov);
+    if (!write_ok) {
+      EXPECT_EQ(static_cast<DWORD>(ERROR_IO_PENDING), GetLastError());
+      EXPECT(GetOverlappedResult(client_pipe, &write_ov, &written, TRUE));
+    }
+    EXPECT_EQ(static_cast<DWORD>(2), written);
+    CloseHandle(write_ov.hEvent);
+
+    EXPECT_EQ(static_cast<DWORD>(WAIT_OBJECT_0),
+              WaitForSingleObject(overlapped.hEvent, 5000));
+    DWORD read_bytes = 0;
+    EXPECT(GetOverlappedResult(server_pipe, &overlapped, &read_bytes, FALSE));
+    EXPECT_EQ(static_cast<DWORD>(2), read_bytes);
+
+    // Once the I/O completes, the idle worker should time out and exit.
+    const int kMaxWait = 5000;
+    int waited = 0;
+    while (!thread_pool.has_pending_dead_worker() && waited < kMaxWait) {
+      OS::Sleep(1);
+      waited += 1;
+    }
+    EXPECT(thread_pool.has_pending_dead_worker());
+  }
+
+  CloseHandle(overlapped.hEvent);
+  CloseHandle(client_pipe);
+  CloseHandle(server_pipe);
+  FLAG_worker_timeout_millis = saved_timeout;
+}
+#endif  // defined(DART_HOST_OS_WINDOWS)
+
 class SpawnTask : public ThreadPool::Task {
  public:
   SpawnTask(ThreadPool* pool, Monitor* sync, int todo, int total, int* done)

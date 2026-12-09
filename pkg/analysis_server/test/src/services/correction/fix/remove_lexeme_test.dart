@@ -304,9 +304,11 @@ Object? o;
 
   Future<void> test_abstractTypeDef() async {
     await resolveTestCode(r'''
+// @dart = 3.14
 abstract typedef F();
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef F();
 ''');
   }
@@ -612,9 +614,11 @@ enum E { o }
 
   Future<void> test_externalTypedef() async {
     await resolveTestCode('''
+// @dart = 3.14
 external typedef T();
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef T();
 ''');
   }
@@ -731,11 +735,13 @@ class C {
 
   Future<void> test_invalidUseOfCovariant() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   void m(void p(covariant int)) {}
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   void m(void p(int)) {}
 }
@@ -1045,12 +1051,14 @@ var f = (value) {};
 
   Future<void> test_functionTyped_fieldFormal() async {
     await resolveTestCode('''
+// @dart = 3.14
 class C {
   final void Function(int) f;
   C(void this.f(var p));
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class C {
   final void Function(int) f;
   C(void this.f(p));
@@ -1060,15 +1068,18 @@ class C {
 
   Future<void> test_functionTyped_parameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(void g(var p)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(void g(p)) {}
 ''');
   }
 
   Future<void> test_functionTyped_superFormal() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   A(void f(int p));
 }
@@ -1077,6 +1088,7 @@ class B extends A {
 }
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class A {
   A(void f(int p));
 }
@@ -1229,9 +1241,11 @@ set f(value) {}
 
   Future<void> test_typedef() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef String Type(var value);
 ''');
     await assertHasFix('''
+// @dart = 3.14
 typedef String Type(value);
 ''');
   }

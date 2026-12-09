@@ -1577,7 +1577,7 @@ set a(int value) {}
 import 'package:meta/meta.dart';
 @nonVirtual
 // [diag.invalidAnnotationTarget][column 2][length 10] The annotation 'nonVirtual' can only be used on overridable members.
-typedef bool predicate(Object o);
+typedef predicate = bool Function(Object o);
 ''');
   }
 

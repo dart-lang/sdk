@@ -28,6 +28,19 @@ final Foo1 foo = Foo1();
 ''');
   }
 
+  test_annotation_implicitTypeArgument() async {
+    // Known false negative: annotations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C<T> {
+  const C();
+}
+
+@C()
+void f() {}
+''');
+  }
+
   test_catchVariable_omitted() async {
     // https://codereview.chromium.org/1427223002/
     await assertNoDiagnostics(r'''
@@ -290,6 +303,22 @@ class C extends S {
 // @dart = 3.10
 class C {
   C(/*[0*/var/*0]*/ p1, [/*[1*/var/*1]*/ p2]);
+}
+''');
+  }
+
+  test_constructorTearoff_implicitInstantiation() async {
+    // Known false negative: the type arguments of a constructor tear-off that
+    // are inferred from the context are not reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class C<T> {
+  C();
+  C.named();
+}
+void f() {
+  C<int> Function() g = C.new;
+  C<int> Function() h = C.named;
 }
 ''');
   }
@@ -1035,6 +1064,18 @@ f() {
   switch ((1, 2)) {
     case (int a, int b):
   }
+}
+''');
+  }
+
+  test_redirectingFactory_implicitTypeArgument() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {
+  A.a();
+  factory A() = [!B!];
+}
+class B<T> extends A<T> {
+  B() : super.a();
 }
 ''');
   }

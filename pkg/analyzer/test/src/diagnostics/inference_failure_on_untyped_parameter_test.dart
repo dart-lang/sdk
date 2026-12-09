@@ -70,6 +70,7 @@ class C {
 
   test_functionTypedFormalParameter_withoutType() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void fn(String cb(x)) => print(cb(7));
 //                ^
 // [diag.inferenceFailureOnUntypedParameter] The type of 'x' can't be inferred; a type must be explicitly provided.
@@ -78,6 +79,7 @@ void fn(String cb(x)) => print(cb(7));
 
   test_functionTypedFormalParameter_withType() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void fn(String cb(int x)) => print(cb(7));
 ''');
   }
@@ -188,7 +190,7 @@ void fn() {
   g((a, b) => print('$a$b'));
 }
 
-void g(void cb(int a, dynamic b)) => cb(7, "x");
+void g(void Function(int a, dynamic b) cb) => cb(7, "x");
 ''');
   }
 
@@ -307,6 +309,7 @@ class D extends C {
 
   test_parameter_inTypedef_withoutType() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void cb(a);
 //              ^
 // [diag.inferenceFailureOnUntypedParameter] The type of 'a' can't be inferred; a type must be explicitly provided.

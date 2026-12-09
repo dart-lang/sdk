@@ -277,6 +277,7 @@ class CreateMethodTearoffMixinTest
 
   Future<void> test_emptyBody() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(M m) {
   useFunction(m.test);
 }
@@ -286,6 +287,7 @@ mixin M;
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(M m) {
   useFunction(m.test);
 }
@@ -300,6 +302,7 @@ useFunction(int g(double a, String b)) {}
 
   Future<void> test_functionType_method_enclosingMixin_static() async {
     await resolveTestCode('''
+// @dart = 3.14
 mixin M {
   static foo() {
     useFunction(test);
@@ -309,6 +312,7 @@ mixin M {
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 mixin M {
   static foo() {
     useFunction(test);
@@ -323,6 +327,7 @@ useFunction(int g(double a, String b)) {}
 
   Future<void> test_functionType_method_targetMixin() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(M m) {
   useFunction(m.test);
 }
@@ -333,6 +338,7 @@ mixin M {
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(M m) {
   useFunction(m.test);
 }
@@ -643,6 +649,7 @@ class C {
 
   Future<void> test_functionType_method_enclosingClass_static() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   static foo() {
     useFunction(test);
@@ -651,6 +658,7 @@ class A {
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class A {
   static foo() {
     useFunction(test);
@@ -664,6 +672,7 @@ useFunction(int g(double a, String b)) {}
 
   Future<void> test_functionType_method_enclosingClass_static2() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   var f;
   A() : f = useFunction(test);
@@ -671,6 +680,7 @@ class A {
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 class A {
   var f;
   A() : f = useFunction(test);
@@ -801,6 +811,7 @@ class C {
 
   Future<void> test_functionType_method_targetClass() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(A a) {
   useFunction(a.test);
 }
@@ -809,6 +820,7 @@ class A {
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(A a) {
   useFunction(a.test);
 }
@@ -821,6 +833,7 @@ useFunction(int g(double a, String b)) {}
 
   Future<void> test_functionType_method_targetClass_hasOtherMember() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(A a) {
   useFunction(a.test);
 }
@@ -830,6 +843,7 @@ class A {
 useFunction(int g(double a, String b)) {}
 ''');
     await assertHasFix('''
+// @dart = 3.14
 void f(A a) {
   useFunction(a.test);
 }
@@ -1380,6 +1394,7 @@ void f(A a) {
 
   Future<void> test_createQualified_targetIsFunctionType() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef A();
 void f() {
   A.myUndefinedMethod();
@@ -1390,6 +1405,7 @@ void f() {
 
   Future<void> test_createQualified_targetIsFunctionType_dotShorthand() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef A();
 void f() {
   A a = .myUndefinedMethod();
@@ -1928,6 +1944,7 @@ class C {
 
   Future<void> test_functionType_notFunctionType() async {
     await resolveTestCode('''
+// @dart = 3.14
 void f(A a) {
   useFunction(a.test);
 }

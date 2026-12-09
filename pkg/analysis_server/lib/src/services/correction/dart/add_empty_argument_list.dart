@@ -4,6 +4,7 @@
 
 import 'package:analysis_server/src/services/correction/fix.dart';
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
@@ -28,6 +29,7 @@ class AddEmptyArgumentList extends ResolvedCorrectionProducer {
     if (node is AnnotationImpl) {
       offset = node.end;
     } else if (node is FunctionTypeAlias) {
+      if (isEnabled(Feature.remove_old_function_syntax)) return;
       // endToken is the trailing `;`.
       offset = node.endToken.previous?.end;
     }

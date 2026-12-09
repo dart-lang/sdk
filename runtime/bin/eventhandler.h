@@ -108,6 +108,11 @@ static constexpr intptr_t kInterruptMessageSize = sizeof(InterruptMessage);
 static constexpr intptr_t kInfinityTimeout = -1;
 static constexpr intptr_t kTimerId = -1;
 static constexpr intptr_t kShutdownId = -2;
+#if defined(DART_HOST_OS_WINDOWS)
+// Internal Windows-only interrupt message: InterruptMessage::data carries a
+// retained ListenSocket*.
+static constexpr intptr_t kIssueAcceptId = -3;
+#endif
 
 template <typename T>
 class CircularLinkedList {

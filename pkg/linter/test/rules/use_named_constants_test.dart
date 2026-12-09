@@ -17,6 +17,37 @@ class UseNamedConstantsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.use_named_constants;
 
+  test_annotation_argument() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  const A();
+  static const a = A();
+}
+
+class B {
+  const B(A a);
+}
+
+@B([!A()!])
+void f() {}
+''');
+  }
+
+  test_annotation_matchingConstant() async {
+    // Known false negative: annotations are not visited, so `@A()` is not
+    // reported, although `@A.a` could be used instead.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  const A();
+  static const a = A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
   /// https://github.com/dart-lang/linter/issues/4201
   test_constantPattern_ifCase() async {
     await assertDiagnosticsFromMarkup(r'''

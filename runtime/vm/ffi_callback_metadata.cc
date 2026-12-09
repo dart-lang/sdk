@@ -5,12 +5,21 @@
 #include "vm/ffi_callback_metadata.h"
 
 #if defined(DART_HOST_OS_FUCHSIA)
-#include <fuchsia/io/cpp/fidl.h>
-#include <fuchsia/kernel/cpp/fidl.h>
+#include <fidl/fuchsia.io/cpp/fidl.h>
 #include <lib/fdio/directory.h>
 #include <lib/fdio/io.h>
+#include <zircon/process.h>
 #include <zircon/status.h>
 #include <zircon/syscalls.h>
+#endif
+
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include "platform/signal_blocker.h"
 #endif
 
 #include "vm/allocation.h"
@@ -24,34 +33,64 @@
 
 namespace dart {
 
-#if defined(HOST_ARCH_ARM64) && defined(SIMULATOR_FFI)
+#if defined(SIMULATOR_FFI) && defined(DART_INCLUDE_SIMULATOR)
 extern "C" void SimulatorFfiCallbackTrampoline();
 extern "C" void SimulatorFfiCallbackTrampolineEnd();
 
-// Constants used in ffi_trampolines_arm64.S that can't be checked there, so
-// update SimulatorFfiCallbackTrampoline in that file if any assert below fails.
-COMPILE_ASSERT(sizeof(CallbackContext) == 144);
+// Constants used in ffi_trampolines_*.S that can't be checked there, so
+// update SimulatorFfiCallbackTrampoline in those files if any assert fails.
+COMPILE_ASSERT(sizeof(CallbackContext) == 18 * sizeof(uword));
 COMPILE_ASSERT(FfiCallbackMetadata::kDoRedirectedFfiCallback == 1);
+#if defined(TARGET_ARCH_ARM64)
 #if defined(DART_TARGET_OS_FUCHSIA)
 COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
-COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 483);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 482);
 #elif defined(DART_TARGET_OS_MACOS)
 COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 16 * KB);
 COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 2010);
 #else
 COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 64 * KB);
-COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 8157);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 8154);
 #endif
-#endif  // defined(HOST_ARCH_ARM64) && defined(SIMULATOR_FFI)
+#elif defined(TARGET_ARCH_RISCV64)
+COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 484);
+#elif defined(TARGET_ARCH_ARM)
+COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 488);
+#elif defined(TARGET_ARCH_RISCV32)
+COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 484);
+#endif
+#endif  // defined(SIMULATOR_FFI)
+
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE) && !defined(PRODUCT)
+DEFINE_FLAG(
+    charp,
+    ffi_callbacks_must_remap,
+    nullptr,
+    "Fail instead of filling FFI callback trampoline pages by copying "
+    "if they can't be mapped from the snapshot file (Linux and Android "
+    "AOT only): 'procquery' finds the file using PROCMAP_QUERY with "
+    "fallback to /proc/self/maps, 'procmaps' uses only /proc/self/maps.");
+#endif  // defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE) && !defined(PRODUCT)
+
+namespace {
+uword RXAreaStart(VirtualMemory* page) {
+  return page->start() + page->OffsetToExecutableAlias();
+}
+}  // namespace
 
 FfiCallbackMetadata::FfiCallbackMetadata() {
-#if defined(HOST_ARCH_ARM64) && defined(SIMULATOR_FFI)
+#if defined(SIMULATOR_FFI) && defined(DART_INCLUDE_SIMULATOR)
   // Additional asserts for SimulatorFfiCallbackTrampoline
-  // in ffi_trampoline_arm64.S that can't be done at compile time.
-  ASSERT_EQUAL(OFFSET_OF(CallbackContext, integer_arguments), 0);
-  ASSERT_EQUAL(OFFSET_OF(CallbackContext, double_arguments), 64);
-  ASSERT_EQUAL(OFFSET_OF(CallbackContext, return_struct_pointer), 128);
-  ASSERT_EQUAL(OFFSET_OF(CallbackContext, sp), 136);
+  // that can't be done at compile time.
+  ASSERT_EQUAL(OFFSET_OF(CallbackContext, integer_arguments),
+               0 * sizeof(uword));
+  ASSERT_EQUAL(OFFSET_OF(CallbackContext, double_arguments), 8 * sizeof(uword));
+  ASSERT_EQUAL(OFFSET_OF(CallbackContext, return_struct_pointer),
+               16 * sizeof(uword));
+  ASSERT_EQUAL(OFFSET_OF(CallbackContext, sp), 17 * sizeof(uword));
 #endif
 }
 
@@ -64,8 +103,8 @@ void FfiCallbackMetadata::EnsureStubPageLocked() {
     const char* path = "pkg/lib/ffi_callback_stub.bin";
     zx_status_t status =
         fdio_open3_fd(path,
-                      static_cast<uint64_t>(fuchsia::io::PERM_READABLE |
-                                            fuchsia::io::PERM_EXECUTABLE),
+                      static_cast<uint64_t>(fuchsia_io::kPermReadable |
+                                            fuchsia_io::kPermExecutable),
                       &fd);
     if (status != ZX_OK) {
       FATAL("fdio_open3_fd(%s) failed: %s\n", path,
@@ -92,7 +131,7 @@ void FfiCallbackMetadata::EnsureStubPageLocked() {
   const Code& trampoline_code = StubCode::FfiCallbackTrampoline();
   uword code_start = trampoline_code.EntryPoint();
   uword code_end = code_start + trampoline_code.Size();
-#if defined(HOST_ARCH_ARM64) && defined(SIMULATOR_FFI)
+#if defined(SIMULATOR_FFI) && defined(DART_INCLUDE_SIMULATOR)
   if (FLAG_use_simulator) {
     // Use the simulator's first-level trampoline instead, which
     // calls DoRedirectedFfiCallback ->
@@ -113,6 +152,17 @@ void FfiCallbackMetadata::EnsureStubPageLocked() {
   stub_page_ = VirtualMemory::ForImagePage(reinterpret_cast<void*>(page_start),
                                            code_end - page_start);
 
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE) && !defined(PRODUCT)
+  if (FLAG_ffi_callbacks_must_remap != nullptr) {
+    if (strcmp(FLAG_ffi_callbacks_must_remap, "procmaps") == 0) {
+      next_stub_page_source_ = StubPageSource::kProcMaps;
+    } else if (strcmp(FLAG_ffi_callbacks_must_remap, "procquery") != 0) {
+      FATAL("Unknown --ffi_callbacks_must_remap value: %s",
+            FLAG_ffi_callbacks_must_remap);
+    }
+  }
+#endif  // defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE) && !defined(PRODUCT)
+
   offset_of_first_trampoline_in_page_ =
       code_start - page_start +
       FfiCallbackMetadata::kUbsanTargetValidationPaddingSize;
@@ -126,14 +176,12 @@ FfiCallbackMetadata::~FfiCallbackMetadata() {
   }
 #if defined(DART_HOST_OS_FUCHSIA)
   zx_handle_close(rx_vmo_);
+#elif defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+  if (stub_fd_ != -1) {
+    Utils::Close(stub_fd_);
+  }
 #endif
 }
-
-namespace {
-uword RXAreaStart(VirtualMemory* page) {
-  return page->start() + page->OffsetToExecutableAlias();
-}
-}  // namespace
 
 void FfiCallbackMetadata::FillRuntimeFunction(VirtualMemory* page,
                                               uword index,
@@ -149,7 +197,7 @@ FfiCallbackMetadata* FfiCallbackMetadata::Instance(Trampoline trampoline) {
       start + RuntimeFunctionOffset(kGroupFfiCallbackMetadata));
 }
 
-VirtualMemory* FfiCallbackMetadata::AllocateTrampolinePage() {
+VirtualMemory* FfiCallbackMetadata::AllocateTrampolinePageImpl() {
 #if defined(DART_HOST_OS_FUCHSIA)
   zx_handle_t vmar = ZX_HANDLE_INVALID;
   zx_vaddr_t addr = 0;
@@ -196,21 +244,16 @@ VirtualMemory* FfiCallbackMetadata::AllocateTrampolinePage() {
   return VirtualMemory::Adopt(reinterpret_cast<void*>(addr), MappingSize());
 #endif
 
-#if defined(DART_HOST_OS_MACOS) && defined(DART_PRECOMPILED_RUNTIME)
-  const bool should_remap_stub_page = true;
-#else
-  const bool should_remap_stub_page = false;  // No support for remapping.
-#endif
-
-#if defined(DART_HOST_OS_MACOS)
+#if defined(DART_HOST_OS_MACOS) && !defined(DART_PRECOMPILED_RUNTIME)
   // If we are not going to use vm_remap then we need to pass
   // is_executable=true so that pages get allocated with MAP_JIT flag or
   // using RX workarounds if necessary. Otherwise OS will kill us with a
   // codesigning violation if hardened runtime is enabled or we will simply
   // not be able to execute trampoline code.
-  const bool is_executable = !should_remap_stub_page;
+  const bool is_executable = true;
 #else
-  // On other operating systems we can simply flip RW->RX as necessary.
+  // On other operating systems we either remap the RX stub page or flip RW->RX
+  // as necessary.
   const bool is_executable = false;
 #endif
 
@@ -221,37 +264,75 @@ VirtualMemory* FfiCallbackMetadata::AllocateTrampolinePage() {
     return nullptr;
   }
 
-  if (should_remap_stub_page) {
-#if defined(DART_HOST_OS_MACOS)
-    if (!stub_page_->DuplicateRX(new_page)) {
-      delete new_page;
-      return nullptr;
-    }
-#else
-    static_assert(!should_remap_stub_page,
-                  "Remaping only supported on Mac OS X");
-#endif
-  } else {
-    // If we are creating executable mapping then simply fill it with code by
-    // copying the page.
-    const intptr_t aligned_size =
-        Utils::RoundUp(stub_page_->size(), VirtualMemory::PageSize());
-    ASSERT(new_page->start() >= stub_page_->end() ||
-           new_page->end() <= stub_page_->start());
-    memcpy(new_page->address(), stub_page_->address(),  // NOLINT
-           stub_page_->size());
-
-    VirtualMemory::WriteProtectCode(new_page->address(), aligned_size);
-    if (VirtualMemory::ShouldDualMapExecutablePages()) {
-      ASSERT(new_page->OffsetToExecutableAlias() != 0);
-      VirtualMemory::Protect(
-          reinterpret_cast<void*>(RXAreaStart(new_page) + RXMappingSize()),
-          RWMappingSize(), VirtualMemory::kReadWrite);
-    }
+#if defined(DART_HOST_OS_MACOS) && defined(DART_PRECOMPILED_RUNTIME)
+  if (!stub_page_->DuplicateRX(new_page)) {
+    delete new_page;
+    return nullptr;
   }
+  return new_page;
+#else
+
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+  // First try from a stub-file if any.
+  if (TryFindStubFile()) {
+    if (MapStubBackingFileInto(new_page)) {
+      return new_page;
+    }
+
+    // Mapping failed and unmapped new_page. Retry from scratch.
+    return AllocateTrampolinePageImpl();
+  }
+#endif  // defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+
+  // We do not support remaping so simply fill it with code by copying the page.
+  const intptr_t aligned_size =
+      Utils::RoundUp(stub_page_->size(), VirtualMemory::PageSize());
+  ASSERT(new_page->start() >= stub_page_->end() ||
+         new_page->end() <= stub_page_->start());
+  memcpy(new_page->address(), stub_page_->address(),  // NOLINT
+         stub_page_->size());
+
+  const int error =
+      VirtualMemory::TryProtect(new_page->address(), aligned_size,
+                                VirtualMemory::ShouldDualMapExecutablePages() ||
+                                        !VirtualMemory::ExecutesGeneratedCode()
+                                    ? VirtualMemory::kReadOnly
+                                    : VirtualMemory::kReadExecute);
+  if (error != 0) {
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+    // Making anonymous memory executable can be prohibited (e.g. by SELinux
+    // execmem restrictions). Try again using a slower method of quering
+    // /proc/self/maps.
+    if (error == EACCES) {
+      next_stub_page_source_ = StubPageSource::kProcMaps;
+      if (TryFindStubFile() && MapStubBackingFileInto(new_page)) {
+        ASSERT(!VirtualMemory::ShouldDualMapExecutablePages());
+        return new_page;
+      }
+    }
+#endif
+
+    const int kBufferSize = 1024;
+    char error_buf[kBufferSize];
+    FATAL("Failed to make FFI callback trampolines executable: %d (%s)", error,
+          Utils::StrError(error, error_buf, kBufferSize));
+  }
+  if (VirtualMemory::ShouldDualMapExecutablePages()) {
+    ASSERT(new_page->OffsetToExecutableAlias() != 0);
+    VirtualMemory::Protect(
+        reinterpret_cast<void*>(RXAreaStart(new_page) + RXMappingSize()),
+        RWMappingSize(), VirtualMemory::kReadWrite);
+  }
+  return new_page;
+#endif  // defined(DART_HOST_OS_MACOS) && defined(DART_PRECOMPILED_RUNTIME)
+}
+
+VirtualMemory* FfiCallbackMetadata::AllocateTrampolinePage() {
+  auto new_page = AllocateTrampolinePageImpl();
 
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_DISASSEMBLER)
-  if (FLAG_support_disassembler && FLAG_disassemble_stubs) {
+  if (new_page != nullptr && FLAG_support_disassembler &&
+      FLAG_disassemble_stubs) {
     DisassembleToStdout formatter;
     THR_Print("Code for duplicated stub 'FfiCallbackTrampoline' {\n");
     const uword code_start =
@@ -264,6 +345,109 @@ VirtualMemory* FfiCallbackMetadata::AllocateTrampolinePage() {
 
   return new_page;
 }
+
+#if defined(DART_TRY_REMAPPING_STUB_PAGE_FROM_FILE)
+// Opens the file backing |mapping|, which contains |stub_page|, and computes
+// the offset of |stub_page| in it. When the AOT snapshot is mapped directly
+// from an uncompressed entry inside an APK, the mapping refers to the APK.
+// Returns -1 if the file is not available.
+static int OpenStubBackingFile(VirtualMemory* stub_page,
+                               const MemoryMapping& mapping,
+                               uint64_t* out_file_offset) {
+  if ((mapping.flags & MemoryMapping::kExec) == 0 || mapping.inode == 0 ||
+      mapping.path == nullptr || mapping.path.get()[0] != '/') {
+    return -1;
+  }
+  const int fd = static_cast<int>(TEMP_FAILURE_RETRY(
+      open(mapping.path.get(), O_RDONLY | O_CLOEXEC | O_NONBLOCK)));
+  if (fd < 0) {
+    return -1;
+  }
+  // The file might have been replaced since it was mapped.
+  struct stat st;
+  if (fstat(fd, &st) != 0 ||
+      static_cast<uint64_t>(st.st_ino) != mapping.inode) {
+    Utils::Close(fd);
+    return -1;
+  }
+  *out_file_offset = mapping.offset + (stub_page->start() - mapping.start);
+  return fd;
+}
+
+bool FfiCallbackMetadata::TryFindStubFile() {
+  if (stub_fd_ >= 0) {
+    return true;
+  }
+
+#if !defined(PRODUCT)
+  const bool must_remap = FLAG_ffi_callbacks_must_remap != nullptr;
+#else
+  const bool must_remap = false;
+#endif
+
+  const uword address = stub_page_->start();
+  switch (next_stub_page_source_) {
+    case StubPageSource::kProcQuery: {
+      MemoryMapping mapping;
+      if (Utils::QueryProcessMemoryMapping(address, mapping)) {
+        stub_fd_ = OpenStubBackingFile(stub_page_, mapping, &stub_file_offset_);
+      }
+      if (must_remap) {
+        next_stub_page_source_ = StubPageSource::kProcMaps;
+        if (stub_fd_ < 0) {
+          // Retry immediately.
+          return TryFindStubFile();
+        }
+      } else {
+        next_stub_page_source_ = StubPageSource::kCopyAndProtect;
+      }
+      break;
+    }
+
+    case StubPageSource::kCopyAndProtect:
+      break;
+
+    case StubPageSource::kProcMaps: {
+      ProcMapsIterator it;
+      while (it.MoveNext()) {
+        if (it.CurrentEnd() <= address) {
+          continue;
+        }
+        if (it.CurrentStart() <= address) {
+          stub_fd_ =
+              OpenStubBackingFile(stub_page_, it.Current(), &stub_file_offset_);
+        }
+        break;
+      }
+      RELEASE_ASSERT(stub_fd_ >= 0 || !must_remap);
+      next_stub_page_source_ = StubPageSource::kEverythingFailed;
+      break;
+    }
+
+    case StubPageSource::kEverythingFailed:
+      // The file found earlier could not be mapped.
+      RELEASE_ASSERT(!must_remap);
+      break;
+  }
+
+  return stub_fd_ >= 0;
+}
+
+bool FfiCallbackMetadata::MapStubBackingFileInto(VirtualMemory* page) {
+  const intptr_t aligned_size =
+      Utils::RoundUp(stub_page_->size(), VirtualMemory::PageSize());
+  const bool remapped = VirtualMemory::MapFileInto(
+      page->address(), aligned_size, stub_fd_, stub_file_offset_,
+      VirtualMemory::kReadExecute);
+  if (!remapped) {
+    Utils::Close(stub_fd_);
+    stub_fd_ = -1;
+    delete page;
+    return false;
+  }
+  return true;
+}
+#endif
 
 void FfiCallbackMetadata::EnsureFreeListNotEmptyLocked() {
   ASSERT(lock_.IsOwnedByCurrentThread());
@@ -282,7 +466,7 @@ void FfiCallbackMetadata::EnsureFreeListNotEmptyLocked() {
   // Fill in the runtime functions.
   FillRuntimeFunction(new_page, kGetFfiCallbackMetadata,
                       reinterpret_cast<void*>(DLRT_GetFfiCallbackMetadata));
-#if defined(SIMULATOR_FFI) && defined(HOST_ARCH_ARM64)
+#if defined(SIMULATOR_FFI) && defined(DART_INCLUDE_SIMULATOR)
   FillRuntimeFunction(new_page, kDoRedirectedFfiCallback,
                       reinterpret_cast<void*>(DoRedirectedFfiCallback));
 #endif

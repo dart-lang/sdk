@@ -87,6 +87,20 @@ String toString() => '';
 ''');
   }
 
+  Future<void> test_importPrefixed_variable() async {
+    await assertDiagnosticsFromMarkup(r'''
+import '' as self;
+
+Type t = int;
+
+void f() {
+  (switch ([!self.t!]) {
+    _ => null,
+  });
+}
+''');
+  }
+
   Future<void> test_insideClass_implicitThis() async {
     await assertDiagnosticsFromMarkup('''
 class A {
@@ -147,6 +161,41 @@ void f(MyClass i) {
 class MyClass {
   @override
   Type get runtimeType => int;
+}
+''');
+  }
+
+  Future<void> test_promotedField() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  final Object? _o;
+  A(this._o);
+}
+
+void f(A a) {
+  if (a._o is Type) {
+    (switch ([!a._o!]) {
+      _ => null,
+    });
+  }
+}
+''');
+  }
+
+  Future<void> test_propertyAccess_chain() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  Type get t => int;
+}
+
+class B {
+  A get a => A();
+}
+
+void f(B b) {
+  (switch ([!b.a.t!]) {
+    _ => null,
+  });
 }
 ''');
   }
@@ -332,6 +381,18 @@ class A {
 ''');
   }
 
+  Future<void> test_toString_super() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A implements Type {
+  void f() {
+    (switch ([!super.toString()!]) {
+      _ => null,
+    });
+  }
+}
+''');
+  }
+
   Future<void> test_typeParameter() async {
     await assertDiagnosticsFromMarkup('''
 void f<T>() {
@@ -443,6 +504,20 @@ String toString() => '';
 ''');
   }
 
+  Future<void> test_importPrefixed_variable() async {
+    await assertDiagnosticsFromMarkup(r'''
+import '' as self;
+
+Type t = int;
+
+void f() {
+  switch ([!self.t!]) {
+    default:
+  }
+}
+''');
+  }
+
   Future<void> test_insideClass_implicitThis() async {
     await assertDiagnosticsFromMarkup('''
 class A {
@@ -529,6 +604,41 @@ void f(num i) {
       break;
     default:
       break;
+  }
+}
+''');
+  }
+
+  Future<void> test_promotedField() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  final Object? _o;
+  A(this._o);
+}
+
+void f(A a) {
+  if (a._o is Type) {
+    switch ([!a._o!]) {
+      default:
+    }
+  }
+}
+''');
+  }
+
+  Future<void> test_propertyAccess_chain() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  Type get t => int;
+}
+
+class B {
+  A get a => A();
+}
+
+void f(B b) {
+  switch ([!b.a.t!]) {
+    default:
   }
 }
 ''');
@@ -738,6 +848,18 @@ class A {
         break;
       default:
         break;
+    }
+  }
+}
+''');
+  }
+
+  Future<void> test_toString_super() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A implements Type {
+  void f() {
+    switch ([!super.toString()!]) {
+      default:
     }
   }
 }

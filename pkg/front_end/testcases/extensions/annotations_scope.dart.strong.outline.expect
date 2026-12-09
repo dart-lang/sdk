@@ -19,11 +19,11 @@ static const field core::int E|constField2 = 3;
 @self::E|constField
 static extension-member method E|staticMethod() → void
   ;
+static extension-member method E|get#instanceMethod(lowered final core::int #this) → () → void
+  return () → void => self::E|instanceMethod(#this);
 @self::E|constField
 static extension-member method E|instanceMethod(lowered final core::int #this) → void
   ;
-static extension-member method E|get#instanceMethod(lowered final core::int #this) → () → void
-  return () → void => self::E|instanceMethod(#this);
 static method main() → dynamic
   ;
 

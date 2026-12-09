@@ -9,7 +9,7 @@ import 'package:cfg/ir/functions.dart';
 import 'package:cfg/ir/global_context.dart';
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart'
-    show ClassHierarchy, ClassHierarchySubtypes, ClosedWorldClassHierarchy;
+    show ClassHierarchySubtypes, ClosedWorldClassHierarchy;
 import 'package:kernel/core_types.dart';
 import 'package:kernel/library_index.dart';
 import 'package:kernel/names.dart';
@@ -81,7 +81,6 @@ class TranslatorOptions {
   bool enableProtobufMixinTreeShaker = false;
   int inliningLimit = 0;
   int? sharedMemoryMaxPages;
-  List<int> watchPoints = [];
 
   bool get inlining => inliningOverride ?? optimizationLevel >= 1;
   bool get minify => minifyOverride ?? optimizationLevel >= 2;
@@ -91,7 +90,16 @@ class TranslatorOptions {
       omitImplicitTypeChecksOverride ?? optimizationLevel >= 3;
   bool get omitBoundsChecks =>
       omitBoundsChecksOverride ?? optimizationLevel >= 4;
-  bool get uniqueTypes => enableUniqueTypes ?? optimizationLevel >= 2;
+  // At -O0, keep unique (branded) types for readability (1 Dart class <-> 1
+  // Wasm struct). For single-module builds at -O1+, also keep unique types so
+  // Binaryen's --closed-world passes get per-class precision before
+  // --type-merging and --minimize-rec-groups collapse them. For multi-module
+  // builds at -O1+, Binaryen cannot run --closed-world or --type-merging across
+  // modules, so disable branding to shrink the modules.
+  bool get uniqueTypes =>
+      enableUniqueTypes ??
+      (optimizationLevel == 0 ||
+          !(enableDeferredLoading || enableMultiModuleStressTestMode));
 }
 
 /// The main entry point for the translation from kernel to Wasm and the hub for
@@ -205,20 +213,16 @@ class Translator with KernelNodes {
   final Map<Field, int> fieldIndex = {};
   final Map<TypeParameter, int> typeParameterIndex = {};
   final Map<Reference, ParameterInfo> staticParamInfo = {};
-  final Map<Field, w.Table> _declaredFieldTables = {};
-  late final WasmTableImporter _importedFieldTables = WasmTableImporter(
-    this,
-    'fieldTable',
-  );
   final Set<Member> membersContainingInnerFunctions = {};
   final Set<Member> membersBeingGenerated = {};
   final Map<Reference, Closures> constructorClosures = {};
   final Map<Reference, ConstructorInfo> constructorInfo = {};
-  late final w.ValueType voidMarker = w.RefType.def(
-    w.StructType("void"),
-    nullable: true,
-  );
+  final w.ValueType voidMarker = const _VoidMarker();
   final Map<Procedure, w.Memory> _memories = {};
+  final Map<Procedure, w.Table> _tables = {};
+
+  /// Globals created for `extern Global<WasmI64> global` definitions.
+  final Map<Procedure, w.Global> _globalsForGlobalInterop = {};
 
   // Lazily import FFI memory if used.
   final _ffiMemoryImports = <w.ModuleBuilder, w.Memory>{};
@@ -419,7 +423,7 @@ class Translator with KernelNodes {
   Iterable<w.ModuleBuilder> get modules => _builderToOutput.keys;
   w.ModuleBuilder get mainModule =>
       _outputToBuilder[_moduleOutputData.mainModule]!;
-  w.TypesBuilder get typesBuilder => mainModule.types;
+  final w.TypesBuilder typesBuilder = w.TypesBuilder();
   final Map<ModuleMetadata, w.ModuleBuilder> _outputToBuilder = {};
   final Map<w.ModuleBuilder, ModuleMetadata> _builderToOutput = {};
   final Map<w.Module, w.ModuleBuilder> moduleToBuilder = {};
@@ -473,14 +477,13 @@ class Translator with KernelNodes {
     this.component,
     this.coreTypes,
     this.index,
+    this.hierarchy,
     this.recordClasses,
     this.loadingMap,
     this._moduleOutputData,
     this.options,
   ) : symbols = Symbols(options.minify),
       libraries = component.libraries,
-      hierarchy =
-          ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy,
       exportNamer = Namer(minify: options.minify) {
     typeEnvironment = TypeEnvironment(coreTypes, hierarchy);
     subtypes = hierarchy.computeSubtypesInformation();
@@ -507,8 +510,7 @@ class Translator with KernelNodes {
       final builder = w.ModuleBuilder(
         outputModule.moduleImportName,
         sourceMapUrlGenerator?.call(outputModule.moduleName),
-        parent: outputModule.isMain ? null : mainModule,
-        watchPoints: options.watchPoints,
+        types: typesBuilder,
       );
       _outputToBuilder[outputModule] = builder;
       _builderToOutput[builder] = outputModule;
@@ -567,14 +569,17 @@ class Translator with KernelNodes {
         (global) {
           if (options.printWasm) {
             print("Global #${global.name}: ${info.constant}");
-            if (global is w.DefinedGlobal) {
-              print(global.initializer.trace);
-            }
+            final trace = _initializerTraces[global];
+            if (trace != null) print(trace);
           }
         },
       );
     }
-    _printFunction(mainModule.startFunction.function, "init");
+    final startFunction = mainModule.startFunction;
+    if (options.printWasm) {
+      print("#${startFunction.name}: init");
+      print(startFunction.body.trace);
+    }
 
     final neededForLoadList = <ModuleMetadata>{
       for (
@@ -794,12 +799,21 @@ class Translator with KernelNodes {
     f.build();
   }
 
+  /// Traces of constant initializers for `--print-wasm`, which prints them
+  /// after all code is generated, when their builders are gone.
+  final Map<Object, String> _initializerTraces = {};
+
+  /// Keeps the trace of [body], the initializer of the function or global
+  /// [initializer], if `--print-wasm` will print it.
+  void recordInitializerTrace(Object initializer, w.InstructionsBuilder body) {
+    if (options.printWasm) _initializerTraces[initializer] = body.trace;
+  }
+
   void _printFunction(w.BaseFunction function, Object name) {
     if (options.printWasm) {
       print("#${function.name}: $name");
-      if (function is w.DefinedFunction) {
-        print(function.body.trace);
-      }
+      final trace = _initializerTraces[function];
+      if (trace != null) print(trace);
     }
   }
 
@@ -853,6 +867,10 @@ class Translator with KernelNodes {
   late final WasmMemoryImporter _importedMemories = WasmMemoryImporter(
     this,
     'memory',
+  );
+  late final WasmTableImporter _importedTables = WasmTableImporter(
+    this,
+    'table',
   );
 
   /// Generates a set of instructions to call [function] adding indirection
@@ -1022,6 +1040,26 @@ class Translator with KernelNodes {
   /// This tag catches JS exceptions.
   w.Tag getJsExceptionTag(w.ModuleBuilder module) =>
       _exceptionTags.getJsExceptionTag(module);
+
+  /// Whether a `catch` guard has the right type to catch JS exceptions.
+  ///
+  /// JS exceptions are only caught as: `dynamic`, `Object`, an extension of
+  /// `JSValue` like `JSObject`.
+  ///
+  /// Note that the guard type can be nullable, but the value for the exception
+  /// needs to be non-null regardless of the guard type, as per Dart semantics.
+  bool guardCanMatchJSException(DartType guard) {
+    if (options.standalone) {
+      // Standalone mode doesn't run in a JavaScript context and doesn't have JS
+      // exceptions.
+      return false;
+    }
+
+    return typeEnvironment.isSubtypeOf(
+      InterfaceType(jsValueClass, Nullability.nonNullable),
+      guard.extensionTypeErasure,
+    );
+  }
 
   w.ValueType translateReturnType(DartType type) {
     if (type is NeverType && !type.isPotentiallyNullable) {
@@ -1213,7 +1251,7 @@ class Translator with KernelNodes {
     return cache.putIfAbsent(
       type,
       () => typesBuilder.defineArray(
-        "${mutable ? '' : 'Immutable'}Array<$name>",
+        name: "${mutable ? '' : 'Immutable'}Array<$name>",
         elementType: w.FieldType(type, mutable: mutable),
       ),
     );
@@ -1917,36 +1955,6 @@ class Translator with KernelNodes {
       cls = boxClass;
     }
     return classInfo[cls]!.repr.withNullability(nullable);
-  }
-
-  /// Get the Wasm table declared by [field], or `null` if [field] is not a
-  /// declaration of a Wasm table.
-  ///
-  /// This function participates in tree shaking in the sense that if it's
-  /// never called for a particular table declaration, that table is not added
-  /// to the output module.
-  w.Table? getTable(w.ModuleBuilder module, Field field) {
-    DartType fieldType = field.type;
-    if (fieldType is! InterfaceType || fieldType.classNode != wasmTableClass) {
-      return null;
-    }
-    final mainTable = _declaredFieldTables.putIfAbsent(field, () {
-      w.RefType elementType =
-          translateType(fieldType.typeArguments.single) as w.RefType;
-      Expression sizeExp = (field.initializer as ConstructorInvocation)
-          .arguments
-          .positional
-          .single;
-      if (sizeExp is StaticGet && sizeExp.target is Field) {
-        sizeExp = (sizeExp.target as Field).initializer!;
-      }
-      int size = sizeExp is ConstantExpression
-          ? (sizeExp.constant as IntConstant).value
-          : (sizeExp as IntLiteral).value;
-      return mainModule.tables.define(elementType, size);
-    });
-
-    return _importedFieldTables.get(mainTable, module);
   }
 
   Member? singleTarget(TreeNode node) {
@@ -2662,6 +2670,119 @@ class Translator with KernelNodes {
     });
   }
 
+  /// The linear memory that `dart:_js_helper` uses as a staging buffer for
+  /// copying bytes between JS typed arrays and Wasm arrays.
+  ///
+  /// JS needs a typed array view of it, so the main module exports it.
+  ///
+  /// See sdk/lib/_internal/wasm/js/js_helper_patch.dart how this is used.
+  late final w.Memory typedDataCopyMemory = () {
+    const exportName = r'$copyMemory';
+    exportNamer.reserveName(exportName);
+    final memory = mainModule.memories.define(false, 1, 1);
+    mainModule.exports.export(exportName, memory);
+    return memory;
+  }();
+
+  w.Global interopGlobal(Procedure topLevelExternalGlobalGetter) {
+    return _globalsForGlobalInterop.putIfAbsent(
+      topLevelExternalGlobalGetter,
+      () {
+        final module = moduleForReference(
+          topLevelExternalGlobalGetter.reference,
+        );
+        final import = util.getWasmImportPragma(
+          coreTypes,
+          topLevelExternalGlobalGetter,
+        );
+        final exportName = interopMemberNamer.getExportName(
+          topLevelExternalGlobalGetter,
+        );
+
+        // Either Global<T> or MutableGlobal<T>
+        final dartType =
+            topLevelExternalGlobalGetter.getterType as InterfaceType;
+        final type = w.GlobalType(
+          translateExternalType(dartType.typeArguments[0]),
+          mutable: dartType.classNode == wasmMutableGlobalClass,
+        );
+
+        w.Global wasmGlobal;
+        if (import != null) {
+          wasmGlobal = module.globals.import(
+            import.moduleName,
+            import.itemName,
+            type,
+          );
+        } else {
+          throw UnimplementedError('Non-imported globals');
+        }
+
+        if (exportName != null) {
+          module.exports.export(exportName, wasmGlobal);
+        }
+
+        wasmGlobal.globalName = topLevelExternalGlobalGetter.name.text;
+        return wasmGlobal;
+      },
+    );
+  }
+
+  w.Table findTable(
+    Procedure topLevelExternalTableGetter,
+    w.ModuleBuilder moduleBuilder,
+  ) {
+    final inMain = _findTableForMainModule(topLevelExternalTableGetter);
+    if (moduleBuilder == mainModule) {
+      return inMain;
+    }
+
+    return _importedTables.get(inMain, moduleBuilder);
+  }
+
+  w.Table _findTableForMainModule(Procedure topLevelExternalTableGetter) {
+    return _tables.putIfAbsent(topLevelExternalTableGetter, () {
+      final tableType = WasmTableType.readAnnotation(
+        this,
+        topLevelExternalTableGetter,
+      )!;
+      final returnType =
+          topLevelExternalTableGetter.function.returnType as InterfaceType;
+      assert(returnType.classNode == wasmTableClass);
+      final elementType =
+          translateExternalType(returnType.typeArguments.single) as w.RefType;
+      final import = util.getWasmImportPragma(
+        coreTypes,
+        topLevelExternalTableGetter,
+      );
+      final exportName = interopMemberNamer.getExportName(
+        topLevelExternalTableGetter,
+      );
+
+      final w.Table table;
+      if (import != null) {
+        assert(exportName == null);
+        table = mainModule.tables.import(
+          import.moduleName,
+          import.itemName,
+          elementType,
+          tableType.minSize,
+          tableType.maxSize,
+        );
+      } else {
+        table = mainModule.tables.define(
+          elementType,
+          tableType.minSize,
+          tableType.maxSize,
+        );
+        if (exportName != null) {
+          mainModule.exports.export(exportName, table);
+        }
+      }
+      return table;
+    });
+  }
+
   void instantiateDummyValueHeapType(
     w.InstructionsBuilder b,
     w.HeapType type,
@@ -2671,7 +2792,7 @@ class Translator with KernelNodes {
   ) {
     if (type == w.HeapType.struct) {
       final structType = typesBuilder.defineStruct(
-        name,
+        name: name,
         brand: options.uniqueTypes,
       );
       b.struct_new(structType);
@@ -4205,4 +4326,19 @@ extension on BytesBuilder {
       addByte(byte);
     } while (value != 0);
   }
+}
+
+/// Sentinel [w.ValueType] representing an unused expression result in codegen.
+class _VoidMarker extends w.ValueType {
+  const _VoidMarker();
+
+  @override
+  bool isSubtypeOf(w.StorageType other) => identical(this, other);
+
+  @override
+  void serialize(w.Serializer s) =>
+      throw StateError('Attempt to serialize internal void marker');
+
+  @override
+  String toString() => 'void';
 }

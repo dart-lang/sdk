@@ -1,0 +1,25 @@
+library;
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+import "dart:async";
+
+static method yieldStarSync<T extends core::Iterable<core::int>>(self::yieldStarSync::T t) → core::Iterable<core::int> sync* 
+  ;
+static method yieldStarAsync<T extends asy::Stream<core::int>>(self::yieldStarAsync::T t) → asy::Stream<core::int> async* 
+  ;
+static method yieldStarSyncPromoted<T extends core::Object? = dynamic>(self::yieldStarSyncPromoted::T% t) → core::Iterable<core::int> sync* 
+  ;
+static method inferredYieldStar<T extends core::Iterable<core::int>, S extends asy::Stream<core::int>>(self::inferredYieldStar::T t, self::inferredYieldStar::S s) → void
+  ;
+static method awaitFor<T extends asy::Stream<core::int>>(self::awaitFor::T t) → asy::Future<void> async 
+  ;
+static method forIn<T extends core::Iterable<core::int>>(self::forIn::T t) → void
+  ;
+static method patterns<L extends core::List<core::int>, M extends core::Map<core::String, core::int>>(self::patterns::L l, self::patterns::M m) → void
+  ;
+static method setOrMap<S extends core::Set<core::int>, I extends core::Iterable<core::int>, M extends core::Map<core::String, core::int>>(self::setOrMap::S? s, self::setOrMap::I? i, self::setOrMap::M? m) → void
+  ;
+static method main() → dynamic
+  ;

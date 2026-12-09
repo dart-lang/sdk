@@ -299,6 +299,7 @@ class ToSourceVisitor implements AstVisitor2<void> {
     for (var component in node.components) {
       component.accept2(this);
     }
+    _visitToken(node.question);
   }
 
   @override
@@ -306,6 +307,16 @@ class ToSourceVisitor implements AstVisitor2<void> {
     _visitToken(node.period);
     _visitToken(node.operatorKeyword, suffix: ' ');
     _visitToken(node.name);
+    node.typeArguments?.accept2(this);
+  }
+
+  @override
+  void visitCommentReferenceTypeArgumentList(
+    CommentReferenceTypeArgumentList node,
+  ) {
+    _visitToken(node.leftBracket);
+    _visitNodeList(node.arguments, separator: ', ');
+    _visitToken(node.rightBracket);
   }
 
   @override
@@ -378,13 +389,6 @@ class ToSourceVisitor implements AstVisitor2<void> {
     _visitToken(node.fieldName2);
     sink.write(' = ');
     _visitNode(node.expression2);
-  }
-
-  @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _visitToken(node.keyword, suffix: ' ');
-    _visitNode(node.constructorReference);
-    _visitNode(node.argumentList);
   }
 
   @override
@@ -1439,6 +1443,10 @@ class ToSourceVisitor implements AstVisitor2<void> {
     _visitToken(node.constKeyword, suffix: ' ');
     _visitToken(node.leftParenthesis);
     _visitNodeList(node.fields2, separator: ', ');
+    var fields = node.fields2;
+    if (fields.length == 1 && fields.first is! RecordLiteralNamedField) {
+      sink.write(',');
+    }
     _visitToken(node.rightParenthesis);
   }
 
@@ -1470,6 +1478,8 @@ class ToSourceVisitor implements AstVisitor2<void> {
       _visitNodeList(positionalFields, separator: ', ');
       if (namedFields != null) {
         sink.write(', ');
+      } else if (positionalFields.length == 1) {
+        sink.write(',');
       }
     }
     _visitNode(namedFields);
@@ -1806,6 +1816,15 @@ class ToSourceVisitor implements AstVisitor2<void> {
     sink.write('<');
     _visitNodeList(node.typeParameters, separator: ', ');
     sink.write('>');
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _visitToken(node.keyword, suffix: ' ');
+    _visitNode(node.constructorReference);
+    _visitNode(node.argumentList);
   }
 
   @override

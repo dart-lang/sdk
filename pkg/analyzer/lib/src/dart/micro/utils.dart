@@ -368,7 +368,7 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   visitCommentReference(CommentReference node) {
     var components = node.components;
     if (components.length == 2 && node.element is ConstructorElement) {
-      var offset = components.first.name.end;
+      var offset = components.last.period!.offset;
       references.add(
         MatchInfo(
           offset,
@@ -413,12 +413,6 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
       }
     }
     super.visitConstructorDeclaration2(node);
-  }
-
-  @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    node.constructorReference.accept2(this);
-    node.argumentList.accept2(this);
   }
 
   @override
@@ -650,6 +644,14 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    node.constructorReference.accept2(this);
+    node.argumentList.accept2(this);
+  }
+
+  @override
   void visitUnqualifiedFunctionInvocation(UnqualifiedFunctionInvocation node) {
     _visitNamedFunctionInvocation(node);
   }
@@ -661,7 +663,7 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
 
   MatchKind _constructorReferenceKind(ConstructorReference2 node) {
     return switch (node.parent2) {
-      ConstructorInvocation() => MatchKind.INVOCATION,
+      TypeQualifiedConstructorInvocation() => MatchKind.INVOCATION,
       ConstructorDeclaration2() => MatchKind.REFERENCE,
       _ => throw StateError(
         'Unexpected ConstructorReference2 parent: ${node.parent2.runtimeType}',

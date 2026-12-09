@@ -12,7 +12,4 @@ library;
 //
 import self as self;
 
-part non_existing_part_file.dart;
-
-library;
-import self as self2;
+part non_existing_part_file.dart /* not included */;

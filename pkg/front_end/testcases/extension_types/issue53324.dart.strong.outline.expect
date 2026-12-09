@@ -78,18 +78,18 @@ static extension-type-member method ET1|constructor#(initializing-formal core::n
   ;
 static extension-type-member synthetic method ET1|constructor#_#new#tearOff(core::num id) → self::ET1% /* erasure=core::num, declared=! */
   return self::ET1|constructor#(id);
-static extension-type-member method ET1|method(lowered final self::ET1% /* erasure=core::num, declared=! */ #this, covariant-by-declaration core::int i) → void
-  ;
 static extension-type-member method ET1|get#method(lowered final self::ET1% /* erasure=core::num, declared=! */ #this) → (core::int) → void
   return (core::int i) → void => self::ET1|method(#this, i);
+static extension-type-member method ET1|method(lowered final self::ET1% /* erasure=core::num, declared=! */ #this, covariant-by-declaration core::int i) → void
+  ;
 static extension-type-member method ET2|constructor#<T extends core::num>(initializing-formal self::ET2|constructor#::T id) → self::ET2<self::ET2|constructor#::T>% /* erasure=self::ET2|constructor#::T, declared=! */
   ;
 static extension-type-member synthetic method ET2|constructor#_#new#tearOff<T extends core::num>(self::ET2|constructor#_#new#tearOff::T id) → self::ET2<self::ET2|constructor#_#new#tearOff::T>% /* erasure=self::ET2|constructor#_#new#tearOff::T, declared=! */
   return self::ET2|constructor#<self::ET2|constructor#_#new#tearOff::T>(id);
-static extension-type-member method ET2|setter<T extends core::num>(lowered final self::ET2<self::ET2|setter::T>% /* erasure=self::ET2|setter::T, declared=! */ #this, covariant-by-declaration core::int x) → void
-  ;
 static extension-type-member method ET2|get#setter<T extends core::num>(lowered final self::ET2<self::ET2|get#setter::T>% /* erasure=self::ET2|get#setter::T, declared=! */ #this) → (core::int) → void
   return (core::int x) → void => self::ET2|setter<self::ET2|get#setter::T>(#this, x);
+static extension-type-member method ET2|setter<T extends core::num>(lowered final self::ET2<self::ET2|setter::T>% /* erasure=self::ET2|setter::T, declared=! */ #this, covariant-by-declaration core::int x) → void
+  ;
 static extension-type-member method ET3|constructor#(initializing-formal core::num id) → self::ET3% /* erasure=core::num, declared=! */
   ;
 static extension-type-member synthetic method ET3|constructor#_#new#tearOff(core::num id) → self::ET3% /* erasure=core::num, declared=! */

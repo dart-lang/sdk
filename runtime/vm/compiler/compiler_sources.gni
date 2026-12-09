@@ -153,6 +153,7 @@ compiler_sources = [
 ]
 
 compiler_sources_tests = [
+  "aot/precompiler_test.cc",
   "asm_intrinsifier_test.cc",
   "assembler/assembler_arm64_test.cc",
   "assembler/assembler_arm_test.cc",

@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:cfg/ir/constant_value.dart';
+import 'package:cfg/ir/exceptional_dependencies.dart';
 import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/visitor.dart';
 import 'package:cfg/passes/pass.dart';
@@ -34,6 +35,10 @@ final class ConstantPropagation extends Pass
   // Work lists for blocks and definitions, appended on state transitions.
   final _blockWorkList = <Block>[];
   final _definitionsWorkList = <Definition>[];
+
+  /// Dependencies between [ExceptionalInput] instructions and
+  /// catch block parameters.
+  final _exceptionalDependencies = ExceptionalDependencies();
 
   ConstantPropagation() : super('ConstantPropagation');
 
@@ -316,7 +321,52 @@ final class ConstantPropagation extends Pass
 
   @override
   void visitParameter(Parameter instr) {
-    _setNonConstant(instr);
+    _exceptionalDependencies.addParameter(instr);
+    // Values of catch block parameters which take values from
+    // [ExceptionalInput] instructions are calculated in
+    // [visitExceptionalInput].
+    if (!instr.hasExceptionalInputs) {
+      _setNonConstant(instr);
+    }
+  }
+
+  @override
+  void visitExceptionalInput(ExceptionalInput instr) {
+    _exceptionalDependencies.addExceptionalInput(instr);
+    final value = instr.value;
+    final isNonConstant = _isNonConstant(value);
+    final constantValue = isNonConstant ? null : _getConstantValue(value);
+    if (!isNonConstant && constantValue == null) {
+      // Unknown value.
+      return;
+    }
+    // The value saved by [ExceptionalInput] can be observed only by
+    // the catch block parameters of the same variable in the enclosing
+    // exception handlers. The value of each such parameter is
+    // approximated as a union of values of all reachable
+    // [ExceptionalInput] instructions in its try block (including
+    // nested try and catch blocks).
+    for (
+      var handler = instr.block!.exceptionHandler;
+      handler != null;
+      handler = handler.exceptionHandler
+    ) {
+      final param = handler.findParameter(instr.variable);
+      if (param == null || _isNonConstant(param)) {
+        continue;
+      }
+      assert(param.hasExceptionalInputs);
+      if (isNonConstant) {
+        _setNonConstant(param);
+      } else {
+        final old = _getConstantValue(param);
+        if (old == null) {
+          _setConstantValue(param, constantValue!);
+        } else if (old != constantValue) {
+          _setNonConstant(param);
+        }
+      }
+    }
   }
 
   @override
@@ -691,9 +741,29 @@ final class ConstantPropagation extends Pass
   void visitReachabilityFence(ReachabilityFence instr) {}
 
   @override
+  void visitInterruptCheck(InterruptCheck instr) {}
+
+  @override
+  void visitFfiNativeAddress(FfiNativeAddress instr) {
+    _setNonConstant(instr);
+  }
+
+  @override
+  void visitFfiCall(FfiCall instr) {
+    _setNonConstant(instr);
+  }
+
+  @override
   void visitParallelMove(ParallelMove instr) {}
 
   void transform() {
+    for (final instr in _exceptionalDependencies.exceptionalInputs) {
+      if (_exceptionalDependencies
+          .parametersOf(instr)
+          .every(_constantValues.containsKey)) {
+        instr.removeFromGraph();
+      }
+    }
     for (final entry in _constantValues.entries) {
       final instr = entry.key;
       final constantValue = entry.value;
@@ -712,28 +782,27 @@ final class ConstantPropagation extends Pass
     var recomputeControlFlow = false;
     for (final block in graph.preorder) {
       if (!_isReachable(block)) {
-        for (final instr in block) {
-          instr.removeInputsFromUseLists();
-        }
+        block.clearInstructions();
         recomputeControlFlow = true;
       }
     }
+    if (recomputeControlFlow) {
+      for (final block in graph.preorder) {
+        if (_isReachable(block)) {
+          if (block is JoinBlock) {
+            _transformPhis(block);
+          }
+          block.exceptionHandler = _transformExceptionHandler(
+            block.exceptionHandler,
+          );
+          _transformLastInstruction(block);
+        }
+      }
+      graph.discoverBlocks();
+    }
     if (!recomputeControlFlow) {
       graph.invalidateInstructionNumbering();
-      return;
     }
-    for (final block in graph.preorder) {
-      if (_isReachable(block)) {
-        if (block is JoinBlock) {
-          _transformPhis(block);
-        }
-        block.exceptionHandler = _transformExceptionHandler(
-          block.exceptionHandler,
-        );
-        _transformLastInstruction(block);
-      }
-    }
-    graph.discoverBlocks();
   }
 
   void _transformPhis(JoinBlock block) {

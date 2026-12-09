@@ -12,8 +12,8 @@ import 'package:kernel/type_environment.dart';
 
 import '../base/extension_scope.dart';
 import '../builder/function_signature.dart';
-import '../kernel/assigned_variables_impl.dart';
 import '../kernel/benchmarker.dart' show BenchmarkSubdivides, Benchmarker;
+import '../kernel/flow_analysis_pre_pass_impl.dart';
 import '../kernel/internal_ast.dart';
 import '../kernel/internal_ast_helper.dart' as intern;
 import '../source/source_library_builder.dart' show SourceLibraryBuilder;
@@ -52,7 +52,7 @@ abstract class TypeInferrer {
   >
   get flowAnalysis;
 
-  AssignedVariablesImpl get assignedVariables;
+  FlowAnalysisPrePassImpl get flowAnalysisPrePass;
 
   /// Performs type inference on the given field [initializer] with the given
   /// [declaredType], if any.
@@ -139,13 +139,13 @@ class TypeInferrerImpl implements TypeInferrer {
   >
   flowAnalysis = new FlowAnalysis(
     operations,
-    assignedVariables,
+    flowAnalysisPrePass,
     typeAnalyzerOptions: typeAnalyzerOptions,
     enableLog: false,
   );
 
   @override
-  final AssignedVariablesImpl assignedVariables;
+  final FlowAnalysisPrePassImpl flowAnalysisPrePass;
 
   final InferenceDataForTesting? dataForTesting;
 
@@ -171,7 +171,7 @@ class TypeInferrerImpl implements TypeInferrer {
     this.thisType,
     this.libraryBuilder,
     this.extensionScope,
-    this.assignedVariables,
+    this.flowAnalysisPrePass,
     this.dataForTesting,
   ) : typeSchemaEnvironment = engine.typeSchemaEnvironment,
       operations = new OperationsCfe(
@@ -199,6 +199,8 @@ class TypeInferrerImpl implements TypeInferrer {
             .libraryFeatures
             .promotionChainIntersectionJoin
             .isEnabled,
+        closureCreationOrderEnabled:
+            libraryBuilder.libraryFeatures.closureCreationOrder.isEnabled,
       );
 
   bool get isClosureContextLoweringEnabled =>
@@ -549,16 +551,20 @@ class TypeInferrerImpl implements TypeInferrer {
   @override
   CaptureKind captureKindForVariable(InternalVariable variable) {
     if (isClosureContextLoweringEnabled) {
-      PromotionKey variableKey = assignedVariables.promotionKeyStore
+      PromotionKey variableKey = flowAnalysisPrePass.promotionKeyStore
           .keyForVariable(variable);
 
-      if (assignedVariables.outsideAsserts.captured.contains(variableKey) ||
-          assignedVariables.outsideAsserts.readCaptured.contains(variableKey)) {
+      if (flowAnalysisPrePass.outsideAsserts.captured.contains(variableKey) ||
+          flowAnalysisPrePass.outsideAsserts.readCaptured.contains(
+            variableKey,
+          )) {
         return CaptureKind.directCaptured;
-      } else if (assignedVariables.insideAsserts.captured.contains(
+      } else if (flowAnalysisPrePass.insideAsserts.captured.contains(
             variableKey,
           ) ||
-          assignedVariables.insideAsserts.readCaptured.contains(variableKey)) {
+          flowAnalysisPrePass.insideAsserts.readCaptured.contains(
+            variableKey,
+          )) {
         return CaptureKind.assertCaptured;
       } else {
         return CaptureKind.notCaptured;
@@ -582,7 +588,7 @@ class TypeInferrerImplBenchmarked implements TypeInferrer {
     InterfaceType? thisType,
     SourceLibraryBuilder libraryBuilder,
     this.extensionScope,
-    AssignedVariablesImpl assignedVariables,
+    FlowAnalysisPrePassImpl flowAnalysisPrePass,
     InferenceDataForTesting? dataForTesting,
     this.benchmarker,
   ) : impl = new TypeInferrerImpl(
@@ -590,12 +596,12 @@ class TypeInferrerImplBenchmarked implements TypeInferrer {
         thisType,
         libraryBuilder,
         extensionScope,
-        assignedVariables,
+        flowAnalysisPrePass,
         dataForTesting,
       );
 
   @override
-  AssignedVariablesImpl get assignedVariables => impl.assignedVariables;
+  FlowAnalysisPrePassImpl get flowAnalysisPrePass => impl.flowAnalysisPrePass;
 
   @override
   FlowAnalysis<

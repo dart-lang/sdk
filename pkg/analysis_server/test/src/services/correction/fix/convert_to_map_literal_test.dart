@@ -86,4 +86,46 @@ var m = Map<String, int>();
 var m = <String, int>{};
 ''');
   }
+
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+Map<int, int> m = .new();
+''');
+    await assertHasFix('''
+Map<int, int> m = {};
+''');
+  }
+
+  Future<void> test_dotShorthand_argument() async {
+    await resolveTestCode('''
+void f(Map<int, int> m) {}
+void g() {
+  f(.new());
+}
+''');
+    await assertHasFix('''
+void f(Map<int, int> m) {}
+void g() {
+  f({});
+}
+''');
+  }
+
+  Future<void> test_explicitNew() async {
+    await resolveTestCode('''
+var m = Map<int, int>.new();
+''');
+    await assertHasFix('''
+var m = <int, int>{};
+''');
+  }
+
+  Future<void> test_explicitNew_minimal() async {
+    await resolveTestCode('''
+var m = Map.new();
+''');
+    await assertHasFix('''
+var m = {};
+''');
+  }
 }

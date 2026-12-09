@@ -468,7 +468,7 @@ void main(List<String> args) {
         );
         final Directory binDir = File(Platform.resolvedExecutable).parent;
         final sanitizedRuntime =
-            File.fromUri(binDir.uri.resolve('dartcliruntime_$sanitizer'));
+            File.fromUri(binDir.uri.resolve('dartaotruntime_$sanitizer'));
         if (sanitizedRuntime.existsSync()) {
           expect(result.exitCode, 0);
           final relativeExeUri = relativeBundleUri
@@ -485,13 +485,101 @@ void main(List<String> args) {
             ).exists(),
             true,
           );
+          final runResult = await runProcess(
+            executable: absoluteExeUri,
+            logger: logger,
+            throwOnUnexpectedExitCode: true,
+          );
+          expectDartAppStdout(runResult.stdout);
         } else {
-          expect(result.stderr, contains('dartcliruntime_$sanitizer'));
+          expect(result.stderr, contains('dartaotruntime_$sanitizer'));
           expect(result.exitCode, 255);
         }
       });
     }, skip: !Platform.isLinux);
   }
+
+  test('dart build cli renamed executable and missing snapshot error',
+      timeout: longTimeout, () async {
+    await nativeAssetsTest('dart_app', (dartAppUri) async {
+      await runDart(
+        arguments: ['build', 'cli'],
+        workingDirectory: dartAppUri,
+        logger: logger,
+      );
+
+      final bundleUri = dartAppUri.resolveUri(relativeBundleUri);
+      final exeUri = bundleUri
+          .resolve('bin/')
+          .resolve(OS.current.executableFileName('dart_app'));
+      final renamedExeUri = bundleUri
+          .resolve('bin/')
+          .resolve(OS.current.executableFileName('renamed_app'));
+      await File.fromUri(exeUri).rename(renamedExeUri.toFilePath());
+
+      // Renaming a single-executable Linux bundle still loads its snapshot via
+      // the fallback path stored in `.note.dart.cli`.
+      final renamedResult = await runProcess(
+        executable: renamedExeUri,
+        logger: logger,
+        throwOnUnexpectedExitCode: true,
+      );
+      expectDartAppStdout(renamedResult.stdout);
+
+      // Distro packaging helpers (`strip`, `dh_strip` / `--strip-unneeded`,
+      // `llvm-strip --strip-all`) must preserve `.note.dart.cli` and its
+      // fallback snapshot path.
+      final sdkRootUri = dartDevEntryScriptUri.resolve('../../../');
+      final stripTools = <Uri>[
+        sdkRootUri.resolve(
+            'buildtools/linux-${Architecture.current.name}/clang/bin/llvm-strip'),
+        Uri.file('/usr/bin/strip'),
+      ].where((uri) => File.fromUri(uri).existsSync()).toList(growable: false);
+      expect(stripTools, isNotEmpty);
+      var strippedIndex = 0;
+      for (final stripTool in stripTools) {
+        for (final stripFlag in ['--strip-unneeded', '--strip-all']) {
+          final strippedExeUri = bundleUri
+              .resolve('bin/')
+              .resolve('stripped_${strippedIndex++}_app');
+          await runProcess(
+            executable: stripTool,
+            arguments: [
+              stripFlag,
+              '-o',
+              strippedExeUri.toFilePath(),
+              renamedExeUri.toFilePath(),
+            ],
+            logger: logger,
+            throwOnUnexpectedExitCode: true,
+          );
+          final strippedResult = await runProcess(
+            executable: strippedExeUri,
+            logger: logger,
+            throwOnUnexpectedExitCode: true,
+          );
+          expectDartAppStdout(strippedResult.stdout);
+        }
+      }
+
+      // Deleting the snapshot prints a clear error instead of dartvm usage.
+      final snapshotUri = bundleUri
+          .resolve('lib/')
+          .resolve(_linuxAotSnapshotFileName('dart_app'));
+      await File.fromUri(snapshotUri).delete();
+      final missingResult = await runProcess(
+        executable: renamedExeUri,
+        logger: logger,
+        expectedExitCode: 255,
+      );
+      expect(
+        missingResult.stderr,
+        contains("Could not find the AOT snapshot for 'renamed_app'"),
+      );
+      expect(missingResult.stderr, contains('libdartaotdart_app.so'));
+      expect(missingResult.stderr, isNot(contains('Usage: dartvm')));
+    });
+  }, skip: !Platform.isLinux);
 
   test('dart build cli with positional target is rejected',
       timeout: longTimeout, () async {

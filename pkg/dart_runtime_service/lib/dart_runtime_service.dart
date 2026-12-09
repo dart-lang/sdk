@@ -15,5 +15,7 @@ export 'src/event_streams.dart';
 export 'src/exceptions.dart';
 export 'src/expression_evaluator.dart';
 export 'src/isolate_manager.dart';
+export 'src/logging_repository.dart';
+export 'src/ring_buffer.dart';
 export 'src/rpc_exceptions.dart';
 export 'src/utils.dart';

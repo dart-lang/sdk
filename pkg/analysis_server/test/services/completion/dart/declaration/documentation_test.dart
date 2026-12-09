@@ -130,12 +130,12 @@ suggestions
     kind: class
     docComplete: My documentation.\nShort description.\n\nLonger description.
     docSummary: My documentation.\nShort description.
-  f0
-    kind: functionInvocation
-    docComplete: My documentation.\nShort description.\n\nLonger description.
-    docSummary: My documentation.\nShort description.
   v0
     kind: topLevelVariable
+    docComplete: My documentation.\nShort description.\n\nLonger description.
+    docSummary: My documentation.\nShort description.
+  f0
+    kind: functionInvocation
     docComplete: My documentation.\nShort description.\n\nLonger description.
     docSummary: My documentation.\nShort description.
   C0

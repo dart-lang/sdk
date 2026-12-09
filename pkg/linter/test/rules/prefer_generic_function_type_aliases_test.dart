@@ -42,6 +42,7 @@ augment typedef void F();
 
   test_classicTypedef() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef void [!F!]();
 ''');
   }
@@ -60,8 +61,7 @@ typedef Cb2
 ''',
       [
         // No lint
-        error(diag.expectedToken, 8, 3),
-        error(diag.missingTypedefParameters, 12, 0),
+        error(diag.missingTypedefParameters, 8, 3),
       ],
     );
   }

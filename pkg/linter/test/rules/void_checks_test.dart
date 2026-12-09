@@ -28,6 +28,50 @@ void f() {
 ''');
   }
 
+  test_assignment_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void x;
+}
+void f(A a) {
+  a[!..x = 1!];
+}
+''');
+  }
+
+  test_assignment_cascade_chain() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void x;
+  A get a => this;
+}
+void f(A a) {
+  a[!..a.x = 1!];
+}
+''');
+  }
+
+  test_assignment_ifNull() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async';
+
+void f(FutureOr<void> x) {
+  [!x ??= 1!];
+}
+''');
+  }
+
+  test_constructorArgument_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+A<void> f(dynamic p) => .c([!p!]);
+
+class A<T> {
+  T value;
+  A.c(this.value);
+}
+''');
+  }
+
   test_constructorArgument_genericParameter() async {
     await assertDiagnosticsFromMarkup(r'''
 void f(dynamic p) {
@@ -63,6 +107,40 @@ missing_parameter_for_argument() {
         error(diag.extraPositionalArguments, 57, 1),
       ],
     );
+  }
+
+  test_functionArgument_annotation() async {
+    // Known false negative: annotations are not visited.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  const A(void x);
+}
+@A(1)
+void f() {}
+''');
+  }
+
+  test_functionArgument_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void m(void x) {}
+}
+void f(A a) {
+  a..m([!1!]);
+}
+''');
+  }
+
+  test_functionArgument_constructor() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A(void x);
+}
+void f() {
+  A([!1!]);
+}
+''');
   }
 
   test_functionArgument_FutureOrVoidParameter_dynamicArgument() async {
@@ -102,6 +180,38 @@ void f() {
   m(null);
 }
 void m(FutureOr<void> arg) {}
+''');
+  }
+
+  test_functionArgument_importPrefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void g(void x) {}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as a;
+void f() {
+  a.g([!1!]);
+}
+''');
+  }
+
+  test_functionArgument_method() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void m(void x) {}
+}
+void f(A a) {
+  a.m([!1!]);
+}
+''');
+  }
+
+  test_functionArgument_topLevel() async {
+    await assertDiagnosticsFromMarkup(r'''
+void g(void x) {}
+void f() {
+  g([!1!]);
+}
 ''');
   }
 
@@ -349,6 +459,95 @@ void bug2813() {
         error(diag.returnOfInvalidTypeFromFunction, 26, 1),
       ],
     );
+  }
+
+  test_returnStatement_dynamic_getter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void get g {
+    dynamic d = 1;
+    [!return d;!]
+  }
+}
+''');
+  }
+
+  test_returnStatement_dynamic_localFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+int f() {
+  void g(dynamic d) {
+    [!return d;!]
+  }
+  g(1);
+  return 0;
+}
+''');
+  }
+
+  test_returnStatement_dynamic_localFunction_nonVoid() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  Object? g(dynamic d) {
+    return d;
+  }
+  g(1);
+}
+''');
+  }
+
+  test_returnStatement_dynamic_method() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void m(dynamic d) {
+    [!return d;!]
+  }
+}
+''');
+  }
+
+  test_returnStatement_dynamic_operator() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void operator +(dynamic d) {
+    [!return d;!]
+  }
+}
+''');
+  }
+
+  test_returnStatement_dynamic_setter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  set s(dynamic d) {
+    [!return d;!]
+  }
+}
+''');
+  }
+
+  test_returnStatement_dynamic_topLevelFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(dynamic d) {
+  [!return d;!]
+}
+''');
+  }
+
+  test_returnStatement_dynamic_topLevelGetter() async {
+    await assertDiagnosticsFromMarkup(r'''
+void get g {
+  dynamic d = 1;
+  [!return d;!]
+}
+''');
+  }
+
+  test_returnStatement_dynamic_topLevelSetter() async {
+    await assertDiagnosticsFromMarkup(r'''
+set s(dynamic d) {
+  [!return d;!]
+}
+''');
   }
 
   // https://github.com/dart-lang/linter/issues/2685

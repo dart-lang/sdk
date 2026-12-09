@@ -1,0 +1,7 @@
+void forStatement(List<(int,)>? x) {}
+
+List<int> forElement(List<(int,)>? x) => [
+  for (var (a,) in x) a.undefinedGetter,
+];
+
+Future<void> awaitForStatement(Stream<(int,)>? x) async {}

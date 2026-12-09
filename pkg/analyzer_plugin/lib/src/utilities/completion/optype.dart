@@ -14,16 +14,19 @@ import 'package:analyzer_plugin/src/utilities/completion/completion_target.dart'
 import 'package:analyzer_plugin/src/utilities/extensions/token.dart';
 import 'package:collection/collection.dart';
 
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 typedef SuggestionsFilter = int? Function(DartType dartType, int relevance);
 
 /// We are in a [PatternField] without the getter name specified, e.g.
 /// `if (x case A(: ^))`, we want to start a [PatternVariableDeclaration],
 /// and to do this we want `final` or `var`.
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 class NamedPatternFieldWantsFinalOrVar {}
 
 /// We are in a [PatternField], inside a [PatternVariableDeclaration]
 /// `if (x case A(: var ^))`, or in the name of it `if (x case A(^: 0))`.
 /// So, we want a name of a getter from [matchedType].
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 class NamedPatternFieldWantsName {
   /// The type from which getters should be suggested.
   final DartType matchedType;
@@ -37,6 +40,7 @@ class NamedPatternFieldWantsName {
 /// An [AstVisitor] for determining whether top level suggestions or invocation
 /// suggestions should be made based upon the type of node in which the
 /// suggestions were requested.
+@Deprecated('Code completion is no longer supported for analyzer plugins')
 class OpType {
   /// Indicates whether constructor suggestions should be included.
   bool includeConstructorSuggestions = false;
@@ -845,7 +849,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       optype.completionLocation = 'ForEachPartsWithDeclaration_loopVariable';
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.iterable)) {
-      optype.completionLocation = 'ForEachPartsWithDeclaration_iterable';
+      optype.completionLocation = 'ForEachParts_iterable';
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -858,7 +862,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       optype.completionLocation = 'ForEachPartsWithIdentifier_identifier';
       optype.includeTypeNameSuggestions = true;
     } else if (identical(entity, node.iterable)) {
-      optype.completionLocation = 'ForEachPartsWithIdentifier_iterable';
+      optype.completionLocation = 'ForEachParts_iterable';
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     }
@@ -868,7 +872,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   @override
   void visitForEachPartsWithPattern(ForEachPartsWithPattern node) {
     if (identical(entity, node.iterable)) {
-      optype.completionLocation = 'visitForEachPartsWithPattern_iterable';
+      optype.completionLocation = 'ForEachPartsWithPattern_iterable';
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else {
@@ -1326,7 +1330,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitParenthesizedPattern(ParenthesizedPattern node) {
-    optype._forPattern('ParenthesizedPattern_expression');
+    optype._forPattern('ParenthesizedPattern_pattern');
   }
 
   @override
@@ -1468,7 +1472,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
 
   @override
   void visitRecordTypeAnnotation(RecordTypeAnnotation node) {
-    optype.completionLocation = 'RecordTypeAnnotation_positionalFields';
+    optype.completionLocation = 'RecordTypeAnnotation_fields';
 
     final entity = this.entity;
     if (entity is Token && entity == node.rightParenthesis) {
@@ -1496,7 +1500,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   void visitRecordTypeAnnotationNamedFields(
     RecordTypeAnnotationNamedFields node,
   ) {
-    optype.completionLocation = 'RecordTypeAnnotationNamedFields_fields';
+    optype.completionLocation = 'RecordTypeAnnotation_fields';
     optype.includeTypeNameSuggestions = true;
   }
 
@@ -1577,7 +1581,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
         optype.includeTypeNameSuggestions = true;
         return;
       }
-      optype._forPattern('RelationalPattern_operand');
+      optype._forPattern('RelationalPattern_${operator.lexeme}_operand');
     }
   }
 
@@ -1664,7 +1668,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
       optype.includeReturnValueSuggestions = true;
       optype.includeTypeNameSuggestions = true;
     } else {
-      optype.completionLocation = 'SwitchExpression_body';
+      optype.completionLocation = 'SwitchExpression_pattern';
       optype.includeTypeNameSuggestions = true;
       optype.includeReturnValueSuggestions = true;
       optype.mustBeConst = true;

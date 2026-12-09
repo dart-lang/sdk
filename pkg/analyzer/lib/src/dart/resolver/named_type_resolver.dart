@@ -159,7 +159,8 @@ class NamedTypeResolver with ScopeHelpers {
                 .at(typeArguments),
           );
           node.typeArguments = null;
-          if (reference.parent2 case ConstructorInvocationImpl invocation) {
+          if (reference.parent2
+              case TypeQualifiedConstructorInvocationImpl invocation) {
             invocation.typeArguments = typeArguments;
           }
         }
@@ -257,16 +258,24 @@ class NamedTypeResolver with ScopeHelpers {
         );
         type = InvalidTypeImpl.instance;
       } else if (type is! InterfaceTypeImpl) {
-        // Keep the represented type for invalid function-alias constructor
-        // selections. The enclosing operation reports the selected member;
-        // this qualifier is not a Type-valued receiver.
-        if (type is FunctionTypeImpl &&
-            typeArguments != null &&
+        // `X<T>.name`, where `X` aliases a type that is not an interface
+        // type, such as a function or record type, selects a constructor of
+        // a type that has none. Keep the represented type; the enclosing
+        // operation reports the selected name, or nothing if the alias is
+        // invalid. `X<T>` is not a `Type`-valued receiver here. An annotation
+        // is a constant creation, reported below as with `const`.
+        if (typeArguments != null &&
             switch (node.parent2) {
               ConstructorTearOff() => true,
               ConstructorReference2(
+                parent2: TypeQualifiedConstructorInvocation(
+                  parent2: Annotation(),
+                ),
+              ) =>
+                false,
+              ConstructorReference2(
                 selector: ConstructorSelector(),
-                parent2: ConstructorInvocation(keyword: null),
+                parent2: TypeQualifiedConstructorInvocation(keyword: null),
               ) =>
                 true,
               _ => false,
@@ -278,7 +287,7 @@ class NamedTypeResolver with ScopeHelpers {
         } else {
           var invocation = node.parent2?.parent2;
           var isConst = switch (invocation) {
-            ConstructorInvocation(:var isConst) => isConst,
+            TypeQualifiedConstructorInvocation(:var isConst) => isConst,
             _ => false,
           };
           diagnosticReporter.report(
@@ -312,7 +321,7 @@ class NamedTypeResolver with ScopeHelpers {
     if (!node.name.isSynthetic) {
       var invocation = node.parent2?.parent2;
       var isConst = switch (invocation) {
-        ConstructorInvocation(:var isConst) => isConst,
+        TypeQualifiedConstructorInvocation(:var isConst) => isConst,
         _ => false,
       };
       var diagnostic = (isConst ? diag.constWithNonType : diag.newWithNonType)

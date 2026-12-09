@@ -28,18 +28,31 @@ ClassTable::ClassTable(ClassTableAllocator* allocator)
 }
 
 ClassTable::~ClassTable() {
-#if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
+#if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER) ||      \
+    !defined(DART_PRECOMPILED_RUNTIME)
+
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  classid_t** bases_table = bases();
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
   for (intptr_t i = 1; i < classes_.num_cids(); i++) {
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    free(bases_table[i]);
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
     const char* name = UserVisibleNameFor(i);
     if (name != nullptr) {
       free(const_cast<char*>(name));
     }
-  }
 #endif  // !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
+  }
+
+#endif  // !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER) ||
+        // !defined(DART_PRECOMPILED_RUNTIME)
 }
 
 void ClassTable::Register(const Class& cls) {
-  ASSERT(Thread::Current()->IsDartMutatorThread());
+  auto thread = Thread::Current();
+  ASSERT(thread->IsDartMutatorThread());
   ASSERT(cls.id() == kIllegalCid || cls.id() < kNumPredefinedCids);
   bool did_grow = false;
   const classid_t cid =
@@ -55,10 +68,16 @@ void ClassTable::Register(const Class& cls) {
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
   classes_.At<kClassNameIndex>(cid) = nullptr;
 #endif  // !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
-
   if (did_grow) {
-    IsolateGroup::Current()->set_cached_class_table_table(
+    auto isolate_group = thread->isolate_group();
+    isolate_group->set_cached_class_table_table(
         classes_.GetColumn<kClassIndex>());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    isolate_group->set_cached_class_table_bases(
+        classes_.GetColumn<kBasesIndex>());
+    isolate_group->set_cached_class_table_bases_ta(
+        classes_.GetColumn<kBasesTAIndex>());
+#endif
     UpdateCachedAllocationTracingStateTablePointer();
   } else {
     // GCC warns that TSAN doesn't understand thread fences.
@@ -88,7 +107,12 @@ void ClassTable::AllocateIndex(intptr_t index) {
 
   classes_.AllocateIndex(index, &did_grow);
   if (did_grow) {
-    IsolateGroup::Current()->set_cached_class_table_table(table());
+    auto isolate_group = IsolateGroup::Current();
+    isolate_group->set_cached_class_table_table(table());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    isolate_group->set_cached_class_table_bases(bases());
+    isolate_group->set_cached_class_table_bases_ta(bases_ta());
+#endif
     UpdateCachedAllocationTracingStateTablePointer();
   }
 }
@@ -102,22 +126,37 @@ void ClassTable::UnregisterTopLevel(intptr_t cid) {
 void ClassTable::Remap(intptr_t* old_to_new_cid) {
   ASSERT(Thread::Current()->OwnsSafepoint());
   classes_.Remap(old_to_new_cid);
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  for (intptr_t i = 1; i < classes_.num_cids(); i++) {
+    classid_t* bases = classes_.At<kBasesIndex>(i);
+    if (bases != nullptr) {
+      const intptr_t length = bases[kBasesLengthIndex];
+      for (intptr_t j = kBasesFirstElementIndex;
+           j < kBasesFirstElementIndex + length; j++) {
+        bases[j] = static_cast<classid_t>(old_to_new_cid[bases[j]]);
+      }
+    }
+  }
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 }
 
 void ClassTable::VisitObjectPointers(ObjectPointerVisitor* visitor) {
   ASSERT(visitor != nullptr);
   visitor->set_gc_root_type("class table");
 
-  const auto visit = [&](ClassPtr* table, intptr_t num_cids) {
+  const auto visit = [&](ObjectPtr* table, intptr_t num_cids) {
     if (num_cids == 0) {
       return;
     }
-    ObjectPtr* from = reinterpret_cast<ObjectPtr*>(&table[0]);
-    ObjectPtr* to = reinterpret_cast<ObjectPtr*>(&table[num_cids - 1]);
+    ObjectPtr* from = &table[0];
+    ObjectPtr* to = &table[num_cids - 1];
     visitor->VisitPointers(from, to);
   };
 
   visit(classes_.GetColumn<kClassIndex>(), classes_.num_cids());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  visit(classes_.GetColumn<kBasesTAIndex>(), classes_.num_cids());
+#endif
   visit(top_level_classes_.GetColumn<kClassIndex>(),
         top_level_classes_.num_cids());
   visitor->clear_gc_root_type();
@@ -148,6 +187,57 @@ void ClassTable::UpdateClassSize(intptr_t cid, ClassPtr raw_cls) {
       raw_cls == nullptr ? 0 : Class::host_instance_size(raw_cls);
   classes_.At<kSizeIndex>(cid) = static_cast<int32_t>(size);
 }
+
+#if !defined(DART_PRECOMPILED_RUNTIME)
+classid_t* ClassTable::GetBases(intptr_t cid) const {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  return classes_.LoadAt<kBasesIndex>(cid);
+}
+
+void ClassTable::SetBases(intptr_t cid, classid_t* bases) {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  classid_t* old_bases =
+      classes_.LoadAt<kBasesIndex>(cid, std::memory_order_relaxed);
+  if (old_bases != bases) {
+    classes_.StoreAt<kBasesIndex>(cid, bases);
+    allocator_->Free(old_bases);
+  }
+}
+
+ArrayPtr ClassTable::GetBasesTA(intptr_t cid) const {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  ArrayPtr bases_ta = classes_.LoadAt<kBasesTAIndex>(cid);
+  return bases_ta == nullptr ? Array::null() : bases_ta;
+}
+
+void ClassTable::SetBasesTA(intptr_t cid, const Array& bases_ta) {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  classes_.StoreAt<kBasesTAIndex>(cid, bases_ta.ptr());
+}
+
+void ClassTable::ClearSuperTables() {
+  for (intptr_t i = 1; i < classes_.num_cids(); i++) {
+    SetBases(i, nullptr);
+    SetBasesTA(i, Object::null_array());
+  }
+}
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 void ClassTable::Validate() {
   Class& cls = Class::Handle();

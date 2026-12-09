@@ -8,8 +8,11 @@ import 'dart:math' as math;
 
 import 'package:front_end/src/api_prototype/external_effect.dart'
     show ExternalEffect;
-import 'package:kernel/ast.dart' hide Component, FunctionDeclaration;
-import 'package:kernel/ast.dart' as ast show Component, FunctionDeclaration;
+import 'package:kernel/ast.dart'
+    hide Component, FunctionDeclaration, LibraryDependency;
+import 'package:kernel/ast.dart'
+    as ast
+    show Component, FunctionDeclaration, LibraryDependency;
 import 'package:kernel/class_hierarchy.dart' show ClassHierarchy;
 import 'package:kernel/core_types.dart' show CoreTypes;
 import 'package:kernel/external_name.dart' show getExternalName;
@@ -157,6 +160,9 @@ class BytecodeGenerator extends RecursiveVisitor {
   int currentLoopDepth = 0;
   List<int>? savedMaxSourcePositions;
   int maxSourcePosition = 0;
+  // Nesting depth of synthetic error handling throws being generated.
+  // Source positions within them are synthetic.
+  int syntheticErrorHandlerDepth = 0;
   Member? dynModuleEntryPoint;
 
   bool isInDeeplyImmutableClass = false;
@@ -256,7 +262,7 @@ class BytecodeGenerator extends RecursiveVisitor {
     return members;
   }
 
-  ObjectHandle getScript(Uri uri, bool includeSourceInfo) {
+  ObjectHandle getScript(Uri uri, {bool includeSourceInfo = true}) {
     SourceFile? source;
     if (options.emitSourcePositions) {
       final astSource = astUriToSource[uri];
@@ -305,9 +311,63 @@ class BytecodeGenerator extends RecursiveVisitor {
         flags |= LibraryDeclaration.usesDartFfiFlag;
       }
     }
+    final dependencies = getLibraryDependencies(library);
+    if (dependencies.isNotEmpty) {
+      flags |= LibraryDeclaration.hasDependenciesFlag;
+    }
     final name = objectTable.getPublicNameHandle(library.name ?? '');
-    final script = getScript(library.fileUri, true);
-    return new LibraryDeclaration(importUri, flags, name, script, classes);
+    final script = getScript(library.fileUri);
+    return new LibraryDeclaration(
+      importUri,
+      flags,
+      name,
+      script,
+      dependencies,
+      classes,
+    );
+  }
+
+  // The dependencies of [library] which are emitted in bytecode. Deferred
+  // imports are always emitted, as their prefixes are needed at run time.
+  // Other dependencies are only needed by the VM service and hot reload.
+  List<ast.LibraryDependency> _emittedDependencies(Library library) =>
+      options.emitLibraryDependencies
+      ? library.dependencies
+      : library.dependencies.where((d) => d.isDeferred).toList();
+
+  List<LibraryDependency> getLibraryDependencies(Library library) {
+    final dependencies = <LibraryDependency>[];
+    for (var dependency in _emittedDependencies(library)) {
+      int flags = 0;
+      if (dependency.isExport) {
+        flags |= LibraryDependency.isExportFlag;
+      }
+      if (dependency.isDeferred) {
+        flags |= LibraryDependency.isDeferredFlag;
+      }
+      final prefixName = dependency.name;
+      ObjectHandle? prefix;
+      if (prefixName != null) {
+        flags |= LibraryDependency.isPrefixedFlag;
+        prefix = objectTable.getPublicNameHandle(prefixName);
+      }
+      final showNames = <ObjectHandle>[];
+      final hideNames = <ObjectHandle>[];
+      for (var combinator in dependency.combinators) {
+        final names = objectTable.getPublicNameHandles(combinator.names);
+        (combinator.isShow ? showNames : hideNames).addAll(names);
+      }
+      dependencies.add(
+        new LibraryDependency(
+          flags,
+          objectTable.getHandle(dependency.targetLibrary)!,
+          prefix,
+          showNames,
+          hideNames,
+        ),
+      );
+    }
+    return dependencies;
   }
 
   ClassDeclaration getClassDeclaration(Class cls, Members members) {
@@ -376,7 +436,10 @@ class BytecodeGenerator extends RecursiveVisitor {
       cls.name.startsWith('_') ? cls.enclosingLibrary : null,
       cls.name,
     );
-    final script = getScript(cls.fileUri, !cls.isAnonymousMixin);
+    final script = getScript(
+      cls.fileUri,
+      includeSourceInfo: !cls.isAnonymousMixin,
+    );
     final superType = objectTable.getHandle(cls.supertype?.asInterfaceType);
     final interfaces = objectTable.getNonNullHandles(
       cls.implementedTypes.map((t) => t.asInterfaceType).toList(),
@@ -419,7 +482,7 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
 
     final nameHandle = objectTable.getPublicNameHandle(topLevelClassName);
-    final script = getScript(library.fileUri, true);
+    final script = getScript(library.fileUri);
 
     final classDeclaration = new ClassDeclaration(
       nameHandle,
@@ -597,8 +660,7 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
     ObjectHandle? script;
     if (field.fileUri != (field.parent as FileUriNode).fileUri) {
-      final isInAnonymousMixin = enclosingClass?.isAnonymousMixin ?? false;
-      script = getScript(field.fileUri, !isInAnonymousMixin);
+      script = getScript(field.fileUri);
       flags |= FieldDeclaration.hasCustomScriptFlag;
     }
     return new FieldDeclaration(
@@ -628,6 +690,9 @@ class BytecodeGenerator extends RecursiveVisitor {
         flags |= FunctionDeclaration.isSetterFlag;
       } else if (member.isFactory) {
         flags |= FunctionDeclaration.isFactoryFlag;
+        if (member.isRedirectingFactory) {
+          flags |= FunctionDeclaration.isRedirectingFactoryFlag;
+        }
       }
       if (member.isStatic) {
         flags |= FunctionDeclaration.isStaticFlag;
@@ -736,11 +801,10 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
     ObjectHandle? script;
     if (member.fileUri != (member.parent as FileUriNode).fileUri) {
-      final isInAnonymousMixin = enclosingClass?.isAnonymousMixin ?? false;
       final isSynthetic =
           member is Procedure &&
           (member.isNoSuchMethodForwarder || member.isSyntheticForwarder);
-      script = getScript(member.fileUri, !isInAnonymousMixin && !isSynthetic);
+      script = getScript(member.fileUri, includeSourceInfo: !isSynthetic);
       flags |= FunctionDeclaration.hasCustomScriptFlag;
     }
 
@@ -890,15 +954,21 @@ class BytecodeGenerator extends RecursiveVisitor {
     // All instance fields need a getter.
     if (!field.isStatic) return true;
 
-    // Static fields also need a getter if they have a non-trivial initializer,
-    // because it needs to be initialized lazily.
-    if (_hasNonTrivialInitializer(field)) return true;
+    if (_staticFieldNeedsGetter(field)) return true;
 
     // Avoid runtime check of field type as part of (more frequently used)
     // non-shared fields inline getter code.
-    if (field.isShared(coreTypes)) {
-      return true;
-    }
+    return field.isShared(coreTypes);
+  }
+
+  // Whether the static [field] needs a getter, either to initialize it lazily
+  // or to check that it is initialized. Matches Field::NeedsGetter in the VM.
+  bool _staticFieldNeedsGetter(Field field) {
+    assert(field.isStatic);
+
+    // Static fields need a getter if they have a non-trivial initializer,
+    // because it needs to be initialized lazily.
+    if (_hasNonTrivialInitializer(field)) return true;
 
     // Static late fields with no initializer also need a getter, to check if
     // it's been initialized.
@@ -951,6 +1021,8 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
 
     final externalCallCpIndex = cp.addExternalCall();
+    // As in the compiler, the call is at the end of the function.
+    _recordSourcePosition(function.fileEndOffset);
     asm.emitExternalCall(externalCallCpIndex);
   }
 
@@ -1247,6 +1319,8 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   void _recordCoverage(TreeNode? call) {
     if (call == null) return;
+    // Synthetic code is not covered.
+    if (syntheticErrorHandlerDepth > 0) return;
     final offset = call is AssertStatement
         ? call.conditionStartOffset
         : call.fileOffset;
@@ -1256,6 +1330,21 @@ class BytecodeGenerator extends RecursiveVisitor {
   }
 
   void _recordBranchTargetCoverage(TreeNode target) {
+    // Synthetic code is not covered.
+    if (syntheticErrorHandlerDepth > 0) return;
+    // Statements that wrap another statement are covered at the position
+    // of the statement they wrap.
+    while (true) {
+      if (target is LabeledStatement) {
+        target = target.body;
+      } else if (target is TryCatch) {
+        target = target.body;
+      } else if (target is TryFinally) {
+        target = target.body;
+      } else {
+        break;
+      }
+    }
     // If there is no source position, coverage cannot be recorded.
     if (target.fileOffset == TreeNode.noOffset) return;
     asm.recordCoverage(RecordedCoverageType.branchTarget, target.fileOffset);
@@ -1267,7 +1356,10 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
     final savedSourcePosition = asm.currentSourcePosition;
     final savedFlags = asm.currentSourcePositionFlags;
-    _recordSourcePosition(node.fileOffset, 0);
+    _recordSourcePosition(
+      node.fileOffset,
+      syntheticErrorHandlerDepth > 0 ? SourcePositions.syntheticFlag : 0,
+    );
     node.accept(this);
     asm.currentSourcePosition = savedSourcePosition;
     asm.currentSourcePositionFlags = savedFlags;
@@ -1352,7 +1444,13 @@ class BytecodeGenerator extends RecursiveVisitor {
   void _genLateFieldInitializer(Field field) {
     assert(!field.isStatic);
 
-    if (_isTrivialInitializer(field.initializer)) {
+    // With instance field initializers, only a null initializer is trivial,
+    // as in the VM, so late fields with other initializers have initializer
+    // code and are initialized lazily. Otherwise, trivial initializers are
+    // stored eagerly to avoid the overhead of lazy initialization.
+    if (options.emitInstanceFieldInitializers
+        ? _isNullInitializer(field.initializer)
+        : _isTrivialInitializer(field.initializer)) {
       _genFieldInitializer(field, field.initializer!);
       return;
     }
@@ -1782,7 +1880,12 @@ class BytecodeGenerator extends RecursiveVisitor {
       if (negated) {
         value = !value;
       }
-      asm.emitSourcePosition();
+      // A jump on a bool literal is not a pause point, as bool literals
+      // have no source position in kernel and are only generated when keeping
+      // unreachable code.
+      if (condition is! BoolLiteral) {
+        asm.emitSourcePosition();
+      }
       if (value) {
         asm.emitJumpIfTrue(dest);
       } else {
@@ -2715,8 +2818,7 @@ class BytecodeGenerator extends RecursiveVisitor {
       case AsyncMarker.SyncStar:
         flags |= ClosureDeclaration.isSyncStarFlag;
         break;
-      default:
-        flags |= ClosureDeclaration.isDebuggableFlag;
+      case AsyncMarker.Sync:
         break;
     }
 
@@ -2844,7 +2946,20 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   void _genClosure(LocalFunction node, String name, FunctionNode function) {
     final int closureIndex = _genClosureBytecode(node, name, function);
+    // Allocating a closure is not a pause point.
+    final savedFlags = asm.currentSourcePositionFlags;
+    asm.currentSourcePositionFlags |= SourcePositions.syntheticFlag;
     _genAllocateClosureInstance(closureIndex, function);
+    asm.currentSourcePositionFlags = savedFlags;
+  }
+
+  // Emits the stack check at the start of each iteration of a loop, which is
+  // not a pause point.
+  void _genLoopCheckStack(int loopDepth) {
+    final savedFlags = asm.currentSourcePositionFlags;
+    asm.currentSourcePositionFlags |= SourcePositions.syntheticFlag;
+    asm.emitCheckStack(loopDepth);
+    asm.currentSourcePositionFlags = savedFlags;
   }
 
   void _allocateContextIfNeeded() {
@@ -3223,7 +3338,12 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
 
     assert(growableListLiteral.isFactory);
-    _genDirectCall(growableListLiteral, objectTable.getArgDescHandle(1, 1), 2);
+    _genDirectCall(
+      growableListLiteral,
+      objectTable.getArgDescHandle(1, 1),
+      2,
+      node: node,
+    );
   }
 
   @override
@@ -3285,7 +3405,12 @@ class BytecodeGenerator extends RecursiveVisitor {
     }
 
     assert(mapFromLiteral.isFactory);
-    _genDirectCall(mapFromLiteral, objectTable.getArgDescHandle(1, 2), 2);
+    _genDirectCall(
+      mapFromLiteral,
+      objectTable.getArgDescHandle(1, 2),
+      2,
+      node: node,
+    );
   }
 
   void _genMethodInvocationUsingSpecializedBytecode(
@@ -3867,20 +3992,25 @@ class BytecodeGenerator extends RecursiveVisitor {
     _genDirectCallWithArgs(target, args, node: node);
     if (target == debugger) {
       // The debugger needs a pause for the current source position right after
-      // stepping out from the debugger function.
-      assert(asm.currentSourcePosition != TreeNode.noOffset);
+      // stepping out from the debugger function like compiled code. The
+      // debugger only pauses where a source position range starts, so start a
+      // new range for the source position of the call, marked so that the
+      // debugger doesn't set breakpoints there.
+      asm.currentSourcePositionFlags |= SourcePositions.debuggerCallReturnFlag;
       asm.emitSourcePosition();
-      // The value returned from the debugger call is often ignored, making the
-      // next instruction a Drop1 which is ignored for single stepping purposes
-      // by the interpreter. Thus, explicitly output a Nop instruction to serve
-      // as the pause point after stepping out from the debugger call.
-      asm.emitNop();
     }
   }
 
   @override
   void visitStaticSet(StaticSet node) {
     final bool hasResult = !isExpressionWithoutResult(node);
+    final target = node.target;
+    final bool isFieldStore = target is Field && !_needsSetter(target);
+
+    // Setter calls pause at the call itself.
+    if (isFieldStore) {
+      _emitPausePointBeforeValue(node.value);
+    }
 
     _generateNode(node.value);
 
@@ -3888,8 +4018,7 @@ class BytecodeGenerator extends RecursiveVisitor {
       asm.emitDup();
     }
 
-    final target = node.target;
-    if (target is Field && !_needsSetter(target)) {
+    if (isFieldStore) {
       int cpIndex = cp.addStaticField(target);
       asm.emitStoreStaticTOS(cpIndex);
     } else {
@@ -3908,7 +4037,12 @@ class BytecodeGenerator extends RecursiveVisitor {
   void visitStringConcatenation(StringConcatenation node) {
     if (node.expressions.length == 1) {
       _generateNode(node.expressions.single);
-      _genDirectCall(interpolateSingle, objectTable.getArgDescHandle(1), 1);
+      _genDirectCall(
+        interpolateSingle,
+        objectTable.getArgDescHandle(1),
+        1,
+        node: node,
+      );
     } else {
       asm.emitPushNull();
       _genPushInt(node.expressions.length);
@@ -3921,7 +4055,12 @@ class BytecodeGenerator extends RecursiveVisitor {
         asm.emitStoreIndexedTOS();
       }
 
-      _genDirectCall(interpolate, objectTable.getArgDescHandle(1), 1);
+      _genDirectCall(
+        interpolate,
+        objectTable.getArgDescHandle(1),
+        1,
+        node: node,
+      );
     }
   }
 
@@ -3943,9 +4082,15 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   @override
   void visitThrow(Throw node) {
+    if (node.forErrorHandling) {
+      ++syntheticErrorHandlerDepth;
+    }
     _generateNode(node.expression);
 
     asm.emitThrow(0);
+    if (node.forErrorHandling) {
+      --syntheticErrorHandlerDepth;
+    }
   }
 
   @override
@@ -3999,25 +4144,13 @@ class BytecodeGenerator extends RecursiveVisitor {
           asm.emitJump(store);
 
           asm.bind(error);
-          asm.emitPushConstant(cp.addName(v.cosmeticName!));
-          _genDirectCall(
-            throwLocalAssignedDuringInitialization,
-            objectTable.getArgDescHandle(1),
-            1,
-          );
-          asm.emitDrop1();
+          _genThrowLateLocalError(throwLocalAssignedDuringInitialization, v);
 
           asm.bind(store);
         }
         _genStoreVar(v);
       } else {
-        asm.emitPushConstant(cp.addName(v.cosmeticName!));
-        _genDirectCall(
-          throwLocalNotInitialized,
-          objectTable.getArgDescHandle(1),
-          1,
-        );
-        asm.emitDrop1();
+        _genThrowLateLocalError(throwLocalNotInitialized, v);
       }
 
       asm.bind(done);
@@ -4030,6 +4163,8 @@ class BytecodeGenerator extends RecursiveVisitor {
   @override
   void visitVariableSet(VariableSet node) {
     final v = node.variable;
+
+    _emitPausePointBeforeValue(node.value);
 
     _genPushContextIfCaptured(v);
     _generateNode(node.value);
@@ -4054,9 +4189,6 @@ class BytecodeGenerator extends RecursiveVisitor {
     if (storeResultInTemp) {
       asm.emitStoreLocal(locals.tempIndexInFrame(node));
     }
-    if (!v.isSynthesized) {
-      asm.emitSourcePosition();
-    }
     if (hasResult && !isCaptured) {
       asm.emitStoreLocal(locals.getVarIndexInFrame(v));
     } else {
@@ -4074,44 +4206,45 @@ class BytecodeGenerator extends RecursiveVisitor {
       asm.emitJump(done);
 
       asm.bind(error);
-      asm.emitPushConstant(cp.addName(v.cosmeticName!));
-      _genDirectCall(
-        throwLocalAlreadyInitialized,
-        objectTable.getArgDescHandle(1),
-        1,
-      );
-      asm.emitDrop1();
+      _genThrowLateLocalError(throwLocalAlreadyInitialized, v);
 
       asm.bind(done);
     }
   }
 
+  // Generates a call that throws an error for the late local variable [v].
+  // The call has a synthetic source position, so breakpoints and single
+  // stepping do not stop at these error checks.
+  void _genThrowLateLocalError(Procedure target, Variable v) {
+    asm.emitPushConstant(cp.addName(v.cosmeticName!));
+    final savedFlags = asm.currentSourcePositionFlags;
+    asm.currentSourcePositionFlags |= SourcePositions.syntheticFlag;
+    _genDirectCall(target, objectTable.getArgDescHandle(1), 1);
+    asm.currentSourcePositionFlags = savedFlags;
+    asm.emitDrop1();
+  }
+
   @override
   void visitLoadLibrary(LoadLibrary node) {
-    final dependency = node.import;
-    assert(dependency.isDeferred);
-    asm.emitPushConstant(
-      cp.addDeferredLibraryPrefix(
-        dependency.name!,
-        dependency.enclosingLibrary,
-        dependency.targetLibrary,
-      ),
-    );
+    _genPushDeferredLibraryPrefix(node.import);
     _genDirectCall(loadLibrary, objectTable.getArgDescHandle(1), 1);
   }
 
   @override
   void visitCheckLibraryIsLoaded(CheckLibraryIsLoaded node) {
-    final dependency = node.import;
-    assert(dependency.isDeferred);
-    asm.emitPushConstant(
-      cp.addDeferredLibraryPrefix(
-        dependency.name!,
-        dependency.enclosingLibrary,
-        dependency.targetLibrary,
-      ),
-    );
+    _genPushDeferredLibraryPrefix(node.import);
     _genDirectCall(checkLoaded, objectTable.getArgDescHandle(1), 1);
+  }
+
+  // As in the compiler, the prefix of a deferred import is identified by the
+  // index of the import in the dependencies of its library, as emitted in
+  // bytecode.
+  void _genPushDeferredLibraryPrefix(ast.LibraryDependency dependency) {
+    assert(dependency.isDeferred);
+    final enclosingLibrary = dependency.enclosingLibrary;
+    final index = _emittedDependencies(enclosingLibrary).indexOf(dependency);
+    assert(index >= 0);
+    asm.emitPushConstant(cp.addDeferredLibraryPrefix(enclosingLibrary, index));
   }
 
   @override
@@ -4136,10 +4269,12 @@ class BytecodeGenerator extends RecursiveVisitor {
 
     final fileUri = node.location!.file;
     final source = node.enclosingComponent!.uriToSource[fileUri]!;
-    final conditionSource = source.text.substring(
-      node.conditionStartOffset,
-      node.conditionEndOffset,
-    );
+    // The source text is not available unless it is embedded, so use the
+    // same placeholder as the runtime does for scripts without source.
+    final text = source.text;
+    final conditionSource = node.conditionEndOffset <= text.length
+        ? text.substring(node.conditionStartOffset, node.conditionEndOffset)
+        : '<optimized out>';
     final location = source.getLocation(fileUri, node.conditionStartOffset);
     asm.emitPushConstant(cp.addString(conditionSource));
     asm.emitPushConstant(cp.addString(fileUri.toString()));
@@ -4237,7 +4372,7 @@ class BytecodeGenerator extends RecursiveVisitor {
     final Label join = new Label(allowsBackwardJumps: true);
     asm.bind(join);
 
-    asm.emitCheckStack(++currentLoopDepth);
+    _genLoopCheckStack(++currentLoopDepth);
 
     _recordBranchTargetCoverage(node.body);
     _generateNode(node.body);
@@ -4283,7 +4418,7 @@ class BytecodeGenerator extends RecursiveVisitor {
       final Label join = new Label(allowsBackwardJumps: true);
       asm.bind(join);
 
-      asm.emitCheckStack(++currentLoopDepth);
+      _genLoopCheckStack(++currentLoopDepth);
 
       final condition = node.condition;
       if (condition != null) {
@@ -4318,9 +4453,11 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   @override
   void visitFunctionDeclaration(ast.FunctionDeclaration node) {
+    // A local function declaration is a pause point, although allocating its
+    // closure is not.
+    asm.emitSourcePosition();
     _genPushContextIfCaptured(node.variable);
     _genClosure(node, node.variable.name, node.function);
-    asm.emitSourcePosition();
     _genStoreVar(node.variable);
   }
 
@@ -4699,6 +4836,9 @@ class BytecodeGenerator extends RecursiveVisitor {
     tryBlock.types.add(cp.addType(const DynamicType()));
 
     void generateFinalizer() {
+      // Each instance of the finalizer is a branch target, including
+      // the one run when an exception is thrown.
+      _recordBranchTargetCoverage(node.finalizer);
       _generateNode(node.finalizer);
       // If the finalizer has possible pause points for the debugger, then
       // each instance of the generated finalizer block must have a separate
@@ -4722,7 +4862,6 @@ class BytecodeGenerator extends RecursiveVisitor {
     for (var finallyBlock in finallyBlocks[node]!) {
       asm.bind(finallyBlock.entry);
       _restoreContextForTryBlock(node);
-      _recordBranchTargetCoverage(node.finalizer);
       generateFinalizer();
       finallyBlock.generateContinuation();
     }
@@ -4747,6 +4886,47 @@ class BytecodeGenerator extends RecursiveVisitor {
     return isCaptured;
   }
 
+  // Matches the values for which the compiler adds a debugger pause point
+  // before evaluating them when declaring or setting a variable. Conditional
+  // and logical expressions count because the compiler produces their results
+  // as loads of temporaries. Loads from a context do not count, which
+  // includes captured variables and `this` in closures.
+  bool _needsDebugStepCheck(Expression e) =>
+      e is BasicLiteral ||
+      e is ConstantExpression ||
+      (e is ThisExpression && !isClosure) ||
+      (e is VariableGet &&
+          (e.variable.isConst || !locals.isCaptured(e.variable))) ||
+      (e is StaticGet && _isStaticFieldLoad(e.target)) ||
+      (e is StaticInvocation &&
+          e.target == unsafeCast &&
+          _needsDebugStepCheck(e.arguments.positional.single)) ||
+      (e is TypeLiteral && !hasFreeTypeParameters([e.type])) ||
+      (e is AsExpression &&
+          ((!e.isUnchecked && !_isTopType(e.type)) ||
+              _needsDebugStepCheck(e.operand))) ||
+      e is RecordLiteral ||
+      e is FunctionExpression ||
+      e is ConditionalExpression ||
+      e is LogicalExpression ||
+      (e is Let && _needsDebugStepCheck(e.body)) ||
+      (e is BlockExpression && _needsDebugStepCheck(e.value));
+
+  // Matches the static field gets that the compiler implements as loads rather
+  // than getter calls. Unlike _needsGetter, shared fields count as loads. See
+  // Field::NeedsGetter in the VM.
+  bool _isStaticFieldLoad(Member target) =>
+      target is Field && !_staticFieldNeedsGetter(target);
+
+  // A store to a variable or field pauses before evaluating the stored value
+  // if the value does not provide its own pause point, and does not pause at
+  // the store itself.
+  void _emitPausePointBeforeValue(Expression value) {
+    if (_needsDebugStepCheck(value)) {
+      asm.emitSourcePosition();
+    }
+  }
+
   @override
   void defaultVariable(Variable node) {
     _handleVariableInitialization(node);
@@ -4768,17 +4948,28 @@ class BytecodeGenerator extends RecursiveVisitor {
       final initializer = node.initializer;
       final bool emitStore = !_skipVariableInitialization(node, isCaptured);
       int maxInitializerPosition = node.fileOffset;
-      if (node.isSynthesized) {
-        asm.currentSourcePositionFlags |= SourcePositions.syntheticFlag;
-      }
       if (emitStore) {
-        // Record the source position of the declaration at the start of
-        // the generated bytecode since debugger tests expect to pause
-        // at the declaration prior to running the initializer (if any).
-        if (initializer != null) {
-          _recordSourcePosition(node.fileEqualsOffset);
+        if (node.isHoisted) {
+          // Hoisted variables, such as pattern variables, are declared
+          // before the code that matches them, so their declaration is not
+          // a pause point.
+          _recordSourcePosition(node.fileOffset, SourcePositions.syntheticFlag);
+          asm.emitSourcePosition();
+        } else {
+          // Record the source position of the declaration at the start of
+          // the generated bytecode since debugger tests expect to pause
+          // at the declaration prior to running the initializer (if any).
+          // Use the position of the equals sign if there is one. Otherwise
+          // use the position of the variable name, unless the initializer is
+          // a call, as calls provide their own pause point.
+          var stopOffset = node.fileEqualsOffset;
+          if (stopOffset == TreeNode.noOffset &&
+              (initializer == null || _needsDebugStepCheck(initializer))) {
+            stopOffset = node.fileOffset;
+          }
+          _recordSourcePosition(stopOffset);
+          asm.emitSourcePosition();
         }
-        asm.emitSourcePosition();
         if (isCaptured) {
           _genPushContextForVariable(node);
         }
@@ -4795,7 +4986,10 @@ class BytecodeGenerator extends RecursiveVisitor {
 
       if (options.emitLocalVarInfo &&
           !asm.isUnreachable &&
-          node.cosmeticName != null) {
+          node.cosmeticName != null &&
+          // As in compiled code, synthesized variables are not visible in the
+          // debugger.
+          !node.isSynthesized) {
         _declareLocalVariable(node, maxInitializerPosition + 1);
       }
 
@@ -4817,7 +5011,7 @@ class BytecodeGenerator extends RecursiveVisitor {
     final Label join = new Label(allowsBackwardJumps: true);
     asm.bind(join);
 
-    asm.emitCheckStack(++currentLoopDepth);
+    _genLoopCheckStack(++currentLoopDepth);
 
     _genConditionAndJumpIf(node.condition, false, done);
 
@@ -4856,6 +5050,10 @@ class BytecodeGenerator extends RecursiveVisitor {
         target = replacement;
         break;
       }
+    }
+    if (node.isSynthetic) {
+      // Implicit super constructor calls are not pause points.
+      asm.currentSourcePositionFlags |= SourcePositions.syntheticFlag;
     }
     _genDirectCallWithArgs(target!, args, hasReceiver: true, node: node);
     asm.emitDrop1();
@@ -4957,12 +5155,17 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   @override
   void visitYieldStatement(YieldStatement node) {
+    // The yield pauses after evaluating its value, not while preparing to
+    // yield it.
+    final savedFlags = asm.currentSourcePositionFlags;
+    asm.currentSourcePositionFlags |= SourcePositions.syntheticFlag;
     asm.emitPush(locals.suspendStateVarIndexInFrame);
     _genDirectCall(
       suspendStateFunctionData,
       objectTable.getArgDescHandle(1),
       1,
     );
+    asm.currentSourcePositionFlags = savedFlags;
 
     _generateNode(node.expression);
     // Add a pause point after the body prior to the sync/async machinery.

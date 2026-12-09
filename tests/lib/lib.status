@@ -40,7 +40,7 @@ web/*: SkipByDesign
 js/static_interop_test/disallowed_interop_libraries_test: SkipByDesign # Only checks on dart2wasm.
 
 [ $compiler == modaot ]
-isolate/kill_infinite_loop_in_initializer_test: Skip # Meta-flaky, dartbug.com/63956
+mirrors/*: SkipByDesign # dart:mirrors is not supported.
 
 [ $mode == product ]
 developer/timeline_test: Skip # Not supported
@@ -67,6 +67,9 @@ html/worker_api_test: Skip # Issue 13221
 
 [ $runtime != vm ]
 isolate/spawn_uri__package_uri__test: SkipByDesign # This test uses Isolate.spawnUri and only works in JIT mode.
+
+[ $sanitizer != none ]
+isolate/int32_length_overflow_test: Skip # High memory overhead
 
 [ $system == windows ]
 html/xhr_test/xhr: Skip # Times out.  Issue 21527
@@ -106,9 +109,9 @@ js/static_interop_test/isa/library_renaming_test: SkipByDesign # Issue 42085. CS
 js/static_interop_test/js_array_proxy_or_ref_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
 js/static_interop_test/js_array_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
 js/static_interop_test/js_function_arity_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
-js/static_interop_test/js_function_conversions_async_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
 js/static_interop_test/js_function_conversions_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
 js/static_interop_test/js_stack_trace_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
+js/static_interop_test/js_throw_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
 js/static_interop_test/js_typed_array_test: SkipByDesign # CSP policy disallows injected JS code
 js/static_interop_test/js_types_test: SkipByDesign # CSP policy disallows injected JS code
 js/static_interop_test/jsify_dartify_test: SkipByDesign # Issue 42085. CSP policy disallows injected JS code
@@ -172,7 +175,6 @@ async/stream_timeout_test: SkipSlow # Times out. Issue 22050
 
 [ $runtime == d8 || $runtime == jsc ]
 js/static_interop_test/isa/isarray_instanceof_array_test: SkipByDesign # Uses the DOM
-js/static_interop_test/js_function_conversions_async_test: SkipByDesign # Uses the DOM
 
 # It makes no sense to run any test that uses spawnURI under the simulator
 # as that would involve running CFE (the front end) in simulator mode

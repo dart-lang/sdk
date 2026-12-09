@@ -342,15 +342,6 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(covariant ConstructorInvocationImpl node) {
-    _elementUsageFrontierDetector.constructorInvocation(node);
-    _deprecatedFunctionalityVerifier.constructorInvocation(node);
-    _nullSafeApiVerifier.constructorInvocation(node);
-    _checkForLiteralConstructorUse(node);
-    super.visitConstructorInvocation(node);
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _elementUsageFrontierDetector.constructorReference2(node);
     _deprecatedFunctionalityVerifier.constructorReference2(node);
@@ -405,6 +396,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   void visitExportDirective(covariant ExportDirectiveImpl node) {
     _elementUsageFrontierDetector.exportDirective(node);
     _checkForInternalExport(node);
+    _checkDeprecatedConfigurations(node);
     super.visitExportDirective(node);
   }
 
@@ -577,6 +569,8 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
       _checkForLoadLibraryFunction(node, import);
     }
     _invalidAccessVerifier.verifyImport(node);
+    _checkDeprecatedConfigurations(node);
+
     super.visitImportDirective(node);
   }
 
@@ -926,6 +920,17 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   @override
+  void visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node,
+  ) {
+    _elementUsageFrontierDetector.constructorInvocation(node);
+    _deprecatedFunctionalityVerifier.constructorInvocation(node);
+    _nullSafeApiVerifier.constructorInvocation(node);
+    _checkForLiteralConstructorUse(node);
+    super.visitTypeQualifiedConstructorInvocation(node);
+  }
+
+  @override
   void visitUnaryOperatorInvocation(UnaryOperatorInvocation node) {
     _elementUsageFrontierDetector.unaryOperatorInvocation(node);
     super.visitUnaryOperatorInvocation(node);
@@ -1003,6 +1008,44 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     }
 
     return false;
+  }
+
+  void _checkDeprecatedConfigurations(NamespaceDirective node) {
+    const wasmWebLibraries = {'js_interop', 'js_interop_unsafe', 'ui_web'};
+    const deprecatedLibraries = {
+      'html',
+      'indexed_db',
+      'js',
+      'js_util',
+      'svg',
+      'web_audio',
+      'web_gl',
+    };
+    for (var configuration in node.configurations) {
+      if (configuration.name.tokens case [
+        Token(lexeme: 'dart'),
+        Token(lexeme: '.'),
+        Token(lexeme: 'library'),
+        Token(lexeme: '.'),
+        Token(lexeme: var libraryName),
+      ]) {
+        if (wasmWebLibraries.contains(libraryName)) {
+          var value = configuration.value;
+          if (value == null || value.stringValue == 'true') {
+            // Later configurations cannot be selected on SDKs that support
+            // this library, so trailing deprecated web fallbacks are
+            // unreachable and unaffected by their removal.
+            return;
+          }
+        } else if (deprecatedLibraries.contains(libraryName)) {
+          _diagnosticReporter.atNode(
+            configuration.name,
+            diag.deprecatedWebConfiguration,
+            arguments: [libraryName],
+          );
+        }
+      }
+    }
   }
 
   void _checkFinalParameter(FormalParameter node) {
@@ -1250,7 +1293,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
 
   /// Check that the constructor invocation is const if the constructor is
   /// marked with [literal].
-  void _checkForLiteralConstructorUse(ConstructorInvocation node) {
+  void _checkForLiteralConstructorUse(TypeQualifiedConstructorInvocation node) {
     var constructor = node.constructorReference.element;
     if (constructor == null) {
       return;

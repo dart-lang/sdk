@@ -627,7 +627,7 @@ class I {
 class C implements I {
   noSuchMethod(_) => null;
 }
-typedef int IntToInt(int x);
+typedef IntToInt = int Function(int x);
 IntToInt f = new I();
 ''');
   }
@@ -646,7 +646,7 @@ class I {
 class C implements I {
   noSuchMethod(_) => null;
 }
-typedef int IntToInt(int x);
+typedef IntToInt = int Function(int x);
 IntToInt f = new C();
 ''');
   }
@@ -663,7 +663,7 @@ class I {
 class C implements I {
   noSuchMethod(_) => null;
 }
-typedef int IntToInt(int x);
+typedef IntToInt = int Function(int x);
 Function f = new C();
 ''');
   }
@@ -686,7 +686,7 @@ class I {
 class C implements I {
   noSuchMethod(_) => null;
 }
-typedef int VoidToInt();
+typedef VoidToInt = int Function();
 VoidToInt f = new C();
 ''');
   }

@@ -17,25 +17,12 @@ main() {
   // Internal libraries should not be exposed.
   Expect.isFalse(const bool.fromEnvironment("dart.library._internal"));
 
-  // `dart:html` is only supported on Dart2js and DDC.
-  bool hasHtmlSupport = isDart2jsConfiguration || isDdcConfiguration;
-  Expect.equals(
-    hasHtmlSupport,
-    const bool.fromEnvironment("dart.library.html"),
-  );
-  Expect.equals(
-    hasHtmlSupport,
-    const bool.fromEnvironment("dart.library.indexed_db"),
-  );
-  Expect.equals(hasHtmlSupport, const bool.fromEnvironment("dart.library.svg"));
-  Expect.equals(
-    hasHtmlSupport,
-    const bool.fromEnvironment("dart.library.web_audio"),
-  );
-  Expect.equals(
-    hasHtmlSupport,
-    const bool.fromEnvironment("dart.library.web_gl"),
-  );
+  // Deprecated web libraries are disabled by default on all backends.
+  Expect.isFalse(const bool.fromEnvironment("dart.library.html"));
+  Expect.isFalse(const bool.fromEnvironment("dart.library.indexed_db"));
+  Expect.isFalse(const bool.fromEnvironment("dart.library.svg"));
+  Expect.isFalse(const bool.fromEnvironment("dart.library.web_audio"));
+  Expect.isFalse(const bool.fromEnvironment("dart.library.web_gl"));
 
   // All web backends support `dart:js_interop`. dart2wasm standalone is tested
   // on the web but is not a web backend.

@@ -366,7 +366,8 @@ class ListenSocket : public DescriptorInfoMultipleMixin<SocketHandle> {
         pending_accept_count_(0),
         accepted_head_(nullptr),
         accepted_tail_(nullptr),
-        accepted_count_(0) {}
+        accepted_count_(0),
+        accept_scheduled_(false) {}
   virtual ~ListenSocket() {
     ASSERT(!HasPendingAccept());
     ASSERT(accepted_head_ == nullptr);
@@ -375,11 +376,11 @@ class ListenSocket : public DescriptorInfoMultipleMixin<SocketHandle> {
 
   // Socket interface exposing normal socket operations.
   ClientSocket* Accept();
-  bool StartAccept();
 
   // Internal interface used by the event handler.
   bool HasPendingAccept() { return pending_accept_count_ > 0; }
-  void AcceptComplete(std::unique_ptr<OverlappedBuffer> buffer);
+  void AcceptComplete(int32_t bytes, std::unique_ptr<OverlappedBuffer> buffer);
+  void EnsureAccepts();
 
   virtual void DoCloseLocked(MonitorLocker* ml);
   virtual bool IsClosed();
@@ -388,12 +389,15 @@ class ListenSocket : public DescriptorInfoMultipleMixin<SocketHandle> {
 
   int accepted_count() { return accepted_count_; }
 
-  void DispatchCompletedAcceptsLocked(MonitorLocker* ml);
+  void DispatchAndEnsureAcceptsLocked(MonitorLocker* ml);
 
  private:
-  static constexpr intptr_t kMinIssuedAccepts = 5;
+  static constexpr intptr_t kMaxPendingOrQueuedAccepts = 5;
 
+  bool NeedsMoreAcceptsLocked();
   bool IssueAcceptLocked(MonitorLocker* ml);
+  void EnsureAcceptsLocked(MonitorLocker* ml);
+  void ScheduleIssueAcceptLocked(MonitorLocker* ml);
 
   ADDRESS_FAMILY sa_family_;
 
@@ -409,6 +413,9 @@ class ListenSocket : public DescriptorInfoMultipleMixin<SocketHandle> {
   // The number of accepted connections which are waiting to be removed from
   // this queue and processed by dart isolates.
   int accepted_count_;
+
+  // Whether a kIssueAcceptId message is already queued on EventHandler.
+  bool accept_scheduled_;
 
   DISALLOW_COPY_AND_ASSIGN(ListenSocket);
 };
@@ -509,6 +516,12 @@ class EventHandlerImplementation {
 
   void AssociateWithCompletionPort(Handle* handle);
 
+#if defined(DEBUG)
+  bool IsEventHandlerThread() const {
+    return GetCurrentThreadId() == GetThreadId(handler_thread_);
+  }
+#endif
+
   void SendData(intptr_t id, Dart_Port dart_port, int64_t data);
   void Start(EventHandler* handler);
   void Shutdown();
@@ -552,6 +565,7 @@ class EventHandlerImplementation {
   void InitializeSocketExtensions();
 
   void HandleAccept(ListenSocket* listen_socket,
+                    int32_t bytes,
                     std::unique_ptr<OverlappedBuffer> buffer);
   void HandleRead(Handle* handle,
                   int bytes,

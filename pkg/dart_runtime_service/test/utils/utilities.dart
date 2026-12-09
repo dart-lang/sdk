@@ -19,6 +19,7 @@ import 'mocks.dart';
 Future<DartRuntimeService> createDartRuntimeServiceForTest({
   required DartRuntimeServiceOptions config,
   DartRuntimeServiceBackendBuilder? backendBuilder,
+  Set<String> historyStreams = const <String>{},
 }) async {
   DartRuntimeService? service;
   addTearDown(() async => await service?.shutdown());
@@ -27,7 +28,10 @@ Future<DartRuntimeService> createDartRuntimeServiceForTest({
     config: config,
     backendBuilder:
         backendBuilder ??
-        (frontend) => FakeDartRuntimeServiceBackend(frontend: frontend),
+        (frontend) => FakeDartRuntimeServiceBackend(
+          frontend: frontend,
+          historyStreams: historyStreams,
+        ),
   );
   return service;
 }
@@ -38,6 +42,23 @@ Future<int> getAvailablePort() async {
   final port = tmpServer.port;
   await tmpServer.close();
   return port;
+}
+
+/// Resolves [hostname] to the address [DartRuntimeService] binds when it is
+/// configured with that name: the first IPv4 result, or the first result if
+/// there is no IPv4 address.
+///
+/// Returns `null` if the lookup fails.
+Future<InternetAddress?> resolveBindAddress(String hostname) async {
+  try {
+    final addresses = await InternetAddress.lookup(hostname);
+    return addresses.firstWhere(
+      (a) => a.type == InternetAddressType.IPv4,
+      orElse: () => addresses.first,
+    );
+  } on SocketException {
+    return null;
+  }
 }
 
 /// Resolves a path as if it was relative to the `test` dir in this package.

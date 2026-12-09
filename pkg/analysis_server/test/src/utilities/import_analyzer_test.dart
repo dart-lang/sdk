@@ -5,9 +5,9 @@
 // ignore_for_file: library_private_types_in_public_api
 
 import 'package:analysis_server/src/utilities/import_analyzer.dart';
-import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/src/test_utilities/test_code_format.dart';
 import 'package:test/expect.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -177,6 +177,7 @@ class ImportAnalyzerDeclarationsKindTest extends ImportAnalyzerTest {
 class C1 {}
 class D1 = C1 with M1;
 enum E1 {}
+extension type ET1(int i) {}
 typedef void F1();
 typedef G1 = void Function();
 mixin M1 {}
@@ -190,6 +191,7 @@ int v1 = 0;
 class C2 {}
 class D2 = C2 with M2;
 enum E2 {}
+extension type ET2(int i) {}
 typedef void F2();
 typedef G2 = void Function();
 mixin M2 {}
@@ -204,6 +206,7 @@ int v2 = 0;
         element<ClassElement>(name: 'C1'),
         element<ClassElement>(name: 'D1'),
         element<EnumElement>(name: 'E1'),
+        element<ExtensionTypeElement>(name: 'ET1'),
         element<TypeAliasElement>(name: 'F1'),
         element<TypeAliasElement>(name: 'G1'),
         element<MixinElement>(name: 'M1'),
@@ -218,6 +221,7 @@ int v2 = 0;
         element<ClassElement>(name: 'C2'),
         element<ClassElement>(name: 'D2'),
         element<EnumElement>(name: 'E2'),
+        element<ExtensionTypeElement>(name: 'ET2'),
         element<TypeAliasElement>(name: 'F2'),
         element<TypeAliasElement>(name: 'G2'),
         element<MixinElement>(name: 'M2'),
@@ -988,7 +992,8 @@ abstract class ImportAnalyzerTest extends PubPackageAnalysisServerTest {
     createDefaultFiles();
     var testCode = TestCode.parseNormalized(code);
     var pathToInclude = newFile(testFilePath, testCode.code).path;
-    var context = AnalysisContextCollection(
+    var context = AnalysisContextCollectionImpl(
+      byteStore: byteStore,
       includedPaths: [pathToInclude],
       resourceProvider: resourceProvider,
       sdkPath: sdkRoot.path,

@@ -8,6 +8,7 @@
 
 #include "bin/builtin.h"
 #include "bin/dartutils.h"
+#include "bin/vmservice_impl.h"
 #include "include/dart_api.h"
 #include "include/dart_embedder_api.h"
 #include "include/dart_native_api.h"
@@ -24,6 +25,7 @@
 #include "vm/heap/verifier.h"
 #include "vm/lockers.h"
 #include "vm/native_message_handler.h"
+#include "vm/service_isolate.h"
 #include "vm/timeline.h"
 #include "vm/unit_test.h"
 
@@ -5221,7 +5223,9 @@ static Dart_Handle LoadScript(const char* url_str, const char* source) {
     return Dart_NewApiError(error);
   }
   TestCaseBase::AddToKernelBuffers(kernel_buffer);
-  return Dart_LoadScriptFromKernel(kernel_buffer, kernel_buffer_size);
+  return Dart_IsBytecode(kernel_buffer, kernel_buffer_size)
+             ? Dart_LoadScriptFromBytecode(kernel_buffer, kernel_buffer_size)
+             : Dart_LoadScriptFromKernel(kernel_buffer, kernel_buffer_size);
 }
 
 TEST_CASE(DartAPI_DebugName) {
@@ -8555,6 +8559,154 @@ TEST_CASE(DartAPI_PostCObject_DoesNotRunFinalizerOnFailure) {
   free(my_str);  // Never a double-free.
 }
 
+static void IncrementFinalizer(void* isolate_callback_data, void* peer) {
+  int* counter = reinterpret_cast<int*>(peer);
+  (*counter)++;
+}
+
+TEST_CASE(DartAPI_PostOrDropCObject_RunsFinalizerOnFailure) {
+  int ext_count = 0;
+  Dart_CObject ext;
+  ext.type = Dart_CObject_kExternalTypedData;
+  ext.value.as_external_typed_data.type = Dart_TypedData_kUint8;
+  ext.value.as_external_typed_data.length = 0;
+  ext.value.as_external_typed_data.data = nullptr;
+  ext.value.as_external_typed_data.peer = &ext_count;
+  ext.value.as_external_typed_data.callback = IncrementFinalizer;
+
+  EXPECT(!Dart_PostOrDropCObject(ILLEGAL_PORT, &ext));
+  EXPECT_EQ(1, ext_count);
+
+  int unmod_count = 0;
+  Dart_CObject unmod;
+  unmod.type = Dart_CObject_kUnmodifiableExternalTypedData;
+  unmod.value.as_external_typed_data.type = Dart_TypedData_kUint8;
+  unmod.value.as_external_typed_data.length = 0;
+  unmod.value.as_external_typed_data.data = nullptr;
+  unmod.value.as_external_typed_data.peer = &unmod_count;
+  unmod.value.as_external_typed_data.callback = IncrementFinalizer;
+
+  EXPECT(!Dart_PostOrDropCObject(ILLEGAL_PORT, &unmod));
+  EXPECT_EQ(1, unmod_count);
+
+  int ptr_count = 0;
+  Dart_CObject native_ptr;
+  native_ptr.type = Dart_CObject_kNativePointer;
+  native_ptr.value.as_native_pointer.ptr =
+      reinterpret_cast<intptr_t>(&ptr_count);
+  native_ptr.value.as_native_pointer.size = sizeof(ptr_count);
+  native_ptr.value.as_native_pointer.callback = IncrementFinalizer;
+
+  EXPECT(!Dart_PostOrDropCObject(ILLEGAL_PORT, &native_ptr));
+  EXPECT_EQ(1, ptr_count);
+
+  // Nested array with duplicate references (DAG) and a cycle.
+  ext_count = 0;
+  ptr_count = 0;
+  Dart_CObject array;
+  Dart_CObject* elements[4] = {&ext, &native_ptr, &ext, &array};
+  array.type = Dart_CObject_kArray;
+  array.value.as_array.length = 4;
+  array.value.as_array.values = elements;
+
+  EXPECT(!Dart_PostOrDropCObject(ILLEGAL_PORT, &array));
+  EXPECT_EQ(1, ext_count);
+  EXPECT_EQ(1, ptr_count);
+
+  // Serialization failure (unsupported element) still runs finalizers.
+  ext_count = 0;
+  Dart_CObject unsupported;
+  unsupported.type = Dart_CObject_kUnsupported;
+  Dart_CObject* bad_elements[2] = {&ext, &unsupported};
+  Dart_CObject bad_array;
+  bad_array.type = Dart_CObject_kArray;
+  bad_array.value.as_array.length = 2;
+  bad_array.value.as_array.values = bad_elements;
+
+  EXPECT(!Dart_PostOrDropCObject(ILLEGAL_PORT, &bad_array));
+  EXPECT_EQ(1, ext_count);
+}
+
+static void FreePeerFinalizer(void* isolate_callback_data, void* peer) {
+  *reinterpret_cast<char*>(peer) = '\0';
+  free(peer);
+}
+
+TEST_CASE(DartAPI_PostOrDropCObject_Success) {
+  const char* original_str = "Transferred to VM";
+  char* my_str = Utils::StrDup(original_str);
+  Dart_CObject message;
+  message.type = Dart_CObject_kExternalTypedData;
+  message.value.as_external_typed_data.type = Dart_TypedData_kUint8;
+  message.value.as_external_typed_data.length = strlen(my_str);
+  message.value.as_external_typed_data.data =
+      reinterpret_cast<uint8_t*>(my_str);
+  message.value.as_external_typed_data.peer = my_str;
+  message.value.as_external_typed_data.callback = FreePeerFinalizer;
+
+  EXPECT(Dart_PostOrDropCObject(Dart_GetMainPortId(), &message));
+  EXPECT(strcmp(original_str, my_str) == 0);  // Should still be valid.
+}
+
+struct NativePointerNativePortState {
+  Monitor monitor;
+  bool received = false;
+  intptr_t received_ptr = 0;
+  int finalizer_calls = 0;
+};
+
+static void NativePointerNativePortHandler(Dart_Port dest_port_id,
+                                           Dart_CObject* message) {
+  intptr_t value = 0;
+  if (message->type == Dart_CObject_kInt32) {
+    value = message->value.as_int32;
+  } else if (message->type == Dart_CObject_kInt64) {
+    value = static_cast<intptr_t>(message->value.as_int64);
+  } else {
+    FATAL("Unexpected Dart_CObject type: %d", message->type);
+  }
+  auto* state = reinterpret_cast<NativePointerNativePortState*>(value);
+  MonitorLocker ml(&state->monitor);
+  state->received = true;
+  state->received_ptr = value;
+  ml.Notify();
+}
+
+static void NativePointerStateFinalizer(void* isolate_callback_data,
+                                        void* peer) {
+  auto* state = reinterpret_cast<NativePointerNativePortState*>(peer);
+  state->finalizer_calls++;
+}
+
+TEST_CASE(DartAPI_PostOrDropCObject_NativePortNativePointer) {
+  NativePointerNativePortState state;
+  Dart_Port port = Dart_NewNativePort("NativePointerNativePortTest",
+                                      NativePointerNativePortHandler, true);
+  EXPECT_NE(ILLEGAL_PORT, port);
+
+  Dart_CObject native_ptr;
+  native_ptr.type = Dart_CObject_kNativePointer;
+  native_ptr.value.as_native_pointer.ptr = reinterpret_cast<intptr_t>(&state);
+  native_ptr.value.as_native_pointer.size = sizeof(state);
+  native_ptr.value.as_native_pointer.callback = NativePointerStateFinalizer;
+
+  EXPECT(Dart_PostOrDropCObject(port, &native_ptr));
+  {
+    MonitorLocker ml(&state.monitor);
+    while (!state.received) {
+      ml.Wait();
+    }
+  }
+  EXPECT_EQ(reinterpret_cast<intptr_t>(&state), state.received_ptr);
+  // Delivered messages must disarm the finalizer.
+  EXPECT_EQ(0, state.finalizer_calls);
+
+  EXPECT(Dart_CloseNativePort(port));
+  // Posting to a closed native port fails and runs the finalizer immediately.
+  EXPECT(!Dart_PostOrDropCObject(port, &native_ptr));
+  EXPECT_EQ(1, state.finalizer_calls);
+}
+
 VM_UNIT_TEST_CASE(DartAPI_NewNativePort) {
   // Create a port with a bogus handler.
   Dart_Port error_port = Dart_NewNativePort("Foo", nullptr, true);
@@ -10607,6 +10759,221 @@ TEST_CASE(DartAPI_VmService_OriginCheckDisabled_Runtime) {
 
   InvokeVMServiceMethodCommon();
 }
+
+static constexpr const char* kExternalDdsUri = "http://127.0.0.1:8181/dds/";
+
+static void ControlWebServer(Dart_Handle lib, bool enable) {
+  Dart_Handle args[] = {Dart_NewBoolean(enable)};
+  Dart_Handle result =
+      Dart_Invoke(lib, NewString("controlWebServer"), ARRAY_SIZE(args), args);
+  EXPECT_VALID(result);
+  // Run until the service isolate has responded and the receive port used by
+  // Service.controlWebServer is closed.
+  result = Dart_RunLoop();
+  EXPECT_VALID(result);
+}
+
+static Monitor* server_state_monitor = new Monitor();
+static int server_state_callback_count = 0;
+static char* recorded_server_uri = nullptr;
+
+static void RecordServerStateCallback(const char* server_uri) {
+  MonitorLocker ml(server_state_monitor);
+  ++server_state_callback_count;
+  if (recorded_server_uri != nullptr) {
+    free(recorded_server_uri);
+    recorded_server_uri = nullptr;
+  }
+  if (server_uri != nullptr) {
+    recorded_server_uri = Utils::StrDup(server_uri);
+  }
+  ml.NotifyAll();
+}
+
+static void WaitForServerStateCallbackCount(int expected_count) {
+  MonitorLocker ml(server_state_monitor);
+  while (server_state_callback_count < expected_count) {
+    if (ml.Wait(5000) == Monitor::kTimedOut) {
+      break;
+    }
+  }
+  EXPECT_EQ(expected_count, server_state_callback_count);
+}
+
+static void ExpectServerStateMatches(const char* expected_uri) {
+  EXPECT_NOTNULL(ServiceIsolate::server_address());
+  if (ServiceIsolate::server_address() != nullptr) {
+    EXPECT_STREQ(expected_uri, ServiceIsolate::server_address());
+  }
+  EXPECT_STREQ(expected_uri, bin::VmService::GetServerAddress());
+  MonitorLocker ml(server_state_monitor);
+  EXPECT_NOTNULL(recorded_server_uri);
+  if (recorded_server_uri != nullptr) {
+    EXPECT_STREQ(expected_uri, recorded_server_uri);
+  }
+}
+
+static void ExpectEmbedderNotifiedOfServerAddress() {
+  const char* server_address = ServiceIsolate::server_address();
+  EXPECT_NOTNULL(server_address);
+  if (server_address != nullptr) {
+    EXPECT_STREQ(server_address, bin::VmService::GetServerAddress());
+  }
+}
+
+static void OnExternalDdsConnected(Dart_Port dest_port_id,
+                                   Dart_CObject* message) {
+  WaitForServerStateCallbackCount(1);
+  ExpectServerStateMatches(kExternalDdsUri);
+
+  EXPECT_EQ(Dart_CObject_kSendPort, message->type);
+  if (message->type == Dart_CObject_kSendPort) {
+    Dart_CObject close_signal;
+    close_signal.type = Dart_CObject_kNull;
+    EXPECT(Dart_PostCObject(message->value.as_send_port.id, &close_signal));
+  }
+}
+
+static void RunExternalDdsSession(Dart_Handle lib, const char* dds_uri) {
+  Dart_Port sync_port =
+      Dart_NewNativePort("ExternalDdsSync", &OnExternalDdsConnected,
+                         /*handle_concurrently=*/false);
+  EXPECT_NE(ILLEGAL_PORT, sync_port);
+
+  Dart_Handle args[] = {Dart_NewSendPort(sync_port), NewString(dds_uri)};
+  Dart_Handle result = Dart_Invoke(lib, NewString("runExternalDdsSession"),
+                                   ARRAY_SIZE(args), args);
+  EXPECT_VALID(result);
+  result = Dart_RunLoop();
+  EXPECT_VALID(result);
+
+  EXPECT(Dart_CloseNativePort(sync_port));
+}
+
+// Checks that the embedder is notified of the VM service HTTP server address
+// through both VMServiceIO_NotifyServerState and
+// Dart_SetServiceServerStateCallback when the server starts,
+// connects/disconnects an external DDS instance, and stops.
+static void VmServiceNotifyServerStateCommon() {
+  {
+    MonitorLocker ml(server_state_monitor);
+    server_state_callback_count = 0;
+    if (recorded_server_uri != nullptr) {
+      free(recorded_server_uri);
+      recorded_server_uri = nullptr;
+    }
+  }
+
+  const char* kScript = R"(
+    import 'dart:async';
+    import 'dart:convert';
+    import 'dart:developer';
+    import 'dart:io';
+    import 'dart:isolate';
+
+    @pragma('vm:entry-point', 'call')
+    Future<void> controlWebServer(bool enable) async {
+      await Service.controlWebServer(enable: enable);
+    }
+
+    @pragma('vm:entry-point', 'call')
+    Future<void> runExternalDdsSession(
+      SendPort connectedPort,
+      String ddsUri,
+    ) async {
+      final info = await Service.getInfo();
+      final client = HttpClient();
+      final ws = await WebSocket.connect(
+        info.serverWebSocketUri!.toString(),
+        customClient: client,
+      );
+      client.close();
+      final responseCompleter = Completer<String>();
+      ws.listen((Object? data) {
+        if (!responseCompleter.isCompleted) {
+          responseCompleter.complete(data as String);
+        }
+      });
+      ws.add(
+        json.encode({
+          'jsonrpc': '2.0',
+          'id': '1',
+          'method': '_yieldControlToDDS',
+          'params': {'uri': ddsUri},
+        }),
+      );
+      final response =
+          json.decode(await responseCompleter.future) as Map<String, Object?>;
+      if (response['result'] == null) {
+        throw StateError('Unexpected _yieldControlToDDS response: $response');
+      }
+      final closePort = ReceivePort();
+      connectedPort.send(closePort.sendPort);
+      await closePort.first;
+      closePort.close();
+      await ws.close();
+    }
+  )";
+  Dart_Handle lib = TestCase::LoadTestScript(kScript, nullptr);
+  EXPECT_VALID(lib);
+
+  EXPECT(bin::DartUtils::SetOriginalWorkingDirectory());
+  Dart_Handle result = bin::DartUtils::SetupCoreLibraries(
+      /*is_service_isolate=*/false, /*trace_loading=*/false,
+      /*flag_profile_microtasks=*/false, bin::DartIoSettings{});
+  EXPECT_VALID(result);
+
+  // The HTTP server is started while the service isolate is initializing.
+  ServiceIsolate::WaitForServiceIsolateStartup();
+  ExpectEmbedderNotifiedOfServerAddress();
+  char* initial_server_uri = Utils::StrDup(ServiceIsolate::server_address());
+  EXPECT_NOTNULL(initial_server_uri);
+
+  Dart_SetServiceServerStateCallback(&RecordServerStateCallback);
+
+  // Connect an external DDS client (verified inside OnExternalDdsConnected),
+  // then close its WebSocket and verify the server address reverts to the
+  // initial VM service HTTP URI.
+  RunExternalDdsSession(lib, kExternalDdsUri);
+  WaitForServerStateCallbackCount(2);
+  if (initial_server_uri != nullptr) {
+    ExpectServerStateMatches(initial_server_uri);
+  }
+  free(initial_server_uri);
+
+  ControlWebServer(lib, /*enable=*/false);
+  WaitForServerStateCallbackCount(3);
+  EXPECT_NULLPTR(ServiceIsolate::server_address());
+  EXPECT_STREQ("", bin::VmService::GetServerAddress());
+  {
+    MonitorLocker ml(server_state_monitor);
+    EXPECT_NULLPTR(recorded_server_uri);
+  }
+
+  ControlWebServer(lib, /*enable=*/true);
+  WaitForServerStateCallbackCount(4);
+  ExpectEmbedderNotifiedOfServerAddress();
+  if (ServiceIsolate::server_address() != nullptr) {
+    ExpectServerStateMatches(ServiceIsolate::server_address());
+  }
+
+  Dart_SetServiceServerStateCallback(nullptr);
+  {
+    MonitorLocker ml(server_state_monitor);
+    free(recorded_server_uri);
+    recorded_server_uri = nullptr;
+  }
+}
+
+TEST_CASE(DartAPI_VmService_NotifyServerState) {
+  VmServiceNotifyServerStateCommon();
+}
+
+#if defined(EXPERIMENTAL_VM_SERVICE)
+TEST_CASE(DartAPI_VmService_NotifyServerState_Exp) {
+  VmServiceNotifyServerStateCommon();
+}
+#endif  // defined(EXPERIMENTAL_VM_SERVICE)
 
 static Monitor* loop_test_lock = new Monitor();
 static bool loop_test_exit = false;

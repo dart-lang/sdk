@@ -1,3 +1,16 @@
+## 28.0.0-wip
+
+- Add optional `originCheck` callback to `DebugSettings` to allow additional
+  cross-origin requests to the injected client handler.
+
+**Breaking changes**
+
+- Update `package:dds` to `^6.0.0`.
+- Update `package:sse` to `^5.0.0` and allow `chrome-extension://` origins
+  on SSE debug handlers.
+- Validate `Host` and `Origin` headers in `DevHandler` and restrict
+  `ExtensionBackend` WebSocket connections to `chrome-extension://` origins.
+
 ## 27.2.1
 
 - Fix connecting to large apps failing when Chrome takes more than 20 seconds

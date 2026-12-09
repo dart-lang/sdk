@@ -272,6 +272,21 @@ class C {
 ''');
   }
 
+  test_superLength() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:collection';
+
+abstract class A extends ListBase<int> {
+  @override
+  int length = 0;
+}
+
+abstract class B extends A {
+  bool get m => [!super.length == 0!];
+}
+''');
+  }
+
   test_variable_lessThan_listLength() async {
     await assertNoDiagnostics(r'''
 var zero = 0;

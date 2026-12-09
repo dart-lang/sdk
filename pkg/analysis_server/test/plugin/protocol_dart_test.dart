@@ -313,7 +313,8 @@ typedef F<T> = Map<int, T>;
 
   Future<void> test_FUNCTION_TYPE_ALIAS_legacy() async {
     await resolveTestCode('''
-typedef int F<T>(String x);
+// @dart = 3.14
+typedef int [!F!]<T>(String x);
 ''');
     var engineElement = findElement.typeAlias('F');
     // create notification Element
@@ -324,10 +325,8 @@ typedef int F<T>(String x);
     {
       var location = element.location!;
       expect(location.file, testFile.path);
-      expect(location.offset, 12);
       expect(location.length, 'F'.length);
-      expect(location.startLine, 1);
-      expect(location.startColumn, 13);
+      _expectLocation(location, parsedTestCode.range);
     }
     expect(element.parameters, '(String x)');
     expect(element.returnType, 'int');

@@ -6,20 +6,21 @@ import 'package:analysis_server/src/lsp/handlers/handlers.dart';
 import 'package:analysis_server/src/services/correction/bulk_fix_processor.dart';
 import 'package:analysis_server_plugin/src/correction/dart_change_workspace.dart';
 import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
-import 'package:analyzer/src/dart/analysis/byte_store.dart';
 import 'package:analyzer_testing/package_config_file_builder.dart';
-import 'package:analyzer_testing/src/test_instrumentation_service.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import 'data_driven/data_driven_test_support.dart';
 import 'fix_processor.dart';
 
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(AdditionalEnabledCodesTest);
     defineReflectiveTests(CannotBeAppliedAutomaticallyTest);
-    defineReflectiveTests(HasFixesTest);
     defineReflectiveTests(ChangeMapTest);
+    defineReflectiveTests(DataDrivenInstanceMemberBulkFixTest);
+    defineReflectiveTests(HasFixesTest);
+    defineReflectiveTests(MigrateDesignWidgetsBulkFixTest);
     defineReflectiveTests(NoFixTest);
     defineReflectiveTests(PubspecFixTest);
   });
@@ -43,9 +44,8 @@ var a = new A();
     var analysisContext = contextFor2(testFile);
     var changeWorkspace = await workspace;
     var processor = BulkFixProcessor.withAdditionalLints(
-      TestInstrumentationService(),
       changeWorkspace,
-      byteStore: MemoryByteStore(),
+      byteStore: byteStore,
       additionalLintCodes: [LintNames.unnecessary_new],
     );
 
@@ -109,6 +109,7 @@ var b = new B();
 ''');
 
     var collection1 = AnalysisContextCollectionImpl(
+      byteStore: byteStore,
       resourceProvider: resourceProvider,
       sdkPath: sdkRoot.path,
       includedPaths: [getFolder(package1RootPath).path],
@@ -116,6 +117,7 @@ var b = new B();
     var context1 = collection1.contextFor(file1.path);
 
     var collection2 = AnalysisContextCollectionImpl(
+      byteStore: byteStore,
       resourceProvider: resourceProvider,
       sdkPath: sdkRoot.path,
       includedPaths: [getFolder(package2RootPath).path],
@@ -133,9 +135,8 @@ var b = new B();
     // so without this the assertion below would hold even for a processor that
     // wrongly analyzed `package2`.
     var processor = BulkFixProcessor.withAdditionalLints(
-      TestInstrumentationService(),
       DartChangeWorkspace([context1.currentSession, context2.currentSession]),
-      byteStore: MemoryByteStore(),
+      byteStore: byteStore,
       additionalLintCodes: [LintNames.unnecessary_new],
     );
 
@@ -167,9 +168,8 @@ var a = new A();
     var analysisContext = contextFor2(testFile);
     var changeWorkspace = await workspace;
     var processor = BulkFixProcessor.withAdditionalLints(
-      TestInstrumentationService(),
       changeWorkspace,
-      byteStore: MemoryByteStore(),
+      byteStore: byteStore,
       additionalLintCodes: [LintNames.unnecessary_new],
     );
 
@@ -196,9 +196,8 @@ var a = new A();
     var analysisContext = contextFor2(testFile);
     var changeWorkspace = await workspace;
     var processor = BulkFixProcessor.withAdditionalLints(
-      TestInstrumentationService(),
       changeWorkspace,
-      byteStore: MemoryByteStore(),
+      byteStore: byteStore,
       additionalLintCodes: ['some_fake_lint_that_doesnt_exist'],
     );
 
@@ -224,9 +223,8 @@ var a = new A();
     var analysisContext = contextFor2(testFile);
     var changeWorkspace = await workspace;
     var processor = BulkFixProcessor.withAdditionalLints(
-      TestInstrumentationService(),
       changeWorkspace,
-      byteStore: MemoryByteStore(),
+      byteStore: byteStore,
       additionalLintCodes: [LintNames.unnecessary_new],
     );
 
@@ -318,9 +316,8 @@ var a = new A();
     var changeWorkspace = await workspace;
     var token = CancelableToken();
     var processor = BulkFixProcessor(
-      TestInstrumentationService(),
       changeWorkspace,
-      byteStore: MemoryByteStore(),
+      byteStore: byteStore,
       cancellationToken: token,
     );
 
@@ -332,6 +329,114 @@ var a = new A();
     // (because we exited early).
     await fixErrorsFuture;
     expect(processor.changeMap.libraryMap, isEmpty);
+  }
+}
+
+@reflectiveTest
+class DataDrivenInstanceMemberBulkFixTest
+    extends DataDrivenBulkFixProcessorTest {
+  Future<void> test_replacedBy_instanceAndExtensionMembers() async {
+    setPackageContent('''
+class Window {
+  Navigator get navigator => Navigator();
+}
+class Navigator {
+  @deprecated
+  String get oldId => '';
+}
+extension OldNavigatorExt on Navigator {}
+''');
+    newFile('$workspaceRootPath/p/lib/sub.dart', '''
+import 'package:p/lib.dart';
+
+extension NewNavigatorExt on Navigator {
+  String get id => '';
+  String get gpu => '';
+  set badge(String v) {}
+  void doWork(int x) {}
+}
+''');
+    addPackageDataFile('''
+version: 1
+transforms:
+  - title: 'Move oldId'
+    date: 2026-01-01
+    element:
+      uris: ['$importUri']
+      getter: 'oldId'
+      inClass: 'Navigator'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['package:p/sub.dart']
+          getter: 'id'
+          inExtension: 'NewNavigatorExt'
+  - title: 'Move gpu'
+    date: 2026-01-01
+    element:
+      uris: ['$importUri']
+      getter: 'gpu'
+      inExtension: 'OldNavigatorExt'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['package:p/sub.dart']
+          getter: 'gpu'
+          inExtension: 'NewNavigatorExt'
+  - title: 'Move badge'
+    date: 2026-01-01
+    element:
+      uris: ['$importUri']
+      setter: 'badge'
+      inExtension: 'OldNavigatorExt'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['package:p/sub.dart']
+          setter: 'badge'
+          inExtension: 'NewNavigatorExt'
+  - title: 'Move doWork'
+    date: 2026-01-01
+    element:
+      uris: ['$importUri']
+      method: 'doWork'
+      inExtension: 'OldNavigatorExt'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['package:p/sub.dart']
+          method: 'doWork'
+          inExtension: 'NewNavigatorExt'
+''');
+    await resolveTestCode('''
+import '$importUri';
+
+void f(Window w, Navigator nav, Navigator? maybeNav) {
+  nav.oldId;
+  w.navigator.gpu;
+  nav.badge = '1';
+  nav
+    ..gpu
+    ..badge = '2'
+    ..doWork(1);
+  maybeNav?.doWork(2);
+}
+''');
+    await assertHasFix('''
+import '$importUri';
+import 'package:p/sub.dart';
+
+void f(Window w, Navigator nav, Navigator? maybeNav) {
+  nav.id;
+  w.navigator.gpu;
+  nav.badge = '1';
+  nav
+    ..gpu
+    ..badge = '2'
+    ..doWork(1);
+  maybeNav?.doWork(2);
+}
+''');
   }
 }
 
@@ -530,6 +635,118 @@ class B extends A {
 }
 
 @reflectiveTest
+class MigrateDesignWidgetsBulkFixTest extends DataDrivenBulkFixProcessorTest {
+  Future<void> test_export_libraryAndHideCombinator() async {
+    _setUpFlutterDesignPackages();
+    await resolveTestCode('''
+library;
+
+export 'package:flutter/cupertino.dart' hide RefreshCallback;
+export 'package:flutter/material.dart';
+''');
+    await assertHasFix(
+      '''
+library;
+
+export 'package:cupertino_ui/cupertino_ui.dart' hide RefreshCallback;
+export 'package:material_ui/material_ui.dart';
+''',
+      codes: [LintNames.migrate_design_widgets],
+    );
+  }
+
+  Future<void> test_export_plain() async {
+    _setUpFlutterDesignPackages();
+    await resolveTestCode('''
+export 'package:flutter/material.dart';
+''');
+    await assertHasFix(
+      '''
+export 'package:material_ui/material_ui.dart';
+''',
+      codes: [LintNames.migrate_design_widgets],
+    );
+  }
+
+  Future<void> test_importAndExport_mixed() async {
+    _setUpFlutterDesignPackages();
+    await resolveTestCode('''
+import 'package:flutter/material.dart';
+export 'package:flutter/material.dart';
+
+const Widget placeholder = Placeholder();
+''');
+    await assertHasFix(
+      '''
+import 'package:material_ui/material_ui.dart';
+export 'package:material_ui/material_ui.dart';
+
+const Widget placeholder = Placeholder();
+''',
+      codes: [LintNames.migrate_design_widgets],
+    );
+  }
+
+  void _setUpFlutterDesignPackages() {
+    newFile('$workspaceRootPath/flutter/lib/material.dart', '''
+class Widget {
+  const Widget();
+}
+class Placeholder extends Widget {
+  const Placeholder();
+}
+typedef RefreshCallback = Future<void> Function();
+''');
+    newFile('$workspaceRootPath/flutter/lib/cupertino.dart', '''
+typedef RefreshCallback = Future<void> Function();
+''');
+    newFile('$workspaceRootPath/flutter/lib/fix_data.yaml', '''
+version: 1
+transforms:
+  - title: 'Replace by material_ui'
+    date: 2026-01-01
+    library: 'package:flutter/material.dart'
+    changes:
+      - kind: 'replacedBy'
+        newLibrary: 'package:material_ui/material_ui.dart'
+  - title: 'Replace by cupertino_ui'
+    date: 2026-01-01
+    library: 'package:flutter/cupertino.dart'
+    changes:
+      - kind: 'replacedBy'
+        newLibrary: 'package:cupertino_ui/cupertino_ui.dart'
+''');
+    newFile('$workspaceRootPath/material_ui/lib/material_ui.dart', '''
+class Widget {
+  const Widget();
+}
+class Placeholder extends Widget {
+  const Placeholder();
+}
+typedef RefreshCallback = Future<void> Function();
+''');
+    newFile('$workspaceRootPath/cupertino_ui/lib/cupertino_ui.dart', '''
+typedef RefreshCallback = Future<void> Function();
+''');
+    writeTestPackageConfig2(
+      config: PackageConfigFileBuilder()
+        ..add(
+          name: 'flutter',
+          rootFolder: getFolder('$workspaceRootPath/flutter'),
+        )
+        ..add(
+          name: 'material_ui',
+          rootFolder: getFolder('$workspaceRootPath/material_ui'),
+        )
+        ..add(
+          name: 'cupertino_ui',
+          rootFolder: getFolder('$workspaceRootPath/cupertino_ui'),
+        ),
+    );
+  }
+}
+
+@reflectiveTest
 class NoFixTest extends BulkFixProcessorTest {
   /// See: https://github.com/dart-lang/sdk/issues/45177
   Future<void> test_noFix() async {
@@ -658,11 +875,11 @@ dependencies:
 name: test
 dependencies:
   x: any
-  a: any
+  y: any
 ''';
     updateTestPubspecFile(content);
 
-    await resolveTestCode("import 'package:a/a.dart';");
+    await resolveTestCode("import 'package:y/y.dart';");
     await assertFixPubspec(content, expected);
   }
 
@@ -676,11 +893,42 @@ dependencies:
 name: test
 dependencies:
   x: any
-  a: any
+  y: any
 ''';
     updateTestPubspecFile(content);
 
-    await resolveTestCode("import 'package:a/a.dart';");
+    await resolveTestCode("import 'package:y/y.dart';");
+    await assertFixPubspec(content, expected);
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/64870
+  Future<void> test_existingSortedDependencies_insertsInOrder() async {
+    var content = '''
+name: test
+dependencies:
+  a: any
+  c: any
+
+dev_dependencies:
+  lints: any
+''';
+    var expected = '''
+name: test
+dependencies:
+  a: any
+  b: any
+  c: any
+
+dev_dependencies:
+  lints: any
+''';
+    updateTestPubspecFile(content);
+
+    await resolveTestCode('''
+import 'package:a/a.dart';
+import 'package:b/b.dart';
+import 'package:c/c.dart';
+''');
     await assertFixPubspec(content, expected);
   }
 

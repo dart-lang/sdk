@@ -50,6 +50,17 @@ void f(List<int> list) {
 ''');
   }
 
+  test_blockBody_singleStatement_importPrefixedFunctionCall() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:math' as math;
+void f(List<int> list) {
+  [!for (var x in list) {
+    math.sqrt(x);
+  }!]
+}
+''');
+  }
+
   test_blockBody_singleStatement_methodCall() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {

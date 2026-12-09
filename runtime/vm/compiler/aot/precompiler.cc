@@ -3754,25 +3754,21 @@ Obfuscator::~Obfuscator() {
 }
 
 void Obfuscator::InitializeRenamingMap() {
-// Prevent renaming of all pseudo-keywords and operators.
-// Note: not all pseudo-keywords are mentioned in DART_KEYWORD_LIST
-// (for example 'hide', 'show' and async related keywords are omitted).
-// Those are protected from renaming as part of all symbols.
-#define PREVENT_RENAMING(name, value, priority, attr)                          \
+// Prevent renaming of all overloadable operators.
+#define PREVENT_RENAMING(name, value)                                          \
   do {                                                                         \
-    if (Token::CanBeOverloaded(Token::name) ||                                 \
-        ((Token::attr & Token::kPseudoKeyword) != 0)) {                        \
+    if (Token::CanBeOverloaded(Token::name)) {                                 \
       PreventRenaming(value);                                                  \
     }                                                                          \
   } while (0);
 
   DART_TOKEN_LIST(PREVENT_RENAMING)
-  DART_KEYWORD_LIST(PREVENT_RENAMING)
 #undef PREVENT_RENAMING
 
-  // this is a keyword token unless it occurs in the string interpolation
-  // which causes it to be obfuscated.
-  PreventRenaming("this");
+  // Prevent "new" from being generated as an obfuscated name, since the VM
+  // prepends "new " to constructor names and ImageWriter::Deobfuscate
+  // rewrites names word by word.
+  PreventRenaming("new");
 
 // Protect all symbols from renaming.
 #define PREVENT_RENAMING(name, value) PreventRenaming(value);

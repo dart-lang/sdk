@@ -19,7 +19,11 @@ import "package:expect/expect.dart";
 
 const WEB_SOCKET_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
-const String HOST_NAME = 'localhost';
+// Bind and connect to one explicit address. With 'localhost', the server binds
+// the first address the lookup returns (::1 on some hosts) while the client
+// tries IPv4 first, so it can reach another test's server listening on
+// 127.0.0.1 at the same port number.
+final InternetAddress HOST = InternetAddress.loopbackIPv4;
 
 String localFile(path) => Platform.script.resolve(path).toFilePath();
 
@@ -36,12 +40,12 @@ class SecurityConfiguration {
   SecurityConfiguration(this.secure);
 
   Future<HttpServer> createServer({int backlog = 0}) => secure
-      ? HttpServer.bindSecure(HOST_NAME, 0, serverContext, backlog: backlog)
-      : HttpServer.bind(HOST_NAME, 0, backlog: backlog);
+      ? HttpServer.bindSecure(HOST, 0, serverContext, backlog: backlog)
+      : HttpServer.bind(HOST, 0, backlog: backlog);
 
   Future<WebSocket> createClient(int port) =>
       // TODO(whesse): Add client context argument to WebSocket.connect
-      WebSocket.connect('${secure ? "wss" : "ws"}://$HOST_NAME:$port/');
+      WebSocket.connect('${secure ? "wss" : "ws"}://${HOST.address}:$port/');
 
   Future<HttpClientResponse> createWebsocket(String url, String headerValue) {
     HttpClient _httpClient = new HttpClient();
@@ -118,7 +122,7 @@ class SecurityConfiguration {
         });
       });
 
-      var url = '${secure ? "wss" : "ws"}://$HOST_NAME:${server.port}/';
+      var url = '${secure ? "wss" : "ws"}://${HOST.address}:${server.port}/';
       WebSocket.connect(url, compression: clientOptions)
           .then((websocket) {
             var future = websocket.listen((message) {
@@ -154,7 +158,7 @@ class SecurityConfiguration {
         });
       });
 
-      var url = '${secure ? "wss" : "ws"}://$HOST_NAME:${server.port}/';
+      var url = '${secure ? "wss" : "ws"}://${HOST.address}:${server.port}/';
       WebSocket.connect(url, compression: clientOpts).then((websocket) {
         var i = 1;
         websocket.listen(
@@ -205,7 +209,6 @@ class SecurityConfiguration {
                 'server_max_window_bits="10"; client_max_window_bits = 12'
                 'client_no_context_takeover; server_no_context_takeover',
           );
-        request.response.contentLength = 0;
         request.response
             .detachSocket()
             .then((socket) {
@@ -218,7 +221,7 @@ class SecurityConfiguration {
             });
       });
 
-      var url = '${secure ? "wss" : "ws"}://$HOST_NAME:${server.port}/';
+      var url = '${secure ? "wss" : "ws"}://${HOST.address}:${server.port}/';
 
       WebSocket.connect(url)
           .then((websocket) {
@@ -255,7 +258,7 @@ class SecurityConfiguration {
         });
       });
 
-      var url = '${secure ? "wss" : "ws"}://$HOST_NAME:${server.port}/';
+      var url = '${secure ? "wss" : "ws"}://${HOST.address}:${server.port}/';
       createWebsocket(url, headerValue)
           .then((HttpClientResponse response) {
             Expect.equals(response.statusCode, HttpStatus.switchingProtocols);
@@ -326,7 +329,7 @@ class SecurityConfiguration {
         });
       });
 
-      var url = '${secure ? "wss" : "ws"}://$HOST_NAME:${server.port}/';
+      var url = '${secure ? "wss" : "ws"}://${HOST.address}:${server.port}/';
 
       WebSocket.connect(url, compression: compression)
           .then((websocket) {
@@ -360,7 +363,7 @@ class SecurityConfiguration {
         });
       });
 
-      var url = '${secure ? "wss" : "ws"}://$HOST_NAME:${server.port}/';
+      var url = '${secure ? "wss" : "ws"}://${HOST.address}:${server.port}/';
       var options = new CompressionOptions(serverMaxWindowBits: 99);
       WebSocket.connect(url, compression: options)
           .then((webSocket) {
@@ -397,7 +400,6 @@ class SecurityConfiguration {
             "Sec-WebSocket-Extensions",
             "permessage-deflate; client_max_window_bits=99",
           );
-        request.response.contentLength = 0;
         request.response.detachSocket().then((socket) {
           socket.listen((_) {
             if (!gotFrame) {
@@ -410,7 +412,7 @@ class SecurityConfiguration {
         });
       });
 
-      var url = '${secure ? "wss" : "ws"}://$HOST_NAME:${server.port}/';
+      var url = '${secure ? "wss" : "ws"}://${HOST.address}:${server.port}/';
       WebSocket.connect(url).then((webSocket) {
         webSocket.listen((_) {}, onError: (_) {}, onDone: () {});
         webSocket.add("Hello World");

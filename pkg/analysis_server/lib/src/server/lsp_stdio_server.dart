@@ -26,8 +26,7 @@ class LspStdioAnalysisServer {
     var serverChannel = LspByteStreamServerChannel(
       stdin,
       stdout.nonBlocking,
-      socketServer.instrumentationService,
-      sessionLogger: socketServer.sessionLogger,
+      sessionListener: socketServer.sessionListener,
     );
     socketServer.createAnalysisServer(serverChannel);
     return serverChannel.closed;

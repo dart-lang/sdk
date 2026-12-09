@@ -157,6 +157,15 @@ bool _isNullableJSBoxedDartObject(Object? any) =>
     any == null || _isJSBoxedDartObject(any);
 
 @pragma('dart2js:prefer-inline')
+bool _isJSWrappedPromiseError(Object? any) =>
+    any.isA<JSError>() &&
+    (any as JSError).hasProperty(_wrappedPromiseErrorMarker).toDart;
+
+@pragma('dart2js:prefer-inline')
+bool _isNullableJSWrappedPromiseError(Object? any) =>
+    any == null || _isJSWrappedPromiseError(any);
+
+@pragma('dart2js:prefer-inline')
 bool _isJSObject(Object? any) =>
     // Backend will optimize this check. See rti.dart:_isJSObject for more
     // details.
@@ -735,8 +744,37 @@ extension JSAnyOperatorExtension on JSAny? {
 
   @patch
   @pragma('dart2js:prefer-inline')
+  JSAny leftShift(JSAny? any) =>
+      foreign_helper.JS('Object', '# << #', this, any);
+
+  @patch
+  @pragma('dart2js:prefer-inline')
+  JSAny rightShift(JSAny? any) =>
+      foreign_helper.JS('Object', '# >> #', this, any);
+
+  @patch
+  @pragma('dart2js:prefer-inline')
   JSNumber unsignedRightShift(JSAny? any) =>
       js_util.unsignedRightShift(this, any).toJS;
+
+  @patch
+  @pragma('dart2js:prefer-inline')
+  JSAny bitwiseAnd(JSAny? any) =>
+      foreign_helper.JS('Object', '# & #', this, any);
+
+  @patch
+  @pragma('dart2js:prefer-inline')
+  JSAny bitwiseOr(JSAny? any) =>
+      foreign_helper.JS('Object', '# | #', this, any);
+
+  @patch
+  @pragma('dart2js:prefer-inline')
+  JSAny bitwiseXor(JSAny? any) =>
+      foreign_helper.JS('Object', '# ^ #', this, any);
+
+  @patch
+  @pragma('dart2js:prefer-inline')
+  JSAny get bitwiseNot => foreign_helper.JS('Object', '~#', this);
 
   @patch
   @pragma('dart2js:prefer-inline')
@@ -763,3 +801,10 @@ JSPromise<JSObject> importModule(JSAny moduleName) =>
 @patch
 @pragma('dart2js:prefer-inline')
 bool jsIdentical(Object? a, Object? b) => identical(a, b);
+
+@patch
+@pragma('dart2js:prefer-inline')
+Never jsThrow(JSAny error) {
+  foreign_helper.JS('', 'throw #', error);
+  throw 'unreachable';
+}

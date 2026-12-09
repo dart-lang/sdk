@@ -18,6 +18,7 @@ main() {
 abstract class TypeAliasElementTest extends ElementsBaseTest {
   test_codeRange_functionTypeAlias() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef Raw();
 
 /// Comment 1.
@@ -50,109 +51,109 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 Raw (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 Raw (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::Raw
-        #F2 HasDocComment (nameOffset:54) (firstTokenOffset:16) (offset:54)
+        #F2 HasDocComment (nameOffset:70) (firstTokenOffset:32) (offset:70)
           element: <testLibrary>::@typeAlias::HasDocComment
           documentationComment: /// Comment 1.\n/// Comment 2.
-        #F3 HasAnnotation (nameOffset:90) (firstTokenOffset:72) (offset:90)
+        #F3 HasAnnotation (nameOffset:106) (firstTokenOffset:88) (offset:106)
           element: <testLibrary>::@typeAlias::HasAnnotation
           metadata
             annotation_0: Annotation
-              atSign: @ @72
-              expression: ConstructorInvocation
+              atSign: @ @88
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
-                    name: Object @73
+                    name: Object @89
                     element: dart:core::@class::Object
                     type: Object
                   element: dart:core::@class::Object::@constructor::new
                 argumentList: ArgumentList
-                  leftParenthesis: ( @79
-                  rightParenthesis: ) @80
+                  leftParenthesis: ( @95
+                  rightParenthesis: ) @96
                 staticType: Object
               name: SimpleIdentifier
-                token: Object @73
+                token: Object @89
                 element: dart:core::@class::Object
                 staticType: null
               arguments: ArgumentList
-                leftParenthesis: ( @79
-                rightParenthesis: ) @80
+                leftParenthesis: ( @95
+                rightParenthesis: ) @96
               element: dart:core::@class::Object::@constructor::new
-        #F4 AnnotationThenComment (nameOffset:156) (firstTokenOffset:108) (offset:156)
+        #F4 AnnotationThenComment (nameOffset:172) (firstTokenOffset:124) (offset:172)
           element: <testLibrary>::@typeAlias::AnnotationThenComment
           documentationComment: /// Comment 1.\n/// Comment 2.
           metadata
             annotation_1: Annotation
-              atSign: @ @108
-              expression: ConstructorInvocation
+              atSign: @ @124
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
-                    name: Object @109
+                    name: Object @125
                     element: dart:core::@class::Object
                     type: Object
                   element: dart:core::@class::Object::@constructor::new
                 argumentList: ArgumentList
-                  leftParenthesis: ( @115
-                  rightParenthesis: ) @116
+                  leftParenthesis: ( @131
+                  rightParenthesis: ) @132
                 staticType: Object
               name: SimpleIdentifier
-                token: Object @109
+                token: Object @125
                 element: dart:core::@class::Object
                 staticType: null
               arguments: ArgumentList
-                leftParenthesis: ( @115
-                rightParenthesis: ) @116
+                leftParenthesis: ( @131
+                rightParenthesis: ) @132
               element: dart:core::@class::Object::@constructor::new
-        #F5 CommentThenAnnotation (nameOffset:230) (firstTokenOffset:182) (offset:230)
+        #F5 CommentThenAnnotation (nameOffset:246) (firstTokenOffset:198) (offset:246)
           element: <testLibrary>::@typeAlias::CommentThenAnnotation
           documentationComment: /// Comment 1.\n/// Comment 2.
           metadata
             annotation_2: Annotation
-              atSign: @ @212
-              expression: ConstructorInvocation
+              atSign: @ @228
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
-                    name: Object @213
+                    name: Object @229
                     element: dart:core::@class::Object
                     type: Object
                   element: dart:core::@class::Object::@constructor::new
                 argumentList: ArgumentList
-                  leftParenthesis: ( @219
-                  rightParenthesis: ) @220
+                  leftParenthesis: ( @235
+                  rightParenthesis: ) @236
                 staticType: Object
               name: SimpleIdentifier
-                token: Object @213
+                token: Object @229
                 element: dart:core::@class::Object
                 staticType: null
               arguments: ArgumentList
-                leftParenthesis: ( @219
-                rightParenthesis: ) @220
+                leftParenthesis: ( @235
+                rightParenthesis: ) @236
               element: dart:core::@class::Object::@constructor::new
-        #F6 CommentAroundAnnotation (nameOffset:304) (firstTokenOffset:271) (offset:304)
+        #F6 CommentAroundAnnotation (nameOffset:320) (firstTokenOffset:287) (offset:320)
           element: <testLibrary>::@typeAlias::CommentAroundAnnotation
           documentationComment: /// Comment 2.
           metadata
             annotation_3: Annotation
-              atSign: @ @271
-              expression: ConstructorInvocation
+              atSign: @ @287
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
-                    name: Object @272
+                    name: Object @288
                     element: dart:core::@class::Object
                     type: Object
                   element: dart:core::@class::Object::@constructor::new
                 argumentList: ArgumentList
-                  leftParenthesis: ( @278
-                  rightParenthesis: ) @279
+                  leftParenthesis: ( @294
+                  rightParenthesis: ) @295
                 staticType: Object
               name: SimpleIdentifier
-                token: Object @272
+                token: Object @288
                 element: dart:core::@class::Object
                 staticType: null
               arguments: ArgumentList
-                leftParenthesis: ( @278
-                rightParenthesis: ) @279
+                leftParenthesis: ( @294
+                rightParenthesis: ) @295
               element: dart:core::@class::Object::@constructor::new
   typeAliases
     isSimplyBounded Raw
@@ -238,7 +239,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @94
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @95
@@ -263,7 +264,7 @@ library
           metadata
             annotation_1: Annotation
               atSign: @ @141
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @142
@@ -288,7 +289,7 @@ library
           metadata
             annotation_2: Annotation
               atSign: @ @256
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @257
@@ -313,7 +314,7 @@ library
           metadata
             annotation_3: Annotation
               atSign: @ @326
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: Object @327
@@ -374,6 +375,7 @@ library
 
   test_functionTypeAlias_enclosingElements() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T>(int a);
 ''');
     checkElementText(library, r'''
@@ -383,10 +385,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -401,6 +403,7 @@ library
 
   test_functionTypeAlias_type_element() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F<T>();
 void f(F<int> a) {}
 ''');
@@ -411,16 +414,16 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
       functions
-        #F3 isComplete isOriginDeclaration isStatic f (nameOffset:23) (firstTokenOffset:18) (offset:23)
+        #F3 isComplete isOriginDeclaration isStatic f (nameOffset:39) (firstTokenOffset:34) (offset:39)
           element: <testLibrary>::@function::f
           formalParameters
-            #F4 requiredPositional isOriginDeclaration a (nameOffset:32) (firstTokenOffset:25) (offset:32)
+            #F4 requiredPositional isOriginDeclaration a (nameOffset:48) (firstTokenOffset:41) (offset:48)
               element: <testLibrary>::@function::f::@formalParameter::a
   typeAliases
     isSimplyBounded F
@@ -447,6 +450,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_contravariant() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T>(T a);
 ''');
     checkElementText(library, r'''
@@ -456,10 +460,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -474,6 +478,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_contravariant2() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F1<T>(T a);
 typedef F1<T> F2<T>();
 ''');
@@ -484,15 +489,15 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F1 (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F1 (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F1
           typeParameters
-            #F2 T (nameOffset:16) (firstTokenOffset:16) (offset:16)
+            #F2 T (nameOffset:32) (firstTokenOffset:32) (offset:32)
               element: #E0 T
-        #F3 F2 (nameOffset:39) (firstTokenOffset:25) (offset:39)
+        #F3 F2 (nameOffset:55) (firstTokenOffset:41) (offset:55)
           element: <testLibrary>::@typeAlias::F2
           typeParameters
-            #F4 T (nameOffset:42) (firstTokenOffset:42) (offset:42)
+            #F4 T (nameOffset:58) (firstTokenOffset:58) (offset:58)
               element: #E1 T
   typeAliases
     isSimplyBounded F1
@@ -514,6 +519,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_contravariant3() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F1<T> F2<T>();
 typedef void F1<T>(T a);
 ''');
@@ -524,15 +530,15 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F2 (nameOffset:14) (firstTokenOffset:0) (offset:14)
+        #F1 F2 (nameOffset:30) (firstTokenOffset:16) (offset:30)
           element: <testLibrary>::@typeAlias::F2
           typeParameters
-            #F2 T (nameOffset:17) (firstTokenOffset:17) (offset:17)
+            #F2 T (nameOffset:33) (firstTokenOffset:33) (offset:33)
               element: #E0 T
-        #F3 F1 (nameOffset:36) (firstTokenOffset:23) (offset:36)
+        #F3 F1 (nameOffset:52) (firstTokenOffset:39) (offset:52)
           element: <testLibrary>::@typeAlias::F1
           typeParameters
-            #F4 T (nameOffset:39) (firstTokenOffset:39) (offset:39)
+            #F4 T (nameOffset:55) (firstTokenOffset:55) (offset:55)
               element: #E1 T
   typeAliases
     isSimplyBounded F2
@@ -554,6 +560,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_covariant() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F<T>();
 ''');
     checkElementText(library, r'''
@@ -563,10 +570,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -581,6 +588,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_covariant2() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef List<T> F<T>();
 ''');
     checkElementText(library, r'''
@@ -590,10 +598,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:16) (firstTokenOffset:0) (offset:16)
+        #F1 F (nameOffset:32) (firstTokenOffset:16) (offset:32)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:18) (firstTokenOffset:18) (offset:18)
+            #F2 T (nameOffset:34) (firstTokenOffset:34) (offset:34)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -608,6 +616,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_covariant3() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F1<T>();
 typedef F1<T> F2<T>();
 ''');
@@ -618,15 +627,15 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F1 (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F1 (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F1
           typeParameters
-            #F2 T (nameOffset:13) (firstTokenOffset:13) (offset:13)
+            #F2 T (nameOffset:29) (firstTokenOffset:29) (offset:29)
               element: #E0 T
-        #F3 F2 (nameOffset:33) (firstTokenOffset:19) (offset:33)
+        #F3 F2 (nameOffset:49) (firstTokenOffset:35) (offset:49)
           element: <testLibrary>::@typeAlias::F2
           typeParameters
-            #F4 T (nameOffset:36) (firstTokenOffset:36) (offset:36)
+            #F4 T (nameOffset:52) (firstTokenOffset:52) (offset:52)
               element: #E1 T
   typeAliases
     isSimplyBounded F1
@@ -648,6 +657,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_covariant4() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F1<T>(T a);
 typedef void F2<T>(F1<T> a);
 ''');
@@ -658,15 +668,15 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F1 (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F1 (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F1
           typeParameters
-            #F2 T (nameOffset:16) (firstTokenOffset:16) (offset:16)
+            #F2 T (nameOffset:32) (firstTokenOffset:32) (offset:32)
               element: #E0 T
-        #F3 F2 (nameOffset:38) (firstTokenOffset:25) (offset:38)
+        #F3 F2 (nameOffset:54) (firstTokenOffset:41) (offset:54)
           element: <testLibrary>::@typeAlias::F2
           typeParameters
-            #F4 T (nameOffset:41) (firstTokenOffset:41) (offset:41)
+            #F4 T (nameOffset:57) (firstTokenOffset:57) (offset:57)
               element: #E1 T
   typeAliases
     isSimplyBounded F1
@@ -688,6 +698,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_invariant() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F<T>(T a);
 ''');
     checkElementText(library, r'''
@@ -697,10 +708,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -715,6 +726,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_invariant2() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F1<T>();
 typedef F1<T> F2<T>(T a);
 ''');
@@ -725,15 +737,15 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F1 (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F1 (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F1
           typeParameters
-            #F2 T (nameOffset:13) (firstTokenOffset:13) (offset:13)
+            #F2 T (nameOffset:29) (firstTokenOffset:29) (offset:29)
               element: #E0 T
-        #F3 F2 (nameOffset:33) (firstTokenOffset:19) (offset:33)
+        #F3 F2 (nameOffset:49) (firstTokenOffset:35) (offset:49)
           element: <testLibrary>::@typeAlias::F2
           typeParameters
-            #F4 T (nameOffset:36) (firstTokenOffset:36) (offset:36)
+            #F4 T (nameOffset:52) (firstTokenOffset:52) (offset:52)
               element: #E1 T
   typeAliases
     isSimplyBounded F1
@@ -755,6 +767,7 @@ library
 
   test_functionTypeAlias_typeParameters_variance_unrelated() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T>(int a);
 ''');
     checkElementText(library, r'''
@@ -764,10 +777,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -1051,6 +1064,7 @@ library
 
   test_typeAlias_parameter_typeParameters() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(T a<T, U>(U u));
 ''');
     checkElementText(library, r'''
@@ -1060,7 +1074,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2021,6 +2035,7 @@ library
 
   test_typedef_legacy_documented() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 // Extra comment so doc comment offset != 0
 /**
  * Docs
@@ -2034,7 +2049,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:68) (firstTokenOffset:44) (offset:68)
+        #F1 F (nameOffset:84) (firstTokenOffset:60) (offset:84)
           element: <testLibrary>::@typeAlias::F
           documentationComment: /**\n * Docs\n */
   typeAliases
@@ -2050,6 +2065,7 @@ library
     // F is considered "not simply bounded" because it expands to a type that
     // refers to C, which is not simply bounded.
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(C c);
 
 class C<T extends C<T>> {}
@@ -2061,17 +2077,17 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:28) (firstTokenOffset:22) (offset:28)
+        #F1 class C (nameOffset:44) (firstTokenOffset:38) (offset:44)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 T (nameOffset:30) (firstTokenOffset:30) (offset:30)
+            #F2 T (nameOffset:46) (firstTokenOffset:46) (offset:46)
               element: #E0 T
           constructors
-            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:28)
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:44)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
       typeAliases
-        #F4 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F4 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
   classes
     class C
@@ -2097,6 +2113,7 @@ library
     // F is considered "not simply bounded" because it expands to a type that
     // refers to C, which is not simply bounded.
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef C F();
 
 class C<T extends C<T>> {}
@@ -2108,17 +2125,17 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)
+        #F1 class C (nameOffset:38) (firstTokenOffset:32) (offset:38)
           element: <testLibrary>::@class::C
           typeParameters
-            #F2 T (nameOffset:24) (firstTokenOffset:24) (offset:24)
+            #F2 T (nameOffset:40) (firstTokenOffset:40) (offset:40)
               element: #E0 T
           constructors
-            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:38)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
       typeAliases
-        #F4 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F4 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
   classes
     class C
@@ -2142,6 +2159,7 @@ library
 
   test_typedef_legacy_notSimplyBounded_self() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T extends F>();
 ''');
     checkElementText(library, r'''
@@ -2151,10 +2169,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     hasSelfReference F
@@ -2170,6 +2188,7 @@ library
 
   test_typedef_legacy_notSimplyBounded_simple_because_non_generic() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F();
 ''');
     checkElementText(library, r'''
@@ -2179,7 +2198,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2191,6 +2210,7 @@ library
 
   test_typedef_legacy_notSimplyBounded_simple_no_bounds() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T>();
 ''');
     checkElementText(library, r'''
@@ -2200,10 +2220,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -2218,6 +2238,7 @@ library
 
   test_typedef_legacy_parameter_hasImplicitType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F(int a, b, [int c, d]);
 ''');
     checkElementText(library, r'''
@@ -2227,7 +2248,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2239,6 +2260,7 @@ library
 
   test_typedef_legacy_parameter_parameters() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F(g(x, y));
 ''');
     checkElementText(library, r'''
@@ -2248,7 +2270,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2260,6 +2282,7 @@ library
 
   test_typedef_legacy_parameter_parameters_in_generic_class() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F<A, B>(A g(B x));
 ''');
     checkElementText(library, r'''
@@ -2269,12 +2292,12 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 A (nameOffset:10) (firstTokenOffset:10) (offset:10)
+            #F2 A (nameOffset:26) (firstTokenOffset:26) (offset:26)
               element: #E0 A
-            #F3 B (nameOffset:13) (firstTokenOffset:13) (offset:13)
+            #F3 B (nameOffset:29) (firstTokenOffset:29) (offset:29)
               element: #E1 B
   typeAliases
     isSimplyBounded F
@@ -2291,6 +2314,7 @@ library
 
   test_typedef_legacy_parameter_return_type() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F(int g());
 ''');
     checkElementText(library, r'''
@@ -2300,7 +2324,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2312,6 +2336,7 @@ library
 
   test_typedef_legacy_parameter_type() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F(int i);
 ''');
     checkElementText(library, r'''
@@ -2321,7 +2346,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2333,6 +2358,7 @@ library
 
   test_typedef_legacy_parameter_type_generic() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F<T>(T t);
 ''');
     checkElementText(library, r'''
@@ -2342,10 +2368,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:10) (firstTokenOffset:10) (offset:10)
+            #F2 T (nameOffset:26) (firstTokenOffset:26) (offset:26)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -2360,6 +2386,7 @@ library
 
   test_typedef_legacy_parameters() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F(x, y);
 ''');
     checkElementText(library, r'''
@@ -2369,7 +2396,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2381,6 +2408,7 @@ library
 
   test_typedef_legacy_parameters_named() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F({y, z, x});
 ''');
     checkElementText(library, r'''
@@ -2390,7 +2418,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2402,6 +2430,7 @@ library
 
   test_typedef_legacy_return_type() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef int F();
 ''');
     checkElementText(library, r'''
@@ -2411,7 +2440,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:12) (firstTokenOffset:0) (offset:12)
+        #F1 F (nameOffset:28) (firstTokenOffset:16) (offset:28)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2423,6 +2452,7 @@ library
 
   test_typedef_legacy_return_type_generic() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef T F<T>();
 ''');
     checkElementText(library, r'''
@@ -2432,10 +2462,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
   typeAliases
     isSimplyBounded F
@@ -2450,6 +2480,7 @@ library
 
   test_typedef_legacy_return_type_implicit() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 ''');
     checkElementText(library, r'''
@@ -2459,7 +2490,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F1 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2471,6 +2502,7 @@ library
 
   test_typedef_legacy_return_type_void() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F();
 ''');
     checkElementText(library, r'''
@@ -2480,7 +2512,7 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
   typeAliases
     isSimplyBounded F
@@ -2492,6 +2524,7 @@ library
 
   test_typedef_legacy_typeParameters() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef U F<T, U>(T t);
 ''');
     checkElementText(library, r'''
@@ -2501,12 +2534,12 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
-            #F3 U (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F3 U (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E1 U
   typeAliases
     isSimplyBounded F
@@ -2523,6 +2556,7 @@ library
 
   test_typedef_legacy_typeParameters_bound() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef U F<T extends Object, U extends D>(T t);
 
 class D {}
@@ -2534,19 +2568,19 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class D (nameOffset:56) (firstTokenOffset:50) (offset:56)
+        #F1 class D (nameOffset:72) (firstTokenOffset:66) (offset:72)
           element: <testLibrary>::@class::D
           constructors
-            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:56)
+            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:72)
               element: <testLibrary>::@class::D::@constructor::new
               typeName: D
       typeAliases
-        #F3 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F3 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F4 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F4 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
-            #F5 U (nameOffset:30) (firstTokenOffset:30) (offset:30)
+            #F5 U (nameOffset:46) (firstTokenOffset:46) (offset:46)
               element: #E1 U
   classes
     isSimplyBounded class D
@@ -2573,6 +2607,7 @@ library
 
   test_typedef_legacy_typeParameters_bound_recursive() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T extends F>();
 ''');
     // Typedefs cannot reference themselves.
@@ -2583,10 +2618,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     hasSelfReference F
@@ -2602,6 +2637,7 @@ library
 
   test_typedef_legacy_typeParameters_bound_recursive2() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void F<T extends List<F>>();
 ''');
     // Typedefs cannot reference themselves.
@@ -2612,10 +2648,10 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)
+        #F1 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:15) (firstTokenOffset:15) (offset:15)
+            #F2 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
               element: #E0 T
   typeAliases
     hasSelfReference F
@@ -2631,6 +2667,7 @@ library
 
   test_typedef_legacy_typeParameters_f_bound_complex() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef U F<T extends List<U>, U>(T t);
 ''');
     checkElementText(library, r'''
@@ -2640,12 +2677,12 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
-            #F3 U (nameOffset:31) (firstTokenOffset:31) (offset:31)
+            #F3 U (nameOffset:47) (firstTokenOffset:47) (offset:47)
               element: #E1 U
   typeAliases
     F
@@ -2663,6 +2700,7 @@ library
 
   test_typedef_legacy_typeParameters_f_bound_simple() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef U F<T extends U, U>(T t);
 ''');
     checkElementText(library, r'''
@@ -2672,12 +2710,12 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:10) (firstTokenOffset:0) (offset:10)
+        #F1 F (nameOffset:26) (firstTokenOffset:16) (offset:26)
           element: <testLibrary>::@typeAlias::F
           typeParameters
-            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+            #F2 T (nameOffset:28) (firstTokenOffset:28) (offset:28)
               element: #E0 T
-            #F3 U (nameOffset:25) (firstTokenOffset:25) (offset:25)
+            #F3 U (nameOffset:41) (firstTokenOffset:41) (offset:41)
               element: #E1 U
   typeAliases
     F

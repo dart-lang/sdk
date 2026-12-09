@@ -41,8 +41,6 @@
 /// representation of the statements in a method body, but if one of those
 /// statements declares a local variable then the local variable will be
 /// represented by an element.
-///
-/// @docImport 'package:analyzer/src/dart/element/member.dart';
 library;
 
 import 'package:analyzer/dart/analysis/features.dart';
@@ -98,6 +96,24 @@ abstract class BindPatternVariableFragment implements PatternVariableFragment {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class ClassElement implements InterfaceElement {
+  /// The direct subtypes of this class, if it is sealed, or `null` otherwise.
+  ///
+  /// These are the classes, enums, and mixins declared in the library of this
+  /// class that name it, possibly through a type alias, in an `extends`,
+  /// `with`, `implements`, or `on` clause. These are the subtypes that the
+  /// exhaustiveness analysis of `switch` statements and expressions uses. The
+  /// order of the subtypes is not specified, and the returned list is
+  /// unmodifiable.
+  ///
+  /// Extension types that implement this class are not included. At run time
+  /// an instance of an extension type is an instance of its representation
+  /// type, so extension types are not counted by the exhaustiveness analysis,
+  /// and are allowed to implement a sealed class in any library.
+  ///
+  /// Declarations in other libraries are not included. It is a compile-time
+  /// error for them to have a sealed class as a direct supertype.
+  List<InterfaceElement>? get directSubtypesOfSealed;
+
   @override
   ClassFragment get firstFragment;
 
@@ -437,15 +453,19 @@ abstract class DirectiveUriWithUnit extends DirectiveUriWithSource {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class Element {
-  /// The non-[SubstitutedElementImpl] version of this element.
+  /// The element that this element is a view on, or this element itself.
   ///
   /// If the receiver is a view on an element, such as a method from an
   /// interface type with substituted type parameters, this getter will return
   /// the corresponding element from the class, without any substitutions.
   ///
-  /// If the receiver is already a non-[SubstitutedElementImpl] element (or a
-  /// synthetic element, such as a synthetic property accessor), this getter
-  /// will return the receiver.
+  /// A member of an interface, whose combined member signature is not the
+  /// signature of any inherited member, is a view on the first most specific
+  /// inherited member. Its type is the combined member signature, and its
+  /// other properties, such as metadata, are those of the returned element.
+  ///
+  /// If the receiver is not a view (or is a synthetic element, such as a
+  /// synthetic property accessor), this getter will return the receiver.
   Element get baseElement;
 
   /// The children of this element.

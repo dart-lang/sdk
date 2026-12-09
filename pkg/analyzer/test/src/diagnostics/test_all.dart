@@ -197,6 +197,7 @@ import 'deprecated_mixin_function_test.dart' as deprecated_mixin_function;
 import 'deprecated_mixin_test.dart' as deprecated_mixin;
 import 'deprecated_optional_test.dart' as deprecated_optional;
 import 'deprecated_subclass_test.dart' as deprecated_subclass;
+import 'deprecated_web_configuration_test.dart' as deprecated_web_configuration;
 import 'different_inherited_getter_and_setter_types_test.dart'
     as different_inherited_getter_and_setter_types;
 import 'doc_directive_argument_wrong_format_test.dart'
@@ -696,6 +697,8 @@ import 'number_literals_with_separators_test.dart'
     as number_literals_with_separators;
 import 'obsolete_colon_for_default_value_test.dart'
     as obsolete_colon_for_default_value;
+import 'old_function_typed_parameter_test.dart' as old_function_typed_parameter;
+import 'old_function_typedef_test.dart' as old_function_typedef;
 import 'on_repeated_test.dart' as on_repeated;
 import 'optional_parameter_in_operator_test.dart'
     as optional_parameter_in_operator;
@@ -709,6 +712,8 @@ import 'override_on_non_overriding_setter_test.dart'
     as override_on_non_overriding_setter;
 import 'packed_annotation_alignment_test.dart' as packed_annotation_alignment;
 import 'packed_annotation_test.dart' as packed_annotation;
+import 'part_across_lib_directory_test.dart' as part_across_lib_directory;
+import 'part_in_different_package_test.dart' as part_in_different_package;
 import 'part_of_non_part_test.dart' as part_of_non_part;
 import 'pattern_assignment_not_local_variable_test.dart'
     as pattern_assignment_not_local_variable;
@@ -953,6 +958,8 @@ import 'wrong_number_of_type_arguments_test.dart'
     as wrong_number_of_type_arguments;
 import 'wrong_type_parameter_variance_in_superinterface_test.dart'
     as wrong_type_parameter_variance_in_superinterface;
+import 'wrong_type_parameter_variance_position_test.dart'
+    as wrong_type_parameter_variance_position;
 import 'yield_each_in_non_generator_test.dart' as yield_each_in_non_generator;
 import 'yield_in_non_generator_test.dart' as yield_in_non_generator;
 import 'yield_of_invalid_type_test.dart' as yield_of_invalid_type;
@@ -1086,6 +1093,7 @@ main() {
     deprecated_mixin.main();
     deprecated_optional.main();
     deprecated_subclass.main();
+    deprecated_web_configuration.main();
     different_inherited_getter_and_setter_types.main();
     doc_directive_argument_wrong_format.main();
     doc_directive_has_extra_arguments.main();
@@ -1405,6 +1413,8 @@ main() {
     nullable_type_in_with_clause.main();
     number_literals_with_separators.main();
     obsolete_colon_for_default_value.main();
+    old_function_typed_parameter.main();
+    old_function_typedef.main();
     on_repeated.main();
     optional_parameter_in_operator.main();
     override_on_non_overriding_field.main();
@@ -1413,6 +1423,8 @@ main() {
     override_on_non_overriding_setter.main();
     packed_annotation.main();
     packed_annotation_alignment.main();
+    part_across_lib_directory.main();
+    part_in_different_package.main();
     part_of_non_part.main();
     pattern_assignment_not_local_variable.main();
     pattern_never_matches_value_type.main();
@@ -1574,6 +1586,7 @@ main() {
     wrong_number_of_type_arguments_extension.main();
     wrong_number_of_type_arguments.main();
     wrong_type_parameter_variance_in_superinterface.main();
+    wrong_type_parameter_variance_position.main();
     yield_each_in_non_generator.main();
     yield_in_non_generator.main();
     yield_of_invalid_type.main();

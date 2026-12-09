@@ -9,10 +9,6 @@ import 'dart:js_interop';
 
 import 'package:expect/expect.dart';
 
-const isJSBackend =
-    const bool.fromEnvironment('dart.library._ddc_only') ||
-    const bool.fromEnvironment('dart.library._dart2js_only');
-
 // We run many tests in three configurations:
 // 1) Test should ensure receivers for all [List] operations will be
 // `JSArrayImpl`.
@@ -193,14 +189,23 @@ void nonModedTests<T extends JSAny?>({required bool testProxy}) {
   Expect.equals(5, count);
 
   final iterator = nonNullableList.iterator;
-  if (isJSBackend) {
-    // The JS backends return a cast list whose iterator reads the next element
-    // in `moveNext` instead of in `current`.
-    Expect.throwsTypeError(() => iterator.moveNext());
-  } else {
-    Expect.isTrue(iterator.moveNext());
-    Expect.throwsTypeError(() => iterator.current);
-  }
+  Expect.throwsTypeError(() => iterator.moveNext());
+
+  // The current element stays unchanged until the next moveNext call.
+  final iteratorList = toJSList([1, 2]);
+  final listIterator = iteratorList.iterator;
+  Expect.isTrue(listIterator.moveNext());
+  Expect.equals(1, listIterator.current?.toDouble);
+  iteratorList[0] = 99.toJS as T;
+  Expect.equals(1, listIterator.current?.toDouble);
+  Expect.isTrue(listIterator.moveNext());
+  Expect.equals(2, listIterator.current?.toDouble);
+  Expect.isFalse(listIterator.moveNext());
+
+  final nullIterator = toJSList([null]).iterator;
+  Expect.isTrue(nullIterator.moveNext());
+  Expect.isNull(nullIterator.current);
+  Expect.isFalse(nullIterator.moveNext());
 
   // length
   Expect.equals(4, list.length);
@@ -229,6 +234,36 @@ void nonModedTests<T extends JSAny?>({required bool testProxy}) {
     Expect.equals(i, list.lastIndexOf(i.toJS as T));
   }
 
+  // lastIndexWhere
+  list = toJSList([1, 2, 1, 3]);
+  bool isOne(T value) => value?.toDouble == 1;
+  Expect.equals(2, list.lastIndexWhere(isOne));
+  Expect.equals(0, list.lastIndexWhere(isOne, 1));
+  for (final start in <int?>[null, list.length - 1, list.length, 100]) {
+    final visited = <double?>[];
+    Expect.equals(
+      2,
+      list.lastIndexWhere((value) {
+        visited.add(value?.toDouble);
+        return isOne(value);
+      }, start),
+    );
+    Expect.listEquals([3, 1], visited);
+    Expect.equals(-1, list.lastIndexWhere((value) => false, start));
+  }
+  Expect.equals(-1, list.lastIndexWhere((value) => true, -1));
+
+  list = toJSList([]);
+  for (final start in <int?>[null, -1, 0, 100]) {
+    Expect.equals(
+      -1,
+      list.lastIndexWhere((value) {
+        Expect.fail('The predicate must not be called for an empty list.');
+        return true;
+      }, start),
+    );
+  }
+
   // fillRange
   list = toJSList([3, 3, 3, 1]);
   list.fillRange(1, 3);
@@ -245,6 +280,10 @@ void nonModedTests<T extends JSAny?>({required bool testProxy}) {
 
   list.fillRange(0, 4, 9.toJS as T);
   Expect.listEquals([9, 9, 9, 9], list.toListDouble);
+
+  final nonNullableFillList = jsList<JSNumber>([1.toJS], testProxy);
+  Expect.throwsTypeError(() => nonNullableFillList.fillRange(0, 0));
+  Expect.throwsTypeError(() => nonNullableFillList.fillRange(0, 0, null));
 
   // sort
   list.setRange(0, 4, toJSList([3, 2, 1, 0]));

@@ -64,12 +64,17 @@ abstract class AstCodeGenerator
         ExpressionVisitor1DefaultMixin<w.ValueType, w.ValueType>,
         ExpressionVisitor1ExperimentExclusionMixin<w.ValueType, w.ValueType>,
         StatementVisitorExperimentExclusionMixin<void>
-    implements InitializerVisitor<void>, StatementVisitor<void>, CodeGenerator {
+    implements
+        InitializerVisitor<void>,
+        StatementVisitor<void>,
+        CodeGenerator,
+        TypeCodeGenerator {
   final Translator translator;
   final w.FunctionType functionType;
   final Member enclosingMember;
 
   // To be initialized in `generate()`
+  @override
   late w.InstructionsBuilder b;
   late final List<w.Local> paramLocals;
   late final w.Label? returnLabel;
@@ -965,7 +970,7 @@ abstract class AstCodeGenerator
 
     final bool canCatchJSException =
         !translator.options.standalone &&
-        node.catches.any((c) => guardCanMatchJSException(translator, c.guard));
+        node.catches.any((c) => translator.guardCanMatchJSException(c.guard));
 
     w.Label? catchJsRefJumpLabel;
     if (canCatchJSException) {
@@ -1082,7 +1087,7 @@ abstract class AstCodeGenerator
         catchBlockIndex += 1
       ) {
         final catch_ = node.catches[catchBlockIndex];
-        if (!guardCanMatchJSException(translator, catch_.guard)) {
+        if (!translator.guardCanMatchJSException(catch_.guard)) {
           continue;
         }
         // Type guards based on a type parameter are special, in that we cannot
@@ -3265,6 +3270,7 @@ abstract class AstCodeGenerator
 
   /// Pushes the `_Type` object for a function or class type parameter to the
   /// stack and returns the value type of the object.
+  @override
   w.ValueType instantiateTypeParameter(TypeParameter parameter) {
     w.ValueType resultType;
 
@@ -4987,7 +4993,11 @@ class EagerStaticFieldInitializerCodeGenerator extends AstCodeGenerator {
     Translator translator,
     this.field,
     this.global,
-  ) : super(translator, w.FunctionType([], []), field);
+  ) : super(
+        translator,
+        translator.typesBuilder.defineFunction(const [], const []),
+        field,
+      );
 
   @override
   void generateInternal() {
@@ -5161,7 +5171,10 @@ class SynchronousLambdaCodeGenerator extends AstCodeGenerator {
   void generateInternal() {
     closures = lambda.enclosingMemberClosures;
 
-    setSourceMapSource(lambda.functionNodeSource);
+    setSourceMapSourceAndFileOffset(
+      lambda.functionNodeSource,
+      lambda.functionNode.fileOffset,
+    );
 
     assert(lambda.functionNode.asyncMarker != AsyncMarker.Async);
 
@@ -5380,9 +5393,20 @@ class SwitchInfo {
                       e.constant is NullConstant)),
         );
 
+    bool checkWithExpr<L extends Expression, C extends Constant>(
+      Class exprCls,
+    ) =>
+        translator.hierarchy.isSubInterfaceOf(switchExprClass, exprCls) &&
+        check<L, C>();
+
     bool isEqualityPrimitive(Expression e) =>
         e is ConstantExpression &&
-            (e.constant is StringConstant || e.constant is SymbolConstant) ||
+            (e.constant is IntConstant ||
+                e.constant is DoubleConstant ||
+                e.constant is StringConstant ||
+                e.constant is SymbolConstant) ||
+        e is IntLiteral ||
+        e is DoubleLiteral ||
         e is StringLiteral ||
         e is SymbolLiteral;
 
@@ -5500,7 +5524,9 @@ class SwitchInfo {
 
         codeGen.call(equalsMember.reference);
       };
-    } else if (check<BoolLiteral, BoolConstant>()) {
+    } else if (checkWithExpr<BoolLiteral, BoolConstant>(
+      translator.coreTypes.boolClass,
+    )) {
       // bool switch
       nonNullableType = w.NumType.i32;
       nullableType =
@@ -5510,7 +5536,9 @@ class SwitchInfo {
         pushCaseExpr();
         codeGen.b.i32_eq();
       };
-    } else if (check<IntLiteral, IntConstant>()) {
+    } else if (checkWithExpr<IntLiteral, IntConstant>(
+      translator.coreTypes.intClass,
+    )) {
       // int switch
       nonNullableType = w.NumType.i64;
       nullableType =
@@ -5555,7 +5583,9 @@ class SwitchInfo {
         pushCaseExpr();
         codeGen.b.i64_eq();
       };
-    } else if (check<StringLiteral, StringConstant>()) {
+    } else if (checkWithExpr<StringLiteral, StringConstant>(
+      translator.coreTypes.stringClass,
+    )) {
       // String switch
       nonNullableType = translator.stringType;
       nullableType = translator.stringTypeNullable;
@@ -6388,25 +6418,5 @@ class LambdaCallTarget extends CallTarget {
   @override
   late final w.BaseFunction function = _translator.functions.getLambdaFunction(
     _lambda,
-  );
-}
-
-/// Whether a `catch` guard has the right type to catch JS exceptions.
-///
-/// JS exceptions are only caught as: `dynamic`, `Object`, an extension of
-/// `JSValue` like `JSObject`.
-///
-/// Note that the guard type can be nullable, but the value for the exception
-/// needs to be non-null regardless of the guard type, as per Dart semantics.
-bool guardCanMatchJSException(Translator translator, DartType guard) {
-  if (translator.options.standalone) {
-    // Standalone mode doesn't run in a JavaScript context and doesn't have JS
-    // exceptions.
-    return false;
-  }
-
-  return translator.typeEnvironment.isSubtypeOf(
-    InterfaceType(translator.jsValueClass, Nullability.nonNullable),
-    guard.extensionTypeErasure,
   );
 }

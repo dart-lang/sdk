@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
+
 import 'clients.dart';
 
 /// Generates a random 8-byte secret using a cryptographically secure RNG.
@@ -218,4 +220,11 @@ class Mutex {
     // requests.
     _locked = false;
   }
+}
+
+/// Convenience extensions for `package:json_rpc_2` [json_rpc.Parameters].
+extension ParametersExtensions on json_rpc.Parameters {
+  /// Returns the parameters as a typed map, or an empty map when omitted.
+  Map<String, Object?> get asMapOrEmpty =>
+      value == null ? const <String, Object?>{} : asMap.cast<String, Object?>();
 }

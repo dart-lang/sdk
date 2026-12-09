@@ -19,11 +19,11 @@ extension A2 on self::A1 {
   method method2 = self::A2|method2;
   method tearoff method2 = self::A2|get#method2;
 }
+static extension-member method A2|get#method2(lowered final self::A1 #this) → () → dynamic
+  return () → dynamic => self::A2|method2(#this);
 static extension-member method A2|method2(lowered final self::A1 #this) → dynamic {
   invalid-expression "pkg/front_end/testcases/extensions/super.dart:11:5: Error: Expected identifier, but got 'super'.
     super.method1(); // Error
     ^^^^^"{dynamic}.method1();
 }
-static extension-member method A2|get#method2(lowered final self::A1 #this) → () → dynamic
-  return () → dynamic => self::A2|method2(#this);
 static method main() → dynamic {}

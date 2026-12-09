@@ -13,14 +13,13 @@ import 'dart:io' show ProcessResult, pid;
 import 'package:analysis_server/src/analytics/percentile_calculator.dart';
 import 'package:analysis_server/src/plugin/notification_manager.dart';
 import 'package:analysis_server/src/plugin/plugin_isolate.dart';
-import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analysis_server/src/utilities/file_paths.dart';
 import 'package:analysis_server/src/utilities/process.dart';
 import 'package:analysis_server/src/utilities/sdk.dart';
 import 'package:analyzer/dart/analysis/context_root.dart' as analyzer;
 import 'package:analyzer/exception/exception.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/instrumentation/instrumentation.dart';
 import 'package:analyzer/src/generated/source.dart';
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
 import 'package:analyzer/src/util/glob.dart';
@@ -96,11 +95,8 @@ class PluginManager {
   /// The object used to manage the receiving and sending of notifications.
   final AbstractNotificationManager _notificationManager;
 
-  /// The instrumentation service that is being used by the analysis server.
-  final InstrumentationService instrumentationService;
-
-  /// The session logger that is being used by the analysis server.
-  final SessionLogger sessionLogger;
+  /// The session listener that is being used by the analysis server.
+  final SessionListener sessionListener;
 
   /// A table mapping the paths of plugins to information about those plugins.
   final Map<String, PluginIsolate> _pluginMap = <String, PluginIsolate>{};
@@ -174,8 +170,7 @@ class PluginManager {
     this._byteStorePath,
     this._sdkPath,
     this._notificationManager,
-    this.instrumentationService,
-    this.sessionLogger, {
+    this.sessionListener, {
     this._processRunner = const ProcessRunner(),
     @visibleForTesting String? dartVersion,
   }) : _dartVersion = dartVersion ?? platform.version;
@@ -201,17 +196,24 @@ class PluginManager {
   /// method.
   ///
   /// Specify whether this is a legacy plugin with [isLegacyPlugin].
+  /// If provided, [configurations] are sent before the roots on startup so the
+  /// plugin can create its first analysis context collection with them.
   Future<void> addPluginToContextRoot(
     analyzer.ContextRoot contextRoot,
     String path, {
     required bool isLegacyPlugin,
+    AnalysisSetConfigurationsParams? configurations,
   }) async {
     while (_startingPlugins[path] != null) {
       await _startingPlugins[path]!.future;
     }
     var pluginIsolate = _pluginMap[path];
     if (pluginIsolate != null) {
+      // Preserve the update order for running plugins by sending roots first.
       pluginIsolate.addContextRoot(contextRoot);
+      if (configurations != null) {
+        pluginIsolate.sendRequest(configurations);
+      }
       return;
     }
 
@@ -228,8 +230,7 @@ class PluginManager {
           null,
           null,
           _notificationManager,
-          instrumentationService,
-          sessionLogger,
+          sessionListener,
           isLegacy: isLegacyPlugin,
         );
         pluginIsolate.reportException(CaughtException(exception, stackTrace));
@@ -241,13 +242,11 @@ class PluginManager {
         pluginFiles.execution.path,
         pluginFiles.packageConfig.path,
         _notificationManager,
-        instrumentationService,
-        sessionLogger,
+        sessionListener,
         isLegacy: isLegacyPlugin,
       );
       try {
-        instrumentationService.logInfo('Starting plugin "$pluginIsolate"');
-        sessionLogger.logInfo('Starting plugin "$pluginIsolate"');
+        sessionListener.logInfo('Starting plugin "$pluginIsolate"');
         var session = await pluginIsolate.start(_byteStorePath, _sdkPath);
         unawaited(
           session?.onDone.then((_) {
@@ -268,6 +267,9 @@ class PluginManager {
 
       _notifyPluginsChanged();
 
+      if (configurations != null) {
+        pluginIsolate.sendRequest(configurations);
+      }
       if (!isLegacyPlugin && _analysisSetAnalysisRootsParams != null) {
         pluginIsolate.setAnalysisRoots(_analysisSetAnalysisRootsParams!);
       }
@@ -462,8 +464,7 @@ class PluginManager {
             exception,
             stackTrace,
           );
-          instrumentationService.logException(silentException);
-          sessionLogger.logException(exception: silentException);
+          sessionListener.logException(exception: silentException);
         }
       }
     }
@@ -635,8 +636,7 @@ class PluginManager {
         try {
           await pluginIsolate.stop();
         } catch (exception, stackTrace) {
-          instrumentationService.logException(exception, stackTrace);
-          sessionLogger.logException(
+          sessionListener.logException(
             exception: exception,
             stackTrace: stackTrace,
           );
@@ -657,10 +657,7 @@ class PluginManager {
   /// snapshot keeps a consistent image, and a new process never sees a
   /// partially written one.
   ProcessResult _compileAotSnapshot(File entrypoint) {
-    instrumentationService.logInfo(
-      'Running "dart compile aot-snapshot $entrypoint".',
-    );
-    sessionLogger.logInfo('Running "dart compile aot-snapshot $entrypoint".');
+    sessionListener.logInfo('Running "dart compile aot-snapshot $entrypoint".');
 
     var stopwatch = Stopwatch()..start();
     var binFolder = entrypoint.parent;
@@ -700,10 +697,7 @@ class PluginManager {
     }
     stopwatch.stop();
 
-    instrumentationService.logInfo(
-      'Running "dart compile aot-snapshot" took ${stopwatch.elapsed}.',
-    );
-    sessionLogger.logInfo(
+    sessionListener.logInfo(
       'Running "dart compile aot-snapshot" took ${stopwatch.elapsed}.',
     );
 
@@ -721,11 +715,7 @@ class PluginManager {
         pluginFolder: pluginFolder,
       );
       if (aotSnapshotFile != null) {
-        instrumentationService.logInfo(
-          'Using existing plugin AOT snapshot at '
-          "'${aotSnapshotFile.path}'",
-        );
-        sessionLogger.logInfo(
+        sessionListener.logInfo(
           'Using existing plugin AOT snapshot at '
           "'${aotSnapshotFile.path}'",
         );
@@ -735,8 +725,7 @@ class PluginManager {
       var exception =
           'Exception while checking an existing plugin AOT snapshot: '
           '"$error"\n$stackTrace';
-      instrumentationService.logException(exception);
-      sessionLogger.logException(exception: exception);
+      sessionListener.logException(exception: exception);
     }
 
     // When the Dart Analysis Server is built as AOT, then all spawned
@@ -759,8 +748,7 @@ class PluginManager {
       buffer.writeln('  stdout = ${aotResult.stdout}');
       buffer.writeln('  stderr = $stderr');
       var exceptionReason = buffer.toString();
-      instrumentationService.logError(exceptionReason);
-      sessionLogger.logException(exception: exceptionReason);
+      sessionListener.logException(exception: exceptionReason);
       throw PluginException(exceptionReason);
     }
 
@@ -933,8 +921,7 @@ class PluginManager {
     try {
       if (file.exists) file.delete();
     } catch (e) {
-      instrumentationService.logInfo('Could not delete "$file": $e.');
-      sessionLogger.logInfo('Could not delete "$file": $e.');
+      sessionListener.logInfo('Could not delete "$file": $e.');
     }
   }
 
@@ -957,10 +944,7 @@ class PluginManager {
         }
       }
     } catch (e) {
-      instrumentationService.logInfo(
-        'Could not delete stale temporary files in "$binFolder": $e.',
-      );
-      sessionLogger.logInfo(
+      sessionListener.logInfo(
         'Could not delete stale temporary files in "$binFolder": $e.',
       );
     }
@@ -1034,10 +1018,7 @@ class PluginManager {
       temporary.renameSync(destination.path);
     } on FileSystemException catch (e) {
       if (!destination.exists) rethrow;
-      instrumentationService.logInfo(
-        'Could not replace "$destination": $e. Using the existing file.',
-      );
-      sessionLogger.logInfo(
+      sessionListener.logInfo(
         'Could not replace "$destination": $e. Using the existing file.',
       );
     }
@@ -1066,10 +1047,7 @@ class PluginManager {
     String pubCommand, {
     required Folder workingDirectory,
   }) {
-    instrumentationService.logInfo(
-      'Running "pub $pubCommand" in "${workingDirectory.path}".',
-    );
-    sessionLogger.logInfo(
+    sessionListener.logInfo(
       'Running "pub $pubCommand" in "${workingDirectory.path}".',
     );
 
@@ -1084,10 +1062,7 @@ class PluginManager {
     );
     stopwatch.stop();
 
-    instrumentationService.logInfo(
-      'Running "pub $pubCommand" took ${stopwatch.elapsed}.',
-    );
-    sessionLogger.logInfo(
+    sessionListener.logInfo(
       'Running "pub $pubCommand" took ${stopwatch.elapsed}.',
     );
 

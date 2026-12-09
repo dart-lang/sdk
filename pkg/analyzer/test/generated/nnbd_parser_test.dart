@@ -3034,7 +3034,7 @@ Block
             name: x
             equals: =
             initializer: NullAssertionExpression
-              operand: ConstructorInvocation
+              operand: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
@@ -3086,7 +3086,7 @@ Block
             name: x
             equals: =
             initializer: NullAssertionExpression
-              operand: ConstructorInvocation
+              operand: TypeQualifiedConstructorInvocation
                 keyword: new
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference

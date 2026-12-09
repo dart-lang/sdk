@@ -359,6 +359,12 @@ class_used_as_mixin_declares_generative_constructor:
 class_instantiation_access_to_instance_member:
   status: noFix
   since: 2.15
+class_instantiation_access_to_member_no_constructors:
+  status: noFix
+  notes: |-
+    A type alias of a type that is not an interface type has no constructors;
+    the correction suggests wrapping the type literal in parentheses, which
+    changes the meaning.
 class_instantiation_access_to_static_member:
   status: hasFix
 class_instantiation_access_to_unknown_member:
@@ -1238,6 +1244,12 @@ new_with_undefined_constructor:
   status: hasFix
 new_with_undefined_constructor_default:
   status: hasFix
+new_with_undefined_constructor_no_constructors:
+  status: noFix
+  notes: |-
+    A type alias of a type that is not an interface type has no constructors;
+    the correction suggests wrapping the type literal in parentheses, which
+    changes the meaning.
 no_annotation_constructor_arguments:
   status: hasFix
 no_combined_super_signature:
@@ -1412,6 +1424,10 @@ on_repeated:
   notes: |-
     Remove the repeated type.
 optional_parameter_in_operator:
+  status: noFix
+part_across_lib_directory:
+  status: noFix
+part_in_different_package:
   status: noFix
 part_of_different_library:
   status: noFix
@@ -1776,8 +1792,9 @@ undefined_prefixed_name_write_wrong_kind:
 undefined_static_member_read_no_static_members:
   status: noFix
   notes: |-
-    A function type has no static members; the correction suggests wrapping
-    the alias in parentheses, which changes the meaning.
+    A type alias of a type that is not an interface type has no static
+    members; the correction suggests wrapping the alias in parentheses, which
+    changes the meaning.
 undefined_static_member_read_no_static_members_dot_shorthand:
   status: noFix
   notes: |-
@@ -1820,8 +1837,9 @@ undefined_static_member_write_getter_only:
 undefined_static_member_write_no_static_members:
   status: noFix
   notes: |-
-    A function type has no static members; the correction suggests wrapping
-    the alias in parentheses, which changes the meaning.
+    A type alias of a type that is not an interface type has no static
+    members; the correction suggests wrapping the alias in parentheses, which
+    changes the meaning.
 undefined_static_member_write_not_found:
   status: hasFix
 undefined_static_member_write_private:
@@ -2846,7 +2864,7 @@ use_function_type_syntax_for_parameters:
 use_if_null_to_convert_nulls_to_bools:
   status: hasFix
 use_is_even_rather_than_modulo:
-  status: needsFix
+  status: hasFix
 use_key_in_widget_constructors:
   status: hasFix
 use_late_for_private_fields_and_variables:
@@ -3512,6 +3530,10 @@ null_aware_cascade_out_of_order:
   status: needsFix
   notes: |-
     Move the `?..` to the first operator in the chain.
+old_function_typed_parameter:
+  status: hasFix
+old_function_typedef:
+  status: hasFix
 out_of_order_clauses:
   status: noFix
   notes: |-
@@ -3519,10 +3541,18 @@ out_of_order_clauses:
     so that each variant has enough information.
 pattern_assignment_declares_variable:
   status: hasFix
+part_of_directive_not_first:
+  status: needsFix
+  notes: |-
+    Move the directive.
 part_of_name:
   status: needsFix
   notes: |-
     Convert to URI.
+part_with_library_directive:
+  status: needsFix
+  notes: |-
+    Remove the directive.
 pattern_variable_declaration_outside_function_or_method:
   status: noFix
 positional_after_named_argument:
@@ -3559,6 +3589,10 @@ representation_field_modifier:
   status: hasFix
 representation_field_trailing_comma:
   status: hasFix
+script_tag_in_part_file:
+  status: needsFix
+  notes: |-
+    Remove the script tag.
 sealed_enum:
   status: needsEvaluation
 sealed_mixin:
@@ -3812,6 +3846,8 @@ deprecated_optional:
   status: needsEvaluation
 deprecated_subclass:
   status: hasFix
+deprecated_web_configuration:
+  status: hasFix
 doc_directive_argument_wrong_format:
   status: noFix
 doc_directive_has_extra_arguments:
@@ -3865,6 +3901,10 @@ duplicate_ignore:
     One fix is to remove the duplicated error code.
 duplicate_import:
   status: hasFix
+duplicate_import_in_part:
+  status: needsFix
+  notes: |-
+    One fix is to remove the duplicated import.
 duplicate_shown_name:
   status: hasFix
 equal_elements_in_set:

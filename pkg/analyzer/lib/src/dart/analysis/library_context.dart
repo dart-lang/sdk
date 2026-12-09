@@ -353,8 +353,8 @@ class LibraryContext {
 
           eventsController?.add(
             LinkLibraryCycle(
-              elementFactory: elementFactory,
               cycle: cycle,
+              libraryManifests: newLibraryManifests,
               requirements: requirements,
             ),
           );
@@ -390,8 +390,8 @@ class LibraryContext {
 
           eventsController?.add(
             LinkLibraryCycle(
-              elementFactory: elementFactory,
               cycle: cycle,
+              libraryManifests: const {},
               requirements: null,
             ),
           );
@@ -407,7 +407,12 @@ class LibraryContext {
           file.takeParsedUnitForLinking();
         }
       }
-      eventsController?.add(ReuseLinkedBundle(cycle: cycle));
+      eventsController?.add(
+        ReuseLinkedBundle(
+          cycle: cycle,
+          libraryManifests: probe.libraryManifests,
+        ),
+      );
       var bundleReader = performance.run('bundleReader', (performance) {
         return BundleReader(
           elementFactory: elementFactory,

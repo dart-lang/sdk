@@ -1,0 +1,158 @@
+--- foo
+B0 = EntryBlock()
+  v1 = Constant(null)
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v1)   # RA: (R0)
+
+--- nestedTry
+B0 = EntryBlock() dominates:(B6, B30, B5)
+  v3 = Constant(0)
+  v25 = Constant(3)
+  v39 = Constant(null)
+  v1 = Parameter(a)   # RA: param[0] <- ()
+  v2 = Parameter(b)   # RA: param[1] <- ()
+  ParallelMove output(param[1] -> vloc:R0, param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  TryEntry(try-body: B5, catch-block: B6)
+B5 = TargetBlock() exception-handler:B6 idom:B0 dominates:(B11, B17, B10)
+  ExceptionalInput(x, v3)   # RA: (-)
+  ParallelMove input(param[0] -> R0)
+  ExceptionalInput(x, v1)   # RA: (R0)
+  TryEntry(try-body: B10, catch-block: B11)
+B10 = TargetBlock() exception-handler:B11 idom:B5
+  ExceptionalInput(x, v1)   # RA: (R0)
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove input(param[1] -> R0)
+  ExceptionalInput(x, v2)   # RA: (R0)
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  Goto(B17)
+B11 = CatchBlock()   # RA: () SAFEPT{live: [], objects: [stack[0]]} exception-handler:B6 idom:B5
+  v41 = Parameter(x)   # RA: catch[x] <- ()
+  ParallelMove output(catch[x] -> vloc:R0)
+  DirectCall print(v41)   # RA: R0 <- (R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ExceptionalInput(x, v25)   # RA: (-)
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  Goto(B17)
+B17 = JoinBlock(B11, B10) exception-handler:B6 idom:B5
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  Goto(B30)
+B6 = CatchBlock()   # RA: () SAFEPT{live: [], objects: [stack[0]]} idom:B0
+  v43 = Parameter(x)   # RA: catch[x] <- ()
+  ParallelMove output(catch[x] -> vloc:R0)
+  DirectCall print(v43)   # RA: R0 <- (R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  Goto(B30)
+B30 = JoinBlock(B6, B17) idom:B0
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v39)   # RA: (R0)
+
+--- loopInTry
+B0 = EntryBlock() dominates:(B7, B27, B6)
+  v2 = Constant(0)
+  v4 = Constant(0.0)
+  v38 = Constant(null)
+  v51 = Constant(UnboxedDoubleConstant(0.0))
+  v52 = Constant(UnboxedIntConstant(0))
+  v54 = Constant(UnboxedDoubleConstant(1.5))
+  v56 = Constant(UnboxedIntConstant(1))
+  v1 = Parameter(n)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  TryEntry(try-body: B6, catch-block: B7)
+B6 = TargetBlock() exception-handler:B7 idom:B0 dominates:(B9)
+  ExceptionalInput(d, v4)   # RA: (-)
+  ExceptionalInput(i, v2)   # RA: (-)
+  ParallelMove input(UnboxedDoubleConstant(0.0) -> V0, UnboxedIntConstant(0) -> R0)
+  Goto(B9)
+B9 = JoinBlock(B6, B14) exception-handler:B7 idom:B6 dominates:(B15, B14) loop-header (depth:1 body:(B9, B14) back-edges:(B14))
+  v43 = Phi(v51, v19)   # RA: V0 <- (-, V0)
+  v41 = Phi(v52, v24)   # RA: R0 <- (-, R0)
+  ParallelMove output(R0 -> stack[2], V0 -> stack[5])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove input(param[0] -> R0)
+  v53 = UnboxInt(v1)   # RA: R1 <- (R0)
+  ParallelMove input(stack[2] -> R2)
+  CompareAndBranch int <(v41, v53, true: B14, false: B15)   # RA: (R2, R1)
+B14 = TargetBlock() exception-handler:B7 idom:B9 in-loop:B9
+  ParallelMove input(UnboxedDoubleConstant(1.5) -> vloc:V0, stack[5] -> V1)
+  v19 = BinaryDoubleOp +(v43, v54)   # RA: V1 <- (V1, V0)
+  ParallelMove output(V1 -> stack[5], V1 -> V0)
+  ParallelMove input(vloc:V0 -> V0)
+  v55 = BoxDouble(v19)   # RA: R0 <- (V0) temps: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [V0], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ExceptionalInput(d, v55)   # RA: (R0)
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  ParallelMove input(stack[2] -> R0)
+  v24 = BinaryIntOp +(v41, v56)   # RA: R0 <- (R0, -)
+  ParallelMove output(R0 -> stack[2], R0 -> R1)
+  ParallelMove input(vloc:R1 -> R1)
+  v57 = BoxInt(v24)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: [stack[0], stack[1]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ExceptionalInput(i, v57)   # RA: (R0)
+  ParallelMove output(stack[2] -> R0, stack[5] -> V0)
+  Goto(B9)
+B15 = TargetBlock() exception-handler:B7 idom:B9
+  Goto(B27)
+B7 = CatchBlock()   # RA: () SAFEPT{live: [], objects: [stack[0], stack[1]]} idom:B0
+  v42 = Parameter(d)   # RA: catch[d] <- ()
+  v40 = Parameter(i)   # RA: catch[i] <- ()
+  ParallelMove output(catch[i] -> vloc:stack[3], catch[d] -> vloc:R0)
+  ParallelMove spill(R0 -> stack[4])
+  DirectCall print(v40)   # RA: R0 <- (stack[3]) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1], stack[4]]}
+  ParallelMove input(stack[4] -> R0)
+  DirectCall print(v42)   # RA: R0 <- (R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  Goto(B27)
+B27 = JoinBlock(B7, B15) idom:B0
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v38)   # RA: (R0)
+
+--- catchParameterLiveAcrossAssignment
+B0 = EntryBlock() dominates:(B5, B13, B4)
+  v24 = Constant(2)
+  v39 = Constant(null)
+  v49 = Constant(UnboxedIntConstant(1))
+  v1 = Parameter(a)   # RA: param[0] <- ()
+  ParallelMove output(param[0] -> vloc:R0)
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  TryEntry(try-body: B4, catch-block: B5)
+B4 = TargetBlock() exception-handler:B5 idom:B0
+  ParallelMove input(param[0] -> R0)
+  ExceptionalInput(x, v1)   # RA: (R0)
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  ParallelMove input(param[0] -> R0)
+  v48 = UnboxInt(v1)   # RA: R0 <- (R0)
+  v10 = BinaryIntOp +(v48, v49)   # RA: R1 <- (R0, -)
+  ParallelMove input(vloc:R1 -> R1)
+  v50 = BoxInt(v10)   # RA: R0 <- (R1) temps: [R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [R1], objects: [stack[0]]}
+  ParallelMove output(R0 -> vloc:R0)
+  ExceptionalInput(x, v50)   # RA: (R0)
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  Goto(B13)
+B5 = CatchBlock()   # RA: () SAFEPT{live: [], objects: [stack[0]]} idom:B0 dominates:(B22, B27, B21)
+  v41 = Parameter(x)   # RA: catch[x] <- ()
+  ParallelMove output(catch[x] -> vloc:R0)
+  ParallelMove spill(R0 -> stack[1])
+  TryEntry(try-body: B21, catch-block: B22)
+B21 = TargetBlock() exception-handler:B22 idom:B5
+  ExceptionalInput(x, v41)   # RA: (R0)
+  ExceptionalInput(x, v24)   # RA: (-)
+  DirectCall foo()   # RA: R0 <- () clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  Goto(B27)
+B22 = CatchBlock()   # RA: () SAFEPT{live: [], objects: [stack[0], stack[1]]} idom:B5
+  v42 = Parameter(x)   # RA: catch[x] <- ()
+  ParallelMove output(catch[x] -> vloc:R0)
+  DirectCall print(v42)   # RA: R0 <- (R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0], stack[1]]}
+  Goto(B27)
+B27 = JoinBlock(B22, B21) idom:B5
+  ParallelMove input(stack[1] -> R0)
+  DirectCall print(v41)   # RA: R0 <- (R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: [stack[0]]}
+  Goto(B13)
+B13 = JoinBlock(B27, B4) idom:B0
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v39)   # RA: (R0)
+
+--- main
+B0 = EntryBlock()
+  v1 = Constant(null)
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v1)   # RA: (R0)
+

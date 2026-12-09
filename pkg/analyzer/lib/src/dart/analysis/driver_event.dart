@@ -5,9 +5,9 @@
 import 'package:analyzer/src/dart/analysis/driver.dart';
 import 'package:analyzer/src/dart/analysis/file_state.dart';
 import 'package:analyzer/src/dart/analysis/library_graph.dart';
+import 'package:analyzer/src/fine/library_manifest.dart';
 import 'package:analyzer/src/fine/requirement_failure.dart';
 import 'package:analyzer/src/fine/requirements.dart';
-import 'package:analyzer/src/summary2/linked_element_factory.dart';
 
 /// An event that happened inside the [AnalysisDriver].
 sealed class AnalysisDriverEvent {}
@@ -66,13 +66,17 @@ final class GetErrorsFromBytes extends AnalysisDriverEvent {
 /// The event that libraries for [cycle] were linked, and accumulated the
 /// [requirements] to be checked if we try to reuse the summary bundle later.
 final class LinkLibraryCycle extends AnalysisDriverEvent {
-  final LinkedElementFactory elementFactory;
   final LibraryCycle cycle;
+
+  /// The manifests of the libraries of [cycle], built after linking, or empty
+  /// without fine-grained dependencies.
+  final Map<Uri, LibraryManifestHandle> libraryManifests;
+
   final RequirementsManifest? requirements;
 
   new({
-    required this.elementFactory,
     required this.cycle,
+    required this.libraryManifests,
     required this.requirements,
   });
 }
@@ -81,5 +85,8 @@ final class LinkLibraryCycle extends AnalysisDriverEvent {
 final class ReuseLinkedBundle extends AnalysisDriverEvent {
   final LibraryCycle cycle;
 
-  new({required this.cycle});
+  /// The manifests of the libraries of [cycle], read with the bundle.
+  final Map<Uri, LibraryManifestHandle> libraryManifests;
+
+  new({required this.cycle, required this.libraryManifests});
 }

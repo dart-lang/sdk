@@ -2417,6 +2417,120 @@ ISOLATE_UNIT_TEST_CASE(Script) {
   EXPECT_VALID(result);
 }
 
+#if !defined(DART_PRECOMPILED_RUNTIME)
+static void FreeKernelBufferFinalizer(void* isolate_callback_data, void* peer) {
+  free(peer);
+}
+
+ISOLATE_UNIT_TEST_CASE(ScriptLazySource) {
+  const char* kScript = "// \xce\xbb\nmain() { assert(1 == 2); }\n";
+  Dart_Handle h_lib;
+  {
+    TransitionVMToNative transition(thread);
+    h_lib = TestCase::LoadTestScript(kScript, nullptr);
+    EXPECT_VALID(h_lib);
+  }
+  const Library& lib = Api::UnwrapLibraryHandle(Z, h_lib);
+  const String& uri = String::Handle(Z, String::New(RESOLVED_USER_TEST_URI));
+  const Script& script =
+      Script::Handle(Z, lib.LookupScript(uri, /*useResolvedUri=*/true));
+  ASSERT(!script.IsNull());
+  EXPECT(script.HasSource());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsTypedDataView());
+
+  const String& source = String::Handle(Z, script.Source());
+  EXPECT(!source.IsNull());
+  EXPECT_STREQ(kScript, source.ToCString());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsString());
+  EXPECT(script.Source() == source.ptr());
+}
+
+ISOLATE_UNIT_TEST_CASE(ScriptLazySourceConcatenatedKernel) {
+  const char* kUri = "file:///lazy_concat_test.dart";
+  const char* kScript =
+      "@pragma('vm:entry-point') main() { assert(1 == 2); }\n";
+  Dart_Handle h_lib;
+  {
+    TransitionVMToNative transition(thread);
+    const uint8_t* kernel_buffer = nullptr;
+    intptr_t kernel_buffer_size = 0;
+    char* compile_err = TestCase::CompileTestScriptWithDFE(
+        kUri, kScript, &kernel_buffer, &kernel_buffer_size);
+    EXPECT_EQ(static_cast<char*>(nullptr), compile_err);
+    ASSERT(kernel_buffer != nullptr && kernel_buffer_size > 0);
+
+    // Concatenate two copies of the sub-component to exercise
+    // KernelLoader::LoadEntireProgram's multi-program UriToSourceTable path.
+    const intptr_t combined_size = kernel_buffer_size * 2;
+    uint8_t* combined = static_cast<uint8_t*>(malloc(combined_size));
+    memmove(combined, kernel_buffer, kernel_buffer_size);
+    memmove(combined + kernel_buffer_size, kernel_buffer, kernel_buffer_size);
+    free(const_cast<uint8_t*>(kernel_buffer));
+
+    Dart_Handle td = Dart_NewExternalTypedDataWithFinalizer(
+        Dart_TypedData_kUint8, combined, combined_size, combined, combined_size,
+        FreeKernelBufferFinalizer);
+    EXPECT_VALID(td);
+    h_lib = Dart_LoadLibrary(td);
+    EXPECT_VALID(h_lib);
+    EXPECT_VALID(Dart_FinalizeLoading(false));
+  }
+
+  const Library& lib = Api::UnwrapLibraryHandle(Z, h_lib);
+  const String& uri = String::Handle(Z, String::New(kUri));
+  const Script& script =
+      Script::Handle(Z, lib.LookupScript(uri, /*useResolvedUri=*/true));
+  ASSERT(!script.IsNull());
+  EXPECT(script.HasSource());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsTypedDataView());
+
+  const String& snippet = String::Handle(Z, script.GetSnippet(1, 36, 1, 50));
+  EXPECT(!snippet.IsNull());
+  EXPECT_STREQ("assert(1 == 2)", snippet.ToCString());
+  EXPECT(Object::Handle(Z, script.raw_source()).IsString());
+  EXPECT_STREQ(kScript, String::Handle(Z, script.Source()).ToCString());
+}
+
+ISOLATE_UNIT_TEST_CASE(ScriptLazySourceEdgeCases) {
+  const String& url = String::Handle(Z, String::New("file:///edge_cases.dart"));
+
+  // Null source: HasSource is false and accessors handle null cleanly.
+  const Script& null_script =
+      Script::Handle(Z, Script::New(url, url, Object::null_object()));
+  EXPECT(!null_script.HasSource());
+  EXPECT(String::Handle(Z, null_script.Source()).IsNull());
+  EXPECT(null_script.GetLine(1) == Symbols::OptimizedOut().ptr());
+  EXPECT(null_script.GetSnippet(1, 1, 1, 2) == Symbols::OptimizedOut().ptr());
+  EXPECT_EQ(-1, null_script.GetTokenLength(TokenPosition::Deserialize(0)));
+
+  // Zero-length lazy external TypedDataView decodes to Symbols::Empty().
+  static uint8_t valid_bytes[] = {'x', 'y', 'z', 'h', 'e', 'l', 'l', 'o', '!'};
+  const ExternalTypedData& valid_ext = ExternalTypedData::Handle(
+      Z, ExternalTypedData::New(kExternalTypedDataUint8ArrayCid, valid_bytes,
+                                sizeof(valid_bytes), Heap::kOld));
+  const TypedDataView& empty_view =
+      TypedDataView::Handle(Z, TypedDataView::New(kTypedDataUint8ArrayViewCid,
+                                                  valid_ext, 0, 0, Heap::kOld));
+  const Script& empty_script =
+      Script::Handle(Z, Script::New(url, url, empty_view));
+  EXPECT(empty_script.HasSource());
+  EXPECT(Object::Handle(Z, empty_script.raw_source()).IsTypedDataView());
+  EXPECT(empty_script.Source() == Symbols::Empty().ptr());
+  EXPECT(Object::Handle(Z, empty_script.raw_source()).IsString());
+
+  // Non-zero byte offset into external backing store decodes the exact slice.
+  const TypedDataView& slice_view =
+      TypedDataView::Handle(Z, TypedDataView::New(kTypedDataUint8ArrayViewCid,
+                                                  valid_ext, 3, 5, Heap::kOld));
+  const Script& slice_script =
+      Script::Handle(Z, Script::New(url, url, slice_view));
+  EXPECT(slice_script.HasSource());
+  EXPECT(Object::Handle(Z, slice_script.raw_source()).IsTypedDataView());
+  EXPECT_STREQ("hello", String::Handle(Z, slice_script.Source()).ToCString());
+  EXPECT(Object::Handle(Z, slice_script.raw_source()).IsString());
+}
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+
 ISOLATE_UNIT_TEST_CASE(Context) {
   const int kNumVariables = 5;
   const Context& parent_context = Context::Handle(Context::New(0));
@@ -5100,6 +5214,42 @@ REPEAT_512(FINALIZER_NATIVE_CROSS_GEN_TEST_CASE)
 
 #undef REPEAT_512
 
+// Isolate.kill with Isolate.immediate can interrupt the Dart code that adds a
+// finalizer to the isolate's list, or an entry to a native finalizer's set,
+// after the length was updated but before the element was stored. Shutting
+// down the isolate must skip such slots instead of crashing. Both tests below
+// leave that state behind; the isolate shutdown at the end of each test runs
+// Isolate::RunAndCleanupFinalizersOnShutdown.
+
+ISOLATE_UNIT_TEST_CASE(Finalizer_ShutdownSkipsUnfilledFinalizerSlot) {
+  // The isolate's list of finalizers counts a slot that was never stored.
+  const auto& finalizers =
+      GrowableObjectArray::Handle(GrowableObjectArray::New());
+  finalizers.Add(Object::null_object());
+  thread->isolate()->set_finalizers(finalizers);
+}
+
+ISOLATE_UNIT_TEST_CASE(NativeFinalizer_ShutdownSkipsUnfilledEntrySlot) {
+  // A native finalizer whose set of entries counts a key that was never
+  // stored.
+  const auto& finalizer = NativeFinalizer::Handle(NativeFinalizer::New());
+  finalizer.set_isolate(thread->isolate());
+  const auto& data = Array::Handle(Array::New(2));
+  const auto& index =
+      TypedData::Handle(TypedData::New(kTypedDataUint32ArrayCid, 2));
+  const auto& entries =
+      Set::Handle(Set::New(kSetCid, data, index, /*hash_mask=*/0,
+                           /*used_data=*/1, /*deleted_keys=*/0));
+  finalizer.set_all_entries(entries);
+  const auto& weak_reference = WeakReference::Handle(WeakReference::New());
+  weak_reference.set_target(finalizer);
+
+  const auto& finalizers =
+      GrowableObjectArray::Handle(GrowableObjectArray::New());
+  finalizers.Add(weak_reference);
+  thread->isolate()->set_finalizers(finalizers);
+}
+
 TEST_CASE(IsIsolateUnsendable) {
   Zone* const zone = Thread::Current()->zone();
 
@@ -7497,7 +7647,7 @@ ISOLATE_UNIT_TEST_CASE(FunctionType_IsSubtypeOfNonNullableObject) {
       IsolateGroup::Current()->object_store()->non_nullable_object_type());
 
   auto& type_function_int_nullary =
-      FunctionType::Handle(FunctionType::New(0, Nullability::kNonNullable));
+      FunctionType::Handle(FunctionType::New(Nullability::kNonNullable));
   type_function_int_nullary.set_result_type(Type::Handle(Type::IntType()));
   FinalizeAndCanonicalize(&type_function_int_nullary);
 
@@ -7725,6 +7875,33 @@ ISOLATE_UNIT_TEST_CASE(AbstractType_NormalizeFutureOrType) {
         normalized_future_or(type_nullable_int, Nullability::kNullable));
     EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(expected, got);
   }
+
+  // R is nullable if it is a nullable FutureOr, even if its own type argument
+  // is not nullable.
+
+  {
+    const auto& type_nullable_future_or_int = Type::Handle(
+        CreateFutureOrType(Type::Handle(object_store->non_nullable_int_type()),
+                           Nullability::kNullable));
+    const auto& expected = Type::Handle(CreateFutureOrType(
+        type_nullable_future_or_int, Nullability::kNonNullable));
+    const auto& got = AbstractType::Handle(normalized_future_or(
+        type_nullable_future_or_int, Nullability::kNullable));
+    EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(expected, got);
+  }
+
+  //   else S?
+
+  {
+    const auto& type_future_or_int = Type::Handle(
+        CreateFutureOrType(Type::Handle(object_store->non_nullable_int_type()),
+                           Nullability::kNonNullable));
+    const auto& expected = Type::Handle(
+        CreateFutureOrType(type_future_or_int, Nullability::kNullable));
+    const auto& got = AbstractType::Handle(
+        normalized_future_or(type_future_or_int, Nullability::kNullable));
+    EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(expected, got);
+  }
 }
 
 TEST_CASE(AbstractType_InstantiatedFutureOrIsNormalized) {
@@ -7912,6 +8089,18 @@ FutureOr<T?> bar<T>() { return null; }
         CreateFutureOrType(type_non_nullable_int, Nullability::kNullable));
     const auto& got = AbstractType::Handle(
         instantiate_future_or(nullable_future_or_T, type_non_nullable_int));
+    EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(expected, got);
+  }
+
+  // FutureOr<T>?[FutureOr<int>?] = FutureOr<FutureOr<int>?>
+
+  {
+    const auto& type_nullable_future_or_int = Type::Handle(
+        CreateFutureOrType(type_non_nullable_int, Nullability::kNullable));
+    const auto& expected = Type::Handle(CreateFutureOrType(
+        type_nullable_future_or_int, Nullability::kNonNullable));
+    const auto& got = AbstractType::Handle(instantiate_future_or(
+        nullable_future_or_T, type_nullable_future_or_int));
     EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(expected, got);
   }
 }
@@ -8546,6 +8735,63 @@ TEST_CASE(STC_LinearLookup) {
 TEST_CASE(STC_HashLookup) {
   SubtypeTestCacheTest(thread, 2 * SubtypeTestCache::kMaxLinearCacheEntries,
                        /*expect_hash=*/true);
+}
+
+// Functions that the interpreter implements with stubs instead of Entry
+// instructions count their calls like other functions.
+TEST_CASE(Function_WasExecuted_ImplicitFunctions) {
+  const char* kScript = R"(
+class A {
+  int field = 1;
+  late final int lateFinal;
+  static late final int staticLateFinal;
+  int method() => 2;
+}
+main() {
+  final a = A();
+  a.field = a.field + 1;
+  a.lateFinal = 3;
+  A.staticLateFinal = 4;
+  final tearOff = a.method;
+  return a.field + a.lateFinal + A.staticLateFinal + tearOff();
+}
+)";
+  Dart_Handle lib_h = TestCase::LoadTestScript(kScript, nullptr);
+  EXPECT_VALID(lib_h);
+  Dart_Handle result = Dart_Invoke(lib_h, NewString("main"), 0, nullptr);
+  EXPECT_VALID(result);
+  int64_t value = 0;
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(11, value);
+
+  TransitionNativeToVM transition(thread);
+  Library& lib = Library::Handle();
+  lib ^= Api::UnwrapHandle(lib_h);
+  const Class& cls =
+      Class::Handle(lib.LookupClass(String::Handle(String::New("A"))));
+  EXPECT(!cls.IsNull());
+
+  Function& function = Function::Handle();
+  auto check = [&](const char* description) {
+    if (!function.WasExecuted()) {
+      FAIL("%s was not executed", description);
+    }
+  };
+  function = GetFunction(cls, "get:field");
+  check("Implicit getter");
+  function = GetFunction(cls, "set:field");
+  check("Implicit setter");
+  function = GetFunction(cls, "set:lateFinal");
+  check("Implicit setter of a late final field");
+  function = GetStaticFunction(cls, "get:staticLateFinal");
+  check("Implicit static getter");
+  function = GetStaticFunction(cls, "set:staticLateFinal");
+  check("Implicit static setter");
+  function = GetFunction(cls, "get:method");
+  check("Method extractor");
+  function = GetFunction(cls, "method");
+  function = function.ImplicitClosureFunction();
+  check("Implicit closure function");
 }
 
 }  // namespace dart

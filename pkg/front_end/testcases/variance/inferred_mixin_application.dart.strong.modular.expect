@@ -1,0 +1,152 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:26:7: Error: Can't use implicitly 'out' variable 'X' in an 'inout' position in supertype 'MInvariantOnLegacyCovariant'.
+// class InferredLegacy<X> extends LegacyCovariant<X>
+//       ^
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:29:7: Error: Can't use 'out' type variable 'X' in an 'inout' position in supertype 'MInvariantOnLegacyCovariant'.
+// class InferredOut<out X> extends LegacyCovariant<X>
+//       ^
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:32:7: Error: Can't use 'out' type variable 'X' in an 'inout' position in supertype 'MInvariantOnCovariant'.
+// class InferredOutCovariant<out X> extends Covariant<X>
+//       ^
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:35:7: Error: Can't use 'in' type variable 'X' in an 'inout' position in supertype 'MInvariantOnContravariant'.
+// class InferredIn<in X> extends Contravariant<X>
+//       ^
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:40:7: Error: Can't use 'out' type variable 'X' in an 'inout' position in supertype 'MInvariantOnCovariant'.
+// class NamedInferredOut<out X> = Covariant<X> with MInvariantOnCovariant;
+//       ^^^^^^^^^^^^^^^^
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:42:7: Error: Can't use 'out' type variable 'X' in an 'inout' position in supertype 'MInvariantOnCovariant'.
+// class InferredFutureOrOut<out X> extends Covariant<FutureOr<X>>
+//       ^
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:45:7: Error: Can't use 'out' type variable 'X' in an 'inout' position in supertype 'MProvidesBoundFunction'.
+// class InferredChainedBoundFunctionOut<out X> extends Covariant<X>
+//       ^
+//
+// pkg/front_end/testcases/variance/inferred_mixin_application.dart:45:7: Error: Can't use 'out' type variable 'X' in an 'inout' position in supertype 'MOnBox'.
+// class InferredChainedBoundFunctionOut<out X> extends Covariant<X>
+//       ^
+//
+import self as self;
+import "dart:core" as core;
+
+import "dart:async";
+
+class LegacyCovariant<T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::LegacyCovariant<self::LegacyCovariant::T%>
+    : super core::Object::•()
+    ;
+}
+class Covariant<T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Covariant<self::Covariant::T%>
+    : super core::Object::•()
+    ;
+}
+class Contravariant<contravariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Contravariant<self::Contravariant::T%>
+    : super core::Object::•()
+    ;
+}
+class Box<T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Box<self::Box::T%>
+    : super core::Object::•()
+    ;
+}
+abstract class MInvariantOnLegacyCovariant<invariant T extends core::Object? = dynamic> extends self::LegacyCovariant<self::MInvariantOnLegacyCovariant::T%> /*isMixinDeclaration*/  {
+}
+abstract class MInvariantOnCovariant<invariant T extends core::Object? = dynamic> extends self::Covariant<self::MInvariantOnCovariant::T%> /*isMixinDeclaration*/  {
+}
+abstract class MInvariantOnContravariant<invariant T extends core::Object? = dynamic> extends self::Contravariant<self::MInvariantOnContravariant::T%> /*isMixinDeclaration*/  {
+}
+abstract class MProvidesBoundFunction<invariant T extends core::Object? = dynamic> extends self::Covariant<self::MProvidesBoundFunction::T%> implements self::Box<<S extends self::MProvidesBoundFunction::T% = dynamic>() → void> /*isMixinDeclaration*/  {
+}
+abstract class MOnBox<T extends core::Object? = dynamic> extends self::Box<self::MOnBox::T%> /*isMixinDeclaration*/  {
+}
+class InferredLegacy<X extends core::Object? = dynamic> extends self::_InferredLegacy&LegacyCovariant&MInvariantOnLegacyCovariant<self::InferredLegacy::X%> {
+  synthetic constructor •() → self::InferredLegacy<self::InferredLegacy::X%>
+    : super self::_InferredLegacy&LegacyCovariant&MInvariantOnLegacyCovariant::•()
+    ;
+}
+class InferredOut<X extends core::Object? = dynamic> extends self::_InferredOut&LegacyCovariant&MInvariantOnLegacyCovariant<self::InferredOut::X%> {
+  synthetic constructor •() → self::InferredOut<self::InferredOut::X%>
+    : super self::_InferredOut&LegacyCovariant&MInvariantOnLegacyCovariant::•()
+    ;
+}
+class InferredOutCovariant<X extends core::Object? = dynamic> extends self::_InferredOutCovariant&Covariant&MInvariantOnCovariant<self::InferredOutCovariant::X%> {
+  synthetic constructor •() → self::InferredOutCovariant<self::InferredOutCovariant::X%>
+    : super self::_InferredOutCovariant&Covariant&MInvariantOnCovariant::•()
+    ;
+}
+class InferredIn<contravariant X extends core::Object? = dynamic> extends self::_InferredIn&Contravariant&MInvariantOnContravariant<self::InferredIn::X%> {
+  synthetic constructor •() → self::InferredIn<self::InferredIn::X%>
+    : super self::_InferredIn&Contravariant&MInvariantOnContravariant::•()
+    ;
+}
+class InferredInout<invariant X extends core::Object? = dynamic> extends self::_InferredInout&Covariant&MInvariantOnCovariant<self::InferredInout::X%> {
+  synthetic constructor •() → self::InferredInout<self::InferredInout::X%>
+    : super self::_InferredInout&Covariant&MInvariantOnCovariant::•()
+    ;
+}
+class NamedInferredOut<X extends core::Object? = dynamic> = self::Covariant<self::NamedInferredOut::X%> with self::MInvariantOnCovariant<self::NamedInferredOut::X%> {
+  synthetic constructor •() → self::NamedInferredOut<self::NamedInferredOut::X%>
+    : super self::Covariant::•()
+    ;
+}
+class InferredFutureOrOut<X extends core::Object? = dynamic> extends self::_InferredFutureOrOut&Covariant&MInvariantOnCovariant<self::InferredFutureOrOut::X%> {
+  synthetic constructor •() → self::InferredFutureOrOut<self::InferredFutureOrOut::X%>
+    : super self::_InferredFutureOrOut&Covariant&MInvariantOnCovariant::•()
+    ;
+}
+class InferredChainedBoundFunctionOut<X extends core::Object? = dynamic> extends self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction&MOnBox<self::InferredChainedBoundFunctionOut::X%> {
+  synthetic constructor •() → self::InferredChainedBoundFunctionOut<self::InferredChainedBoundFunctionOut::X%>
+    : super self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction&MOnBox::•()
+    ;
+}
+abstract class _InferredLegacy&LegacyCovariant&MInvariantOnLegacyCovariant<X extends core::Object? = dynamic> = self::LegacyCovariant<self::_InferredLegacy&LegacyCovariant&MInvariantOnLegacyCovariant::X%> with self::MInvariantOnLegacyCovariant<self::_InferredLegacy&LegacyCovariant&MInvariantOnLegacyCovariant::X%> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredLegacy&LegacyCovariant&MInvariantOnLegacyCovariant<self::_InferredLegacy&LegacyCovariant&MInvariantOnLegacyCovariant::X%>
+    : super self::LegacyCovariant::•()
+    ;
+}
+abstract class _InferredOut&LegacyCovariant&MInvariantOnLegacyCovariant<X extends core::Object? = dynamic> = self::LegacyCovariant<self::_InferredOut&LegacyCovariant&MInvariantOnLegacyCovariant::X%> with self::MInvariantOnLegacyCovariant<self::_InferredOut&LegacyCovariant&MInvariantOnLegacyCovariant::X%> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredOut&LegacyCovariant&MInvariantOnLegacyCovariant<self::_InferredOut&LegacyCovariant&MInvariantOnLegacyCovariant::X%>
+    : super self::LegacyCovariant::•()
+    ;
+}
+abstract class _InferredOutCovariant&Covariant&MInvariantOnCovariant<X extends core::Object? = dynamic> = self::Covariant<self::_InferredOutCovariant&Covariant&MInvariantOnCovariant::X%> with self::MInvariantOnCovariant<self::_InferredOutCovariant&Covariant&MInvariantOnCovariant::X%> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredOutCovariant&Covariant&MInvariantOnCovariant<self::_InferredOutCovariant&Covariant&MInvariantOnCovariant::X%>
+    : super self::Covariant::•()
+    ;
+}
+abstract class _InferredIn&Contravariant&MInvariantOnContravariant<contravariant X extends core::Object? = dynamic> = self::Contravariant<self::_InferredIn&Contravariant&MInvariantOnContravariant::X%> with self::MInvariantOnContravariant<self::_InferredIn&Contravariant&MInvariantOnContravariant::X%> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredIn&Contravariant&MInvariantOnContravariant<self::_InferredIn&Contravariant&MInvariantOnContravariant::X%>
+    : super self::Contravariant::•()
+    ;
+}
+abstract class _InferredInout&Covariant&MInvariantOnCovariant<invariant X extends core::Object? = dynamic> = self::Covariant<self::_InferredInout&Covariant&MInvariantOnCovariant::X%> with self::MInvariantOnCovariant<self::_InferredInout&Covariant&MInvariantOnCovariant::X%> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredInout&Covariant&MInvariantOnCovariant<self::_InferredInout&Covariant&MInvariantOnCovariant::X%>
+    : super self::Covariant::•()
+    ;
+}
+abstract class _InferredFutureOrOut&Covariant&MInvariantOnCovariant<X extends core::Object? = dynamic> = self::Covariant<FutureOr<self::_InferredFutureOrOut&Covariant&MInvariantOnCovariant::X%>> with self::MInvariantOnCovariant<FutureOr<self::_InferredFutureOrOut&Covariant&MInvariantOnCovariant::X%>> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredFutureOrOut&Covariant&MInvariantOnCovariant<self::_InferredFutureOrOut&Covariant&MInvariantOnCovariant::X%>
+    : super self::Covariant::•()
+    ;
+}
+abstract class _InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction<X extends core::Object? = dynamic> = self::Covariant<self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction::X%> with self::MProvidesBoundFunction<self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction::X%> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction<self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction::X%>
+    : super self::Covariant::•()
+    ;
+}
+abstract class _InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction&MOnBox<X extends core::Object? = dynamic> = self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction<self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction&MOnBox::X%> with self::MOnBox<<S extends self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction&MOnBox::X% = dynamic>() → void> /*isAnonymousMixin*/  {
+  synthetic constructor •() → self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction&MOnBox<self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction&MOnBox::X%>
+    : super self::_InferredChainedBoundFunctionOut&Covariant&MProvidesBoundFunction::•()
+    ;
+}
+static method test() → void {}

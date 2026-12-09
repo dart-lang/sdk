@@ -216,6 +216,7 @@ import 'package:analysis_server/src/services/correction/dart/replace_boolean_wit
 import 'package:analysis_server/src/services/correction/dart/replace_cascade_with_dot.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_colon_with_equals.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_colon_with_in.dart';
+import 'package:analysis_server/src/services/correction/dart/replace_configuration_with_js_interop.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_container_with_colored_box.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_container_with_sized_box.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_empty_map_pattern.dart';
@@ -240,6 +241,7 @@ import 'package:analysis_server/src/services/correction/dart/replace_with_identi
 import 'package:analysis_server/src/services/correction/dart/replace_with_interpolation.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_with_is.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_with_is_empty.dart';
+import 'package:analysis_server/src/services/correction/dart/replace_with_is_even.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_with_is_nan.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_with_named_constant.dart';
 import 'package:analysis_server/src/services/correction/dart/replace_with_not_null_aware.dart';
@@ -322,7 +324,7 @@ final _builtInLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
   diag.avoidUnusedConstructorParameters: [RemoveUnusedParameter.new],
   diag.avoidUnnecessaryContainers: [FlutterRemoveWidget.new],
   diag.avoidVoidAsync: [ReplaceReturnTypeFuture.new],
-  diag.awaitOnlyFutures: [RemoveKeyword.awaitKeyword],
+  diag.awaitOnlyFutures: [RemoveKeyword.awaitOnlyFutures],
   diag.cascadeInvocations: [ConvertToCascade.new],
   diag.castNullableToNonNullable: [AddNullCheck.withoutAssignabilityCheck],
   diag.combinatorsOrdering: [SortCombinators.new],
@@ -502,6 +504,7 @@ final _builtInLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
   diag.useIfNullToConvertNullsToBools: [
     ConvertToIfNull.useToConvertNullsToBools,
   ],
+  diag.useIsEvenRatherThanModulo: [ReplaceWithIsEven.new],
   diag.useKeyInWidgetConstructors: [AddKeyToConstructors.new],
   diag.useNamedConstants: [ReplaceWithNamedConstant.new],
   diag.useNullAwareElements: [ConvertNullCheckToNullAwareElementOrEntry.new],
@@ -566,6 +569,7 @@ final _builtInNonLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
     RemoveRequired.new,
   ],
   diag.deprecatedFactoryMethod: [AddReturnType.new],
+  diag.deprecatedWebConfiguration: [ReplaceConfigurationWithJsInterop.new],
   diag.emptyMapPattern: [
     ReplaceEmptyMapPattern.any,
     ReplaceEmptyMapPattern.empty,
@@ -758,6 +762,8 @@ final _builtInNonLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
   diag.nullableTypeInOnClause: [RemoveQuestionMark.new],
   diag.nullableTypeInWithClause: [RemoveQuestionMark.new],
   diag.obsoleteColonForDefaultValue: [ReplaceColonWithEquals.new],
+  diag.oldFunctionTypedParameter: [ConvertToGenericFunctionSyntax.new],
+  diag.oldFunctionTypedef: [ConvertToGenericFunctionSyntax.new],
   diag.primaryConstructorBodyWithExpressionBody: [
     ConvertIntoBlockBody.missingBody,
   ],
@@ -1319,6 +1325,7 @@ final _builtInNonLintMultiGenerators = {
     ImportLibrary.forExtension,
     ImportLibrary.forExtensionType,
     ImportLibrary.forFunction,
+    ImportLibrary.forTopLevelVariable,
     ImportLibrary.forTypeOrMember,
   ],
   diag.undefinedPrefixedNameReadNotFoundAnnotation: [
@@ -1331,6 +1338,7 @@ final _builtInNonLintMultiGenerators = {
     ImportLibrary.forExtension,
     ImportLibrary.forExtensionType,
     ImportLibrary.forFunction,
+    ImportLibrary.forTopLevelVariable,
     ImportLibrary.forTypeOrMember,
   ],
   diag.undefinedPrefixedNameWriteNotFound: [DataDriven.new],

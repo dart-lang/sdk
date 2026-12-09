@@ -252,6 +252,15 @@ class SelectorInfo {
       // create a dummy signature with top types.
       return translator.topType;
     }
+    // Drop bottom types unless there is only one of them.
+    //
+    // Otherwise {I32, Never} would skip the unboxed path below. Also, since
+    // HeapType.none is not a w.DefType, it doesn't get added to heapTypes, which
+    // means {WasmAnyRef, Never} will produce *two* abstract heap types, which
+    // would then cause a crash in abstractHeapTypes.single.
+    const bottom = w.RefType.none(nullable: false);
+    types.removeWhere((type) => type == bottom);
+    if (types.isEmpty) return bottom;
     if (!ensureBoxed && types.length == 1 && types.single.isPrimitive) {
       // Unboxed primitive.
       return types.single;
@@ -270,10 +279,10 @@ class SelectorInfo {
         .toSet();
     if (heapTypes.isEmpty) {
       // Only abstract heap types.
-      Set<w.HeapType> heapTypes = types
+      Set<w.HeapType> abstractHeapTypes = types
           .map((type) => (type as w.RefType).heapType)
           .toSet();
-      return w.RefType(heapTypes.single, nullable: nullable);
+      return w.RefType(abstractHeapTypes.single, nullable: nullable);
     }
     int targetDepth = minDepth;
     while (heapTypes.length > 1) {
@@ -964,15 +973,13 @@ ParameterInfo _parameterInfoFromReferences(
   return paramInfo;
 }
 
-/// Build a row-displacement table based on fitting the [rows].
+/// Builds a row-displacement table by greedily packing [rows] in order.
 ///
-/// The returned list is the resulting row displacement table with `null`
-/// entries representing unused space.
+/// Sets [Row.offset] on each row so `table[row.offset + index] == value` for
+/// every entry; offsets may be negative. Unused slots are `null`, and no entry
+/// is placed at an index below non-negative [firstAvailable].
 ///
-/// If [uniqueOffsets] is `true` then no two rows will be assigned the same
-/// offset.
-///
-/// The offset of all [Row]s will be initialized.
+/// If [uniqueOffsets] is `true`, no two rows receive the same offset.
 List<V?> buildRowDisplacementTable<V extends Object>(
   List<Row<V>> rows, {
   int firstAvailable = 0,
@@ -980,9 +987,13 @@ List<V?> buildRowDisplacementTable<V extends Object>(
 }) {
   final offsetsTaken = <int>{};
   final table = <V?>[];
+  // `nextFree[i]` is 0 when slot `i` is free; otherwise an index `j > i` with
+  // slots `i..j - 1` occupied. Trailing 0 at `table.length` terminates walks.
+  final nextFree = <int>[0];
   for (final row in rows) {
     final values = row.values;
-    int offset = firstAvailable - values.first.index;
+    final firstIndex = values[0].index;
+    int offset = firstAvailable - firstIndex;
     bool fits;
     do {
       fits = true;
@@ -991,31 +1002,52 @@ List<V?> buildRowDisplacementTable<V extends Object>(
           offset++;
         }
       }
-      for (final value in values) {
-        final int entry = offset + value.index;
+      int runStart = firstIndex;
+      int previousIndex = firstIndex - 1;
+      for (int i = 0; i < values.length; i++) {
+        final int index = values[i].index;
+        if (index != previousIndex + 1) runStart = index;
+        previousIndex = index;
+        final int entry = offset + index;
         if (entry >= table.length) {
-          // Fits
+          // Row fits since row elements are sorted by index.
           break;
         }
-        if (table[entry] != null) {
+        int free = nextFree[entry];
+        if (free != 0) {
+          while (nextFree[free] != 0) {
+            final next = nextFree[free];
+            // Tarjan path splitting; do not write 0 when `next` is free.
+            if (nextFree[next] != 0) nextFree[free] = nextFree[next];
+            free = next;
+          }
+          nextFree[entry] = free;
+          // Indices `runStart..index` are contiguous and slots `entry..free - 1`
+          // are occupied, so no smaller offset clears the block.
+          offset = free - runStart;
           fits = false;
           break;
         }
       }
-      if (!fits) offset++;
     } while (!fits);
     row.offset = offset;
     if (uniqueOffsets) offsetsTaken.add(offset);
+
+    final int maxIndex = offset + values[values.length - 1].index;
+    if (maxIndex >= table.length) {
+      table.length = maxIndex + 1;
+      while (nextFree.length <= table.length) {
+        nextFree.add(0);
+      }
+    }
     for (final (:index, :value) in values) {
       final int tableIndex = offset + index;
-      while (table.length <= tableIndex) {
-        table.add(null);
-      }
       assert(table[tableIndex] == null);
       table[tableIndex] = value;
+      nextFree[tableIndex] = tableIndex + 1;
     }
-    while (firstAvailable < table.length && table[firstAvailable] != null) {
-      firstAvailable++;
+    while (nextFree[firstAvailable] != 0) {
+      firstAvailable = nextFree[firstAvailable];
     }
   }
   return table;
@@ -1052,7 +1084,7 @@ class Row<V extends Object> {
   /// The values of the table row, represented sparsely as (index, value) tuples.
   final List<({int index, V value})> values;
 
-  /// The given [values] must not be empty and should be sorted by index.
+  /// The given [values] must be non-empty with strictly ascending indices.
   Row(this.values) {
     assert(values.isNotEmpty);
     assert(() {
@@ -1065,7 +1097,7 @@ class Row<V extends Object> {
     }());
   }
 
-  /// The selected offset of this row.
+  /// Displacement assigned by [buildRowDisplacementTable]; may be negative.
   late final int offset;
 
   int get width => values.last.index - values.first.index + 1;

@@ -853,6 +853,10 @@ abstract interface class Cookie {
   abstract int? maxAge;
 
   /// The domain that the cookie applies to.
+  ///
+  /// The allowed characters in a cookie domain are the ASCII letters, digits,
+  /// `-` and `.`. The domain must not end with `.`, and a leading `.` is
+  /// ignored.
   abstract String? domain;
 
   /// The path within the [domain] that the cookie applies to.
@@ -965,6 +969,9 @@ abstract interface class HttpRequest implements Stream<Uint8List> {
   /// To reconstruct the host, the 'X-Forwarded-Host' header is used. If it is
   /// not present then the 'Host' header is used. If neither is present then
   /// the host name of the server is used.
+  ///
+  /// Throws a [FormatException] if the reconstructed URI components are
+  /// invalid.
   Uri get requestedUri;
 
   /// The request headers.
@@ -1088,6 +1095,11 @@ abstract interface class HttpResponse implements IOSink {
   /// The reason phrase must be set before the body is written
   /// to. Setting the reason phrase after writing to the response body
   /// or closing the response will throw a [StateError].
+  ///
+  /// The allowed characters are HTAB (`0x09`), SP (`0x20`), VCHAR
+  /// (`0x21`–`0x7E`), and obs-text (`0x80`–`0xFF`) per RFC 9112 section 4.
+  /// Setting a reason phrase containing any other character throws a
+  /// [FormatException].
   late String reasonPhrase;
 
   /// Gets and sets the persistent connection state. The initial value
@@ -1830,13 +1842,21 @@ abstract interface class HttpClientRequest implements IOSink {
 
   /// Gets and sets the content length of the request.
   ///
-  /// For request methods that do not anticipate a body (such as "GET" and
-  /// "HEAD"), the default is `0` and chunked transfer encoding is not used
-  /// when [contentLength] is negative.
+  /// For request methods that do not anticipate a body ("GET", "HEAD", and
+  /// "DELETE"), the default is `0` (with `Content-Length` omitted on the wire
+  /// if no body is written).
   ///
   /// For other methods (such as "POST" and "PUT"), the default is `-1`,
-  /// indicating that the size of the request is not known in advance and
-  /// chunked transfer encoding will be used.
+  /// indicating that the size of the request is not known in advance. If body
+  /// data is written without setting a non-negative [contentLength], chunked
+  /// transfer encoding will be used. If no body is written before closing,
+  /// `Content-Length: 0` is sent for methods that normally expect a body and
+  /// omitted for methods that do not.
+  ///
+  /// For methods that forbid a request body ("TRACE" and "CONNECT"), setting
+  /// a positive [contentLength], setting a `Transfer-Encoding` header, or
+  /// writing body data fails with an [HttpException] when the request is sent
+  /// or closed.
   int contentLength = -1;
 
   /// Gets or sets if the [HttpClientRequest] should buffer output.

@@ -1,0 +1,26 @@
+library;
+import self as self;
+
+import "org-dartlang-testcase:///part_of_multiple_ish_uri_lib1.dart";
+import "org-dartlang-testcase:///part_of_multiple_ish_uri_lib2.dart";
+
+
+library;
+import self as self2;
+
+part part_of_multiple_ish_uri_part.dart;
+static method lib1() → void {}
+static method /* from org-dartlang-testcase:///part_of_multiple_ish_uri_part.dart */ thePart() → void {}
+
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/part_of_multiple_ish_uri_lib2.dart:5:6: Error: Using 'pkg/front_end/testcases/general/part_of_multiple_ish_uri_part.dart' as part of 'pkg/front_end/testcases/general/part_of_multiple_ish_uri_lib2.dart' but its 'part of' declaration says 'pkg/front_end/testcases/general/part_of_multiple_ish_uri_lib1.dart'.
+// part 'part_of_multiple_ish_uri_part.dart';
+//      ^
+//
+import self as self3;
+
+part part_of_multiple_ish_uri_part.dart /* not included */;
+static method lib2() → void {}

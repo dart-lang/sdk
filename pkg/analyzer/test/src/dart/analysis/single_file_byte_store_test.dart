@@ -6,8 +6,10 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:analyzer/instrumentation/noop_service.dart';
 import 'package:analyzer/src/dart/analysis/single_file_byte_store.dart';
 import 'package:analyzer/src/dart/analysis/xxh64.dart';
+import 'package:analyzer/src/generated/engine.dart';
 import 'package:collection/collection.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -16,6 +18,7 @@ void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(FileStorageTest);
     defineReflectiveTests(SingleFileByteStoreFileTest);
+    defineReflectiveTests(SingleFileByteStoreInDirectoryTest);
     defineReflectiveTests(SingleFileByteStoreTest);
   });
 }
@@ -68,10 +71,35 @@ class FileStorageTest {
 
 @reflectiveTest
 class SingleFileByteStoreFileTest {
+  late Directory directory;
   late _TestFile file;
+  late _TestFileSource fileSource;
+  final _RecordingInstrumentationService instrumentation = .new();
 
   void setUp() {
+    directory = Directory.systemTemp.createTempSync('byte_store_');
     file = _TestFile();
+    fileSource = _TestFileSource(file);
+    AnalysisEngine.instance.instrumentationService = instrumentation;
+  }
+
+  void tearDown() {
+    AnalysisEngine.instance.instrumentationService = null;
+    directory.deleteSync(recursive: true);
+  }
+
+  void test_close_closeFailure_recordsStorageFailure() {
+    var store = _open();
+    store.putGet('key', Uint8List.fromList([1, 2, 3]));
+    file.failClose = true;
+
+    store.close();
+    expect(store.storageFailure?.message, 'Simulated close failure');
+    expect(instrumentation.infoMessages, [contains('${store.storageFailure}')]);
+    expect(store.statistics.committedEntryCount, 1);
+    expect(file.closeCount, 1);
+    store.close();
+    expect(file.closeCount, 1);
   }
 
   void test_close_closesFileWhenFlushFails() {
@@ -79,7 +107,10 @@ class SingleFileByteStoreFileTest {
     store.putGet('key', Uint8List.fromList([1, 2, 3]));
     file.failFlush = true;
 
-    expect(store.close, throwsA(isA<FileSystemException>()));
+    store.close();
+    expect(store.storageFailure?.message, 'Simulated flush failure');
+    expect(instrumentation.infoMessages, [contains('${store.storageFailure}')]);
+    expect(store.pendingEntryCount, 0);
     expect(file.closeCount, 1);
     expect(() => store.get('key'), throwsStateError);
     expect(store.flush, throwsStateError);
@@ -123,49 +154,81 @@ class SingleFileByteStoreFileTest {
     expect(file.closeCount, 0);
   }
 
-  void test_constructor_file_closesFileWhenInitializationFails() {
+  void test_flush_flushAndCloseFailures_recordsFlushFailure() {
+    var store = _open();
+    store.putGet('key', Uint8List.fromList([1, 2, 3]));
+    file.failFlush = true;
+    file.failClose = true;
+
+    store.flush();
+    expect(store.storageFailure?.message, 'Simulated flush failure');
+    expect(instrumentation.infoMessages, [contains('${store.storageFailure}')]);
+    expect(file.closeCount, 1);
+
+    // The file is not closed again, and the first failure is kept.
+    store.close();
+    expect(store.storageFailure?.message, 'Simulated flush failure');
+    expect(instrumentation.infoMessages, hasLength(1));
+    expect(file.closeCount, 1);
+  }
+
+  void test_flush_flushFailure_closesFile() {
+    var store = _open();
+    store.putGet('key', Uint8List.fromList([1, 2, 3]));
+    file.failFlush = true;
+
+    store.flush();
+    expect(store.storageFailure?.message, 'Simulated flush failure');
+    expect(instrumentation.infoMessages, [contains('${store.storageFailure}')]);
+    expect(file.closeCount, 1);
+    expect(store.filePath, 'cache');
+
+    // The disabled store still works without the file.
+    expect(store.get('key'), isNull);
+    expect(store.putGet('key', Uint8List(1)), Uint8List(1));
+    store.flush();
+    expect(store.tableBucketEntryCounts(), isNull);
+
+    store.close();
+    expect(file.closeCount, 1);
+  }
+
+  void test_flush_flushFailure_leavesBorrowedFileOpen() {
+    var store = SingleFileByteStore(
+      FileStorage(file),
+      filePageCountLog2: 11,
+      tableSlotCountLog2: 7,
+      bufferPoolCapacityLog2: 2,
+      maxPendingValueBytes: 1024,
+      maxPendingEntryCount: 64,
+    );
+    store.putGet('key', Uint8List.fromList([1, 2, 3]));
+    file.failFlush = true;
+
+    store.flush();
+    expect(store.storageFailure?.message, 'Simulated flush failure');
+    expect(file.closeCount, 0);
+
+    store.close();
+    expect(file.closeCount, 0);
+  }
+
+  void test_inDirectory_closesFileWhenInitializationFails() {
     file.failLock = true;
     expect(_open, throwsA(isA<FileSystemException>()));
     expect(file.closeCount, 1);
   }
 
-  void test_constructor_file_closesFileWhenLengthReadFails() {
+  void test_inDirectory_closesFileWhenLengthReadFails() {
     file.failLength = true;
     expect(_open, throwsA(isA<FileSystemException>()));
     expect(file.closeCount, 1);
   }
 
-  void test_constructor_file_reopensValuesCommittedByClose() {
-    var directory = Directory.systemTemp.createTempSync('byte_store_');
-    addTearDown(() => directory.deleteSync(recursive: true));
-    var path = '${directory.path}/cache';
-
-    SingleFileByteStore open() {
-      var store = SingleFileByteStore.file(
-        path,
-        filePageCountLog2: 11,
-        tableSlotCountLog2: 7,
-        bufferPoolCapacityLog2: 2,
-        maxPendingValueBytes: 1024,
-        maxPendingEntryCount: 64,
-      );
-      addTearDown(store.close);
-      return store;
-    }
-
-    var store = open();
-    expect(store.filePath, path);
-    store.putGet('key', Uint8List.fromList([1, 2, 3]));
-    store.close();
-
-    store = open();
-    expect(store.get('key'), [1, 2, 3]);
-  }
-
   SingleFileByteStore _open() {
     return IOOverrides.runZoned(
-      () => SingleFileByteStore.file(
-        'cache',
+      () => SingleFileByteStore.inDirectory(
+        directory.path,
         filePageCountLog2: 11,
         tableSlotCountLog2: 7,
         bufferPoolCapacityLog2: 2,
@@ -173,10 +236,147 @@ class SingleFileByteStoreFileTest {
         maxPendingEntryCount: 64,
       ),
       createFile: (path) {
-        expect(path, 'cache');
-        return _TestFileSource(file);
+        expect(
+          path,
+          '${directory.path}${Platform.pathSeparator}'
+          'v1-page1024-file11-table7.bin',
+        );
+        return fileSource;
       },
     );
+  }
+}
+
+@reflectiveTest
+class SingleFileByteStoreInDirectoryTest {
+  late Directory directory;
+  final List<SingleFileByteStore> _stores = [];
+
+  void setUp() {
+    directory = Directory.systemTemp.createTempSync('byte_store_');
+  }
+
+  void tearDown() {
+    for (var store in _stores) {
+      store.close();
+    }
+    directory.deleteSync(recursive: true);
+  }
+
+  void test_deletesStaleCacheFiles() {
+    _createFile('v1-page1024-file12-table7.bin', age: const Duration(days: 31));
+    _createFile('v0-page512-file12-table7.bin', age: const Duration(days: 31));
+    _createFile('v1-page1024-file13-table7.bin', age: const Duration(days: 29));
+    _createFile('notes.txt', age: const Duration(days: 31));
+    _createFile('other.bin', age: const Duration(days: 31));
+    _createFile('v1-notes.txt', age: const Duration(days: 31));
+
+    _open(filePageCountLog2: 11);
+    expect(directory.listSync().map((e) => e.uri.pathSegments.last).sorted(), [
+      'notes.txt',
+      'other.bin',
+      'v1-notes.txt',
+      'v1-page1024-file11-table7.bin',
+      'v1-page1024-file13-table7.bin',
+    ]);
+  }
+
+  void test_differentConfigurations_useSeparateFiles() {
+    var store11 = _open(filePageCountLog2: 11);
+    store11.putGet('key', Uint8List.fromList([1, 2, 3]));
+    store11.close();
+
+    var store12 = _open(filePageCountLog2: 12);
+    expect(store12.filePath, isNot(store11.filePath));
+    expect(store12.get('key'), isNull);
+    store12.putGet('key', Uint8List.fromList([4, 5, 6]));
+    store12.close();
+
+    store11 = _open(filePageCountLog2: 11);
+    expect(store11.get('key'), [1, 2, 3]);
+  }
+
+  void test_fileName() {
+    var store = _open(filePageCountLog2: 11);
+    expect(
+      store.filePath,
+      '${directory.path}${Platform.pathSeparator}'
+      'v1-page1024-file11-table7.bin',
+    );
+  }
+
+  void test_markAsUsedFails_keepsOwnFile() {
+    // Create a valid store file.
+    var store = _open(filePageCountLog2: 11);
+    store.putGet('key', Uint8List.fromList([1, 2, 3]));
+    store.close();
+
+    // Make it stale.
+    var file = File(store.filePath!);
+    file.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 31)));
+
+    // Reopen it, but fail to mark it as used.
+    store = IOOverrides.runZoned(
+      () => _open(filePageCountLog2: 11),
+      createFile: (path) {
+        expect(path, file.path);
+        return _SetLastModifiedFailingFile(file);
+      },
+    );
+
+    // Still stale, but not deleted as such.
+    expect(file.existsSync(), isTrue);
+    var age = DateTime.now().difference(file.lastModifiedSync());
+    expect(age, greaterThan(const Duration(days: 30)));
+    expect(store.get('key'), [1, 2, 3]);
+  }
+
+  void test_marksOwnFileAsUsed() {
+    // Create a valid store file.
+    var store = _open(filePageCountLog2: 11);
+    store.putGet('key', Uint8List.fromList([1, 2, 3]));
+    store.close();
+
+    // Make it stale.
+    var file = File(store.filePath!);
+    file.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 31)));
+
+    // Reopening without a commit marks it as used.
+    store = _open(filePageCountLog2: 11);
+    var age = DateTime.now().difference(file.lastModifiedSync());
+    expect(age, lessThan(const Duration(days: 1)));
+
+    // The file was not reset, which would also update its modification time.
+    expect(store.get('key'), [1, 2, 3]);
+  }
+
+  void test_reopensValuesCommittedByClose() {
+    var store = _open(filePageCountLog2: 11);
+    store.putGet('key', Uint8List.fromList([1, 2, 3]));
+    store.close();
+
+    store = _open(filePageCountLog2: 11);
+    expect(store.get('key'), [1, 2, 3]);
+  }
+
+  File _createFile(String name, {required Duration age}) {
+    var file = File('${directory.path}${Platform.pathSeparator}$name')
+      ..writeAsBytesSync([0]);
+    file.setLastModifiedSync(DateTime.now().subtract(age));
+    return file;
+  }
+
+  SingleFileByteStore _open({required int filePageCountLog2}) {
+    var store = SingleFileByteStore.inDirectory(
+      directory.path,
+      filePageCountLog2: filePageCountLog2,
+      tableSlotCountLog2: 7,
+      bufferPoolCapacityLog2: 2,
+      maxPendingValueBytes: 1024,
+      maxPendingEntryCount: 64,
+    );
+    _stores.add(store);
+    return store;
   }
 }
 
@@ -186,9 +386,21 @@ class SingleFileByteStoreFileTest {
 class SingleFileByteStoreTest {
   final _MemoryStorage storage = _MemoryStorage();
   late SingleFileByteStore store;
+  final _RecordingInstrumentationService instrumentation = .new();
 
   void setUp() {
+    AnalysisEngine.instance.instrumentationService = instrumentation;
     _open();
+  }
+
+  void tearDown() {
+    AnalysisEngine.instance.instrumentationService = null;
+  }
+
+  void test_constructor_emptyStorage_notCountedAsReset() {
+    // `setUp` opened the store on empty storage.
+    expect(store.statistics.resetCount, 0);
+    expect(store.freeDataPageCount, store.dataPageCount);
   }
 
   void test_constructor_recoversInvalidFile() {
@@ -197,6 +409,7 @@ class SingleFileByteStoreTest {
 
     // No exception, just reset.
     _open();
+    expect(store.statistics.resetCount, 1);
 
     // It is valid, but empty.
     expect(store.get('missing'), isNull);
@@ -272,6 +485,7 @@ class SingleFileByteStoreTest {
     storage.write(0, header);
 
     _open();
+    expect(store.statistics.resetCount, 1);
     expect(store.get('key'), isNull);
     store.putGet('new_key', _value(20));
     store.flush();
@@ -285,6 +499,7 @@ class SingleFileByteStoreTest {
 
     // No exception, just reset.
     _open(tableSlotCountLog2: 8);
+    expect(store.statistics.resetCount, 1);
     expect(store.tableSlotCount, 256);
     expect(store.get('key'), isNull);
     store.putGet('new_key', _value(20));
@@ -294,6 +509,23 @@ class SingleFileByteStoreTest {
     _open(tableSlotCountLog2: 8);
     expect(store.get('key'), isNull);
     expect(store.get('new_key'), _value(20));
+  }
+
+  void test_flush_callsOnFlush() {
+    var flushedBytes = <int>[];
+    store.onFlush = (valueBytes, elapsed) {
+      expect(elapsed, greaterThanOrEqualTo(Duration.zero));
+      flushedBytes.add(valueBytes);
+    };
+
+    store.putGet('a', _value(10));
+    store.putGet('b', _value(20));
+    store.flush();
+    expect(flushedBytes, [30]);
+
+    // Nothing pending, so no flush.
+    store.flush();
+    expect(flushedBytes, [30]);
   }
 
   void test_flush_continuesDataReclamationAfterReopening() {
@@ -346,7 +578,8 @@ class SingleFileByteStoreTest {
     // preserve A's cursor instead of publishing a stale process-local cursor.
     storeB.putGet(smallKey, _value(10));
     storeB.flush();
-    expect(storeB.statistics.evictedEntryCount, 0);
+    expect(storeB.statistics.evictedForSpaceEntryCount, 0);
+    expect(storeB.statistics.evictedFromFullBucketEntryCount, 0);
     storeB.putGet(fourthKey, value);
     storeB.flush();
 
@@ -377,7 +610,8 @@ class SingleFileByteStoreTest {
 
     store.flush();
     expect(store.statistics.capacityDiscardedBatchCount, 1);
-    expect(store.statistics.evictedEntryCount, 0);
+    expect(store.statistics.evictedForSpaceEntryCount, 0);
+    expect(store.statistics.evictedFromFullBucketEntryCount, 0);
     expect(store.statistics.commitCount, commitCount);
     expect(storage.writeCount, writeCount);
     expect(store.pendingEntryCount, 0);
@@ -423,7 +657,8 @@ class SingleFileByteStoreTest {
 
     // The eviction happened, CLOCK encountered `readKey` first, but it was
     // read, so `unreadKey` was evicted instead.
-    expect(store.statistics.evictedEntryCount, 1);
+    expect(store.statistics.evictedForSpaceEntryCount, 1);
+    expect(store.statistics.evictedFromFullBucketEntryCount, 0);
     expect(store.get(readKey), value);
     expect(store.get(unreadKey), isNull);
     expect(store.get(newKey), value);
@@ -455,7 +690,8 @@ class SingleFileByteStoreTest {
     // By default tests run with 1 hash table bucket.
     store.putGet('new_key', _value(20));
     store.flush();
-    expect(store.statistics.evictedEntryCount, 16);
+    expect(store.statistics.evictedForSpaceEntryCount, 0);
+    expect(store.statistics.evictedFromFullBucketEntryCount, 16);
 
     void checkEntries() {
       // The sweep skips the 8 read entries, evicts the next 16,
@@ -490,7 +726,8 @@ class SingleFileByteStoreTest {
 
     // We know that we tried to put too much data.
     // So we expect eviction, but don't need to know how much exactly.
-    expect(store.statistics.evictedEntryCount, greaterThan(0));
+    expect(store.statistics.evictedForSpaceEntryCount, greaterThan(0));
+    expect(store.statistics.evictedFromFullBucketEntryCount, 0);
 
     _open();
 
@@ -522,7 +759,8 @@ class SingleFileByteStoreTest {
 
     // We tried to put 3x more entries than the capacity.
     // So, some were evicted.
-    expect(store.statistics.evictedEntryCount, greaterThan(0));
+    expect(store.statistics.evictedForSpaceEntryCount, 0);
+    expect(store.statistics.evictedFromFullBucketEntryCount, greaterThan(0));
 
     // The storage size is fixed, does not grow with number of entries.
     expect(storage.length, storageLength);
@@ -575,11 +813,49 @@ class SingleFileByteStoreTest {
       expect(store.get('key'), _value(400 * 1024, startByte: i));
       expect(store.get('other'), _value(10));
     }
-    expect(store.statistics.evictedEntryCount, 0);
+    expect(store.statistics.evictedForSpaceEntryCount, 0);
+    expect(store.statistics.evictedFromFullBucketEntryCount, 0);
 
     _open();
     expect(store.get('key'), _value(400 * 1024, startByte: 7));
     expect(store.get('other'), _value(10));
+  }
+
+  void test_flush_writeFailure_disablesStore() {
+    var flushedBytes = <int>[];
+    store.onFlush = (valueBytes, _) => flushedBytes.add(valueBytes);
+    store.putGet('a', _value(10));
+    store.flush();
+    expect(flushedBytes, [10]);
+
+    store.putGet('b', _value(20));
+    storage.writesBeforeFailure = 0;
+    store.flush();
+    expect(store.storageFailure, isA<FileSystemException>());
+    expect(instrumentation.infoMessages, [contains('${store.storageFailure}')]);
+    expect(store.pendingEntryCount, 0);
+    expect(store.pendingValueBytes, 0);
+    expect(flushedBytes, [10]);
+
+    // The store does not access storage anymore.
+    var readCount = storage.readCount;
+    var writeCount = storage.writeCount;
+    expect(store.get('a'), isNull);
+    expect(store.get('b'), isNull);
+    expect(store.putGet('c', _value(30)), _value(30));
+    expect(store.pendingEntryCount, 0);
+    expect(store.get('c'), isNull);
+    store.flush();
+    expect(store.tableBucketEntryCounts(), isNull);
+    expect(storage.readCount, readCount);
+    expect(storage.writeCount, writeCount);
+    expect(flushedBytes, [10]);
+    expect(instrumentation.infoMessages, hasLength(1));
+
+    // A new store reads the committed value.
+    _open();
+    expect(store.storageFailure, isNull);
+    expect(store.get('a'), _value(10));
   }
 
   void test_flush_writeFailurePreservesCommittedValues() {
@@ -600,18 +876,28 @@ class SingleFileByteStoreTest {
       store.putGet('key', _value(20, startByte: 1));
       storage.writesBeforeFailure = writeIndex;
 
+      store.flush();
       expect(
-        store.flush,
-        throwsA(isA<FileSystemException>()),
+        store.storageFailure,
+        isA<FileSystemException>(),
         reason: 'writeIndex=$writeIndex',
       );
-      expect(store.pendingEntryCount, 1);
+      expect(store.pendingEntryCount, 0);
 
-      // Each failure occurs before publication. Recover with a fresh store
-      // rather than retrying operations on the failed instance.
+      // Each failure occurs before publication, so a fresh store recovers.
       _open();
       expect(store.get('key'), _value(10), reason: 'writeIndex=$writeIndex');
     }
+  }
+
+  void test_freeDataPageCount() {
+    store.putGet('key', _value(10));
+    store.flush();
+    expect(store.freeDataPageCount, store.dataPageCount - 1);
+
+    // Another instance reads it from the header.
+    _open();
+    expect(store.freeDataPageCount, store.dataPageCount - 1);
   }
 
   void test_get_hashCollision() {
@@ -690,7 +976,8 @@ class SingleFileByteStoreTest {
     }
     store.flush();
     expect(store.pendingEntryCount, 0);
-    expect(store.statistics.evictedEntryCount, 0);
+    expect(store.statistics.evictedForSpaceEntryCount, 0);
+    expect(store.statistics.evictedFromFullBucketEntryCount, 0);
     expect(store.statistics.capacityDiscardedBatchCount, 0);
 
     // Expected values, generated once: generating them in each corruption
@@ -743,6 +1030,47 @@ class SingleFileByteStoreTest {
     }
   }
 
+  void test_get_readFailure_disablesStore() {
+    store.putGet('a', _value(10));
+    store.flush();
+    store.putGet('b', _value(20));
+
+    // A pending value is returned without reading storage.
+    storage.failReads = true;
+    expect(store.get('b'), _value(20));
+    expect(store.storageFailure, isNull);
+
+    expect(store.get('a'), isNull);
+    expect(store.storageFailure, isA<FileSystemException>());
+    expect(instrumentation.infoMessages, [contains('${store.storageFailure}')]);
+    expect(store.pendingEntryCount, 0);
+
+    // The store does not access storage anymore.
+    storage.failReads = false;
+    var readCount = storage.readCount;
+    expect(store.get('a'), isNull);
+    expect(storage.readCount, readCount);
+  }
+
+  void test_get_resetsWhenValueIsCorrupt() {
+    var value = Uint8List(100)..fillRange(0, 100, 0xAB);
+    store.putGet('key', value);
+    store.flush();
+
+    // Find the end of the value bytes in storage, and corrupt the last one.
+    var bytes = storage.read(0, storage.length);
+    var offset = 0;
+    for (var runLength = 0; runLength < value.length; offset++) {
+      runLength = bytes[offset] == 0xAB ? runLength + 1 : 0;
+    }
+    storage.write(offset - 1, Uint8List.fromList([0]));
+
+    _open();
+    expect(store.statistics.resetCount, 0);
+    expect(store.get('key'), isNull);
+    expect(store.statistics.resetCount, 1);
+  }
+
   void test_get_returnedBytesRemainValidAfterOtherOperations() {
     store.putGet('key', _value(2000));
     store.flush();
@@ -787,6 +1115,32 @@ class SingleFileByteStoreTest {
     expect(store.get('missing'), isNull);
   }
 
+  void test_putGet_flushAtEntryLimitFails_disablesStore() {
+    _open(maxPendingEntryCount: 2);
+    store.putGet('a', _value(10));
+    storage.writesBeforeFailure = 0;
+
+    expect(
+      store.putGet('b', _value(20, startByte: 1)),
+      _value(20, startByte: 1),
+    );
+    expect(store.storageFailure, isA<FileSystemException>());
+    expect(store.pendingEntryCount, 0);
+    expect(store.get('a'), isNull);
+    expect(store.get('b'), isNull);
+  }
+
+  void test_putGet_flushBeforeExceedingByteLimitFails_doesNotQueue() {
+    _open(maxPendingValueBytes: 5);
+    store.putGet('a', _value(3));
+    storage.writesBeforeFailure = 0;
+
+    expect(store.putGet('b', _value(3, startByte: 1)), _value(3, startByte: 1));
+    expect(store.storageFailure, isA<FileSystemException>());
+    expect(store.pendingEntryCount, 0);
+    expect(store.get('b'), isNull);
+  }
+
   void test_putGet_flushesBeforeExceedingByteLimit() {
     _open(maxPendingValueBytes: 5);
     store.putGet('a', _value(3));
@@ -821,12 +1175,15 @@ class SingleFileByteStoreTest {
 
   void test_putGet_flushesWhenEntryLimitIsReached() {
     _open(maxPendingEntryCount: 2);
+    var flushedBytes = <int>[];
+    store.onFlush = (valueBytes, _) => flushedBytes.add(valueBytes);
     store.putGet('a', _value(10));
     expect(
       store.putGet('b', _value(20, startByte: 1)),
       _value(20, startByte: 1),
     );
     expect(store.pendingEntryCount, 0);
+    expect(flushedBytes, [30]);
 
     _open();
     expect(store.get('a'), _value(10));
@@ -893,6 +1250,59 @@ class SingleFileByteStoreTest {
     expect(store.get('key'), value);
   }
 
+  void test_tableBucketEntryCounts() {
+    // 4 buckets of 128 slots.
+    _open(tableSlotCountLog2: 9);
+    for (var slot in [0, 1, 2, 2 * 128 + 5]) {
+      store.putGet(_keyForSlot(slot), _value(10));
+    }
+    store.flush();
+    expect(store.tableBucketEntryCounts(), [3, 0, 1, 0]);
+
+    // Pending values are not counted.
+    store.putGet(_keyForSlot(128), _value(10));
+    expect(store.tableBucketEntryCounts(), [3, 0, 1, 0]);
+
+    // Another instance reads the same committed table.
+    store.flush();
+    _open(tableSlotCountLog2: 9);
+    expect(store.tableBucketEntryCounts(), [3, 1, 1, 0]);
+  }
+
+  void test_tableBucketEntryCounts_fullBucket() {
+    // By default tests run with 1 hash table bucket.
+    for (var slot = 0; slot < store.tableSlotCount; slot++) {
+      store.putGet(_keyForSlot(slot), _value(10));
+    }
+    store.flush();
+    expect(store.tableBucketEntryCounts(), [128]);
+
+    // A new key evicts 16 entries from the full bucket.
+    store.putGet('new_key', _value(10));
+    store.flush();
+    expect(store.tableBucketEntryCounts(), [113]);
+  }
+
+  void test_tableBucketEntryCounts_readFailure_disablesStore() {
+    store.putGet('a', _value(10));
+    store.flush();
+    store.putGet('b', _value(20));
+
+    storage.failReads = true;
+    expect(store.tableBucketEntryCounts(), isNull);
+    expect(store.storageFailure, isA<FileSystemException>());
+    expect(instrumentation.infoMessages, [contains('${store.storageFailure}')]);
+    expect(store.pendingEntryCount, 0);
+
+    // The store does not access storage anymore.
+    storage.failReads = false;
+    var readCount = storage.readCount;
+    expect(store.tableBucketEntryCounts(), isNull);
+    expect(store.get('a'), isNull);
+    expect(storage.readCount, readCount);
+    expect(instrumentation.infoMessages, hasLength(1));
+  }
+
   String _keyForSlot(int slot) {
     for (var i = 0; ; i++) {
       var key = 'key_$i';
@@ -943,10 +1353,14 @@ class SingleFileByteStoreTest {
 }
 
 /// [Storage] backed by an in-memory byte buffer.
-/// Can fail a selected write before modifying the bytes.
+/// Can fail a selected write before modifying the bytes, or all reads.
 class _MemoryStorage implements Storage {
   Uint8List _bytes = Uint8List(0);
+  int readCount = 0;
   int writeCount = 0;
+
+  /// Whether reads throw a simulated failure.
+  bool failReads = false;
 
   /// Successful writes remaining before a single simulated write failure.
   int? writesBeforeFailure;
@@ -959,6 +1373,7 @@ class _MemoryStorage implements Storage {
 
   @override
   Uint8List read(int offset, int length) {
+    _beforeRead();
     RangeError.checkNotNegative(length, 'length');
     RangeError.checkValidRange(offset, offset + length, this.length);
     return _bytes.sublist(offset, offset + length);
@@ -966,6 +1381,7 @@ class _MemoryStorage implements Storage {
 
   @override
   void readInto(int offset, Uint8List buffer) {
+    _beforeRead();
     RangeError.checkValidRange(offset, offset + buffer.length, length);
     buffer.setRange(0, buffer.length, _bytes, offset);
   }
@@ -993,6 +1409,44 @@ class _MemoryStorage implements Storage {
     RangeError.checkValidRange(offset, offset + bytes.length, length);
     _bytes.setRange(offset, offset + bytes.length, bytes);
   }
+
+  void _beforeRead() {
+    readCount++;
+    if (failReads) {
+      throw const FileSystemException('Simulated read failure');
+    }
+  }
+}
+
+/// Records messages logged with [logInfo].
+class _RecordingInstrumentationService extends NoopInstrumentationService {
+  final List<String> infoMessages = [];
+
+  @override
+  void logInfo(String message, [Object? exception]) {
+    infoMessages.add(message);
+  }
+}
+
+/// A real [File] whose [setLastModifiedSync] simulates a file-system
+/// exception.
+class _SetLastModifiedFailingFile implements File {
+  final File _file;
+
+  new(this._file);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
+  RandomAccessFile openSync({FileMode mode = FileMode.read}) {
+    return _file.openSync(mode: mode);
+  }
+
+  @override
+  void setLastModifiedSync(DateTime time) {
+    throw const FileSystemException('Simulated set last modified failure');
+  }
 }
 
 /// A mock [RandomAccessFile] backed by an in-memory byte list.
@@ -1011,14 +1465,16 @@ class _MemoryStorage implements Storage {
 /// file locked. [unlockSync] checks that it is locked, clears that state, and
 /// counts unlocks. These methods check usage without providing actual locking.
 ///
-/// [failFlush], [failLength], [failTruncate], and [failLock] simulate file-system
-/// exceptions in the corresponding methods. Unimplemented methods throw through
+/// [failClose], [failFlush], [failLength], [failTruncate], and [failLock]
+/// simulate file-system exceptions in the corresponding methods, [closeSync]
+/// after counting the call. Unimplemented methods throw through
 /// [noSuchMethod].
 class _TestFile implements RandomAccessFile {
   final List<int> bytes = [];
 
   bool endOfFile = false;
   bool locked = false;
+  bool failClose = false;
   bool failFlush = false;
   bool failLength = false;
   bool failLock = false;
@@ -1037,6 +1493,9 @@ class _TestFile implements RandomAccessFile {
   @override
   void closeSync() {
     closeCount++;
+    if (failClose) {
+      throw const FileSystemException('Simulated close failure');
+    }
   }
 
   @override
@@ -1126,7 +1585,10 @@ class _TestFile implements RandomAccessFile {
   }
 }
 
-/// Supplies a controlled handle when the owning constructor opens a file.
+/// Supplies a controlled handle when [SingleFileByteStore.inDirectory] opens
+/// its file.
+///
+/// [setLastModifiedSync] does nothing.
 class _TestFileSource implements File {
   final _TestFile handle;
 
@@ -1140,4 +1602,7 @@ class _TestFileSource implements File {
     expect(mode, FileMode.append);
     return handle;
   }
+
+  @override
+  void setLastModifiedSync(DateTime time) {}
 }

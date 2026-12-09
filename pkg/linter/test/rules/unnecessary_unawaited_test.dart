@@ -46,6 +46,15 @@ class C {
 ''');
   }
 
+  test_dotShorthand_ok() async {
+    await assertNoDiagnostics(r'''
+import 'dart:async';
+void f() {
+  unawaited(.wait([]));
+}
+''');
+  }
+
   test_function_annotated() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'dart:async';
@@ -65,6 +74,67 @@ void f() {
   unawaited(f2());
 }
 Future<void> f2() => Future.value();
+''');
+  }
+
+  test_getter_annotated() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async';
+import 'package:meta/meta.dart';
+void f(C c) {
+  [!unawaited!](c.g);
+}
+class C {
+  @awaitNotRequired
+  Future<void> get g => Future.value();
+}
+''');
+  }
+
+  test_getter_nested_annotated() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async';
+import 'package:meta/meta.dart';
+void f(D d) {
+  [!unawaited!](d.c.g);
+}
+class C {
+  @awaitNotRequired
+  Future<void> get g => Future.value();
+}
+class D {
+  C get c => C();
+}
+''');
+  }
+
+  test_importPrefixedFunction_annotated() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+@awaitNotRequired
+Future<void> f2() => Future.value();
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async';
+import 'a.dart' as a;
+void f() {
+  [!unawaited!](a.f2());
+}
+''');
+  }
+
+  test_importPrefixedGetter_annotated() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+@awaitNotRequired
+Future<void> get g => Future.value();
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async';
+import 'a.dart' as a;
+void f() {
+  [!unawaited!](a.g);
+}
 ''');
   }
 
@@ -90,6 +160,78 @@ void f(C c) {
 }
 class C {
   Future<void> m() => Future.value();
+}
+''');
+  }
+
+  test_methodNamedUnawaited() async {
+    await assertNoDiagnostics(r'''
+import 'package:meta/meta.dart';
+class C {
+  void unawaited(Future<void> f) {}
+}
+void f(C c) {
+  c.unawaited(f2());
+}
+@awaitNotRequired
+Future<void> f2() => Future.value();
+''');
+  }
+
+  test_methodNamedUnawaited_cascade() async {
+    await assertNoDiagnostics(r'''
+import 'package:meta/meta.dart';
+class C {
+  void unawaited(Future<void> f) {}
+}
+void f(C c) {
+  c..unawaited(f2());
+}
+@awaitNotRequired
+Future<void> f2() => Future.value();
+''');
+  }
+
+  test_methodNamedUnawaited_libraryNamedDartAsync() async {
+    await assertNoDiagnostics(r'''
+library dart.async;
+
+import 'package:meta/meta.dart';
+class C {
+  void unawaited(Future<void> f) {}
+}
+void f(C c) {
+  c.unawaited(f2());
+}
+@awaitNotRequired
+Future<void> f2() => Future.value();
+''');
+  }
+
+  test_postfixIncrement_annotated_ok() async {
+    await assertNoDiagnostics(r'''
+import 'dart:async';
+import 'package:meta/meta.dart';
+void f(C c) {
+  unawaited(c++);
+}
+abstract class C implements Future<void> {
+  @awaitNotRequired
+  C operator +(int i) => this;
+}
+''');
+  }
+
+  test_prefixIncrement_annotated() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async';
+import 'package:meta/meta.dart';
+void f(C c) {
+  [!unawaited!](++c);
+}
+abstract class C implements Future<void> {
+  @awaitNotRequired
+  C operator +(int i) => this;
 }
 ''');
   }
@@ -139,6 +281,18 @@ void f(C c) {
 class C {
   Future<void> operator -() => Future.value();
 }
+''');
+  }
+
+  test_unawaited_importPrefixed() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:async' as async;
+import 'package:meta/meta.dart';
+void f() {
+  async.[!unawaited!](f2());
+}
+@awaitNotRequired
+Future<void> f2() => Future.value();
 ''');
   }
 }

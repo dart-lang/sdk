@@ -64,7 +64,7 @@ library
           metadata
             annotation_0: Annotation
               atSign: @ @34
-              expression: ConstructorInvocation
+              expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: A @35

@@ -60,7 +60,9 @@ class BinaryPrinter
 
   late List<CanonicalName> _canonicalNameList;
   bool _canonicalNameListDone = false;
-  Set<CanonicalName> _knownCanonicalNameNonRootTops = new Set<CanonicalName>();
+  Set<CanonicalName> _knownCanonicalNameNonRootTops =
+      new Set<CanonicalName>.identity();
+  CanonicalName? _prevNonRootTop;
 
   Library? _currentLibrary;
 
@@ -1071,7 +1073,11 @@ class BinaryPrinter
   }
 
   void checkCanonicalName(CanonicalName node) {
-    if (_knownCanonicalNameNonRootTops.contains(node.nonRootTop)) return;
+    if (identical(_prevNonRootTop, node.nonRootTop)) return;
+    if (_knownCanonicalNameNonRootTops.contains(node.nonRootTop)) {
+      _prevNonRootTop = node.nonRootTop;
+      return;
+    }
     if (node.isRoot) return;
     if (node.index >= 0 && node.index < _canonicalNameList.length) {
       CanonicalName claim = _canonicalNameList[node.index];
@@ -1265,8 +1271,10 @@ class BinaryPrinter
       _writeNodeMetadata(node);
     }
     writeAnnotationList(node.annotations);
+    writeOffset(node.fileOffset);
     writeStringReference(node.partUri);
     writeUriReference(node.fileUri);
+    writeByte(node.flags);
   }
 
   @override

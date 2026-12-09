@@ -12,8 +12,5 @@ library from "org-dartlang-test:///main.dart" as main {
 //      ^
 //
 
-  part package:foo/nonexisting.dart;
-}
-library from "package:foo/nonexisting.dart" as non {
-
+  part package:foo/nonexisting.dart /* not included */;
 }

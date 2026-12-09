@@ -1240,6 +1240,51 @@ void f() {}
     expect(propertyV1.toSource(), code);
   }
 
+  void test_commentReference_question() {
+    var code = 'x?';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.singleCommentReference);
+  }
+
+  void test_commentReference_typeArguments() {
+    var code = 'Map<String, int>';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
+  void test_commentReference_typeArguments_nested() {
+    var code = 'List<List<int>>';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
+  void test_commentReference_typeArguments_qualified() {
+    var code = 'p.A<B>.c<D>?';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
+  void test_commentReference_typeArguments_void() {
+    var code = 'Future<void>';
+    var parseResult = parseTestCodeWithDiagnostics('''
+/// [$code]
+void f() {}
+''');
+    _assertSource(code, parseResult.findNode.commentReference('$code]'));
+  }
+
   void test_compilationUnit_declaration() {
     var code = 'var a;';
     var parseResult = parseTestCodeWithDiagnostics(code);
@@ -1553,7 +1598,7 @@ class C {
     var parseResult = parseTestCodeWithDiagnostics('''
 final x = $code;
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     _assertSource(code, node);
   }
 
@@ -1562,7 +1607,7 @@ final x = $code;
     var parseResult = parseTestCodeWithDiagnostics('''
 final x = $code;
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     _assertSource(code, node);
   }
 
@@ -1571,7 +1616,7 @@ final x = $code;
     var parseResult = parseTestCodeWithDiagnostics('''
 final x = $code;
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     _assertSource(code, node);
   }
 
@@ -1580,8 +1625,10 @@ final x = $code;
     var parseResult = parseTestCodeWithDiagnostics('''
 final x = new $code();
 ''');
-    var node =
-        parseResult.findNode.singleConstructorInvocation.constructorReference;
+    var node = parseResult
+        .findNode
+        .singleTypeQualifiedConstructorInvocation
+        .constructorReference;
     _assertSource(code, node);
 
     // ignore: analyzer_v1_ast_use
@@ -1599,8 +1646,10 @@ final x = new $code();
     var parseResult = parseTestCodeWithDiagnostics('''
 final x = new $code();
 ''');
-    var node =
-        parseResult.findNode.singleConstructorInvocation.constructorReference;
+    var node = parseResult
+        .findNode
+        .singleTypeQualifiedConstructorInvocation
+        .constructorReference;
     _assertSource(code, node);
   }
 
@@ -1609,8 +1658,10 @@ final x = new $code();
     var parseResult = parseTestCodeWithDiagnostics('''
 final x = new $code();
 ''');
-    var node =
-        parseResult.findNode.singleConstructorInvocation.constructorReference;
+    var node = parseResult
+        .findNode
+        .singleTypeQualifiedConstructorInvocation
+        .constructorReference;
     _assertSource(code, node);
   }
 
@@ -2135,6 +2186,7 @@ class A {
   void test_fieldFormalParameter_functionTyped() {
     var code = 'A this.a(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }
@@ -2146,6 +2198,7 @@ class A {
   void test_fieldFormalParameter_functionTyped_typeParameters() {
     var code = 'A this.a<E, F>(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }
@@ -2742,6 +2795,7 @@ final f = $code;
   void test_functionTypeAlias_generic() {
     var code = 'typedef A F<B>();';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 $code
 ''');
     var node = parseResult.findNode.singleFunctionTypeAlias;
@@ -2751,6 +2805,7 @@ $code
   void test_functionTypeAlias_nonGeneric() {
     var code = 'typedef A F();';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 $code
 ''');
     var node = parseResult.findNode.singleFunctionTypeAlias;
@@ -2759,7 +2814,10 @@ $code
 
   void test_functionTypeAlias_withMetadata() {
     var code = '@deprecated typedef void F();';
-    var parseResult = parseTestCodeWithDiagnostics(code);
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
+$code
+''');
     var node = parseResult.findNode.singleFunctionTypeAlias;
     _assertSource(code, node);
   }
@@ -4161,6 +4219,15 @@ final x = $code;
     _assertSource(code, node);
   }
 
+  void test_recordLiteral_const_positional_single() {
+    var code = 'const (0,)';
+    var parseResult = parseTestCodeWithDiagnostics('''
+final x = $code;
+''');
+    var node = parseResult.findNode.singleRecordLiteral;
+    _assertSource(code, node);
+  }
+
   void test_recordLiteral_mixed() {
     var code = '(0, true, a: 0, b: true)';
     var parseResult = parseTestCodeWithDiagnostics('''
@@ -4181,6 +4248,15 @@ final x = $code;
 
   void test_recordLiteral_positional() {
     var code = '(0, true)';
+    var parseResult = parseTestCodeWithDiagnostics('''
+final x = $code;
+''');
+    var node = parseResult.findNode.singleRecordLiteral;
+    _assertSource(code, node);
+  }
+
+  void test_recordLiteral_positional_single() {
+    var code = '(0,)';
     var parseResult = parseTestCodeWithDiagnostics('''
 final x = $code;
 ''');
@@ -4237,6 +4313,15 @@ $code f() {}
     _assertSource(code, node);
   }
 
+  void test_recordTypeAnnotation_positional_single() {
+    var code = '(int,)';
+    var parseResult = parseTestCodeWithDiagnostics('''
+$code f() {}
+''');
+    var node = parseResult.findNode.singleRecordTypeAnnotation;
+    _assertSource(code, node);
+  }
+
   void test_redirectingConstructorInvocation_named() {
     var code = 'this.named()';
     var parseResult = parseTestCodeWithDiagnostics('''
@@ -4271,6 +4356,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_annotation() {
     var code = '@deprecated g()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4280,6 +4366,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_noType() {
     var code = 'int f()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4289,6 +4376,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_nullable() {
     var code = 'T f()?';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4298,6 +4386,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_type() {
     var code = 'T f()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4307,6 +4396,7 @@ void f($code) {}
   void test_regularFormalParameter_functionTyped_type_covariant() {
     var code = 'covariant T f()?';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   void foo($code) {}
 }
@@ -4318,6 +4408,7 @@ class A {
   void test_regularFormalParameter_functionTyped_typeParameters() {
     var code = 'T f<E>()';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f($code) {}
 ''');
     var node = parseResult.findNode.singleRegularFormalParameter;
@@ -4716,6 +4807,7 @@ class A {
   void test_superFormalParameter_functionTyped() {
     var code = 'int super.a(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }
@@ -4727,6 +4819,7 @@ class A {
   void test_superFormalParameter_functionTyped_typeParameters() {
     var code = 'int super.a<E, F>(b)';
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   A($code);
 }

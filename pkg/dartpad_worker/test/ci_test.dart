@@ -37,6 +37,7 @@ void main() async {
     'test/test_worker_integration.dart',
     'test/dart/integration/',
     'test/resource_provider/',
+    'test/util/',
     // We only test on chrome, because that is what we care about.
     // Running these tests on VM is more about ease of debugging than making
     // sure it all works there.

@@ -20,12 +20,14 @@ class ConstantEvaluator extends kernel.ConstantEvaluator
   final bool _omitErrorDetails;
   final bool _deferredLoadingEnabled;
   final bool _deferredLoadingViaEmbedderLoadId;
+  final bool _useInModuleCopyMemory;
 
   final Procedure? _dartInternalCheckBoundsGetter;
   final Procedure? _dartInternalMinifyGetter;
   final Procedure? _dartInternalOmitErrorDetailsGetter;
   final Procedure? _dartInternalDeferredLoadingEnabled;
   final Procedure? _dartInternalDeferredLoadingViaEmbedderLoadId;
+  final Procedure? _dartInternalUseInModuleCopyMemory;
 
   ConstantEvaluator(
     WasmCompilerOptions options,
@@ -41,6 +43,10 @@ class ConstantEvaluator extends kernel.ConstantEvaluator
           options.translatorOptions.enableDeferredLoading ||
           options.translatorOptions.enableMultiModuleStressTestMode,
       _deferredLoadingViaEmbedderLoadId = options.useLoadIds,
+      _useInModuleCopyMemory =
+          !options.translatorOptions.importSharedMemory &&
+          !options.translatorOptions.enableExperimentalFfi &&
+          !options.translatorOptions.enableExperimentalWasmInterop,
       _dartInternalCheckBoundsGetter = libraryIndex.tryGetProcedure(
         "dart:_internal",
         LibraryIndex.topLevel,
@@ -67,6 +73,11 @@ class ConstantEvaluator extends kernel.ConstantEvaluator
             LibraryIndex.topLevel,
             "get:deferredLoadingViaEmbedderLoadId",
           ),
+      _dartInternalUseInModuleCopyMemory = libraryIndex.tryGetProcedure(
+        "dart:_internal",
+        LibraryIndex.topLevel,
+        "get:useInModuleCopyMemory",
+      ),
       super(
         target.dartLibrarySupport,
         target.constantsBackend,
@@ -97,6 +108,9 @@ class ConstantEvaluator extends kernel.ConstantEvaluator
     if (target == _dartInternalDeferredLoadingViaEmbedderLoadId) {
       return canonicalize(BoolConstant(_deferredLoadingViaEmbedderLoadId));
     }
+    if (target == _dartInternalUseInModuleCopyMemory) {
+      return canonicalize(BoolConstant(_useInModuleCopyMemory));
+    }
     return super.visitStaticGet(node);
   }
 
@@ -110,5 +124,6 @@ class ConstantEvaluator extends kernel.ConstantEvaluator
       node == _dartInternalMinifyGetter ||
       node == _dartInternalOmitErrorDetailsGetter ||
       node == _dartInternalDeferredLoadingEnabled ||
-      node == _dartInternalDeferredLoadingViaEmbedderLoadId;
+      node == _dartInternalDeferredLoadingViaEmbedderLoadId ||
+      node == _dartInternalUseInModuleCopyMemory;
 }

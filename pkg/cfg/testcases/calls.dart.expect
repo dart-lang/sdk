@@ -39,7 +39,6 @@ B0 = EntryBlock()
 B0 = EntryBlock()
   v4 = Constant(1)
   v7 = Constant(null)
-  Parameter(this)
   v2 = Parameter(a)
   v5 = BinaryIntOp +(v2, v4)
   DirectCall print(v5)
@@ -65,13 +64,10 @@ B0 = EntryBlock()
 
 --- C.
 B0 = EntryBlock()
-  Constant(1)
   v16 = Constant(null)
-  Constant(-1)
   v1 = Parameter(this)
   v2 = Parameter(x)
   v3 = Parameter(y)
-  TypeParameters(v1)
   StoreInstanceField(C.x, v1, v2)
   StoreInstanceField(C.y, v1, v3)
   DirectCall Object.(v1)
@@ -81,9 +77,7 @@ B0 = EntryBlock()
 B0 = EntryBlock()
   v6 = Constant(2)
   v9 = Constant(null)
-  v1 = Parameter(this)
   v2 = Parameter(a)
-  TypeParameters(v1)
   v7 = BinaryIntOp +(v2, v6)
   DirectCall print(v7)
   Return(v9)
@@ -92,7 +86,6 @@ B0 = EntryBlock()
 B0 = EntryBlock()
   v6 = Constant(2)
   v1 = Parameter(this)
-  TypeParameters(v1)
   v5 = InterfaceCall getter C.x(v1)
   v7 = BinaryIntOp +(v5, v6)
   Return(v7)
@@ -103,7 +96,6 @@ B0 = EntryBlock()
   v10 = Constant(null)
   v1 = Parameter(this)
   v2 = Parameter(b)
-  TypeParameters(v1)
   v8 = BinaryIntOp +(v2, v7)
   InterfaceCall setter C.y(v1, v8)
   Return(v10)
@@ -111,25 +103,21 @@ B0 = EntryBlock()
 --- C.m4
 B0 = EntryBlock()
   v9 = Constant(null)
-  v1 = Parameter(#functionTypeParameters)
   v2 = Parameter(this)
   v3 = Parameter(x)
-  TypeParameters(v1)
-  v7 = TypeParameters(v2)
-  TypeCast(v3, v7, v9, C.T%)
+  v5 = TypeParameters(v2)
+  TypeCast(v3, v5, v9, C.T%)
   Return(v9)
 
 --- getter C.x
 B0 = EntryBlock()
   v1 = Parameter(this)
-  TypeParameters(v1)
   v5 = LoadInstanceField(C.x, v1)
   Return(v5)
 
 --- getter C.y
 B0 = EntryBlock()
   v1 = Parameter(this)
-  TypeParameters(v1)
   v5 = LoadInstanceField(C.y, v1)
   Return(v5)
 
@@ -138,7 +126,6 @@ B0 = EntryBlock()
   v8 = Constant(null)
   v1 = Parameter(this)
   v2 = Parameter(#value)
-  TypeParameters(v1)
   StoreInstanceField(C.y, v1, v2)
   Return(v8)
 
@@ -151,23 +138,18 @@ B0 = EntryBlock()
 
 --- M.m1
 B0 = EntryBlock()
-  Parameter(this)
   Unreachable(message: "Original instance members of mixins should not be called.")
 
 --- getter M.m2
 B0 = EntryBlock()
-  Parameter(this)
   Unreachable(message: "Original instance members of mixins should not be called.")
 
 --- setter M.m3
 B0 = EntryBlock()
-  Parameter(this)
-  Parameter(value)
   Unreachable(message: "Original instance members of mixins should not be called.")
 
 --- M.abstractSuperCalls
 B0 = EntryBlock()
-  Parameter(this)
   Unreachable(message: "Original instance members of mixins should not be called.")
 
 --- E.
@@ -180,20 +162,16 @@ B0 = EntryBlock()
 --- E.m1
 B0 = EntryBlock()
   v2 = Constant(null)
-  Parameter(this)
   Return(v2)
 
 --- getter E.m2
 B0 = EntryBlock()
   v2 = Constant(3)
-  Parameter(this)
   Return(v2)
 
 --- setter E.m3
 B0 = EntryBlock()
   v3 = Constant(null)
-  Parameter(this)
-  Parameter(value)
   Return(v3)
 
 --- F.
@@ -260,20 +238,16 @@ B0 = EntryBlock()
 --- _F&E&M.m1
 B0 = EntryBlock()
   v2 = Constant(null)
-  Parameter(this)
   Return(v2)
 
 --- getter _F&E&M.m2
 B0 = EntryBlock()
   v2 = Constant(2)
-  Parameter(this)
   Return(v2)
 
 --- setter _F&E&M.m3
 B0 = EntryBlock()
   v3 = Constant(null)
-  Parameter(this)
-  Parameter(value)
   Return(v3)
 
 --- _F&E&M.abstractSuperCalls
@@ -382,19 +356,27 @@ B0 = EntryBlock()
 
 --- closure FunctionDeclaration(void func3(int x) => print(x);) at closureCalls
 B0 = EntryBlock()
-  Parameter(#closure)
   v2 = Parameter(x)
   v4 = DirectCall print(v2)
   Return(v4)
 
 --- closure FunctionDeclaration(void func4<T extends Object?>(T% x) => print(x);) at closureCalls
-B0 = EntryBlock()
+B0 = EntryBlock() dominates:(B5, B8, B4)
+  v10 = Constant(#unset-type-args)
   v1 = Parameter(#functionTypeParameters)
-  Parameter(#closure)
+  v2 = Parameter(#closure)
   v3 = Parameter(x)
-  TypeParameters(v1)
-  v7 = DirectCall print(v3)
-  Return(v7)
+  v11 = Comparison ==(v1, v10)
+  Branch(v11, true: B4, false: B5)
+B4 = TargetBlock() idom:B0
+  v14 = LoadInstanceField(#closure-field[0], v2)
+  Comparison ==(v14, v10)
+  Goto(B8)
+B5 = TargetBlock() idom:B0
+  Goto(B8)
+B8 = JoinBlock(B5, B4) idom:B0
+  v26 = DirectCall print(v3)
+  Return(v26)
 
 --- closure FunctionExpression(Null () {
   print("hey");
@@ -402,7 +384,6 @@ B0 = EntryBlock()
 B0 = EntryBlock()
   v2 = Constant("hey")
   v4 = Constant(null)
-  Parameter(#closure)
   DirectCall print(v2)
   Return(v4)
 

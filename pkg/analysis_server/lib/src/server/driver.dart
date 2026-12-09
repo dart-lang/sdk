@@ -5,7 +5,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:math';
 
 import 'package:analysis_server/protocol/protocol_constants.dart'
     show PROTOCOL_VERSION;
@@ -13,12 +12,10 @@ import 'package:analysis_server/src/analytics/analytics_manager.dart';
 import 'package:analysis_server/src/context_manager.dart';
 import 'package:analysis_server/src/legacy_analysis_server.dart';
 import 'package:analysis_server/src/lsp/lsp_socket_server.dart';
-import 'package:analysis_server/src/server/crash_reporting.dart';
 import 'package:analysis_server/src/server/crash_reporting_attachments.dart';
 import 'package:analysis_server/src/server/detachable_filesystem_manager.dart';
 import 'package:analysis_server/src/server/dev_server.dart';
 import 'package:analysis_server/src/server/diagnostic_server.dart';
-import 'package:analysis_server/src/server/error_notifier.dart';
 import 'package:analysis_server/src/server/features.dart';
 import 'package:analysis_server/src/server/http_server.dart';
 import 'package:analysis_server/src/server/isolate_analysis_server.dart';
@@ -28,15 +25,17 @@ import 'package:analysis_server/src/server/stdio_server.dart';
 import 'package:analysis_server/src/services/correction/assist_internal.dart';
 import 'package:analysis_server/src/services/correction/fix_internal.dart';
 import 'package:analysis_server/src/services/perf_witness/perf_witness.dart';
+import 'package:analysis_server/src/session_logger/crash_reporting_session_listener.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
+import 'package:analysis_server/src/session_logger/session_listener_adaptor.dart';
 import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/user_notifying_session_listener.dart';
 import 'package:analysis_server/src/socket_server.dart';
 import 'package:analysis_server/src/status/performance_logger.dart';
 import 'package:analysis_server/src/utilities/env.dart' as env;
 import 'package:analysis_server/src/utilities/request_statistics.dart';
 import 'package:analysis_server/starter.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
-import 'package:analyzer/instrumentation/file_instrumentation.dart';
-import 'package:analyzer/instrumentation/instrumentation.dart';
 import 'package:analyzer/src/dart/sdk/sdk.dart';
 import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/generated/sdk.dart';
@@ -158,7 +157,7 @@ class Driver implements ServerStarter {
   /// Flag to disable the persistent byte store.
   static const String disableFileByteStoreOption = 'disable-file-byte-store';
 
-  /// The name of the flag to use the experimental single-file byte store.
+  /// The name of the flag to use the single-file byte store (on by default).
   static const String useSingleFileByteStoreOption =
       'use-single-file-byte-store';
 
@@ -166,6 +165,12 @@ class Driver implements ServerStarter {
   static const String withFineDependenciesOption = 'with-fine-dependencies';
 
   static const String pluginsFlag = 'plugins';
+
+  static const String trustPluginsFlag = 'trust-plugins';
+
+  static const String alwaysTrustPluginsFlag = 'always-trust-plugins';
+
+  static const String neverTrustPluginsFlag = 'never-trust-plugins';
 
   /// The builder for attachments that should be included into crash reports.
   CrashReportingAttachmentsBuilder crashReportingAttachmentsBuilder =
@@ -175,11 +180,8 @@ class Driver implements ServerStarter {
   /// available.
   DetachableFileSystemManager? detachableFileSystemManager;
 
-  /// The instrumentation service that is to be used by the analysis server.
-  late final InstrumentationService _instrumentationService;
-
   /// The session logger.
-  late final SessionLogger _sessionLogger;
+  late final SessionListener _sessionListener;
 
   /// Use the given command-line [arguments] to start this server.
   ///
@@ -240,7 +242,16 @@ class Driver implements ServerStarter {
     var sdkConfig = SdkConfiguration.readFromSdk();
     analysisServerOptions.configurationOverrides = sdkConfig;
 
-    analysisServerOptions.usePlugins = results.flag(pluginsFlag);
+    analysisServerOptions.usePlugins = results.wasParsed(pluginsFlag)
+        ? results.flag(pluginsFlag)
+        : null;
+    analysisServerOptions.trustPlugins = results.flag(trustPluginsFlag);
+    analysisServerOptions.alwaysTrustPlugins = results.flag(
+      alwaysTrustPluginsFlag,
+    );
+    analysisServerOptions.neverTrustPlugins = results.flag(
+      neverTrustPluginsFlag,
+    );
 
     var defaultSdkPath = _getSdkPath(results);
     var dartSdkManager = DartSdkManager(defaultSdkPath);
@@ -252,25 +263,22 @@ class Driver implements ServerStarter {
 
     // Create the analytics manager.
 
-    var tool =
-        env.topLevelTool ??
-        switch (clientId) {
-          'VS-Code' || 'VS-Code-Remote' => DashTool.vscodePlugins,
-          'IntelliJ-IDEA' => DashTool.intellijPlugins,
-          'Android-Studio' => DashTool.androidStudioPlugins,
-          _ => null,
-        };
+    // The analysis server is a shared component, so it is reported as the
+    // leaf tool. unified_analytics resolves the root tool (the IDE) from
+    // `DASH__TOOL`, falling back to the tool identified by the client id for
+    // IDE plugins that don't set `DASH__TOOL`. If no root tool can be
+    // resolved, `Analytics` returns a `NoOpAnalytics`.
+    var fallbackRootTool = env.fallbackRootToolForClientId(clientId);
 
     // Analytics (legacy, and unified).
     var disableAnalyticsForSession =
-        tool == null ||
         areAnalyticsSuppressed() ||
         results.flag(suppressAnalyticsFlag) ||
         results.wasParsed(trainUsingOption);
 
     var analytics = disableAnalyticsForSession
         ? NoOpAnalytics()
-        : _createAnalytics(defaultSdk, defaultSdkPath, tool);
+        : _createAnalytics(defaultSdk, defaultSdkPath, fallbackRootTool);
     var analyticsManager = AnalyticsManager(analytics);
 
     bool shouldSendCallback() {
@@ -319,50 +327,41 @@ class Driver implements ServerStarter {
       clientVersion: analysisServerOptions.clientVersion,
     );
 
-    // Initialize the instrumentation service.
-    var logFilePath =
+    // Initialize the session listeners.
+    var allSessionListeners = <SessionListener>[];
+
+    allSessionListeners.add(CrashReportingSessionListener(crashReportSender));
+
+    var errorListener = UserNotifyingSessionListener();
+    allSessionListeners.add(errorListener);
+
+    // We should remove the options used to specify the "protocolTrafficLog",
+    // but until we do we treat them as aliases for the 'session-log' option.
+    var sessionLogFilePath =
+        results.option(sessionLogOption) ??
         results.option(protocolTrafficLogOption) ??
         results.option(protocolTrafficLogAliasOption);
-    var allInstrumentationServices = <InstrumentationService>[];
-    if (logFilePath != null) {
-      _rollLogFiles(logFilePath, 5);
-      allInstrumentationServices.add(
-        InstrumentationLogAdapter(
-          FileInstrumentationLogger(logFilePath),
-          watchEventExclusionFiles: {logFilePath},
-        ),
-      );
-    }
-
-    var errorNotifier = ErrorNotifier();
-    allInstrumentationServices.add(errorNotifier);
-    allInstrumentationServices.add(
-      CrashReportingInstrumentation(crashReportSender),
+    var sessionLogger = _sessionListener = SessionLogger(
+      filePath: sessionLogFilePath,
     );
-    _instrumentationService = MulticastInstrumentationService(
-      allInstrumentationServices,
-    );
-
-    // Initialize the session logging service.
-    var sessionLogFilePath = results.option(sessionLogOption);
-    _sessionLogger = SessionLogger(filePath: sessionLogFilePath);
-    _sessionLogger.normalizer.addReplacementsForPath(
+    sessionLogger.normalizer.addReplacementsForPath(
       defaultSdkPath,
       'dartSdkRoot',
     );
+    if (sessionLogFilePath != null) {
+      _rollLogFiles(sessionLogFilePath, 5);
+    }
+    var instrumentationService = SessionListenerAdaptor(_sessionListener);
+    AnalysisEngine.instance.instrumentationService = instrumentationService;
 
     // Log the command-line.
-    _instrumentationService.logVersion(
-      results.option(trainUsingOption) != null
-          ? 'training-0'
-          : _readUuid(_instrumentationService, _sessionLogger),
-      analysisServerOptions.clientId ?? '',
-      analysisServerOptions.clientVersion ?? '',
-      PROTOCOL_VERSION,
-      defaultSdk.languageVersion.toString(),
+    _sessionListener.logCommandLine(arguments: arguments);
+    // TODO(brianwilkerson): The protocol version information can be removed
+    //  when we stop supporting the legacy protocol.
+    _sessionListener.logInfo(
+      'protocolVersion: $PROTOCOL_VERSION, '
+      'defaultLanguageVersion: ${defaultSdk.languageVersion.toString()}',
     );
-    AnalysisEngine.instance.instrumentationService = _instrumentationService;
-    _sessionLogger.logCommandLine(arguments: arguments);
 
     int? diagnosticServerPort;
     var portValue =
@@ -391,9 +390,9 @@ class Driver implements ServerStarter {
     // implement the debouncing when it hasn't been disabled.
     // var disableDebouncing = results[DISABLE_STATUS_NOTIFICATION_DEBOUNCING] as bool;
 
-    var environment = env.map(
-      tool: tool,
-      suppressAnalytics: disableAnalyticsForSession,
+    var environment = getEnvironment(
+      currentTool: DashTool.analysisServer,
+      suppressAnalytics: analytics is NoOpAnalytics,
     );
 
     if (analysisServerOptions.useLanguageServerProtocol) {
@@ -407,10 +406,9 @@ class Driver implements ServerStarter {
         analysisServerOptions,
         dartSdkManager,
         analyticsManager,
-        _instrumentationService,
-        _sessionLogger,
+        _sessionListener,
         diagnosticServerPort,
-        errorNotifier,
+        errorListener,
         performanceLogger,
         environment,
       );
@@ -422,11 +420,10 @@ class Driver implements ServerStarter {
         dartSdkManager,
         analyticsManager,
         crashReportingAttachmentsBuilder,
-        _instrumentationService,
-        _sessionLogger,
+        _sessionListener,
         RequestStatisticsHelper(),
         diagnosticServerPort,
-        errorNotifier,
+        errorListener,
         sendPort,
         performanceLogger,
         environment,
@@ -446,11 +443,10 @@ class Driver implements ServerStarter {
     DartSdkManager dartSdkManager,
     AnalyticsManager analyticsManager,
     CrashReportingAttachmentsBuilder crashReportingAttachmentsBuilder,
-    InstrumentationService instrumentationService,
-    SessionLogger sessionLogger,
+    SessionListener sessionListener,
     RequestStatisticsHelper requestStatistics,
     int? diagnosticServerPort,
-    ErrorNotifier errorNotifier,
+    UserNotifyingSessionListener errorListener,
     SendPort? sendPort,
     PerformanceLogger? performanceLogger,
     Map<String, String>? environment,
@@ -479,8 +475,7 @@ class Driver implements ServerStarter {
       analysisServerOptions,
       dartSdkManager,
       crashReportingAttachmentsBuilder,
-      instrumentationService,
-      sessionLogger,
+      sessionListener,
       requestStatistics,
       diagnosticServer,
       analyticsManager,
@@ -525,8 +520,9 @@ class Driver implements ServerStarter {
         if (exitCode != 0) exit(exitCode);
 
         diagnosticServer.httpServer.close();
-        await instrumentationService.shutdown();
-        unawaited(socketServer.analysisServer!.shutdown());
+
+        // Close the byte store, so that Windows can delete its files.
+        await socketServer.analysisServer!.shutdown();
 
         try {
           tempDriverDir.deleteSync(recursive: true);
@@ -538,8 +534,7 @@ class Driver implements ServerStarter {
       }();
     } else {
       capture(
-        instrumentationService,
-        sessionLogger,
+        sessionListener,
         () {
           Future<void> serveResult;
           if (sendPort == null) {
@@ -549,13 +544,12 @@ class Driver implements ServerStarter {
             var isolateAnalysisServer = IsolateAnalysisServer(socketServer);
             serveResult = isolateAnalysisServer.serveIsolate(sendPort);
           }
-          errorNotifier.server = socketServer.analysisServer;
+          errorListener.server = socketServer.analysisServer;
           if (results.flag(disableSilentAnalysisExceptionsOption)) {
-            errorNotifier.sendSilentExceptionsToClient = true;
+            errorListener.sendSilentExceptionsToClient = true;
           }
-          serveResult.then((_) async {
+          serveResult.then((_) {
             diagnosticServer.httpServer.close();
-            await instrumentationService.shutdown();
             unawaited(socketServer.analysisServer!.shutdown());
             if (sendPort == null) exit(0);
           });
@@ -572,15 +566,14 @@ class Driver implements ServerStarter {
     AnalysisServerOptions analysisServerOptions,
     DartSdkManager dartSdkManager,
     AnalyticsManager analyticsManager,
-    InstrumentationService instrumentationService,
-    SessionLogger sessionLogger,
+    SessionListener sessionListener,
     int? diagnosticServerPort,
-    ErrorNotifier errorNotifier,
+    UserNotifyingSessionListener errorListener,
     PerformanceLogger? performanceLogger,
     Map<String, String>? environment,
   ) {
     var capture = args.flag(disableServerExceptionHandlingOption)
-        ? (_, _, Function f, {void Function(String)? print}) => f()
+        ? (_, Function f, {void Function(String)? print}) => f()
         : _captureExceptions;
 
     linter.registerLintRules();
@@ -594,8 +587,7 @@ class Driver implements ServerStarter {
       diagnosticServer,
       analyticsManager,
       dartSdkManager,
-      instrumentationService,
-      sessionLogger,
+      sessionListener,
       detachableFileSystemManager,
       performanceLogger,
       environment: environment,
@@ -606,12 +598,12 @@ class Driver implements ServerStarter {
       diagnosticServer.startOnPort(diagnosticServerPort);
     }
 
-    capture(instrumentationService, sessionLogger, () {
+    capture(sessionListener, () {
       var stdioServer = LspStdioAnalysisServer(socketServer);
       var serveResult = stdioServer.serveStdio();
-      errorNotifier.server = socketServer.analysisServer;
+      errorListener.server = socketServer.analysisServer;
       if (args.flag(disableSilentAnalysisExceptionsOption)) {
-        errorNotifier.sendSilentExceptionsToClient = true;
+        errorListener.sendSilentExceptionsToClient = true;
       }
       serveResult.then((_) {
         // Only shutdown the server and exit if the server is not already
@@ -626,11 +618,10 @@ class Driver implements ServerStarter {
 
   /// Execute the given [callback] within a zone that will capture any unhandled
   /// exceptions and both report them to the client and send them to the given
-  /// instrumentation [service]. If a [print] function is provided, then also
+  /// [sessionListener]. If a [print] function is provided, then also
   /// capture any data printed by the callback and redirect it to the function.
   void _captureExceptions(
-    InstrumentationService service,
-    SessionLogger sessionLogger,
+    SessionListener sessionListener,
     void Function() callback, {
     void Function(String line)? print,
   }) {
@@ -641,8 +632,10 @@ class Driver implements ServerStarter {
       Object exception,
       StackTrace stackTrace,
     ) {
-      service.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
+      sessionListener.logException(
+        exception: exception,
+        stackTrace: stackTrace,
+      );
       throw exception;
     }
 
@@ -661,10 +654,13 @@ class Driver implements ServerStarter {
   }
 
   /// Create the `Analytics` instance to be used to report analytics.
+  ///
+  /// The analysis server is reported as the leaf tool. The [fallbackRootTool]
+  /// is used as the root tool when `DASH__TOOL` doesn't name a valid tool.
   Analytics _createAnalytics(
     DartSdk dartSdk,
     String dartSdkPath,
-    DashTool tool,
+    DashTool? fallbackRootTool,
   ) {
     // TODO(brianwilkerson): Find out whether there's a way to get the channel
     //  without running `flutter channel`.
@@ -682,7 +678,8 @@ class Driver implements ServerStarter {
       // If we can't read the file, ignore it.
     }
     return Analytics(
-      tool: tool,
+      tool: DashTool.analysisServer,
+      fallbackRootTool: fallbackRootTool,
       dartVersion: dartSdk.sdkVersion,
       // flutterChannel: '',
       flutterVersion: flutterVersion,
@@ -696,13 +693,6 @@ class Driver implements ServerStarter {
       resourceProvider,
       resourceProvider.getFolder(defaultSdkPath),
     );
-  }
-
-  /// Constructs a uuid combining the current date and a random integer.
-  String _generateUuidString() {
-    var millisecondsSinceEpoch = DateTime.now().millisecondsSinceEpoch;
-    var random = Random().nextInt(0x3fffffff);
-    return '$millisecondsSinceEpoch$random';
   }
 
   /// Return a list of the known command-line arguments that were parsed when
@@ -782,41 +772,6 @@ class Driver implements ServerStarter {
     print('');
     print('Supported flags are:');
     print(parser.usage);
-  }
-
-  /// Read the UUID from disk, generating and storing a new one if necessary.
-  String _readUuid(
-    InstrumentationService service,
-    SessionLogger sessionLogger,
-  ) {
-    var instrumentationLocation = PhysicalResourceProvider.INSTANCE
-        .getStateLocation('.instrumentation');
-    if (instrumentationLocation == null) {
-      return _generateUuidString();
-    }
-    var uuidFile = File(instrumentationLocation.getChild('uuid.txt').path);
-    try {
-      if (uuidFile.existsSync()) {
-        var uuid = uuidFile.readAsStringSync();
-        if (uuid.length > 5) {
-          return uuid;
-        }
-      }
-    } catch (exception, stackTrace) {
-      service.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
-    }
-    var uuid = _generateUuidString();
-    try {
-      uuidFile.parent.createSync(recursive: true);
-      uuidFile.writeAsStringSync(uuid);
-    } catch (exception, stackTrace) {
-      service.logException(exception, stackTrace);
-      sessionLogger.logException(exception: exception, stackTrace: stackTrace);
-      // Slightly alter the uuid to indicate it was not persisted
-      uuid = 'temp-$uuid';
-    }
-    return uuid;
   }
 
   /// Create and return the parser used to parse the command-line arguments.
@@ -976,7 +931,11 @@ class Driver implements ServerStarter {
     );
     parser.addFlag(
       useSingleFileByteStoreOption,
-      help: 'Use the experimental single-file persistent byte store.',
+      help:
+          'Use the single-file persistent byte store. Use '
+          '--no-$useSingleFileByteStoreOption to fall back to the '
+          'file-per-entry byte store.',
+      defaultsTo: true,
       hide: true,
     );
     parser.addFlag(
@@ -1007,7 +966,31 @@ class Driver implements ServerStarter {
     parser.addFlag(
       pluginsFlag,
       help: 'Use analyzer plugins',
-      defaultsTo: true,
+      defaultsTo: null,
+      hide: true,
+    );
+    parser.addFlag(
+      trustPluginsFlag,
+      help:
+          'Trust and run the analyzer plugins specified in analysis options, '
+          'with their current contents.',
+      negatable: false,
+      hide: true,
+    );
+    parser.addFlag(
+      alwaysTrustPluginsFlag,
+      help:
+          'Always trust and run the analyzer plugins specified in analysis '
+          'options.',
+      negatable: false,
+      hide: true,
+    );
+    parser.addFlag(
+      neverTrustPluginsFlag,
+      help:
+          'Never trust or run the analyzer plugins specified in analysis '
+          'options.',
+      negatable: false,
       hide: true,
     );
     parser.addFlag(

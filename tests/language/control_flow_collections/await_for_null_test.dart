@@ -9,13 +9,13 @@ void main() async {
   var a = <int>[await for (var i in nullStream) 1];
   //                                ^^^^^^^^^^
   // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-  // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+  // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
   var b = <int, int>{await for (var i in nullStream) 1: 1};
   //                                     ^^^^^^^^^^
   // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-  // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+  // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
   var c = <int>{await for (var i in nullStream) 1};
   //                                ^^^^^^^^^^
   // [analyzer] COMPILE_TIME_ERROR.UNCHECKED_USE_OF_NULLABLE_VALUE
-  // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>'.
+  // [cfe] The type 'Stream<int>?' used in the 'for' loop must implement 'Stream<dynamic>', but it can be 'null'.
 }

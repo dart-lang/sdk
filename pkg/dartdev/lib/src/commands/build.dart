@@ -6,7 +6,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart' hide Sanitizer;
-import 'package:dart2native/dart2native.dart' show markExecutable;
+import 'package:dart2native/dart2native.dart'
+    show hasCliBundleNote, markExecutable, writeCliBundleExecutable;
 import 'package:dart2native/generate.dart';
 import 'package:dartdev/src/commands/compile.dart';
 import 'package:dartdev/src/experiments.dart';
@@ -62,8 +63,6 @@ class BuildCliSubcommand extends CompileSubcommandCommand {
 
   static const String cmdName = 'cli';
 
-  static final OS targetOS = OS.current;
-  static final bool busyBoxStyle = targetOS == OS.linux;
   late final List<File> entryPoints;
 
   final bool dataAssetsExperimentEnabled;
@@ -96,7 +95,12 @@ bundle/
   bin/
     <executables>
   lib/
-    <dynamic libraries>''',
+    <dynamic libraries>
+
+Deploy the entire bundle and preserve its directory structure. Executables in
+bin/ are not guaranteed to run without the other files in the bundle, even for
+applications without native dependencies. The internal bundle layout can change
+between SDK versions.''',
          verbose,
        ) {
     final binDirectory = Directory.fromUri(
@@ -205,9 +209,8 @@ then that is used instead.''',
   Future<int> run() async {
     final args = argResults!;
     final sanitizer = Sanitizer.fromString(args.option('target-sanitizer'))!;
-    final targetRuntime = busyBoxStyle
-        ? sdk.dartCliRuntimeFor(sanitizer: sanitizer.name)
-        : sdk.dartAotRuntimeFor(sanitizer: sanitizer.name);
+    final crossTarget = crossCompilationTarget(args);
+    final targetRuntime = sdk.dartAotRuntimeFor(sanitizer: sanitizer.name);
     if (!checkArtifactExists(sdk.genKernelSnapshot) ||
         !checkArtifactExists(sdk.genSnapshot) ||
         !checkArtifactExists(targetRuntime) ||
@@ -218,7 +221,6 @@ then that is used instead.''',
     var genSnapshotBinary = sdk.genSnapshot;
     var dartAotRuntimeBinary = targetRuntime;
 
-    final crossTarget = crossCompilationTarget(args);
     if (crossTarget != null) {
       if (!CompileSubcommandCommand.supportedTargetPlatforms.contains(
         crossTarget,
@@ -336,6 +338,31 @@ then that is used instead.''',
     );
   }
 
+  /// Whether the executables of a bundle for [target] are copies of (or links
+  /// to) `dartaotruntime` with an enabled `.note.dart.cli` ELF note that loads
+  /// `lib/libdartaot<name>.so`, instead of self-contained executables with
+  /// appended snapshots.
+  ///
+  /// Only used when targeting Linux: ELF binaries carry no embedded code
+  /// signature, whereas patching `dartaotruntime` in place on macOS
+  /// (`LC_CODE_SIGNATURE`) or Windows (Authenticode) would invalidate its
+  /// signature without re-signing (and macOS dynamic library load paths would
+  /// also require `install_name_tool`).
+  ///
+  /// On Windows hosts, creating symlinks for multiple executables targeting
+  /// Linux requires elevated privileges or Developer Mode, so multi-executable
+  /// Linux bundles fall back to self-contained executables there. Cross-builds
+  /// using an older cached `dartaotruntime` without `.note.dart.cli` also fall
+  /// back to self-contained executables.
+  static bool _isBusyBoxStyle(
+    Target target, {
+    required int executableCount,
+    required String dartAotRuntimePath,
+  }) =>
+      target.os == OS.linux &&
+      (!Platform.isWindows || executableCount <= 1) &&
+      hasCliBundleNote(dartAotRuntimePath);
+
   /// Builds [executables] into an app bundle under [outputUri].
   ///
   /// Status output (other than errors) is suppressed when [verbosity] is
@@ -364,6 +391,14 @@ then that is used instead.''',
     () async {
       final resolvedTarget = target ?? Target.current;
       final targetOS = resolvedTarget.os;
+      final resolvedDartAotRuntime =
+          dartAotRuntimePath ??
+          sdk.dartAotRuntimeFor(sanitizer: sanitizer.name);
+      final busyBoxStyle = _isBusyBoxStyle(
+        resolvedTarget,
+        executableCount: executables.length,
+        dartAotRuntimePath: resolvedDartAotRuntime,
+      );
       if (executables.length >= 2) {
         if (recordUseEnabled) {
           // Multiple entry points can lead to multiple different tree-shakings.
@@ -517,11 +552,7 @@ then that is used instead.''',
               : null;
           final generator = KernelGenerator(
             genSnapshot: genSnapshotPath ?? sdk.genSnapshot,
-            targetDartAotRuntime:
-                dartAotRuntimePath ??
-                sdk.dartAotRuntimeFor(
-                  sanitizer: sanitizer.name,
-                ),
+            targetDartAotRuntime: resolvedDartAotRuntime,
             kind: busyBoxStyle ? Kind.aot : Kind.exe,
             sourceFile: e.sourceEntryPoint.toFilePath(),
             outputFile: (outputSnapshotUri ?? outputExeUri).toFilePath(),
@@ -617,10 +648,16 @@ then that is used instead.''',
 
           if (busyBoxStyle) {
             if (first) {
-              await File(
-                sdk.dartCliRuntimeFor(sanitizer: sanitizer.name),
-              ).copy(outputExeUri.toFilePath());
-              await markExecutable(outputExeUri.toFilePath());
+              await writeCliBundleExecutable(
+                resolvedDartAotRuntime,
+                outputExeUri.toFilePath(),
+                fallbackSnapshotRelativePath: executables.length == 1
+                    ? '../lib/${_linuxAotSnapshotFileName(e.name)}'
+                    : null,
+              );
+              if (Platform.isLinux || Platform.isMacOS) {
+                await markExecutable(outputExeUri.toFilePath());
+              }
             } else {
               await Link.fromUri(
                 outputExeUri,

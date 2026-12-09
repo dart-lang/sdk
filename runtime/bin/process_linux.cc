@@ -970,7 +970,8 @@ int Process::Exec(Namespace* namespc,
                   intptr_t arguments_length,
                   const char* working_directory,
                   char* errmsg,
-                  intptr_t errmsg_len) {
+                  intptr_t errmsg_len,
+                  int* exit_code) {
   if (working_directory != nullptr &&
       !Directory::SetCurrent(namespc, working_directory)) {
     Utils::StrError(errno, errmsg, errmsg_len);

@@ -141,6 +141,10 @@ abstract class ContextResolutionTest
   /// Optional summaries to provide for the collection.
   List<File>? librarySummaryFiles;
 
+  /// Optional package config file to use for all context roots, instead of
+  /// the package config files found for them.
+  File? packageConfigFile;
+
   AnalyzerStatePrinterConfiguration analyzerStatePrinterConfiguration =
       AnalyzerStatePrinterConfiguration();
 
@@ -174,6 +178,7 @@ abstract class ContextResolutionTest
       sdkPath: sdkRoot.path,
       sdkSummaryPath: sdkSummaryFile?.path,
       librarySummaryPaths: librarySummaryFiles?.map((e) => e.path).toList(),
+      packageConfigFile: packageConfigFile?.path,
       drainStreams: false,
       withFineDependencies: withFineDependencies,
     );

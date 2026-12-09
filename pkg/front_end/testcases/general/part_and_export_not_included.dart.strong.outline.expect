@@ -1,0 +1,19 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/part_and_export_not_included.dart:5:6: Error: Can't use 'pkg/front_end/testcases/general/part_and_export_not_included_lib1.dart' as a part, because it has no 'part of' declaration.
+// part "part_and_export_not_included_lib1.dart";
+//      ^
+//
+import self as self;
+
+part part_and_export_not_included_lib1.dart /* not included */;
+static method mainFile() → void
+  ;
+
+library;
+import self as self2;
+
+static method lib2() → void
+  ;

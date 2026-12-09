@@ -6377,7 +6377,7 @@ V1: FunctionExpressionInvocation
 
   test_hasReceiver_instance_Function_call_localVariable() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-void f(Function getFunction()) {
+void f(Function Function() getFunction) {
   Function foo = getFunction();
 
   foo.call(0);
@@ -6390,7 +6390,7 @@ ReceiverMethodInvocation
   receiver: UnqualifiedNameExpression
     name: foo
     resolution: VariableReadResolution
-      element: foo@44
+      element: foo@53
       type: Function
     staticType: Function
   operator: .
@@ -6409,7 +6409,7 @@ ReceiverMethodInvocation
 V1: MethodInvocation
   target: SimpleIdentifier
     token: foo
-    element: foo@44
+    element: foo@53
     staticType: Function
   operator: .
   methodName: SimpleIdentifier
@@ -7604,6 +7604,168 @@ V1: MethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   staticInvokeType: void Function()
+  staticType: void
+''');
+  }
+
+  test_hasReceiver_interfaceType_inheritedMethod_combinedSignature_covariance() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+abstract class A {
+  void foo(covariant int x);
+}
+
+class B {
+  void foo(num x) {}
+}
+
+class C extends B implements A {}
+
+void f(C c) {
+  c.foo(0);
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: c
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::c
+      type: C
+    staticType: C
+  operator: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: CombinedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::B::@method::foo::@formalParameter::x
+          type: num
+          isCovariant: true
+        staticType: int
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: CombinedMethodElementImpl
+      baseElement: <testLibrary>::@class::B::@method::foo
+      owner: <testLibrary>::@class::C
+    invokeType: void Function(num)
+    type: void
+  staticType: void
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: c
+    element: <testLibrary>::@function::f::@formalParameter::c
+    staticType: C
+  operator: .
+  methodName: SimpleIdentifier
+    token: foo
+    element: CombinedMethodElementImpl
+      baseElement: <testLibrary>::@class::B::@method::foo
+      owner: <testLibrary>::@class::C
+    staticType: void Function(num)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: CombinedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::B::@method::foo::@formalParameter::x
+          type: num
+          isCovariant: true
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: void Function(num)
+  staticType: void
+''');
+  }
+
+  test_hasReceiver_interfaceType_inheritedMethod_combinedSignature_covariance_generic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+abstract class A<T> {
+  void foo(covariant T x, T y);
+}
+
+class B<T> {
+  void foo(Object? x, T y) {}
+}
+
+class C<T> extends B<T> implements A<T> {}
+
+void f(C<int> c) {
+  c.foo(0, 1);
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: c
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::c
+      type: C<int>
+    staticType: C<int>
+  operator: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: CombinedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::B::@method::foo::@formalParameter::x
+          type: Object?
+          isCovariant: true
+        staticType: int
+      IntegerLiteral
+        literal: 1
+        correspondingParameter: CombinedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::B::@method::foo::@formalParameter::y
+          type: int
+        staticType: int
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: CombinedMethodElementImpl
+      baseElement: <testLibrary>::@class::B::@method::foo
+      owner: <testLibrary>::@class::C
+      substitution: {T: int}
+    invokeType: void Function(Object?, int)
+    type: void
+  staticType: void
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: c
+    element: <testLibrary>::@function::f::@formalParameter::c
+    staticType: C<int>
+  operator: .
+  methodName: SimpleIdentifier
+    token: foo
+    element: CombinedMethodElementImpl
+      baseElement: <testLibrary>::@class::B::@method::foo
+      owner: <testLibrary>::@class::C
+      substitution: {T: int}
+    staticType: void Function(Object?, int)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: CombinedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::B::@method::foo::@formalParameter::x
+          type: Object?
+          isCovariant: true
+        staticType: int
+      IntegerLiteral
+        literal: 1
+        correspondingParameter: CombinedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::B::@method::foo::@formalParameter::y
+          type: int
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: void Function(Object?, int)
   staticType: void
 ''');
   }
@@ -10681,10 +10843,55 @@ V1: MethodInvocation
 
   test_invalid_inDefaultValue_nullAware2() async {
     var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef void F({a = b?.foo()});
 //                ^
 // [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
 //                  ^
+// [diag.undefinedUnqualifiedNameReadNotFoundConstant] Undefined name 'b'.
+''');
+
+    var node = result.findNode.receiverMethodInvocation('?.foo()');
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: b
+    resolution: InvalidNamedReadResolution
+      recoveryElement: <null>
+    staticType: InvalidType
+  operator: ?.
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: b
+    element: <null>
+    staticType: InvalidType
+  operator: ?.
+  methodName: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_invalid_inDefaultValue_nullAware_genericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef F = void Function({Object? a = b?.foo()});
+//                                   ^
+// [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
+//                                     ^
 // [diag.undefinedUnqualifiedNameReadNotFoundConstant] Undefined name 'b'.
 ''');
 
@@ -12211,7 +12418,7 @@ main() {
     var node = result.findNode.cascade('A()..');
     assertResolvedNodeText(node, r'''
 CascadeExpression
-  target2: ConstructorInvocation
+  target2: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: A
@@ -12853,7 +13060,7 @@ void g() {
     assertResolvedNodeText(node, r'''
 ImplicitCallTearOff
   operand: ReceiverMethodInvocation
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference
           name: C2
@@ -13014,6 +13221,278 @@ V1: MethodInvocation
 ''');
   }
 
+  test_receiverMethod_parenthesizedExpression_dynamicTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A = dynamic;
+
+void f() {
+  (A).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: A
+        element: <testLibrary>::@typeAlias::A
+        type: dynamic
+          alias: <testLibrary>::@typeAlias::A
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: A
+        element: <testLibrary>::@typeAlias::A
+        type: dynamic
+          alias: <testLibrary>::@typeAlias::A
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_dynamicTypeAlias_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A<T> = dynamic;
+
+void f() {
+  (A<int>).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: dynamic
+          alias: <testLibrary>::@typeAlias::A
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: dynamic
+          alias: <testLibrary>::@typeAlias::A
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_functionTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef F = void Function();
+
+void f() {
+  (F).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: F
+        element: <testLibrary>::@typeAlias::F
+        type: void Function()
+          alias: <testLibrary>::@typeAlias::F
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: F
+        element: <testLibrary>::@typeAlias::F
+        type: void Function()
+          alias: <testLibrary>::@typeAlias::F
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_functionTypeAlias_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef F<T> = void Function(T);
+
+void f() {
+  (F<int>).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: F
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::F
+        type: void Function(int)
+          alias: <testLibrary>::@typeAlias::F
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: F
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::F
+        type: void Function(int)
+          alias: <testLibrary>::@typeAlias::F
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
   test_receiverMethod_parenthesizedExpression_neverAlias() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 typedef N = Never;
@@ -13078,6 +13557,142 @@ V1: MethodInvocation
 ''');
   }
 
+  test_receiverMethod_parenthesizedExpression_neverTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A = Never;
+
+void f() {
+  (A).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: A
+        element: <testLibrary>::@typeAlias::A
+        type: Never
+          alias: <testLibrary>::@typeAlias::A
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: A
+        element: <testLibrary>::@typeAlias::A
+        type: Never
+          alias: <testLibrary>::@typeAlias::A
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_neverTypeAlias_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A<T> = Never;
+
+void f() {
+  (A<int>).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: Never
+          alias: <testLibrary>::@typeAlias::A
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: Never
+          alias: <testLibrary>::@typeAlias::A
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
   test_receiverMethod_parenthesizedExpression_nullAware_null() async {
     var result = await resolveTestCode(r'''
 void f(Null a) {
@@ -13124,6 +13739,278 @@ V1: MethodInvocation
     rightParenthesis: )
   staticInvokeType: InvalidType
   staticType: InvalidType
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_recordTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef R = (int,);
+
+void f() {
+  (R).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: R
+        element: <testLibrary>::@typeAlias::R
+        type: (int,)
+          alias: <testLibrary>::@typeAlias::R
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: R
+        element: <testLibrary>::@typeAlias::R
+        type: (int,)
+          alias: <testLibrary>::@typeAlias::R
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_recordTypeAlias_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef R<T> = (T,);
+
+void f() {
+  (R<int>).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: R
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::R
+        type: (int,)
+          alias: <testLibrary>::@typeAlias::R
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: R
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::R
+        type: (int,)
+          alias: <testLibrary>::@typeAlias::R
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_voidTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A = void;
+
+void f() {
+  (A).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: A
+        element: <testLibrary>::@typeAlias::A
+        type: void
+          alias: <testLibrary>::@typeAlias::A
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: A
+        element: <testLibrary>::@typeAlias::A
+        type: void
+          alias: <testLibrary>::@typeAlias::A
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
+''');
+  }
+
+  test_receiverMethod_parenthesizedExpression_voidTypeAlias_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A<T> = void;
+
+void f() {
+  (A<int>).toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: TypeLiteral
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: void
+          alias: <testLibrary>::@typeAlias::A
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: ParenthesizedExpression
+    leftParenthesis: (
+    expression: TypeLiteral
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: void
+          alias: <testLibrary>::@typeAlias::A
+            typeArguments
+              int
+      staticType: Type
+    rightParenthesis: )
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
 ''');
   }
 
@@ -13232,7 +14119,7 @@ var x = C().id(0);
     var node = result.findNode.singleReceiverMethodInvocation;
     assertResolvedNodeText(node, r'''
 ReceiverMethodInvocation
-  receiver: ConstructorInvocation
+  receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
       typeReference: ConstructorTypeReference
         name: C
@@ -13293,6 +14180,52 @@ V1: MethodInvocation
   staticType: int
   typeArgumentTypes
     int
+''');
+  }
+
+  test_receiverMethod_typeParameter_typeLiteral() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f<T>() {
+  T.toString();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: TypeLiteral
+    type: NamedType
+      name: T
+      element: #E0 T
+      type: T
+    staticType: Type
+  operator: .
+  name: toString
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: dart:core::@class::Object::@method::toString
+    invokeType: String Function()
+    type: String
+  staticType: String
+V1: MethodInvocation
+  target: TypeLiteral
+    type: NamedType
+      name: T
+      element: #E0 T
+      type: T
+    staticType: Type
+  operator: .
+  methodName: SimpleIdentifier
+    token: toString
+    element: dart:core::@class::Object::@method::toString
+    staticType: String Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: String Function()
+  staticType: String
 ''');
   }
 

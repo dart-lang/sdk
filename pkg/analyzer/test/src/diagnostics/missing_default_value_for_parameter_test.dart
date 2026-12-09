@@ -413,6 +413,7 @@ class B implements A {
 
   test_fieldFormalParameter_functionTyped_named_optional() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   dynamic f;
   A(void this.f({int a, int? b}));
@@ -422,6 +423,7 @@ class A {
 
   test_fieldFormalParameter_functionTyped_positional_optional() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class A {
   dynamic f;
   A(void this.f([int a, int? b]));
@@ -633,24 +635,28 @@ void f(int? a) {}
 
   test_functionTypeAlias_named_optional() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef void F({int a, int? b});
 ''');
   }
 
   test_functionTypeAlias_positional_optional() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 typedef void F([int a, int? b]);
 ''');
   }
 
   test_functionTypedFormalParameter_named_optional() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f(void p({int a, int? b})) {}
 ''');
   }
 
   test_functionTypedFormalParameter_positional_optional() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 void f(void p([int a, int? b])) {}
 ''');
   }

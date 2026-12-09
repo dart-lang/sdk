@@ -181,6 +181,37 @@ class IncrementOrDecrementResolver {
     return fallback;
   }
 
+  /// Informs flow analysis of the write performed by [node], if its target
+  /// is a promotable variable.
+  void _recordWriteInFlowAnalysis(
+    IncrementOrDecrementExpressionImpl node, {
+    required bool isPrefix,
+    required InternalVariableElement? variableElement,
+    required TypeImpl operatorResultType,
+  }) {
+    if (variableElement is PromotableElementImpl) {
+      if (isPrefix) {
+        _typeAnalyzer.flowAnalysis.storeExpressionInfo(
+          node,
+          _typeAnalyzer.flowAnalysis.flow?.write(
+            node,
+            variableElement,
+            SharedTypeView(operatorResultType),
+            null,
+            offset: node.end,
+          ),
+        );
+      } else {
+        _typeAnalyzer.flowAnalysis.flow?.postIncDec(
+          node,
+          variableElement,
+          SharedTypeView(operatorResultType),
+          offset: node.operator.offset,
+        );
+      }
+    }
+  }
+
   void _resolveOperator(
     IncrementOrDecrementExpressionImpl node, {
     required bool isPrefix,
@@ -232,6 +263,21 @@ class IncrementOrDecrementResolver {
     _typeAnalyzer.checkWriteOfAssignedFinalLocalVariable(node.target);
 
     if (identical(readType, NeverTypeImpl.instance)) {
+      // Reading the target doesn't complete normally, so the write can never
+      // execute. But flow analysis is still told about it, so that the writes
+      // it sees are consistent with the pre-traversal's (see
+      // `FlowAnalysisPrePass.writtenAfter`). The write is reported while the
+      // flow state is still reachable, but since the expression has type
+      // `Never`, `TypeAnalyzer.analyzeExpression` makes the flow state
+      // unreachable immediately afterwards, so reachable code isn't affected.
+      // (In the unreachable code that follows, definite assignment reflects the
+      // write, as it does for a compound assignment such as `v += 1`.)
+      _recordWriteInFlowAnalysis(
+        node,
+        isPrefix: isPrefix,
+        variableElement: variableElement,
+        operatorResultType: NeverTypeImpl.instance,
+      );
       node.operatorResultType = NeverTypeImpl.instance;
       node.recordStaticType(
         NeverTypeImpl.instance,
@@ -261,27 +307,12 @@ class IncrementOrDecrementResolver {
       operatorResultType,
       writeAcceptedType,
     );
-    if (variableElement is PromotableElementImpl) {
-      if (isPrefix) {
-        _typeAnalyzer.flowAnalysis.storeExpressionInfo(
-          node,
-          _typeAnalyzer.flowAnalysis.flow?.write(
-            node,
-            variableElement,
-            SharedTypeView(operatorResultType),
-            null,
-            offset: node.end,
-          ),
-        );
-      } else {
-        _typeAnalyzer.flowAnalysis.flow?.postIncDec(
-          node,
-          variableElement,
-          SharedTypeView(operatorResultType),
-          offset: node.operator.offset,
-        );
-      }
-    }
+    _recordWriteInFlowAnalysis(
+      node,
+      isPrefix: isPrefix,
+      variableElement: variableElement,
+      operatorResultType: operatorResultType,
+    );
 
     node.operatorResultType = operatorResultType;
     node.recordStaticType(

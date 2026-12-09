@@ -2307,7 +2307,7 @@ CompilationUnit
                   LocalVariable
                     name: result
                     equals: =
-                    initializer: ConstructorInvocation
+                    initializer: TypeQualifiedConstructorInvocation
                       keyword: new
                       constructorReference: ConstructorReference2
                         typeReference: ConstructorTypeReference
@@ -2360,7 +2360,7 @@ CompilationUnit
                                   receiver: ParsedUnqualifiedName
                                     name: result
                                   leftBracket: [
-                                  index: ConstructorInvocation
+                                  index: TypeQualifiedConstructorInvocation
                                     keyword: new
                                     constructorReference: ConstructorReference2
                                       typeReference: ConstructorTypeReference
@@ -5525,28 +5525,26 @@ V1: BinaryExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef n
 //      ^
-// [diag.expectedToken] Expected to find ';'.
-//       ^
-// [diag.missingTypedefParameters][column 10][length 0] Typedefs must have an explicit list of parameters.
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
     var node = parseResult.findNode.unit;
     assertParsedNodeText(node, r'''
 CompilationUnit
   declarations2
-    FunctionTypeAlias2
+    GenericTypeAlias2
       typedefKeyword: typedef
       name: n
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
   declarations(v1)
-    FunctionTypeAlias
+    GenericTypeAlias
       typedefKeyword: typedef
       name: n
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
+      equals: = <synthetic>
+      type: NamedType
+        name: <empty> <synthetic>
       semicolon: ; <synthetic>
 ''');
   }

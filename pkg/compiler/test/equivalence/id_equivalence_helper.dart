@@ -175,7 +175,12 @@ Future<CompiledData<T>?> computeData<T>(
     memorySourceFiles: memorySourceFiles,
     outputProvider: outputCollector,
     diagnosticHandler: diagnosticCollector,
-    options: options,
+    options: [
+      if (!options.contains(Flags.deprecatedJsInterop) &&
+          !options.contains(Flags.noDeprecatedJsInterop))
+        Flags.deprecatedJsInterop,
+      ...options,
+    ],
     beforeRun: (compiler) {
       compiler.stopAfterGlobalTypeInferenceForTesting = options.contains(
         stopAfterTypeInference,

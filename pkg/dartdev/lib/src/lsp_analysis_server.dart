@@ -37,9 +37,11 @@ class LspAnalysisServer {
     required this.commandName,
     required this.argResults,
     required this._usePlugins,
+    this._trustPlugins = false,
+    this._alwaysTrustPlugins = false,
+    this._neverTrustPlugins = false,
     this.enabledExperiments = const [],
     this.suppressAnalytics = false,
-    this._useAotSnapshot = false,
     ProcessFactory? processFactory,
   }) : _processFactory =
            processFactory ??
@@ -54,8 +56,10 @@ class LspAnalysisServer {
   final ArgResults? argResults;
   final List<String> enabledExperiments;
   final bool suppressAnalytics;
-  final bool _useAotSnapshot;
-  final bool _usePlugins;
+  final bool? _usePlugins;
+  final bool _trustPlugins;
+  final bool _alwaysTrustPlugins;
+  final bool _neverTrustPlugins;
 
   Process? _process;
 
@@ -220,16 +224,17 @@ class LspAnalysisServer {
   }
 
   Future<Process> _startProcess() {
-    final executable = _useAotSnapshot ? sdk.dartAotRuntime : sdk.dart;
+    final executable = sdk.dartAotRuntime;
     final arguments = [
-      if (_useAotSnapshot)
-        sdk.analysisServerAotSnapshot
-      else
-        sdk.analysisServerSnapshot,
+      sdk.analysisServerAotSnapshot,
       if (suppressAnalytics) '--${Driver.suppressAnalyticsFlag}',
       '--${Driver.clientIdOption}=dart-$commandName',
       '--disable-server-feature-completion',
-      '--disable-server-feature-search',
+      // Disabling the search feature also disables building the search index
+      // (see `ContextManagerImpl.enableIndex`). Only `dart analyze` opts into
+      // that; it never uses the index. `dart fix` keeps the search feature so
+      // the index is available, since bulk fixes may rely on it.
+      if (commandName == 'analyze') '--disable-server-feature-search',
       '--disable-silent-analysis-exceptions',
       '--sdk',
       _sdkPath.path,
@@ -237,7 +242,13 @@ class LspAnalysisServer {
       if (_packagesFile != null) '--packages=${_packagesFile.path}',
       if (enabledExperiments.isNotEmpty)
         '--$experimentFlagName=${enabledExperiments.join(',')}',
-      if (!_usePlugins) '--no-plugins',
+      if (_usePlugins == true)
+        '--${Driver.pluginsFlag}'
+      else if (_usePlugins == false)
+        '--no-${Driver.pluginsFlag}',
+      if (_trustPlugins) '--${Driver.trustPluginsFlag}',
+      if (_alwaysTrustPlugins) '--${Driver.alwaysTrustPluginsFlag}',
+      if (_neverTrustPlugins) '--${Driver.neverTrustPluginsFlag}',
       '--protocol=lsp',
     ];
 
@@ -380,6 +391,13 @@ class LspAnalysisServer {
   void _handleShowMessage(ShowMessageParams message) {
     if (message.type == MessageType.Error) {
       _handleServerError(message.message);
+    } else {
+      final format = argResults?.options.contains('format') == true
+          ? argResults?.option('format')
+          : null;
+      if (format != 'machine' && format != 'json') {
+        log.stdout(message.message);
+      }
     }
   }
 

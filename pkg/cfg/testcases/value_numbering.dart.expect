@@ -1,6 +1,5 @@
 --- test1
 B0 = EntryBlock() dominates:(B11, B10)
-  Constant(1)
   v8 = Constant(0)
   v21 = Constant(-1)
   v1 = Parameter(data)

@@ -67,26 +67,26 @@ extension GenericExtension<T extends core::Object? = dynamic> on self::GenericCl
   method getterCalls = self::GenericExtension|getterCalls;
   method tearoff getterCalls = self::GenericExtension|get#getterCalls;
 }
+static extension-member method Extension|get#readGetter(lowered final self::Class #this) → () → dynamic
+  return () → dynamic => self::Extension|readGetter(#this);
 static extension-member method Extension|readGetter(lowered final self::Class #this) → dynamic {
   return self::Extension|get#property(#this);
 }
-static extension-member method Extension|get#readGetter(lowered final self::Class #this) → () → dynamic
-  return () → dynamic => self::Extension|readGetter(#this);
-static extension-member method Extension|writeSetterRequired(lowered final self::Class #this, dynamic value) → dynamic {
-  self::Extension|set#property(#this, value);
-}
 static extension-member method Extension|get#writeSetterRequired(lowered final self::Class #this) → (dynamic) → dynamic
   return (dynamic value) → dynamic => self::Extension|writeSetterRequired(#this, value);
-static extension-member method Extension|writeSetterOptional(lowered final self::Class #this, [dynamic value = #C1]) → dynamic {
+static extension-member method Extension|writeSetterRequired(lowered final self::Class #this, dynamic value) → dynamic {
   self::Extension|set#property(#this, value);
 }
 static extension-member method Extension|get#writeSetterOptional(lowered final self::Class #this) → ([dynamic]) → dynamic
   return ([dynamic value = #C1]) → dynamic => self::Extension|writeSetterOptional(#this, value);
-static extension-member method Extension|writeSetterNamed(lowered final self::Class #this, {dynamic value = #C1}) → dynamic {
+static extension-member method Extension|writeSetterOptional(lowered final self::Class #this, [dynamic value = #C1]) → dynamic {
   self::Extension|set#property(#this, value);
 }
 static extension-member method Extension|get#writeSetterNamed(lowered final self::Class #this) → ({value: dynamic}) → dynamic
   return ({dynamic value = #C1}) → dynamic => self::Extension|writeSetterNamed(#this, value: value);
+static extension-member method Extension|writeSetterNamed(lowered final self::Class #this, {dynamic value = #C1}) → dynamic {
+  self::Extension|set#property(#this, value);
+}
 static extension-member method Extension|get#tearOffGetterNoArgs(lowered final self::Class #this) → dynamic
   return self::Extension|get#readGetter(#this);
 static extension-member method Extension|get#tearOffGetterRequired(lowered final self::Class #this) → dynamic
@@ -100,6 +100,8 @@ static extension-member method Extension|get#property(lowered final self::Class 
 static extension-member method Extension|set#property(lowered final self::Class #this, dynamic value) → void {
   #this.{self::Class::field} = value;
 }
+static extension-member method Extension|get#invocations(lowered final self::Class #this) → (dynamic) → dynamic
+  return (dynamic value) → dynamic => self::Extension|invocations(#this, value);
 static extension-member method Extension|invocations(lowered final self::Class #this, dynamic value) → dynamic {
   self::Extension|readGetter(#this);
   self::Extension|writeSetterRequired(#this, value);
@@ -108,8 +110,8 @@ static extension-member method Extension|invocations(lowered final self::Class #
   self::Extension|writeSetterNamed(#this);
   self::Extension|writeSetterNamed(#this, value: value);
 }
-static extension-member method Extension|get#invocations(lowered final self::Class #this) → (dynamic) → dynamic
-  return (dynamic value) → dynamic => self::Extension|invocations(#this, value);
+static extension-member method Extension|get#tearOffs(lowered final self::Class #this) → (dynamic) → dynamic
+  return (dynamic value) → dynamic => self::Extension|tearOffs(#this, value);
 static extension-member method Extension|tearOffs(lowered final self::Class #this, dynamic value) → dynamic {
   () → dynamic tearOffNoArgs = self::Extension|get#readGetter(#this);
   tearOffNoArgs(){() → dynamic};
@@ -122,8 +124,8 @@ static extension-member method Extension|tearOffs(lowered final self::Class #thi
   tearOffNamed(){({value: dynamic}) → dynamic};
   tearOffNamed(value: value){({value: dynamic}) → dynamic};
 }
-static extension-member method Extension|get#tearOffs(lowered final self::Class #this) → (dynamic) → dynamic
-  return (dynamic value) → dynamic => self::Extension|tearOffs(#this, value);
+static extension-member method Extension|get#getterCalls(lowered final self::Class #this) → (dynamic) → dynamic
+  return (dynamic value) → dynamic => self::Extension|getterCalls(#this, value);
 static extension-member method Extension|getterCalls(lowered final self::Class #this, dynamic value) → dynamic {
   self::Extension|get#tearOffGetterNoArgs(#this){dynamic}();
   self::Extension|get#tearOffGetterRequired(#this){dynamic}(value);
@@ -132,28 +134,26 @@ static extension-member method Extension|getterCalls(lowered final self::Class #
   self::Extension|get#tearOffGetterNamed(#this){dynamic}();
   self::Extension|get#tearOffGetterNamed(#this){dynamic}(value: value);
 }
-static extension-member method Extension|get#getterCalls(lowered final self::Class #this) → (dynamic) → dynamic
-  return (dynamic value) → dynamic => self::Extension|getterCalls(#this, value);
+static extension-member method GenericExtension|get#readGetter<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#readGetter::T%> #this) → () → self::GenericExtension|get#readGetter::T?
+  return () → self::GenericExtension|get#readGetter::T? => self::GenericExtension|readGetter<self::GenericExtension|get#readGetter::T%>(#this);
 static extension-member method GenericExtension|readGetter<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|readGetter::T%> #this) → self::GenericExtension|readGetter::T? {
   return self::GenericExtension|get#property<self::GenericExtension|readGetter::T%>(#this);
 }
-static extension-member method GenericExtension|get#readGetter<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#readGetter::T%> #this) → () → self::GenericExtension|get#readGetter::T?
-  return () → self::GenericExtension|get#readGetter::T? => self::GenericExtension|readGetter<self::GenericExtension|get#readGetter::T%>(#this);
+static extension-member method GenericExtension|get#writeSetterRequired<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#writeSetterRequired::T%> #this) → (self::GenericExtension|get#writeSetterRequired::T%) → dynamic
+  return (self::GenericExtension|get#writeSetterRequired::T% value) → dynamic => self::GenericExtension|writeSetterRequired<self::GenericExtension|get#writeSetterRequired::T%>(#this, value);
 static extension-member method GenericExtension|writeSetterRequired<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|writeSetterRequired::T%> #this, self::GenericExtension|writeSetterRequired::T% value) → dynamic {
   self::GenericExtension|set#property<self::GenericExtension|writeSetterRequired::T%>(#this, value);
 }
-static extension-member method GenericExtension|get#writeSetterRequired<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#writeSetterRequired::T%> #this) → (self::GenericExtension|get#writeSetterRequired::T%) → dynamic
-  return (self::GenericExtension|get#writeSetterRequired::T% value) → dynamic => self::GenericExtension|writeSetterRequired<self::GenericExtension|get#writeSetterRequired::T%>(#this, value);
+static extension-member method GenericExtension|get#writeSetterOptional<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#writeSetterOptional::T%> #this) → ([self::GenericExtension|get#writeSetterOptional::T?]) → dynamic
+  return ([self::GenericExtension|get#writeSetterOptional::T? value = #C1]) → dynamic => self::GenericExtension|writeSetterOptional<self::GenericExtension|get#writeSetterOptional::T%>(#this, value);
 static extension-member method GenericExtension|writeSetterOptional<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|writeSetterOptional::T%> #this, [self::GenericExtension|writeSetterOptional::T? value = #C1]) → dynamic {
   self::GenericExtension|set#property<self::GenericExtension|writeSetterOptional::T%>(#this, value);
 }
-static extension-member method GenericExtension|get#writeSetterOptional<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#writeSetterOptional::T%> #this) → ([self::GenericExtension|get#writeSetterOptional::T?]) → dynamic
-  return ([self::GenericExtension|get#writeSetterOptional::T? value = #C1]) → dynamic => self::GenericExtension|writeSetterOptional<self::GenericExtension|get#writeSetterOptional::T%>(#this, value);
+static extension-member method GenericExtension|get#writeSetterNamed<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#writeSetterNamed::T%> #this) → ({value: self::GenericExtension|get#writeSetterNamed::T?}) → dynamic
+  return ({self::GenericExtension|get#writeSetterNamed::T? value = #C1}) → dynamic => self::GenericExtension|writeSetterNamed<self::GenericExtension|get#writeSetterNamed::T%>(#this, value: value);
 static extension-member method GenericExtension|writeSetterNamed<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|writeSetterNamed::T%> #this, {self::GenericExtension|writeSetterNamed::T? value = #C1}) → dynamic {
   self::GenericExtension|set#property<self::GenericExtension|writeSetterNamed::T%>(#this, value);
 }
-static extension-member method GenericExtension|get#writeSetterNamed<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#writeSetterNamed::T%> #this) → ({value: self::GenericExtension|get#writeSetterNamed::T?}) → dynamic
-  return ({self::GenericExtension|get#writeSetterNamed::T? value = #C1}) → dynamic => self::GenericExtension|writeSetterNamed<self::GenericExtension|get#writeSetterNamed::T%>(#this, value: value);
 static extension-member method GenericExtension|genericWriteSetterRequired<T extends core::Object? = dynamic, S extends self::GenericExtension|genericWriteSetterRequired::T% = dynamic>(lowered final self::GenericClass<self::GenericExtension|genericWriteSetterRequired::T%> #this, self::GenericExtension|genericWriteSetterRequired::S% value) → dynamic {
   self::GenericExtension|set#property<self::GenericExtension|genericWriteSetterRequired::T%>(#this, value);
 }
@@ -164,11 +164,11 @@ static extension-member method GenericExtension|genericWriteSetterOptional<T ext
 }
 static extension-member method GenericExtension|get#genericWriteSetterOptional<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#genericWriteSetterOptional::T%> #this) → <S extends self::GenericExtension|get#genericWriteSetterOptional::T% = dynamic>([S?]) → dynamic
   return <S extends self::GenericExtension|get#genericWriteSetterOptional::T% = dynamic>([S? value = #C1]) → dynamic => self::GenericExtension|genericWriteSetterOptional<self::GenericExtension|get#genericWriteSetterOptional::T%, S%>(#this, value);
-static extension-member method GenericExtension|get#genericWriteSetterNamed<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#genericWriteSetterNamed::T%> #this) → <S extends self::GenericExtension|get#genericWriteSetterNamed::T% = dynamic>({value: S?}) → dynamic
-  return <S extends self::GenericExtension|get#genericWriteSetterNamed::T% = dynamic>({S? value = #C1}) → dynamic => self::GenericExtension|genericWriteSetterNamed<self::GenericExtension|get#genericWriteSetterNamed::T%, S%>(#this, value: value);
 static extension-member method GenericExtension|genericWriteSetterNamed<T extends core::Object? = dynamic, S extends self::GenericExtension|genericWriteSetterNamed::T% = dynamic>(lowered final self::GenericClass<self::GenericExtension|genericWriteSetterNamed::T%> #this, {self::GenericExtension|genericWriteSetterNamed::S? value = #C1}) → dynamic {
   self::GenericExtension|set#property<self::GenericExtension|genericWriteSetterNamed::T%>(#this, value);
 }
+static extension-member method GenericExtension|get#genericWriteSetterNamed<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#genericWriteSetterNamed::T%> #this) → <S extends self::GenericExtension|get#genericWriteSetterNamed::T% = dynamic>({value: S?}) → dynamic
+  return <S extends self::GenericExtension|get#genericWriteSetterNamed::T% = dynamic>({S? value = #C1}) → dynamic => self::GenericExtension|genericWriteSetterNamed<self::GenericExtension|get#genericWriteSetterNamed::T%, S%>(#this, value: value);
 static extension-member method GenericExtension|get#property<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#property::T%> #this) → self::GenericExtension|get#property::T?
   return #this.{self::GenericClass::field}{self::GenericExtension|get#property::T?};
 static extension-member method GenericExtension|set#property<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|set#property::T%> #this, self::GenericExtension|set#property::T? value) → void {
@@ -188,6 +188,8 @@ static extension-member method GenericExtension|get#tearOffGetterGenericOptional
   return self::GenericExtension|get#genericWriteSetterOptional<self::GenericExtension|get#tearOffGetterGenericOptional::T%>(#this);
 static extension-member method GenericExtension|get#tearOffGetterGenericNamed<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#tearOffGetterGenericNamed::T%> #this) → dynamic
   return self::GenericExtension|get#genericWriteSetterNamed<self::GenericExtension|get#tearOffGetterGenericNamed::T%>(#this);
+static extension-member method GenericExtension|get#invocations<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#invocations::T%> #this) → <S extends self::GenericExtension|get#invocations::T% = dynamic>(S%) → dynamic
+  return <S extends self::GenericExtension|get#invocations::T% = dynamic>(S% value) → dynamic => self::GenericExtension|invocations<self::GenericExtension|get#invocations::T%, S%>(#this, value);
 static extension-member method GenericExtension|invocations<T extends core::Object? = dynamic, S extends self::GenericExtension|invocations::T% = dynamic>(lowered final self::GenericClass<self::GenericExtension|invocations::T%> #this, self::GenericExtension|invocations::S% value) → dynamic {
   self::GenericExtension|readGetter<self::GenericExtension|invocations::T%>(#this);
   self::GenericExtension|writeSetterRequired<self::GenericExtension|invocations::T%>(#this, value);
@@ -211,8 +213,8 @@ static extension-member method GenericExtension|invocations<T extends core::Obje
   self::GenericExtension|genericWriteSetterNamed<self::GenericExtension|invocations::T%, self::GenericExtension|invocations::T%>(#this, value: value);
   self::GenericExtension|genericWriteSetterNamed<self::GenericExtension|invocations::T%, self::GenericExtension|invocations::S%>(#this, value: value);
 }
-static extension-member method GenericExtension|get#invocations<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#invocations::T%> #this) → <S extends self::GenericExtension|get#invocations::T% = dynamic>(S%) → dynamic
-  return <S extends self::GenericExtension|get#invocations::T% = dynamic>(S% value) → dynamic => self::GenericExtension|invocations<self::GenericExtension|get#invocations::T%, S%>(#this, value);
+static extension-member method GenericExtension|get#tearOffs<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#tearOffs::T%> #this) → <S extends self::GenericExtension|get#tearOffs::T% = dynamic>(S%) → dynamic
+  return <S extends self::GenericExtension|get#tearOffs::T% = dynamic>(S% value) → dynamic => self::GenericExtension|tearOffs<self::GenericExtension|get#tearOffs::T%, S%>(#this, value);
 static extension-member method GenericExtension|tearOffs<T extends core::Object? = dynamic, S extends self::GenericExtension|tearOffs::T% = dynamic>(lowered final self::GenericClass<self::GenericExtension|tearOffs::T%> #this, self::GenericExtension|tearOffs::S% value) → dynamic {
   () → self::GenericExtension|tearOffs::T? tearOffNoArgs = self::GenericExtension|get#readGetter<self::GenericExtension|tearOffs::T%>(#this);
   tearOffNoArgs(){() → self::GenericExtension|tearOffs::T?};
@@ -243,8 +245,8 @@ static extension-member method GenericExtension|tearOffs<T extends core::Object?
   genericTearOffNamed<self::GenericExtension|tearOffs::T%>(value: value){({value: self::GenericExtension|tearOffs::T?}) → dynamic};
   genericTearOffNamed<self::GenericExtension|tearOffs::S%>(value: value){({value: self::GenericExtension|tearOffs::S?}) → dynamic};
 }
-static extension-member method GenericExtension|get#tearOffs<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#tearOffs::T%> #this) → <S extends self::GenericExtension|get#tearOffs::T% = dynamic>(S%) → dynamic
-  return <S extends self::GenericExtension|get#tearOffs::T% = dynamic>(S% value) → dynamic => self::GenericExtension|tearOffs<self::GenericExtension|get#tearOffs::T%, S%>(#this, value);
+static extension-member method GenericExtension|get#getterCalls<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#getterCalls::T%> #this) → <S extends self::GenericExtension|get#getterCalls::T% = dynamic>(S%) → dynamic
+  return <S extends self::GenericExtension|get#getterCalls::T% = dynamic>(S% value) → dynamic => self::GenericExtension|getterCalls<self::GenericExtension|get#getterCalls::T%, S%>(#this, value);
 static extension-member method GenericExtension|getterCalls<T extends core::Object? = dynamic, S extends self::GenericExtension|getterCalls::T% = dynamic>(lowered final self::GenericClass<self::GenericExtension|getterCalls::T%> #this, self::GenericExtension|getterCalls::S% value) → dynamic {
   self::GenericExtension|get#tearOffGetterNoArgs<self::GenericExtension|getterCalls::T%>(#this){dynamic}();
   self::GenericExtension|get#tearOffGetterRequired<self::GenericExtension|getterCalls::T%>(#this){dynamic}(value);
@@ -268,8 +270,6 @@ static extension-member method GenericExtension|getterCalls<T extends core::Obje
   self::GenericExtension|get#tearOffGetterGenericNamed<self::GenericExtension|getterCalls::T%>(#this){dynamic}<self::GenericExtension|getterCalls::T%>(value: value);
   self::GenericExtension|get#tearOffGetterGenericNamed<self::GenericExtension|getterCalls::T%>(#this){dynamic}<self::GenericExtension|getterCalls::S%>(value: value);
 }
-static extension-member method GenericExtension|get#getterCalls<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|get#getterCalls::T%> #this) → <S extends self::GenericExtension|get#getterCalls::T% = dynamic>(S%) → dynamic
-  return <S extends self::GenericExtension|get#getterCalls::T% = dynamic>(S% value) → dynamic => self::GenericExtension|getterCalls<self::GenericExtension|get#getterCalls::T%, S%>(#this, value);
 static method main() → dynamic {}
 
 constants  {

@@ -92,7 +92,7 @@ main() {
   test_importWithPrefix_notVariableOrConstructorInvocation() async {
     newFile('$testPackageLibPath/lib.dart', r'''
 library lib;
-typedef V();
+typedef V = Function();
 ''');
     await resolveTestCodeWithDiagnostics(r'''
 import 'lib.dart' as p;
@@ -184,7 +184,7 @@ main() {
 
   test_notVariableOrConstructorInvocation() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef V();
+typedef V = Function();
 @V
 // [diag.invalidAnnotation][column 1][length 2] Annotation must be either a const variable reference or const constructor invocation.
 main() {

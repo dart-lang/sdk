@@ -274,7 +274,7 @@ class KernelBytecode {
   static const intptr_t kMagicValue = 0x44424333;  // 'DBC3'
   // Bytecode format version supported by the VM
   // (should match pkg/dart2bytecode/lib/dbc.dart).
-  static const intptr_t kBytecodeFormatVersion = 3;
+  static const intptr_t kBytecodeFormatVersion = 7;
 
   enum Opcode {
 #define DECLARE_BYTECODE(name, encoding, kind, op1, op2, op3) k##name,
@@ -461,19 +461,47 @@ class KernelBytecode {
     }
   }
 
-  DART_FORCE_INLINE static bool IsReturnOpcode(const KBCInstr* instr) {
-    return DecodeOpcode(instr) == KernelBytecode::kReturnTOS;
-  }
-
-  DART_FORCE_INLINE static bool IsStackManipulationOpcode(
-      const KBCInstr* instr) {
-    switch (DecodeOpcode(instr)) {
-      case KernelBytecode::kDrop1:
-      case KernelBytecode::kDup:
+  // Whether [opcode] is a call instruction, which takes its arguments from the
+  // top of the stack.
+  DART_FORCE_INLINE static bool IsCallOpcode(Opcode opcode) {
+    switch (opcode) {
+      case KernelBytecode::kDirectCall:
+      case KernelBytecode::kDirectCall_Wide:
+      case KernelBytecode::kUncheckedDirectCall:
+      case KernelBytecode::kUncheckedDirectCall_Wide:
+      case KernelBytecode::kInterfaceCall:
+      case KernelBytecode::kInterfaceCall_Wide:
+      case KernelBytecode::kInstantiatedInterfaceCall:
+      case KernelBytecode::kInstantiatedInterfaceCall_Wide:
+      case KernelBytecode::kUncheckedClosureCall:
+      case KernelBytecode::kUncheckedClosureCall_Wide:
+      case KernelBytecode::kUncheckedInterfaceCall:
+      case KernelBytecode::kUncheckedInterfaceCall_Wide:
+      case KernelBytecode::kDynamicCall:
+      case KernelBytecode::kDynamicCall_Wide:
         return true;
       default:
         return false;
     }
+  }
+
+  // Whether [opcode] replaces another instruction at a breakpoint.
+  DART_FORCE_INLINE static bool IsBreakpointOpcode(Opcode opcode) {
+    switch (opcode) {
+      case KernelBytecode::kVMInternal_Breakpoint_0:
+      case KernelBytecode::kVMInternal_Breakpoint_A_B_C:
+      case KernelBytecode::kVMInternal_Breakpoint_D:
+      case KernelBytecode::kVMInternal_Breakpoint_D_Wide:
+      case KernelBytecode::kVMInternal_Breakpoint_A_E:
+      case KernelBytecode::kVMInternal_Breakpoint_A_E_Wide:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  DART_FORCE_INLINE static bool IsReturnOpcode(const KBCInstr* instr) {
+    return DecodeOpcode(instr) == KernelBytecode::kReturnTOS;
   }
 
   DART_FORCE_INLINE static uint8_t DecodeArgc(const KBCInstr* ret_addr) {

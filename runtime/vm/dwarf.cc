@@ -743,7 +743,7 @@ void Dwarf::WriteLineNumberProgram(DwarfWriteStream* stream) {
 #if !defined(TARGET_ARCH_IA32)
 void Dwarf::WriteCallFrameInformationRecords(
     DebugInfoStream* stream,
-    const GrowableArray<FrameDescriptionEntry>& fdes) {
+    GrowableArray<FrameDescriptionEntry>& fdes) {
   ASSERT(!fdes.is_empty());
 
 #if defined(TARGET_ARCH_X64)
@@ -776,6 +776,8 @@ void Dwarf::WriteCallFrameInformationRecords(
     stream->u1(Dwarf::DW_CFA_def_cfa);
     stream->uleb128(DWARF_FP);
     stream->uleb128(kCallerSpSlotFromFp * compiler::target::kWordSize);
+    // Record size must be a multiple of pointer size (DW_CFA_nop padding).
+    stream->Align(compiler::target::kWordSize);
   });
 
   // Emit rule defining that |reg| value is stored at CFA+offset.
@@ -787,7 +789,7 @@ void Dwarf::WriteCallFrameInformationRecords(
   };
 
   // Emit an FDE covering each .text section.
-  for (const auto& fde : fdes) {
+  for (auto& fde : fdes) {
 #if defined(DART_TARGET_OS_WINDOWS) && defined(TARGET_ARCH_IS_64_BIT)
     if (fde.label == 0) {
       // Unwinding instructions sections doesn't have label, doesn't dwarf
@@ -795,6 +797,7 @@ void Dwarf::WriteCallFrameInformationRecords(
     }
 #endif
     ASSERT(fde.label != 0);  // Needed for relocations.
+    fde.record_offset = stream->Position();
     stream->WritePrefixedLength([&]() {
       // Offset to CIE. Note that unlike pcrel this offset is encoded
       // backwards: it will be subtracted from the current position.
@@ -815,6 +818,8 @@ void Dwarf::WriteCallFrameInformationRecords(
       COMPILE_ASSERT((kSavedCallerPcSlotFromFp - kCallerSpSlotFromFp) <= 0);
       cfa_offset(DWARF_RA, (kSavedCallerPcSlotFromFp - kCallerSpSlotFromFp) *
                                compiler::target::kWordSize);
+      // Record size must be a multiple of pointer size (DW_CFA_nop padding).
+      stream->Align(compiler::target::kWordSize);
     });
   }
 

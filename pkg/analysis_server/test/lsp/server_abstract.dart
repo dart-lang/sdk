@@ -14,9 +14,11 @@ import 'package:analysis_server/src/lsp/extensions/text_document_filters.dart';
 import 'package:analysis_server/src/lsp/lsp_analysis_server.dart';
 import 'package:analysis_server/src/plugin/plugin_isolate.dart';
 import 'package:analysis_server/src/server/crash_reporting_attachments.dart';
-import 'package:analysis_server/src/server/error_notifier.dart';
 import 'package:analysis_server/src/services/user_prompts/dart_fix_prompt_manager.dart';
+import 'package:analysis_server/src/session_logger/forwarding_session_listener.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/user_notifying_session_listener.dart';
 import 'package:analysis_server/src/utilities/mocks.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/src/generated/sdk.dart';
@@ -44,6 +46,7 @@ import '../constants.dart';
 import '../mocks.dart';
 import '../mocks_lsp.dart';
 import '../shared/mixins/analytics_test_mixin.dart';
+import '../shared/mixins/byte_store_test_mixin.dart';
 import '../shared/shared_test_interface.dart';
 import '../utils/message_scheduler_test_view.dart';
 import 'request_helpers_mixin.dart';
@@ -62,11 +65,12 @@ abstract class AbstractLspAnalysisServerTest
         LspAnalysisServerTestMixin,
         MockPackagesMixin,
         ConfigurationFilesMixin,
-        AnalyticsTestMixin {
+        AnalyticsTestMixin,
+        ByteStoreTestMixin {
   late MockLspServerChannel channel;
-  late ErrorNotifier errorNotifier;
   late TestPluginManager pluginManager;
   MessageSchedulerTestView? testView;
+  late SessionListener sessionListener;
   late LspAnalysisServer server;
   late MockProcessRunner processRunner;
   late MockHttpClient httpClient;
@@ -78,6 +82,10 @@ abstract class AbstractLspAnalysisServerTest
   /// The set of reverse-requests received from the server that have not
   /// yet been responded to.
   final Set<RequestMessage> _pendingReverseRequests = {};
+
+  /// The analytics the server reports to, which discards every event unless a
+  /// test overrides it.
+  late final Analytics analytics = NoOpAnalytics();
 
   @override
   AnalyticsManager get analyticsManager => server.analyticsManager;
@@ -125,8 +133,7 @@ abstract class AbstractLspAnalysisServerTest
       'b',
       'c',
       server.notificationManager,
-      server.instrumentationService,
-      server.sessionLogger,
+      server.sessionListener,
       isLegacy: true,
     );
     pluginManager.pluginIsolates.add(pluginIsolate);
@@ -160,11 +167,13 @@ abstract class AbstractLspAnalysisServerTest
     return pluginIsolate;
   }
 
-  void expectContextBuilds() => expect(
-    server.contextBuilds - _previousContextBuilds,
-    greaterThan(0),
-    reason: 'Contexts should have been rebuilt',
-  );
+  void expectContextBuilds({int? count}) {
+    expect(
+      server.contextBuilds - _previousContextBuilds,
+      count != null ? equals(count) : greaterThan(0),
+      reason: 'Contexts should have been rebuilt',
+    );
+  }
 
   void expectNoContextBuilds() => expect(
     server.contextBuilds - _previousContextBuilds,
@@ -307,25 +316,29 @@ abstract class AbstractLspAnalysisServerTest
 
     createMockSdk(resourceProvider: resourceProvider, root: sdkRoot);
 
-    errorNotifier = ErrorNotifier();
     pluginManager = TestPluginManager(resourceProvider);
     testView = retainDataForTesting ? MessageSchedulerTestView() : null;
+    var userNotifyingSessionListener = UserNotifyingSessionListener();
+    sessionListener = ForwardingSessionListener([
+      SessionLogger(),
+      userNotifyingSessionListener,
+    ]);
     server = LspAnalysisServer(
       channel,
       resourceProvider,
       serverOptions,
       DartSdkManager(sdkRoot.path),
-      AnalyticsManager(NoOpAnalytics()),
+      AnalyticsManager(analytics),
       CrashReportingAttachmentsBuilder.empty,
-      errorNotifier,
-      SessionLogger(),
+      sessionListener,
       httpClient: httpClient,
       processRunner: processRunner,
+      providedByteStore: byteStore,
       pluginManager: pluginManager,
       dartFixPromptManager: dartFixPromptManager,
       messageSchedulerListener: testView,
     );
-    errorNotifier.server = server;
+    userNotifyingSessionListener.server = server;
 
     projectFolderPath = convertPath('/home/my_project');
     newFolder(projectFolderPath);
@@ -895,6 +908,14 @@ mixin ClientCapabilitiesHelperMixin {
     });
   }
 
+  void setWorkspaceSymbolKinds(List<SymbolKind> kinds) {
+    workspaceCapabilities = extendWorkspaceCapabilities(workspaceCapabilities, {
+      'symbol': {
+        'symbolKind': {'valueSet': kinds.map((k) => k.toJson()).toList()},
+      },
+    });
+  }
+
   WorkspaceClientCapabilities _withResourceOperationKinds(
     WorkspaceClientCapabilities source,
     List<ResourceOperationKind> kinds,
@@ -1146,7 +1167,8 @@ mixin LspAnalysisServerTestMixin
     errorNotificationsFromServer.listen((NotificationMessage error) {
       // Always subscribe to this and check the flag here so it can be toggled
       // during tests (for example automatically by expectErrorNotification).
-      if (failTestOnAnyErrorNotification) {
+      if (error.method != Method.window_showMessage &&
+          failTestOnAnyErrorNotification) {
         fail('${error.toJson()}');
       }
     });

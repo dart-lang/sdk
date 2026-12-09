@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -68,6 +69,33 @@ augment extension type E(A a) {
 ''');
   }
 
+  test_getter() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int get i => 0;
+}
+
+extension type E(A a) implements A {
+  int get [!i!] => 0;
+}
+''');
+  }
+
+  test_getter_static() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  int get i => 0;
+}
+
+extension type E(A a) implements A {
+  static int get i => 0;
+}
+''',
+      [error(diag.conflictingStaticAndInstance, 85, 1)],
+    );
+  }
+
   test_method() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {
@@ -94,6 +122,33 @@ extension type E(A a) implements A {
 ''');
   }
 
+  test_method_static() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  void m() {}
+}
+
+extension type E(A a) implements A {
+  static void m() {}
+}
+''',
+      [error(diag.conflictingStaticAndInstance, 78, 1)],
+    );
+  }
+
+  test_operator() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  int operator +(int other) => 0;
+}
+
+extension type E(A a) implements A {
+  int operator [!+!](int other) => 0;
+}
+''');
+  }
+
   test_setter() async {
     await assertDiagnosticsFromMarkup(r'''
 class A {
@@ -104,5 +159,35 @@ extension type E(A a) implements A {
   set [!i!](int i) {}
 }
 ''');
+  }
+
+  test_setter_static() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  int s = 0;
+}
+
+extension type E(A a) implements A {
+  static set s(int v) {}
+}
+''',
+      [error(diag.conflictingStaticAndInstance, 76, 1)],
+    );
+  }
+
+  test_setter_static_inheritedSetterOnly() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  set s(int v) {}
+}
+
+extension type E(A a) implements A {
+  static set s(int v) {}
+}
+''',
+      [error(diag.conflictingStaticAndInstance, 81, 1)],
+    );
   }
 }

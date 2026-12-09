@@ -16,8 +16,41 @@ main() {
 
 @reflectiveTest
 class FunctionTypeAliasResolutionTest extends PubPackageResolutionTest {
+  test_defaultValue() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+const foo = 0;
+
+typedef void F([int a = foo]);
+//                    ^
+// [diag.defaultValueInFunctionType] Parameters in a function type can't have default values.
+''');
+
+    var node = result.findNode.singleRegularFormalParameter;
+    var element = node.declaredFragment!.element;
+    assertResolvedNodeText(element.constantInitializer2!, r'''
+UnqualifiedNameExpression
+  name: foo
+  resolution: GetterInvocationResolution
+    element: <testLibrary>::@getter::foo
+    type: int
+  staticType: int
+V1: SimpleIdentifier
+  token: foo
+  element: <testLibrary>::@getter::foo
+  staticType: int
+''');
+
+    assertElementDefaultValueIsClauseValue(node);
+    assertDartObjectText(element.computeConstantValue(), r'''
+int 0
+  variable: <testLibrary>::@topLevelVariable::foo
+''');
+  }
+
   test_type_element() async {
     var result = await resolveTestCode(r'''
+// %before-language-feature: remove-old-function-syntax
 G<int> g;
 
 typedef T G<T>();

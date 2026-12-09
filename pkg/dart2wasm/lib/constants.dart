@@ -621,7 +621,15 @@ class ConstantInstantiator extends ConstantVisitor<w.ValueType>
   @override
   w.ValueType visitUnevaluatedConstant(UnevaluatedConstant constant) {
     if (constant == ParameterInfo.defaultValueSentinel) {
-      constants.instantiateDummyValueConstant(b, expectedType);
+      // Use a non-null dummy instance as the sentinel so an explicitly passed
+      // `null` is not mistaken for an omitted argument (except for `Null`/
+      // `none`, which has no non-null value).
+      final sentinelType = switch (expectedType) {
+        w.RefType(:final heapType) when heapType != w.HeapType.none =>
+          expectedType.withNullability(false),
+        _ => expectedType,
+      };
+      constants.instantiateDummyValueConstant(b, sentinelType);
       return expectedType;
     }
     return super.visitUnevaluatedConstant(constant);
@@ -2194,6 +2202,7 @@ class _ConstantAccessor {
     translator.globals.writeGlobal(b, definedGlobal);
     b.local_get(temp);
     b.end();
+    translator.recordInitializerTrace(initFunctionBuilder.function, b);
     if (!initFunctionBuilder.body.hasPatchPoints) {
       initFunctionBuilder.build();
     } else {
@@ -2226,6 +2235,7 @@ class _ConstantAccessor {
     b.table_set(tableImporter.get(table, module));
     b.local_get(temp);
     b.end();
+    translator.recordInitializerTrace(initFunctionBuilder.function, b);
     if (!initFunctionBuilder.body.hasPatchPoints) {
       initFunctionBuilder.build();
     } else {
@@ -2252,6 +2262,10 @@ class _ConstantAccessor {
     info._codeGen(info, definedGlobal.initializer, false);
     definedGlobal.initializer.end();
     constants.currentlyCreating = false;
+    translator.recordInitializerTrace(
+      definedGlobal.global,
+      definedGlobal.initializer,
+    );
 
     return definedGlobal.build();
   }

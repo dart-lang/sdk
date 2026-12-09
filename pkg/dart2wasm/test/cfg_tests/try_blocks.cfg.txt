@@ -1,0 +1,81 @@
+--- main ---
+<failed>
+
+--- tryFinally ---
+B0 = EntryBlock()
+  v2 = Constant(0)
+  v14 = Constant(10)
+  v39 = Constant(20)
+  v1 = Parameter(x)
+  TryEntry(try-body: B4, catch-block: B5)
+B4 = TargetBlock() exception-handler:B5
+  v8 = Comparison int ==(v1, v2)
+  Branch(v8, true: B9, false: B10)
+B9 = TargetBlock() exception-handler:B5
+  Goto(B15)
+B15 = JoinBlock(B9)
+  DirectCall mayThrow(v2)
+  Return(v14)
+B10 = TargetBlock() exception-handler:B5
+  DirectCall mayThrow(v1)
+  Goto(B19)
+B19 = JoinBlock(B10)
+  DirectCall mayThrow(v2)
+  Return(v39)
+B5 = CatchBlock()
+  v21 = Parameter(#exception)
+  v22 = Parameter(#stackTrace)
+  DirectCall mayThrow(v2)
+  Throw(v21, v22)
+
+--- mayThrow ---
+B0 = EntryBlock()
+  v3 = Constant(1)
+  v10 = Constant("error")
+  v12 = Constant(null)
+  v1 = Parameter(x)
+  v4 = Comparison int ==(v1, v3)
+  Branch(v4, true: B5, false: B6)
+B5 = TargetBlock()
+  Throw(v10)
+B6 = TargetBlock()
+  Return(v12)
+
+--- tryCatchRethrow ---
+B0 = EntryBlock()
+  v16 = Constant(0)
+  v26 = Constant(null)
+  v1 = Parameter(x)
+  TryEntry(try-body: B2, catch-block: B3)
+B2 = TargetBlock() exception-handler:B3
+  DirectCall mayThrow(v1)
+  Return(v26)
+B3 = CatchBlock()
+  v9 = Parameter(#exception)
+  v10 = Parameter(#stackTrace)
+  v17 = Comparison int <(v1, v16)
+  Branch(v17, true: B18, false: B19)
+B18 = TargetBlock()
+  Throw(v9, v10)
+B19 = TargetBlock()
+  Return(v9)
+
+--- tryCatchSimple ---
+B0 = EntryBlock()
+  v2 = Constant(10)
+  v9 = Constant(20)
+  v12 = Constant(1)
+  v31 = Constant(-1)
+  v1 = Parameter(x)
+  TryEntry(try-body: B4, catch-block: B5)
+B4 = TargetBlock() exception-handler:B5
+  ExceptionalInput(local, v2)
+  DirectCall mayThrow(v1)
+  ExceptionalInput(local, v9)
+  v32 = BinaryIntOp +(v1, v31)
+  DirectCall mayThrow(v32)
+  Return(v9)
+B5 = CatchBlock()
+  v28 = Parameter(local)
+  v24 = BinaryIntOp +(v28, v12)
+  Return(v24)

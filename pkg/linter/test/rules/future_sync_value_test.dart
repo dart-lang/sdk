@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -16,6 +17,16 @@ void main() {
 class FutureSyncValueTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.future_sync_value;
+
+  test_annotation() async {
+    await assertDiagnostics(
+      r'''
+@Future<int?>.value()
+void f() {}
+''',
+      [error(diag.constWithNonConst, 1, 20)],
+    );
+  }
 
   Future<void> test_dotShorthands() async {
     await assertDiagnosticsFromMarkup('''

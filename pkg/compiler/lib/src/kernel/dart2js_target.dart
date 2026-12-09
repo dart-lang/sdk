@@ -78,7 +78,7 @@ class Dart2jsTarget extends Target {
   /// Whether the deprecated JS interop libraries are supported.
   ///
   /// Defaults to [CompilerOptions.deprecatedJsInterop] if [options] are
-  /// provided, or `true` otherwise.
+  /// provided, or `false` otherwise.
   final bool deprecatedJsInterop;
 
   Map<String, ir.Class>? _nativeClasses;
@@ -90,7 +90,7 @@ class Dart2jsTarget extends Target {
     this.supportsUnevaluatedConstants = true,
     bool? deprecatedJsInterop,
   }) : deprecatedJsInterop =
-           deprecatedJsInterop ?? options?.deprecatedJsInterop ?? true;
+           deprecatedJsInterop ?? options?.deprecatedJsInterop ?? false;
 
   @override
   bool get enableNoSuchMethodForwarders => true;
@@ -377,7 +377,7 @@ class Dart2jsSummaryTarget extends Dart2jsTarget with SummaryMixin {
     this.sources,
     this.excludeNonSources,
     TargetFlags targetFlags, {
-    bool deprecatedJsInterop = true,
+    bool deprecatedJsInterop = false,
   }) : super(name, targetFlags, deprecatedJsInterop: deprecatedJsInterop);
 
   @override
@@ -414,7 +414,7 @@ class Dart2jsDartLibrarySupport extends CustomizedDartLibrarySupport {
   //
   // When [deprecatedJsInterop] is `false`, the deprecated JS interop libraries
   // are considered unsupported so that conditions on them evaluate to `false`.
-  const Dart2jsDartLibrarySupport({bool deprecatedJsInterop = true})
+  const Dart2jsDartLibrarySupport({bool deprecatedJsInterop = false})
     : super(
         supported: const {'_dart2js_only'},
         unsupported: deprecatedJsInterop

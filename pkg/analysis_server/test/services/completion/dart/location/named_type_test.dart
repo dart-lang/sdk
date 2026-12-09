@@ -41,9 +41,9 @@ void f() sync* {n^ foo}
 replacement
   left: 1
 suggestions
-  return
-    kind: keyword
   final
+    kind: keyword
+  return
     kind: keyword
   const
     kind: keyword

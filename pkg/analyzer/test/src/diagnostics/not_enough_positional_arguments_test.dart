@@ -204,7 +204,7 @@ enum E {
 
   test_functionExpressionInvocation_getter() async {
     await resolveTestCodeWithDiagnostics('''
-typedef Getter(self);
+typedef Getter = Function(dynamic self);
 Getter getter = (x) => x;
 main() {
   getter();

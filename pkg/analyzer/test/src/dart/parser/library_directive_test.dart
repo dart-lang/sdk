@@ -16,6 +16,104 @@ main() {
 
 @reflectiveTest
 class LibraryDirectiveParserTest extends ParserDiagnosticsTest {
+  void test_inPart_afterDeclaration() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+class A {}
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterDeclaration_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+class A {}
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterImport() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+import 'b.dart';
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterImport_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+import 'b.dart';
+// [diag.nonPartOfDirectiveInPart][column 1][length 6] The part-of directive must be the only directive in a part.
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterPartOf() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+part of 'a.dart';
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
+  void test_inPart_afterPartOf_beforeEnhancedParts() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: enhanced-parts
+part of 'a.dart';
+library;
+// [diag.partWithLibraryDirective][column 1][length 7] A part can't have a library directive.
+''');
+
+    var node = parseResult.findNode.singleLibraryDirective;
+    assertParsedNodeText(node, r'''
+LibraryDirective
+  libraryKeyword: library
+  semicolon: ;
+''');
+  }
+
   void test_withName() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 library name.and.dots;

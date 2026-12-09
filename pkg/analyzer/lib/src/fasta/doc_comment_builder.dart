@@ -9,8 +9,8 @@ import 'package:_fe_analyzer_shared/src/parser/parser.dart'
 import 'package:_fe_analyzer_shared/src/parser/util.dart'
     show isLetter, isLetterOrDigit, isWhitespace, optional;
 import 'package:_fe_analyzer_shared/src/scanner/scanner.dart';
-import 'package:_fe_analyzer_shared/src/scanner/token.dart' show StringToken;
-import 'package:_fe_analyzer_shared/src/scanner/token_constants.dart';
+import 'package:_fe_analyzer_shared/src/scanner/token.dart'
+    show SimpleToken, StringToken;
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/doc_comment.dart';
 import 'package:analyzer/dart/ast/token.dart' show Token, TokenType;
@@ -22,34 +22,6 @@ import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
 import 'package:analyzer/src/fasta/ast_builder.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
-
-/// Given a comment reference without a closing `]`, search for a possible
-/// place where `]` should be.
-int _findCommentReferenceEnd(String comment, int index, int end) {
-  // Find the end of the identifier if there is one.
-  if (index >= end || !isLetter(comment.codeUnitAt(index))) {
-    return index;
-  }
-  while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
-    ++index;
-  }
-
-  // Check for a trailing `.`.
-  if (index >= end || comment.codeUnitAt(index) != 0x2E /* `.` */ ) {
-    return index;
-  }
-  ++index;
-
-  // Find end of the identifier after the `.`.
-  if (index >= end || !isLetter(comment.codeUnitAt(index))) {
-    return index;
-  }
-  ++index;
-  while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
-    ++index;
-  }
-  return index;
-}
 
 bool _isEqualSign(int character) => character == 0x3D /* '=' */;
 
@@ -253,6 +225,58 @@ final class DocCommentBuilder {
       return index;
     } else {
       return -1;
+    }
+  }
+
+  /// Given a comment reference without a closing `]`, search for a possible
+  /// place where `]` should be.
+  int _findCommentReferenceEnd(String comment, int index, int end) {
+    // Find the end of the identifier if there is one.
+    if (index >= end || !isLetter(comment.codeUnitAt(index))) {
+      return index;
+    }
+    while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
+      ++index;
+    }
+
+    // Check for a trailing `.`.
+    if (index >= end || comment.codeUnitAt(index) != 0x2E /* `.` */ ) {
+      return index;
+    }
+    ++index;
+
+    // Find end of the identifier after the `.`.
+    if (index >= end || !isLetter(comment.codeUnitAt(index))) {
+      return index;
+    }
+    ++index;
+    while (index < end && isLetterOrDigit(comment.codeUnitAt(index))) {
+      ++index;
+    }
+    return index;
+  }
+
+  /// Returns the index of the `]` that closes a comment reference, or `-1` if
+  /// there is none. [afterLeftBracket] is the index right after the opening
+  /// `[` of the reference.
+  ///
+  /// Inside a reference, `[]` is the index operator, as in `[List.[]]` or
+  /// `[operator []=]`, so its `]` does not close the reference. Only `[]` is
+  /// skipped; a lone `[` in the text does not pair with a `]`.
+  int _findCommentReferenceRightBracket(String comment, int afterLeftBracket) {
+    var index = afterLeftBracket;
+    while (true) {
+      index = comment.indexOf(']', index);
+      if (index == -1) return -1;
+      // `[]` with nothing inside; its `[` is the opening bracket.
+      if (index == afterLeftBracket) return index;
+      // The `[]` index operator, not the end of the reference.
+      if (comment.codeUnitAt(index - 1) == 0x5B /* `[` */ ) {
+        index++;
+        continue;
+      }
+      // Any other `]` closes the reference.
+      return index;
     }
   }
 
@@ -614,150 +638,158 @@ final class DocCommentBuilder {
     if (result.hasErrors) {
       return null;
     }
-    var token = result.tokens;
-    var begin = token;
-    Token? firstToken, firstPeriod, secondToken, secondPeriod;
-    if (token.isIdentifier && optional('.', token.next!)) {
-      secondToken = token;
-      secondPeriod = token.next!;
-      if (secondPeriod.next!.isIdentifier &&
-          optional('.', secondPeriod.next!.next!)) {
-        firstToken = secondToken;
-        firstPeriod = secondPeriod;
-        secondToken = secondPeriod.next!;
-        secondPeriod = secondToken.next!;
-      }
-      var identifier = secondPeriod.next!;
-      if (identifier.kind == KEYWORD_TOKEN && optional('new', identifier)) {
-        // Treat `new` after `.` is as an identifier so that it can represent an
-        // unnamed constructor. This support is separate from the
-        // constructor-tearoffs feature.
-        _parser.rewriter.replaceTokenFollowing(
-          secondPeriod,
-          StringToken(
-            TokenType.IDENTIFIER,
-            identifier.lexeme,
-            identifier.charOffset,
-          ),
-        );
-      }
-      token = secondPeriod.next!;
+
+    var body = _parseReferenceBody(
+      result.tokens,
+      isTypeArgument: false,
+      isSynthetic: isSynthetic,
+    );
+    if (body == null || !body.next.isEof) {
+      return null;
     }
-    if (token.isEof) {
-      // Recovery: Insert a synthetic identifier for code completion.
-      token = _parser.rewriter.insertSyntheticIdentifier(
-        secondPeriod ?? _parser.syntheticPreviousToken(token),
-      );
-      isSynthetic = true;
-      if (begin == token.next!) {
-        begin = token;
-      }
+
+    // Adjust the token offsets to match the enclosing comment token.
+    var reference = body.reference;
+    for (var token = reference.beginToken; !token.isEof; token = token.next!) {
+      token.offset += offset;
     }
-    Token? operatorKeyword;
-    if (optional('operator', token)) {
-      operatorKeyword = token;
-      token = token.next!;
-    }
-    if (token.isUserDefinableOperator) {
-      if (token.next!.isEof) {
-        return _parseOneCommentReferenceRest(
-          begin,
-          offset,
-          firstToken,
-          firstPeriod,
-          secondToken,
-          secondPeriod,
-          token,
-          operatorKeyword: operatorKeyword,
-          isSynthetic: isSynthetic,
-        );
-      }
-    } else {
-      token = operatorKeyword ?? token;
-      if (token.next!.isEof) {
-        if (token.isIdentifier) {
-          return _parseOneCommentReferenceRest(
-            begin,
-            offset,
-            firstToken,
-            firstPeriod,
-            secondToken,
-            secondPeriod,
-            token,
-            isSynthetic: isSynthetic,
-          );
-        }
-        var keyword = token.keyword;
-        if (secondToken == null &&
-            (keyword == Keyword.THIS ||
-                keyword == Keyword.NULL ||
-                keyword == Keyword.TRUE ||
-                keyword == Keyword.FALSE)) {
-          // TODO(brianwilkerson): If we want to support this we will need to
-          // extend the definition of CommentReference to take an expression
-          // rather than an identifier. For now we just ignore it to reduce the
-          // number of errors produced, but that's probably not a valid long
-          // term approach.
-        }
-      }
-    }
-    return null;
+    return reference;
   }
 
-  /// Parses the parameters into a [CommentReferenceImpl].
+  /// Parses the body of a comment reference, starting at [token]: up to three
+  /// components separated by periods, each with optional type arguments,
+  /// followed by an optional `?`.
   ///
-  /// If the reference contains a single identifier or operator, then pass the
-  /// associated Token as [identifierOrOperator].
+  /// Only the last component can be an operator, and then there is no `?`.
+  /// A type argument, as [isTypeArgument] indicates, has no operators and no
+  /// recovery, but can be `void`.
   ///
-  /// If the reference contains two identifiers separated by a period, then pass
-  /// the associated Tokens as [secondToken], [secondPeriod], and
-  /// [identifierOrOperator], in lexical order.
-  // TODO(srawlins): Rename the parameters or refactor this code to avoid the
-  // confusion of `null` values for the "first*" parameters and non-`null`
-  // values for the "second*" parameters.
-  ///
-  /// If the reference contains three identifiers, each separated by a period,
-  /// then pass the associated Tokens as [firstToken], [firstPeriod],
-  /// [secondToken], [secondPeriod], and [identifierOrOperator].
-  CommentReferenceImpl _parseOneCommentReferenceRest(
-    Token begin,
-    int referenceOffset,
-    Token? firstToken,
-    Token? firstPeriod,
-    Token? secondToken,
-    Token? secondPeriod,
-    Token identifierOrOperator, {
-    Token? operatorKeyword,
-    required bool isSynthetic,
+  /// Returns `null` if the tokens don't have this form.
+  ({CommentReferenceImpl reference, Token next})? _parseReferenceBody(
+    Token token, {
+    required bool isTypeArgument,
+    bool isSynthetic = false,
   }) {
-    // Adjust the token offsets to match the enclosing comment token.
-    var token = begin;
-    do {
-      token.offset += referenceOffset;
-      token = token.next!;
-    } while (!token.isEof);
-
-    return CommentReferenceImpl(
-      components: [
-        if (firstToken != null)
-          CommentReferenceComponentImpl(
-            period: null,
-            operatorKeyword: null,
-            name: firstToken,
-          ),
-        if (secondToken != null)
-          CommentReferenceComponentImpl(
-            period: firstPeriod,
-            operatorKeyword: null,
-            name: secondToken,
-          ),
-        CommentReferenceComponentImpl(
-          period: secondPeriod,
-          operatorKeyword: operatorKeyword,
-          name: identifierOrOperator,
+    if (isTypeArgument && optional('void', token)) {
+      return (
+        reference: CommentReferenceImpl(
+          components: [
+            CommentReferenceComponentImpl(
+              period: null,
+              operatorKeyword: null,
+              name: token,
+              typeArguments: null,
+            ),
+          ],
+          question: null,
+          isSynthetic: false,
         ),
-      ],
-      isSynthetic: isSynthetic,
+        next: token.next!,
+      );
+    }
+
+    var components = <CommentReferenceComponentImpl>[];
+    Token? period;
+    var isOperator = false;
+    while (true) {
+      if (period != null && optional('new', token)) {
+        // Treat `new` after `.` as an identifier so that it can represent an
+        // unnamed constructor. This support is separate from the
+        // constructor-tearoffs feature.
+        token = _parser.rewriter.replaceTokenFollowing(
+          period,
+          StringToken(TokenType.IDENTIFIER, token.lexeme, token.charOffset),
+        );
+      }
+
+      if (token.isEof && !isTypeArgument) {
+        // Recovery: Insert a synthetic identifier for code completion.
+        token = _parser.rewriter.insertSyntheticIdentifier(
+          period ?? _parser.syntheticPreviousToken(token),
+        );
+        isSynthetic = true;
+        components.add(
+          CommentReferenceComponentImpl(
+            period: period,
+            operatorKeyword: null,
+            name: token,
+            typeArguments: null,
+          ),
+        );
+        token = token.next!;
+        break;
+      }
+
+      if (!isTypeArgument) {
+        Token? operatorKeyword;
+        if (optional('operator', token) &&
+            token.next!.isUserDefinableOperator) {
+          operatorKeyword = token;
+          token = token.next!;
+        }
+        if (token.isUserDefinableOperator) {
+          components.add(
+            CommentReferenceComponentImpl(
+              period: period,
+              operatorKeyword: operatorKeyword,
+              name: token,
+              typeArguments: null,
+            ),
+          );
+          token = token.next!;
+          isOperator = true;
+          break;
+        }
+      }
+
+      // TODO(brianwilkerson): If we want to support `this`, `null`, `true`,
+      // and `false`, we will need to extend the definition of
+      // CommentReference to take an expression rather than an identifier.
+      if (!token.isIdentifier) {
+        return null;
+      }
+      var name = token;
+      token = token.next!;
+
+      CommentReferenceTypeArgumentListImpl? typeArguments;
+      if (optional('<', token)) {
+        typeArguments = _parseTypeArgumentList(token);
+        if (typeArguments == null) {
+          return null;
+        }
+        token = typeArguments.rightBracket.next!;
+      }
+
+      components.add(
+        CommentReferenceComponentImpl(
+          period: period,
+          operatorKeyword: null,
+          name: name,
+          typeArguments: typeArguments,
+        ),
+      );
+
+      if (components.length < 3 && optional('.', token)) {
+        period = token;
+        token = token.next!;
+        continue;
+      }
+      break;
+    }
+
+    Token? question;
+    if (!isOperator && optional('?', token)) {
+      question = token;
+      token = token.next!;
+    }
+
+    return (
+      reference: CommentReferenceImpl(
+        components: components,
+        question: question,
+        isSynthetic: isSynthetic,
+      ),
+      next: token,
     );
   }
 
@@ -779,7 +811,7 @@ final class DocCommentBuilder {
           }
         } else {
           var referenceStart = index;
-          index = content.indexOf(']', index);
+          index = _findCommentReferenceRightBracket(content, referenceStart);
           var isSynthetic = false;
           if (index == -1 || index >= end) {
             // Recovery: terminating ']' is not typed yet.
@@ -819,6 +851,40 @@ final class DocCommentBuilder {
     }
   }
 
+  /// Parses the type arguments of a comment reference component, starting at
+  /// [leftBracket].
+  ///
+  /// Returns `null` if the tokens don't have this form.
+  CommentReferenceTypeArgumentListImpl? _parseTypeArgumentList(
+    Token leftBracket,
+  ) {
+    var arguments = <CommentReferenceImpl>[];
+    var token = leftBracket.next!;
+    while (true) {
+      var argument = _parseReferenceBody(token, isTypeArgument: true);
+      if (argument == null) {
+        return null;
+      }
+      arguments.add(argument.reference);
+      token = argument.next;
+      if (!optional(',', token)) {
+        break;
+      }
+      token = token.next!;
+    }
+
+    var rightBracket = _splitRightAngleBracket(token);
+    if (rightBracket == null) {
+      return null;
+    }
+
+    return CommentReferenceTypeArgumentListImpl(
+      leftBracket: leftBracket,
+      arguments: arguments,
+      rightBracket: rightBracket,
+    );
+  }
+
   void _pushBlockDocDirectiveAndInnerDirectives(
     _BlockDocDirectiveBuilder builder,
   ) {
@@ -831,6 +897,34 @@ final class DocCommentBuilder {
   /// Push [docDirective] onto the current block doc directive.
   void _pushDocDirective(DocDirective docDirective) =>
       _blockDocDirectiveBuilderStack.last.push(docDirective);
+
+  /// Returns the `>` that closes type arguments in a comment reference, or
+  /// `null` if [token] can't close them.
+  ///
+  /// The scanner produces `>>` and `>>>` when type arguments are nested, as
+  /// in `List<List<int>>`. Such a token is replaced in the token stream by a
+  /// `>` followed by the remaining `>` or `>>`, so that each closes one list.
+  Token? _splitRightAngleBracket(Token token) {
+    if (optional('>', token)) {
+      return token;
+    }
+
+    TokenType restType;
+    if (optional('>>', token)) {
+      restType = TokenType.GT;
+    } else if (optional('>>>', token)) {
+      restType = TokenType.GT_GT;
+    } else {
+      return null;
+    }
+
+    var first = SimpleToken(TokenType.GT, token.charOffset);
+    var rest = SimpleToken(restType, token.charOffset + 1);
+    token.previous!.setNext(first);
+    first.setNext(rest);
+    rest.setNext(token.next!);
+    return first;
+  }
 }
 
 class DocImportStringScanner extends StringScanner {

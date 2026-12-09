@@ -10,8 +10,10 @@ import '../codes/cfe_codes.dart' show Code;
 
 bool isIgnoredParserError(Code code, Token token) {
   if (code == diag.nonPartOfDirectiveInPart) {
-    // Ignored. This error is handled in the outline phase (part resolution).
-    return token.isA(Keyword.PART);
+    // Ignored for a part directive, because the outline phase (part
+    // resolution) reports it. Nothing there reports a part-of directive that
+    // follows other directives, so it is kept for that.
+    return token.isA(Keyword.PART) && !token.next!.isA(Keyword.OF);
   } else {
     return false;
   }

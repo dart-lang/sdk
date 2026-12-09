@@ -2,11 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// dart2jsOptions=--no-deprecated-js-interop
-// ddcOptions=--no-deprecated-js-interop
-
-/// Tests that with `--no-deprecated-js-interop`, importing any of the
-/// deprecated JS interop libraries is a compile-time error.
+/// Tests that by default (deprecated JS interop disabled), importing any of
+/// the deprecated JS interop libraries is a compile-time error.
 
 import 'dart:html';
 //     ^

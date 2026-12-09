@@ -19,11 +19,22 @@ final String goldenPath =
 final String mainDart = '${path.dirname(Platform.script.path)}/data/main.dart';
 final String helperJs = '${path.dirname(Platform.script.path)}/helper.js';
 
+const String updateExpectationsFlag = 'update-expectations';
+
 Future<void> main(List<String> args) async {
   final parser = ArgParser()
-    ..addFlag('update-golden', abbr: 'g', negatable: false);
-
+    ..addFlag(
+      updateExpectationsFlag,
+      abbr: 'u',
+      negatable: false,
+      help: 'Updates expectation files.',
+    );
   final argsResult = parser.parse(args);
+  if (argsResult.rest.isNotEmpty) {
+    print('Unknown arguments: ${argsResult.rest.join(' ')}');
+    print('Usage:\n${parser.usage}');
+    exit(1);
+  }
 
   await withTempDir((tmpDirPath) async {
     final tmpDir = File(tmpDirPath);
@@ -40,19 +51,34 @@ Future<void> main(List<String> args) async {
       outFilename,
     ]);
 
-    final deferredMapContent = await File.fromUri(
-      deferredMapUri,
-    ).readAsString();
+    final deferredMapContent = await File.fromUri(deferredMapUri)
+        .readAsString();
     final goldenFile = File(goldenPath);
 
-    if (argsResult.flag('update-golden')) {
+    if (argsResult.flag(updateExpectationsFlag)) {
       print('Updating golden:\n$deferredMapContent');
       await goldenFile.writeAsString(deferredMapContent);
       return;
     }
 
     // Ensure the deferred map JSON matches the golden.
-    Expect.equals(await goldenFile.readAsString(), deferredMapContent);
+    if (!goldenFile.existsSync()) {
+      print('Expected golden file $goldenPath to exist.');
+      print(
+        'To update all expectations, run:\n\n  '
+        '${runScriptWithFlagMessage(updateExpectationsFlag)}',
+      );
+      Expect.fail('Missing golden file: $goldenPath');
+    }
+    final expectedDeferredMapContent = await goldenFile.readAsString();
+    if (expectedDeferredMapContent != deferredMapContent) {
+      print('Expected deferred map content to match $goldenPath.');
+      print(
+        'To update all expectations, run:\n\n  '
+        '${runScriptWithFlagMessage(updateExpectationsFlag)}',
+      );
+      Expect.equals(expectedDeferredMapContent, deferredMapContent);
+    }
 
     // Extract a map from each load ID to its corresponding module.
     final loadIdToModules = <String, List<String>>{};

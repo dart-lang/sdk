@@ -6,9 +6,11 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/binary/binary_reader.dart';
 import 'package:analyzer/src/binary/binary_writer.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/fine/library_manifest_ids.dart';
 import 'package:analyzer/src/fine/lookup_name.dart';
 import 'package:analyzer/src/fine/manifest_id.dart';
+import 'package:analyzer/src/fine/manifest_item.dart';
 import 'package:analyzer/src/fine/manifest_type.dart';
 import 'package:analyzer/src/summary2/linked_element_factory.dart';
 import 'package:analyzer/src/utilities/extensions/object.dart';
@@ -18,7 +20,27 @@ class EncodeContext {
   final Map<TypeParameterElement, int> _typeParameters = Map.identity();
   final Map<FormalParameterElement, int> _formalParameters = Map.identity();
 
+  /// The encodings of unqualified name annotations, keyed by the element.
+  final Map<Element, ManifestAnnotation> _unqualifiedNameAnnotations =
+      Map.identity();
+
   new({required this.elementFactory});
+
+  /// Returns the encoding of an annotation that is just the unqualified name
+  /// of [element], like `@override`, computed by [encode] once per context.
+  ///
+  /// The encoding depends only on [element]. It would not be true for type
+  /// and formal parameters, which are encoded relative to their declarations.
+  /// But formal parameters are not in scope of annotations of declarations,
+  /// and a name of a type parameter is a `TypeLiteral`.
+  ManifestAnnotation encodeUnqualifiedNameAnnotation(
+    Element element,
+    ManifestAnnotation Function() encode,
+  ) {
+    assert(element is! TypeParameterElement);
+    assert(element is! FormalParameterElement);
+    return _unqualifiedNameAnnotations[element] ??= encode();
+  }
 
   /// Returns the id of [element], or `null` if from this bundle.
   ManifestItemId? getElementId(Element element) {
@@ -74,17 +96,24 @@ class EncodeContext {
     List<TypeParameterElementImpl> typeParameters,
     T Function(List<ManifestTypeParameter> typeParameters) operation,
   ) {
+    return withTypeParameterScope(typeParameters, () {
+      return operation([
+        for (var typeParameter in typeParameters)
+          ManifestTypeParameter.encode(this, typeParameter),
+      ]);
+    });
+  }
+
+  /// Runs [operation] with [typeParameters] in scope, without encoding them.
+  T withTypeParameterScope<T>(
+    List<TypeParameterElementImpl> typeParameters,
+    T Function() operation,
+  ) {
     for (var typeParameter in typeParameters) {
       _typeParameters[typeParameter] = _typeParameters.length;
     }
-
-    var encoded = <ManifestTypeParameter>[
-      for (var typeParameter in typeParameters)
-        ManifestTypeParameter.encode(this, typeParameter),
-    ];
-
     try {
-      return operation(encoded);
+      return operation();
     } finally {
       for (var typeParameter in typeParameters) {
         _typeParameters.remove(typeParameter);
@@ -153,16 +182,23 @@ final class ManifestElement {
   /// If [element] matches this description, records the reference and id.
   /// If not, returns `false`, it is a mismatch anyway.
   bool match(MatchContext context, Element element) {
-    var enclosingElement = element.enclosingElement!;
+    // Record the declaration, not a member of an instantiation such as
+    // `B<int>.named`: the elements that get new IDs are declarations, and
+    // references to them are looked up by identity.
+    if (element is SubstitutedElementImpl) {
+      element = element.baseElement;
+    }
+
     Element givenTopLevelElement;
     Element? givenMemberElement;
-    if (enclosingElement is LibraryElement) {
+    var manifestEnclosingElement = element.manifestEnclosingElement;
+    if (manifestEnclosingElement is LibraryElement) {
       givenTopLevelElement = element;
     } else {
-      givenTopLevelElement = enclosingElement;
+      givenTopLevelElement = manifestEnclosingElement;
       givenMemberElement = element;
     }
-    var givenLibraryUri = enclosingElement.library!.uri;
+    var givenLibraryUri = manifestEnclosingElement.library!.uri;
 
     if (givenLibraryUri != libraryUri) {
       return false;
@@ -195,11 +231,11 @@ final class ManifestElement {
   static ManifestElement encode(EncodeContext context, Element element) {
     Element topLevelElement;
     Element? memberElement;
-    var enclosingElement = element.enclosingElement!;
-    if (enclosingElement is LibraryElement) {
+    var manifestEnclosingElement = element.manifestEnclosingElement;
+    if (manifestEnclosingElement is LibraryElement) {
       topLevelElement = element;
     } else {
-      topLevelElement = enclosingElement;
+      topLevelElement = manifestEnclosingElement;
       assert(topLevelElement.enclosingElement is LibraryElement);
       memberElement = element;
     }
@@ -302,9 +338,6 @@ class MatchContext {
 
   new({required this.parent});
 
-  /// Any referenced elements, from this bundle or not.
-  List<Element> get elementList => elements.toList(growable: false);
-
   void addTypeParameters(List<TypeParameterElement> typeParameters) {
     for (var typeParameter in typeParameters) {
       _typeParameters[typeParameter] = _typeParameters.length;
@@ -376,15 +409,30 @@ class MatchContext {
   }
 }
 
+extension on Element {
+  /// The enclosing element of this element, as used by manifests.
+  ///
+  /// This is [enclosingElement], except for a member for a combined member
+  /// signature. Such a member is not declared anywhere, so manifests identify
+  /// it by the interface element whose interface has it, and its name.
+  Element get manifestEnclosingElement {
+    if (this case CombinedExecutableElementImpl self) {
+      return self.owner;
+    }
+    return enclosingElement!;
+  }
+}
+
 extension LinkedElementFactoryExtension on LinkedElementFactory {
   /// Returns the id of [element], or `null` if from this bundle.
   ManifestItemId? getElementId(Element element) {
     Element topLevelElement;
     Element? memberElement;
-    if (element.enclosingElement is LibraryElement) {
+    var manifestEnclosingElement = element.manifestEnclosingElement;
+    if (manifestEnclosingElement is LibraryElement) {
       topLevelElement = element;
     } else {
-      topLevelElement = element.enclosingElement!;
+      topLevelElement = manifestEnclosingElement;
       memberElement = element;
     }
 

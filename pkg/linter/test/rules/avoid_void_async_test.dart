@@ -250,12 +250,14 @@ set f(_) => null;
 
   test_typedef_futureVoidReturnType() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef Future<void> F(int x);
 ''');
   }
 
   test_typedef_voidReturnType() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef void F(int x);
 ''');
   }

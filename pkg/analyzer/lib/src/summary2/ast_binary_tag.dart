@@ -25,7 +25,7 @@ enum AstNodeTag {
   CompoundAssignment,
   ConditionalExpression,
   ConstructorFieldInitializer,
-  ConstructorInvocation,
+  TypeQualifiedConstructorInvocation,
   ConstructorReference2,
   ConstructorSelector,
   ConstructorTearOff,
@@ -188,6 +188,8 @@ enum NamedWriteResolutionTag {
 }
 
 enum NamespaceCombinatorTag { hide, show }
+
+enum StaticNamespaceTag { empty, extension, interface, invalid }
 
 enum TypeParameterVarianceTag {
   legacy,

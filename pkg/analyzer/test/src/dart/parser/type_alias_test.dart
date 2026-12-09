@@ -16,37 +16,6 @@ main() {
 
 @reflectiveTest
 class TypeAliasParserTest extends ParserDiagnosticsTest {
-  test_legacy_augment() {
-    var parseResult = parseTestCodeWithDiagnostics(r'''
-augment typedef void A();
-// [diag.typedefAugmentation][column 1][length 7] Type aliases can't be augmented.
-''');
-
-    var node = parseResult.findNode.singleFunctionTypeAlias;
-    assertParsedNodeText(node, r'''
-FunctionTypeAlias2
-  augmentKeyword: augment
-  typedefKeyword: typedef
-  returnType: NamedType
-    name: void
-  name: A
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  semicolon: ;
-V1: FunctionTypeAlias
-  augmentKeyword: augment
-  typedefKeyword: typedef
-  returnType: NamedType
-    name: void
-  name: A
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  semicolon: ;
-''');
-  }
-
   test_modern_augment() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 augment typedef A = int;

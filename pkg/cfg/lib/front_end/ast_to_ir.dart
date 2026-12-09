@@ -15,6 +15,8 @@ import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/local_variable.dart';
 import 'package:cfg/ir/source_position.dart';
 import 'package:cfg/ir/types.dart';
+import 'package:front_end/src/api_prototype/external_effect.dart'
+    show ExternalEffect; // ignore: implementation_imports
 import 'package:kernel/ast.dart' as ast;
 import 'package:kernel/class_hierarchy.dart' show ClassHierarchy;
 import 'package:kernel/core_types.dart' show CoreTypes;
@@ -59,6 +61,7 @@ class AstToIr extends ast.RecursiveVisitor {
 
   Map<ast.LabeledStatement, JoinBlock>? labeledStatements;
   Map<ast.SwitchCase, JoinBlock>? switchCases;
+  Map<ast.SwitchStatement, List<ast.SwitchCase>>? switchCaseWorklists;
   Map<ast.TryFinally, List<FinallyBlock>>? finallyBlocks;
 
   bool _hasTypeParametersInScope = false;
@@ -117,6 +120,8 @@ class AstToIr extends ast.RecursiveVisitor {
         _translateNode(field.initializer!);
         if (builder.hasOpenBlock) {
           builder.addReturn();
+        } else {
+          builder.pop();
         }
       case MethodExtractor():
         throw 'Unimplemented buildFlowGraph for ${function.runtimeType}';
@@ -150,60 +155,14 @@ class AstToIr extends ast.RecursiveVisitor {
       _hasTypeParametersInScope = true;
       switch (typeParametersStyle) {
         case .separateFunctionAndClassTypeParameters:
+          // Class type parameters are built first as they may be needed
+          // to instantiate default function type arguments.
+          if (function.hasClassTypeParameters) {
+            _buildClassTypeParameters();
+          }
           if (function.hasFunctionTypeParameters ||
               function.hasEnclosingFunctionTypeParameters) {
-            var inputCount = 0;
-            if (function.hasFunctionTypeParameters) {
-              ++inputCount;
-              builder.addLoadLocal(localVarIndexer.functionTypeParameters);
-            }
-            if (function.hasEnclosingFunctionTypeParameters) {
-              ++inputCount;
-              builder.addLoadLocal(localVarIndexer.closure);
-              builder.addLoadInstanceField(
-                CField(
-                  ClosureField(_currentClosureLayout.functionTypeArgsIndex),
-                ),
-              );
-            }
-            functionTypeParameters = builder.addTypeParameters(
-              .functionTypeParameters,
-              inputCount,
-            );
-          }
-          if (function.hasClassTypeParameters) {
-            if (function.hasReceiverParameter) {
-              builder.addLoadLocal(localVarIndexer.receiver);
-              classTypeParameters = builder.addTypeParameters(
-                .classTypeParameters,
-                1,
-              );
-            } else if (_isCaptured(localVarIndexer.receiverDeclaration!)) {
-              // Read captured receiver. Load context from closure
-              // as contexts are not defined yet.
-              final variable = localVarIndexer.receiverDeclaration!;
-              builder.addLoadLocal(localVarIndexer.closure);
-              builder.addLoadInstanceField(
-                CField(
-                  ClosureField(
-                    _currentClosureLayout.firstContextIndex +
-                        scopes
-                            .getCapturedContexts(
-                              function.functionNode!,
-                              enableAsserts: enableAsserts,
-                            )
-                            .indexOf(scopes.getVariableContext(variable)),
-                  ),
-                ),
-              );
-              builder.addLoadInstanceField(
-                localVarIndexer.contextField(variable),
-              );
-              classTypeParameters = builder.addTypeParameters(
-                .classTypeParameters,
-                1,
-              );
-            }
+            _buildFunctionTypeParameters();
           }
       }
     }
@@ -273,6 +232,145 @@ class AstToIr extends ast.RecursiveVisitor {
       ], typeParameters: _typeParametersForType(emittedValueType));
       builder.addEnterSuspendableFunction();
     }
+  }
+
+  /// Build [TypeParameters] for class type parameters.
+  void _buildClassTypeParameters() {
+    assert(typeParametersStyle == .separateFunctionAndClassTypeParameters);
+    if (function.hasReceiverParameter) {
+      builder.addLoadLocal(localVarIndexer.receiver);
+    } else {
+      final variable = localVarIndexer.receiverDeclaration!;
+      if (!_isCaptured(variable)) {
+        return;
+      }
+      // Read captured receiver. Load context from closure
+      // as contexts are not defined yet.
+      final contextIndex = scopes
+          .getCapturedContexts(
+            function.functionNode!,
+            enableAsserts: enableAsserts,
+          )
+          .indexOf(scopes.getVariableContext(variable));
+      if (contextIndex < 0) {
+        // Receiver is not captured by the current closure.
+        return;
+      }
+      builder.addLoadLocal(localVarIndexer.closure);
+      builder.addLoadInstanceField(
+        CField(
+          ClosureField(_currentClosureLayout.firstContextIndex + contextIndex),
+        ),
+      );
+      builder.addLoadInstanceField(localVarIndexer.contextField(variable));
+    }
+    classTypeParameters = builder.addTypeParameters(.classTypeParameters, 1);
+  }
+
+  /// Build [TypeParameters] for function type parameters.
+  void _buildFunctionTypeParameters() {
+    assert(typeParametersStyle == .separateFunctionAndClassTypeParameters);
+    Definition? parentTypeArguments;
+    if (function.hasEnclosingFunctionTypeParameters) {
+      builder.addLoadLocal(localVarIndexer.closure);
+      parentTypeArguments = builder.addLoadInstanceField(
+        CField(ClosureField(_currentClosureLayout.functionTypeArgsIndex)),
+      );
+      builder.pop();
+    }
+    if (function.hasOptionalFunctionTypeParameters) {
+      _buildDefaultFunctionTypeArguments(parentTypeArguments);
+    }
+    var inputCount = 0;
+    if (function.hasFunctionTypeParameters) {
+      ++inputCount;
+      builder.addLoadLocal(localVarIndexer.functionTypeParameters);
+    }
+    if (parentTypeArguments != null) {
+      ++inputCount;
+      builder.push(parentTypeArguments);
+    }
+    functionTypeParameters = builder.addTypeParameters(
+      .functionTypeParameters,
+      inputCount,
+    );
+  }
+
+  /// Generic closures can be called with or without function type arguments.
+  /// If function type arguments are not passed, the corresponding parameter
+  /// is set to [UnsetTypeArgumentsConstant] and should be replaced with
+  /// delayed type arguments (if closure was instantiated) or
+  /// default type arguments.
+  ///
+  /// Default types of function type parameters may depend on
+  /// class type parameters and type parameters of the enclosing functions
+  /// ([parentTypeArguments]), but they never depend on the type parameters
+  /// of this function.
+  void _buildDefaultFunctionTypeArguments(Definition? parentTypeArguments) {
+    assert(typeParametersStyle == .separateFunctionAndClassTypeParameters);
+    assert(function.hasOptionalFunctionTypeParameters);
+    assert(_currentClosureLayout.hasDelayedTypeArgs);
+    final typeArgsVar = localVarIndexer.functionTypeParameters;
+    final defaultTypes = [
+      for (final typeParam in function.functionNode!.typeParameters)
+        typeParam.defaultType,
+    ];
+
+    final notPassedBlock = builder.newTargetBlock();
+    final passedBlock = builder.newTargetBlock();
+    final delayedBlock = builder.newTargetBlock();
+    final defaultBlock = builder.newTargetBlock();
+    final doneBlock = builder.newJoinBlock();
+
+    // Check if function type arguments were passed.
+    builder.addLoadLocal(typeArgsVar);
+    builder.addConstant(ConstantValue(UnsetTypeArgumentsConstant()));
+    builder.addComparison(.equal);
+    builder.addBranch(notPassedBlock, passedBlock);
+
+    // Check if closure was instantiated (has delayed type arguments).
+    builder.startBlock(notPassedBlock);
+    builder.addLoadLocal(localVarIndexer.closure);
+    final delayedTypeArguments = builder.addLoadInstanceField(
+      CField(ClosureField(_currentClosureLayout.delayedTypeArgsIndex)),
+    );
+    builder.addConstant(ConstantValue(UnsetTypeArgumentsConstant()));
+    builder.addComparison(.equal);
+    builder.addBranch(defaultBlock, delayedBlock);
+
+    // Use delayed type arguments.
+    builder.startBlock(delayedBlock);
+    builder.push(delayedTypeArguments);
+    builder.addStoreLocal(typeArgsVar);
+    builder.addGoto(doneBlock);
+
+    // Use default type arguments.
+    builder.startBlock(defaultBlock);
+    // Default types can only refer to the type parameters of
+    // the enclosing functions, so they can be instantiated
+    // using type arguments of the enclosing functions.
+    // Temporarily set [functionTypeParameters] to the type parameters
+    // of the enclosing functions.
+    assert(functionTypeParameters == null);
+    if (parentTypeArguments != null) {
+      builder.push(parentTypeArguments);
+      functionTypeParameters = builder.addTypeParameters(
+        .functionTypeParameters,
+        1,
+      );
+    }
+    builder.addTypeArguments(
+      defaultTypes,
+      typeParameters: _typeParametersForTypes(defaultTypes),
+    );
+    functionTypeParameters = null;
+    builder.addStoreLocal(typeArgsVar);
+    builder.addGoto(doneBlock);
+
+    builder.startBlock(passedBlock);
+    builder.addGoto(doneBlock);
+
+    builder.startBlock(doneBlock);
   }
 
   void _buildImplicitGetter(ast.Field node) {
@@ -345,7 +443,7 @@ class AstToIr extends ast.RecursiveVisitor {
         case ast.Expression():
           _handleUnreachableExpression(0);
           return;
-        case ast.Statement():
+        case ast.Statement() || ast.Initializer() || ast.VariableDeclaration():
           return;
         default:
           throw 'Unexpected ${node.runtimeType} $node';
@@ -698,6 +796,10 @@ class AstToIr extends ast.RecursiveVisitor {
   @override
   void visitStaticInvocation(ast.StaticInvocation node) {
     assert(!node.isConst);
+    if (ExternalEffect.isExternalEffect(node)) {
+      builder.addNullConstant();
+      return;
+    }
     final args = node.arguments;
     final target = functionRegistry.getFunction(node.target);
     final inputCount = _translateArguments(null, args);
@@ -939,7 +1041,10 @@ class AstToIr extends ast.RecursiveVisitor {
   void _readVariable(ast.Variable v) {
     if (_isCaptured(v)) {
       builder.push(localVarIndexer.contextDef(scopes.getVariableContext(v)));
-      builder.addLoadInstanceField(localVarIndexer.contextField(v));
+      builder.addLoadInstanceField(
+        localVarIndexer.contextField(v),
+        type: v.isLate ? const LateValueType() : null,
+      );
     } else {
       builder.addLoadLocal(localVarIndexer.variableForDeclaration(v));
     }
@@ -1336,35 +1441,33 @@ class AstToIr extends ast.RecursiveVisitor {
   void visitSwitchStatement(ast.SwitchStatement node) {
     _translateNode(node.expression);
     final value = builder.pop();
+    if (!builder.hasOpenBlock) return;
 
     final switchCases = this.switchCases ??= <ast.SwitchCase, JoinBlock>{};
-    final caseBlocks = List<JoinBlock>.generate(
-      node.cases.length,
-      (_) => builder.newJoinBlock(),
-    );
+    final switchCaseWorklists = this.switchCaseWorklists ??=
+        <ast.SwitchStatement, List<ast.SwitchCase>>{};
+    final worklist = switchCaseWorklists[node] = <ast.SwitchCase>[];
 
     for (var i = 0; i < node.cases.length; i++) {
       final switchCase = node.cases[i];
-      final caseBlock = caseBlocks[i];
-      switchCases[switchCase] = caseBlock;
 
       if (switchCase.isDefault) {
         assert(i == node.cases.length - 1);
-        builder.addGoto(caseBlock);
+        builder.addGoto(_getSwitchCaseBlock(switchCase));
       } else {
         final savedSourcePosition = builder.currentSourcePosition;
-        for (var i = 0; i < switchCase.expressions.length; ++i) {
+        for (var j = 0; j < switchCase.expressions.length; ++j) {
           builder.currentSourcePosition = SourcePosition(
-            switchCase.expressionOffsets[i],
+            switchCase.expressionOffsets[j],
           );
-          _generateSwitchComparison(value, switchCase.expressions[i]);
+          _generateSwitchComparison(value, switchCase.expressions[j]);
 
           final trueBlock = builder.newTargetBlock();
           final falseBlock = builder.newTargetBlock();
           builder.addBranch(trueBlock, falseBlock);
 
           builder.startBlock(trueBlock);
-          builder.addGoto(caseBlock);
+          builder.addGoto(_getSwitchCaseBlock(switchCase));
 
           builder.startBlock(falseBlock);
         }
@@ -1382,18 +1485,19 @@ class AstToIr extends ast.RecursiveVisitor {
       }
     }
 
-    for (var i = 0; i < node.cases.length; i++) {
-      final switchCase = node.cases[i];
-      final caseBlock = caseBlocks[i];
-
-      builder.startBlock(caseBlock);
+    // Only translate SwitchCases that were actually reached (either during
+    // dispatch above, or via a ContinueSwitchStatement as bodies are
+    // translated; UCE can leave label-only SwitchCases with empty expressions).
+    final lastCase = node.cases.lastOrNull;
+    for (var i = 0; i < worklist.length; ++i) {
+      final switchCase = worklist[i];
+      builder.startBlock(switchCases[switchCase]!);
       _translateNode(switchCase.body);
 
       if (builder.hasOpenBlock) {
-        if (i == node.cases.length - 1) {
-          if (done != null) {
-            builder.addGoto(done);
-          }
+        if (switchCase == lastCase) {
+          done ??= builder.newJoinBlock();
+          builder.addGoto(done);
         } else {
           // There is no implicit fall-through in Dart.
           // However, CFE sometimes omit 'break' when code is unreachable due to exhaustiveness.
@@ -1402,7 +1506,8 @@ class AstToIr extends ast.RecursiveVisitor {
       }
     }
 
-    node.cases.forEach(switchCases.remove);
+    switchCaseWorklists.remove(node);
+    worklist.forEach(switchCases.remove);
 
     if (done != null) {
       builder.startBlock(done);
@@ -1411,13 +1516,19 @@ class AstToIr extends ast.RecursiveVisitor {
 
   @override
   void visitContinueSwitchStatement(ast.ContinueSwitchStatement node) {
-    final targetBlock = switchCases?[node.target];
-    if (targetBlock == null) {
-      throw 'Target block ${node.target} was not registered for continue-switch $node';
-    }
     _generateNonLocalControlTransfer(node, node.target.parent!, () {
-      builder.addGoto(targetBlock);
+      builder.addGoto(_getSwitchCaseBlock(node.target));
     });
+  }
+
+  JoinBlock _getSwitchCaseBlock(ast.SwitchCase switchCase) {
+    final map = switchCases!;
+    final block = map[switchCase];
+    if (block != null) return block;
+    switchCaseWorklists![switchCase.parent as ast.SwitchStatement]!.add(
+      switchCase,
+    );
+    return map[switchCase] = builder.newJoinBlock();
   }
 
   @override
@@ -1478,7 +1589,15 @@ class AstToIr extends ast.RecursiveVisitor {
 
       final exceptionVariable = catchClause.exception;
       if (exceptionVariable != null) {
+        assert(exceptionVariable.type == guardType);
         builder.addLoadLocal(exceptionLocal);
+        if (guardCType is! TopType && guardCType is! ObjectType) {
+          builder.addTypeCast(
+            guardCType,
+            typeParameters: _typeParametersForType(guardType),
+            isChecked: false,
+          );
+        }
         _writeVariable(exceptionVariable);
       }
 
@@ -1497,6 +1616,8 @@ class AstToIr extends ast.RecursiveVisitor {
 
       if (next != null) {
         builder.startBlock(next);
+      } else {
+        break;
       }
     }
     builder.currentSourcePosition = savedSourcePosition;
@@ -1718,12 +1839,8 @@ class AstToIr extends ast.RecursiveVisitor {
     final (trueBlocks, falseBlocks) = _translateConditionForControl(
       node.condition,
     );
-    if (trueBlocks.isEmpty && falseBlocks.isEmpty) {
-      assert(!builder.hasOpenBlock);
-      return;
-    }
     JoinBlock? joinBlock;
-    final tempVar = builder.declareLocalVariable(
+    late final tempVar = builder.declareLocalVariable(
       '#temp',
       null,
       _typeTranslator.translate(node.staticType),
@@ -1736,6 +1853,8 @@ class AstToIr extends ast.RecursiveVisitor {
         builder.addStoreLocal(tempVar);
         joinBlock ??= builder.newJoinBlock();
         builder.addGoto(joinBlock);
+      } else {
+        builder.pop();
       }
     }
 
@@ -1746,12 +1865,16 @@ class AstToIr extends ast.RecursiveVisitor {
         builder.addStoreLocal(tempVar);
         joinBlock ??= builder.newJoinBlock();
         builder.addGoto(joinBlock);
+      } else {
+        builder.pop();
       }
     }
 
     if (joinBlock != null) {
       builder.startBlock(joinBlock);
       builder.addLoadLocal(tempVar);
+    } else {
+      _handleUnreachableExpression(0);
     }
   }
 
@@ -1779,7 +1902,10 @@ class AstToIr extends ast.RecursiveVisitor {
     assert(args.types.isEmpty);
     final target = functionRegistry.getFunction(node.target);
     final inputCount = _translateArguments(ast.ThisExpression(), args);
-    if (_handleUnreachableExpression(inputCount)) return;
+    if (!builder.hasOpenBlock) {
+      builder.drop(inputCount);
+      return;
+    }
     builder.addDirectCall(
       target,
       inputCount,
@@ -1804,7 +1930,10 @@ class AstToIr extends ast.RecursiveVisitor {
     }
     final target = functionRegistry.getFunction(targetMember!);
     final inputCount = _translateArguments(ast.ThisExpression(), args);
-    if (_handleUnreachableExpression(inputCount)) return;
+    if (!builder.hasOpenBlock) {
+      builder.drop(inputCount);
+      return;
+    }
     builder.addDirectCall(
       target,
       inputCount,
@@ -2274,6 +2403,7 @@ class AstToIr extends ast.RecursiveVisitor {
           node.isYieldStar ? .syncYieldStar : .syncYield,
           const TopType(),
         );
+        builder.pop();
         break;
 
       default:
@@ -2285,6 +2415,7 @@ class AstToIr extends ast.RecursiveVisitor {
   void visitRecordIndexGet(ast.RecordIndexGet node) {
     final shape = RecordType(node.receiverType).shape;
     _translateNode(node.receiver);
+    if (_handleUnreachableExpression(1)) return;
     // TODO: canonicalize record fields
     builder.addLoadInstanceField(
       CField(RecordField(shape, node.index)),
@@ -2298,6 +2429,7 @@ class AstToIr extends ast.RecursiveVisitor {
     final namedIndex = shape.named.indexOf(node.name);
     assert(namedIndex >= 0);
     _translateNode(node.receiver);
+    if (_handleUnreachableExpression(1)) return;
     // TODO: canonicalize record fields
     builder.addLoadInstanceField(
       CField(RecordField(shape, shape.positional + namedIndex)),
@@ -2316,6 +2448,7 @@ class AstToIr extends ast.RecursiveVisitor {
       _translateNode(expr.value);
     }
     assert(node.positional.length + node.named.length == type.numFields);
+    if (_handleUnreachableExpression(type.numFields)) return;
     builder.addAllocateRecordLiteral(type);
   }
 }
@@ -2350,7 +2483,7 @@ class LocalVariableIndexer {
         .getThisVariable(function.member);
     if (function.hasFunctionTypeParameters) {
       functionTypeParameters = builder.declareLocalVariable(
-        '#functionTypeParameters',
+        LocalVariable.functionTypeParametersVariableName,
         null,
         const TypeParametersType(),
       );

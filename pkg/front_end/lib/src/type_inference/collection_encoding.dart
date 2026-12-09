@@ -446,6 +446,11 @@ class _ConstMapLiteralBuilder(
               nullCheckedValue: desugaredExpression,
             );
           } else if (entry.isValueNullAware) {
+            CachedExpression keyCache = extern.createCachedExpression(
+              expression: entry.key,
+              type: _keyType,
+            );
+            Expression keyExpression = _createVariableGet(keyCache.variable);
             CachedExpression valueCache = extern.createCachedExpression(
               expression: entry.value,
               type: _valueType.withDeclaredNullability(Nullability.nullable),
@@ -456,19 +461,23 @@ class _ConstMapLiteralBuilder(
             Expression defaultValue = makeLiteral(entry.fileOffset, []);
             InferredMapEntryElement addedMapLiteralEntry =
                 new InferredMapEntryElement(
-                  key: entry.key,
+                  key: keyExpression,
                   value: valueExpression,
                   fileOffset: entry.fileOffset,
                 );
             Expression nullCheckedValue = makeLiteral(entry.value.fileOffset, [
               addedMapLiteralEntry,
             ]);
-            desugaredExpression = _createNullAwareGuard(
-              entry.fileOffset,
-              valueCache,
-              defaultValue,
-              collectionType,
-              nullCheckedValue: nullCheckedValue,
+            desugaredExpression = extern.createLet(
+              cache: keyCache,
+              body: _createNullAwareGuard(
+                entry.fileOffset,
+                valueCache,
+                defaultValue,
+                collectionType,
+                nullCheckedValue: nullCheckedValue,
+              ),
+              fileOffset: entry.fileOffset,
             );
           } else {
             assert(entry.isKeyNullAware);

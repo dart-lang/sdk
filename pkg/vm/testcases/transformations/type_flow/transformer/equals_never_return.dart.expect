@@ -1,0 +1,47 @@
+library #lib;
+import self as self;
+import "dart:core" as core;
+
+class A extends core::Object {
+  synthetic constructor •() → self::A
+    : super core::Object::•()
+    ;
+
+  [@vm.inferred-return-type.metadata=dart.core::bool]
+  [@vm.procedure-attributes.metadata=methodOrSetterCalledDynamically:false,getterCalledDynamically:false,hasTearOffUses:false,methodOrSetterSelectorId:1]
+  [@vm.unboxing-info.metadata=[!regcc]]
+  operator ==(core::Object other) → Never
+    return throw "boom";
+}
+class B extends self::A {
+  synthetic constructor •() → self::B
+    : super self::A::•()
+    ;
+
+  [@vm.inferred-return-type.metadata=dart.core::bool]
+  [@vm.procedure-attributes.metadata=methodOrSetterCalledDynamically:false,getterCalledDynamically:false,hasThisUses:false,hasTearOffUses:false,methodOrSetterSelectorId:2,getterSelectorId:3]
+  method eq() → core::bool
+    return [@vm.inferred-type.metadata=dart.core::bool] super.{self::A::==}(#C1);
+}
+
+[@vm.inferred-type.metadata=dart.core::Null? (value: null)]
+static field core::Object? x;
+
+[@vm.inferred-return-type.metadata=dart.core::Null? (value: null)]
+static method testEqualsCall() → void {
+  core::print([@vm.direct-call.metadata=#lib::A.==] [@vm.inferred-type.metadata=dart.core::bool (skip check) (receiver not int)] new self::A::•() =={self::A::==}{(core::Object) → core::bool} [@vm.inferred-type.metadata=dart.core::Null? (value: null)] self::x);
+}
+
+[@vm.inferred-return-type.metadata=dart.core::Null? (value: null)]
+static method testSuperEquals() → void {
+  core::print([@vm.direct-call.metadata=#lib::B.eq] [@vm.inferred-type.metadata=dart.core::bool (skip check)] new self::B::•().{self::B::eq}(){(core::Object?) → core::bool});
+}
+
+[@vm.inferred-return-type.metadata=dart.core::Null? (value: null)]
+static method main() → void {
+  self::testEqualsCall();
+  self::testSuperEquals();
+}
+constants  {
+  #C1 = null
+}

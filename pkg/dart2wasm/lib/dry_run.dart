@@ -8,12 +8,14 @@ import 'package:_js_interop_checks/js_interop_checks.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as analyzer_diag;
 import 'package:collection/collection.dart';
 import 'package:front_end/src/api_prototype/codes.dart'
     show Message, LocatedMessage;
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart';
 import 'package:kernel/core_types.dart';
+import 'package:kernel/src/find_type_visitor.dart';
 import 'package:kernel/target/targets.dart' show DiagnosticReporter;
 import 'package:linter/src/diagnostic.dart' as diag;
 import 'package:linter/src/rules/avoid_double_and_int_checks.dart';
@@ -50,7 +52,8 @@ enum _DryRunErrorCode {
   noPackageJs(14),
   noDartJsUtil(15),
   noDartFfiWithoutFlag(16),
-  invalidRuntimeCheckWithJsInteropTypesCatchClauseJsInteropType(17);
+  invalidRuntimeCheckWithJsInteropTypesCatchClauseJsInteropType(17),
+  deprecatedWebConfiguration(18);
 
   const _DryRunErrorCode(this.code);
 
@@ -183,7 +186,7 @@ class DryRunSummarizer {
     // format the CFE provides for those errors makes it hard to identify them
     // as interop-specific errors. Instead we rerun and collect any errors here.
     component.accept(
-      JsInteropChecks(
+      _DryRunJsInteropChecks(
         coreTypes,
         classHierarchy,
         reporter,
@@ -197,19 +200,21 @@ class DryRunSummarizer {
   Future<List<_DryRunError>> _lintChecks() async {
     final errors = <_DryRunError>[];
 
-    final pathUriMap = <String, Uri>{};
+    final pathLibraryMap = <String, Library>{};
     for (final library in component.libraries) {
       if (_shouldSkipLibrary(library)) continue;
       final uri = library.fileUri;
-      pathUriMap[p.normalize(
-            p.absolute(uri.toFilePath(windows: Platform.isWindows)),
-          )] =
-          uri;
+      if (uri.isScheme('file')) {
+        pathLibraryMap[p.normalize(
+              p.absolute(uri.toFilePath(windows: Platform.isWindows)),
+            )] =
+            library;
+      }
     }
-    if (pathUriMap.isEmpty) return [];
+    if (pathLibraryMap.isEmpty) return [];
 
     final collection = AnalysisContextCollectionImpl(
-      includedPaths: pathUriMap.keys.toList(),
+      includedPaths: pathLibraryMap.keys.toList(),
       configureAnalysisOptionsBuilder: ({required analysisOptionsBuilder}) {
         analysisOptionsBuilder.lintRules = [
           _avoidDoubleAndIntChecks,
@@ -220,7 +225,7 @@ class DryRunSummarizer {
     );
     for (var context in collection.contexts) {
       for (var filePath in context.contextRoot.analyzedFiles()) {
-        final uri = pathUriMap[filePath]!;
+        final library = pathLibraryMap[filePath]!;
         var result = await context.currentSession.getErrors(filePath);
         if (result is ErrorsResult) {
           for (final diagnostic in result.diagnostics) {
@@ -231,9 +236,9 @@ class DryRunSummarizer {
                   errorCode,
                   '${diagnostic.diagnosticCode.lowerCaseName} lint violation: '
                   '${diagnostic.message}',
-                  errorSourceUri: uri,
+                  errorSourceUri: library.importUri,
                   errorLocation: component.getLocation(
-                    uri,
+                    library.fileUri,
                     diagnostic.problemMessage.offset,
                   ),
                 ),
@@ -269,6 +274,8 @@ class DryRunSummarizer {
     diag.invalidRuntimeCheckWithJsInteropTypesJsIsUnrelatedJs =>
       _DryRunErrorCode.invalidRuntimeCheckWithJsInteropTypesJsIsUnrelatedJs,
     diag.avoidDoubleAndIntChecks => _DryRunErrorCode.avoidDoubleAndIntChecks,
+    analyzer_diag.deprecatedWebConfiguration =>
+      _DryRunErrorCode.deprecatedWebConfiguration,
     _ => null,
   };
 
@@ -285,6 +292,70 @@ class DryRunSummarizer {
       print('Found incompatibilities with WebAssembly.\n');
       print(errors.join('\n'));
       return true;
+    }
+    return false;
+  }
+}
+
+class _DryRunJsInteropChecks extends JsInteropChecks {
+  _DryRunJsInteropChecks(
+    super.coreTypes,
+    super.hierarchy,
+    super.reporter,
+    super.nativeClasses, {
+    super.isDart2Wasm,
+  });
+
+  static bool _hasInvalidType(DartType type) =>
+      type.accept(_HasInvalidTypeVisitor());
+
+  @override
+  void visitExtensionTypeDeclaration(ExtensionTypeDeclaration node) {
+    if (_hasInvalidType(node.declaredRepresentationType)) return;
+    super.visitExtensionTypeDeclaration(node);
+  }
+
+  @override
+  void visitProcedure(Procedure node) {
+    if (node.isExternal &&
+        _hasInvalidType(node.computeSignatureOrFunctionType())) {
+      return;
+    }
+    super.visitProcedure(node);
+  }
+
+  @override
+  void visitStaticInvocation(StaticInvocation node) {
+    if (node.arguments.types.any(_hasInvalidType)) {
+      node.visitChildren(this);
+      return;
+    }
+    super.visitStaticInvocation(node);
+  }
+}
+
+class _HasInvalidTypeVisitor extends FindTypeVisitor {
+  Set<Object>? _visitedParameters;
+
+  @override
+  bool visitInvalidType(InvalidType node) => true;
+
+  @override
+  bool visitExtensionType(ExtensionType node) =>
+      super.visitExtensionType(node) || node.extensionTypeErasure.accept(this);
+
+  @override
+  bool visitTypeParameterType(TypeParameterType node) {
+    if ((_visitedParameters ??= {}).add(node.parameter)) {
+      return node.bound.accept(this);
+    }
+    return false;
+  }
+
+  @override
+  bool visitStructuralParameterType(StructuralParameterType node) {
+    if ((_visitedParameters ??= {}).add(node.parameter)) {
+      return node.bound.accept(this);
     }
     return false;
   }

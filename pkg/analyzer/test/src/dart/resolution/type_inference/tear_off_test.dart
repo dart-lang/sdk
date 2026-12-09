@@ -89,7 +89,7 @@ int Function(int) test() {
     assertResolvedNodeText(node, r'''
 ImplicitFunctionInstantiation
   operand: ReceiverPropertyExtraction
-    receiver: ConstructorInvocation
+    receiver: TypeQualifiedConstructorInvocation
       keyword: new
       constructorReference: ConstructorReference2
         typeReference: ConstructorTypeReference

@@ -912,7 +912,7 @@ library
         #F9 hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:86) (firstTokenOffset:86) (offset:86)
           element: <testLibrary>::@topLevelVariable::x
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @90
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -953,7 +953,7 @@ library
         #F11 hasInitializer isConst isOriginDeclaration isStatic y (nameOffset:115) (firstTokenOffset:115) (offset:115)
           element: <testLibrary>::@topLevelVariable::y
           constantInitializer2: expression_2
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @119
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -1072,11 +1072,11 @@ library
       variable: <testLibrary>::@topLevelVariable::y
 ''');
     var x = library.firstFragment.topLevelVariables[0];
-    var xExpr = x.constantInitializer2 as ConstructorInvocation;
+    var xExpr = x.constantInitializer2 as TypeQualifiedConstructorInvocation;
     var xType = xExpr.constructorReference.element!.returnType;
     _assertTypeStr(xType, 'C<int>');
     var y = library.firstFragment.topLevelVariables[0];
-    var yExpr = y.constantInitializer2 as ConstructorInvocation;
+    var yExpr = y.constantInitializer2 as TypeQualifiedConstructorInvocation;
     var yType = yExpr.constructorReference.element!.returnType;
     _assertTypeStr(yType, 'C<int>');
   }
@@ -1375,8 +1375,7 @@ library
                 leftParenthesis: ( @48
                 rightParenthesis: ) @49
               shorthandContext: ValidDotShorthandContextResolution
-                contextType: A
-                lookupType: A
+                declaration: <testLibrary>::@class::A
               element: <testLibrary>::@class::A::@constructor::new
               staticType: A
           constantInitializer: expression_1
@@ -1454,8 +1453,7 @@ library
                 leftParenthesis: ( @42
                 rightParenthesis: ) @43
               shorthandContext: ValidDotShorthandContextResolution
-                contextType: A
-                lookupType: A
+                declaration: <testLibrary>::@class::A
               element: <testLibrary>::@class::A::@constructor::new
               staticType: A
           constantInitializer: expression_1
@@ -1499,6 +1497,336 @@ library
 ''');
   }
 
+  test_const_dotShorthand_constructor_implicit_unknownTypeInContext() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  const A(B<T> b);
+}
+
+class B<T> {
+  static const B<int> foo = B();
+  const B();
+  static B<int> bar() => B();
+}
+
+const a = A(.new());
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:21)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 21
+              formalParameters
+                #F4 requiredPositional isOriginDeclaration b (nameOffset:28) (firstTokenOffset:23) (offset:28)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+        #F5 class B (nameOffset:41) (firstTokenOffset:35) (offset:41)
+          element: <testLibrary>::@class::B
+          typeParameters
+            #F6 T (nameOffset:43) (firstTokenOffset:43) (offset:43)
+              element: #E1 T
+          fields
+            #F7 hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:70) (firstTokenOffset:70) (offset:70)
+              element: <testLibrary>::@class::B::@field::foo
+              constantInitializer2: expression_0
+                TypeQualifiedConstructorInvocation
+                  constructorReference: ConstructorReference2
+                    typeReference: ConstructorTypeReference
+                      name: B @76
+                      element: <testLibrary>::@class::B
+                      type: B<int>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@class::B::@constructor::new
+                      substitution: {T: int}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @77
+                    rightParenthesis: ) @78
+                  staticType: B<int>
+              constantInitializer: expression_1
+                InstanceCreationExpression
+                  constructorName: ConstructorName
+                    type: NamedType
+                      name: B @76
+                      element: <testLibrary>::@class::B
+                      type: B<int>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@class::B::@constructor::new
+                      substitution: {T: int}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @77
+                    rightParenthesis: ) @78
+                  staticType: B<int>
+              inducedGetter: #F8
+          constructors
+            #F9 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:83) (offset:89)
+              element: <testLibrary>::@class::B::@constructor::new
+              typeName: B
+              typeNameOffset: 89
+          getters
+            #F8 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
+              element: <testLibrary>::@class::B::@getter::foo
+              inducingVariable: #F7
+          methods
+            #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:110) (firstTokenOffset:96) (offset:110)
+              element: <testLibrary>::@class::B::@method::bar
+      topLevelVariables
+        #F11 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:133) (firstTokenOffset:133) (offset:133)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_2
+            TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A @137
+                  element: <testLibrary>::@class::A
+                  type: A<dynamic>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: dynamic}
+              argumentList: ArgumentList
+                leftParenthesis: ( @138
+                arguments2
+                  DotShorthandConstructorInvocation2
+                    period: . @139
+                    name: new @140
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @143
+                      rightParenthesis: ) @144
+                    shorthandContext: ValidDotShorthandContextResolution
+                      declaration: <testLibrary>::@class::B
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@class::B::@constructor::new
+                      substitution: {T: dynamic}
+                    staticType: B<dynamic>
+                rightParenthesis: ) @145
+              staticType: A<dynamic>
+          constantInitializer: expression_3
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: A @137
+                  element: <testLibrary>::@class::A
+                  type: A<dynamic>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: dynamic}
+              argumentList: ArgumentList
+                leftParenthesis: ( @138
+                arguments
+                  DotShorthandConstructorInvocation
+                    period: . @139
+                    constructorName: SimpleIdentifier
+                      token: new @140
+                      element: SubstitutedConstructorElementImpl
+                        baseElement: <testLibrary>::@class::B::@constructor::new
+                        substitution: {T: dynamic}
+                      staticType: null
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @143
+                      rightParenthesis: ) @144
+                    staticType: B<dynamic>
+                rightParenthesis: ) @145
+              staticType: A<dynamic>
+          inducedGetter: #F12
+      getters
+        #F12 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:133)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F11
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+          formalParameters
+            #E2 requiredPositional b
+              firstFragment: #F4
+              type: B<T>
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F5
+      typeParameters
+        #E1 T
+          firstFragment: #F6
+      fields
+        hasInitializer isConst isOriginDeclaration isStatic foo
+          reference: <testLibrary>::@class::B::@field::foo
+          firstFragment: #F7
+          type: B<int>
+          constantInitializer2: expression_0
+          constantInitializer: expression_1
+          getter: <testLibrary>::@class::B::@getter::foo
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::B::@constructor::new
+          firstFragment: #F9
+      getters
+        isOriginVariable isStatic foo
+          reference: <testLibrary>::@class::B::@getter::foo
+          firstFragment: #F8
+          returnType: B<int>
+          variable: <testLibrary>::@class::B::@field::foo
+      methods
+        isOriginDeclaration isStatic bar
+          reference: <testLibrary>::@class::B::@method::bar
+          firstFragment: #F10
+          returnType: B<int>
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F11
+      type: A<dynamic>
+      constantInitializer2: expression_2
+      constantInitializer: expression_3
+      getter: <testLibrary>::@getter::a
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F12
+      returnType: A<dynamic>
+      variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_const_dotShorthand_constructor_implicit_unknownTypeInContext_noDeclaration() async {
+    var library = await buildLibrary(r'''
+import 'dart:async';
+
+class A<T> {
+  const A(FutureOr<T> b);
+}
+
+const a = A(.new());
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      libraryImports
+        dart:async
+      classes
+        #F1 class A (nameOffset:28) (firstTokenOffset:22) (offset:28)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:30) (firstTokenOffset:30) (offset:30)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:37) (offset:43)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 43
+              formalParameters
+                #F4 requiredPositional isOriginDeclaration b (nameOffset:57) (firstTokenOffset:45) (offset:57)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+      topLevelVariables
+        #F5 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:70) (firstTokenOffset:70) (offset:70)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_0
+            TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A @74
+                  element: <testLibrary>::@class::A
+                  type: A<InvalidType>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: InvalidType}
+              argumentList: ArgumentList
+                leftParenthesis: ( @75
+                arguments2
+                  DotShorthandMethodInvocation
+                    period: . @76
+                    name: new @77
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @80
+                      rightParenthesis: ) @81
+                    shorthandContext: InvalidDotShorthandContextResolution
+                    resolution: InvalidInvocationResolution
+                      type: InvalidType
+                      recovery: <null>
+                    staticType: InvalidType
+                rightParenthesis: ) @82
+              staticType: A<InvalidType>
+          constantInitializer: expression_1
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: A @74
+                  element: <testLibrary>::@class::A
+                  type: A<InvalidType>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: InvalidType}
+              argumentList: ArgumentList
+                leftParenthesis: ( @75
+                arguments
+                  DotShorthandInvocation
+                    period: . @76
+                    memberName: SimpleIdentifier
+                      token: new @77
+                      element: <null>
+                      staticType: InvalidType
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @80
+                      rightParenthesis: ) @81
+                    staticInvokeType: InvalidType
+                    staticType: InvalidType
+                rightParenthesis: ) @82
+              staticType: A<InvalidType>
+          inducedGetter: #F6
+      getters
+        #F6 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F5
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+          formalParameters
+            #E1 requiredPositional b
+              firstFragment: #F4
+              type: FutureOr<T>
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F5
+      type: A<InvalidType>
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::a
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F6
+      returnType: A<InvalidType>
+      variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
   test_const_dotShorthand_invalid_methodInvocation() async {
     var library = await buildLibrary(r'''
 class A {
@@ -1534,8 +1862,7 @@ library
                 leftParenthesis: ( @60
                 rightParenthesis: ) @61
               shorthandContext: ValidDotShorthandContextResolution
-                contextType: A
-                lookupType: A
+                declaration: <testLibrary>::@class::A
               resolution: ExecutableInvocationResolution
                 element: <testLibrary>::@class::A::@method::method
                 invokeType: A Function()
@@ -1588,6 +1915,336 @@ library
 ''');
   }
 
+  test_const_dotShorthand_invalid_methodInvocation_unknownTypeInContext() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  const A(B<T> b);
+}
+
+class B<T> {
+  static const B<int> foo = B();
+  const B();
+  static B<int> bar() => B();
+}
+
+const a = A(.bar());
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:21)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 21
+              formalParameters
+                #F4 requiredPositional isOriginDeclaration b (nameOffset:28) (firstTokenOffset:23) (offset:28)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+        #F5 class B (nameOffset:41) (firstTokenOffset:35) (offset:41)
+          element: <testLibrary>::@class::B
+          typeParameters
+            #F6 T (nameOffset:43) (firstTokenOffset:43) (offset:43)
+              element: #E1 T
+          fields
+            #F7 hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:70) (firstTokenOffset:70) (offset:70)
+              element: <testLibrary>::@class::B::@field::foo
+              constantInitializer2: expression_0
+                TypeQualifiedConstructorInvocation
+                  constructorReference: ConstructorReference2
+                    typeReference: ConstructorTypeReference
+                      name: B @76
+                      element: <testLibrary>::@class::B
+                      type: B<int>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@class::B::@constructor::new
+                      substitution: {T: int}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @77
+                    rightParenthesis: ) @78
+                  staticType: B<int>
+              constantInitializer: expression_1
+                InstanceCreationExpression
+                  constructorName: ConstructorName
+                    type: NamedType
+                      name: B @76
+                      element: <testLibrary>::@class::B
+                      type: B<int>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@class::B::@constructor::new
+                      substitution: {T: int}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @77
+                    rightParenthesis: ) @78
+                  staticType: B<int>
+              inducedGetter: #F8
+          constructors
+            #F9 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:83) (offset:89)
+              element: <testLibrary>::@class::B::@constructor::new
+              typeName: B
+              typeNameOffset: 89
+          getters
+            #F8 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
+              element: <testLibrary>::@class::B::@getter::foo
+              inducingVariable: #F7
+          methods
+            #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:110) (firstTokenOffset:96) (offset:110)
+              element: <testLibrary>::@class::B::@method::bar
+      topLevelVariables
+        #F11 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:133) (firstTokenOffset:133) (offset:133)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_2
+            TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A @137
+                  element: <testLibrary>::@class::A
+                  type: A<int>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: int}
+              argumentList: ArgumentList
+                leftParenthesis: ( @138
+                arguments2
+                  DotShorthandMethodInvocation
+                    period: . @139
+                    name: bar @140
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @143
+                      rightParenthesis: ) @144
+                    shorthandContext: ValidDotShorthandContextResolution
+                      declaration: <testLibrary>::@class::B
+                    resolution: ExecutableInvocationResolution
+                      element: <testLibrary>::@class::B::@method::bar
+                      invokeType: B<int> Function()
+                      type: B<int>
+                    staticType: B<int>
+                rightParenthesis: ) @145
+              staticType: A<int>
+          constantInitializer: expression_3
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: A @137
+                  element: <testLibrary>::@class::A
+                  type: A<int>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: int}
+              argumentList: ArgumentList
+                leftParenthesis: ( @138
+                arguments
+                  DotShorthandInvocation
+                    period: . @139
+                    memberName: SimpleIdentifier
+                      token: bar @140
+                      element: <testLibrary>::@class::B::@method::bar
+                      staticType: B<int> Function()
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @143
+                      rightParenthesis: ) @144
+                    staticInvokeType: B<int> Function()
+                    staticType: B<int>
+                rightParenthesis: ) @145
+              staticType: A<int>
+          inducedGetter: #F12
+      getters
+        #F12 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:133)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F11
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+          formalParameters
+            #E2 requiredPositional b
+              firstFragment: #F4
+              type: B<T>
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F5
+      typeParameters
+        #E1 T
+          firstFragment: #F6
+      fields
+        hasInitializer isConst isOriginDeclaration isStatic foo
+          reference: <testLibrary>::@class::B::@field::foo
+          firstFragment: #F7
+          type: B<int>
+          constantInitializer2: expression_0
+          constantInitializer: expression_1
+          getter: <testLibrary>::@class::B::@getter::foo
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::B::@constructor::new
+          firstFragment: #F9
+      getters
+        isOriginVariable isStatic foo
+          reference: <testLibrary>::@class::B::@getter::foo
+          firstFragment: #F8
+          returnType: B<int>
+          variable: <testLibrary>::@class::B::@field::foo
+      methods
+        isOriginDeclaration isStatic bar
+          reference: <testLibrary>::@class::B::@method::bar
+          firstFragment: #F10
+          returnType: B<int>
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F11
+      type: A<int>
+      constantInitializer2: expression_2
+      constantInitializer: expression_3
+      getter: <testLibrary>::@getter::a
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F12
+      returnType: A<int>
+      variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_const_dotShorthand_invalid_methodInvocation_unknownTypeInContext_noDeclaration() async {
+    var library = await buildLibrary(r'''
+import 'dart:async';
+
+class A<T> {
+  const A(FutureOr<T> b);
+}
+
+const a = A(.bar());
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      libraryImports
+        dart:async
+      classes
+        #F1 class A (nameOffset:28) (firstTokenOffset:22) (offset:28)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:30) (firstTokenOffset:30) (offset:30)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:37) (offset:43)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 43
+              formalParameters
+                #F4 requiredPositional isOriginDeclaration b (nameOffset:57) (firstTokenOffset:45) (offset:57)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+      topLevelVariables
+        #F5 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:70) (firstTokenOffset:70) (offset:70)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_0
+            TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A @74
+                  element: <testLibrary>::@class::A
+                  type: A<InvalidType>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: InvalidType}
+              argumentList: ArgumentList
+                leftParenthesis: ( @75
+                arguments2
+                  DotShorthandMethodInvocation
+                    period: . @76
+                    name: bar @77
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @80
+                      rightParenthesis: ) @81
+                    shorthandContext: InvalidDotShorthandContextResolution
+                    resolution: InvalidInvocationResolution
+                      type: InvalidType
+                      recovery: <null>
+                    staticType: InvalidType
+                rightParenthesis: ) @82
+              staticType: A<InvalidType>
+          constantInitializer: expression_1
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: A @74
+                  element: <testLibrary>::@class::A
+                  type: A<InvalidType>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: InvalidType}
+              argumentList: ArgumentList
+                leftParenthesis: ( @75
+                arguments
+                  DotShorthandInvocation
+                    period: . @76
+                    memberName: SimpleIdentifier
+                      token: bar @77
+                      element: <null>
+                      staticType: InvalidType
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @80
+                      rightParenthesis: ) @81
+                    staticInvokeType: InvalidType
+                    staticType: InvalidType
+                rightParenthesis: ) @82
+              staticType: A<InvalidType>
+          inducedGetter: #F6
+      getters
+        #F6 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F5
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+          formalParameters
+            #E1 requiredPositional b
+              firstFragment: #F4
+              type: FutureOr<T>
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F5
+      type: A<InvalidType>
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::a
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F6
+      returnType: A<InvalidType>
+      variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
   test_const_dotShorthand_property() async {
     var library = await buildLibrary(r'''
 class A {
@@ -1610,7 +2267,7 @@ library
             #F2 hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:27) (firstTokenOffset:27) (offset:27)
               element: <testLibrary>::@class::A::@field::a
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: A @31
@@ -1651,8 +2308,7 @@ library
               period: . @64
               name: a @65
               shorthandContext: ValidDotShorthandContextResolution
-                contextType: A
-                lookupType: A
+                declaration: <testLibrary>::@class::A
               resolution: GetterInvocationResolution
                 element: <testLibrary>::@class::A::@getter::a
                 type: A
@@ -1705,6 +2361,320 @@ library
       reference: <testLibrary>::@getter::a
       firstFragment: #F6
       returnType: A
+      variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_const_dotShorthand_property_unknownTypeInContext() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  const A(B<T> b);
+}
+
+class B<T> {
+  static const B<int> foo = B();
+  const B();
+  static B<int> bar() => B();
+}
+
+const a = A(.foo);
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:21)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 21
+              formalParameters
+                #F4 requiredPositional isOriginDeclaration b (nameOffset:28) (firstTokenOffset:23) (offset:28)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+        #F5 class B (nameOffset:41) (firstTokenOffset:35) (offset:41)
+          element: <testLibrary>::@class::B
+          typeParameters
+            #F6 T (nameOffset:43) (firstTokenOffset:43) (offset:43)
+              element: #E1 T
+          fields
+            #F7 hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:70) (firstTokenOffset:70) (offset:70)
+              element: <testLibrary>::@class::B::@field::foo
+              constantInitializer2: expression_0
+                TypeQualifiedConstructorInvocation
+                  constructorReference: ConstructorReference2
+                    typeReference: ConstructorTypeReference
+                      name: B @76
+                      element: <testLibrary>::@class::B
+                      type: B<int>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@class::B::@constructor::new
+                      substitution: {T: int}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @77
+                    rightParenthesis: ) @78
+                  staticType: B<int>
+              constantInitializer: expression_1
+                InstanceCreationExpression
+                  constructorName: ConstructorName
+                    type: NamedType
+                      name: B @76
+                      element: <testLibrary>::@class::B
+                      type: B<int>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@class::B::@constructor::new
+                      substitution: {T: int}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @77
+                    rightParenthesis: ) @78
+                  staticType: B<int>
+              inducedGetter: #F8
+          constructors
+            #F9 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:83) (offset:89)
+              element: <testLibrary>::@class::B::@constructor::new
+              typeName: B
+              typeNameOffset: 89
+          getters
+            #F8 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
+              element: <testLibrary>::@class::B::@getter::foo
+              inducingVariable: #F7
+          methods
+            #F10 isComplete isOriginDeclaration isStatic bar (nameOffset:110) (firstTokenOffset:96) (offset:110)
+              element: <testLibrary>::@class::B::@method::bar
+      topLevelVariables
+        #F11 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:133) (firstTokenOffset:133) (offset:133)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_2
+            TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A @137
+                  element: <testLibrary>::@class::A
+                  type: A<int>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: int}
+              argumentList: ArgumentList
+                leftParenthesis: ( @138
+                arguments2
+                  DotShorthandNameExpression
+                    period: . @139
+                    name: foo @140
+                    shorthandContext: ValidDotShorthandContextResolution
+                      declaration: <testLibrary>::@class::B
+                    resolution: GetterInvocationResolution
+                      element: <testLibrary>::@class::B::@getter::foo
+                      type: B<int>
+                    staticType: B<int>
+                rightParenthesis: ) @143
+              staticType: A<int>
+          constantInitializer: expression_3
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: A @137
+                  element: <testLibrary>::@class::A
+                  type: A<int>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: int}
+              argumentList: ArgumentList
+                leftParenthesis: ( @138
+                arguments
+                  DotShorthandPropertyAccess
+                    period: . @139
+                    propertyName: SimpleIdentifier
+                      token: foo @140
+                      element: <testLibrary>::@class::B::@getter::foo
+                      staticType: B<int>
+                    staticType: B<int>
+                rightParenthesis: ) @143
+              staticType: A<int>
+          inducedGetter: #F12
+      getters
+        #F12 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:133)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F11
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+          formalParameters
+            #E2 requiredPositional b
+              firstFragment: #F4
+              type: B<T>
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F5
+      typeParameters
+        #E1 T
+          firstFragment: #F6
+      fields
+        hasInitializer isConst isOriginDeclaration isStatic foo
+          reference: <testLibrary>::@class::B::@field::foo
+          firstFragment: #F7
+          type: B<int>
+          constantInitializer2: expression_0
+          constantInitializer: expression_1
+          getter: <testLibrary>::@class::B::@getter::foo
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::B::@constructor::new
+          firstFragment: #F9
+      getters
+        isOriginVariable isStatic foo
+          reference: <testLibrary>::@class::B::@getter::foo
+          firstFragment: #F8
+          returnType: B<int>
+          variable: <testLibrary>::@class::B::@field::foo
+      methods
+        isOriginDeclaration isStatic bar
+          reference: <testLibrary>::@class::B::@method::bar
+          firstFragment: #F10
+          returnType: B<int>
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F11
+      type: A<int>
+      constantInitializer2: expression_2
+      constantInitializer: expression_3
+      getter: <testLibrary>::@getter::a
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F12
+      returnType: A<int>
+      variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_const_dotShorthand_property_unknownTypeInContext_noDeclaration() async {
+    var library = await buildLibrary(r'''
+import 'dart:async';
+
+class A<T> {
+  const A(FutureOr<T> b);
+}
+
+const a = A(.foo);
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      libraryImports
+        dart:async
+      classes
+        #F1 class A (nameOffset:28) (firstTokenOffset:22) (offset:28)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:30) (firstTokenOffset:30) (offset:30)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:37) (offset:43)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 43
+              formalParameters
+                #F4 requiredPositional isOriginDeclaration b (nameOffset:57) (firstTokenOffset:45) (offset:57)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::b
+      topLevelVariables
+        #F5 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:70) (firstTokenOffset:70) (offset:70)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_0
+            TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A @74
+                  element: <testLibrary>::@class::A
+                  type: A<InvalidType>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: InvalidType}
+              argumentList: ArgumentList
+                leftParenthesis: ( @75
+                arguments2
+                  DotShorthandNameExpression
+                    period: . @76
+                    name: foo @77
+                    shorthandContext: InvalidDotShorthandContextResolution
+                    resolution: InvalidNamedReadResolution
+                      recoveryElement: <null>
+                    staticType: InvalidType
+                rightParenthesis: ) @80
+              staticType: A<InvalidType>
+          constantInitializer: expression_1
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: A @74
+                  element: <testLibrary>::@class::A
+                  type: A<InvalidType>
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@class::A::@constructor::new
+                  substitution: {T: InvalidType}
+              argumentList: ArgumentList
+                leftParenthesis: ( @75
+                arguments
+                  DotShorthandPropertyAccess
+                    period: . @76
+                    propertyName: SimpleIdentifier
+                      token: foo @77
+                      element: <null>
+                      staticType: InvalidType
+                    staticType: InvalidType
+                rightParenthesis: ) @80
+              staticType: A<InvalidType>
+          inducedGetter: #F6
+      getters
+        #F6 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F5
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+          formalParameters
+            #E1 requiredPositional b
+              firstFragment: #F4
+              type: FutureOr<T>
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F5
+      type: A<InvalidType>
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::a
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F6
+      returnType: A<InvalidType>
       variable: <testLibrary>::@topLevelVariable::a
 ''');
   }
@@ -2418,7 +3388,7 @@ library
           constantInitializer2: expression_0
             FunctionInstantiation
               operand: ImplicitCallTearOff
-                operand: ConstructorInvocation
+                operand: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: C @66
@@ -2750,7 +3720,7 @@ library
           element: <testLibrary>::@topLevelVariable::f
           constantInitializer2: expression_0
             ImplicitCallTearOff
-              operand: ConstructorInvocation
+              operand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: C @85
@@ -2854,7 +3824,7 @@ library
           constantInitializer2: expression_0
             ImplicitFunctionInstantiation
               operand: ImplicitCallTearOff
-                operand: ConstructorInvocation
+                operand: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: C @84
@@ -3415,7 +4385,7 @@ library
             ListLiteral
               leftBracket: [ @140
               elements2
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: P1 @141
@@ -3428,7 +4398,7 @@ library
                     leftParenthesis: ( @143
                     rightParenthesis: ) @144
                   staticType: P1<dynamic>
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: P2 @147
@@ -4774,7 +5744,7 @@ library
         #F6 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:66) (firstTokenOffset:66) (offset:66)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_1
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @70
@@ -4910,7 +5880,7 @@ library
         #F6 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:66) (firstTokenOffset:66) (offset:66)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_1
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @70
@@ -5033,7 +6003,7 @@ library
         #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:41) (firstTokenOffset:41) (offset:41)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: A @45
@@ -5150,7 +6120,7 @@ library
         #F7 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:52) (firstTokenOffset:52) (offset:52)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @56
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -5290,7 +6260,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:24) (firstTokenOffset:24) (offset:24)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -5413,7 +6383,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -5549,7 +6519,7 @@ library
         #F5 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:38) (firstTokenOffset:38) (offset:38)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @42
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -5654,7 +6624,7 @@ library
         #F7 hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:61) (firstTokenOffset:61) (offset:61)
           element: <testLibrary>::@topLevelVariable::a
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @65
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -5772,7 +6742,7 @@ library
         #F5 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:38) (firstTokenOffset:38) (offset:38)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @42
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -5883,7 +6853,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:24) (firstTokenOffset:24) (offset:24)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -5984,7 +6954,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6105,7 +7075,7 @@ library
         #F8 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:80) (firstTokenOffset:80) (offset:80)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @84
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6249,7 +7219,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:24) (firstTokenOffset:24) (offset:24)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6330,7 +7300,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6416,7 +7386,7 @@ library
         #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:18) (firstTokenOffset:18) (offset:18)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @22
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6493,7 +7463,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:6) (firstTokenOffset:6) (offset:6)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6573,7 +7543,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6659,7 +7629,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6736,7 +7706,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:6) (firstTokenOffset:6) (offset:6)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6825,7 +7795,7 @@ library
         #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:21) (firstTokenOffset:21) (offset:21)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @25
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6917,7 +7887,7 @@ library
         #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:32) (firstTokenOffset:32) (offset:32)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @36
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -6995,7 +7965,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:24) (firstTokenOffset:24) (offset:24)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -7068,7 +8038,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -7137,7 +8107,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:6) (firstTokenOffset:6) (offset:6)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -7207,7 +8177,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -7276,7 +8246,7 @@ library
         #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:6) (firstTokenOffset:6) (offset:6)
           element: <testLibrary>::@topLevelVariable::V
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
@@ -10224,6 +11194,119 @@ library
 ''');
   }
 
+  test_const_reference_staticField_typeAlias() async {
+    var library = await buildLibrary(r'''
+class C {
+  static const int F = 42;
+}
+
+typedef A = C;
+
+const V = A.F;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::C
+          fields
+            #F2 hasInitializer isConst isOriginDeclaration isStatic F (nameOffset:29) (firstTokenOffset:29) (offset:29)
+              element: <testLibrary>::@class::C::@field::F
+              constantInitializer2: expression_0
+                IntegerLiteral
+                  literal: 42 @33
+                  staticType: int
+              inducedGetter: #F3
+          constructors
+            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+              element: <testLibrary>::@class::C::@constructor::new
+              typeName: C
+          getters
+            #F3 isComplete isOriginVariable isStatic F (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)
+              element: <testLibrary>::@class::C::@getter::F
+              inducingVariable: #F2
+      typeAliases
+        #F5 A (nameOffset:48) (firstTokenOffset:40) (offset:48)
+          element: <testLibrary>::@typeAlias::A
+      topLevelVariables
+        #F6 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:62) (firstTokenOffset:62) (offset:62)
+          element: <testLibrary>::@topLevelVariable::V
+          constantInitializer2: expression_1
+            ReceiverPropertyExtraction
+              receiver: StaticQualifier
+                name: A @66
+                element: <testLibrary>::@typeAlias::A
+              operator: . @67
+              name: F @68
+              resolution: GetterInvocationResolution
+                element: <testLibrary>::@class::C::@getter::F
+                type: int
+              staticType: int
+          constantInitializer: expression_2
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: A @66
+                element: <testLibrary>::@typeAlias::A
+                staticType: null
+              period: . @67
+              identifier: SimpleIdentifier
+                token: F @68
+                element: <testLibrary>::@class::C::@getter::F
+                staticType: int
+              element: <testLibrary>::@class::C::@getter::F
+              staticType: int
+          inducedGetter: #F7
+      getters
+        #F7 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)
+          element: <testLibrary>::@getter::V
+          inducingVariable: #F6
+  classes
+    isSimplyBounded class C
+      reference: <testLibrary>::@class::C
+      firstFragment: #F1
+      fields
+        hasInitializer isConst isOriginDeclaration isStatic F
+          reference: <testLibrary>::@class::C::@field::F
+          firstFragment: #F2
+          type: int
+          constantInitializer2: expression_0
+          getter: <testLibrary>::@class::C::@getter::F
+      constructors
+        isOriginImplicitDefault new
+          reference: <testLibrary>::@class::C::@constructor::new
+          firstFragment: #F4
+      getters
+        isOriginVariable isStatic F
+          reference: <testLibrary>::@class::C::@getter::F
+          firstFragment: #F3
+          returnType: int
+          variable: <testLibrary>::@class::C::@field::F
+  typeAliases
+    isSimplyBounded A
+      reference: <testLibrary>::@typeAlias::A
+      firstFragment: #F5
+      aliasedType: C
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V
+      reference: <testLibrary>::@topLevelVariable::V
+      firstFragment: #F6
+      type: int
+      constantInitializer2: expression_1
+      constantInitializer: expression_2
+      getter: <testLibrary>::@getter::V
+  getters
+    isOriginVariable isStatic V
+      reference: <testLibrary>::@getter::V
+      firstFragment: #F7
+      returnType: int
+      variable: <testLibrary>::@topLevelVariable::V
+''');
+  }
+
   test_const_reference_staticMethod() async {
     var library = await buildLibrary(r'''
 class C {
@@ -11069,7 +12152,7 @@ class D<T> {}
 
 enum E { a, b, c }
 
-typedef F(int a, String b);
+typedef F = dynamic Function(int a, String b);
 const vDynamic = dynamic;
 const vNull = Null;
 const vObject = Object;
@@ -11107,7 +12190,7 @@ library
             #F7 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic a (nameOffset:36) (firstTokenOffset:36) (offset:36)
               element: <testLibrary>::@enum::E::@field::a
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -11134,7 +12217,7 @@ library
             #F9 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic b (nameOffset:39) (firstTokenOffset:39) (offset:39)
               element: <testLibrary>::@enum::E::@field::b
               constantInitializer2: expression_2
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -11161,7 +12244,7 @@ library
             #F11 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic c (nameOffset:42) (firstTokenOffset:42) (offset:42)
               element: <testLibrary>::@enum::E::@field::c
               constantInitializer2: expression_4
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -11246,97 +12329,97 @@ library
         #F16 F (nameOffset:55) (firstTokenOffset:47) (offset:55)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F17 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vDynamic (nameOffset:81) (firstTokenOffset:81) (offset:81)
+        #F17 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vDynamic (nameOffset:100) (firstTokenOffset:100) (offset:100)
           element: <testLibrary>::@topLevelVariable::vDynamic
           constantInitializer2: expression_7
             TypeLiteral
               type: NamedType
-                name: dynamic @92
+                name: dynamic @111
                 element: dynamic
                 type: dynamic
               staticType: Type
           inducedGetter: #F18
-        #F19 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vNull (nameOffset:107) (firstTokenOffset:107) (offset:107)
+        #F19 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vNull (nameOffset:126) (firstTokenOffset:126) (offset:126)
           element: <testLibrary>::@topLevelVariable::vNull
           constantInitializer2: expression_8
             TypeLiteral
               type: NamedType
-                name: Null @115
+                name: Null @134
                 element: dart:core::@class::Null
                 type: Null
               staticType: Type
           inducedGetter: #F20
-        #F21 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vObject (nameOffset:127) (firstTokenOffset:127) (offset:127)
+        #F21 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vObject (nameOffset:146) (firstTokenOffset:146) (offset:146)
           element: <testLibrary>::@topLevelVariable::vObject
           constantInitializer2: expression_9
             TypeLiteral
               type: NamedType
-                name: Object @137
+                name: Object @156
                 element: dart:core::@class::Object
                 type: Object
               staticType: Type
           inducedGetter: #F22
-        #F23 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vClass (nameOffset:151) (firstTokenOffset:151) (offset:151)
+        #F23 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vClass (nameOffset:170) (firstTokenOffset:170) (offset:170)
           element: <testLibrary>::@topLevelVariable::vClass
           constantInitializer2: expression_10
             TypeLiteral
               type: NamedType
-                name: C @160
+                name: C @179
                 element: <testLibrary>::@class::C
                 type: C
               staticType: Type
           inducedGetter: #F24
-        #F25 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vGenericClass (nameOffset:169) (firstTokenOffset:169) (offset:169)
+        #F25 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vGenericClass (nameOffset:188) (firstTokenOffset:188) (offset:188)
           element: <testLibrary>::@topLevelVariable::vGenericClass
           constantInitializer2: expression_11
             TypeLiteral
               type: NamedType
-                name: D @185
+                name: D @204
                 element: <testLibrary>::@class::D
                 type: D<dynamic>
               staticType: Type
           inducedGetter: #F26
-        #F27 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vEnum (nameOffset:194) (firstTokenOffset:194) (offset:194)
+        #F27 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vEnum (nameOffset:213) (firstTokenOffset:213) (offset:213)
           element: <testLibrary>::@topLevelVariable::vEnum
           constantInitializer2: expression_12
             TypeLiteral
               type: NamedType
-                name: E @202
+                name: E @221
                 element: <testLibrary>::@enum::E
                 type: E
               staticType: Type
           inducedGetter: #F28
-        #F29 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vFunctionTypeAlias (nameOffset:211) (firstTokenOffset:211) (offset:211)
+        #F29 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic vFunctionTypeAlias (nameOffset:230) (firstTokenOffset:230) (offset:230)
           element: <testLibrary>::@topLevelVariable::vFunctionTypeAlias
           constantInitializer2: expression_13
             TypeLiteral
               type: NamedType
-                name: F @232
+                name: F @251
                 element: <testLibrary>::@typeAlias::F
                 type: dynamic Function(int, String)
                   alias: <testLibrary>::@typeAlias::F
               staticType: Type
           inducedGetter: #F30
       getters
-        #F18 isComplete isOriginVariable isStatic vDynamic (nameOffset:<null>) (firstTokenOffset:<null>) (offset:81)
+        #F18 isComplete isOriginVariable isStatic vDynamic (nameOffset:<null>) (firstTokenOffset:<null>) (offset:100)
           element: <testLibrary>::@getter::vDynamic
           inducingVariable: #F17
-        #F20 isComplete isOriginVariable isStatic vNull (nameOffset:<null>) (firstTokenOffset:<null>) (offset:107)
+        #F20 isComplete isOriginVariable isStatic vNull (nameOffset:<null>) (firstTokenOffset:<null>) (offset:126)
           element: <testLibrary>::@getter::vNull
           inducingVariable: #F19
-        #F22 isComplete isOriginVariable isStatic vObject (nameOffset:<null>) (firstTokenOffset:<null>) (offset:127)
+        #F22 isComplete isOriginVariable isStatic vObject (nameOffset:<null>) (firstTokenOffset:<null>) (offset:146)
           element: <testLibrary>::@getter::vObject
           inducingVariable: #F21
-        #F24 isComplete isOriginVariable isStatic vClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:151)
+        #F24 isComplete isOriginVariable isStatic vClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:170)
           element: <testLibrary>::@getter::vClass
           inducingVariable: #F23
-        #F26 isComplete isOriginVariable isStatic vGenericClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:169)
+        #F26 isComplete isOriginVariable isStatic vGenericClass (nameOffset:<null>) (firstTokenOffset:<null>) (offset:188)
           element: <testLibrary>::@getter::vGenericClass
           inducingVariable: #F25
-        #F28 isComplete isOriginVariable isStatic vEnum (nameOffset:<null>) (firstTokenOffset:<null>) (offset:194)
+        #F28 isComplete isOriginVariable isStatic vEnum (nameOffset:<null>) (firstTokenOffset:<null>) (offset:213)
           element: <testLibrary>::@getter::vEnum
           inducingVariable: #F27
-        #F30 isComplete isOriginVariable isStatic vFunctionTypeAlias (nameOffset:<null>) (firstTokenOffset:<null>) (offset:211)
+        #F30 isComplete isOriginVariable isStatic vFunctionTypeAlias (nameOffset:<null>) (firstTokenOffset:<null>) (offset:230)
           element: <testLibrary>::@getter::vFunctionTypeAlias
           inducingVariable: #F29
   classes
@@ -11505,6 +12588,7 @@ library
 
   test_const_reference_type_functionType() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 
 class C {
@@ -11518,22 +12602,22 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       classes
-        #F1 class C (nameOffset:20) (firstTokenOffset:14) (offset:20)
+        #F1 class C (nameOffset:36) (firstTokenOffset:30) (offset:36)
           element: <testLibrary>::@class::C
           fields
-            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration f (nameOffset:32) (firstTokenOffset:32) (offset:32)
+            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration f (nameOffset:48) (firstTokenOffset:48) (offset:48)
               element: <testLibrary>::@class::C::@field::f
               inducedGetter: #F3
           constructors
-            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:20)
+            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:36)
               element: <testLibrary>::@class::C::@constructor::new
               typeName: C
           getters
-            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
+            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)
               element: <testLibrary>::@class::C::@getter::f
               inducingVariable: #F2
       typeAliases
-        #F5 F (nameOffset:8) (firstTokenOffset:0) (offset:8)
+        #F5 F (nameOffset:24) (firstTokenOffset:16) (offset:24)
           element: <testLibrary>::@typeAlias::F
   classes
     isSimplyBounded class C
@@ -11567,7 +12651,7 @@ library
     newFile('$testPackageLibPath/a.dart', r'''
 class C {}
 enum E {a, b, c}
-typedef F(int a, String b);
+typedef F = dynamic Function(int a, String b);
 ''');
     var library = await buildLibrary(r'''
 import 'a.dart';
@@ -11668,7 +12752,7 @@ library
     newFile('$testPackageLibPath/a.dart', r'''
 class C {}
 enum E {a, b, c}
-typedef F(int a, String b);
+typedef F = dynamic Function(int a, String b);
 ''');
     var library = await buildLibrary(r'''
 import 'a.dart' as p;
@@ -11833,6 +12917,142 @@ library
           firstFragment: #F4
           returnType: List<T>
           variable: <testLibrary>::@class::C::@field::f
+''');
+  }
+
+  test_const_reference_typeAlias_invalidType() async {
+    var library = await buildLibrary(r'''
+typedef A = Unknown;
+
+const V = A.foo;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      typeAliases
+        #F1 A (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::A
+      topLevelVariables
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:28) (firstTokenOffset:28) (offset:28)
+          element: <testLibrary>::@topLevelVariable::V
+          constantInitializer2: expression_0
+            ReceiverPropertyExtraction
+              receiver: StaticQualifier
+                name: A @32
+                element: <testLibrary>::@typeAlias::A
+              operator: . @33
+              name: foo @34
+              resolution: InvalidNamedReadResolution
+                recoveryElement: <null>
+              staticType: InvalidType
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: A @32
+                element: <testLibrary>::@typeAlias::A
+                staticType: null
+              period: . @33
+              identifier: SimpleIdentifier
+                token: foo @34
+                element: <null>
+                staticType: InvalidType
+              element: <null>
+              staticType: InvalidType
+          inducedGetter: #F3
+      getters
+        #F3 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:28)
+          element: <testLibrary>::@getter::V
+          inducingVariable: #F2
+  typeAliases
+    isSimplyBounded A
+      reference: <testLibrary>::@typeAlias::A
+      firstFragment: #F1
+      aliasedType: InvalidType
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V
+      reference: <testLibrary>::@topLevelVariable::V
+      firstFragment: #F2
+      type: InvalidType
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::V
+  getters
+    isOriginVariable isStatic V
+      reference: <testLibrary>::@getter::V
+      firstFragment: #F3
+      returnType: InvalidType
+      variable: <testLibrary>::@topLevelVariable::V
+''');
+  }
+
+  test_const_reference_typeAlias_recordType() async {
+    var library = await buildLibrary(r'''
+typedef A = (int,);
+
+const V = A.hashCode;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      typeAliases
+        #F1 A (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::A
+      topLevelVariables
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:27) (firstTokenOffset:27) (offset:27)
+          element: <testLibrary>::@topLevelVariable::V
+          constantInitializer2: expression_0
+            ReceiverPropertyExtraction
+              receiver: StaticQualifier
+                name: A @31
+                element: <testLibrary>::@typeAlias::A
+              operator: . @32
+              name: hashCode @33
+              resolution: InvalidNamedReadResolution
+                recoveryElement: <null>
+              staticType: InvalidType
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: A @31
+                element: <testLibrary>::@typeAlias::A
+                staticType: null
+              period: . @32
+              identifier: SimpleIdentifier
+                token: hashCode @33
+                element: <null>
+                staticType: InvalidType
+              element: <null>
+              staticType: InvalidType
+          inducedGetter: #F3
+      getters
+        #F3 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:27)
+          element: <testLibrary>::@getter::V
+          inducingVariable: #F2
+  typeAliases
+    isSimplyBounded A
+      reference: <testLibrary>::@typeAlias::A
+      firstFragment: #F1
+      aliasedType: (int,)
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V
+      reference: <testLibrary>::@topLevelVariable::V
+      firstFragment: #F2
+      type: InvalidType
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::V
+  getters
+    isOriginVariable isStatic V
+      reference: <testLibrary>::@getter::V
+      firstFragment: #F3
+      returnType: InvalidType
+      variable: <testLibrary>::@topLevelVariable::V
 ''');
   }
 
@@ -13115,7 +14335,7 @@ library
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
             BinaryOperatorInvocation
-              leftOperand: ConstructorInvocation
+              leftOperand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: C @110
@@ -13127,7 +14347,7 @@ library
                   rightParenthesis: ) @112
                 staticType: C
               operator: == @114
-              rightOperand: ConstructorInvocation
+              rightOperand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
                   typeReference: ConstructorTypeReference
                     name: C @117
@@ -13139,7 +14359,9 @@ library
                   rightParenthesis: ) @119
                 staticType: C
               binaryOperator: equal
-              element: <testLibrary>::@class::C::@method::==
+              element: CombinedMethodElementImpl
+                baseElement: dart:core::@class::Object::@method::==
+                owner: <testLibrary>::@class::C
               staticType: bool
           constantInitializer: expression_1
             BinaryExpression
@@ -13166,7 +14388,9 @@ library
                   leftParenthesis: ( @118
                   rightParenthesis: ) @119
                 staticType: C
-              element: <testLibrary>::@class::C::@method::==
+              element: CombinedMethodElementImpl
+                baseElement: dart:core::@class::Object::@method::==
+                owner: <testLibrary>::@class::C
               staticInvokeType: bool Function(Object)
               staticType: bool
           inducedGetter: #F8
@@ -13212,6 +14436,209 @@ library
     isOriginVariable isStatic v
       reference: <testLibrary>::@getter::v
       firstFragment: #F8
+      returnType: bool
+      variable: <testLibrary>::@topLevelVariable::v
+''');
+  }
+
+  test_const_topLevel_binary_equal_combinedSignature_generic() async {
+    var library = await buildLibrary(r'''
+abstract class I<T> {
+  bool operator ==(covariant I<T> other);
+}
+
+class C<T> implements I<T> {
+  const C();
+}
+
+const v = C<int>() == C<int>();
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 isAbstract class I (nameOffset:15) (firstTokenOffset:0) (offset:15)
+          element: <testLibrary>::@class::I
+          typeParameters
+            #F2 T (nameOffset:17) (firstTokenOffset:17) (offset:17)
+              element: #E0 T
+          constructors
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)
+              element: <testLibrary>::@class::I::@constructor::new
+              typeName: I
+          methods
+            #F4 isAbstract isOriginDeclaration == (nameOffset:38) (firstTokenOffset:24) (offset:38)
+              element: <testLibrary>::@class::I::@method::==
+              formalParameters
+                #F5 requiredPositional isExplicitlyCovariant isOriginDeclaration other (nameOffset:56) (firstTokenOffset:41) (offset:56)
+                  element: <testLibrary>::@class::I::@method::==::@formalParameter::other
+        #F6 class C (nameOffset:73) (firstTokenOffset:67) (offset:73)
+          element: <testLibrary>::@class::C
+          typeParameters
+            #F7 T (nameOffset:75) (firstTokenOffset:75) (offset:75)
+              element: #E1 T
+          constructors
+            #F8 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:98) (offset:104)
+              element: <testLibrary>::@class::C::@constructor::new
+              typeName: C
+              typeNameOffset: 104
+      topLevelVariables
+        #F9 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:118) (firstTokenOffset:118) (offset:118)
+          element: <testLibrary>::@topLevelVariable::v
+          constantInitializer2: expression_0
+            BinaryOperatorInvocation
+              leftOperand: TypeQualifiedConstructorInvocation
+                constructorReference: ConstructorReference2
+                  typeReference: ConstructorTypeReference
+                    name: C @122
+                    typeArguments: TypeArgumentList
+                      leftBracket: < @123
+                      arguments
+                        NamedType
+                          name: int @124
+                          element: dart:core::@class::int
+                          type: int
+                      rightBracket: > @127
+                    element: <testLibrary>::@class::C
+                    type: C<int>
+                  element: SubstitutedConstructorElementImpl
+                    baseElement: <testLibrary>::@class::C::@constructor::new
+                    substitution: {T: int}
+                argumentList: ArgumentList
+                  leftParenthesis: ( @128
+                  rightParenthesis: ) @129
+                staticType: C<int>
+              operator: == @131
+              rightOperand: TypeQualifiedConstructorInvocation
+                constructorReference: ConstructorReference2
+                  typeReference: ConstructorTypeReference
+                    name: C @134
+                    typeArguments: TypeArgumentList
+                      leftBracket: < @135
+                      arguments
+                        NamedType
+                          name: int @136
+                          element: dart:core::@class::int
+                          type: int
+                      rightBracket: > @139
+                    element: <testLibrary>::@class::C
+                    type: C<int>
+                  element: SubstitutedConstructorElementImpl
+                    baseElement: <testLibrary>::@class::C::@constructor::new
+                    substitution: {T: int}
+                argumentList: ArgumentList
+                  leftParenthesis: ( @140
+                  rightParenthesis: ) @141
+                staticType: C<int>
+              binaryOperator: equal
+              element: CombinedMethodElementImpl
+                baseElement: dart:core::@class::Object::@method::==
+                owner: <testLibrary>::@class::C
+                substitution: {T: int}
+              staticType: bool
+          constantInitializer: expression_1
+            BinaryExpression
+              leftOperand: InstanceCreationExpression
+                constructorName: ConstructorName
+                  type: NamedType
+                    name: C @122
+                    typeArguments: TypeArgumentList
+                      leftBracket: < @123
+                      arguments
+                        NamedType
+                          name: int @124
+                          element: dart:core::@class::int
+                          type: int
+                      rightBracket: > @127
+                    element: <testLibrary>::@class::C
+                    type: C<int>
+                  element: SubstitutedConstructorElementImpl
+                    baseElement: <testLibrary>::@class::C::@constructor::new
+                    substitution: {T: int}
+                argumentList: ArgumentList
+                  leftParenthesis: ( @128
+                  rightParenthesis: ) @129
+                staticType: C<int>
+              operator: == @131
+              rightOperand: InstanceCreationExpression
+                constructorName: ConstructorName
+                  type: NamedType
+                    name: C @134
+                    typeArguments: TypeArgumentList
+                      leftBracket: < @135
+                      arguments
+                        NamedType
+                          name: int @136
+                          element: dart:core::@class::int
+                          type: int
+                      rightBracket: > @139
+                    element: <testLibrary>::@class::C
+                    type: C<int>
+                  element: SubstitutedConstructorElementImpl
+                    baseElement: <testLibrary>::@class::C::@constructor::new
+                    substitution: {T: int}
+                argumentList: ArgumentList
+                  leftParenthesis: ( @140
+                  rightParenthesis: ) @141
+                staticType: C<int>
+              element: CombinedMethodElementImpl
+                baseElement: dart:core::@class::Object::@method::==
+                owner: <testLibrary>::@class::C
+                substitution: {T: int}
+              staticInvokeType: bool Function(Object)
+              staticType: bool
+          inducedGetter: #F10
+      getters
+        #F10 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:118)
+          element: <testLibrary>::@getter::v
+          inducingVariable: #F9
+  classes
+    isAbstract isSimplyBounded class I
+      reference: <testLibrary>::@class::I
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isOriginImplicitDefault new
+          reference: <testLibrary>::@class::I::@constructor::new
+          firstFragment: #F3
+      methods
+        hasEnclosingTypeParameterReference isOriginDeclaration ==
+          reference: <testLibrary>::@class::I::@method::==
+          firstFragment: #F4
+          formalParameters
+            #E2 requiredPositional isCovariant other
+              firstFragment: #F5
+              type: I<T>
+          returnType: bool
+    isSimplyBounded class C
+      reference: <testLibrary>::@class::C
+      firstFragment: #F6
+      typeParameters
+        #E1 T
+          firstFragment: #F7
+      interfaces
+        I<T>
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::C::@constructor::new
+          firstFragment: #F8
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v
+      reference: <testLibrary>::@topLevelVariable::v
+      firstFragment: #F9
+      type: bool
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::v
+  getters
+    isOriginVariable isStatic v
+      reference: <testLibrary>::@getter::v
+      firstFragment: #F10
       returnType: bool
       variable: <testLibrary>::@topLevelVariable::v
 ''');
@@ -13564,6 +14991,261 @@ library
 ''');
   }
 
+  test_const_topLevel_importPrefixed_inNestedPart() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+part 'b.dart';
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+part of 'a.dart';
+const v = m.pi;
+''');
+
+    var library = await buildLibrary(r'''
+import 'dart:math' as m;
+part 'a.dart';
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      nextFragment: #F1
+      libraryImports
+        dart:math as m (nameOffset:22) (firstTokenOffset:<null>) (offset:22)
+      prefixes
+        <testLibraryFragment>::@prefix::m
+          fragments: @22
+      parts
+        part_0
+          uri: package:test/a.dart
+          partKeywordOffset: 25
+          unit: #F1
+    #F1 package:test/a.dart
+      element: <testLibrary>
+      enclosingFragment: #F0
+      previousFragment: #F0
+      nextFragment: #F2
+      parts
+        part_1
+          uri: package:test/b.dart
+          partKeywordOffset: 21
+          unit: #F2
+    #F2 package:test/b.dart
+      element: <testLibrary>
+      enclosingFragment: #F1
+      previousFragment: #F1
+      topLevelVariables
+        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:24) (firstTokenOffset:24) (offset:24)
+          element: <testLibrary>::@topLevelVariable::v
+          constantInitializer2: expression_0
+            ImportPrefixedNameExpression
+              importPrefix: ImportPrefixReference
+                name: m @28
+                period: . @29
+                element: <testLibraryFragment>::@prefix::m
+              name: pi @30
+              resolution: GetterInvocationResolution
+                element: dart:math::@getter::pi
+                type: double
+              staticType: double
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: m @28
+                element: <testLibraryFragment>::@prefix::m
+                staticType: null
+              period: . @29
+              identifier: SimpleIdentifier
+                token: pi @30
+                element: dart:math::@getter::pi
+                staticType: double
+              element: dart:math::@getter::pi
+              staticType: double
+          inducedGetter: #F4
+      getters
+        #F4 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)
+          element: <testLibrary>::@getter::v
+          inducingVariable: #F3
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v
+      reference: <testLibrary>::@topLevelVariable::v
+      firstFragment: #F3
+      type: double
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::v
+  getters
+    isOriginVariable isStatic v
+      reference: <testLibrary>::@getter::v
+      firstFragment: #F4
+      returnType: double
+      variable: <testLibrary>::@topLevelVariable::v
+''');
+  }
+
+  test_const_topLevel_importPrefixed_inPart() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+const v = m.pi;
+''');
+
+    var library = await buildLibrary(r'''
+import 'dart:math' as m;
+part 'a.dart';
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      nextFragment: #F1
+      libraryImports
+        dart:math as m (nameOffset:22) (firstTokenOffset:<null>) (offset:22)
+      prefixes
+        <testLibraryFragment>::@prefix::m
+          fragments: @22
+      parts
+        part_0
+          uri: package:test/a.dart
+          partKeywordOffset: 25
+          unit: #F1
+    #F1 package:test/a.dart
+      element: <testLibrary>
+      enclosingFragment: #F0
+      previousFragment: #F0
+      topLevelVariables
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:27) (firstTokenOffset:27) (offset:27)
+          element: <testLibrary>::@topLevelVariable::v
+          constantInitializer2: expression_0
+            ImportPrefixedNameExpression
+              importPrefix: ImportPrefixReference
+                name: m @31
+                period: . @32
+                element: <testLibraryFragment>::@prefix::m
+              name: pi @33
+              resolution: GetterInvocationResolution
+                element: dart:math::@getter::pi
+                type: double
+              staticType: double
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: m @31
+                element: <testLibraryFragment>::@prefix::m
+                staticType: null
+              period: . @32
+              identifier: SimpleIdentifier
+                token: pi @33
+                element: dart:math::@getter::pi
+                staticType: double
+              element: dart:math::@getter::pi
+              staticType: double
+          inducedGetter: #F3
+      getters
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:27)
+          element: <testLibrary>::@getter::v
+          inducingVariable: #F2
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v
+      reference: <testLibrary>::@topLevelVariable::v
+      firstFragment: #F2
+      type: double
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::v
+  getters
+    isOriginVariable isStatic v
+      reference: <testLibrary>::@getter::v
+      firstFragment: #F3
+      returnType: double
+      variable: <testLibrary>::@topLevelVariable::v
+''');
+  }
+
+  test_const_topLevel_importPrefixed_inPart_importInPart() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+import 'dart:math' as m;
+const v = m.pi;
+''');
+
+    var library = await buildLibrary(r'''
+part 'a.dart';
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      nextFragment: #F1
+      parts
+        part_0
+          uri: package:test/a.dart
+          partKeywordOffset: 0
+          unit: #F1
+    #F1 package:test/a.dart
+      element: <testLibrary>
+      enclosingFragment: #F0
+      previousFragment: #F0
+      libraryImports
+        dart:math as m (nameOffset:43) (firstTokenOffset:<null>) (offset:43)
+      prefixes
+        <testLibrary>::@fragment::package:test/a.dart::@prefix::m
+          fragments: @43
+      topLevelVariables
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:52) (firstTokenOffset:52) (offset:52)
+          element: <testLibrary>::@topLevelVariable::v
+          constantInitializer2: expression_0
+            ImportPrefixedNameExpression
+              importPrefix: ImportPrefixReference
+                name: m @56
+                period: . @57
+                element: <testLibrary>::@fragment::package:test/a.dart::@prefix::m
+              name: pi @58
+              resolution: GetterInvocationResolution
+                element: dart:math::@getter::pi
+                type: double
+              staticType: double
+          constantInitializer: expression_1
+            PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: m @56
+                element: <testLibrary>::@fragment::package:test/a.dart::@prefix::m
+                staticType: null
+              period: . @57
+              identifier: SimpleIdentifier
+                token: pi @58
+                element: dart:math::@getter::pi
+                staticType: double
+              element: dart:math::@getter::pi
+              staticType: double
+          inducedGetter: #F3
+      getters
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)
+          element: <testLibrary>::@getter::v
+          inducingVariable: #F2
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v
+      reference: <testLibrary>::@topLevelVariable::v
+      firstFragment: #F2
+      type: double
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::v
+  getters
+    isOriginVariable isStatic v
+      reference: <testLibrary>::@getter::v
+      firstFragment: #F3
+      returnType: double
+      variable: <testLibrary>::@topLevelVariable::v
+''');
+  }
+
   test_const_topLevel_instanceGetter_combinedSignature() async {
     var library = await buildLibrary(r'''
 abstract class A {
@@ -13638,7 +15320,7 @@ library
         #F15 hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:217) (firstTokenOffset:217) (offset:217)
           element: <testLibrary>::@topLevelVariable::x
           constantInitializer2: expression_0
-            ConstructorInvocation
+            TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
                 typeReference: ConstructorTypeReference
                   name: D @221
@@ -13675,7 +15357,9 @@ library
               operator: . @237
               name: foo @238
               resolution: GetterInvocationResolution
-                element: <testLibrary>::@class::X::@getter::foo
+                element: CombinedGetterElementImpl
+                  baseElement: <testLibrary>::@class::A::@getter::foo
+                  owner: <testLibrary>::@class::X
                 type: Future<Object?>
               staticType: Future<Object?>
           constantInitializer: expression_3
@@ -13687,9 +15371,13 @@ library
               period: . @237
               identifier: SimpleIdentifier
                 token: foo @238
-                element: <testLibrary>::@class::X::@getter::foo
+                element: CombinedGetterElementImpl
+                  baseElement: <testLibrary>::@class::A::@getter::foo
+                  owner: <testLibrary>::@class::X
                 staticType: Future<Object?>
-              element: <testLibrary>::@class::X::@getter::foo
+              element: CombinedGetterElementImpl
+                baseElement: <testLibrary>::@class::A::@getter::foo
+                owner: <testLibrary>::@class::X
               staticType: Future<Object?>
           inducedGetter: #F18
       getters
@@ -15281,6 +16969,7 @@ library
 
   test_const_topLevel_typedList_typedefArgument() async {
     var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef int F(String id);
 const v = const <F>[];
 ''');
@@ -15291,29 +16980,29 @@ library
     #F0 <testLibraryFragment>
       element: <testLibrary>
       typeAliases
-        #F1 F (nameOffset:12) (firstTokenOffset:0) (offset:12)
+        #F1 F (nameOffset:28) (firstTokenOffset:16) (offset:28)
           element: <testLibrary>::@typeAlias::F
       topLevelVariables
-        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:32) (firstTokenOffset:32) (offset:32)
+        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:48) (firstTokenOffset:48) (offset:48)
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
             ListLiteral
-              constKeyword: const @36
+              constKeyword: const @52
               typeArguments: TypeArgumentList
-                leftBracket: < @42
+                leftBracket: < @58
                 arguments
                   NamedType
-                    name: F @43
+                    name: F @59
                     element: <testLibrary>::@typeAlias::F
                     type: int Function(String)
                       alias: <testLibrary>::@typeAlias::F
-                rightBracket: > @44
-              leftBracket: [ @45
-              rightBracket: ] @46
+                rightBracket: > @60
+              leftBracket: [ @61
+              rightBracket: ] @62
               staticType: List<int Function(String)>
           inducedGetter: #F3
       getters
-        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)
+        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)
           element: <testLibrary>::@getter::v
           inducingVariable: #F2
   typeAliases
@@ -15866,7 +17555,7 @@ library
             #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic a (nameOffset:9) (firstTokenOffset:9) (offset:9)
               element: <testLibrary>::@enum::E::@field::a
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -15893,7 +17582,7 @@ library
             #F4 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic b (nameOffset:12) (firstTokenOffset:12) (offset:12)
               element: <testLibrary>::@enum::E::@field::b
               constantInitializer2: expression_2
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -15920,7 +17609,7 @@ library
             #F6 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic c (nameOffset:15) (firstTokenOffset:15) (offset:15)
               element: <testLibrary>::@enum::E::@field::c
               constantInitializer2: expression_4
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1
@@ -16134,7 +17823,7 @@ library
             #F2 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic a (nameOffset:9) (firstTokenOffset:9) (offset:9)
               element: <testLibrary>::@enum::E::@field::a
               constantInitializer2: expression_0
-                ConstructorInvocation
+                TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
                     typeReference: ConstructorTypeReference
                       name: E @-1

@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -257,6 +258,19 @@ class MyState extends State<MyWidget> {
 ''');
   }
 
+  test_getter() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+abstract class C extends StatefulWidget {
+  State get createState => throw 0;
+}
+''',
+      [error(diag.conflictingFieldAndMethod, 94, 11), lint(109, 7)],
+    );
+  }
+
   test_instantiateTopLevel_returnTopLevel() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'package:flutter/widgets.dart';
@@ -303,5 +317,18 @@ class MyState extends State<MyStatefulBad> {
 
 var global = MyState();
 ''');
+  }
+
+  test_setter() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+abstract class C extends StatefulWidget {
+  set createState(int v) => print(v);
+}
+''',
+      [error(diag.conflictingFieldAndMethod, 88, 11), lint(110, 8)],
+    );
   }
 }

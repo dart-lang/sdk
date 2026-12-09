@@ -1,0 +1,7 @@
+main = <No Member>;
+library fancyName from "org-dartlang-test:///lib.dart" as fan {
+
+  part part.dart;
+  static method libMethod() → dynamic {}
+  static method /* from org-dartlang-test:///part.dart */ partMethod() → dynamic {}
+}

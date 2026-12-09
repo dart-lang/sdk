@@ -53,7 +53,7 @@ ir.StructType _getBrandType(int index) {
     );
     index = index ~/ (numDigits * 2);
   }
-  return ir.StructType(brandName, fields: fields);
+  return ir.StructType(name: brandName, fields: fields);
 }
 
 /// Creates minimally sized rec groups given the types added to the builder.
@@ -74,8 +74,7 @@ ir.StructType _getBrandType(int index) {
 /// disambiguate them we assign unique brand types to rec groups that are
 /// structually equivalent.
 class _RecGroupBuilder {
-  late final List<List<ir.DefType>> _allRecursiveGroups =
-      _createAllRecursiveGroups();
+  late final _RecGroupGraph _recGroupGraph = _createAllRecursiveGroups();
   final List<ir.DefType> _allDefinedTypes = [];
   final Set<ir.StructType> _brandedStructs = {};
 
@@ -110,10 +109,14 @@ class _RecGroupBuilder {
     for (int i = 0; i < group1.length; i++) {
       final type1 = group1[i];
       final type2 = group2[i];
+      if (type1.isFinal != type2.isFinal) return false;
       if (type1 is! ir.StructType) {
         if (type2 is ir.StructType) return false;
-        return type1.isStructuralSubtypeOf(type2) &&
-            type2.isStructuralSubtypeOf(type1);
+        if (!type1.isStructuralSubtypeOf(type2) ||
+            !type2.isStructuralSubtypeOf(type1)) {
+          return false;
+        }
+        continue;
       }
       if (type2 is! ir.StructType) return false;
       if (!type1.isStructurallyEqualTo(type2)) return false;
@@ -237,8 +240,8 @@ class _RecGroupBuilder {
   ///
   /// Adds brand types to groups where necessary so that similar struct types
   /// are not considered equivalent.
-  List<List<ir.DefType>> _createAllRecursiveGroups() {
-    Map<ir.DefType, Set<ir.DefType>> typeGraph = {};
+  _RecGroupGraph _createAllRecursiveGroups() {
+    final typeGraph = Map<ir.DefType, Set<ir.DefType>>.identity();
     for (ir.DefType type in _allDefinedTypes) {
       typeGraph[type] = _edgesforType(type);
     }
@@ -267,7 +270,33 @@ class _RecGroupBuilder {
 
     _assignBrandTypes(groups);
 
-    return groups;
+    final typeToGroupIndex = Map<ir.DefType, int>.identity();
+    for (int i = 0; i < groups.length; i++) {
+      for (final type in groups[i]) {
+        typeToGroupIndex[type] = i;
+      }
+    }
+
+    final groupEdges = List<List<int>>.generate(groups.length, (i) {
+      final deps = <int>{};
+      for (final type in groups[i]) {
+        final edges = typeGraph[type];
+        if (edges == null) continue;
+        for (final target in edges) {
+          final targetGroupIndex = typeToGroupIndex[target]!;
+          if (targetGroupIndex != i) {
+            deps.add(targetGroupIndex);
+          }
+        }
+      }
+      return deps.isEmpty ? const [] : deps.toList(growable: false);
+    }, growable: false);
+
+    return _RecGroupGraph(
+      [for (final group in groups) ir.RecGroup(group)],
+      typeToGroupIndex,
+      groupEdges,
+    );
   }
 
   void addDefinedType(ir.DefType type) {
@@ -283,39 +312,58 @@ class _RecGroupBuilder {
   ///
   /// The returned list includes all rec groups that contain a directly or
   /// indirectly used type.
-  List<List<ir.DefType>> createGroupsForModule(
-    Set<ir.DefType> directlyUsedTypes,
-  ) {
-    final allUsedTypes = {...directlyUsedTypes};
+  List<ir.RecGroup> createGroupsForModule(Set<ir.DefType> directlyUsedTypes) {
+    final graph = _recGroupGraph;
+    final groups = graph.groups;
+    final typeToGroupIndex = graph.typeToGroupIndex;
+    final groupEdges = graph.groupEdges;
 
-    void addUsedType(ir.DefType type) {
-      // Visit all the children of type and include them as well.
-      for (final edge in _edgesforType(type)) {
-        if (!allUsedTypes.add(edge)) continue;
-        addUsedType(edge);
+    final visited = <int>{};
+    final worklist = <int>[];
+
+    void enqueueType(ir.DefType type) {
+      final groupIndex = typeToGroupIndex[type];
+      if (groupIndex != null) {
+        if (visited.add(groupIndex)) {
+          worklist.add(groupIndex);
+        }
+      } else {
+        for (final edge in _edgesforType(type)) {
+          enqueueType(edge);
+        }
       }
     }
 
     for (final type in directlyUsedTypes) {
-      addUsedType(type);
+      enqueueType(type);
     }
 
-    final usedGroups = <List<ir.DefType>>[];
-    for (final group in _allRecursiveGroups) {
-      if (group.any(allUsedTypes.contains)) {
-        usedGroups.add(group);
+    for (int i = 0; i < worklist.length; i++) {
+      for (final depGroupIndex in groupEdges[worklist[i]]) {
+        if (visited.add(depGroupIndex)) {
+          worklist.add(depGroupIndex);
+        }
       }
     }
-    return usedGroups;
+
+    worklist.sort();
+    return [for (final index in worklist) groups[index]];
   }
+}
+
+class _RecGroupGraph {
+  final List<ir.RecGroup> groups;
+  final Map<ir.DefType, int> typeToGroupIndex;
+  final List<List<int>> groupEdges;
+
+  _RecGroupGraph(this.groups, this.typeToGroupIndex, this.groupEdges);
 }
 
 class TypesBuilder {
   final Map<_FunctionTypeKey, ir.FunctionType> _functionTypeMap = {};
-  final _RecGroupBuilder _recGroupBuilder;
+  final _RecGroupBuilder _recGroupBuilder = _RecGroupBuilder();
 
-  TypesBuilder({TypesBuilder? parent})
-    : _recGroupBuilder = parent?._recGroupBuilder ?? _RecGroupBuilder();
+  TypesBuilder();
 
   /// Add a new function type to the module.
   ///
@@ -330,12 +378,23 @@ class TypesBuilder {
     Iterable<ir.ValueType> inputs,
     Iterable<ir.ValueType> outputs, {
     ir.DefType? superType,
+    bool isFinal = true,
   }) {
     final List<ir.ValueType> inputList = List.unmodifiable(inputs);
     final List<ir.ValueType> outputList = List.unmodifiable(outputs);
-    final _FunctionTypeKey key = _FunctionTypeKey(inputList, outputList);
+    final _FunctionTypeKey key = _FunctionTypeKey(
+      inputList,
+      outputList,
+      superType,
+      isFinal,
+    );
     return _functionTypeMap.putIfAbsent(key, () {
-      final type = ir.FunctionType(inputList, outputList, superType: superType);
+      final type = ir.FunctionType(
+        inputList,
+        outputList,
+        superType: superType,
+        isFinal: isFinal,
+      );
       _recGroupBuilder.addDefinedType(type);
       return type;
     });
@@ -345,13 +404,28 @@ class TypesBuilder {
   ///
   /// Fields can be added later, by adding to the [fields] list. This enables
   /// struct types to be recursive.
-  ir.StructType defineStruct(
-    String name, {
+  ir.StructType defineStruct({
+    String? name,
     Iterable<ir.FieldType>? fields,
+    Map<int, String>? fieldNames,
     ir.DefType? superType,
+    bool isFinal = true,
     required bool brand,
   }) {
-    final type = ir.StructType(name, fields: fields, superType: superType);
+    final type = ir.StructType(
+      name: name,
+      fields: fields,
+      superType: superType,
+      isFinal: isFinal,
+    );
+    if (fieldNames != null) {
+      assert(
+        fieldNames.keys.every(
+          (index) => index >= 0 && index < type.fields.length,
+        ),
+      );
+      type.fieldNames.addAll(fieldNames);
+    }
     _recGroupBuilder.addDefinedType(type);
     if (brand) {
       _recGroupBuilder._brandedStructs.add(type);
@@ -363,15 +437,17 @@ class TypesBuilder {
   ///
   /// The element type can be specified later. This enables array types to be
   /// recursive.
-  ir.ArrayType defineArray(
-    String name, {
+  ir.ArrayType defineArray({
+    String? name,
     ir.FieldType? elementType,
     ir.DefType? superType,
+    bool isFinal = true,
   }) {
     final type = ir.ArrayType(
-      name,
+      name: name,
       elementType: elementType,
       superType: superType,
+      isFinal: isFinal,
     );
     _recGroupBuilder.addDefinedType(type);
     return type;
@@ -382,26 +458,32 @@ class TypesBuilder {
     ir.Tables tables,
     ir.Globals globals,
     ir.Tags tags,
+    ir.Elements elements,
   ) {
-    final usedTypes = <ir.DefType>{};
+    final usedTypes = Set<ir.DefType>.identity();
     tables.collectUsedTypes(usedTypes);
     functions.collectUsedTypes(usedTypes);
     globals.collectUsedTypes(usedTypes);
     tags.collectUsedTypes(usedTypes);
-    final types = _recGroupBuilder.createGroupsForModule(usedTypes);
-    return ir.Types(types);
+    elements.collectUsedTypes(usedTypes);
+    final groups = _recGroupBuilder.createGroupsForModule(usedTypes);
+    return ir.Types(groups);
   }
 }
 
 class _FunctionTypeKey {
   final List<ir.ValueType> inputs;
   final List<ir.ValueType> outputs;
+  final ir.DefType? superType;
+  final bool isFinal;
 
-  _FunctionTypeKey(this.inputs, this.outputs);
+  _FunctionTypeKey(this.inputs, this.outputs, this.superType, this.isFinal);
 
   @override
   bool operator ==(Object other) {
     if (other is! _FunctionTypeKey) return false;
+    if (isFinal != other.isFinal) return false;
+    if (!identical(superType, other.superType)) return false;
     if (inputs.length != other.inputs.length) return false;
     if (outputs.length != other.outputs.length) return false;
     for (int i = 0; i < inputs.length; i++) {
@@ -423,7 +505,7 @@ class _FunctionTypeKey {
     for (var output in outputs) {
       outputHash = outputHash * 29 + output.hashCode;
     }
-    return (inputHash * 2 + 1) * (outputHash * 2 + 1);
+    return Object.hash(inputHash, outputHash, superType, isFinal);
   }
 }
 
@@ -431,11 +513,28 @@ class _RecursionGroupKey {
   final int groupLength;
   final int lengthOfFirstStruct;
   final List<ir.DefType> types;
-
-  _RecursionGroupKey(this.groupLength, this.lengthOfFirstStruct, this.types);
-
   @override
-  int get hashCode => Object.hash(groupLength, lengthOfFirstStruct);
+  final int hashCode;
+
+  _RecursionGroupKey(this.groupLength, this.lengthOfFirstStruct, this.types)
+    : hashCode = _computeHashCode(groupLength, lengthOfFirstStruct, types);
+
+  static int _computeHashCode(
+    int groupLength,
+    int lengthOfFirstStruct,
+    List<ir.DefType> types,
+  ) {
+    int hash = Object.hash(groupLength, lengthOfFirstStruct);
+    for (final type in types) {
+      hash = Object.hash(hash, type.isFinal);
+      if (type is! ir.StructType) continue;
+      hash = Object.hash(hash, type.fields.length);
+      for (final field in type.fields) {
+        hash = Object.hash(hash, field.mutable, field.type);
+      }
+    }
+    return hash;
+  }
 
   @override
   bool operator ==(Object other) {

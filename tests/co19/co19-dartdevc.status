@@ -137,8 +137,12 @@ LibTest/core/int/operator_truncating_division_A01_t02: SkipByDesign # Division b
 LibTest/core/int/parse_A01_t02: SkipByDesign # big integers cannot be represented in JavaScript
 LibTest/core/int/remainder_A01_t03: SkipByDesign # Division by zero is not an error in JavaScript
 LibTest/ffi/*: SkipByDesign # dart:ffi is not supported
+LibTest/html/Window/animationFrame_A01_t01: SkipByDesign # Issue #53985: requestAnimationFrame is not executed on inactive tabs
 LibTest/io/*: SkipByDesign # dart:io not supported.
 LibTest/isolate/*: SkipByDesign # dart:isolate not supported.
+LibTest/js_interop/FutureOfJSAnyToJSPromise/toJS_A02_t01: Skip # https://github.com/dart-lang/co19/issues/4329
+LibTest/js_interop/FutureOfVoidToJSPromise/toJS_A02_t01: Skip # https://github.com/dart-lang/co19/issues/4329
+LibTest/js_interop/interop_type_A01_t10: Skip # https://github.com/dart-lang/co19/issues/4329
 LibTest/mirrors/*: SkipByDesign # dart:mirrors is not supported
 LibTest/typed_data/ByteBuffer/asInt64List_A01_t01: SkipByDesign # Int64List not supported on the web
 LibTest/typed_data/ByteBuffer/asInt64List_A02_t01: SkipByDesign # Int64List not supported on the web
@@ -172,9 +176,6 @@ TypeSystem/inference/getter_setter_override_inference_A06_t06: SkipByDesign # No
 TypeSystem/inference/method_override_inference_A01_t07: SkipByDesign # Non-JS-interop external members are not supported
 VM/*: SkipByDesign # Only meant to run on vm
 
-[ $compiler == ddc && $runtime == chrome ]
-LibTest/html/Window/animationFrame_A01_t01: SkipByDesign # Issue #53985: requestAnimationFrame is not executed on Chrome inactive tabs
-
 [ $compiler == ddc && $runtime == d8 ]
 LibTest/html/*: SkipByDesign # Browser tests
 LibTest/js_interop/FutureOfJSAnyToJSPromise/toJS_A01_t01: Skip # https://github.com/dart-lang/sdk/issues/54520
@@ -203,6 +204,7 @@ LibTest/js_interop/interop_A08_t05: Skip # https://github.com/dart-lang/sdk/issu
 LibTest/js_interop/interop_type_A01_t10: SkipByDesign # Browser test
 
 [ $compiler == ddc && $runtime == ff ]
+LibTest/html/Element/getBoundingClientRect_A01_t02: SkipByDesign # Firefox uses overlay scrollbars on headless Linux, so overflow: scroll adds no height
 LibTest/html/Element/onTouchCancel_A01_t01: SkipByDesign # TouchEvent constructor not exposed in FF
 LibTest/html/Element/onTouchEnd_A01_t01: SkipByDesign # TouchEvent constructor not exposed in FF
 LibTest/html/Element/onTouchEnter_A01_t01: SkipByDesign # TouchEvent constructor not exposed in FF

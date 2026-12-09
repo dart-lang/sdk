@@ -453,7 +453,8 @@ library
   }
 
   test_export_typedef() async {
-    newFile('$testPackageLibPath/a.dart', r'''
+    newFileWithLanguageFeatureDirective('$testPackageLibPath/a.dart', r'''
+// %before-language-feature: remove-old-function-syntax
 typedef F();
 ''');
     var library = await buildLibrary(r'''

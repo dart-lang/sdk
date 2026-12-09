@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -151,6 +152,20 @@ class A {
 ''');
   }
 
+  test_namedOtherwise_argumentIsThis_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class B {
+  A [!foo!]() {
+    return .from(this);
+  }
+}
+
+class A {
+  A.from(B _);
+}
+''');
+  }
+
   test_namedOtherwise_private_argumentIsThis() async {
     await assertDiagnosticsFromMarkup(r'''
 class B {
@@ -179,6 +194,38 @@ class A {
   A.from(B _);
 }
 ''');
+  }
+
+  test_operator_argumentIsThis() async {
+    // Known false positive: an operator cannot be renamed to start with `to`
+    // or `as`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+class B {
+  A operator [!-!]() => A.from(this);
+}
+
+class A {
+  A.from(B _);
+}
+''');
+  }
+
+  test_setter_noParameters() async {
+    // There is no lint because recovery adds a synthetic formal parameter to
+    // a setter without formal parameters, so the method has one.
+    await assertDiagnostics(
+      r'''
+class B {
+  set x() => A.from(this);
+}
+
+class A {
+  A.from(B _);
+}
+''',
+      [error(diag.wrongNumberOfParametersForSetter, 16, 1)],
+    );
   }
 
   test_toOther_argumentIsThis() async {

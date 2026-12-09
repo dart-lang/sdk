@@ -44,6 +44,7 @@ class _CharCode {
   static const int QUOTE = 0x22;
   static const int COMMA = 0x2C;
   static const int MINUS = 0x2D;
+  static const int DOT = 0x2E;
   static const int SLASH = 0x2F;
   static const int ZERO = 0x30;
   static const int ONE = 0x31;
@@ -295,9 +296,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
   bool _chunked = false;
 
   bool _noMessageBody = false;
+  bool _isHead = false;
   int _remainingContent = -1;
-  bool _contentLength = false;
-  bool _transferEncoding = false;
   bool connectMethod = false;
 
   _HttpHeaders? _headers;
@@ -394,19 +394,23 @@ class _HttpParser extends Stream<_HttpIncoming> {
         _statusCode >= 200 &&
         _statusCode < 300 &&
         connectMethod) {
-      _transferLength = -1;
-      headers.chunkedTransferEncoding = false;
-      _chunked = false;
       headers.removeAll(HttpHeaders.contentLengthHeader);
       headers.removeAll(HttpHeaders.transferEncodingHeader);
+    } else if (headers._conflictingFraming) {
+      // RFC 9112 section 6.1: close the connection when both Content-Length
+      // and Transfer-Encoding are present to prevent request smuggling.
+      headers._persistentConnection = false;
+      _persistentConnection = false;
     }
     headers._mutable = false;
+
+    _chunked = headers.chunkedTransferEncoding;
 
     // RFC 7230 section 3.3.3 rule 3: if a request has a Transfer-Encoding
     // header and chunked is not the final coding, the message body length
     // cannot be determined; close the connection to avoid request smuggling.
     if (_messageType == _MessageType.REQUEST &&
-        _transferEncoding &&
+        headers._headers.containsKey(HttpHeaders.transferEncodingHeader) &&
         !_chunked) {
       throw HttpException(
         "Invalid Transfer-Encoding header: chunked must be the final "
@@ -415,9 +419,10 @@ class _HttpParser extends Stream<_HttpIncoming> {
     }
 
     _transferLength = headers.contentLength;
-    // Ignore the Content-Length header if Transfer-Encoding
-    // is chunked (RFC 2616 section 4.4)
-    if (_chunked) _transferLength = -1;
+    assert(
+      !headers._headers.containsKey(HttpHeaders.transferEncodingHeader) ||
+          _transferLength == -1,
+    );
 
     // If a request message has neither Content-Length nor
     // Transfer-Encoding the message must not have a body (RFC
@@ -449,7 +454,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
       return true;
     }
     if (_transferLength == 0 ||
-        (_messageType == _MessageType.RESPONSE && _noMessageBody)) {
+        (_messageType == _MessageType.RESPONSE &&
+            (_noMessageBody || _isHead))) {
       _reset();
       _closeIncoming();
       _controller.add(incoming);
@@ -480,8 +486,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
   // Status-Line     = HTTP-Version SP Status-Code SP Reason-Phrase CRLF
   // message-header  = field-name ":" [ field-value ]
   //
-  // Per section 19.3 "Tolerant Applications" CRLF treats LF as a terminator
-  // and leading CR is ignored. Use of standalone CR is not allowed.
+  // Requests strictly require CRLF line terminators (RFC 9112) to prevent HTTP
+  // request smuggling. Responses tolerate bare LF for compatibility with
+  // non-compliant servers. Standalone CR is not allowed in either case.
 
   void _doParse() {
     assert(!_parserCalled);
@@ -634,12 +641,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
               throw HttpException("Invalid response, invalid HTTP version");
             }
           } else {
-            if (byte == _CharCode.CR) {
-              _state = _State.REQUEST_LINE_ENDING;
-            } else if (byte == _CharCode.LF) {
-              _state = _State.REQUEST_LINE_ENDING;
-              _index = _index - 1; // Make the new state see the LF again.
-            }
+            _expect(byte, _CharCode.CR);
+            _state = _State.REQUEST_LINE_ENDING;
           }
           break;
 
@@ -650,7 +653,17 @@ class _HttpParser extends Stream<_HttpIncoming> {
           break;
 
         case _State.RESPONSE_LINE_STATUS_CODE:
-          if (byte == _CharCode.SP) {
+          if (_statusCodeLength != 3) {
+            _statusCodeLength++;
+            // Status code can't start with 0.
+            final minDigit = _statusCodeLength == 1
+                ? _CharCode.ONE
+                : _CharCode.ZERO;
+            if (byte < minDigit || byte > _CharCode.NINE) {
+              throw HttpException("Invalid response status code with $byte");
+            }
+            _statusCode = _statusCode * 10 + byte - _CharCode.ZERO;
+          } else if (byte == _CharCode.SP) {
             _state = _State.RESPONSE_LINE_REASON_PHRASE;
           } else if (byte == _CharCode.CR) {
             // Some HTTP servers do not follow the spec and send
@@ -660,16 +673,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
             _state = _State.RESPONSE_LINE_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           } else {
-            _statusCodeLength++;
-            if (byte < 0x30 || byte > 0x39) {
-              throw HttpException("Invalid response status code with $byte");
-            } else if (_statusCodeLength > 3) {
-              throw HttpException(
-                "Invalid response, status code is over 3 digits",
-              );
-            } else {
-              _statusCode = _statusCode * 10 + byte - 0x30;
-            }
+            throw HttpException("Invalid response status code with $byte");
           }
           break;
 
@@ -698,11 +702,14 @@ class _HttpParser extends Stream<_HttpIncoming> {
           _headers = _HttpHeaders(version!);
           if (byte == _CharCode.CR) {
             _state = _State.HEADER_ENDING;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.HEADER_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           } else {
             // Start of new header field.
+            if (!_isTokenChar(byte)) {
+              throw HttpException("Invalid header field name, with $byte");
+            }
             _addWithValidation(_headerField, _toLowerCaseByte(byte));
             _state = _State.HEADER_FIELD;
           }
@@ -722,7 +729,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
         case _State.HEADER_VALUE_START:
           if (byte == _CharCode.CR) {
             _state = _State.HEADER_VALUE_FOLD_OR_END_CR;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.HEADER_VALUE_FOLD_OR_END;
           } else if (byte != _CharCode.SP && byte != _CharCode.HT) {
             // Start of new header value.
@@ -734,7 +741,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
         case _State.HEADER_VALUE:
           if (byte == _CharCode.CR) {
             _state = _State.HEADER_VALUE_FOLD_OR_END_CR;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.HEADER_VALUE_FOLD_OR_END;
           } else {
             _addToHeaderValueWithValidation(_headerValue, byte);
@@ -753,7 +760,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
             // prior to interpreting the field value or forwarding the
             // message downstream."
             // See https://www.rfc-editor.org/rfc/rfc7230#section-3.2.4
-            _addToHeaderValueWithValidation(_headerValue, _CharCode.SP);
+            if (!_headerValue.isEmpty) {
+              _addToHeaderValueWithValidation(_headerValue, _CharCode.SP);
+            }
             _state = _State.HEADER_VALUE_START; // Strips leading whitespace.
           } else {
             String headerField = _headerField.bytesToString();
@@ -762,35 +771,6 @@ class _HttpParser extends Stream<_HttpIncoming> {
             _removeTrailingSpaces(_headerValue);
             String headerValue = _headerValue.bytesToString();
 
-            // RFC-7230 3.3.3 says:
-            // If a message is received with both a Transfer-Encoding and a
-            // Content-Length header field, the Transfer-Encoding overrides
-            // the Content-Length...
-            // A sender MUST remove the received Content-Length field prior
-            // to forwarding such a message downstream.
-            if (headerField == HttpHeaders.contentLengthHeader) {
-              // Content Length header should not have more than one occurrence.
-              if (_contentLength) {
-                throw HttpException(
-                  "The Content-Length header occurred "
-                  "more than once, at most one is allowed.",
-                );
-              } else if (!_transferEncoding) {
-                _contentLength = true;
-              }
-            } else if (headerField == HttpHeaders.transferEncodingHeader) {
-              _transferEncoding = true;
-              // RFC 7230 section 3.3.1: Transfer-Encoding can be a
-              // comma-separated list (e.g. "gzip, chunked") and can be split
-              // across multiple header lines. "chunked" must appear as the
-              // last value in the last header line, otherwise the request
-              // is malformed. This will be validated in _headersEnd.
-              List<String> tokens = _tokenizeFieldValue(headerValue);
-              if (tokens.isNotEmpty) {
-                _chunked = tokens.last.trim().toLowerCase() == "chunked";
-              }
-              _contentLength = false;
-            }
             var headers = _headers!;
             if (headerField == HttpHeaders.connectionHeader) {
               List<String> tokens = _tokenizeFieldValue(headerValue);
@@ -809,22 +789,22 @@ class _HttpParser extends Stream<_HttpIncoming> {
                 }
                 headers._addConnection(headerField, tokens[i]);
               }
-            } else if (headerField != HttpHeaders.contentLengthHeader ||
-                !_transferEncoding) {
-              // Calling `headers._add("transfer-encoding", "chunked")` will
-              // remove the Content-Length header.
-              headers._add(headerField, headerValue);
+            } else {
+              headers._add(headerField, headerValue, fromParser: true);
             }
             _headerField.clear();
             _headerValue.clear();
 
             if (byte == _CharCode.CR) {
               _state = _State.HEADER_ENDING;
-            } else if (byte == _CharCode.LF) {
+            } else if (!_requestParser && byte == _CharCode.LF) {
               _state = _State.HEADER_ENDING;
               _index = _index - 1; // Make the new state see the LF again.
             } else {
               // Start of new header field.
+              if (!_isTokenChar(byte)) {
+                throw HttpException("Invalid header field name, with $byte");
+              }
               _state = _State.HEADER_FIELD;
               _addWithValidation(_headerField, _toLowerCaseByte(byte));
             }
@@ -839,7 +819,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
           break;
 
         case _State.CHUNK_SIZE_STARTING_CR:
-          if (byte == _CharCode.LF) {
+          if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.CHUNK_SIZE_STARTING;
             _index = _index - 1; // Make the new state see the LF again.
             break;
@@ -856,7 +836,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
         case _State.CHUNK_SIZE:
           if (byte == _CharCode.CR) {
             _state = _State.CHUNK_SIZE_ENDING;
-          } else if (byte == _CharCode.LF) {
+          } else if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.CHUNK_SIZE_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           } else if (byte == _CharCode.SEMI_COLON) {
@@ -875,6 +855,11 @@ class _HttpParser extends Stream<_HttpIncoming> {
           if (byte == _CharCode.CR) {
             _state = _State.CHUNK_SIZE_ENDING;
           } else if (byte == _CharCode.LF) {
+            if (_requestParser) {
+              throw HttpException(
+                "Invalid chunk extension, unexpected LF without CR",
+              );
+            }
             _state = _State.CHUNK_SIZE_ENDING;
             _index = _index - 1; // Make the new state see the LF again.
           }
@@ -890,12 +875,13 @@ class _HttpParser extends Stream<_HttpIncoming> {
           break;
 
         case _State.CHUNKED_BODY_DONE_CR:
-          if (byte == _CharCode.LF) {
+          if (!_requestParser && byte == _CharCode.LF) {
             _state = _State.CHUNKED_BODY_DONE;
             _index = _index - 1; // Make the new state see the LF again.
             break;
           }
           _expect(byte, _CharCode.CR);
+          _state = _State.CHUNKED_BODY_DONE;
           break;
 
         case _State.CHUNKED_BODY_DONE:
@@ -1040,7 +1026,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
   bool get persistentConnection => _persistentConnection;
 
   void set isHead(bool value) {
-    _noMessageBody = valueOfNonNullableParamWithDefault<bool>(value, false);
+    _isHead = valueOfNonNullableParamWithDefault<bool>(value, false);
   }
 
   _HttpDetachedIncoming detachIncoming() {
@@ -1061,6 +1047,8 @@ class _HttpParser extends Stream<_HttpIncoming> {
 
   void _reset() {
     if (_state == _State.UPGRADED) return;
+    final isInterimResponse =
+        !_requestParser && _isInterimResponseStatusCode(_statusCode);
     _state = _State.START;
     _messageType = _MessageType.UNDETERMINED;
     _headerField.clear();
@@ -1079,10 +1067,10 @@ class _HttpParser extends Stream<_HttpIncoming> {
     _chunked = false;
 
     _noMessageBody = false;
+    if (!isInterimResponse) {
+      _isHead = false;
+    }
     _remainingContent = -1;
-
-    _contentLength = false;
-    _transferEncoding = false;
 
     _headers = null;
   }
@@ -1093,7 +1081,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
   }
 
   static bool _isTokenChar(int byte) {
-    return byte > 31 && byte < 128 && !_Const.SEPARATOR_MAP[byte];
+    return byte > 31 && byte < 127 && !_Const.SEPARATOR_MAP[byte];
   }
 
   static bool _isValueChar(int byte) {
@@ -1118,11 +1106,12 @@ class _HttpParser extends Stream<_HttpIncoming> {
   static List<String> _tokenizeFieldValue(String headerValue) {
     int length = headerValue.length;
     List<String> tokens = <String>[];
-    // First non-OWS character of the token. Note that headerValue is already
-    // trimmed from start and end so we don't need to skip characters at start.
     int start = 0;
     while (start < length) {
-      int end = start + 1;
+      while (start < length && _isOWS(headerValue.codeUnitAt(start))) {
+        start++;
+      }
+      int end = start;
       while (end < length && headerValue.codeUnitAt(end) != _CharCode.COMMA) {
         end++;
       }
@@ -1130,11 +1119,10 @@ class _HttpParser extends Stream<_HttpIncoming> {
       while (start < end && _isOWS(headerValue.codeUnitAt(end - 1))) {
         end--;
       }
-      tokens.add(headerValue.substring(start, end));
-      start = comma + 1;
-      while (start < length && _isOWS(headerValue.codeUnitAt(start))) {
-        start++;
+      if (start < end) {
+        tokens.add(headerValue.substring(start, end));
       }
+      start = comma + 1;
     }
     return tokens;
   }
@@ -1220,6 +1208,7 @@ class _HttpParser extends Stream<_HttpIncoming> {
 
       case _State.HEADER_VALUE_START:
       case _State.HEADER_VALUE:
+      case _State.HEADER_VALUE_FOLD_OR_END:
         method = "Header value";
         break;
 
@@ -1313,6 +1302,9 @@ class _HttpParser extends Stream<_HttpIncoming> {
     _bodyController?.close();
   }
 }
+
+bool _isInterimResponseStatusCode(int statusCode) =>
+    statusCode < 200 && statusCode != HttpStatus.switchingProtocols;
 
 /// Growable byte accumulator backed by a [Uint8List].
 // TODO(64470): Use BytesBuilder once it is efficient.

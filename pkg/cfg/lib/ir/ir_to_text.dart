@@ -54,6 +54,7 @@ final class IrToText extends VoidInstructionVisitor {
     _currentLine.write('(');
     final inputCols = _printInputs(instr);
     _currentLine.write(')');
+    _printImplicitInputs(instr);
     positions?[instr] = InstructionTextPosition(line, col, inputCols);
     final extraInfo = annotator?.call(instr);
     if (extraInfo != null && extraInfo.isNotEmpty) {
@@ -83,7 +84,7 @@ final class IrToText extends VoidInstructionVisitor {
     if (printLoops) {
       final loop = block.loop;
       if (loop != null) {
-        if (block == loop.header) {
+        if (block.isLoopHeader) {
           _currentLine.write(
             ' loop-header (depth:${loop.depth}' +
                 ' body:${loop.body.map(reference)}' +
@@ -116,6 +117,9 @@ final class IrToText extends VoidInstructionVisitor {
       case LoadLocal():
         _currentLine.write(instr.variable.name);
       case StoreLocal():
+        _currentLine.write(instr.variable.name);
+        _currentLine.write(', ');
+      case ExceptionalInput():
         _currentLine.write(instr.variable.name);
         _currentLine.write(', ');
       case LoadField():
@@ -200,6 +204,17 @@ final class IrToText extends VoidInstructionVisitor {
     return inputCols ?? const [];
   }
 
+  void _printImplicitInputs(Instruction instr) {
+    final n = instr.implicitInputCount;
+    if (n == 0) return;
+    _currentLine.write(' implicit:(');
+    for (var i = 0; i < n; ++i) {
+      if (i != 0) _currentLine.write(', ');
+      _currentLine.write(reference(instr.implicitInputDefAt(i)));
+    }
+    _currentLine.write(')');
+  }
+
   void _writeln() {
     lines.add(_currentLine.toString());
     _currentLine.clear();
@@ -234,8 +249,19 @@ final class IrToText extends VoidInstructionVisitor {
     ParallelMove() => 'ParallelMove ${instr.stage.name}',
     AllocateArray() => 'AllocateArray ${instr.kind.name}',
     AllocateRecord() => 'AllocateRecord ${instr.type}',
+    FfiNativeAddress() => 'FfiNativeAddress ${instr.nativeAnnotation}',
+    FfiCall() =>
+      'FfiCall ${instr.function} ${instr.isLeaf ? 'leaf ' : ''}${_ffiCallSignature(instr)}',
     _ => instr.runtimeType.toString(),
   };
+
+  String _ffiCallSignature(FfiCall instr) {
+    final args = [
+      for (var i = 0; i < instr.argumentTypes.length; ++i)
+        '${i == instr.varArgsIndex ? 'varargs ' : ''}${instr.argumentTypes[i].name}',
+    ];
+    return '${instr.returnType.name}(${args.join(', ')})';
+  }
 }
 
 /// Line and column positions of an [Instruction] in textual IR output.

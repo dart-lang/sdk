@@ -43,15 +43,6 @@ class RequiredParametersVerifier extends SimpleAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _check(
-      parameters: node.constructorReference.element?.formalParameters,
-      arguments: node.argumentList.arguments2,
-      errorEntity: node.constructorReference,
-    );
-  }
-
-  @override
   void visitDotShorthandConstructorInvocation2(
     DotShorthandConstructorInvocation2 node,
   ) {
@@ -112,6 +103,17 @@ class RequiredParametersVerifier extends SimpleAstVisitor2<void> {
       enclosingConstructor: enclosingConstructor,
       arguments: node.argumentList.arguments2,
       errorEntity: node,
+    );
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _check(
+      parameters: node.constructorReference.element?.formalParameters,
+      arguments: node.argumentList.arguments2,
+      errorEntity: node.constructorReference,
     );
   }
 

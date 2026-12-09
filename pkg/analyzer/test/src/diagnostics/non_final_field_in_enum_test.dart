@@ -72,6 +72,7 @@ enum E({required var int foo}) {
 
   test_declaringFormalParameter_requiredPositional_functionTyped_final() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 enum E(final void foo()?) {
   v(null);
 }
@@ -80,6 +81,7 @@ enum E(final void foo()?) {
 
   test_declaringFormalParameter_requiredPositional_functionTyped_var() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 enum E(var void foo()?) {
 //              ^^^
 // [diag.nonFinalFieldInEnum] Enums can only declare final fields.

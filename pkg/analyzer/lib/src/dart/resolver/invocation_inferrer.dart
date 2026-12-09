@@ -104,9 +104,9 @@ class CallInvocationInferrer
 }
 
 /// Specialization of [InvocationInferrer] for performing type inference on AST
-/// nodes of type [ConstructorInvocation].
+/// nodes of type [TypeQualifiedConstructorInvocation].
 class ConstructorInvocationInferrer
-    extends FullInvocationInferrer<ConstructorInvocationImpl> {
+    extends FullInvocationInferrer<TypeQualifiedConstructorInvocationImpl> {
   new({
     required super.typeAnalyzer,
     required super.node,
@@ -666,6 +666,7 @@ class InvocationInferrer<Node extends AstNodeImpl> {
         parameterContextType = UnknownInferredType.instance;
       }
       var expression = argument.argumentExpression2;
+      flow?.deferredFunctionLiteralArgument(deferredArgument.value);
       typeAnalyzer.analyzeExpression(
         expression,
         SharedTypeSchemaView(parameterContextType),
@@ -921,7 +922,7 @@ class NamedFunctionInvocationInferrer<Node extends NamedFunctionInvocationImpl>
 /// feature is enabled.
 class _DeferredParamInfo extends _ParamInfo {
   /// The function literal expression.
-  final FunctionExpression value;
+  final FunctionExpressionImpl value;
 
   /// The index into the argument list of the function literal expression.
   final int index;

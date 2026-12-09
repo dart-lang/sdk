@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:convert';
-
 import 'package:front_end/src/api_prototype/file_system.dart' show FileSystem;
 import 'package:front_end/src/api_unstable/vm.dart'
     show
@@ -76,6 +74,7 @@ class TfaResult extends CompilationSuccess {
   final LibraryIndex libraryIndex;
   final ModuleStrategy moduleStrategy;
   final Map<RecordShape, Class> recordClasses;
+  final ClosedWorldClassHierarchy classHierarchy;
 
   TfaResult(
     this.component,
@@ -83,6 +82,7 @@ class TfaResult extends CompilationSuccess {
     this.libraryIndex,
     this.moduleStrategy,
     this.recordClasses,
+    this.classHierarchy,
   );
 }
 
@@ -306,7 +306,20 @@ Future<CompilationResult> _runCfePhase(
   void Function(CfeDiagnosticMessage) handleDiagnosticMessage,
 ) async {
   var hadCompileTimeError = false;
+  final dryRunCfeErrors = <CfeDiagnosticMessage>[];
   void diagnosticMessageHandler(CfeDiagnosticMessage message) {
+    if (options.dryRun) {
+      // Buffer CFE errors instead of printing eagerly: Wasm-incompatible code
+      // (such as disallowed `dart:html` symbols or JS interop errors) also
+      // produces CFE errors, and callers like `flutter_tools` expect `stderr`
+      // to stay empty when `DryRunSummarizer` reports findings on `stdout`.
+      // Non-error diagnostics are ignored, and buffered errors are only emitted
+      // if `DryRunSummarizer` reports no Wasm incompatibilities.
+      if (message.severity == CfeSeverity.error) {
+        dryRunCfeErrors.add(message);
+      }
+      return;
+    }
     if (message.severity == CfeSeverity.error) {
       hadCompileTimeError = true;
     }
@@ -348,15 +361,21 @@ Future<CompilationResult> _runCfePhase(
   }
   if (options.dryRun) {
     final component = compilerResult?.component;
-    if (component == null) {
-      return CompilationDryRunError();
+    if (component != null) {
+      final summarizer = DryRunSummarizer(
+        component,
+        enableExperimentalFfi: options.translatorOptions.enableExperimentalFfi,
+      );
+      final hasErrors = await summarizer.summarize();
+      if (hasErrors) {
+        return CompilationDryRunError();
+      }
+      if (dryRunCfeErrors.isEmpty) {
+        return CompilationDryRunSuccess();
+      }
     }
-    final summarizer = DryRunSummarizer(
-      component,
-      enableExperimentalFfi: options.translatorOptions.enableExperimentalFfi,
-    );
-    final hasErrors = await summarizer.summarize();
-    return hasErrors ? CompilationDryRunError() : CompilationDryRunSuccess();
+    dryRunCfeErrors.forEach(handleDiagnosticMessage);
+    return CompilationDryRunError();
   }
   if (hadCompileTimeError) {
     return CFECompileTimeErrors(compilerResult?.component);
@@ -387,7 +406,8 @@ Future<TfaResult> _loadTfaResult(
 
   final coreTypes = CoreTypes(component);
   final libraryIndex = LibraryIndex(component, librariesToIndex(target.mode));
-  final classHierarchy = ClassHierarchy(component, coreTypes);
+  final classHierarchy =
+      ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy;
 
   final moduleStrategy = await _createModuleStrategy(
     options,
@@ -409,6 +429,7 @@ Future<TfaResult> _loadTfaResult(
     libraryIndex,
     moduleStrategy,
     recordClasses,
+    classHierarchy,
   );
 }
 
@@ -528,9 +549,12 @@ Future<CompilationResult> _runTfaPhase(
         options.translatorOptions.enableProtobufMixinTreeShaker,
   );
 
-  // TFA may have tree shaken members that are in the library index cache.
-  // To avoid having dangling references in the index, we create a new one.
+  // TFA may have tree shaken members that are in the library index or class
+  // hierarchy caches. To avoid having dangling references or missing generated
+  // classes, we create new ones.
   libraryIndex = LibraryIndex(component, librariesToIndex(target.mode));
+  classHierarchy =
+      ClassHierarchy(component, coreTypes) as ClosedWorldClassHierarchy;
 
   if (options.emitTfa) {
     // Store metadata needed for codegen so that it can be serialized.
@@ -564,6 +588,7 @@ Future<CompilationResult> _runTfaPhase(
     libraryIndex,
     moduleStrategy,
     recordClasses,
+    classHierarchy,
   );
 }
 
@@ -591,8 +616,10 @@ Future<CompilationResult> _runCodegenPhase(
   final loadingMap = DeferredModuleLoadingMap.fromComponent(component);
   component.accept(DeferredLoadingLowering(coreTypes, loadingMap));
 
+  final classHierarchy = tfaSuccess.classHierarchy;
+
   // May populate [loadingMap] by creating various [ModuleOutputData].
-  await moduleStrategy.processComponentAfterTfa(loadingMap);
+  await moduleStrategy.processComponentAfterTfa(loadingMap, classHierarchy);
 
   final moduleOutputData = moduleStrategy.buildModuleOutputData();
 
@@ -600,6 +627,7 @@ Future<CompilationResult> _runCodegenPhase(
     component,
     coreTypes,
     libraryIndex,
+    classHierarchy,
     recordClasses,
     loadingMap,
     moduleOutputData,
@@ -660,10 +688,7 @@ Future<CompilationResult> _runCodegenPhase(
         addMinifiedClassNames(sourceMapJson, classNames);
       }
       writeFutures.add(
-        ioManager.writeWasmSourceMap(
-          jsonEncode(sourceMapJson),
-          moduleMetadata.moduleName,
-        ),
+        ioManager.writeWasmSourceMap(sourceMapJson, moduleMetadata.moduleName),
       );
     }
   });

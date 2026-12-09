@@ -2063,12 +2063,12 @@ suggestions
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 503
+    relevance: 507
   fooAB
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 503
+    relevance: 507
 ''');
   }
 
@@ -2096,12 +2096,12 @@ suggestions
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 558
+    relevance: 557
   foo01
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 510
+    relevance: 509
 ''');
   }
 
@@ -2275,8 +2275,7 @@ suggestions
 
     return CompletionResponseForTesting(
       requestOffset: completionOffset,
-      requestLocationName: dartRequest?.collectorLocationName,
-      opTypeLocationName: dartRequest?.opType.completionLocation,
+      requestLocationName: dartRequest?.collectorLocation?.name,
       replacementOffset: result.replacementOffset,
       replacementLength: result.replacementLength,
       isIncomplete: result.isIncomplete,
@@ -2323,7 +2322,6 @@ class RequestWithFutureResponse {
     return CompletionResponseForTesting(
       requestOffset: offset,
       requestLocationName: null,
-      opTypeLocationName: null,
       replacementOffset: result.replacementOffset,
       replacementLength: result.replacementLength,
       isIncomplete: result.isIncomplete,

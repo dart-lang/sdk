@@ -374,23 +374,6 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorInvocation(covariant ConstructorInvocationImpl node) {
-    var constructor = node.constructorReference.element;
-    var class_ = constructor?.enclosingElement;
-    if (class_.isStructSubclass || class_.isUnionSubclass) {
-      if (!constructor!.isFactory) {
-        _diagnosticReporter.report(
-          diag.creationOfStructOrUnion.at(node.constructorReference),
-        );
-      }
-    } else if (class_.isNativeCallable) {
-      _validateNativeCallable(node);
-    }
-
-    super.visitConstructorInvocation(node);
-  }
-
-  @override
   void visitDotShorthandMethodInvocation(
     covariant DotShorthandMethodInvocationImpl node,
   ) {
@@ -613,6 +596,25 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
       }
     }
     super.visitTopLevelVariablesDeclaration(node);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node,
+  ) {
+    var constructor = node.constructorReference.element;
+    var class_ = constructor?.enclosingElement;
+    if (class_.isStructSubclass || class_.isUnionSubclass) {
+      if (!constructor!.isFactory) {
+        _diagnosticReporter.report(
+          diag.creationOfStructOrUnion.at(node.constructorReference),
+        );
+      }
+    } else if (class_.isNativeCallable) {
+      _validateNativeCallable(node);
+    }
+
+    super.visitTypeQualifiedConstructorInvocation(node);
   }
 
   @override
@@ -2097,7 +2099,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
 
   /// Validate the invocation of the constructor `NativeCallable.listener(f)`
   /// or `NativeCallable.isolateLocal(f)`.
-  void _validateNativeCallable(ConstructorInvocationImpl node) {
+  void _validateNativeCallable(TypeQualifiedConstructorInvocationImpl node) {
     var name = node.constructorReference.selector?.name2.lexeme ?? '';
     var isolateLocal = name == 'isolateLocal';
 

@@ -432,7 +432,7 @@ parser/error_recovery/keyword_named_typedefs:132:14: Expected an identifier, but
 typedef void = void Function();
              ^
 
-parser/error_recovery/keyword_named_typedefs:132:14: A typedef needs an explicit list of parameters.
+parser/error_recovery/keyword_named_typedefs:132:14: A typedef needs to specify the type that it aliases.
 typedef void = void Function();
              ^
 

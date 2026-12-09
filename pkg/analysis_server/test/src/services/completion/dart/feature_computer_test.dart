@@ -2,15 +2,22 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analysis_server/src/protocol_server.dart' as protocol;
 import 'package:analysis_server/src/services/completion/dart/feature_computer.dart';
+import 'package:analysis_server/src/services/completion/dart/probability_range.dart';
+import 'package:analysis_server/src/services/completion/dart/relevance_tables.g.dart';
 import 'package:analyzer_plugin/src/utilities/completion/completion_target.dart';
 import 'package:analyzer_testing/src/single_unit.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import '../../../../find_element.dart';
+
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(ContextTypeTest);
+    defineReflectiveTests(ElementKindTest);
+    defineReflectiveTests(KeywordFeatureTest);
   });
 }
 
@@ -1267,6 +1274,128 @@ String f(num n) => switch (n) {
 ''', 'String');
   }
 
+  Future<void> test_switchExpression_afterPattern_beforeArrow() async {
+    await assertContextType('''
+String f(Object o) => switch (o) {
+  var x ^ => '',
+};
+''');
+  }
+
+  Future<void> test_switchExpression_afterPattern_noArrow() async {
+    await assertContextType('''
+String f(Object o) => switch (o) {
+  var x ^
+};
+''');
+  }
+
+  Future<void> test_switchExpression_afterType_beforeArrow() async {
+    await assertContextType('''
+String f(Object o) => switch (o) {
+  int ^ => '',
+};
+''');
+  }
+
+  Future<void> test_switchExpression_empty() async {
+    await assertContextType('''
+enum E { a }
+int f(E e) => switch (e) {
+  ^
+};
+''', 'E');
+  }
+
+  Future<void> test_switchExpression_pattern() async {
+    await assertContextType('''
+enum E { a }
+int f(E e) => switch (e) {
+  ^ => 0,
+};
+''', 'E');
+  }
+
+  Future<void> test_switchExpression_pattern_qualified() async {
+    await assertContextType('''
+enum E { a }
+int f(E e) => switch (e) {
+  ^E.a => 0,
+};
+''', 'E');
+  }
+
+  Future<void> test_switchExpression_when() async {
+    await assertContextType('''
+enum E { a }
+int f(E e) => switch (e) {
+  var x when ^ => 0,
+};
+''', 'bool');
+  }
+
+  Future<void> test_switchPatternCase_empty() async {
+    await assertContextType('''
+enum E { a }
+void f(E e) {
+  switch (e) {
+    case ^:
+      break;
+  }
+}
+''', 'E');
+  }
+
+  Future<void> test_switchPatternCase_enumConstant() async {
+    await assertContextType('''
+enum E {
+  a;
+  void f() {
+    switch (this) {
+      case ^a:
+        break;
+    }
+  }
+}
+''', 'E');
+  }
+
+  Future<void> test_switchPatternCase_qualified() async {
+    await assertContextType('''
+enum E { a }
+void f(E e) {
+  switch (e) {
+    case ^E.a:
+      break;
+  }
+}
+''', 'E');
+  }
+
+  Future<void> test_switchPatternCase_statements() async {
+    await assertContextType('''
+enum E { a }
+void f(E e) {
+  switch (e) {
+    case E.a:
+      ^
+  }
+}
+''');
+  }
+
+  Future<void> test_switchPatternCase_when() async {
+    await assertContextType('''
+enum E { a }
+void f(E e) {
+  switch (e) {
+    case var x when ^:
+      break;
+  }
+}
+''', 'bool');
+  }
+
   Future<void> test_topLevelVariableDeclaration_int() async {
     await assertContextType('''
 int i=^;
@@ -1325,6 +1454,66 @@ void f(int i) {
   }
 }
 
+@reflectiveTest
+class ElementKindTest extends FeatureComputerTest with FindElementMixin {
+  Future<void> test_enumConstant_fieldAndGetter() async {
+    await resolveTestCode('''
+enum E {
+  a;
+  int get g => 0;
+}
+
+class C {
+  int f = 0;
+}
+''');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+
+    for (var element in [findElement.field('a'), findElement.getter('a')]) {
+      expect(
+        computer.computeElementKind(element),
+        protocol.ElementKind.ENUM_CONSTANT,
+      );
+      expect(
+        computer.computeElementKind2(element),
+        protocol.ElementKind.ENUM_CONSTANT,
+      );
+    }
+
+    for (var element in [
+      findElement.field('f'),
+      findElement.getter('g'),
+      findElement.getter('values'),
+    ]) {
+      expect(computer.computeElementKind(element), protocol.ElementKind.FIELD);
+      expect(computer.computeElementKind2(element), protocol.ElementKind.FIELD);
+    }
+  }
+
+  Future<void> test_extensionType() async {
+    await resolveTestCode('''
+extension type ET(int i) {}
+''');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+
+    var element = findElement.extensionType('ET');
+    expect(
+      computer.computeElementKind(element),
+      protocol.ElementKind.EXTENSION_TYPE,
+    );
+    expect(
+      computer.computeElementKind2(element),
+      protocol.ElementKind.EXTENSION_TYPE,
+    );
+  }
+}
+
 abstract class FeatureComputerTest extends SingleUnitTest {
   int cursorIndex = 0;
 
@@ -1337,5 +1526,57 @@ abstract class FeatureComputerTest extends SingleUnitTest {
     await resolveTestCode(content);
     cursorIndex = parsedTestCode.position.offset;
     completionTarget = CompletionTarget.forOffset(testUnit, cursorIndex);
+  }
+}
+
+@reflectiveTest
+class KeywordFeatureTest extends FeatureComputerTest {
+  @override
+  Future<void> tearDown() async {
+    keywordRelevance = defaultKeywordRelevance;
+    await super.tearDown();
+  }
+
+  Future<void> test_multiWordKeyword() async {
+    keywordRelevance = {
+      .compilationUnitStart: {
+        'part of': const ProbabilityRange(lower: 0.0, upper: 0.2),
+      },
+      .compilationUnitDirective: {
+        'part': const ProbabilityRange(lower: 0.2, upper: 0.6),
+        'part of': const ProbabilityRange(lower: 0.0, upper: 0.2),
+      },
+    };
+    await resolveTestCode('');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+    var keywordFeature = computer.keywordFeature;
+
+    expect(keywordFeature("part '^';", .compilationUnitStart), 0.0);
+    expect(keywordFeature("part of '^';", .compilationUnitStart), 0.2);
+    expect(keywordFeature("part '^';", .compilationUnitDirective), 0.6);
+    expect(keywordFeature("part of '^';", .compilationUnitDirective), 0.2);
+  }
+
+  Future<void> test_multiWordKeyword_fallbackToFirstWord() async {
+    keywordRelevance = {
+      .compilationUnitDirective: {
+        'part': const ProbabilityRange(lower: 0.1, upper: 0.5),
+        'async': const ProbabilityRange(lower: 0.2, upper: 0.7),
+        'deferred': const ProbabilityRange(lower: 0.0, upper: 0.3),
+      },
+    };
+    await resolveTestCode('');
+    var computer = FeatureComputer(
+      testAnalysisResult.typeSystem,
+      testAnalysisResult.typeProvider,
+    );
+    var keywordFeature = computer.keywordFeature;
+
+    expect(keywordFeature("part of '^';", .compilationUnitDirective), 0.5);
+    expect(keywordFeature('async*', .compilationUnitDirective), 0.7);
+    expect(keywordFeature('deferred as', .compilationUnitDirective), 0.3);
   }
 }

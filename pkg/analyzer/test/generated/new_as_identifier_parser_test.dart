@@ -124,9 +124,9 @@ V1: ClassDeclaration
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = const C.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -155,9 +155,9 @@ V1: InstanceCreationExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = const C<int>.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -198,9 +198,9 @@ V1: InstanceCreationExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = const prefix.C.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -235,9 +235,9 @@ V1: InstanceCreationExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = const prefix.C<int>.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -284,9 +284,9 @@ V1: InstanceCreationExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = new C.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -315,9 +315,9 @@ V1: InstanceCreationExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = new C<int>.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -358,9 +358,9 @@ V1: InstanceCreationExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = new prefix.C.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference
@@ -395,9 +395,9 @@ V1: InstanceCreationExpression
     var parseResult = parseTestCodeWithDiagnostics(r'''
 var x = new prefix.C<int>.new();
 ''');
-    var node = parseResult.findNode.singleConstructorInvocation;
+    var node = parseResult.findNode.singleTypeQualifiedConstructorInvocation;
     assertParsedNodeText(node, r'''
-ConstructorInvocation
+TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
     typeReference: ConstructorTypeReference

@@ -136,12 +136,12 @@ DartType? getExpectedType(
   if (parent is ArgumentList && realNode is Argument) {
     var grandParent = parent.parent;
     if (grandParent is InstanceCreationExpression) {
-      var constructor = grandParent.constructorName.element;
-      if (constructor != null) {
-        if (constructor.returnType.isDartAsyncFuture &&
-            constructor.name == 'value') {
-          return null;
-        }
+      if (_isFutureValue(grandParent.constructorName.element)) {
+        return null;
+      }
+    } else if (grandParent is DotShorthandConstructorInvocation) {
+      if (_isFutureValue(grandParent.element)) {
+        return null;
       }
     } else if (grandParent is MethodInvocation) {
       var targetType = grandParent.realTarget?.staticType;
@@ -159,6 +159,12 @@ DartType? getExpectedType(
   }
   return null;
 }
+
+/// Whether [constructor] is `Future.value`.
+bool _isFutureValue(ConstructorElement? constructor) =>
+    constructor != null &&
+    constructor.returnType.isDartAsyncFuture &&
+    constructor.name == 'value';
 
 class UnnecessaryNullChecks extends AnalysisRule {
   new() : super(name: LintNames.unnecessary_null_checks, description: _desc);

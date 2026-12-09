@@ -33,6 +33,7 @@ import 'package:analyzer/src/dart/constant/value.dart';
 import 'package:analyzer/src/dart/element/annotation_target.dart';
 import 'package:analyzer/src/dart/element/class_hierarchy.dart';
 import 'package:analyzer/src/dart/element/display_string_builder.dart';
+import 'package:analyzer/src/dart/element/extensions.dart';
 import 'package:analyzer/src/dart/element/field_name_non_promotability_info.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
 import 'package:analyzer/src/dart/element/member.dart';
@@ -205,9 +206,13 @@ class ClassElementImpl extends InterfaceElementImpl implements ClassElement {
     });
   }
 
+  @override
   @trackedDirectly
-  List<InterfaceElementImpl> get directSubtypesOfSealed {
-    assert(isSealed);
+  List<InterfaceElementImpl>? get directSubtypesOfSealed {
+    if (!isSealed) {
+      return null;
+    }
+
     globalResultRequirements?.record_classElement_directSubtypesOfSealed(
       element: this,
     );
@@ -250,7 +255,7 @@ class ClassElementImpl extends InterfaceElementImpl implements ClassElement {
           }
         }
       }
-      return subclasses;
+      return List<InterfaceElementImpl>.unmodifiable(subclasses);
     });
   }
 
@@ -1364,15 +1369,34 @@ mixin DeferredMembersReadingMixin {
   }
 
   void ensureReadMembers() {
-    if (_readMembersCallback case var callback?) {
-      _readMembersCallback = null;
-      callback();
+    if (_readMembersCallback != null || _applyMembersOffsets != null) {
+      _readMembers();
     }
+  }
 
-    if (_applyMembersOffsets case var callback?) {
-      _applyMembersOffsets = null;
-      callback();
-    }
+  /// Reads the members, and applies their offsets.
+  ///
+  /// Separate from [ensureReadMembers], which is called very often, so that
+  /// only actual reading allocates the closure below.
+  void _readMembers() {
+    // What the reader uses to restore the members is not a dependency of the
+    // library being analyzed: the getter that asked for the members records
+    // the requirement, and what the members derive from other elements is in
+    // the IDs of this element.
+    globalResultRequirements.untracked(
+      reason: 'Reading members from a bundle',
+      operation: () {
+        if (_readMembersCallback case var callback?) {
+          _readMembersCallback = null;
+          callback();
+        }
+
+        if (_applyMembersOffsets case var callback?) {
+          _applyMembersOffsets = null;
+          callback();
+        }
+      },
+    );
   }
 }
 
@@ -1415,14 +1439,30 @@ mixin DeferredResolutionReadingMixin {
 
     if (_readResolutionCallback case var callback?) {
       _readResolutionCallback = null;
-      callback();
-
-      // The callback read all AST nodes, apply offsets.
-      if (_applyResolutionConstantOffsets case var callback?) {
-        _applyResolutionConstantOffsets = null;
-        callback();
-      }
+      _readResolution(callback);
     }
+  }
+
+  /// Reads the resolution with [callback].
+  ///
+  /// Separate from [_ensureReadResolution], which is called very often, so
+  /// that only actual reading allocates the closure below.
+  void _readResolution(void Function() callback) {
+    // What the reader uses to restore the data is not a dependency of the
+    // library being analyzed: the dependencies of the data were recorded
+    // when the element model was built.
+    globalResultRequirements.untracked(
+      reason: 'Reading resolution from a bundle',
+      operation: () {
+        callback();
+
+        // The callback read all AST nodes, apply offsets.
+        if (_applyResolutionConstantOffsets case var callback?) {
+          _applyResolutionConstantOffsets = null;
+          callback();
+        }
+      },
+    );
   }
 }
 
@@ -1837,7 +1877,7 @@ class ElementAnnotationImpl
   @override
   Element? get element {
     return switch (annotationAst.expression) {
-      ConstructorInvocationImpl(:var constructorReference) =>
+      TypeQualifiedConstructorInvocationImpl(:var constructorReference) =>
         constructorReference.element,
       ConstructorTearOffImpl(:var element) => element,
       // TODO(scheglov): `@C` resolves to the class, not to a constructor.
@@ -2092,10 +2132,12 @@ sealed class ElementDirectiveImpl implements ElementDirective {
   @override
   final DirectiveUri uri;
 
+  final bool isConditional;
+
   @override
   MetadataImpl metadata = MetadataImpl(const []);
 
-  new({required this.uri});
+  new({required this.uri, this.isConditional = false});
 
   /// Append a textual representation to the given [builder].
   void appendTo(ElementDisplayStringBuilder builder);
@@ -2112,9 +2154,10 @@ sealed class ElementDirectiveImpl implements ElementDirective {
   }
 
   /// Returns `true` if the non-URI components of the two directives are
-  /// identical.
+  /// identical and neither is conditional.
   ///
-  /// Note: Configurations are not checked.
+  /// Note: Configurations are not checked; if either directive is conditional,
+  /// they are not considered identical.
   ///
   /// URIs should be checked outside to see if they resolve to the same absolute
   /// URI, so to the same library, regardless of the used syntax (absolute,
@@ -2123,10 +2166,16 @@ sealed class ElementDirectiveImpl implements ElementDirective {
     ElementDirectiveImpl directive1,
     ElementDirectiveImpl directive2,
   ) {
+    if (directive1.isConditional || directive2.isConditional) {
+      return false;
+    }
     List<NamespaceCombinator> combinators1;
     List<NamespaceCombinator> combinators2;
     if (directive1 is LibraryImportImpl && directive2 is LibraryImportImpl) {
       if (directive1.prefix?.name != directive2.prefix?.name) {
+        return false;
+      }
+      if (directive1.prefix?.isDeferred != directive2.prefix?.isDeferred) {
         return false;
       }
       combinators1 = directive1.combinators;
@@ -4300,6 +4349,7 @@ class FormalParameterFragmentImpl extends VariableFragmentImpl
     return {
       ...super.flagsForTesting,
       'isExplicitlyCovariant': isExplicitlyCovariant,
+      'isFromResolution': isFromResolution,
       'isOriginDeclaration': isOriginDeclaration,
       'isOriginMixinApplicationClassConstructor':
           isOriginMixinApplicationClassConstructor,
@@ -4331,6 +4381,23 @@ class FormalParameterFragmentImpl extends VariableFragmentImpl
   set isExplicitlyCovariant(bool value) {
     setFlag(
       _FragmentStorageFlag.formalParameterFragment_isExplicitlyCovariant,
+      value,
+    );
+  }
+
+  /// Whether this fragment was created by binding the resolved unit, rather
+  /// than by linking, so it is not part of the library element model.
+  @generated
+  bool get isFromResolution {
+    return hasFlag(
+      _FragmentStorageFlag.formalParameterFragment_isFromResolution,
+    );
+  }
+
+  @generated
+  set isFromResolution(bool value) {
+    setFlag(
+      _FragmentStorageFlag.formalParameterFragment_isFromResolution,
       value,
     );
   }
@@ -5568,47 +5635,32 @@ sealed class InstanceElementImpl extends ElementImpl
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   GetterElement? lookUpGetter({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpGetter,
-      target: this,
-      method: 'lookUpGetter',
-    );
     return _implementationsOfGetter(name)
             .firstWhereOrNull((getter) => getter.isAccessibleIn(library))
         as GetterElement?;
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   MethodElement? lookUpMethod({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpMethod,
-      target: this,
-      method: 'lookUpMethod',
-    );
     return _implementationsOfMethod(name)
         .firstWhereOrNull((method) => method.isAccessibleIn(library));
   }
 
   @override
-  @trackedDirectlyOpaque
+  @trackedIndirectly
   SetterElement? lookUpSetter({
     required String name,
     required LibraryElement library,
   }) {
-    globalResultRequirements?.recordOpaqueApiUse(
-      kindId: RequirementFailureKindId.opaqueLookUpSetter,
-      target: this,
-      method: 'lookUpSetter',
-    );
     return _implementationsOfSetter(name)
             .firstWhereOrNull((setter) => setter.isAccessibleIn(library))
         as SetterElement?;
@@ -6491,6 +6543,9 @@ mixin InternalFieldElement on InternalPropertyInducingElement
   FieldElementImpl get baseElement;
 
   @override
+  InternalFieldFormalParameterElement? get declaringFormalParameter;
+
+  @override
   FieldFragmentImpl get firstFragment;
 
   @override
@@ -6509,6 +6564,9 @@ mixin InternalFieldFormalParameterElement on InternalFormalParameterElement
   FormalParameterDeclarationForm get declarationForm {
     return FormalParameterDeclarationForm.fieldFormal;
   }
+
+  @override
+  InternalFieldFormalParameterElement substitute(MapSubstitution substitution);
 }
 
 mixin InternalFormalParameterElement on InternalVariableElement
@@ -6913,8 +6971,15 @@ class LibraryElementImpl extends ElementImpl
   @trackedIndirectly
   late TypeSystemImpl typeSystem;
 
+  /// Set once, when the library is linked, or read from its bundle.
   @trackedInternal
-  late List<ExportEntry> exportEntries;
+  late final List<ExportEntry> exportEntries;
+
+  /// The [exportEntries] indexed by name, built on first use.
+  @trackedInternal
+  late final ExportEntryIndex exportEntryIndex = ExportEntryIndex(
+    exportEntries,
+  );
 
   /// The union of names for all searchable elements in this library.
   @trackedInternal
@@ -7824,6 +7889,7 @@ class LibraryExportImpl extends ElementDirectiveImpl implements LibraryExport {
 
   new({
     required super.uri,
+    super.isConditional,
     required this.combinators,
     required this.exportKeywordOffset,
   });
@@ -8381,6 +8447,7 @@ class LibraryImportImpl extends ElementDirectiveImpl implements LibraryImport {
 
   new({
     required super.uri,
+    super.isConditional,
     required this.isSynthetic,
     required this.combinators,
     required this.importKeywordOffset,
@@ -11726,6 +11793,12 @@ class TypeParameterElementImpl extends ElementImpl
         );
       }
       return result;
+    } else if (type is RecordTypeImpl) {
+      var result = shared.Variance.unrelated;
+      for (var field in type.fields) {
+        result = result.meet(computeVarianceInType(field.type));
+      }
+      return result;
     }
     return shared.Variance.unrelated;
   }
@@ -12289,6 +12362,7 @@ enum _FormalParameterElementFlags {
   hasDefaultValue(element: _ElementFlagSource.computed),
   isCovariant(element: _ElementFlagSource.stored),
   isExplicitlyCovariant(fragment: true),
+  isFromResolution(fragment: true),
   isOriginDeclaration(fragment: true),
   isOriginMixinApplicationClassConstructor(fragment: true),
   isOriginOtherFragmentOfEnclosing(fragment: true);
@@ -12342,6 +12416,7 @@ enum _FragmentStorageFlag {
   fieldFragment_isOriginExtensionTypeRecoveryRepresentation,
   fieldFragment_isPromotable,
   formalParameterFragment_isExplicitlyCovariant,
+  formalParameterFragment_isFromResolution,
   formalParameterFragment_isOriginDeclaration,
   formalParameterFragment_isOriginMixinApplicationClassConstructor,
   formalParameterFragment_isOriginOtherFragmentOfEnclosing,

@@ -4975,18 +4975,41 @@ Message _withArgumentsForInLoopTypeNotIterable({
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+  Message Function({
+    required DartType actualType,
+    required DartType expectedType,
+  })
+>
+forInLoopTypeNotIterableNullability = const Template(
+  "ForInLoopTypeNotIterableNullability",
+  withArguments: _withArgumentsForInLoopTypeNotIterableNullability,
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsForInLoopTypeNotIterableNullability({
+  required DartType actualType,
+  required DartType expectedType,
+}) {
+  TypeLabeler labeler = new TypeLabeler();
+  var actualType_0 = labeler.labelType(actualType);
+  var expectedType_0 = labeler.labelType(expectedType);
+  return new Message(
+    forInLoopTypeNotIterableNullability,
+    problemMessage:
+        """The type '${actualType_0}' used in the 'for' loop must implement '${expectedType_0}', but it can be 'null'.""" +
+        labeler.originMessages,
+    correctionMessage: """Try checking that the value isn't 'null' before using it in the 'for' loop.""",
+    arguments: {'actualType': actualType, 'expectedType': expectedType},
+  );
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode forInLoopWithConstVariable = const MessageCode(
   "ForInLoopWithConstVariable",
   problemMessage: """A for-in loop-variable can't be 'const'.""",
   correctionMessage: """Try removing the 'const' modifier.""",
 );
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode futureTypeMustBeSubtypeOfJSAnyForConversionToJSPromise =
-    const MessageCode(
-      "FutureTypeMustBeSubtypeOfJSAnyForConversionToJSPromise",
-      problemMessage: """Calling 'toJS' on a function returning 'Future<T>' requires 'T' to be a subtype of 'JSAny?' or 'void'.""",
-    );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Template<
@@ -7795,35 +7818,6 @@ Message _withArgumentsJsInteropFunctionToJSRequiresStaticType({
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const Template<
-  Message Function({required String conversion, required DartType type})
->
-jsInteropFunctionToJSReturnFutureOptionalParameters = const Template(
-  "JsInteropFunctionToJSReturnFutureOptionalParameters",
-  withArguments:
-      _withArgumentsJsInteropFunctionToJSReturnFutureOptionalParameters,
-);
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-Message _withArgumentsJsInteropFunctionToJSReturnFutureOptionalParameters({
-  required String conversion,
-  required DartType type,
-}) {
-  var conversion_0 = conversions.validateString(conversion);
-  TypeLabeler labeler = new TypeLabeler();
-  var type_0 = labeler.labelType(type);
-  return new Message(
-    jsInteropFunctionToJSReturnFutureOptionalParameters,
-    problemMessage:
-        """Functions converted via '${conversion_0}' that return '${type_0}' cannot declare optional parameters.""" +
-        labeler.originMessages,
-    correctionMessage:
-        """Remove the declared optional parameters from the function.""",
-    arguments: {'conversion': conversion, 'type': type},
-  );
-}
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Template<Message Function({required String conversion})>
 jsInteropFunctionToJSTypeParameters = const Template(
   "JsInteropFunctionToJSTypeParameters",
@@ -7870,7 +7864,7 @@ Message _withArgumentsJsInteropFunctionToJSTypeViolation({
     jsInteropFunctionToJSTypeViolation,
     problemMessage:
         """Function converted via '${conversion_0}' contains invalid types in its function signature: '${typeWithDiasllowedPartsHighlighted_0}'.""",
-    correctionMessage: """Use one of these valid types instead: JS types from 'dart:js_interop', ExternalDartReference, void, bool, num, double, int, String, extension types that erase to one of these types, '@staticInterop' types, 'dart:html' types when compiling to JS, or a type parameter that is a subtype of a valid non-primitive type. If the return type is a Future, then the result type must be a subtype of 'JSAny?' or 'void'.""",
+    correctionMessage: """Use one of these valid types instead: JS types from 'dart:js_interop', ExternalDartReference, void, bool, num, double, int, String, extension types that erase to one of these types, '@staticInterop' types, 'dart:html' types when compiling to JS, or a type parameter that is a subtype of a valid non-primitive type.""",
     arguments: {
       'conversion': conversion,
       'typeWithDiasllowedPartsHighlighted': typeWithDiasllowedPartsHighlighted,
@@ -10782,32 +10776,6 @@ const MessageCode partOfSelf = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const Template<Message Function({required Uri uri})> partOfTwoLibraries =
-    const Template(
-      "PartOfTwoLibraries",
-      withArguments: _withArgumentsPartOfTwoLibraries,
-    );
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-Message _withArgumentsPartOfTwoLibraries({required Uri uri}) {
-  var uri_0 = conversions.relativizeUri(uri);
-  return new Message(
-    partOfTwoLibraries,
-    problemMessage:
-        """Can't use '${uri_0}' as a part of more than one library.""",
-    correctionMessage: """Try moving the shared declarations into the libraries, or into a new library.""",
-    arguments: {'uri': uri},
-  );
-}
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode partOfTwoLibrariesContext = const MessageCode(
-  "PartOfTwoLibrariesContext",
-  severity: CfeSeverity.context,
-  problemMessage: """Used as a part in this library.""",
-);
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Template<
   Message Function({
     required Uri partUri,
@@ -10900,10 +10868,10 @@ Message _withArgumentsPartTwice({required Uri uri}) {
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode partWithLibraryDirective = const MessageCode(
-  "PartWithLibraryDirective",
-  problemMessage: """A part cannot have a library directive.""",
-  correctionMessage: """Try removing the library directive.""",
+const MessageCode partTwiceContext = const MessageCode(
+  "PartTwiceContext",
+  severity: CfeSeverity.context,
+  problemMessage: """Used as a part in this library.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -11247,14 +11215,6 @@ const MessageCode returnWithoutExpressionSync = const MessageCode(
   "ReturnWithoutExpressionSync",
   problemMessage:
       """A value must be explicitly returned from a non-void function.""",
-);
-
-// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
-const MessageCode scriptTagInPartFile = const MessageCode(
-  "ScriptTagInPartFile",
-  problemMessage: """A part file cannot have script tag.""",
-  correctionMessage:
-      """Try removing the script tag or the 'part of' directive.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -12324,6 +12284,32 @@ Message _withArgumentsTooManyArguments({
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<
+  Message Function({required String aliasName, required String memberName})
+>
+typeAliasWithoutStaticMembers = const Template(
+  "TypeAliasWithoutStaticMembers",
+  withArguments: _withArgumentsTypeAliasWithoutStaticMembers,
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsTypeAliasWithoutStaticMembers({
+  required String aliasName,
+  required String memberName,
+}) {
+  var aliasName_0 = conversions.validateAndDemangleName(aliasName);
+  var memberName_0 = conversions.validateAndDemangleName(memberName);
+  return new Message(
+    typeAliasWithoutStaticMembers,
+    problemMessage:
+        """The type alias '${aliasName_0}' doesn't have a static member named '${memberName_0}'.""",
+    correctionMessage:
+        """Try wrapping '${aliasName_0}' in parentheses to access '${memberName_0}' on the 'Type' object.""",
+    arguments: {'aliasName': aliasName, 'memberName': memberName},
+  );
+}
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const Template<Message Function({required int expectedCount})>
 typeArgumentMismatch = const Template(
   "TypeArgumentMismatch",
@@ -12989,7 +12975,7 @@ Message _withArgumentsWasmConstantLaneOutOfRange({
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode wasmExportInvalidPragma = const MessageCode(
   "WasmExportInvalidPragma",
-  problemMessage: """The 'wasm:export' and 'wasm:weak-export' pragmas are only allowed on non-external static functions, and 'wasm:export' is also allowed on external memory getters.""",
+  problemMessage: """The 'wasm:export' and 'wasm:weak-export' pragmas are only allowed on non-external static functions, and 'wasm:export' is also allowed on external memory or table getters.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -13008,8 +12994,14 @@ const MessageCode wasmExternInvalidTarget = const MessageCode(
 const MessageCode wasmExternMemoryMissingAnnotation = const MessageCode(
   "WasmExternMemoryMissingAnnotation",
   problemMessage: """This external getter returns a memory instance, but no annotation describing it was found""",
-  correctionMessage:
-      """Try adding a `@MemoryType()` or `@Import.memory()` annotation.""",
+  correctionMessage: """Try adding a `@pragma('wasm:memory-type', MemoryType(...))` annotation.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode wasmExternTableMissingAnnotation = const MessageCode(
+  "WasmExternTableMissingAnnotation",
+  problemMessage: """This external getter returns a table instance, but no annotation describing it was found""",
+  correctionMessage: """Try adding a `@pragma('wasm:table-type', TableType(...))` annotation.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -13021,7 +13013,7 @@ const MessageCode wasmFunctionFromFunctionInvalidArgument = const MessageCode(
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode wasmImportInvalidPragma = const MessageCode(
   "WasmImportInvalidPragma",
-  problemMessage: """The 'wasm:import' pragma is only allowed on external static functions or memory getters, and must specify a '<module>.<name>' argument.""",
+  problemMessage: """The 'wasm:import' pragma is only allowed on external static functions, memory getters, or table getters, and must specify a '<module>.<name>' argument.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -13093,12 +13085,44 @@ const MessageCode wasmIntrinsicTearOff = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode wasmInvalidLimits = const MessageCode(
+  "WasmInvalidLimits",
+  problemMessage: """WebAssembly limits must have a non-negative minimum and a maximum not less than the minimum.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode wasmSharedMemoryMissingMaximum = const MessageCode(
   "WasmSharedMemoryMissingMaximum",
   problemMessage:
       """A shared WebAssembly memory must specify a maximum size.""",
   correctionMessage: """Try specifying a maximum size.""",
 );
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode wasmTableCallIndirectInvalidUsage = const MessageCode(
+  "WasmTableCallIndirectInvalidUsage",
+  problemMessage: """'WasmTable.callIndirect' must be invoked directly with a valid Wasm function type argument.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const Template<Message Function({required DartType type})>
+wasmTableInvalidElementType = const Template(
+  "WasmTableInvalidElementType",
+  withArguments: _withArgumentsWasmTableInvalidElementType,
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+Message _withArgumentsWasmTableInvalidElementType({required DartType type}) {
+  TypeLabeler labeler = new TypeLabeler();
+  var type_0 = labeler.labelType(type);
+  return new Message(
+    wasmTableInvalidElementType,
+    problemMessage:
+        """Type '${type_0}' is not a valid Wasm table element type.""" +
+        labeler.originMessages,
+    arguments: {'type': type},
+  );
+}
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode weakReferenceMismatchReturnAndArgumentTypes =

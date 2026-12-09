@@ -5,15 +5,15 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:analysis_server/src/analytics/analytics_manager.dart';
 import 'package:analysis_server/src/services/correction/fix/data_driven/transform_set_parser.dart';
 import 'package:analysis_server/src/session_logger/process_id.dart';
-import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analyzer/dart/analysis/analysis_context.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/overlay_file_system.dart';
-import 'package:analyzer/instrumentation/instrumentation.dart';
 import 'package:analyzer/source/file_source.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/src/analysis_options/analysis_options.dart';
@@ -27,6 +27,7 @@ import 'package:analyzer/src/dart/analysis/performance_logger.dart';
 import 'package:analyzer/src/dart/analysis/unlinked_unit_store.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
+import 'package:analyzer/src/generated/engine.dart' show AnalysisEngine;
 import 'package:analyzer/src/generated/sdk.dart';
 import 'package:analyzer/src/manifest/manifest_validator.dart';
 import 'package:analyzer/src/pubspec/pubspec_validator.dart';
@@ -117,11 +118,15 @@ abstract class ContextManager {
 
   /// Change the set of paths which should be used as starting points to
   /// determine the context directories.
+  ///
+  /// If [forceRebuild] is `true`, the contexts will be rebuilt even if the
+  /// roots have not changed.
   Future<void> setRoots(
     List<String> includedPaths,
     List<String> excludedPaths,
-    String reason,
-  );
+    String reason, {
+    bool forceRebuild = false,
+  });
 }
 
 /// Callback interface used by [ContextManager] to (a) request that contexts be
@@ -201,6 +206,9 @@ class ContextManagerImpl implements ContextManager {
   /// The scheduler used to create analysis contexts, and report status.
   final AnalysisDriverScheduler _scheduler;
 
+  /// The object through which analytics are to be sent.
+  final AnalyticsManager _analyticsManager;
+
   /// The current set of analysis contexts, or `null` if the context roots have
   /// not yet been set.
   AnalysisContextCollectionImpl? _collection;
@@ -218,11 +226,8 @@ class ContextManagerImpl implements ContextManager {
   @override
   List<String> includedPaths = <String>[];
 
-  /// The instrumentation service used to report instrumentation data.
-  final InstrumentationService _instrumentationService;
-
-  /// The session logger.
-  final SessionLogger _sessionLogger;
+  /// The session listener.
+  final SessionListener _sessionListener;
 
   @override
   ContextManagerCallbacks callbacks;
@@ -269,6 +274,13 @@ class ContextManagerImpl implements ContextManager {
   /// Whether to enable fine-grained dependencies.
   final bool withFineDependencies;
 
+  /// Whether to build the search index for analyzed units.
+  ///
+  /// The index is only consumed by the `search` server domain (and a few
+  /// IDE-only assists). Batch clients such as `dart analyze` disable the
+  /// search feature and never query the index, so building it is wasted work.
+  final bool enableIndex;
+
   /// Information about the current/last queued context rebuild.
   ///
   /// This is used when a new build is requested to cancel any in-progress
@@ -285,14 +297,17 @@ class ContextManagerImpl implements ContextManager {
     this._unlinkedUnitStore,
     this._performanceLog,
     this._scheduler,
-    this._instrumentationService,
-    this._sessionLogger, {
+    this._analyticsManager,
+    this._sessionListener, {
     this.callbacks = const NoopContextManagerCallbacks(),
     required bool enableBlazeWatcher,
     this.withFineDependencies = false,
+    required this.enableIndex,
   }) : pathContext = resourceProvider.pathContext {
     if (enableBlazeWatcher) {
-      blazeWatcherService = BlazeFileWatcherService(_instrumentationService);
+      blazeWatcherService = BlazeFileWatcherService(
+        AnalysisEngine.instance.instrumentationService,
+      );
       blazeWatcherSubscription = blazeWatcherService!.events.listen(
         (events) => _handleBlazeWatchEvents(events),
       );
@@ -376,14 +391,16 @@ class ContextManagerImpl implements ContextManager {
 
   /// Updates the analysis roots and waits for the contexts to rebuild.
   ///
-  /// If the roots have not changed, exits early without performing any work.
+  /// Unless [forceRebuild] is `true`, exits early without performing any work
+  /// if the roots have not changed.
   @override
   Future<void> setRoots(
     List<String> includedPaths,
     List<String> excludedPaths,
-    String reason,
-  ) async {
-    if (_rootsAreUnchanged(includedPaths, excludedPaths)) {
+    String reason, {
+    bool forceRebuild = false,
+  }) async {
+    if (!forceRebuild && _rootsAreUnchanged(includedPaths, excludedPaths)) {
       return;
     }
 
@@ -704,13 +721,14 @@ class ContextManagerImpl implements ContextManager {
       CancellationToken cancellationToken,
     ) async {
       var rebuildMessage = '(Re)building analysis contexts: $reason';
-      _sessionLogger.logInfo(rebuildMessage);
+      _sessionListener.logInfo(rebuildMessage);
 
       /// A helper that performs the context rebuild and waits for all watchers
       /// to be fully initialized.
       Future<void> performContextRebuild() async {
         await _destroyAnalysisContexts();
         _fileContentCache.invalidateAll();
+        _analyticsManager.analysisReason = reason;
 
         var watchers = <ResourceWatcher>[];
         var collection = _collection = AnalysisContextCollectionImpl(
@@ -718,7 +736,7 @@ class ContextManagerImpl implements ContextManager {
           excludedPaths: excludedPaths,
           byteStore: _byteStore,
           drainStreams: false,
-          enableIndex: true,
+          enableIndex: enableIndex,
           performanceLog: _performanceLog,
           resourceProvider: resourceProvider,
           scheduler: _scheduler,
@@ -790,7 +808,7 @@ class ContextManagerImpl implements ContextManager {
         for (var i = 0; i < collection.contexts.length; i++) {
           var analysisContext = collection.contexts[i];
           var packages = analysisContext.contextRoot.workspace.packages;
-          _sessionLogger.addPackageRoots(
+          _sessionListener.addPackageRoots(
             index: i,
             packageRoots: {
               for (var package in packages.packages)
@@ -841,12 +859,8 @@ class ContextManagerImpl implements ContextManager {
                 // unexpectedly" on Windows when the buffer overflows also
                 // require that we restarted to be consistent.
                 needsBuild = true;
-                _instrumentationService.logError(
-                  'Temporary watcher error; restarting context build.\n'
-                  '$error\n$stackTrace',
-                );
                 if (error is Object) {
-                  _sessionLogger.logException(
+                  _sessionListener.logException(
                     exception:
                         'Temporary watcher error; restarting context build.\n'
                         '$error',
@@ -976,8 +990,7 @@ class ContextManagerImpl implements ContextManager {
     var path = event.path;
     var type = event.type;
 
-    _instrumentationService.logWatchEvent('<unknown>', path, type.toString());
-    _sessionLogger.logMessage(
+    _sessionListener.logMessage(
       from: ProcessId.watcher,
       to: ProcessId.server,
       message: {'path': path, 'type': type.toString()},
@@ -1048,11 +1061,7 @@ class ContextManagerImpl implements ContextManager {
     // re-occur.
     // https://github.com/Dart-Code/Dart-Code/issues/4280
     if (error is PathNotFoundException) {
-      _instrumentationService.logError(
-        'Watcher error; not refreshing contexts '
-        'because PathNotFound.\n$error\n$stackTrace',
-      );
-      _sessionLogger.logException(
+      _sessionListener.logException(
         exception:
             'Watcher error; not refreshing contexts '
             'because PathNotFound.\n$error',
@@ -1062,11 +1071,8 @@ class ContextManagerImpl implements ContextManager {
     }
 
     // We've handled the error, so we only have to log it.
-    _instrumentationService.logError(
-      'Watcher error; refreshing contexts.\n$error\n$stackTrace',
-    );
     if (error != null) {
-      _sessionLogger.logException(
+      _sessionListener.logException(
         exception: 'Watcher error; refreshing contexts.\n$error',
         stackTrace: stackTrace,
       );

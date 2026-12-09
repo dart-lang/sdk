@@ -43,7 +43,8 @@ void Socket::SetClosedFd() {
 }
 
 static intptr_t Create(const RawAddr& addr) {
-  SOCKET s = socket(addr.ss.ss_family, SOCK_STREAM, 0);
+  SOCKET s = WSASocket(addr.ss.ss_family, SOCK_STREAM, 0, nullptr, 0,
+                       WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
   if (s == INVALID_SOCKET) {
     return -1;
   }
@@ -160,7 +161,8 @@ intptr_t Socket::CreateBindDatagram(const RawAddr& addr,
                                     bool reuseAddress,
                                     bool reusePort,
                                     int ttl) {
-  SOCKET s = socket(addr.ss.ss_family, SOCK_DGRAM, IPPROTO_UDP);
+  SOCKET s = WSASocket(addr.ss.ss_family, SOCK_DGRAM, IPPROTO_UDP, nullptr, 0,
+                       WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
   if (s == INVALID_SOCKET) {
     return -1;
   }
@@ -222,8 +224,9 @@ intptr_t Socket::CreateBindDatagram(const RawAddr& addr,
 intptr_t ServerSocket::CreateBindListen(const RawAddr& addr,
                                         intptr_t backlog,
                                         bool v6_only) {
-  SOCKET s = socket(addr.ss.ss_family, SOCK_STREAM,
-                    addr.ss.ss_family == AF_UNIX ? 0 : IPPROTO_TCP);
+  SOCKET s = WSASocket(addr.ss.ss_family, SOCK_STREAM,
+                       addr.ss.ss_family == AF_UNIX ? 0 : IPPROTO_TCP, nullptr,
+                       0, WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
   if (s == INVALID_SOCKET) {
     return -1;
   }
@@ -288,20 +291,6 @@ intptr_t ServerSocket::CreateBindListen(const RawAddr& addr,
 intptr_t ServerSocket::CreateUnixDomainBindListen(const RawAddr& addr,
                                                   intptr_t backlog) {
   return CreateBindListen(addr, backlog);
-}
-
-bool ServerSocket::StartAccept(intptr_t fd) {
-  auto socket = reinterpret_cast<ListenSocket*>(fd);
-  if (!socket->StartAccept()) {
-    DWORD error = socket->last_error();
-    socket->Close();
-    // Release the reference to socket - it is not going to be attached
-    // to a |Socket| object because |StartAccept| returns |false|.
-    socket->Release();
-    SetLastError(error);
-    return false;
-  }
-  return true;
 }
 
 }  // namespace bin

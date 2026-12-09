@@ -113,7 +113,7 @@ testFineAfterLibraryAnalyzerHook;
 // TODO(scheglov): Clean up the list of implicitly analyzed files.
 class AnalysisDriver {
   /// The version of data format, should be incremented on every format change.
-  static const int DATA_VERSION = 756;
+  static const int DATA_VERSION = 774;
 
   /// The signature of the numbering of token types.
   ///
@@ -939,11 +939,11 @@ class AnalysisDriver {
         return CannotResolveUriResult();
       case UriResolutionFile(:var file):
         var kind = file.kind;
-        if (kind is LibraryFileKind) {
-        } else if (kind is PartFileKind) {
-          return NotLibraryButPartResult();
-        } else {
-          throw UnimplementedError('(${kind.runtimeType}) $kind');
+        switch (kind) {
+          case LibraryFileKind():
+            break;
+          case PartFileKind():
+            return NotLibraryButPartResult();
         }
 
         var unitResult = await getUnitElement(file.path);
@@ -982,11 +982,11 @@ class AnalysisDriver {
 
     var file = _fsState.getFileForPath(path);
     var kind = file.kind;
-    if (kind is LibraryFileKind) {
-    } else if (kind is PartFileKind) {
-      return NotLibraryButPartResult();
-    } else {
-      throw UnimplementedError('(${kind.runtimeType}) $kind');
+    switch (kind) {
+      case LibraryFileKind():
+        break;
+      case PartFileKind():
+        return NotLibraryButPartResult();
     }
 
     var units = <ParsedUnitResult>[];
@@ -2048,8 +2048,6 @@ class AnalysisDriver {
       case PartFileKind():
         _requestedLibraries.completeAll(path, NotLibraryButPartResult());
         return;
-      default:
-        throw UnimplementedError('(${kind.runtimeType}) $kind');
     }
 
     if (_resolvedLibraryCache[path] case var cached?) {
@@ -2285,7 +2283,6 @@ class AnalysisDriver {
     var removedKeys = <String>{};
     _libraryContext?.remove(affected, removedKeys);
 
-    // TODO(scheglov): Eventually list of `LibraryOrAugmentationFileKind`.
     for (var file in affected) {
       var kind = file.kind;
       if (kind is LibraryFileKind) {

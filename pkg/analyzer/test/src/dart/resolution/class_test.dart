@@ -510,6 +510,7 @@ V1: ClassDeclaration
 
   test_primaryConstructor_declaringFormalParameter_functionTyped_final() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A(final int a(String x));
 ''');
 
@@ -539,11 +540,11 @@ ClassDeclaration2
                     element: dart:core::@class::String
                     type: String
                   name: x
-                  declaredFragment: <testLibraryFragment> x@27
+                  declaredFragment: <testLibraryFragment> x@43
                     element: isPublic
                       type: String
               rightParenthesis: )
-          declaredFragment: <testLibraryFragment> a@18
+          declaredFragment: <testLibraryFragment> a@34
             element: isFinal isPublic
               type: int Function(String)
               field: <testLibrary>::@class::A::@field::a
@@ -553,7 +554,7 @@ ClassDeclaration2
         type: A Function(int Function(String))
   body: SemicolonInstanceDeclarationBody
     semicolon: ;
-  declaredFragment: <testLibraryFragment> A@6
+  declaredFragment: <testLibraryFragment> A@22
 V1: ClassDeclaration
   classKeyword: class
   namePart: PrimaryConstructorDeclaration
@@ -576,11 +577,11 @@ V1: ClassDeclaration
                 element: dart:core::@class::String
                 type: String
               name: x
-              declaredFragment: <testLibraryFragment> x@27
+              declaredFragment: <testLibraryFragment> x@43
                 element: isPublic
                   type: String
             rightParenthesis: )
-        declaredFragment: <testLibraryFragment> a@18
+        declaredFragment: <testLibraryFragment> a@34
           element: isFinal isPublic
             type: int Function(String)
             field: <testLibrary>::@class::A::@field::a
@@ -590,7 +591,7 @@ V1: ClassDeclaration
         type: A Function(int Function(String))
   body: EmptyClassBody
     semicolon: ;
-  declaredFragment: <testLibraryFragment> A@6
+  declaredFragment: <testLibraryFragment> A@22
 ''');
   }
 
@@ -2081,7 +2082,7 @@ V1: PrimaryConstructorBody
 
   test_primaryConstructorBody_primaryInitializerScope_declaringFormalParameter_shadowedClassName() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
-class A(final int A()) {
+class A(final int Function() A) {
   this : assert(A() > 0);
 }
 ''');
@@ -2684,6 +2685,135 @@ V1: FieldDeclaration
           element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
           staticType: int
         declaredFragment: <testLibraryFragment> bar@31
+  semicolon: ;
+  declaredFragment: <null>
+''');
+  }
+
+  test_primaryInitializerScope_fieldInitializer_instance_inAugmentation() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(int foo) {}
+
+augment class A {
+  final bar = foo;
+}
+''');
+
+    var node = result.findNode.singleFieldsDeclaration;
+    assertResolvedNodeText(node, r'''
+FieldsDeclaration
+  constFinalOrVarKeyword: final
+  fields
+    Field
+      name: bar
+      equals: =
+      initializer: UnqualifiedNameExpression
+        name: foo
+        resolution: VariableReadResolution
+          element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+          type: int
+        staticType: int
+      declaredFragment: <testLibraryFragment> bar@47
+  semicolon: ;
+V1: FieldDeclaration
+  fields: VariableDeclarationList
+    keyword: final
+    variables
+      VariableDeclaration
+        name: bar
+        equals: =
+        initializer: SimpleIdentifier
+          token: foo
+          element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+          staticType: int
+        declaredFragment: <testLibraryFragment> bar@47
+  semicolon: ;
+  declaredFragment: <null>
+''');
+  }
+
+  test_primaryInitializerScope_fieldInitializer_instance_inAugmentation_part() async {
+    var results = await resolveFilesWithDiagnostics({
+      getFile('$testPackageLibPath/b.dart'): r'''
+class B {}
+''',
+      testFile: r'''
+part 'part.dart';
+
+class A(int foo) {}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+import 'b.dart';
+
+augment class A {
+  final bar = (foo, B());
+}
+''',
+    });
+    var result = results[getFile('$testPackageLibPath/part.dart')]!;
+
+    var node = result.findNode.singleFieldsDeclaration;
+    assertResolvedNodeText(node, r'''
+FieldsDeclaration
+  constFinalOrVarKeyword: final
+  fields
+    Field
+      name: bar
+      equals: =
+      initializer: RecordLiteral
+        leftParenthesis: (
+        fields2
+          UnqualifiedNameExpression
+            name: foo
+            resolution: VariableReadResolution
+              element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+              type: int
+            staticType: int
+          TypeQualifiedConstructorInvocation
+            constructorReference: ConstructorReference2
+              typeReference: ConstructorTypeReference
+                name: B
+                element: package:test/b.dart::@class::B
+                type: B
+              element: package:test/b.dart::@class::B::@constructor::new
+            argumentList: ArgumentList
+              leftParenthesis: (
+              rightParenthesis: )
+            staticType: B
+        rightParenthesis: )
+        staticType: (int, B)
+      declaredFragment: package:test/part.dart bar@66
+  semicolon: ;
+V1: FieldDeclaration
+  fields: VariableDeclarationList
+    keyword: final
+    variables
+      VariableDeclaration
+        name: bar
+        equals: =
+        initializer: RecordLiteral
+          leftParenthesis: (
+          fields
+            SimpleIdentifier
+              token: foo
+              element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo
+              staticType: int
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: B
+                  element: package:test/b.dart::@class::B
+                  type: B
+                element: package:test/b.dart::@class::B::@constructor::new
+              argumentList: ArgumentList
+                leftParenthesis: (
+                rightParenthesis: )
+              staticType: B
+          rightParenthesis: )
+          staticType: (int, B)
+        declaredFragment: package:test/part.dart bar@66
   semicolon: ;
   declaredFragment: <null>
 ''');

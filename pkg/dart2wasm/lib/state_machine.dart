@@ -145,7 +145,6 @@ class _YieldFinder extends RecursiveVisitor {
       addTarget(c, _StateTargetPlacement.Inner);
       recurse(c.body);
     }
-    addTarget(node.catches.last, _StateTargetPlacement.After);
     addTarget(node, _StateTargetPlacement.After);
   }
 
@@ -244,10 +243,6 @@ class ExceptionHandlerStack {
   _tryBlockLabels = [];
 
   final StateMachineCodeGenerator codeGen;
-
-  /// Holds exceptions and stacktraces from nested catch blocks so that the
-  /// enclosing ones can be restored when an inner block is exited.
-  final List<(w.Local, w.Local)> _previousCatchLocals = [];
 
   ExceptionHandlerStack(this.codeGen);
 
@@ -370,14 +365,6 @@ class ExceptionHandlerStack {
 
       final exceptionLocal = b.addLocal(codeGen.translator.topTypeNonNullable);
 
-      final previousException = b.addLocal(codeGen.translator.topType);
-
-      final previousStackTrace = b.addLocal(
-        codeGen.translator.stackTraceTypeNullable,
-      );
-
-      _previousCatchLocals.add((previousException, previousStackTrace));
-
       void generateCatchBody() {
         // Set continuations of finalizers that can be reached by this `catch`
         // as "rethrow".
@@ -391,21 +378,15 @@ class ExceptionHandlerStack {
           }
         }
 
-        // Store the current exception in case we enter a nested catch block.
-        codeGen.getSuspendStateCurrentException();
-        b.local_set(previousException);
-        codeGen.getSuspendStateCurrentStackTrace();
-        b.local_set(previousStackTrace);
-
-        // Set the untyped "current exception" variable. Catch blocks will do the
-        // type tests as necessary using this variable and set their exception
-        // and stack trace locals.
-        codeGen.setSuspendStateCurrentException(
-          () => b.local_get(exceptionLocal),
-        );
-        codeGen.setSuspendStateCurrentStackTrace(
-          () => b.local_get(stackTraceLocal),
-        );
+        // Set the untyped "current exception" locals when jumping to a catch
+        // handler. Catch blocks will do the type tests as necessary using these
+        // locals and copy them into their exception and stack trace variables.
+        if (_handlers[nextHandlerIdx] is _Catcher) {
+          b.local_get(exceptionLocal);
+          b.local_set(codeGen.currentExceptionLocal);
+          b.local_get(stackTraceLocal);
+          b.local_set(codeGen.currentStackTraceLocal);
+        }
 
         codeGen._jumpToTarget(_handlers[nextHandlerIdx].target);
       }
@@ -449,24 +430,6 @@ class ExceptionHandlerStack {
 
     _tryBlockNumHandlers.clear();
   }
-
-  void _finalizeCatchBlocks(Object? debug) {
-    if (_previousCatchLocals.isEmpty) return;
-
-    final (previousException, previousStackTrace) = _previousCatchLocals
-        .removeLast();
-
-    final b = codeGen.b;
-
-    // Restore the exception and stacktrace from the enclosing try/catch
-    // if there is one.
-    codeGen.setSuspendStateCurrentException(
-      () => b.local_get(previousException),
-    );
-    codeGen.setSuspendStateCurrentStackTrace(
-      () => b.local_get(previousStackTrace),
-    );
-  }
 }
 
 /// Represents an exception handler (`catch` or `finally`).
@@ -484,36 +447,16 @@ abstract class _ExceptionHandler {
 }
 
 class _Catcher extends _ExceptionHandler {
-  final List<Variable> _exceptionVars = [];
-  final List<Variable> _stackTraceVars = [];
-  final StateMachineCodeGenerator codeGen;
-  bool _canHandleJSExceptions = false;
-
-  _Catcher.fromTryCatch(this.codeGen, TryCatch node, super.target) {
-    for (Catch catch_ in node.catches) {
-      _exceptionVars.add(catch_.exception!);
-      _stackTraceVars.add(catch_.stackTrace!);
-      _canHandleJSExceptions |= guardCanMatchJSException(
-        codeGen.translator,
-        catch_.guard,
-      );
-    }
-  }
-
   @override
-  bool get canHandleJSExceptions => _canHandleJSExceptions;
+  final bool canHandleJSExceptions;
 
-  void setException(void Function() pushException) {
-    for (final exceptionVar in _exceptionVars) {
-      codeGen.setVariable(exceptionVar, pushException);
-    }
-  }
-
-  void setStackTrace(void Function() pushStackTrace) {
-    for (final stackTraceVar in _stackTraceVars) {
-      codeGen.setVariable(stackTraceVar, pushStackTrace);
-    }
-  }
+  _Catcher.fromTryCatch(
+    StateMachineCodeGenerator codeGen,
+    TryCatch node,
+    super.target,
+  ) : canHandleJSExceptions = node.catches.any(
+        (catch_) => codeGen.translator.guardCanMatchJSException(catch_.guard),
+      );
 }
 
 const int continuationFallthrough = 0;
@@ -801,6 +744,18 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
   /// [Rethrow]'s parent [Catch] block's exception and stack variables.
   List<CatchVariables> catchVariableStack = [];
 
+  /// Locals used to pass the caught exception and stack trace from a
+  /// `try_table` catch handler to the target [Catch] block(s) for guard checks
+  /// and catch variable initialization. Never live across a suspension point.
+  late final w.Local currentExceptionLocal = addLocal(
+    translator.topType,
+    name: "currentException",
+  );
+  late final w.Local currentStackTraceLocal = addLocal(
+    translator.stackTraceTypeNullable,
+    name: "currentStackTrace",
+  );
+
   @override
   void generateInternal() {
     setSourceMapSource(functionSource);
@@ -826,22 +781,6 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
 
     generateInner(functionNode, context);
   }
-
-  /// Store the exception value emitted by [emitValue] in suspension state.
-  /// [getSuspendStateCurrentException] should return the value even after
-  /// suspending the function and continuing it later.
-  void setSuspendStateCurrentException(void Function() emitValue);
-
-  /// Get the value set by [setSuspendStateCurrentException].
-  void getSuspendStateCurrentException();
-
-  /// Same as [setSuspendStateCurrentException], but for the exception stack
-  /// trace.
-  void setSuspendStateCurrentStackTrace(void Function() emitValue);
-
-  /// Same as [getSuspendStateCurrentException], but for the exception stack
-  /// trace.
-  void getSuspendStateCurrentStackTrace();
 
   /// Store the return value emitted by [emitValue] in suspension state.
   /// [getSuspendStateReturnValue] should return the value ven after suspending
@@ -1108,11 +1047,9 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
     exceptionHandlers._terminateTryBlocks();
     exceptionHandlers._pop();
 
-    final afterCatch = afterTargets[node.catches.last]!;
-
     void emitCatchBlock(Catch catch_, Catch? nextCatch, bool emitGuard) {
       if (emitGuard) {
-        getSuspendStateCurrentException();
+        b.local_get(currentExceptionLocal);
         b.ref_as_non_null();
         types.emitIsTest(
           this,
@@ -1129,18 +1066,18 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
           _jumpToTarget(innerTargets[nextCatch]!);
         } else {
           // Rethrow.
-          getSuspendStateCurrentException();
-          b.ref_as_non_null();
-          getSuspendStateCurrentStackTrace();
-          b.ref_as_non_null();
           // TODO (omersa): When there is a finalizer we can jump to it
           // directly, instead of via throw/catch. Would that be faster?
           exceptionHandlers.forEachFinalizer(
             (finalizer, last) => finalizer.setContinuationRethrow(
-              () => _getVariableBoxed(catch_.exception!),
-              () => _getVariable(catch_.stackTrace!),
+              () => b.local_get(currentExceptionLocal),
+              () => b.local_get(currentStackTraceLocal),
             ),
           );
+          b.local_get(currentExceptionLocal);
+          b.ref_as_non_null();
+          b.local_get(currentStackTraceLocal);
+          b.ref_as_non_null();
           b.throw_(translator.getDartExceptionTag(b.moduleBuilder));
         }
         b.end();
@@ -1148,7 +1085,7 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
 
       // Set exception and stack trace variables.
       setVariable(catch_.exception!, () {
-        getSuspendStateCurrentException();
+        b.local_get(currentExceptionLocal);
         // Type test already passed, convert the exception.
         translator.convertType(
           b,
@@ -1156,7 +1093,10 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
           translator.translateType(catch_.exception!.type),
         );
       });
-      setVariable(catch_.stackTrace!, () => getSuspendStateCurrentStackTrace());
+      setVariable(
+        catch_.stackTrace!,
+        () => b.local_get(currentStackTraceLocal),
+      );
 
       catchVariableStack.add(
         CatchVariables._(catch_.exception!, catch_.stackTrace!),
@@ -1166,9 +1106,10 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
 
       catchVariableStack.removeLast();
 
-      _jumpToTarget(afterCatch);
+      _jumpToTarget(after);
     }
 
+    assert(node.catches.isNotEmpty);
     for (int catchIdx = 0; catchIdx < node.catches.length; catchIdx += 1) {
       final Catch catch_ = node.catches[catchIdx];
 
@@ -1188,20 +1129,6 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
         break;
       }
     }
-
-    // Rethrow. Note that we don't override finalizer continuations here, they
-    // should be set by the original `throw` site.
-    getSuspendStateCurrentException();
-    b.ref_as_non_null();
-    getSuspendStateCurrentStackTrace();
-    b.ref_as_non_null();
-    b.throw_(translator.getDartExceptionTag(b.moduleBuilder));
-
-    emitTargetLabel(afterCatch);
-
-    exceptionHandlers._finalizeCatchBlocks(node.location);
-
-    _jumpToTarget(after);
 
     emitTargetLabel(after);
   }
@@ -1374,10 +1301,10 @@ abstract class StateMachineCodeGenerator extends AstCodeGenerator {
 
     // TODO (omersa): Similar to `throw` compilation above, we could directly
     // jump to the target block or call `completeOnError`.
-    getSuspendStateCurrentException();
-    b.ref_as_non_null();
-    getSuspendStateCurrentStackTrace();
-    b.ref_as_non_null();
+    final exceptionType = _getVariable(catchVars.exception);
+    translator.convertType(b, exceptionType, translator.topTypeNonNullable);
+    final stackTraceType = _getVariable(catchVars.stackTrace);
+    translator.convertType(b, stackTraceType, translator.stackTraceType);
     b.throw_(translator.getDartExceptionTag(b.moduleBuilder));
     b.unreachable();
     return expectedType;

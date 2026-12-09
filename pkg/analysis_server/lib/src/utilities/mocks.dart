@@ -15,7 +15,6 @@ import 'package:analysis_server/src/plugin/plugin_manager.dart';
 import 'package:analysis_server/src/session_logger/session_logger.dart';
 import 'package:analyzer/dart/analysis/context_root.dart' as analyzer;
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/instrumentation/service.dart';
 import 'package:analyzer_plugin/protocol/protocol.dart' as plugin;
 import 'package:analyzer_plugin/protocol/protocol_generated.dart' as plugin;
 import 'package:analyzer_plugin/src/protocol/protocol_internal.dart' as plugin;
@@ -301,11 +300,7 @@ class TestPluginManager(final ResourceProvider resourceProvider)
   final contextRootsWithNoPlugins = <String>{};
 
   @override
-  final SessionLogger sessionLogger = SessionLogger();
-
-  @override
-  InstrumentationService get instrumentationService =>
-      InstrumentationService.NULL_SERVICE;
+  final SessionLogger sessionListener = SessionLogger();
 
   @override
   List<PluginIsolate> get legacyPluginIsolates =>
@@ -323,10 +318,15 @@ class TestPluginManager(final ResourceProvider resourceProvider)
     analyzer.ContextRoot contextRoot,
     String path, {
     required bool isLegacyPlugin,
+    plugin.AnalysisSetConfigurationsParams? configurations,
   }) async {
     contextRootPlugins.putIfAbsent(contextRoot, () => []).add(path);
     if (!isLegacyPlugin) {
-      pluginIsolates.add(TestPluginIsolate(path));
+      var isolate = TestPluginIsolate(path);
+      if (configurations != null) {
+        isolate.sendRequest(configurations);
+      }
+      pluginIsolates.add(isolate);
     }
   }
 

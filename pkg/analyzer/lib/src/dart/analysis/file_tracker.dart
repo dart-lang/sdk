@@ -182,7 +182,7 @@ class FileTracker {
       for (var addedPath in addedFiles) {
         var addedFile = _fsState.getFileForPath(addedPath);
         var addedKind = addedFile.kind;
-        if (addedKind is LibraryOrAugmentationFileKind) {
+        if (addedKind is LibraryFileKind) {
           if (addedKind.importsFile(file)) {
             pendingImportFiles.add(addedPath);
           }

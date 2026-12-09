@@ -159,6 +159,9 @@ class DartRuntimeService {
   /// Returns true if the server is active.
   bool get isServerRunning => _isServerRunning;
 
+  /// Returns true if [shutdown] has been called.
+  bool get isShuttingDown => _shutdownCalled;
+
   /// If true, the service won't write any messages to STDOUT.
   ///
   /// Note: this does not impact logging output when
@@ -261,6 +264,11 @@ class DartRuntimeService {
         await _startServerLocked();
       }
     });
+  }
+
+  /// Attaches a [Client] over an arbitrary [connection] channel.
+  Client addClient({required StreamChannel<Object?> connection, String? name}) {
+    return clientManager.addClient(connection: connection, name: name);
   }
 
   /// Creates an artificial client to process JSON-RPC requests from

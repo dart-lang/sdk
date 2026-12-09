@@ -268,6 +268,72 @@ extension BinaryExpressionExtension on BinaryExpression {
   }
 }
 
+extension CollectionElementExtension on CollectionElement {
+  /// Whether this collection element ends with an `if` element that has a
+  /// non-synthetic `then` element and no `else` clause, so an `else` keyword
+  /// can follow it.
+  bool get canHaveTrailingElse {
+    CollectionElement finalElement = this;
+    while (finalElement is IfElement || finalElement is ForElement) {
+      if (finalElement is IfElement) {
+        var elseElement = finalElement.elseElement;
+        if (elseElement == null) {
+          break;
+        }
+        finalElement = elseElement;
+      } else if (finalElement is ForElement) {
+        finalElement = finalElement.body;
+      }
+    }
+    return finalElement is IfElement &&
+        finalElement.elseKeyword == null &&
+        !finalElement.thenElement.isSynthetic;
+  }
+}
+
+extension CollectionElementListExtension on NodeList<CollectionElement> {
+  /// Whether [offset] is immediately after a collection element that can be
+  /// followed by an `else` clause (before any comma or closing delimiter).
+  bool canHaveTrailingElseAt(int offset) {
+    var precedingElement = elementBefore(offset);
+    if (precedingElement == null) {
+      return false;
+    }
+    var nextToken = precedingElement.endToken.next;
+    if (nextToken != null &&
+        !nextToken.isSynthetic &&
+        offset > nextToken.offset) {
+      return false;
+    }
+    // If the cursor is directly at the end of `precedingElement` (like
+    // `[if (c) a^]`), the user is still completing the `then` element rather
+    // than typing after the `if` element.
+    var index = indexOf(precedingElement);
+    if (precedingElement.end < offset && precedingElement.canHaveTrailingElse) {
+      if (nextToken == null || !nextToken.isSynthetic) {
+        return true;
+      }
+      // If recovery inserted a synthetic comma, only treat [offset] as after
+      // the `if` element if it hasn't moved into a following element (other
+      // than a partial identifier like `[if (true) 1 e^l]`).
+      if (index + 1 >= length) {
+        return true;
+      }
+      var nextElement = this[index + 1];
+      return offset <= nextElement.offset ||
+          (nextElement is SimpleIdentifier && offset <= nextElement.end);
+    }
+    // If the user has started typing after an `if` element without a comma
+    // (like `[if (true) 1 e^]`), recovery parses `e` as the next element with a
+    // synthetic comma between them.
+    return index > 0 &&
+        precedingElement is SimpleIdentifier &&
+        precedingElement.end == offset &&
+        this[index - 1].endToken.next?.isSynthetic == true &&
+        this[index - 1].canHaveTrailingElse;
+  }
+}
+
 extension CompilationUnitExtension on CompilationUnit {
   /// Return the list of tokens that comprise the file header comment for this
   /// compilation unit.
@@ -319,6 +385,21 @@ extension CompilationUnitExtension on CompilationUnit {
   Set<String> findPossibleLocalVariableConflicts(int offset) {
     var enclosingNode = nodeCovering(offset: offset)!;
     return _namesReferencedInEnclosingBlock(enclosingNode);
+  }
+}
+
+extension DartPatternExtension on DartPattern {
+  /// Whether this pattern (or any nested subpattern) declares at least one
+  /// pattern variable.
+  bool get hasDeclaredVariable {
+    bool visit(AstNode node) => switch (node) {
+      DeclaredVariablePattern() => true,
+      // Don't descend into the expressions.
+      Expression() || TypeAnnotation() => false,
+      // Handle nested patterns (for example MapPatternEntry, PatternField)...
+      _ => node.childEntities.whereType<AstNode>().any(visit),
+    };
+    return visit(this);
   }
 }
 
@@ -459,6 +540,23 @@ extension SimpleIdentifierExtension on SimpleIdentifier {
 }
 
 extension StatementExtension on Statement {
+  /// Whether this statement ends with an `if` statement that has a
+  /// non-synthetic `then` statement and no `else` clause, so an `else`
+  /// keyword can follow it (including `else if` chains).
+  bool get canHaveTrailingElse {
+    Statement finalStatement = this;
+    while (finalStatement is IfStatement) {
+      var elseStatement = finalStatement.elseStatement;
+      if (elseStatement == null) {
+        break;
+      }
+      finalStatement = elseStatement;
+    }
+    return finalStatement is IfStatement &&
+        finalStatement.elseKeyword == null &&
+        !finalStatement.thenStatement.isSynthetic;
+  }
+
   ThrowStatement? get followingThrow {
     var block = parent;
     if (block is Block) {

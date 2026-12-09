@@ -52,6 +52,20 @@ class C {
 ''');
   }
 
+  test_assertContainsInstanceMethod_cascade() async {
+    // Known false negative: `m` is invoked on `other`, not on `this`, but any
+    // reference to an instance method of `A` is treated as needing `this`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class A {
+  bool m() => true;
+  A(A other) {
+    assert((other..m()) == other);
+  }
+}
+''');
+  }
+
   test_assertContainsInstanceMethod_explicitThis_inSubexpression() async {
     await assertNoDiagnostics(r'''
 class C {
@@ -85,12 +99,68 @@ class C {
 ''');
   }
 
+  test_assertContainsInstanceProperty_assigned() async {
+    await assertNoDiagnostics(r'''
+class A {
+  int x = 0;
+  A() {
+    assert(() {
+      x = 1;
+      return true;
+    }());
+  }
+}
+''');
+  }
+
+  test_assertContainsInstanceProperty_compoundAssigned() async {
+    await assertNoDiagnostics(r'''
+class A {
+  int x = 0;
+  A() {
+    assert(() {
+      x += 1;
+      return true;
+    }());
+  }
+}
+''');
+  }
+
   test_assertContainsInstanceProperty_explicitThis() async {
     await assertNoDiagnostics(r'''
 class C {
   int? get f => null;
   C() {
     assert(this.f != null);
+  }
+}
+''');
+  }
+
+  test_assertContainsInstanceProperty_forInTarget() async {
+    await assertNoDiagnostics(r'''
+class A {
+  int x = 0;
+  A() {
+    assert(() {
+      for (x in [1]) {}
+      return true;
+    }());
+  }
+}
+''');
+  }
+
+  test_assertContainsInstanceProperty_incremented() async {
+    await assertNoDiagnostics(r'''
+class A {
+  int x = 0;
+  A() {
+    assert(() {
+      x++;
+      return true;
+    }());
   }
 }
 ''');

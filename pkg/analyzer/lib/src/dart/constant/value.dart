@@ -10,7 +10,9 @@ library;
 import 'dart:collection';
 
 import 'package:analyzer/dart/analysis/features.dart';
-import 'package:analyzer/dart/ast/ast.dart' as ast show ConstructorInvocation;
+import 'package:analyzer/dart/ast/ast.dart'
+    as ast
+    show TypeQualifiedConstructorInvocation;
 import 'package:analyzer/dart/ast/ast.dart' hide ConstructorInvocation;
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/constant/value.dart';
@@ -2549,7 +2551,7 @@ class InvalidConstant implements Constant {
     // Don't ask an `Annotation` for its parent: an element annotation's AST is
     // detached, and `Annotation.parent2` throws then.
     if (parent is ArgumentList) {
-      if (parent.parent2 case ast.ConstructorInvocation invocation
+      if (parent.parent2 case ast.TypeQualifiedConstructorInvocation invocation
           when invocation.isConst) {
         return InvalidConstant.forEntity(
           entity: node,

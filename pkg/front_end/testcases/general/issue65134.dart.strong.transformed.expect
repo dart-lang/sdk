@@ -1,0 +1,118 @@
+library;
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+import "dart:_compact_hash" as _co;
+
+import "dart:async";
+
+static method yieldStarSync<T extends core::Iterable<core::int>>(self::yieldStarSync::T t) → core::Iterable<core::int> sync* /* emittedValueType= core::int */ {
+  yield* t;
+}
+static method yieldStarAsync<T extends asy::Stream<core::int>>(self::yieldStarAsync::T t) → asy::Stream<core::int> async* /* emittedValueType= core::int */ {
+  yield* t;
+}
+static method yieldStarSyncPromoted<T extends core::Object? = dynamic>(self::yieldStarSyncPromoted::T% t) → core::Iterable<core::int> sync* /* emittedValueType= core::int */ {
+  if(t is core::Iterable<core::int>) {
+    yield* t{self::yieldStarSyncPromoted::T% & core::Iterable<core::int> /* '%' & '!' = '!' */};
+  }
+}
+static method inferredYieldStar<T extends core::Iterable<core::int>, S extends asy::Stream<core::int>>(self::inferredYieldStar::T t, self::inferredYieldStar::S s) → void {
+  () → core::Iterable<core::int> g1 = () → core::Iterable<core::int> sync* /* emittedValueType= core::int */ {
+    yield* t;
+  };
+  () → asy::Stream<core::int> g2 = () → asy::Stream<core::int> async* /* emittedValueType= core::int */ {
+    yield* s;
+  };
+}
+static method awaitFor<T extends asy::Stream<core::int>>(self::awaitFor::T t) → asy::Future<void> async /* emittedValueType= void */ {
+  {
+    synthesized self::awaitFor::T :stream = t;
+    synthesized asy::_StreamIterator<core::int>? :for-iterator = new asy::_StreamIterator::•<core::int>(:stream);
+    try
+      while (let dynamic #t1 = asy::_asyncStarMoveNextHelper(:stream) in await :for-iterator.{asy::_StreamIterator::moveNext}(){() → asy::Future<core::bool>}) {
+        core::int x = :for-iterator.{asy::_StreamIterator::current}{core::int};
+        {}
+      }
+    finally
+      if(!(:for-iterator.{asy::_StreamIterator::_subscription}{asy::StreamSubscription<core::int>?} == null))
+        await :for-iterator.{asy::_StreamIterator::cancel}(){() → asy::Future<dynamic>};
+  }
+  {
+    synthesized self::awaitFor::T :stream##1 = t;
+    synthesized asy::_StreamIterator<core::int>? :for-iterator##1 = new asy::_StreamIterator::•<core::int>(:stream##1);
+    try
+      while (let dynamic #t2 = asy::_asyncStarMoveNextHelper(:stream##1) in await :for-iterator##1.{asy::_StreamIterator::moveNext}(){() → asy::Future<core::bool>}) {
+        final core::int #t3 = :for-iterator##1.{asy::_StreamIterator::current}{core::int};
+        {
+          hoisted core::int x##1;
+          {
+            final synthesized core::int #0#0 = #t3;
+            x##1 = #0#0;
+          }
+        }
+      }
+    finally
+      if(!(:for-iterator##1.{asy::_StreamIterator::_subscription}{asy::StreamSubscription<core::int>?} == null))
+        await :for-iterator##1.{asy::_StreamIterator::cancel}(){() → asy::Future<dynamic>};
+  }
+}
+static method forIn<T extends core::Iterable<core::int>>(self::forIn::T t) → void {
+  {
+    synthesized core::Iterator<core::int> :sync-for-iterator = t.{core::Iterable::iterator}{core::Iterator<core::int>};
+    for (; :sync-for-iterator.{core::Iterator::moveNext}(){() → core::bool}; ) {
+      core::int x = :sync-for-iterator.{core::Iterator::current}{core::int};
+      {}
+    }
+  }
+  {
+    synthesized core::Iterator<core::int> :sync-for-iterator##1 = t.{core::Iterable::iterator}{core::Iterator<core::int>};
+    for (; :sync-for-iterator##1.{core::Iterator::moveNext}(){() → core::bool}; ) {
+      final core::int #t4 = :sync-for-iterator##1.{core::Iterator::current}{core::int};
+      {
+        hoisted core::int x##1;
+        {
+          final synthesized core::int #0#0 = #t4;
+          x##1 = #0#0;
+        }
+      }
+    }
+  }
+}
+static method patterns<L extends core::List<core::int>, M extends core::Map<core::String, core::int>>(self::patterns::L l, self::patterns::M m) → void {
+  hoisted has-declared-initializer core::int a;
+  {
+    final synthesized self::patterns::L #0#0 = l;
+    final const synthesized core::int #0#2 = #C1;
+    if(!(#0#0.{core::List::length}{core::int} =={core::num::==}{(core::Object) → core::bool} #C1 && (let final dynamic #t5 = a = #0#0.{core::List::[]}(0){(core::int) → core::int} in true)))
+      throw{for-error-handling} new core::StateError::•("Pattern matching error");
+  }
+  hoisted has-declared-initializer core::int b;
+  {
+    final synthesized self::patterns::M #1#0 = m;
+    synthesized core::int? #1#3;
+    synthesized core::bool #1#3#isSet = false;
+    final const synthesized core::String #1#1 = #C2;
+    if(!((!((#1#3#isSet ?{core::int?} #1#3 : let final dynamic #t6 = #1#3#isSet = true in #1#3 = #1#0.{core::Map::[]}(#C2){(core::Object?) → core::int?}) == null) || null is core::int && #1#0.{core::Map::containsKey}(#C2){(core::Object?) → core::bool}) && (let final dynamic #t7 = b = let core::int? #t8 = #1#3#isSet ?{core::int?} #1#3 : let final dynamic #t9 = #1#3#isSet = true in #1#3 = #1#0.{core::Map::[]}(#C2){(core::Object?) → core::int?} in #t8 == null ?{core::int} #t8 as{Unchecked} core::int : #t8{core::int} in true)))
+      throw{for-error-handling} new core::StateError::•("Pattern matching error");
+  }
+}
+static method setOrMap<S extends core::Set<core::int>, I extends core::Iterable<core::int>, M extends core::Map<core::String, core::int>>(self::setOrMap::S? s, self::setOrMap::I? i, self::setOrMap::M? m) → void {
+  core::Set<dynamic> s2 = let final self::setOrMap::S? #t10 = s in #t10 == null ?{core::Set<dynamic>} block {
+    final core::Set<dynamic> #t11 = new _co::_Set::•<dynamic>();
+  } =>#t11 : #t10{self::setOrMap::S};
+  core::Object i2 = let final self::setOrMap::I? #t12 = i in #t12 == null ?{core::Object} block {
+    final core::Set<dynamic> #t13 = new _co::_Set::•<dynamic>();
+  } =>#t13 : #t12{self::setOrMap::I};
+  core::Map<dynamic, dynamic> m2 = let final self::setOrMap::M? #t14 = m in #t14 == null ?{core::Map<dynamic, dynamic>} <dynamic, dynamic>{} : #t14{self::setOrMap::M};
+}
+static method main() → dynamic {}
+
+constants  {
+  #C1 = 1
+  #C2 = "key"
+}
+
+Extra constant evaluation status:
+Evaluated: LogicalExpression @ org-dartlang-testcase:///issue65134.dart:49:13 -> BoolConstant(false)
+Extra constant evaluation: evaluated: 134, effectively constant: 1

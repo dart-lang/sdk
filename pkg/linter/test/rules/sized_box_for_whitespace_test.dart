@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -19,6 +20,29 @@ class SizedBoxForWhitespaceTest extends LintRuleTest {
 
   @override
   String get lintRule => LintNames.sized_box_for_whitespace;
+
+  test_annotation() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+@Container(width: 1, height: 1)
+void f() {}
+''',
+      [error(diag.constWithNonConst, 41, 30)],
+    );
+  }
+
+  test_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+Container f() => .[!new!](
+  height: 10,
+  child: Row(),
+);
+''');
+  }
 
   test_hasChild() async {
     await assertNoDiagnostics(r'''

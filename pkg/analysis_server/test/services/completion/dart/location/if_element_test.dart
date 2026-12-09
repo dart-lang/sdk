@@ -43,17 +43,17 @@ f() => [if (true) 1 else ^];
 ''');
     assertResponse(r'''
 suggestions
+  if
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
     kind: keyword
-  if
+  const
     kind: keyword
   for
-    kind: keyword
-  const
     kind: keyword
   switch
     kind: keyword
@@ -70,11 +70,11 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }
@@ -110,6 +110,8 @@ void f(int i, int j) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -117,8 +119,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -139,23 +139,27 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }
 
   Future<void> test_afterThen_beforeEnd() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f(int i) {
   [if (true) i ^];
 }
 ''');
     assertResponse(r'''
+location: ifElementAfterThen
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -163,8 +167,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -183,6 +185,8 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -190,8 +194,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -210,6 +212,8 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -217,8 +221,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -237,6 +239,8 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   null
@@ -244,8 +248,6 @@ suggestions
   true
     kind: keyword
   const
-    kind: keyword
-  else
     kind: keyword
   for
     kind: keyword
@@ -256,13 +258,43 @@ suggestions
 ''');
   }
 
-  Future<void> test_test_afterThen_beforeEnd_partial() async {
+  Future<void> test_location_afterComma() async {
+    printerConfiguration.withLocationName = true;
     await computeSuggestions('''
 void f() {
-  [if (true) 1 e^];
+  [if (true) 1, ^];
 }
 ''');
     assertResponse(r'''
+location: listLiteralElement
+suggestions
+  const
+    kind: keyword
+  if
+    kind: keyword
+  false
+    kind: keyword
+  for
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
+  /// Typing `e` after a comma is a new element, not a partial `else`.
+  Future<void> test_location_afterComma_partial() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [if (true) 1, e^];
+}
+''');
+    assertResponse(r'''
+location: listLiteralElement
 replacement
   left: 1
 suggestions
@@ -270,7 +302,77 @@ suggestions
     kind: keyword
   true
     kind: keyword
+''');
+  }
+
+  /// A missing comma should not leak `IfElement_afterThen` into the next `if`.
+  Future<void> test_location_inFollowingIfElement_missingComma() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [
+    if (true) 1
+    if (false) ^
+  ];
+}
+''');
+    assertResponse(r'''
+location: ifElementThenElement
+suggestions
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  const
+    kind: keyword
+  for
+    kind: keyword
+  if
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
+  /// Typing at the end of `then` (no space) stays in `IfElement_thenElement`.
+  Future<void> test_location_inThen_partial() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [if (true) e^];
+}
+''');
+    assertResponse(r'''
+location: ifElementThenElement
+replacement
+  left: 1
+suggestions
+  false
+    kind: keyword
+  true
+    kind: keyword
+''');
+  }
+
+  Future<void> test_test_afterThen_beforeEnd_partial() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  [if (true) 1 e^];
+}
+''');
+    assertResponse(r'''
+location: ifElementAfterThen
+replacement
+  left: 1
+suggestions
   else
+    kind: keyword
+  false
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -291,11 +393,40 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
     kind: keyword
+''');
+  }
+
+  Future<void> test_location_afterThen() async {
+    printerConfiguration.withLocationName = true;
+    await computeSuggestions('''
+void f() {
+  <int, int>{if (true) 1: 2 ^};
+}
+''');
+    assertResponse(r'''
+location: ifElementAfterThen
+suggestions
   else
+    kind: keyword
+  false
+    kind: keyword
+  null
+    kind: keyword
+  true
+    kind: keyword
+  const
+    kind: keyword
+  for
+    kind: keyword
+  if
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -316,11 +447,11 @@ void f(int i) {
 replacement
   left: 1
 suggestions
+  else
+    kind: keyword
   false
     kind: keyword
   true
-    kind: keyword
-  else
     kind: keyword
 ''');
   }

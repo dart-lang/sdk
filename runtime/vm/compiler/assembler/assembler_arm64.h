@@ -567,6 +567,7 @@ class Assembler : public AssemblerBase {
   void Breakpoint() override { brk(0); }
 
   void StoreStoreFence() override { dmb_ishst(); }
+  void ReadReadFence() override { dmb_ishld(); }
 
   void SetPrologueOffset() {
     if (prologue_offset_ == -1) {
@@ -1285,6 +1286,7 @@ class Assembler : public AssemblerBase {
 
   void dmb_ish() { Emit(kDMB_ISH); }
   void dmb_ishst() { Emit(kDMB_ISHST); }
+  void dmb_ishld() { Emit(kDMB_ISHLD); }
 
   // Double floating point.
   bool fmovdi(VRegister vd, double immd) {
@@ -1461,6 +1463,9 @@ class Assembler : public AssemblerBase {
   void vmuld(VRegister vd, VRegister vn, VRegister vm) {
     EmitSIMDThreeSameOp(VMULD, vd, vn, vm);
   }
+  void vmulw(VRegister vd, VRegister vn, VRegister vm) {
+    EmitSIMDThreeSameOp(VMULW, vd, vn, vm);
+  }
   void vdivs(VRegister vd, VRegister vn, VRegister vm) {
     EmitSIMDThreeSameOp(VDIVS, vd, vn, vm);
   }
@@ -1524,8 +1529,10 @@ class Assembler : public AssemblerBase {
   void vnot(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VNOT, vd, vn); }
   void vabss(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VABSS, vd, vn); }
   void vabsd(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VABSD, vd, vn); }
+  void vabsw(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VABSW, vd, vn); }
   void vnegs(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VNEGS, vd, vn); }
   void vnegd(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VNEGD, vd, vn); }
+  void vnegw(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VNEGW, vd, vn); }
   void vsqrts(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VSQRTS, vd, vn); }
   void vsqrtd(VRegister vd, VRegister vn) { EmitSIMDTwoRegOp(VSQRTD, vd, vn); }
   void vrecpes(VRegister vd, VRegister vn) {

@@ -2286,6 +2286,11 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleSwitchExpressionCaseArrow(Token arrow) {
+    listener?.handleSwitchExpressionCaseArrow(arrow);
+  }
+
+  @override
   void handleSwitchExpressionCasePattern(Token token) {
     listener?.handleSwitchExpressionCasePattern(token);
   }

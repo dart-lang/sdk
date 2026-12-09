@@ -2692,13 +2692,11 @@ class CodeSerializationCluster : public SerializationCluster {
   // there is no way to identify which specific Code object (out of those
   // which point to the specific instructions range) actually corresponds
   // to a particular frame.
-  static int CompareCodeOrderInfo(CodeOrderInfo const* a,
-                                  CodeOrderInfo const* b) {
-    if (a->not_discarded < b->not_discarded) return -1;
-    if (a->not_discarded > b->not_discarded) return 1;
-    if (a->instructions_id < b->instructions_id) return -1;
-    if (a->instructions_id > b->instructions_id) return 1;
-    return 0;
+  static bool CompareCodeOrderInfo(CodeOrderInfo const& a,
+                                   CodeOrderInfo const& b) {
+    if (a.not_discarded < b.not_discarded) return true;
+    if (a.not_discarded > b.not_discarded) return false;
+    return a.instructions_id < b.instructions_id;
   }
 
   static void Insert(Serializer* s,
@@ -5485,8 +5483,8 @@ class TypeParameterSerializationCluster
   void WriteTypeParameter(Serializer* s, TypeParameterPtr type) {
     AutoTraceObject(type);
     WriteFromTo(type);
-    s->Write<uint16_t>(type->untag()->base_);
-    s->Write<uint16_t>(type->untag()->index_);
+    s->Write<uint16_t>(type->untag()->index_in_owner_);
+    s->Write<uint16_t>(type->untag()->index_in_tav_);
     ASSERT(Utils::IsUint(8, type->untag()->flags()));
     s->Write<uint8_t>(type->untag()->flags());
   }
@@ -5518,8 +5516,8 @@ class TypeParameterDeserializationCluster
                                      TypeParameter::InstanceSize(),
                                      mark_canonical, is_deeply_immutable());
       d.ReadFromTo(type);
-      type->untag()->base_ = d.Read<uint16_t>();
-      type->untag()->index_ = d.Read<uint16_t>();
+      type->untag()->index_in_owner_ = d.Read<uint16_t>();
+      type->untag()->index_in_tav_ = d.Read<uint16_t>();
       type->untag()->set_flags(d.Read<uint8_t>());
     }
   }
@@ -7675,9 +7673,18 @@ class UnitSerializationRoots : public SerializationRoots {
       CodePtr code = static_cast<CodePtr>(deferred_object->ptr());
       ASSERT(s->RefId(code) == (start_index + i));
       ASSERT(!Code::IsDiscarded(code));
+      if (s->profile_writer() != nullptr) {
+        // The code is a base object, so make it a root in the profile to keep
+        // its instructions reachable.
+        s->profile_writer()->AddRoot(s->GetProfileId(code), "deferred-code");
+      }
+      Serializer::WritingObjectScope scope(
+          s, "Code", code,
+          CodeSerializationCluster::MakeDisambiguatedCodeName(s, code));
       s->WriteInstructions(code->untag()->instructions_,
                            code->untag()->unchecked_offset_, code, false);
-      s->WriteRootRef(code->untag()->code_source_map_, "deferred-code");
+      s->WriteRootRef(code->untag()->code_source_map_,
+                      "deferred-code-source-map");
     }
 
     ObjectPoolPtr pool =
@@ -8057,8 +8064,8 @@ bool Serializer::CreateArtificialNodeIfNeeded(ObjectPtr obj) {
         if (ObjectPool::TypeBits::decode(bits) ==
             ObjectPool::EntryType::kTaggedObject) {
           auto const elem = pool->untag()->data()[i].raw_obj_;
-          // Elements should be reachable from the global object pool.
-          ASSERT(HasRef(elem));
+          // Elements may be unreachable if the pool belongs to code in
+          // another loading unit, so artificial nodes may be needed for them.
           links.Add({elem, V8SnapshotProfileWriter::Reference::Element(i)});
         }
       }
@@ -8142,8 +8149,22 @@ bool Serializer::CreateArtificialNodeIfNeeded(ObjectPtr obj) {
       type = "Mint";
       break;
     }
+    case kClosureCid: {
+      type = "Closure";
+      auto const closure = Closure::RawCast(obj);
+      links.Add({closure->untag()->function(),
+                 V8SnapshotProfileWriter::Reference::Property("function_")});
+      break;
+    }
     default:
-      FATAL("Request to create artificial node for object with cid %d", cid);
+      // Other canonical instances can also appear in weakened constant hash
+      // tables, so only internal VM objects are unexpected here.
+      if (IsInternalOnlyClassId(cid)) {
+        FATAL("Request to create artificial node for object with cid %d", cid);
+      }
+      type = String::ToCString(
+          thread(), isolate_group()->class_table()->At(cid)->untag()->name());
+      break;
   }
 
   id = AssignArtificialRef(obj);
@@ -8656,11 +8677,8 @@ void Serializer::PrepareInstructions(
 
     // Sort stack maps by usage so that most commonly used stack maps are
     // together at the start of the Data object.
-    stack_maps.Sort([](StackMapInfo* const* a, StackMapInfo* const* b) {
-      if ((*a)->use_count < (*b)->use_count) return 1;
-      if ((*a)->use_count > (*b)->use_count) return -1;
-      return 0;
-    });
+    stack_maps.Sort(
+        [](auto& a, auto& b) { return a->use_count > b->use_count; });
 
     // Build Data object.
     MallocWriteStream pc_mapping(4 * KB);
@@ -8956,17 +8974,6 @@ void Serializer::WriteVersionAndFeatures() {
 }
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
-static int CompareClusters(SerializationCluster* const* a,
-                           SerializationCluster* const* b) {
-  if ((*a)->size() > (*b)->size()) {
-    return -1;
-  } else if ((*a)->size() < (*b)->size()) {
-    return 1;
-  } else {
-    return 0;
-  }
-}
-
 #define CID_CLUSTER(Type)                                                      \
   reinterpret_cast<Type##SerializationCluster*>(clusters_by_cid_[k##Type##Cid])
 
@@ -9374,7 +9381,8 @@ void Serializer::PrintSnapshotSizes() {
       clusters_by_size.Add(new (zone_) FakeSerializationCluster(
           "InstructionsTable", instructions_table_len_, 0, memory_size));
     }
-    clusters_by_size.Sort(CompareClusters);
+    clusters_by_size.Sort(
+        [](auto& a, auto& b) { return a->size() > b->size(); });
     double total_size =
         static_cast<double>(bytes_written() + GetDataSize() + text_size);
     double cumulative_fraction = 0.0;

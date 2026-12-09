@@ -2,20 +2,15 @@ library;
 //
 // Problems in library:
 //
-// pkg/front_end/testcases/general/part_with_library_directive_part1.dart:5:1: Error: A part cannot have a library directive.
-// Try removing the library directive.
-// library;
-// ^
-//
-// pkg/front_end/testcases/general/part_with_library_directive_part2.dart:6:1: Error: The part-of directive must be the only directive in a part.
+// pkg/front_end/testcases/general/part_with_library_directive_part1.dart:6:1: Error: The part-of directive must be the only directive in a part.
 // Try removing the other directives, or moving them to the library for which this is a part.
+// part of 'part_with_library_directive.dart';
+// ^^^^
+//
+// pkg/front_end/testcases/general/part_with_library_directive_part2.dart:6:1: Error: A part can't have a library directive.
+// Try removing the library directive.
 // library;
 // ^^^^^^^
-//
-// pkg/front_end/testcases/general/part_with_library_directive_part2.dart:6:1: Error: A part cannot have a library directive.
-// Try removing the library directive.
-// library;
-// ^
 //
 import self as self;
 

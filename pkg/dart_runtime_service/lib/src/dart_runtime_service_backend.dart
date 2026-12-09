@@ -30,6 +30,10 @@ abstract class DartRuntimeServiceBackend<IM extends IsolateManager> {
   /// Adds support for expression evaluation if non-null.
   ExpressionEvaluator? get expressionEvaluator => null;
 
+  /// Stream IDs for which [EventStreamManager] automatically records and
+  /// replays event history.
+  Set<String> get historyStreams => const <String>{};
+
   /// Used by [DartRuntimeService] to create a [ClientManager].
   ///
   /// Backend implementations should override this method and return their own
@@ -53,7 +57,7 @@ abstract class DartRuntimeServiceBackend<IM extends IsolateManager> {
   /// initializing.
   ///
   /// The backend should not expect for this to be invoked more than once.
-  Future<void> onServiceReady(DartRuntimeService service);
+  Future<void> onServiceReady(DartRuntimeService service) async {}
 
   /// Invoked by the [DartRuntimeService] when the service is shutting down,
   /// allowing for the backend to clean up its state.
@@ -66,18 +70,18 @@ abstract class DartRuntimeServiceBackend<IM extends IsolateManager> {
   /// shutting down.
   ///
   /// This is always invoked immediately before [shutdown].
-  Future<void> clearState();
+  Future<void> clearState() async {}
 
   /// Invoked by the [DartRuntimeService] when the service's server has
   /// started.
   ///
   /// When [startServer] returns a non-null [Uri], [DartRuntimeService.uri] and
   /// [DartRuntimeService.httpUri] are populated before this method is invoked.
-  Future<void> onServerStarted();
+  Future<void> onServerStarted() async {}
 
   /// Invoked by the [DartRuntimeService] when the service's server has
   /// shutdown.
-  Future<void> onServerShutdown();
+  Future<void> onServerShutdown() async {}
 
   /// Invoked when [EventStreamManager.streamListen] is called and the first
   /// client has subscribed to [streamId].
@@ -90,16 +94,14 @@ abstract class DartRuntimeServiceBackend<IM extends IsolateManager> {
   /// `streamListen` request.
   ///
   /// Returns true when the stream was successfully listened to.
-  FutureOr<bool> onStreamListen({
+  Future<bool> onStreamListen({
     required String streamId,
     required Map<String, Object?> params,
-  }) {
-    return true;
-  }
+  }) async => true;
 
   /// Invoked when [EventStreamManager.streamCancel] is called and there are no
   /// more clients listening to [streamId].
-  FutureOr<void> onStreamCancel({required String streamId}) {}
+  Future<void> onStreamCancel({required String streamId}) async {}
 
   /// Invoked when a client subscribes to [streamId].
   ///
@@ -109,11 +111,11 @@ abstract class DartRuntimeServiceBackend<IM extends IsolateManager> {
   /// [client] is already subscribed to [streamId] when this is invoked, so
   /// events may be delivered to [client] before the returned future
   /// completes. Implementations should not throw.
-  FutureOr<void> onClientSubscribe(
+  Future<void> onClientSubscribe(
     Client client,
     String streamId, {
     Map<String, Object?> params = const <String, Object?>{},
-  }) {}
+  }) async {}
 
   /// Invoked when a client unsubscribes from [streamId].
   void onClientUnsubscribe(Client client, String streamId) {}
@@ -138,7 +140,7 @@ abstract class DartRuntimeServiceBackend<IM extends IsolateManager> {
   /// Starts the server for this [DartRuntimeService], returning the base
   /// [Uri] if the backend binds an addressable server, or `null` if the
   /// backend does not expose a server URI (e.g., when clients connect via
-  /// [DartRuntimeService.addArtificialClient]).
+  /// [DartRuntimeService.addClient]).
   ///
   /// Backends running on `dart:io` can mix in `DartRuntimeServiceIoBackend`
   /// from `package:dart_runtime_service/dart_runtime_service_io.dart` to bind

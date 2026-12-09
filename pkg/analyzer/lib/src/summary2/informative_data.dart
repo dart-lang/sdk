@@ -642,14 +642,15 @@ class _InfoBuilder {
       lineStarts: unit.lineInfo.lineStarts,
       libraryName: _buildLibraryName(firstLibraryDirective),
       libraryConstantOffsets: _buildConstantOffsets(
-        metadata: unit.directives.firstOrNull?.metadata,
+        metadata:
+            (firstLibraryDirective ?? unit.directives.firstOrNull)?.metadata,
       ),
       directiveConstantOffsets: _buildConstantOffsets(
         importDirectives: rawImports,
         exportDirectives: rawExports,
         partDirectives: rawParts,
       ),
-      docComment: _getDocumentationComment(unit.directives.firstOrNull),
+      docComment: _getDocumentationComment(firstLibraryDirective),
       imports: imports,
       exports: exports,
       parts: parts,
@@ -1659,8 +1660,9 @@ class _InfoUnit {
   final List<int> lineStarts;
   final _InfoLibraryName libraryName;
 
-  /// The offsets of the tokens of the annotations of the first directive,
-  /// which are the annotations of the library.
+  /// The offsets of the tokens of the annotations of the library, which are
+  /// the annotations of the first `library` directive, or of the first
+  /// directive when there is no `library` directive.
   final Uint32List libraryConstantOffsets;
 
   /// The offsets of the tokens of the annotations of imports, exports, and
@@ -1889,7 +1891,7 @@ class _OffsetsApplier extends _OffsetsAstVisitor {
 
   void _applyToEnumConstantInitializer(FieldFragmentImpl fragment) {
     var initializer = fragment.constantInitializer2;
-    if (initializer is ConstructorInvocationImpl) {
+    if (initializer is TypeQualifiedConstructorInvocationImpl) {
       initializer.constructorReference.typeReference.typeArguments?.accept2(
         this,
       );
@@ -2006,13 +2008,6 @@ abstract class _OffsetsAstVisitor extends RecursiveAstVisitor2<void> {
     _tokenOrNull(node.fieldName2);
     _tokenOrNull(node.equals);
     visitReplaceable(node.expression2);
-  }
-
-  @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    _tokenOrNull(node.keyword);
-    node.constructorReference.accept2(this);
-    node.argumentList.accept2(this);
   }
 
   @override
@@ -2446,6 +2441,15 @@ abstract class _OffsetsAstVisitor extends RecursiveAstVisitor2<void> {
     _tokenOrNull(node.leftBracket);
     _tokenOrNull(node.rightBracket);
     super.visitTypeArgumentList(node);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    _tokenOrNull(node.keyword);
+    node.constructorReference.accept2(this);
+    node.argumentList.accept2(this);
   }
 
   @override

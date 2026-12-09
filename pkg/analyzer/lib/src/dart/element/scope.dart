@@ -217,10 +217,6 @@ class ImportsTracking {
 class ImportsTrackingOfPrefix {
   final PrefixScope scope;
 
-  /// Key: an element.
-  /// Value: the imports that provide the element.
-  final Map<Element, List<LibraryImportImpl>> _elementImports = {};
-
   /// Key: an import.
   /// Value: used elements imported from the import.
   final Map<LibraryImportImpl, Set<Element>> importToUsedElements = {};
@@ -241,9 +237,7 @@ class ImportsTrackingOfPrefix {
   /// We set it temporarily to `false` while resolving combinators.
   bool active = true;
 
-  new({required this.scope}) {
-    _buildElementToImportsMap();
-  }
+  new({required this.scope});
 
   /// The elements that are used from [import].
   Set<Element> elementsOf(LibraryImportImpl import) {
@@ -264,11 +258,18 @@ class ImportsTrackingOfPrefix {
     var importedLibrary = import.importedLibrary!;
     var elementFactory = importedLibrary.internal.elementFactory;
 
-    for (var entry in importedLibrary.exportEntries) {
-      var element = elementFactory.elementOfReference3(entry.reference);
+    for (var element in accessedElements) {
+      var name = element.lookupName;
+      if (name == null) {
+        continue;
+      }
 
-      // Check only accessed elements.
-      if (!accessedElements.contains(element)) {
+      var entry = importedLibrary.exportEntryIndex[name];
+      if (entry == null) {
+        continue;
+      }
+
+      if (elementFactory.elementOfReference3(entry.reference) != element) {
         continue;
       }
 
@@ -286,7 +287,7 @@ class ImportsTrackingOfPrefix {
     return importToAccessedElements2[import] = result;
   }
 
-  void lookupResult(Element? element) {
+  void lookupResult(Element? element, _ImportedName importedName) {
     if (!active) {
       return;
     }
@@ -299,42 +300,34 @@ class ImportsTrackingOfPrefix {
       return;
     }
 
-    // SAFETY: if we have `element`, it is from a local import.
-    var imports = _elementImports[element]!;
-    for (var import in imports) {
-      (importToUsedElements[import] ??= {}).add(element);
-    }
+    _addUsed(element, importedName);
   }
 
   /// Records that [element] is used, and returns whether any import of
   /// this scope provides it.
   bool notifyExtensionUsed(ExtensionElement element) {
-    var imports = _elementImports[element];
-    if (imports == null) {
+    var name = element.name;
+    if (name == null) {
       return false;
     }
-    for (var import in imports) {
-      (importToUsedElements[import] ??= {}).add(element);
-    }
-    return true;
+    return _addUsed(element, scope._importedName(name));
   }
 
   void notifyPrefixUsedWithoutName() {
     hasPrefixUsedWithoutName = true;
   }
 
-  void _buildElementToImportsMap() {
-    for (var import in scope._importElements) {
-      var importedLibrary = import.importedLibrary!;
-      var elementFactory = importedLibrary.internal.elementFactory;
-      var combinators = import.combinators.build();
-      for (var entry in importedLibrary.exportEntries) {
-        if (combinators.allows(entry.name)) {
-          var element = elementFactory.elementOfReference3(entry.reference);
-          (_elementImports[element] ??= []).add(import);
-        }
+  /// Records that [element] is used from each import that supplies it as
+  /// [importedName], and returns whether there is any such import.
+  bool _addUsed(Element element, _ImportedName importedName) {
+    var isSupplied = false;
+    for (var supplier in importedName.suppliers) {
+      if (supplier.element == element) {
+        (importToUsedElements[supplier.import] ??= {}).add(element);
+        isSupplied = true;
       }
     }
+    return isSupplied;
   }
 }
 
@@ -476,8 +469,8 @@ class LibraryFragmentScope with _FileImportsScope implements Scope {
 
     return _extensions = {
       ..._libraryFragment.library.libraryDeclarations.extensions,
-      ..._noPrefixScope._extensions,
-      for (var prefix in _prefixElements.values) ...prefix.scope._extensions,
+      ..._noPrefixScope.extensions,
+      for (var prefix in _prefixElements.values) ...prefix.scope.extensions,
       ...?_enclosingScope?.accessibleExtensions,
     }.toFixedList();
   }
@@ -640,11 +633,14 @@ class PrefixScope implements Scope {
   final List<LibraryImportImpl> _importElements = [];
   final List<LibraryElementImpl> _importedLibraries = [];
 
-  final Map<String, Element> _getters = {};
-  final Map<String, Element> _setters = {};
-  Set<String>? _settersFromDeprecatedExport;
-  Set<String>? _gettersFromDeprecatedExport;
-  final Set<ExtensionElement> _extensions = {};
+  /// The combinators of [_importElements], at the same indexes.
+  final List<List<Combinator>> _importCombinators = [];
+
+  /// The names that were resolved in the imports, on first use, including
+  /// the names that the imports don't provide.
+  final Map<String, _ImportedName> _importedNames = {};
+
+  Set<ExtensionElement>? _extensions;
   LibraryElement? _deferredLibrary;
 
   ImportsTrackingOfPrefix? _importsTracking;
@@ -659,7 +655,6 @@ class PrefixScope implements Scope {
     required List<LibraryImportImpl> libraryImports,
     required PrefixElement? prefix,
   }) : _prefixElement = prefix {
-    var elementFactory = libraryElement.session.elementFactory;
     for (var import in libraryImports) {
       var importedUri = import.uri;
       if (importedUri is DirectiveUriWithLibraryImpl &&
@@ -667,15 +662,7 @@ class PrefixScope implements Scope {
         _importElements.add(import);
         var importedLibrary = importedUri.library;
         _importedLibraries.add(importedLibrary);
-        var combinators = import.combinators.build();
-        for (var entry in importedLibrary.exportEntries) {
-          if (combinators.allows(entry.name)) {
-            var element = elementFactory.elementOfReference3(entry.reference);
-            if (_shouldAdd(importedLibrary, element)) {
-              _add(element, importedLibrary.isFromDeprecatedExport(entry));
-            }
-          }
-        }
+        _importCombinators.add(import.combinators.build());
         if (import.prefix case var importPrefix?) {
           if (importPrefix.isDeferred) {
             _deferredLibrary ??= importedLibrary;
@@ -683,6 +670,35 @@ class PrefixScope implements Scope {
         }
       }
     }
+  }
+
+  /// The extensions that the imports of this scope provide.
+  Set<ExtensionElement> get extensions {
+    if (_extensions case var extensions?) {
+      return extensions;
+    }
+
+    var extensions = <ExtensionElement>{};
+    var elementFactory = libraryElement.session.elementFactory;
+    for (var i = 0; i < _importElements.length; i++) {
+      var importedLibrary = _importedLibraries[i];
+      var combinators = _importCombinators[i];
+      for (var entry in importedLibrary.exportEntryIndex.extensions) {
+        if (combinators.allows(entry.name)) {
+          var element = elementFactory.elementOfReference3(entry.reference);
+          if (element is ExtensionElementImpl &&
+              _shouldAdd(importedLibrary, element)) {
+            extensions.add(element);
+          }
+        }
+      }
+    }
+    return _extensions = extensions;
+  }
+
+  /// The imports of this scope, then those of [parent].
+  List<LibraryImportImpl> get imports {
+    return [..._importElements, ...?parent?.imports];
   }
 
   /// The libraries imported into this scope, and into [parent].
@@ -764,18 +780,17 @@ class PrefixScope implements Scope {
 
     _recordLookupRequirement(id);
 
-    var getter = _getters[id];
-    var setter = _setters[id];
+    var importedName = _importedName(id);
+    var getter = importedName.getter;
+    var setter = importedName.setter;
     if (getter != null || setter != null) {
-      _importsTracking?.lookupResult(getter);
-      _importsTracking?.lookupResult(setter);
+      _importsTracking?.lookupResult(getter, importedName);
+      _importsTracking?.lookupResult(setter, importedName);
       return PrefixScopeLookupResult(
         getter: getter,
         setter: setter,
-        getterIsFromDeprecatedExport:
-            _gettersFromDeprecatedExport?.contains(id) ?? false,
-        setterIsFromDeprecatedExport:
-            _settersFromDeprecatedExport?.contains(id) ?? false,
+        getterIsFromDeprecatedExport: importedName.getterIsFromDeprecatedExport,
+        setterIsFromDeprecatedExport: importedName.setterIsFromDeprecatedExport,
       );
     }
 
@@ -793,61 +808,41 @@ class PrefixScope implements Scope {
     _importsTracking?.notifyPrefixUsedWithoutName();
   }
 
-  void _add(Element element, bool isFromDeprecatedExport) {
-    if (element is SetterElement) {
-      _addTo(
-        element,
-        isFromDeprecatedExport: isFromDeprecatedExport,
-        isSetter: true,
-      );
-    } else {
-      _addTo(
-        element,
-        isFromDeprecatedExport: isFromDeprecatedExport,
-        isSetter: false,
-      );
-      if (element is ExtensionElement) {
-        _extensions.add(element);
-      }
+  /// Adds to [builder] the element that the import at [importIndex] exports
+  /// as [name], and returns it with the import, or returns `null` if there is
+  /// no such element.
+  _ImportedNameSupplier? _addImportedEntry(
+    int importIndex,
+    String name,
+    _ImportedElementBuilder builder,
+  ) {
+    var importedLibrary = _importedLibraries[importIndex];
+    var entry = importedLibrary.exportEntryIndex[name];
+    if (entry == null) {
+      return null;
     }
+
+    var elementFactory = libraryElement.session.elementFactory;
+    var element = elementFactory.elementOfReference3(entry.reference);
+    if (!_shouldAdd(importedLibrary, element)) {
+      return null;
+    }
+
+    builder.add(
+      this,
+      element,
+      isFromDeprecatedExport: importedLibrary.isFromDeprecatedExport(entry),
+    );
+    return _ImportedNameSupplier(
+      import: _importElements[importIndex],
+      element: element,
+    );
   }
 
-  void _addTo(
-    Element element, {
-    required bool isFromDeprecatedExport,
-    required bool isSetter,
-  }) {
-    var map = isSetter ? _setters : _getters;
-    var id = element.displayName;
-    var existing = map[id];
-
-    if (existing == null) {
-      map[id] = element;
-      if (isFromDeprecatedExport) {
-        if (isSetter) {
-          (_settersFromDeprecatedExport ??= {}).add(id);
-        } else {
-          (_gettersFromDeprecatedExport ??= {}).add(id);
-        }
-      }
-      return;
-    }
-
-    var deprecatedSet = isSetter
-        ? _settersFromDeprecatedExport
-        : _gettersFromDeprecatedExport;
-    var wasFromDeprecatedExport = deprecatedSet?.contains(id) ?? false;
-    if (existing == element) {
-      if (wasFromDeprecatedExport && !isFromDeprecatedExport) {
-        deprecatedSet!.remove(id);
-      }
-      return;
-    }
-
-    map[id] = _merge(existing, element);
-    if (wasFromDeprecatedExport) {
-      deprecatedSet!.remove(id);
-    }
+  /// The getter and setter named [id] that the imports of this scope
+  /// (without [parent]) provide, resolved on first use.
+  _ImportedName _importedName(String id) {
+    return _importedNames[id] ??= _resolveImportedName(id);
   }
 
   /// Whether the imports of this scope (without [parent]) provide a getter
@@ -856,7 +851,8 @@ class PrefixScope implements Scope {
   /// Unlike [lookup], this is not a use of an import, so it is not tracked,
   /// and does not record a requirement.
   bool _importsName(String id) {
-    return _getters.containsKey(id) || _setters.containsKey(id);
+    var importedName = _importedName(id);
+    return importedName.getter != null || importedName.setter != null;
   }
 
   Element _merge(Element existing, Element other) {
@@ -890,6 +886,46 @@ class PrefixScope implements Scope {
         id: id,
       );
     }
+  }
+
+  /// Resolves [id] in the imports of this scope.
+  ///
+  /// Use [_importedName], which resolves each name once.
+  _ImportedName _resolveImportedName(String id) {
+    // Setters are looked up by their names without `=`, see [lookup].
+    if (id.endsWith('=')) {
+      return _ImportedName.none;
+    }
+
+    var setterId = '$id=';
+    var getter = _ImportedElementBuilder();
+    var setter = _ImportedElementBuilder();
+    List<_ImportedNameSupplier>? suppliers;
+    for (var i = 0; i < _importElements.length; i++) {
+      // Combinators ignore the trailing `=`, so the same for both.
+      if (!_importCombinators[i].allows(id)) {
+        continue;
+      }
+
+      if (_addImportedEntry(i, id, getter) case var supplier?) {
+        (suppliers ??= []).add(supplier);
+      }
+      if (_addImportedEntry(i, setterId, setter) case var supplier?) {
+        (suppliers ??= []).add(supplier);
+      }
+    }
+
+    if (suppliers == null) {
+      return _ImportedName.none;
+    }
+
+    return _ImportedName(
+      getter: getter.element,
+      setter: setter.element,
+      getterIsFromDeprecatedExport: getter.isFromDeprecatedExport,
+      setterIsFromDeprecatedExport: setter.isFromDeprecatedExport,
+      suppliers: suppliers,
+    );
   }
 
   bool _shouldAdd(LibraryElementImpl importedLibrary, Element element) {
@@ -1105,6 +1141,70 @@ mixin _GettersAndSetters {
       _setters[id] ??= element;
     }
   }
+}
+
+/// Accumulates the element with one name from the imports of a [PrefixScope].
+class _ImportedElementBuilder {
+  Element? element;
+  bool isFromDeprecatedExport = false;
+
+  void add(
+    PrefixScope scope,
+    Element element, {
+    required bool isFromDeprecatedExport,
+  }) {
+    var existing = this.element;
+    if (existing == null) {
+      this.element = element;
+      this.isFromDeprecatedExport = isFromDeprecatedExport;
+      return;
+    }
+
+    if (existing == element) {
+      if (!isFromDeprecatedExport) {
+        this.isFromDeprecatedExport = false;
+      }
+      return;
+    }
+
+    this.element = scope._merge(existing, element);
+    this.isFromDeprecatedExport = false;
+  }
+}
+
+/// The getter and setter with one name from the imports of a [PrefixScope].
+class _ImportedName {
+  static const none = _ImportedName(
+    getter: null,
+    setter: null,
+    getterIsFromDeprecatedExport: false,
+    setterIsFromDeprecatedExport: false,
+    suppliers: [],
+  );
+
+  final Element? getter;
+  final Element? setter;
+  final bool getterIsFromDeprecatedExport;
+  final bool setterIsFromDeprecatedExport;
+
+  /// The imports that supply elements with this name, and their elements,
+  /// before merging conflicting elements.
+  final List<_ImportedNameSupplier> suppliers;
+
+  const new({
+    required this.getter,
+    required this.setter,
+    required this.getterIsFromDeprecatedExport,
+    required this.setterIsFromDeprecatedExport,
+    required this.suppliers,
+  });
+}
+
+class _ImportedNameSupplier {
+  final LibraryImportImpl import;
+  final Element element;
+
+  new({required this.import, required this.element});
 }
 
 extension on LibraryFragmentImpl {

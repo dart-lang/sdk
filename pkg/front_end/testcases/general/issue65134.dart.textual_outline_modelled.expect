@@ -1,0 +1,26 @@
+import 'dart:async';
+
+Future<void> awaitFor<T extends Stream<int>>(T t) async {}
+
+Iterable<int> yieldStarSync<T extends Iterable<int>>(T t) sync* {}
+
+Iterable<int> yieldStarSyncPromoted<T>(T t) sync* {}
+
+Stream<int> yieldStarAsync<T extends Stream<int>>(T t) async* {}
+
+main() {}
+
+void forIn<T extends Iterable<int>>(T t) {}
+
+void inferredYieldStar<T extends Iterable<int>, S extends Stream<int>>(
+  T t,
+  S s,
+) {}
+
+void patterns<L extends List<int>, M extends Map<String, int>>(L l, M m) {}
+
+void setOrMap<
+  S extends Set<int>,
+  I extends Iterable<int>,
+  M extends Map<String, int>
+>(S? s, I? i, M? m) {}

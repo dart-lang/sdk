@@ -265,11 +265,7 @@ class PluginWatcher implements DriverWatcher {
       var folderName = '${contextRoot.root.path}_$pubspecHash';
       var sharedPluginFolder = manager.pluginStateFolder(folderName);
 
-      manager.instrumentationService.logInfo(
-        "Creating shared plugin folder at '${sharedPluginFolder.path}' for "
-        "context root: '${contextRoot.root.path}' group $i",
-      );
-      manager.sessionLogger.logInfo(
+      manager.sessionListener.logInfo(
         "Creating shared plugin folder at '${sharedPluginFolder.path}' for "
         "context root: '${contextRoot.root.path}' group $i",
       );
@@ -290,11 +286,7 @@ class PluginWatcher implements DriverWatcher {
         entrypointFile.writeAsStringSync(newEntrypointContent);
       }
 
-      manager.instrumentationService.logInfo(
-        'Adding ${groupConfigurations.length} analyzer plugins for '
-        "context root: '${contextRoot.root.path}' group $i",
-      );
-      manager.sessionLogger.logInfo(
+      manager.sessionListener.logInfo(
         'Adding ${groupConfigurations.length} analyzer plugins for '
         "context root: '${contextRoot.root.path}' group $i",
       );
@@ -326,19 +318,16 @@ class PluginWatcher implements DriverWatcher {
         groupProtocolConfigurations[dirPath] = pluginMap;
       }
 
-      unawaited(() async {
-        await manager.addPluginToContextRoot(
+      unawaited(
+        manager.addPluginToContextRoot(
           contextRoot,
           sharedPluginFolder.path,
           isLegacyPlugin: false,
-        );
-        var pluginIsolate = manager.pluginIsolates
-            .where((e) => e.pluginId == sharedPluginFolder.path)
-            .firstOrNull;
-        pluginIsolate?.sendRequest(
-          protocol.AnalysisSetConfigurationsParams(groupProtocolConfigurations),
-        );
-      }());
+          configurations: protocol.AnalysisSetConfigurationsParams(
+            groupProtocolConfigurations,
+          ),
+        ),
+      );
     }
     return true;
   }

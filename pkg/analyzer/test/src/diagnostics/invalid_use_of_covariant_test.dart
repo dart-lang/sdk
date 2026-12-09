@@ -30,6 +30,7 @@ Function f = (covariant int x) {};
 
   test_functionType_inFunctionTypedParameterOfInstanceMethod() async {
     await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: remove-old-function-syntax
 class C {
   void m(void p(covariant int)) {}
 //              ^^^^^^^^^

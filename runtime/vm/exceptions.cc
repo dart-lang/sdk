@@ -567,8 +567,19 @@ static void JumpToExceptionHandler(Thread* thread,
   }
   thread->set_active_stacktrace(stacktrace_object);
   thread->set_resume_pc(remapped_pc);
+  uword clear_lazy_deopts_below =
+      clear_deopt ? frame_pointer + 1 : frame_pointer;
+#if defined(DART_DYNAMIC_MODULES)
+  // An interpreted handler is found before reaching any entry frame, so no
+  // compiled frames are unwound. Its frame pointer is on the interpreter
+  // stack, so it cannot be compared with those of compiled frames.
+  Interpreter* interpreter = thread->interpreter();
+  if (interpreter != nullptr && interpreter->HasFrame(frame_pointer)) {
+    clear_lazy_deopts_below = 0;
+  }
+#endif  // defined(DART_DYNAMIC_MODULES)
   Exceptions::JumpToFrame(thread, run_exception_pc, stack_pointer,
-                          frame_pointer, clear_deopt);
+                          frame_pointer, clear_lazy_deopts_below);
 }
 
 NO_SANITIZE_SAFE_STACK  // This function manipulates the safestack pointer.
@@ -576,12 +587,10 @@ NO_SANITIZE_SAFE_STACK  // This function manipulates the safestack pointer.
                                  uword program_counter,
                                  uword stack_pointer,
                                  uword frame_pointer,
-                                 bool clear_deopt_at_target) {
+                                 uword clear_lazy_deopts_below) {
   ASSERT(thread->execution_state() == Thread::kThreadInVM);
 
-  const uword fp_for_clearing =
-      (clear_deopt_at_target ? frame_pointer + 1 : frame_pointer);
-  ClearLazyDeopts(thread, fp_for_clearing);
+  ClearLazyDeopts(thread, clear_lazy_deopts_below);
 
   // Prepare for unwinding frames by destroying all the stack resources
   // in the previous frames.

@@ -57,6 +57,19 @@ class C {
 ''');
   }
 
+  test_field_closed_cascadeOnThis() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+class C {
+  IOSink sink = File('').openWrite();
+
+  void m() {
+    this..sink.close();
+  }
+}
+''');
+  }
+
   test_field_closed_explicitThis() async {
     await assertNoDiagnostics(r'''
 import 'dart:io';
@@ -90,7 +103,35 @@ class C {
 ''');
   }
 
+  test_field_initializedFromExistingSink_notClosed_cascadeOnThis() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+class C {
+  // ignore: unused_field
+  late IOSink _sink;
+
+  void m(IOSink sink) {
+    this.._sink = sink;
+  }
+}
+''');
+  }
+
   test_field_initializedFromExistingSink_notClosed_explicitThis() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+class C {
+  // ignore: unused_field
+  late IOSink _sink;
+
+  void m(IOSink sink) {
+    this._sink = sink;
+  }
+}
+''');
+  }
+
+  test_field_initializedFromExistingSink_notClosed_explicitThis_fieldFormalParameter() async {
     await assertNoDiagnostics(r'''
 import 'dart:io';
 class C {
@@ -101,6 +142,20 @@ class C {
 
   void m(IOSink sink) {
     this._sink = sink;
+  }
+}
+''');
+  }
+
+  test_field_initializedFromExistingSink_notClosed_parenthesizedThis() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+class C {
+  // ignore: unused_field
+  late IOSink _sink;
+
+  void m(IOSink sink) {
+    (this)._sink = sink;
   }
 }
 ''');
@@ -208,6 +263,76 @@ class C(var IOSink _sink) {
 ''');
   }
 
+  test_field_sameNameAsAssignedProperty_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:io';
+class A {
+  IOSink [!sink = File('').openWrite()!];
+}
+class B {
+  IOSink? sink;
+}
+void f(B b, IOSink other) {
+  b..sink = other;
+}
+''');
+  }
+
+  test_field_sameNameAsAssignedProperty_parenthesizedReceiver() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:io';
+class A {
+  IOSink [!sink = File('').openWrite()!];
+}
+class B {
+  IOSink? sink;
+}
+void f(B b, IOSink other) {
+  (b).sink = other;
+}
+''');
+  }
+
+  test_field_sameNameAsAssignedProperty_simpleReceiver() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:io';
+class A {
+  IOSink [!sink = File('').openWrite()!];
+}
+class B {
+  IOSink? sink;
+}
+void f(B b, IOSink other) {
+  b.sink = other;
+}
+''');
+  }
+
+  test_localVariable_assigned_compound() async {
+    await assertNoDiagnostics(r'''
+void f(S other) {
+  var sink = S();
+  sink += other;
+}
+class S implements Sink<int> {
+  @override
+  void close() {}
+  S operator +(Object other) => this;
+}
+''');
+  }
+
+  test_localVariable_assigned_ifNull() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+void f(IOSink? other) {
+  IOSink? sink = g();
+  sink ??= other;
+}
+IOSink? g() => null;
+''');
+  }
+
   test_localVariable_closed() async {
     await assertNoDiagnostics(r'''
 import 'dart:io';
@@ -215,6 +340,34 @@ void f() {
   IOSink sink = File('').openWrite();
   sink.close();
 }
+''');
+  }
+
+  test_localVariable_closed_inInitializer_cascade() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+void f() {
+  var sink = File('').openWrite()..close();
+  sink.toString();
+}
+''');
+  }
+
+  test_localVariable_closed_inInitializer_importPrefixed() async {
+    // Known false negative: the unrelated `prefix.close()` is matched by
+    // name, so the unclosed `sink` is not reported.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    newFile('$testPackageLibPath/a.dart', r'''
+int close() => 0;
+''');
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+import 'a.dart' as prefix;
+void f() {
+  var sink = g(prefix.close());
+  sink.toString();
+}
+IOSink g(int i) => throw 0;
 ''');
   }
 
@@ -235,6 +388,70 @@ class C {
     IOSink sink = File(filename).openWrite();
     return sink;
   }
+}
+''');
+  }
+
+  test_localVariable_passedToCascadeMethod() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+void f(C c) {
+  var sink = File('').openWrite();
+  c..m(sink);
+}
+class C {
+  void m(IOSink sink) {}
+}
+''');
+  }
+
+  test_localVariable_passedToFunction() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+void f() {
+  var sink = File('').openWrite();
+  g(sink);
+}
+void g(IOSink sink) {}
+''');
+  }
+
+  test_localVariable_passedToImportPrefixedFunction() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void g(Object o) {}
+''');
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+import 'a.dart' as prefix;
+void f() {
+  var sink = File('').openWrite();
+  prefix.g(sink);
+}
+''');
+  }
+
+  test_localVariable_passedToMethod() async {
+    await assertNoDiagnostics(r'''
+import 'dart:io';
+void f(C c) {
+  var sink = File('').openWrite();
+  c.m(sink);
+}
+class C {
+  void m(IOSink sink) {}
+}
+''');
+  }
+
+  test_localVariable_sameNameAsAssignedProperty_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:io';
+class B {
+  IOSink? sink;
+}
+void f(B b, IOSink other) {
+  IOSink [!sink = File('').openWrite()!];
+  b..sink = other;
 }
 ''');
   }

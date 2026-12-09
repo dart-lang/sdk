@@ -111,4 +111,53 @@ class ConfigurationTest extends AbstractLspAnalysisServerTest {
     await initialize();
     await pumpEventQueue();
   }
+
+  /// Having analysisExcludedFolders set (which causes fetching config to
+  /// determine that analysis roots might be affected) should not cause two
+  /// analysis context builds at initial startup.
+  Future<void>
+  test_initialize_analysisExcludedFolders_singleContextBuild() async {
+    var excludedFolderPath = join(projectFolderPath, 'excluded');
+    await provideConfig(initialize, {
+      'analysisExcludedFolders': [excludedFolderPath],
+    });
+
+    expect(server.contextBuilds, 1);
+    expect(server.contextManager.includedPaths, equals([projectFolderPath]));
+    expect(server.contextManager.excludedPaths, equals([excludedFolderPath]));
+  }
+
+  /// An invalid response fetching config should not prevent analysis contexts
+  /// from being built.
+  Future<void> test_initialize_invalidConfigResult_refreshesRoots() async {
+    setConfigurationSupport();
+
+    await handleExpectedRequest<ResponseMessage, ConfigurationParams, Object?>(
+      Method.workspace_configuration,
+      ConfigurationParams.fromJson,
+      initialize,
+      handler: (_) async => const <Object?>[],
+    );
+
+    expect(server.contextBuilds, 1);
+    expect(server.contextManager.includedPaths, equals([projectFolderPath]));
+  }
+
+  /// Having showTodos set (which causes fetching config to determine that
+  /// analysis results might be affected) should not cause two analysis context
+  /// builds at initial startup.
+  Future<void> test_initialize_showTodos_singleContextBuild() async {
+    const contents = '''
+// TODO: This
+String a = "";
+''';
+    newFile(mainFilePath, contents);
+
+    await provideConfig(initialize, {'showTodos': true});
+    await workspaceAnalysisComplete();
+
+    expect(server.contextBuilds, 1);
+    expect(server.contextManager.includedPaths, equals([projectFolderPath]));
+    expect(diagnostics[mainFileUri], hasLength(1));
+  }
 }

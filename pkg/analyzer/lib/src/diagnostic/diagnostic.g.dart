@@ -1835,6 +1835,35 @@ classInstantiationAccessToInstanceMember = DiagnosticWithArguments(
 );
 
 /// Parameters:
+/// String name: the name of the constructor
+/// String aliasName: the name of the type alias, with its import prefix
+/// String typeLiteral: the type alias with its import prefix and type
+///                     arguments
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String name,
+    required String aliasName,
+    required String typeLiteral,
+  })
+>
+classInstantiationAccessToMemberNoConstructors = DiagnosticWithArguments(
+  name: 'class_instantiation_access_to_member',
+  problemMessage:
+      "The type alias '{1}' doesn't have a constructor named '{0}'.",
+  correctionMessage:
+      "Try wrapping '{2}' in parentheses to access '{0}' on the 'Type' "
+      "object.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'class_instantiation_access_to_member_no_constructors',
+  withArguments: _withArgumentsClassInstantiationAccessToMemberNoConstructors,
+  expectedTypes: [
+    ExpectedType.string,
+    ExpectedType.string,
+    ExpectedType.string,
+  ],
+);
+
+/// Parameters:
 /// String name: the name of the member
 const DiagnosticWithArguments<
   LocatableDiagnostic Function({required String name})
@@ -4011,6 +4040,23 @@ deprecatedSubclass = DiagnosticWithArguments(
 );
 
 /// Parameters:
+/// String libraryName: the name of the deprecated web library
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({required String libraryName})
+>
+deprecatedWebConfiguration = DiagnosticWithArguments(
+  name: 'deprecated_web_configuration',
+  problemMessage:
+      "'dart:{0}' is deprecated and shouldn't be used as an import/export "
+      "configuration.",
+  correctionMessage: "Try using 'dart.library.js_interop' instead.",
+  type: DiagnosticType.STATIC_WARNING,
+  uniqueName: 'deprecated_web_configuration',
+  withArguments: _withArgumentsDeprecatedWebConfiguration,
+  expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
 /// String fieldName: the name of the field whose type can't be inferred
 /// String getterType: the return type of the combined getter signature
 /// String setterType: the parameter type of the combined setter signature
@@ -4493,6 +4539,24 @@ const DiagnosticWithoutArguments duplicateImport =
       uniqueName: 'duplicate_import',
       expectedTypes: [],
     );
+
+/// Duplicate imports.
+///
+/// Parameters:
+/// String fileName: the name of the file containing the duplicated import
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({required String fileName})
+>
+duplicateImportInPart = DiagnosticWithArguments(
+  name: 'duplicate_import',
+  problemMessage: "Duplicate of import in '{0}'.",
+  correctionMessage: "Try removing all but one import of the library.",
+  hasPublishedDocs: true,
+  type: DiagnosticType.STATIC_WARNING,
+  uniqueName: 'duplicate_import_in_part',
+  withArguments: _withArgumentsDuplicateImportInPart,
+  expectedTypes: [ExpectedType.string],
+);
 
 /// Parameters:
 /// 0: the label that was duplicated
@@ -11094,8 +11158,8 @@ const DiagnosticWithoutArguments missingStatement =
 const DiagnosticWithoutArguments missingTypedefParameters =
     DiagnosticWithoutArgumentsImpl(
       name: 'missing_typedef_parameters',
-      problemMessage: "Typedefs must have an explicit list of parameters.",
-      correctionMessage: "Try adding a parameter list.",
+      problemMessage: "Typedefs must specify the type that they alias.",
+      correctionMessage: "Try using the form 'typedef Name = Type;'.",
       type: DiagnosticType.SYNTACTIC_ERROR,
       uniqueName: 'missing_typedef_parameters',
       expectedTypes: [],
@@ -12209,6 +12273,35 @@ newWithUndefinedConstructorDefault = DiagnosticWithArguments(
   uniqueName: 'new_with_undefined_constructor_default',
   withArguments: _withArgumentsNewWithUndefinedConstructorDefault,
   expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
+/// String name: the name of the constructor
+/// String aliasName: the name of the type alias, with its import prefix
+/// String typeLiteral: the type alias with its import prefix and type
+///                     arguments
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String name,
+    required String aliasName,
+    required String typeLiteral,
+  })
+>
+newWithUndefinedConstructorNoConstructors = DiagnosticWithArguments(
+  name: 'new_with_undefined_constructor',
+  problemMessage:
+      "The type alias '{1}' doesn't have a constructor named '{0}'.",
+  correctionMessage:
+      "Try wrapping '{2}' in parentheses to access '{0}' on the 'Type' "
+      "object.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'new_with_undefined_constructor_no_constructors',
+  withArguments: _withArgumentsNewWithUndefinedConstructorNoConstructors,
+  expectedTypes: [
+    ExpectedType.string,
+    ExpectedType.string,
+    ExpectedType.string,
+  ],
 );
 
 /// No parameters.
@@ -13602,6 +13695,34 @@ const DiagnosticWithoutArguments obsoleteColonForDefaultValue =
       expectedTypes: [],
     );
 
+/// No parameters.
+const DiagnosticWithoutArguments oldFunctionTypedef =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'old_function_typedef',
+      problemMessage:
+          "The old syntax for function typedefs is no longer supported.",
+      correctionMessage:
+          "Try using '=' and a function type, such as 'typedef Callback = void "
+          "Function();'.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'old_function_typedef',
+      expectedTypes: [],
+    );
+
+/// No parameters.
+const DiagnosticWithoutArguments
+oldFunctionTypedParameter = DiagnosticWithoutArgumentsImpl(
+  name: 'old_function_typed_parameter',
+  problemMessage:
+      "The old syntax for function-typed parameters is no longer supported.",
+  correctionMessage:
+      "Try using a function type before the parameter name, such as 'void "
+      "Function() callback'.",
+  type: DiagnosticType.SYNTACTIC_ERROR,
+  uniqueName: 'old_function_typed_parameter',
+  expectedTypes: [],
+);
+
 /// Parameters:
 /// String interfaceName: the name of the interface that is implemented more
 ///                       than once
@@ -13759,10 +13880,40 @@ parseError = DiagnosticWithArguments(
   expectedTypes: [ExpectedType.string],
 );
 
+/// No parameters.
+const DiagnosticWithoutArguments partAcrossLibDirectory =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'part_across_lib_directory',
+      problemMessage:
+          "The included file and the file that includes it must both be inside "
+          "'lib', or both outside of it.",
+      correctionMessage:
+          "Try moving the included file, or including a different file.",
+      type: DiagnosticType.COMPILE_TIME_ERROR,
+      uniqueName: 'part_across_lib_directory',
+      expectedTypes: [],
+    );
+
+/// No parameters.
+const DiagnosticWithoutArguments
+partInDifferentPackage = DiagnosticWithoutArgumentsImpl(
+  name: 'part_in_different_package',
+  problemMessage:
+      "The included file must be in the same package as the file that includes "
+      "it.",
+  correctionMessage:
+      "Try moving the included file to this package, or including a "
+      "different file.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'part_in_different_package',
+  expectedTypes: [],
+);
+
 /// Parameters:
-/// String expectedName: the name of expected library name
-/// String actualName: the non-matching actual library name from the "part of"
-///                    declaration
+/// String expectedName: the URI of the including file, or the name of the
+///                      library
+/// String actualName: the URI or the name from the part-of directive of the
+///                    included file
 const DiagnosticWithArguments<
   LocatableDiagnostic Function({
     required String expectedName,
@@ -13771,16 +13922,30 @@ const DiagnosticWithArguments<
 >
 partOfDifferentLibrary = DiagnosticWithArguments(
   name: 'part_of_different_library',
-  problemMessage: "Expected this library to be part of '{0}', not '{1}'.",
+  problemMessage:
+      "The part-of directive of the included file refers to '{1}', not '{0}'.",
   correctionMessage:
-      "Try including a different part, or changing the name of the library "
-      "in the part's part-of directive.",
+      "Try including a different part, or changing the part-of directive of "
+      "the included file.",
   hasPublishedDocs: true,
   type: DiagnosticType.COMPILE_TIME_ERROR,
   uniqueName: 'part_of_different_library',
   withArguments: _withArgumentsPartOfDifferentLibrary,
   expectedTypes: [ExpectedType.string, ExpectedType.string],
 );
+
+/// No parameters.
+const DiagnosticWithoutArguments partOfDirectiveNotFirst =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'part_of_directive_not_first',
+      problemMessage:
+          "The part-of directive must appear before all other directives.",
+      correctionMessage:
+          "Try moving the part-of directive before any other directives.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'part_of_directive_not_first',
+      expectedTypes: [],
+    );
 
 /// No parameters.
 const DiagnosticWithoutArguments partOfName = DiagnosticWithoutArgumentsImpl(
@@ -13809,10 +13974,9 @@ partOfNonPart = DiagnosticWithArguments(
 );
 
 /// Parameters:
-/// String libraryName: the non-matching actual library name from the "part
-///                     of" declaration
+/// String partOfName: the library name from the "part of" directive
 const DiagnosticWithArguments<
-  LocatableDiagnostic Function({required String libraryName})
+  LocatableDiagnostic Function({required String partOfName})
 >
 partOfUnnamedLibrary = DiagnosticWithArguments(
   name: 'part_of_unnamed_library',
@@ -13828,6 +13992,17 @@ partOfUnnamedLibrary = DiagnosticWithArguments(
   withArguments: _withArgumentsPartOfUnnamedLibrary,
   expectedTypes: [ExpectedType.string],
 );
+
+/// No parameters.
+const DiagnosticWithoutArguments partWithLibraryDirective =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'part_with_library_directive',
+      problemMessage: "A part can't have a library directive.",
+      correctionMessage: "Try removing the library directive.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'part_with_library_directive',
+      expectedTypes: [],
+    );
 
 /// Parameters:
 /// String path: the path to the dependency as given in the file.
@@ -15295,6 +15470,17 @@ const DiagnosticWithoutArguments returnWithoutValue =
       hasPublishedDocs: true,
       type: DiagnosticType.COMPILE_TIME_ERROR,
       uniqueName: 'return_without_value',
+      expectedTypes: [],
+    );
+
+/// No parameters.
+const DiagnosticWithoutArguments scriptTagInPartFile =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'script_tag_in_part_file',
+      problemMessage: "A part file can't have script tag.",
+      correctionMessage: "Try removing the script tag.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'script_tag_in_part_file',
       expectedTypes: [],
     );
 
@@ -17270,8 +17456,7 @@ undefinedShownName = DiagnosticWithArguments(
 
 /// Parameters:
 /// String name: the name of the member
-/// String aliasName: the name of the function type alias, with its import
-///                   prefix
+/// String aliasName: the name of the type alias, with its import prefix
 const DiagnosticWithArguments<
   LocatableDiagnostic Function({
     required String name,
@@ -17281,10 +17466,10 @@ const DiagnosticWithArguments<
 undefinedStaticMemberReadNoStaticMembers = DiagnosticWithArguments(
   name: 'undefined_static_member_read',
   problemMessage:
-      "The function type '{1}' doesn't have a static member named '{0}'.",
+      "The type alias '{1}' doesn't have a static member named '{0}'.",
   correctionMessage:
-      "Try wrapping the function type alias in parentheses to access '{0}' "
-      "on the 'Type' object.",
+      "Try wrapping '{1}' in parentheses to access '{0}' on the 'Type' "
+      "object.",
   hasPublishedDocs: true,
   type: DiagnosticType.COMPILE_TIME_ERROR,
   uniqueName: 'undefined_static_member_read_no_static_members',
@@ -17638,8 +17823,7 @@ undefinedStaticMemberWriteGetterOnly = DiagnosticWithArguments(
 
 /// Parameters:
 /// String name: the name of the setter
-/// String aliasName: the name of the function type alias, with its import
-///                   prefix
+/// String aliasName: the name of the type alias, with its import prefix
 const DiagnosticWithArguments<
   LocatableDiagnostic Function({
     required String name,
@@ -17649,10 +17833,10 @@ const DiagnosticWithArguments<
 undefinedStaticMemberWriteNoStaticMembers = DiagnosticWithArguments(
   name: 'undefined_static_member_write',
   problemMessage:
-      "The function type '{1}' doesn't have a static setter named '{0}'.",
+      "The type alias '{1}' doesn't have a static setter named '{0}'.",
   correctionMessage:
-      "Try wrapping the function type alias in parentheses to access '{0}' "
-      "on the 'Type' object.",
+      "Try wrapping '{1}' in parentheses to access '{0}' on the 'Type' "
+      "object.",
   hasPublishedDocs: true,
   type: DiagnosticType.COMPILE_TIME_ERROR,
   uniqueName: 'undefined_static_member_write_no_static_members',
@@ -20110,6 +20294,18 @@ LocatableDiagnostic _withArgumentsClassInstantiationAccessToInstanceMember({
   );
 }
 
+LocatableDiagnostic
+_withArgumentsClassInstantiationAccessToMemberNoConstructors({
+  required String name,
+  required String aliasName,
+  required String typeLiteral,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.classInstantiationAccessToMemberNoConstructors,
+    [name, aliasName, typeLiteral],
+  );
+}
+
 LocatableDiagnostic _withArgumentsClassInstantiationAccessToStaticMember({
   required String name,
 }) {
@@ -20622,6 +20818,14 @@ LocatableDiagnostic _withArgumentsDeprecatedSubclass({
   return LocatableDiagnosticImpl(diag.deprecatedSubclass, [typeName]);
 }
 
+LocatableDiagnostic _withArgumentsDeprecatedWebConfiguration({
+  required String libraryName,
+}) {
+  return LocatableDiagnosticImpl(diag.deprecatedWebConfiguration, [
+    libraryName,
+  ]);
+}
+
 LocatableDiagnostic _withArgumentsDifferentInheritedGetterAndSetterTypes({
   required String fieldName,
   required String getterType,
@@ -20748,6 +20952,12 @@ LocatableDiagnostic _withArgumentsDuplicateFieldName({required String name}) {
 
 LocatableDiagnostic _withArgumentsDuplicateIgnore({required String name}) {
   return LocatableDiagnosticImpl(diag.duplicateIgnore, [name]);
+}
+
+LocatableDiagnostic _withArgumentsDuplicateImportInPart({
+  required String fileName,
+}) {
+  return LocatableDiagnosticImpl(diag.duplicateImportInPart, [fileName]);
 }
 
 LocatableDiagnostic _withArgumentsDuplicateNamedArgument({
@@ -22224,6 +22434,17 @@ LocatableDiagnostic _withArgumentsNewWithUndefinedConstructorDefault({
   ]);
 }
 
+LocatableDiagnostic _withArgumentsNewWithUndefinedConstructorNoConstructors({
+  required String name,
+  required String aliasName,
+  required String typeLiteral,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.newWithUndefinedConstructorNoConstructors,
+    [name, aliasName, typeLiteral],
+  );
+}
+
 LocatableDiagnostic _withArgumentsNoCombinedSuperSignature({
   required String className,
   required String candidateSignatures,
@@ -22556,9 +22777,9 @@ LocatableDiagnostic _withArgumentsPartOfNonPart({required String uriStr}) {
 }
 
 LocatableDiagnostic _withArgumentsPartOfUnnamedLibrary({
-  required String libraryName,
+  required String partOfName,
 }) {
-  return LocatableDiagnosticImpl(diag.partOfUnnamedLibrary, [libraryName]);
+  return LocatableDiagnosticImpl(diag.partOfUnnamedLibrary, [partOfName]);
 }
 
 LocatableDiagnostic _withArgumentsPathDoesNotExist({required String path}) {

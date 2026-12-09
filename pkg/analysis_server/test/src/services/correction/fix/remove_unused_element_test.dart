@@ -203,10 +203,12 @@ void f() {}
 
   Future<void> test_functionTypeAlias_notUsed_noReference() async {
     await resolveTestCode(r'''
+// @dart = 3.14
 typedef _F(a, b);
 void f() {}
 ''');
     await assertHasFix(r'''
+// @dart = 3.14
 void f() {}
 ''');
   }

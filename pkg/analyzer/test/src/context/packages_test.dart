@@ -30,6 +30,15 @@ class PackagesTest with ResourceProviderMixin {
   }
 
   test_packageForPath() {
+    var packages = _packagesAaaBbbCcc();
+
+    _assertPackageForPath(packages, '/home/aaa/lib/a.dart', 'aaa');
+    _assertPackageForPath(packages, '/home/aaa/bbb/lib/b.dart', 'bbb');
+    _assertPackageForPath(packages, '/home/ccc/lib/c.dart', 'ccc');
+    _assertPackageForPath(packages, '/home/ddd/lib/d.dart', null);
+  }
+
+  test_packageForPath_duplicateRootFolder() {
     var packages = Packages({
       'aaa': Package(
         name: 'aaa',
@@ -39,28 +48,48 @@ class PackagesTest with ResourceProviderMixin {
       ),
       'bbb': Package(
         name: 'bbb',
-        rootFolder: getFolder('/home/aaa/bbb'),
-        libFolder: getFolder('/home/aaa/bbb/lib'),
-        languageVersion: Version.parse('2.7.0'),
-      ),
-      'ccc': Package(
-        name: 'ccc',
-        rootFolder: getFolder('/home/ccc'),
-        libFolder: getFolder('/home/ccc/lib'),
+        rootFolder: getFolder('/home/aaa'),
+        libFolder: getFolder('/home/aaa/lib2'),
         languageVersion: Version.parse('2.7.0'),
       ),
     });
 
-    void check(String posixPath, String? expectedPackageName) {
-      var path = convertPath(posixPath);
-      var package = packages.packageForPath(path);
-      expect(package?.name, expectedPackageName);
-    }
+    // The first package with the root folder.
+    _assertPackageForPath(packages, '/home/aaa/lib/a.dart', 'aaa');
+    _assertPackageForPath(packages, '/home/aaa/lib2/b.dart', 'aaa');
+  }
 
-    check('/home/aaa/lib/a.dart', 'aaa');
-    check('/home/aaa/bbb/lib/b.dart', 'bbb');
-    check('/home/ccc/lib/c.dart', 'ccc');
-    check('/home/ddd/lib/d.dart', null);
+  test_packageForPath_empty() {
+    var packages = Packages({});
+    expect(packages.packageForPath(convertPath('/home/aaa/a.dart')), isNull);
+  }
+
+  test_packageForPath_fileSystemRoot() {
+    var packages = Packages({
+      'aaa': Package(
+        name: 'aaa',
+        rootFolder: getFolder('/'),
+        libFolder: getFolder('/lib'),
+        languageVersion: Version.parse('2.7.0'),
+      ),
+    });
+
+    // The root itself is not in the package, but the files in it are.
+    _assertPackageForPath(packages, '/', null);
+    _assertPackageForPath(packages, '/a.dart', 'aaa');
+    _assertPackageForPath(packages, '/lib/a.dart', 'aaa');
+  }
+
+  test_packageForPath_rootFolder() {
+    var packages = _packagesAaaBbbCcc();
+
+    // Files directly in a root folder.
+    _assertPackageForPath(packages, '/home/aaa/a.dart', 'aaa');
+    _assertPackageForPath(packages, '/home/aaa/bbb/b.dart', 'bbb');
+
+    // A root folder is not in its own package.
+    _assertPackageForPath(packages, '/home/aaa/bbb', 'aaa');
+    _assertPackageForPath(packages, '/home/aaa', null);
   }
 
   test_parsePackageConfigJsonFile() {
@@ -147,5 +176,38 @@ class PackagesTest with ResourceProviderMixin {
     expect(package.name, name);
     expect(package.libFolder.path, convertPath(expectedLibPath));
     expect(package.languageVersion, expectedVersion);
+  }
+
+  void _assertPackageForPath(
+    Packages packages,
+    String posixPath,
+    String? expectedPackageName,
+  ) {
+    var path = convertPath(posixPath);
+    var package = packages.packageForPath(path);
+    expect(package?.name, expectedPackageName);
+  }
+
+  Packages _packagesAaaBbbCcc() {
+    return Packages({
+      'aaa': Package(
+        name: 'aaa',
+        rootFolder: getFolder('/home/aaa'),
+        libFolder: getFolder('/home/aaa/lib'),
+        languageVersion: Version.parse('2.7.0'),
+      ),
+      'bbb': Package(
+        name: 'bbb',
+        rootFolder: getFolder('/home/aaa/bbb'),
+        libFolder: getFolder('/home/aaa/bbb/lib'),
+        languageVersion: Version.parse('2.7.0'),
+      ),
+      'ccc': Package(
+        name: 'ccc',
+        rootFolder: getFolder('/home/ccc'),
+        libFolder: getFolder('/home/ccc/lib'),
+        languageVersion: Version.parse('2.7.0'),
+      ),
+    });
   }
 }

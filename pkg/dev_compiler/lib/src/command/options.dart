@@ -280,7 +280,7 @@ class Options {
             'dart:js).\n'
             'When disabled, conditional imports on these libraries resolve '
             'to false and importing them is an error.',
-        defaultsTo: true,
+        defaultsTo: false,
       );
   }
 

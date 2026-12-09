@@ -95,3 +95,32 @@ forElementInAmbiguousMap_notResolvableDuringParsing(C1 c, Map map) {
       ...map,
   });
 }
+
+abstract class MyList implements List<(int,)> {}
+
+patternForStatement(List<(int,)>? x, List<(int,)>? y) {
+  if (x == null) return;
+  /*cfe.update: explicitWrite*/ /*analyzer.explicitWrite*/
+  x = y;
+  // The loop body changes the flow analysis state of `x`, but this doesn't
+  // affect the "why not promoted" information for the iterable.
+  for (var (a,) in /*notPromoted(explicitWrite)*/ x) {
+    if (x == null) return;
+    if (x is MyList) {}
+  }
+}
+
+patternForElement(List<(int,)>? x, List<(int,)>? y) {
+  if (x == null) return;
+  /*cfe.update: explicitWrite*/ /*analyzer.explicitWrite*/
+  x = y;
+  // The loop body changes the flow analysis state of `x`, but this doesn't
+  // affect the "why not promoted" information for the iterable.
+  [
+    for (var (a,) in /*notPromoted(explicitWrite)*/ x)
+      if (x != null)
+        if (x is MyList) 1 else 2
+      else
+        throw '',
+  ];
+}

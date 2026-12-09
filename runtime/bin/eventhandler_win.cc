@@ -22,6 +22,7 @@
 #include "bin/socket.h"
 #include "bin/thread.h"
 #include "bin/utils.h"
+#include "bin/utils_win.h"
 #include "platform/syslog.h"
 
 #include "platform/utils.h"
@@ -111,7 +112,8 @@ std::unique_ptr<OverlappedBuffer> OverlappedBuffer::AllocateAcceptBuffer(
   auto result =
       AllocateBuffer(handle, 2 * kAcceptExAddressStorageSize, kAccept);
   result->client_ =
-      socket(sa_family, SOCK_STREAM, sa_family == AF_UNIX ? 0 : IPPROTO_TCP);
+      WSASocket(sa_family, SOCK_STREAM, sa_family == AF_UNIX ? 0 : IPPROTO_TCP,
+                nullptr, 0, WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
   return result;
 }
 
@@ -494,6 +496,10 @@ void SocketHandle::HandleIssueError() {
 }
 
 bool ListenSocket::IssueAcceptLocked(MonitorLocker* ml) {
+  // Only issue AcceptEx on the EventHandler thread so worker pool shutdown
+  // cannot cancel pending accepts (when FO_QUEUE_IRP_TO_THREAD is set) while
+  // another IsolateGroup is still listening on a shared socket.
+  DEBUG_ASSERT(EventHandler::delegate()->IsEventHandlerThread());
   auto buffer = OverlappedBuffer::AllocateAcceptBuffer(this, sa_family_);
   DWORD received;
   BOOL ok;
@@ -511,27 +517,50 @@ bool ListenSocket::IssueAcceptLocked(MonitorLocker* ml) {
   return false;
 }
 
-bool ListenSocket::StartAccept() {
-  MonitorLocker ml(&monitor_);
-
-  // Always keep 5 outstanding accepts going, to enhance performance.
-  for (intptr_t i = 0; i < kMinIssuedAccepts; i++) {
-    if (!IssueAcceptLocked(&ml)) {
-      return false;
-    }
-  }
-
-  return true;
+bool ListenSocket::NeedsMoreAcceptsLocked() {
+  return !IsClosing() && !IsError() && ((Mask() & kInEventMask) != 0) &&
+         ((pending_accept_count_ + accepted_count_) <
+          kMaxPendingOrQueuedAccepts);
 }
 
-void ListenSocket::AcceptComplete(std::unique_ptr<OverlappedBuffer> buffer) {
+void ListenSocket::ScheduleIssueAcceptLocked(MonitorLocker* ml) {
+  if (accept_scheduled_ || !NeedsMoreAcceptsLocked()) {
+    return;
+  }
+  accept_scheduled_ = true;
+  Retain();
+  EventHandler::delegate()->SendData(kIssueAcceptId, 0,
+                                     reinterpret_cast<intptr_t>(this));
+}
+
+void ListenSocket::EnsureAccepts() {
   MonitorLocker ml(&monitor_);
+  accept_scheduled_ = false;
+  EnsureAcceptsLocked(&ml);
+}
+
+void ListenSocket::EnsureAcceptsLocked(MonitorLocker* ml) {
+  DEBUG_ASSERT(EventHandler::delegate()->IsEventHandlerThread());
+  // Keep up to kMaxPendingOrQueuedAccepts outstanding or queued accepts to
+  // preserve backpressure when Dart is slow or paused (TokenCounter is a no-op
+  // on Windows and Mask() does not clear on pause).
+  while (NeedsMoreAcceptsLocked()) {
+    if (!IssueAcceptLocked(ml)) {
+      break;
+    }
+  }
+}
+
+void ListenSocket::AcceptComplete(int32_t bytes,
+                                  std::unique_ptr<OverlappedBuffer> buffer) {
+  MonitorLocker ml(&monitor_);
+  pending_accept_count_--;
   if (!IsClosing()) {
     // Update the accepted socket to support the full range of API calls.
     SOCKET s = socket();
-    int rc = setsockopt(buffer->client(), SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT,
-                        reinterpret_cast<char*>(&s), sizeof(s));
-    if (rc == NO_ERROR) {
+    if (bytes >= 0 &&
+        setsockopt(buffer->client(), SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT,
+                   reinterpret_cast<char*>(&s), sizeof(s)) == NO_ERROR) {
       SOCKET client = buffer->client();
       buffer->DetachClient();
 
@@ -566,13 +595,14 @@ void ListenSocket::AcceptComplete(std::unique_ptr<OverlappedBuffer> buffer) {
       }
       accepted_count_++;
     }
+    // Per-connection accept failures (e.g. ERROR_NETNAME_DELETED when a peer
+    // resets before AcceptEx completes) are dropped and replenished below;
+    // only a failure to issue AcceptEx errors the listener.
+    DispatchAndEnsureAcceptsLocked(&ml);
   }
-
-  pending_accept_count_--;
-  DispatchCompletedAcceptsLocked(&ml);
 }
 
-void ListenSocket::DispatchCompletedAcceptsLocked(MonitorLocker* ml) {
+void ListenSocket::DispatchAndEnsureAcceptsLocked(MonitorLocker* ml) {
   if (IsClosing()) {
     return;
   }
@@ -582,6 +612,8 @@ void ListenSocket::DispatchCompletedAcceptsLocked(MonitorLocker* ml) {
       break;
     }
   }
+
+  EnsureAcceptsLocked(ml);
 }
 
 static void NotifyDestroyedIfClosed(Handle* handle) {
@@ -624,11 +656,7 @@ ClientSocket* ListenSocket::Accept() {
     accepted_count_--;
   }
 
-  // We have less than 5 pending accepts and are not closing try to queue
-  // another accept.
-  if (!IsClosing() && (pending_accept_count_ < kMinIssuedAccepts)) {
-    IssueAcceptLocked(&ml);
-  }
+  ScheduleIssueAcceptLocked(&ml);
 
   return result;
 }
@@ -736,9 +764,31 @@ StdHandle* StdHandle::Stdin(HANDLE handle) {
 }
 
 void StdHandle::DoCloseLocked(MonitorLocker* ml) {
-  Handle::DoCloseLocked(ml);
-
   MutexLocker stdin_mutex_locker(stdin_mutex_);
+
+  HANDLE nul_handle = INVALID_HANDLE_VALUE;
+  if (handle_ == GetStdHandle(STD_INPUT_HANDLE)) {
+    nul_handle = OpenNul();
+    SetStdHandle(STD_INPUT_HANDLE, nul_handle);
+  }
+  if (handle_ == reinterpret_cast<HANDLE>(_get_osfhandle(STDIN_FILENO))) {
+    int nul_fd = _open("NUL", _O_RDONLY);
+    ASSERT(nul_fd >= 0);
+    _dup2(nul_fd, STDIN_FILENO);
+    _close(nul_fd);
+
+    // dup2 closes the handle which is overwritten.
+    handle_ = INVALID_HANDLE_VALUE;
+
+    // If CRT overwrote STD_INPUT_HANDLE, then close nul_handle.
+    if ((nul_handle != INVALID_HANDLE_VALUE) &&
+        (nul_handle != GetStdHandle(STD_INPUT_HANDLE))) {
+      CloseHandle(nul_handle);
+    }
+  } else {
+    Handle::DoCloseLocked(ml);
+  }
+
   stdin_->Release();
   StdHandle::stdin_ = nullptr;
 }
@@ -925,6 +975,16 @@ void EventHandlerImplementation::HandleInterrupt(InterruptMessage* msg) {
     timeout_queue_.UpdateTimeout(msg->dart_port, msg->data);
   } else if (msg->id == kShutdownId) {
     shutdown_ = true;
+  } else if (msg->id == kIssueAcceptId) {
+    ListenSocket* listen_socket =
+        reinterpret_cast<ListenSocket*>(static_cast<intptr_t>(msg->data));
+    RefCntReleaseScope<Handle> rh(listen_socket);
+    // In DEBUG builds, EventHandlerEntry drains queued IOCP messages after
+    // shutdown_ is set. Still consume the message to release the retained
+    // handle, but do not issue new accepts.
+    if (!shutdown_) {
+      listen_socket->EnsureAccepts();
+    }
   } else {
     Socket* socket = reinterpret_cast<Socket*>(msg->id);
     RefCntReleaseScope<Socket> rs(socket);
@@ -950,7 +1010,7 @@ void EventHandlerImplementation::HandleInterrupt(InterruptMessage* msg) {
 
         handle->SetPortAndMask(msg->dart_port, events);
         if (handle->is_listen_socket()) {
-          static_cast<ListenSocket*>(handle)->DispatchCompletedAcceptsLocked(
+          static_cast<ListenSocket*>(handle)->DispatchAndEnsureAcceptsLocked(
               &hl);
         } else {
           // Issue a read.
@@ -1046,8 +1106,9 @@ void EventHandlerImplementation::HandleInterrupt(InterruptMessage* msg) {
 
 void EventHandlerImplementation::HandleAccept(
     ListenSocket* listen_socket,
+    int32_t bytes,
     std::unique_ptr<OverlappedBuffer> buffer) {
-  listen_socket->AcceptComplete(std::move(buffer));
+  listen_socket->AcceptComplete(bytes, std::move(buffer));
 }
 
 void EventHandlerImplementation::HandleRead(
@@ -1159,7 +1220,8 @@ void EventHandlerImplementation::HandleIOCompletion(int32_t bytes,
   RefCntReleaseScope<Handle> release(buffer->StealHandle());
   switch (buffer->operation()) {
     case OverlappedBuffer::kAccept: {
-      HandleAccept(static_cast<ListenSocket*>(handle), std::move(buffer));
+      HandleAccept(static_cast<ListenSocket*>(handle), bytes,
+                   std::move(buffer));
       break;
     }
     case OverlappedBuffer::kRead: {
@@ -1255,7 +1317,8 @@ void EventHandlerImplementation::InitializeSocketExtensions() {
   }
 
   MonitorLocker ml(&monitor_);
-  SOCKET dummy = socket(AF_INET, SOCK_STREAM, 0);
+  SOCKET dummy = WSASocket(AF_INET, SOCK_STREAM, 0, nullptr, 0,
+                           WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
   GetSocketExtensionFunction(dummy, WSAID_ACCEPTEX, &accept_ex_);
   GetSocketExtensionFunction(dummy, WSAID_CONNECTEX, &connect_ex_);
   GetSocketExtensionFunction(dummy, WSAID_DISCONNECTEX, &disconnect_ex_);

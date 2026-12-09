@@ -136,8 +136,6 @@ void f() {foo(() ^}}
 suggestions
   const
     kind: keyword
-  true
-    kind: keyword
   async
     kind: keyword
   async*
@@ -149,6 +147,8 @@ suggestions
   switch
     kind: keyword
   sync*
+    kind: keyword
+  true
     kind: keyword
 ''');
   }
@@ -163,15 +163,15 @@ void f(({int i}) Function() callback) {
 suggestions
   |i: |
     kind: namedArgument
-  const
+  null
     kind: keyword
   false
     kind: keyword
-  null
+  true
+    kind: keyword
+  const
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -186,15 +186,15 @@ void f(({int i}) Function() callback) {
 suggestions
   |i: |
     kind: namedArgument
-  const
+  null
     kind: keyword
   false
     kind: keyword
-  null
+  true
+    kind: keyword
+  const
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }

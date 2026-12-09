@@ -5,6 +5,7 @@
 import 'package:_fe_analyzer_shared/src/base/analyzer_public_api.dart';
 import 'package:analyzer/analysis_rule/pubspec.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_handler.dart';
 import 'package:analyzer/analysis_rule/rule_state.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -74,6 +75,14 @@ sealed class AbstractAnalysisRule {
   /// Sets the [DiagnosticReporter] for the [CompilationUnit] currently being
   /// visited.
   set reporter(DiagnosticReporter value) => _reporter = value;
+
+  /// Returns the handler for the library of [context], or `null` if this rule
+  /// has nothing to do for it.
+  ///
+  /// The handler implements the handler interfaces of the node kinds,
+  /// categories, and events that this rule handles.
+  @experimental
+  RuleHandler? createHandler(RuleContext context) => null;
 
   /// Registers node processors in the given [registry].
   ///

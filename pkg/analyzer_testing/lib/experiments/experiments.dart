@@ -17,7 +17,8 @@ import 'package:analyzer/dart/analysis/features.dart';
 final List<Feature> experimentalFeaturesForTests = List.unmodifiable([
   Feature.augmentations,
   Feature.enhanced_parts,
+  Feature.receiver_type_inference,
+  Feature.remove_old_function_syntax,
   Feature.static_extensions,
   Feature.variance,
-  Feature.receiver_type_inference,
 ]);

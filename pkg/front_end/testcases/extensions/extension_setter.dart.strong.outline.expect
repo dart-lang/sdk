@@ -49,10 +49,10 @@ static extension-member method Extension|get#setterWithClosure(lowered final sel
   ;
 static extension-member method Extension|set#setterWithClosure(lowered final self::Class #this, core::int value) → void
   ;
-static extension-member method Extension|testInternal(lowered final self::Class #this) → dynamic
-  ;
 static extension-member method Extension|get#testInternal(lowered final self::Class #this) → () → dynamic
   return () → dynamic => self::Extension|testInternal(#this);
+static extension-member method Extension|testInternal(lowered final self::Class #this) → dynamic
+  ;
 static extension-member method GenericExtension|set#setter<T extends core::Object? = dynamic>(lowered final self::GenericClass<self::GenericExtension|set#setter::T%> #this, self::GenericExtension|set#setter::T% value) → void
   ;
 static method main() → dynamic

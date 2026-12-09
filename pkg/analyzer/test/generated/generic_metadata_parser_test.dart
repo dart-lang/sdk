@@ -48,7 +48,7 @@ ClassDeclaration2
   metadata
     Annotation
       atSign: @
-      expression: ConstructorInvocation
+      expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
             importPrefix: ImportPrefixReference
@@ -117,7 +117,7 @@ ClassDeclaration2
   metadata
     Annotation
       atSign: @
-      expression: ConstructorInvocation
+      expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
             importPrefix: ImportPrefixReference
@@ -192,7 +192,7 @@ ClassDeclaration2
   metadata
     Annotation
       atSign: @
-      expression: ConstructorInvocation
+      expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
             name: A
@@ -254,7 +254,7 @@ ClassDeclaration2
   metadata
     Annotation
       atSign: @
-      expression: ConstructorInvocation
+      expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
           typeReference: ConstructorTypeReference
             name: A

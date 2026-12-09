@@ -19,6 +19,14 @@ class PreferIterableWhereTypeTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.prefer_iterable_wheretype;
 
+  test_cascade() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(List<Object> l) {
+  l..[!where!]((e) => e is int);
+}
+''');
+  }
+
   test_closureWithIs() async {
     await assertDiagnosticsFromMarkup(r'''
 var x = [42].[!where!]((e) => e is String);
@@ -119,6 +127,21 @@ class A {
 
   void m() {
     where();
+  }
+}
+''');
+  }
+
+  test_super() async {
+    await assertDiagnosticsFromMarkup(r'''
+abstract class A implements List<Object> {
+  @override
+  Iterable<Object> where(bool Function(Object) test) => this;
+}
+
+abstract class B extends A {
+  void f() {
+    super.[!where!]((e) => e is int);
   }
 }
 ''');

@@ -1,0 +1,26 @@
+main = main::main;
+library from "org-dartlang-test:///bad.dart" as bad {
+//
+// Problems in library:
+//
+// org-dartlang-test:///bad.dart:2:6: Error: Using 'org-dartlang-test:///part.dart' as part of 'org-dartlang-test:///bad.dart' but its 'part of' declaration says 'org-dartlang-test:///good.dart'.
+// part "part.dart";
+//      ^
+//
+
+  import "dart:ffi";
+
+  part part.dart /* not included */;
+}
+library from "org-dartlang-test:///good.dart" as good {
+
+  import "dart:ffi";
+
+}
+library from "org-dartlang-test:///main.dart" as main {
+
+  import "org-dartlang-test:///bad.dart";
+  import "org-dartlang-test:///good.dart";
+
+  static method main() → dynamic {}
+}

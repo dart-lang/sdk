@@ -19,10 +19,6 @@ const Set<String> _reservedCustomSectionNames = {
 };
 
 abstract class Section implements Serializable {
-  final List<int> watchPoints;
-
-  Section(this.watchPoints);
-
   @override
   void serialize(Serializer s, [DebugInfoSerializer? debugInfoSerializer]) {
     final contents = Serializer();
@@ -31,7 +27,7 @@ abstract class Section implements Serializable {
     if (data.isNotEmpty) {
       s.writeByte(id);
       s.writeUnsigned(data.length);
-      s.writeData(contents, watchPoints);
+      s.writeData(contents);
     }
   }
 
@@ -45,37 +41,40 @@ class TypeSection extends Section {
 
   final ir.Types types;
 
-  TypeSection(this.types, super.watchPoints);
+  TypeSection(this.types);
 
-  List<List<ir.DefType>> get recursionGroups => types.recursionGroups;
+  List<ir.RecGroup> get groups => types.groups;
 
   @override
   int get id => sectionId;
 
   @override
   void serializeContents(Serializer s) {
-    if (types.recursionGroups.isEmpty) return;
+    if (groups.isEmpty) return;
 
-    s.writeUnsigned(types.recursionGroups.length);
+    s.writeUnsigned(groups.length);
     int typeIndex = 0;
 
     // Set all the indices first since types can be referenced before they are
     // serialized.
-    for (final group in recursionGroups) {
-      assert(group.isNotEmpty, 'Empty groups are not allowed.');
+    for (final group in groups) {
+      final groupTypes = group.types;
+      assert(groupTypes.isNotEmpty, 'Empty groups are not allowed.');
 
-      for (final type in group) {
+      for (final type in groupTypes) {
         type.index = typeIndex++;
       }
     }
-    for (final group in recursionGroups) {
-      if (group.length > 1) {
+    for (final group in groups) {
+      final groupTypes = group.types;
+      if (groupTypes.length > 1) {
         s.writeByte(0x4E); // -0x32
-        s.writeUnsigned(group.length);
+        s.writeUnsigned(groupTypes.length);
       }
-      for (final type in group) {
+      for (final type in groupTypes) {
         assert(
-          type.superType == null || type.superType!.index <= group.last.index,
+          type.superType == null ||
+              type.superType!.index <= groupTypes.last.index,
           "Type '$type' has a supertype in a later recursion group",
         );
         assert(
@@ -83,7 +82,7 @@ class TypeSection extends Section {
               .whereType<ir.RefType>()
               .map((t) => t.heapType)
               .whereType<ir.DefType>()
-              .every((d) => d.index <= group.last.index),
+              .every((d) => d.index <= groupTypes.last.index),
           "Type '$type' depends on a type in a later recursion group",
         );
         type.serializeDefinition(s);
@@ -134,7 +133,7 @@ class TypeSection extends Section {
       }
       recursionGroups.add(typesInGroup);
     }
-    return ir.Types(recursionGroups);
+    return ir.Types([for (final group in recursionGroups) ir.RecGroup(group)]);
   }
 }
 
@@ -143,7 +142,7 @@ class ImportSection extends Section {
 
   final ir.Imports imports;
 
-  ImportSection(this.imports, super.watchPoints);
+  ImportSection(this.imports);
 
   @override
   int get id => sectionId;
@@ -274,7 +273,7 @@ class FunctionSection extends Section {
 
   final List<ir.DefinedFunction> functions;
 
-  FunctionSection(this.functions, super.watchPoints);
+  FunctionSection(this.functions);
 
   @override
   int get id => sectionId;
@@ -320,7 +319,7 @@ class TableSection extends Section {
 
   final List<ir.DefinedTable> tables;
 
-  TableSection(this.tables, super.watchPOints);
+  TableSection(this.tables);
 
   @override
   int get id => sectionId;
@@ -365,7 +364,7 @@ class MemorySection extends Section {
 
   final List<ir.DefinedMemory> memories;
 
-  MemorySection(this.memories, super.watchPoints);
+  MemorySection(this.memories);
 
   @override
   int get id => sectionId;
@@ -411,7 +410,7 @@ class TagSection extends Section {
 
   final List<ir.DefinedTag> tags;
 
-  TagSection(this.tags, super.watchPoints);
+  TagSection(this.tags);
 
   @override
   int get id => sectionId;
@@ -455,7 +454,7 @@ class GlobalSection extends Section {
 
   final List<ir.DefinedGlobal> globals;
 
-  GlobalSection(this.globals, super.watchPoints);
+  GlobalSection(this.globals);
 
   @override
   int get id => sectionId;
@@ -506,7 +505,7 @@ class ExportSection extends Section {
 
   final List<ir.Export> exports;
 
-  ExportSection(this.exports, super.watchPoints);
+  ExportSection(this.exports);
 
   @override
   int get id => sectionId;
@@ -555,7 +554,7 @@ class StartSection extends Section {
 
   final ir.BaseFunction? startFunction;
 
-  StartSection(this.startFunction, super.watchPoints);
+  StartSection(this.startFunction);
 
   @override
   int get id => sectionId;
@@ -580,7 +579,7 @@ class ElementSection extends Section {
 
   final ir.Elements elementSegments;
 
-  ElementSection(this.elementSegments, super.watchPoints);
+  ElementSection(this.elementSegments);
 
   @override
   int get id => sectionId;
@@ -651,7 +650,7 @@ class DataCountSection extends Section {
 
   final List<ir.DataSegment> dataSegments;
 
-  DataCountSection(this.dataSegments, super.watchPoints);
+  DataCountSection(this.dataSegments);
 
   @override
   int get id => sectionId;
@@ -680,7 +679,7 @@ class CodeSection extends Section {
 
   final List<ir.DefinedFunction> functions;
 
-  CodeSection(this.functions, super.watchPoints);
+  CodeSection(this.functions);
 
   @override
   int get id => sectionId;
@@ -707,7 +706,7 @@ class CodeSection extends Section {
       s.writeByte(id);
       s.writeUnsigned(data.length);
       final fileOffset = s.offset;
-      s.writeData(contents, watchPoints);
+      s.writeData(contents);
       debugInfoSerializer?.setCodeSectionFileOffset(fileOffset);
     }
   }
@@ -794,14 +793,7 @@ class CodeSection extends Section {
         sectionFileOffset! + bodyOffset + bodyDeserializer.offset,
       );
 
-      function.body = ir.Instructions(
-        locals,
-        {},
-        instructions,
-        null,
-        [],
-        debugInfo,
-      );
+      function.body = ir.Instructions(locals, {}, instructions, debugInfo);
     }
   }
 }
@@ -811,7 +803,7 @@ class DataSection extends Section {
 
   final List<ir.DataSegment> dataSegments;
 
-  DataSection(this.dataSegments, super.watchPoints);
+  DataSection(this.dataSegments);
 
   @override
   int get id => sectionId;
@@ -885,8 +877,6 @@ class DataSection extends Section {
 abstract class CustomSection extends Section {
   static const int sectionId = 0;
 
-  CustomSection(super.watchPoints);
-
   @override
   int get id => sectionId;
 }
@@ -896,16 +886,10 @@ class NameSection extends CustomSection {
 
   final String moduleName;
   final ir.Functions functions;
-  final List<List<ir.DefType>> types;
+  final List<ir.RecGroup> types;
   final ir.Globals globals;
 
-  NameSection(
-    this.moduleName,
-    this.functions,
-    this.types,
-    this.globals,
-    super.watchPoints,
-  );
+  NameSection(this.moduleName, this.functions, this.types, this.globals);
 
   @override
   void serializeContents(Serializer s) {
@@ -929,19 +913,17 @@ class NameSection extends CustomSection {
     int typesWithNamedFieldsCount = 0;
     final fieldNames = Serializer();
     for (final recursionGroup in types) {
-      for (final defType in recursionGroup) {
-        if (defType is ir.DataType) {
-          final name = defType.name;
-          if (name != null) {
-            typeNames.writeUnsigned(typeIndex);
-            typeNames.writeName(name);
-            typeNameCount++;
-            if (defType is ir.StructType && defType.fieldNames.isNotEmpty) {
-              fieldNames.writeUnsigned(typeIndex);
-              _writeNameMap(fieldNames, defType.fieldNames);
-              typesWithNamedFieldsCount++;
-            }
-          }
+      for (final defType in recursionGroup.types) {
+        final name = defType.name;
+        if (name != null) {
+          typeNames.writeUnsigned(typeIndex);
+          typeNames.writeName(name);
+          typeNameCount++;
+        }
+        if (defType is ir.StructType && defType.fieldNames.isNotEmpty) {
+          fieldNames.writeUnsigned(typeIndex);
+          _writeNameMap(fieldNames, defType.fieldNames);
+          typesWithNamedFieldsCount++;
         }
         typeIndex++;
       }
@@ -1096,10 +1078,7 @@ class NameSection extends CustomSection {
           for (int i = 0; i < count; i++) {
             final typeIndex = subsectionDeserializer.readUnsigned();
             final typeName = subsectionDeserializer.readName();
-            final type = types[typeIndex];
-            if (type is ir.DataType) {
-              type.name = typeName;
-            }
+            types[typeIndex].name = typeName;
           }
           break;
         case 7: // Global names
@@ -1138,7 +1117,7 @@ class SourceMapSection extends CustomSection {
 
   final Uri? url;
 
-  SourceMapSection(this.url) : super([]);
+  SourceMapSection(this.url);
 
   @override
   void serializeContents(Serializer s) {
@@ -1161,7 +1140,7 @@ class BinaryenRemovableIfUnusedSection extends CustomSection {
 
   final ir.Functions functions;
 
-  BinaryenRemovableIfUnusedSection(this.functions) : super([]);
+  BinaryenRemovableIfUnusedSection(this.functions);
 
   @override
   void serializeContents(Serializer s) {
@@ -1210,7 +1189,7 @@ class BinaryenInlineHintSection extends CustomSection {
 
   final ir.Functions functions;
 
-  BinaryenInlineHintSection(this.functions) : super([]);
+  BinaryenInlineHintSection(this.functions);
 
   @override
   void serializeContents(Serializer s) {
@@ -1269,7 +1248,7 @@ class BinaryenJSCalledSection extends CustomSection {
 
   final ir.Functions functions;
 
-  BinaryenJSCalledSection(this.functions) : super([]);
+  BinaryenJSCalledSection(this.functions);
 
   @override
   void serializeContents(Serializer s) {
@@ -1318,8 +1297,7 @@ class ExtraCustomSection extends CustomSection {
   final Uint8List bytes;
 
   ExtraCustomSection(this.name, this.bytes)
-    : assert(!_reservedCustomSectionNames.contains(name)),
-      super([]);
+    : assert(!_reservedCustomSectionNames.contains(name));
 
   factory ExtraCustomSection.deserialize(Deserializer d, String name) {
     final bytes = d.readBytes(d.length - d.offset);

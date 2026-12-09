@@ -784,7 +784,7 @@ class Cids : public ZoneObject {
 
   bool is_empty() const { return cid_ranges_.is_empty(); }
 
-  void Sort(int compare(CidRange* const* a, CidRange* const* b)) {
+  void Sort(bool compare(CidRange* const& a, CidRange* const& b)) {
     cid_ranges_.Sort(compare);
   }
 
@@ -1239,7 +1239,10 @@ class Instruction : public ZoneObject {
                                                bool is_optimizing) const = 0;
 
   void InitializeLocationSummary(Zone* zone, bool optimizing) {
-    ASSERT(locs_ == nullptr);
+    // Unoptimized code generation may retry on branch offset overflow and
+    // reinitialize location summaries on the same flow graph, because
+    // register allocation is part of code generation.
+    ASSERT(locs_ == nullptr || !optimizing);
     locs_ = MakeLocationSummary(zone, optimizing);
   }
 
@@ -9752,7 +9755,7 @@ class UnaryDoubleOpInstr
   DISALLOW_COPY_AND_ASSIGN(UnaryDoubleOpInstr);
 };
 
-class CheckStackOverflowInstr : public TemplateInstruction<0, NoThrow> {
+class CheckStackOverflowInstr : public TemplateInstruction<0, Throws> {
  public:
   enum Kind {
     // kOsrAndPreemption stack overflow checks are emitted in both unoptimized
@@ -9793,6 +9796,11 @@ class CheckStackOverflowInstr : public TemplateInstruction<0, NoThrow> {
   virtual Instruction* Canonicalize(FlowGraph* flow_graph);
 
   virtual bool HasUnknownSideEffects() const { return false; }
+
+  // Stack overflow checks may throw, but they do not have visible effects
+  // that should block hoisting loop-invariant instructions over them.
+  // CanEliminate() below prevents DCE from removing them.
+  virtual bool MayHaveVisibleEffect() const { return false; }
 
   virtual bool CanEliminate(const BlockEntryInstr* block) const {
     return false;
@@ -11272,6 +11280,7 @@ class LoadThreadInstr : public TemplateDefinition<0, NoThrow, PureAndMovable> {
 #define SIMD_BINARY_INTEGER_OP_LIST(M, OP, T)                                  \
   SIMD_BINARY_OP(OP, T, Add)                                                   \
   SIMD_BINARY_OP(OP, T, Sub)                                                   \
+  SIMD_BINARY_OP(OP, T, Mul)                                                   \
   SIMD_BINARY_OP(OP, T, BitAnd)                                                \
   SIMD_BINARY_OP(OP, T, BitOr)                                                 \
   SIMD_BINARY_OP(OP, T, BitXor)
@@ -11315,6 +11324,8 @@ class LoadThreadInstr : public TemplateDefinition<0, NoThrow, PureAndMovable> {
   M(2, _, Int32x4ShrS, (Int32x4, Int32), Int32x4)                              \
   M(2, _, Int32x4ShrU, (Int32x4, Int32), Int32x4)                              \
   M(2, _, Int32x4AndNot, (Int32x4, Int32x4), Int32x4)                          \
+  M(2, _, Int32x4GreaterThan, (Int32x4, Int32x4), Int32x4)                     \
+  M(2, _, Int32x4GreaterThanOrEqual, (Int32x4, Int32x4), Int32x4)              \
   M(2, _, Float32x4GreaterThan, (Float32x4, Float32x4), Int32x4)               \
   M(2, _, Float32x4GreaterThanOrEqual, (Float32x4, Float32x4), Int32x4)        \
   M(2, _, Float32x4LessThan, (Float32x4, Float32x4), Int32x4)                  \
@@ -11345,6 +11356,8 @@ class LoadThreadInstr : public TemplateDefinition<0, NoThrow, PureAndMovable> {
   M(1, _, Float32x4Abs, (Float32x4), Float32x4)                                \
   M(1, _, Float64x2Abs, (Float64x2), Float64x2)                                \
   M(1, _, Int32x4Not, (Int32x4), Int32x4)                                      \
+  M(1, _, Int32x4Negate, (Int32x4), Int32x4)                                   \
+  M(1, _, Int32x4Abs, (Int32x4), Int32x4)                                      \
   M(1, _, Float64x2GetX, (Float64x2), Double)                                  \
   M(1, _, Float64x2GetY, (Float64x2), Double)                                  \
   M(2, _, Float64x2WithX, (Float64x2, Double), Float64x2)                      \

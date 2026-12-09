@@ -497,8 +497,6 @@ class DartDev {
       Platform::Exit(kErrorExitCode);
     }
     int idx = 0;
-    char err_msg[256];
-    err_msg[0] = '\0';
     intptr_t num_args = argc + 3;
     char** exec_argv = new char*[num_args];
 #if defined(DART_HOST_OS_WINDOWS)
@@ -538,9 +536,12 @@ class DartDev {
     exec_argv[num_args - 1] = nullptr;
 
     // Exec the script to be run and pass the arguments.
-    int ret =
-        Process::Exec(nullptr, exec_name, const_cast<const char**>(exec_argv),
-                      (num_args - 1), nullptr, err_msg, sizeof(err_msg));
+    char err_msg[256];
+    err_msg[0] = '\0';
+    int exit_code = kErrorExitCode;
+    int ret = Process::Exec(nullptr, exec_name,
+                            const_cast<const char**>(exec_argv), (num_args - 1),
+                            nullptr, err_msg, sizeof(err_msg), &exit_code);
     // Exec process done.
     if (ret != 0) {
       Syslog::PrintErr("%s\n", err_msg);
@@ -558,7 +559,7 @@ class DartDev {
 
     // Free environment if any.
     Options::Cleanup();
-    Platform::Exit(ret);
+    Platform::Exit(exit_code);
   }
 
   // Process the DartDev_Result_Run result message produced by
@@ -1019,9 +1020,10 @@ class DartDev {
     // Exec the JIT Dart VM with the specified script file.
     char err_msg[256];
     err_msg[0] = '\0';
+    int exit_code = kErrorExitCode;
     int ret = Process::Exec(nullptr, script_name,
                             const_cast<const char**>(argv_.get()), argc_,
-                            nullptr, err_msg, sizeof(err_msg));
+                            nullptr, err_msg, sizeof(err_msg), &exit_code);
 #if defined(DART_HOST_OS_WINDOWS)
     if (delete_temp_dir_on_shutdown_ != nullptr) {
       dart::bin::Directory::Delete(nullptr, delete_temp_dir_on_shutdown_,
@@ -1032,10 +1034,8 @@ class DartDev {
 #endif
     if (ret != 0) {
       Syslog::PrintErr("%s.\n", err_msg);
-      Process::SetGlobalExitCode(ret);
-    } else {
-      Process::SetGlobalExitCode(ret);
     }
+    Process::SetGlobalExitCode(exit_code);
   }
 
   static Dart_CObject* GetArrayItem(Dart_CObject* message, intptr_t index) {

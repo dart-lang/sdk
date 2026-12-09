@@ -2356,6 +2356,7 @@ main() {
 
   test_functionTypeAlias_isUsed_isExpression() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef _F(a, b);
 main(f) {
   if (f is _F) {
@@ -2367,6 +2368,7 @@ main(f) {
 
   test_functionTypeAlias_isUsed_reference() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef _F(a, b);
 void f(_F c) {
 }
@@ -2375,6 +2377,7 @@ void f(_F c) {
 
   test_functionTypeAlias_isUsed_typeArgument() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef _F(a, b);
 main() {
   var v = new List<_F>.empty();
@@ -2385,6 +2388,7 @@ main() {
 
   test_functionTypeAlias_isUsed_variableDeclaration() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef _F(a, b);
 class A {
   _F? f;
@@ -2394,6 +2398,7 @@ class A {
 
   test_functionTypeAlias_notUsed_noReference() async {
     await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef _F(a, b);
 //      ^^
 // [diag.unusedElement] The declaration '_F' isn't referenced.
@@ -2720,6 +2725,46 @@ class A {
 }
 main() {
   new A()._m;
+}
+''');
+  }
+
+  test_method_isUsed_invocation_combinedSignature_covariance() async {
+    await resolveTestCodeWithDiagnostics(r'''
+abstract class A {
+  void _foo(covariant int x);
+//     ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+}
+
+class B {
+  void _foo(num x) {}
+}
+
+class C extends B implements A {}
+
+void f(C c) {
+  c._foo(0);
+}
+''');
+  }
+
+  test_method_isUsed_invocation_combinedSignature_mergedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+abstract class A {
+  Future<dynamic> _foo();
+//                ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+}
+
+class B {
+  Future<void> _foo() async {}
+}
+
+class C extends B implements A {}
+
+void f(C c) {
+  c._foo();
 }
 ''');
   }

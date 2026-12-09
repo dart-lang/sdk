@@ -14,7 +14,6 @@ import 'package:analysis_server_plugin/src/correction/fix_processor.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/src/dart/analysis/byte_store.dart';
 import 'package:analyzer/src/test_utilities/test_code_format.dart';
 import 'package:analyzer/src/util/sdk.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart'
@@ -34,8 +33,6 @@ typedef DiagnosticFilter = bool Function(Diagnostic diagnostic);
 /// apply a fix, then the code is valid after applying as many fixes as possible
 /// in a single pass.
 abstract class BulkFixProcessorTest extends SingleUnitTest {
-  final ByteStore _byteStore = MemoryByteStore();
-
   /// The source change associated with the fix that was found, or `null` if
   /// neither [assertHasFix] nor [assertHasFixAllFix] has been invoked.
   late SourceChange change;
@@ -65,11 +62,7 @@ abstract class BulkFixProcessorTest extends SingleUnitTest {
     File? file,
   }) async {
     var analysisContext = contextFor2(file ?? testFile);
-    var processor = BulkFixProcessor(
-      TestInstrumentationService(),
-      await workspace,
-      byteStore: _byteStore,
-    );
+    var processor = BulkFixProcessor(await workspace, byteStore: byteStore);
     var fixes = (await processor.fixPubspec([analysisContext])).edits;
     var edits = [for (var fix in fixes) ...fix.edits];
     var result = SourceEdit.applySequence(normalizeSource(original), edits);
@@ -78,11 +71,7 @@ abstract class BulkFixProcessorTest extends SingleUnitTest {
 
   Future<void> assertFormat(String expectedCode) async {
     var analysisContext = contextFor2(testFile);
-    processor = BulkFixProcessor(
-      TestInstrumentationService(),
-      await workspace,
-      byteStore: _byteStore,
-    );
+    processor = BulkFixProcessor(await workspace, byteStore: byteStore);
     await processor.formatCode([analysisContext]);
     var change = processor.builder.sourceChange;
     var fileEdits = change.edits;
@@ -115,11 +104,7 @@ abstract class BulkFixProcessorTest extends SingleUnitTest {
 
   Future<void> assertOrganize(String expectedCode) async {
     var analysisContext = contextFor2(testFile);
-    processor = BulkFixProcessor(
-      TestInstrumentationService(),
-      await workspace,
-      byteStore: _byteStore,
-    );
+    processor = BulkFixProcessor(await workspace, byteStore: byteStore);
     await processor.organizeDirectives([analysisContext]);
     var change = processor.builder.sourceChange;
     var fileEdits = change.edits;
@@ -135,10 +120,9 @@ abstract class BulkFixProcessorTest extends SingleUnitTest {
   }) async {
     var analysisContext = contextFor2(testFile);
     var processor = BulkFixProcessor(
-      TestInstrumentationService(),
       await workspace,
       codes: codes,
-      byteStore: _byteStore,
+      byteStore: byteStore,
     );
     if (isParse) {
       await processor.fixErrorsUsingParsedResult([analysisContext]);
@@ -152,11 +136,7 @@ abstract class BulkFixProcessorTest extends SingleUnitTest {
   /// [testFile].
   Future<bool> computeHasFixes() async {
     var analysisContext = contextFor2(testFile);
-    processor = BulkFixProcessor(
-      TestInstrumentationService(),
-      await workspace,
-      byteStore: _byteStore,
-    );
+    processor = BulkFixProcessor(await workspace, byteStore: byteStore);
     return processor.hasFixes([analysisContext]);
   }
 
@@ -305,9 +285,29 @@ abstract class FixPriorityTest extends FixProcessorForBuiltInDiagnosticTest {
     List<FixKind> fixKinds, {
     DiagnosticFilter? filter,
   }) async {
-    var diagnostic = await _findDiagnosticToFix(filter: filter);
-    var computedFixes = await _computeFixes(diagnostic);
-    var kinds = computedFixes.map((fix) => fix.kind).toList();
+    // Fails unless exactly one diagnostic passes the [filter].
+    await _findDiagnosticToFix(filter: filter);
+    await assertFixPriorityOrderForAllDiagnostics(fixKinds, filter: filter);
+  }
+
+  /// Asserts that the fixes for all of the diagnostics in the test file that
+  /// pass the [filter], combined and sorted by descending priority, contain the
+  /// [fixKinds] in order.
+  ///
+  /// This is useful when multiple diagnostics are reported at the same location
+  /// and their fixes are offered together.
+  Future<void> assertFixPriorityOrderForAllDiagnostics(
+    List<FixKind> fixKinds, {
+    DiagnosticFilter? filter,
+  }) async {
+    var diagnostics = testAnalysisResult.diagnostics;
+    if (filter != null) {
+      diagnostics = diagnostics.where(filter).toList();
+    }
+    var kinds = [
+      for (var diagnostic in diagnostics)
+        for (var fix in await _computeFixes(diagnostic)) fix.kind,
+    ];
     kinds.sort((a, b) => b.priority.compareTo(a.priority));
     expect(kinds, containsAllInOrder(fixKinds));
   }

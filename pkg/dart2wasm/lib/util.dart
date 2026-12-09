@@ -95,6 +95,16 @@ final class ImportName {
   ImportName(this.moduleName, this.itemName);
 
   @override
+  int get hashCode => Object.hash(moduleName, itemName);
+
+  @override
+  bool operator ==(Object other) {
+    return other is ImportName &&
+        other.moduleName == moduleName &&
+        other.itemName == itemName;
+  }
+
+  @override
   String toString() {
     return '$moduleName.$itemName';
   }
@@ -106,6 +116,10 @@ bool hasWasmExportPragma(CoreTypes coreTypes, Member member) {
 
 bool hasWasmWeakExportPragma(CoreTypes coreTypes, Member member) {
   return hasPragma(coreTypes, member, "wasm:weak-export");
+}
+
+bool hasIntrinsicPragma(CoreTypes coreTypes, Member member) {
+  return hasPragma(coreTypes, member, "wasm:intrinsic");
 }
 
 bool? getWasmPreferInlinePragma(CoreTypes coreTypes, Member member) {

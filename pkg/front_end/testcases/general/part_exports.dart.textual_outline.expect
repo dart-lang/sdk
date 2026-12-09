@@ -1,0 +1,3 @@
+import 'part_exports_lib1.dart';
+
+void libMain() {}

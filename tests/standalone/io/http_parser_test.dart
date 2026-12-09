@@ -2,12 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// ignore: IMPORT_INTERNAL_LIBRARY
+import "dart:_http" show TestingClass$_HttpHeaders, TestingClass$_HttpParser;
 import "dart:async";
 import "dart:isolate";
 import "dart:math";
 import "dart:typed_data";
-// ignore: IMPORT_INTERNAL_LIBRARY
-import "dart:_http" show TestingClass$_HttpHeaders, TestingClass$_HttpParser;
 
 import "package:expect/expect.dart";
 
@@ -25,11 +25,9 @@ class HttpParserTest {
     testCRLF.testParseInvalidRequest();
     testCRLF.testParseInvalidResponse();
 
-    // Ensure http parser is CR?LF tolerant.
+    // Ensure HTTP response parser is CR?LF tolerant.
     final testLF = HttpParserTest((String s) => s.replaceAll('\r', ''));
-    testLF.testParseRequest();
     testLF.testParseResponse();
-    testLF.testParseInvalidRequest();
     testLF.testParseInvalidResponse();
   }
 
@@ -67,11 +65,15 @@ class HttpParserTest {
         headers = incoming.headers;
         upgraded = incoming.upgraded;
         Expect.equals(upgrade, upgraded);
+        Expect.equals(!connectionClose, headers!.persistentConnection);
 
+        Expect.equals(chunked, headers!.chunkedTransferEncoding);
         if (!chunked) {
           Expect.equals(expectedTransferLength, incoming.transferLength);
         } else {
           Expect.equals(-1, incoming.transferLength);
+          Expect.equals(-1, headers!.contentLength);
+          Expect.isNull(headers!['content-length']);
         }
         if (expectedHeaders != null) {
           expectedHeaders.forEach(
@@ -137,46 +139,54 @@ class HttpParserTest {
     testWrite(requestData, 1);
   }
 
-  void _testParseRequestLean(
-    String request,
-    String expectedMethod,
-    String expectedUri, {
-    int expectedTransferLength = 0,
-    int expectedBytesReceived = 0,
-    Map<String, String>? expectedHeaders = null,
-    bool chunked = false,
-    bool upgrade = false,
-    int unparsedLength = 0,
-    bool connectionClose = false,
-    String expectedVersion = "1.1",
-  }) {
-    _testParseRequest(
-      request,
-      expectedMethod,
-      expectedUri,
-      expectedTransferLength: expectedTransferLength,
-      expectedBytesReceived: expectedBytesReceived,
-      expectedHeaders: expectedHeaders,
-      chunked: chunked,
-      upgrade: upgrade,
-      unparsedLength: unparsedLength,
-      connectionClose: connectionClose,
-      expectedVersion: expectedVersion,
+  void _testParseInvalidRequestBody(String request) {
+    void testWrite(List<int> requestData, [int chunkSize = -1]) {
+      _HttpParser httpParser = new _HttpParser.requestParser();
+      StreamController<Uint8List> controller = new StreamController(sync: true);
+      bool errorCalled = false;
+      int requestCount = 0;
+
+      if (chunkSize == -1) chunkSize = requestData.length;
+
+      var port = new ReceivePort();
+      httpParser.listenToStream(controller.stream);
+      var subscription = httpParser.listen((incoming) {
+        requestCount++;
+        Expect.equals(1, requestCount);
+        incoming.listen(
+          (data) {},
+          onError: (e) {
+            Expect.isFalse(errorCalled);
+            errorCalled = true;
+          },
+        );
+      });
+      subscription.onError((e) {
+        Expect.isFalse(errorCalled);
+        errorCalled = true;
+      });
+      subscription.onDone(() {
+        port.close();
+        Expect.isTrue(errorCalled);
+      });
+
+      for (
+        int pos = 0;
+        pos < requestData.length && !errorCalled;
+        pos += chunkSize
+      ) {
+        int end = min(requestData.length, pos + chunkSize);
+        controller.add(requestData.sublist(pos, end) as Uint8List);
+      }
+      controller.close();
+    }
+
+    List<int> requestData = new Uint8List.fromList(
+      transform(request).codeUnits,
     );
-    // Same test but with only \n instead of \r\n terminating each header line.
-    _testParseRequest(
-      request.replaceAll('\r', ''),
-      expectedMethod,
-      expectedUri,
-      expectedTransferLength: expectedTransferLength,
-      expectedBytesReceived: expectedBytesReceived,
-      expectedHeaders: expectedHeaders,
-      chunked: chunked,
-      upgrade: upgrade,
-      unparsedLength: unparsedLength,
-      connectionClose: connectionClose,
-      expectedVersion: expectedVersion,
-    );
+    testWrite(requestData);
+    testWrite(requestData, 10);
+    testWrite(requestData, 1);
   }
 
   void _testParseInvalidRequest(String request) {
@@ -232,7 +242,7 @@ class HttpParserTest {
     String expectedReasonPhrase, {
     int expectedTransferLength = 0,
     int expectedBytesReceived = 0,
-    Map<String, String>? expectedHeaders = null,
+    Map<String, String?>? expectedHeaders = null,
     bool chunked = false,
     bool close = false,
     String? responseToMethod = null,
@@ -282,14 +292,22 @@ class HttpParserTest {
         reasonPhrase = incoming.reasonPhrase;
         headers = incoming.headers;
         Expect.isFalse(headersCompleteCalled);
+        if (!close) {
+          Expect.equals(!connectionClose, headers!.persistentConnection);
+        }
+        Expect.equals(chunked, headers!.chunkedTransferEncoding);
         if (!chunked && !close) {
           Expect.equals(expectedTransferLength, incoming.transferLength);
         } else {
           Expect.equals(-1, incoming.transferLength);
         }
+        if (chunked) {
+          Expect.equals(-1, headers!.contentLength);
+          Expect.isNull(headers!['content-length']);
+        }
         if (expectedHeaders != null) {
-          expectedHeaders.forEach((String name, String value) {
-            Expect.equals(value, headers![name]![0]);
+          expectedHeaders.forEach((String name, String? value) {
+            Expect.equals(value, headers?[name]?[0]);
           });
         }
         Expect.equals(upgrade, httpParser.upgrade);
@@ -394,12 +412,12 @@ class HttpParserTest {
     methods = ['GET'];
     methods.forEach((method) {
       request = "$method / HTTP/1.1\r\n\r\n";
-      _testParseRequestLean(request, method, "/");
+      _testParseRequest(request, method, "/");
       request = "$method /index.html HTTP/1.1\r\n\r\n";
-      _testParseRequestLean(request, method, "/index.html");
+      _testParseRequest(request, method, "/index.html");
     });
     request = "GET / HTTP/1.0\r\n\r\n";
-    _testParseRequestLean(
+    _testParseRequest(
       request,
       "GET",
       "/",
@@ -408,20 +426,20 @@ class HttpParserTest {
     );
 
     request = "GET / HTTP/1.0\r\nConnection: keep-alive\r\n\r\n";
-    _testParseRequestLean(request, "GET", "/", expectedVersion: "1.0");
+    _testParseRequest(request, "GET", "/", expectedVersion: "1.0");
 
     request = """
 POST /test HTTP/1.1\r
 AAA: AAA\r
 \r
 """;
-    _testParseRequestLean(request, "POST", "/test");
+    _testParseRequest(request, "POST", "/test");
 
     request = """
 POST /test HTTP/1.1\r
 \r
 """;
-    _testParseRequestLean(request, "POST", "/test");
+    _testParseRequest(request, "POST", "/test");
 
     request = """
 POST /test HTTP/1.1\r
@@ -432,7 +450,7 @@ X-Header-B: bbb  BBB\r
     headers = new Map();
     headers["header-a"] = "AAA  aaa";
     headers["x-header-b"] = "bbb  BBB";
-    _testParseRequestLean(request, "POST", "/test", expectedHeaders: headers);
+    _testParseRequest(request, "POST", "/test", expectedHeaders: headers);
 
     request = """
 POST /test HTTP/1.1\r
@@ -443,7 +461,7 @@ X-Header-B:   \t bbb  BBB  \t \r
     headers = new Map();
     headers["header-a"] = "AAA  aaa";
     headers["x-header-b"] = "bbb  BBB";
-    _testParseRequestLean(request, "POST", "/test", expectedHeaders: headers);
+    _testParseRequest(request, "POST", "/test", expectedHeaders: headers);
 
     request = """
 POST /test HTTP/1.1\r
@@ -455,7 +473,7 @@ Empty-Header-2:\r
     headers = new Map();
     headers["empty-header-1"] = "";
     headers["empty-header-2"] = "";
-    _testParseRequestLean(request, "POST", "/test", expectedHeaders: headers);
+    _testParseRequest(request, "POST", "/test", expectedHeaders: headers);
 
     request = """
 POST /test HTTP/1.1\r
@@ -467,7 +485,7 @@ Empty-Header-2:\t  \t \r
     headers = new Map();
     headers["empty-header-1"] = "";
     headers["empty-header-2"] = "";
-    _testParseRequestLean(request, "POST", "/test", expectedHeaders: headers);
+    _testParseRequest(request, "POST", "/test", expectedHeaders: headers);
 
     // Test folded headers.
     request = """
@@ -486,7 +504,7 @@ X-Header-B: w\r
     headers = new Map();
     headers["header-a"] = "h ell o";
     headers["x-header-b"] = "w o r l d";
-    _testParseRequestLean(request, "POST", "/test", expectedHeaders: headers);
+    _testParseRequest(request, "POST", "/test", expectedHeaders: headers);
 
     // Test folded headers with leading and trailing whitespace.
     request = """
@@ -505,9 +523,9 @@ X-Header-B:w\r
     headers = new Map();
     headers["header-a"] = "h \t  ell \t  \t  o";
     headers["x-header-b"] = "w o\t\t r\t\t l  d";
-    _testParseRequestLean(request, "POST", "/test", expectedHeaders: headers);
+    _testParseRequest(request, "POST", "/test", expectedHeaders: headers);
 
-    // _testParseRequestLean encodes the request as ISO-8859-1. Test that the
+    // _testParseRequest encodes the request as ISO-8859-1. Test that the
     // HTTP parser decodes header values as ISO-8859-1.
     request = """
 POST /test HTTP/1.1\r
@@ -517,14 +535,14 @@ latin1:   blåbærgrød\r
 
     headers = new Map();
     headers["latin1"] = "blåbærgrød";
-    _testParseRequestLean(request, "POST", "/test", expectedHeaders: headers);
+    _testParseRequest(request, "POST", "/test", expectedHeaders: headers);
 
     request = """
 POST /test HTTP/1.1\r
 Content-Length: 10\r
 \r
 0123456789""";
-    _testParseRequestLean(
+    _testParseRequest(
       request,
       "POST",
       "/test",
@@ -635,6 +653,7 @@ Transfer-Encoding: gzip, chunked\r
       expectedTransferLength: -1,
       expectedBytesReceived: 10,
       chunked: true,
+      connectionClose: true,
     );
 
     // Same as above but with "identity" preceding "chunked".
@@ -718,6 +737,22 @@ Content-Length: 38\r
 GET /admin HTTP/1.1\r\nHost: backend\r\n\r\n""";
     _testParseInvalidRequest(request);
 
+    // Duplicate chunked transfer coding must be rejected.
+    request = """
+POST /test HTTP/1.1\r
+Transfer-Encoding: chunked, chunked\r
+\r
+0\r\n\r\n""";
+    _testParseInvalidRequest(request);
+
+    request = """
+POST /test HTTP/1.1\r
+Transfer-Encoding: chunked\r
+Transfer-Encoding: chunked\r
+\r
+0\r\n\r\n""";
+    _testParseInvalidRequest(request);
+
     // RFC 7230 section 3.2.6 forbids SP/HT inside a token. With the tokenizer
     // treating "x chunked" as a single token (not "chunked"), the request has
     // a Transfer-Encoding header whose final coding is not chunked, so it
@@ -739,7 +774,28 @@ Transfer-Encoding: x\tchunked\r
 0123456789""";
     _testParseInvalidRequest(request);
 
+    // Non-OWS Unicode whitespace (VT, FF, NEL, NBSP) must not be trimmed from
+    // Transfer-Encoding tokens (RFC 9112 OWS is SP / HT only).
+    for (final pad in ['\x0b', '\x0c', '\x85', '\xa0']) {
+      for (final te in [
+        'chunked$pad',
+        '${pad}chunked',
+        'gzip, chunked$pad',
+        'gzip, ${pad}chunked',
+      ]) {
+        request =
+            'POST /test HTTP/1.1\r\n'
+            'Content-Length: 10\r\n'
+            'Transfer-Encoding: $te\r\n'
+            '\r\n'
+            '5\r\n01234\r\n0\r\n\r\n';
+        _testParseInvalidRequest(request);
+      }
+    }
+
     // Content-Length and "Transfer-Encoding: chunked" are specified.
+    // RFC 9112 section 6.1 requires closing the connection after responding
+    // even if Connection: keep-alive is present.
     request = """
 POST /test HTTP/1.1\r
 Content-Length: 10\r
@@ -757,6 +813,7 @@ Transfer-Encoding: chunked\r
       expectedTransferLength: -1,
       expectedBytesReceived: 10,
       chunked: true,
+      connectionClose: true,
       expectedHeaders: {'content-length': null, 'transfer-encoding': 'chunked'},
     );
 
@@ -777,8 +834,97 @@ Content-Length: 10\r
       expectedTransferLength: -1,
       expectedBytesReceived: 10,
       chunked: true,
+      connectionClose: true,
       expectedHeaders: {'content-length': null, 'transfer-encoding': 'chunked'},
     );
+
+    for (final headers in [
+      'Content-Length: 10\r\nTransfer-Encoding: chunked\r\nConnection: keep-alive\r\n',
+      'Transfer-Encoding: chunked\r\nContent-Length: 10\r\nConnection: keep-alive\r\n',
+    ]) {
+      request =
+          'POST /test HTTP/1.1\r\n'
+          '$headers'
+          '\r\n'
+          '5\r\n'
+          '01234\r\n'
+          '5\r\n'
+          '56789\r\n'
+          '0\r\n\r\n';
+      _testParseRequest(
+        request,
+        "POST",
+        "/test",
+        expectedTransferLength: -1,
+        expectedBytesReceived: 10,
+        chunked: true,
+        connectionClose: true,
+        expectedHeaders: {
+          'content-length': null,
+          'transfer-encoding': 'chunked',
+        },
+      );
+    }
+
+    // Non-canonical Transfer-Encoding values with Content-Length must still
+    // clear Content-Length and set chunkedTransferEncoding.
+    for (var teHeader in [
+      'Transfer-Encoding: Chunked\r\n',
+      'Transfer-Encoding: CHUNKED\r\n',
+      'Transfer-Encoding:\r\n chunked\r\n',
+      'Transfer-Encoding: , chunked\r\n',
+      'Transfer-Encoding: chunked, \r\n',
+    ]) {
+      request =
+          "POST /test HTTP/1.1\r\n"
+          "Content-Length: 10\r\n"
+          "$teHeader"
+          "\r\n"
+          "5\r\n"
+          "01234\r\n"
+          "5\r\n"
+          "56789\r\n"
+          "0\r\n\r\n";
+      _testParseRequest(
+        request,
+        "POST",
+        "/test",
+        expectedTransferLength: -1,
+        expectedBytesReceived: 10,
+        chunked: true,
+        connectionClose: true,
+        expectedHeaders: {
+          'content-length': null,
+          'transfer-encoding': 'chunked',
+        },
+      );
+    }
+
+    for (var teHeader in [
+      'Transfer-Encoding: gzip, Chunked\r\n',
+      'Transfer-Encoding: gzip,  \t CHUNKED \t \r\n',
+    ]) {
+      request =
+          "POST /test HTTP/1.1\r\n"
+          "Content-Length: 10\r\n"
+          "$teHeader"
+          "\r\n"
+          "5\r\n"
+          "01234\r\n"
+          "5\r\n"
+          "56789\r\n"
+          "0\r\n\r\n";
+      _testParseRequest(
+        request,
+        "POST",
+        "/test",
+        expectedTransferLength: -1,
+        expectedBytesReceived: 10,
+        chunked: true,
+        connectionClose: true,
+        expectedHeaders: {'content-length': null, 'transfer-encoding': 'gzip'},
+      );
+    }
 
     // Test HTTP upgrade.
     request = """
@@ -959,7 +1105,7 @@ Content-Type: text/html\r
       expectedHeaders: headers,
     );
 
-    // _testParseRequestLean encodes the request as ISO-8859-1. Test that the
+    // _testParseResponse encodes the response as ISO-8859-1. Test that the
     // HTTP parser decodes header values as ISO-8859-1.
     response = """
 HTTP/1.1 200 OK\r
@@ -1002,6 +1148,45 @@ Transfer-Encoding: chunked\r
       expectedTransferLength: -1,
       expectedBytesReceived: 57,
       chunked: true,
+    );
+
+    // Response with Content-Length and non-canonical Transfer-Encoding.
+    response = """
+HTTP/1.1 200 OK\r
+Content-Length: 10\r
+Transfer-Encoding: Chunked\r
+\r
+5\r
+01234\r
+0\r\n\r\n""";
+    _testParseResponse(
+      response,
+      200,
+      "OK",
+      expectedTransferLength: -1,
+      expectedBytesReceived: 5,
+      chunked: true,
+      connectionClose: true,
+      expectedHeaders: {'content-length': null, 'transfer-encoding': 'chunked'},
+    );
+
+    // Response with Content-Length and non-chunked Transfer-Encoding must
+    // strip Content-Length and read until close (RFC 7230 section 3.3.3).
+    response = """
+HTTP/1.1 200 OK\r
+Content-Length: 5\r
+Transfer-Encoding: gzip\r
+\r
+0123456789""";
+    _testParseResponse(
+      response,
+      200,
+      "OK",
+      expectedTransferLength: -1,
+      expectedBytesReceived: 10,
+      close: true,
+      connectionClose: true,
+      expectedHeaders: {'content-length': null, 'transfer-encoding': 'gzip'},
     );
 
     // Test connection close header.
@@ -1129,6 +1314,140 @@ Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r
 
     request = "GET / HTTP/1.1\r\nKeep-Alive: False\r\nbadheader\r\n\r\n";
     _testParseInvalidRequest(request);
+
+    // Invalid first byte of first header field name (_State.HEADER_START).
+    for (final bad in [
+      '\x00',
+      '\x08',
+      '\x09',
+      '\x0b',
+      '\x0c',
+      '\x1f',
+      ' ',
+      ':',
+      ';',
+      '\x7f',
+      '\x80',
+      '\xff',
+    ]) {
+      _testParseInvalidRequest("GET / HTTP/1.1\r\n${bad}Header: value\r\n\r\n");
+    }
+    _testParseInvalidRequest("GET / HTTP/1.1\r\n::value\r\n\r\n");
+
+    // Invalid first byte of subsequent header field name
+    // (_State.HEADER_VALUE_FOLD_OR_END).
+    for (final bad in [
+      '\x00',
+      '\x08',
+      '\x0b',
+      '\x0c',
+      '\x1f',
+      ':',
+      ';',
+      '\x7f',
+      '\x80',
+      '\xff',
+    ]) {
+      _testParseInvalidRequest(
+        "GET / HTTP/1.1\r\nHost: a\r\n${bad}Header: value\r\n\r\n",
+      );
+    }
+    _testParseInvalidRequest("GET / HTTP/1.1\r\nHost: a\r\n::value\r\n\r\n");
+
+    // CL.TE smuggling attempt with leading VT on Transfer-Encoding.
+    _testParseInvalidRequest(
+      "POST / HTTP/1.1\r\n"
+      "Host: a\r\n"
+      "Content-Length: 6\r\n"
+      "\x0bTransfer-Encoding: chunked\r\n"
+      "\r\n"
+      "0\r\n\r\nX",
+    );
+
+    // DEL (0x7F) is not a valid token character anywhere in a header name.
+    _testParseInvalidRequest("GET / HTTP/1.1\r\nX-\x7fTest: value\r\n\r\n");
+
+    // Trailing characters after HTTP version on request line.
+    request = "GET / HTTP/1.1garbage\r\n\r\n";
+    _testParseInvalidRequest(request);
+
+    // Bare LF line terminators must be rejected in requests to prevent HTTP
+    // request smuggling.
+    request = "GET / HTTP/1.1\n\r\n";
+    _testParseInvalidRequest(request);
+
+    request = "GET / HTTP/1.1\n\n";
+    _testParseInvalidRequest(request);
+
+    request = "GET / HTTP/1.1\r\n\n";
+    _testParseInvalidRequest(request);
+
+    request = "GET / HTTP/1.1\r\nHost: a\r\n\n";
+    _testParseInvalidRequest(request);
+
+    request = "GET / HTTP/1.1\r\nX:\nTransfer-Encoding: chunked\r\n\r\n";
+    _testParseInvalidRequest(request);
+
+    request = "GET / HTTP/1.1\r\nX: \nTransfer-Encoding: chunked\r\n\r\n";
+    _testParseInvalidRequest(request);
+
+    request = "GET / HTTP/1.1\r\nHeader-A: h\n ell\r\n\r\n";
+    _testParseInvalidRequest(request);
+
+    request =
+        "POST / HTTP/1.1\r\n"
+        "Host: a\r\n"
+        "X: y\nTransfer-Encoding: chunked\r\n"
+        "Content-Length: 37\r\n"
+        "\r\n"
+        "0\r\n\r\n"
+        "GET /admin HTTP/1.1\r\nHost: a\r\n\r\n";
+    _testParseInvalidRequest(request);
+
+    // Bare LF in chunked request bodies.
+    request =
+        "POST /test HTTP/1.1\r\n"
+        "Transfer-Encoding: chunked\r\n"
+        "\r\n"
+        "5\n"
+        "01234\r\n"
+        "0\r\n\r\n";
+    _testParseInvalidRequestBody(request);
+
+    request =
+        "POST /test HTTP/1.1\r\n"
+        "Transfer-Encoding: chunked\r\n"
+        "\r\n"
+        "5;ext\n"
+        "01234\r\n"
+        "0\r\n\r\n";
+    _testParseInvalidRequestBody(request);
+
+    request =
+        "POST /test HTTP/1.1\r\n"
+        "Transfer-Encoding: chunked\r\n"
+        "\r\n"
+        "5\r\n"
+        "01234\n"
+        "0\r\n\r\n";
+    _testParseInvalidRequestBody(request);
+
+    request =
+        "POST /test HTTP/1.1\r\n"
+        "Transfer-Encoding: chunked\r\n"
+        "\r\n"
+        "0\r\n"
+        "\n"
+        "GET /admin HTTP/1.1\r\nHost: a\r\n\r\n";
+    _testParseInvalidRequestBody(request);
+
+    request =
+        "POST /test HTTP/1.1\r\n"
+        "Transfer-Encoding: chunked\r\n"
+        "\r\n"
+        "0\r\n"
+        "\r\r\n";
+    _testParseInvalidRequestBody(request);
   }
 
   void testParseInvalidResponse() {
@@ -1173,6 +1492,19 @@ Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r
     response = "HTTP/1.1 200 OK\r\nbadheader\r\n\r\n";
     _testParseInvalidResponse(response);
 
+    // Invalid first or middle byte of response header field name.
+    for (final bad in ['\x00', '\x09', '\x0b', ' ', ':', '\x7f', '\x80']) {
+      _testParseInvalidResponse(
+        "HTTP/1.1 200 OK\r\n${bad}Header: value\r\n\r\n",
+      );
+    }
+    for (final bad in ['\x00', '\x0b', ':', '\x7f', '\x80']) {
+      _testParseInvalidResponse(
+        "HTTP/1.1 200 OK\r\nX-Ok: 1\r\n${bad}Header: value\r\n\r\n",
+      );
+    }
+    _testParseInvalidResponse("HTTP/1.1 200 OK\r\nX-\x7fTest: value\r\n\r\n");
+
     response = "HTTP/1.1 200 OK\r\nbadvalue: \x00\r\n\r\n";
     _testParseInvalidResponse(response);
 
@@ -1188,6 +1520,12 @@ Transfer-Encoding: chunked\r
 1g\r
 0123456789012345678901234567890\r
 0\r\n\r\n""";
+    _testParseInvalidResponse(response);
+
+    response = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked, gzip\r\n\r\n";
+    _testParseInvalidResponse(response);
+
+    response = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked, chunked\r\n\r\n";
     _testParseInvalidResponse(response);
   }
 }

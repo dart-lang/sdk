@@ -88,6 +88,28 @@ void test(Object o, bool condition) {
 Now, the promotions that are common to both branches are preserved, so after
 the `if` statement above, `o` has type `D`.
 
+As part of this change, when a pattern promotes its scrutinee more than once
+(for example, in a logical-and pattern, or in successive `switch` cases), each
+promotion is now made relative to the scrutinee's current type, just as it
+would be for a sequence of `is` checks ([#64812][]). This usually makes the
+scrutinee's type more precise, but code that relied on the old behavior may
+need to be updated:
+
+```dart
+abstract interface class I {
+  void iMethod();
+}
+class B {}
+
+void test(Object? v) {
+  if (v case B() && I()) {
+    // Previously, `v` had type `I` here. Now it has type `B`, since `I` isn't a
+    // subtype of `B` (just as it would after `v is B && v is I`).
+    v.iMethod(); // Now an error.
+  }
+}
+```
+
 #### Restriction on `show` and `hide` clauses per import/export
 
 Import and export directives now only allow at most one `show` or `hide`
@@ -96,9 +118,33 @@ deprecated and is now a compile-time error in libraries with a language version
 of 3.15 or greater. For more details, see
 [issue #2824][single-combinators-issue].
 
+#### Other language changes
+
+- **Breaking Change** [#64756][]: Code after a pattern `for-in` loop is now
+  considered reachable even if matching the pattern can't complete normally
+  (for example, `for (var (_!) in xs)` where `xs` has type `List<Null>`),
+  because the pattern is never matched if the iterable is empty. Previously,
+  such code was unsoundly treated as unreachable. This change applies to all
+  language versions, and is not expected to affect real-world code in
+  practice.
+- **Breaking Change** [#64720][]: A `.` or `?.` member access on a type alias of
+  a type without static members or constructors—such as a function type, a
+  record type, `dynamic`, `void`, or `Never`—is now a static member access,
+  matching the specification. Previously, expressions like `F.toString()`,
+  `R.hashCode`, and extension getters, setters, and methods on `Type` or
+  `Object` accessed through such an alias evaluated against the `Type` object;
+  they are now compile-time errors. With type arguments (for example,
+  `R<int>.hashCode`), the access is a constructor reference and is a
+  compile-time error because the alias has no constructors. To access the `Type`
+  object, wrap the alias in parentheses: `(R).hashCode`. This change applies to
+  all language versions.
+
 [single-combinators-issue]: https://github.com/dart-lang/language/issues/2824
 [this-promotion-issue]: https://github.com/dart-lang/language/issues/1397
 [#4757]: https://github.com/dart-lang/language/issues/4757
+[#64720]: https://github.com/dart-lang/sdk/issues/64720
+[#64756]: https://github.com/dart-lang/sdk/issues/64756
+[#64812]: https://github.com/dart-lang/sdk/issues/64812
 [language version]: https://dart.dev/to/language-version
 [unnecessary_this_alias]: https://dart.dev/lints/unnecessary_this_alias
 
@@ -110,12 +156,77 @@ of 3.15 or greater. For more details, see
   `double.minSafeInteger` (`-9007199254740991`, `-(2^53 - 1)`).
   For more details, see SDK issue [#64491][].
 
+#### `dart:io`
+
+- **Breaking change** [#64806][]: On Windows, `SecurityContext.defaultContext`
+  and `SecurityContext(withTrustedRoots: true)` now verify certificate chains
+  with the Windows certificate verifier (CryptoAPI) instead of copying
+  certificates from the Windows certificate stores into BoringSSL:
+  - Certificates in the "Untrusted Certificates" (`Disallowed`) store, and
+    Extended Key Usage restrictions that Windows keeps as certificate
+    properties, are now respected.
+  - Roots that Windows downloads on demand (Automatic Root Certificates
+    Update) now work ([#52266][]).
+  - Certificates that are only in the "Intermediate Certification
+    Authorities" (`CA`), "Enterprise Trust" (`TRUST`), or "Personal" (`MY`)
+    stores are no longer trust anchors. Windows still uses them as
+    intermediates.
+  - Windows may download missing intermediate certificates (AIA) during the
+    handshake.
+- On Windows, for every `SecurityContext`, `badCertificateCallback` is now
+  called at most once per handshake, after certificate verification has
+  finished (as on macOS and iOS). Rejected certificates are reported as
+  `CERTIFICATE_VERIFY_FAILED: application verification failure` instead of a
+  specific reason such as `unable to get local issuer certificate`.
+- A validation check is added to `domain` of class `Cookie`. Setting it to a
+  string containing characters other than ASCII letters, digits, `-` and `.`,
+  or to a string ending with `.`, now throws a `FormatException`.
+
+[#52266]: https://github.com/dart-lang/sdk/issues/52266
+[#64806]: https://github.com/dart-lang/sdk/issues/64806
+
 #### `dart:math`
 
 - Added `imul32(int a, int b)` for 32-bit signed wrapping multiplication.
   For more details, see SDK issue [#64491][].
 
 [#64491]: https://github.com/dart-lang/sdk/issues/64491
+
+#### `dart:js_interop`
+
+- Added `leftShift`, `rightShift`, `bitwiseAnd`, `bitwiseOr`, `bitwiseXor`, and
+  `bitwiseNot` to `JSAnyOperatorExtension` for the JavaScript `<<`, `>>`, `&`,
+  `|`, `^`, and `~` operators. These support both JavaScript numbers and
+  bigints.
+  For more details, see SDK issue [#64558][].
+
+- Added `jsThrow`, which throws an error without any Dart wrappers.
+
+- Objects created from `createJSInteropWrapper` and the legacy
+  `createDartExport` and `createStaticInteropMock` functions now have enumerable
+  properties e.g. `Object.keys` should now return all the exported properties.
+
+- Added `WrappedPromiseError` to represent the error type produced by
+  `FutureOfJSAnyToJSPromise.toJS` and `FutureOfVoidToJSPromise.toJS` when they
+  wrap a Dart error.
+
+- **Breaking change:** `Function.toJS` and `Function.toJSCaptureThis` no longer
+  support Dart functions returning a `Future`, reverting the support added in
+  3.14. Functions returning a `Future` must convert the returned `Future` to a
+  `JSPromise` explicitly via `Future.toJS`.
+  For more details, see SDK issue [#64996][].
+
+[#64558]: https://github.com/dart-lang/sdk/issues/64558
+[#64996]: https://github.com/dart-lang/sdk/issues/64996
+
+#### `dart:typed_data`
+
+- Added the multiplication operator `*` to `Int32x4`, a lane-wise 32-bit integer
+  multiply that keeps the low 32 bits of each product, wrapping around on
+  overflow.
+  For more details, see SDK issue [#64170][].
+
+[#64170]: https://github.com/dart-lang/sdk/issues/64170
 
 ### Tools
 
@@ -126,25 +237,76 @@ of 3.15 or greater. For more details, see
   the analyzer now reports `argument_type_not_assignable` instead of
   `invalid_assignment`, consistent with how it reports a non-assignable index.
   For more details, see SDK issue [#64561][].
+- The analysis server, which is used by IDEs and `dart analyze`, now stores
+  its persistent cache in a single file in `.analysis-cache`, instead of one
+  file per entry in `.analysis-driver`. This makes analysis with a populated
+  cache faster, and uses much less system CPU time, especially on machines
+  with antivirus or endpoint security software. Both directories are in
+  `~/.dartServer`, or `%LOCALAPPDATA%\.dartServer` on Windows. The cache file
+  has a fixed size of 4 GiB; on file systems without sparse files, such as
+  NTFS, it uses that much disk space from the start. This SDK no longer uses
+  `.analysis-driver`, so it can be deleted; older SDKs recreate it as needed.
+  For more details, see SDK issue [#64297][].
 
 [#64561]: https://github.com/dart-lang/sdk/issues/64561
+[#64297]: https://github.com/dart-lang/sdk/issues/64297
 
 #### Dart CLI
 
 - `dart build cli` now supports a `--define` option. Run
   `dart build cli --help` for more details.
 
+#### dart2js
+
+- **Breaking change:** `dart compile js` now rejects deprecated JS interop
+  libraries (`dart:html`, `dart:html_common`, `dart:indexed_db`, `dart:js`,
+  `dart:js_util`, `dart:svg`, `dart:web_audio`, `dart:web_gl`, and
+  `package:js`) by default, and resolves their `dart.library.*` environment
+  conditions to `false`. Pass `--deprecated-js-interop` to temporarily opt back
+  in while migrating to `package:web` and `dart:js_interop`; this flag will be
+  removed in Dart 4.0.0.
+  For more details, see SDK issue [#64523][].
+
 #### Dart Development Compiler (dartdevc)
 
+- **Breaking change:** `dartdevc` now rejects deprecated JS interop libraries
+  (`dart:html`, `dart:html_common`, `dart:indexed_db`, `dart:js`,
+  `dart:js_util`, `dart:svg`, `dart:web_audio`, `dart:web_gl`, and
+  `package:js`) by default, and resolves their `dart.library.*` environment
+  conditions to `false`. Pass `--deprecated-js-interop` to temporarily opt back
+  in while migrating to `package:web` and `dart:js_interop`; this flag will be
+  removed in Dart 4.0.0.
+  For more details, see SDK issue [#64523][].
 - Fixed a bug where a type parameter from an enclosing scope could be
   incorrectly captured by a generic function type with a type parameter of the
   same name, producing the wrong runtime type.
   For more details, see SDK issue [#64517][].
 
 [#64517]: https://github.com/dart-lang/sdk/issues/64517
+[#64523]: https://github.com/dart-lang/sdk/issues/64523
+
+#### dart2js
+
+- JS objects that do not get intercepted as a specific class e.g. `dart:html`
+  types now use a `WeakMap` to compute a random hash code for that object.
+  Before, dart2js used to return `0` for these values. This may affect iteration
+  order of `HashMap`/`HashSet` for these values.
 
 #### Pub
 
+- `dart pub deps [<package>...]` now accepts target package names to explain why
+  those packages are included in the dependency graph (as an inverted bottom-up
+  tree by default, or a top-down pruned tree with `--from-root`)
+  ([dart-lang/pub#4945][]).
+- `dart pub publish` now analyzes `hook/build.dart` and `hook/link.dart`
+  instead of top-level `build.dart` and `link.dart` during package validation
+  ([dart-lang/pub#4972][]).
+- Fixed `dart pub publish` warning about non-incremental version numbers when
+  publishing a subsequent `+build` release such as `1.0.0+1` to `1.0.0+2`
+  ([dart-lang/pub#4968][]).
+- Workspace `workspace:` globs in `pubspec.yaml` no longer follow symbolic links
+  when discovering workspace packages ([dart-lang/pub#4949][],
+  [dart-lang/pub#4951][]).
 - `dart pub publish` now creates reproducible `.tar.gz` package archives with
   deterministic entry ordering, zeroed modification timestamps, and normalized
   permissions ([dart-lang/pub#4885][]).
@@ -157,6 +319,11 @@ of 3.15 or greater. For more details, see
 [dart-lang/pub#4885]: https://github.com/dart-lang/pub/pull/4885
 [dart-lang/pub#4910]: https://github.com/dart-lang/pub/pull/4910
 [dart-lang/pub#4941]: https://github.com/dart-lang/pub/pull/4941
+[dart-lang/pub#4945]: https://github.com/dart-lang/pub/pull/4945
+[dart-lang/pub#4949]: https://github.com/dart-lang/pub/pull/4949
+[dart-lang/pub#4951]: https://github.com/dart-lang/pub/pull/4951
+[dart-lang/pub#4968]: https://github.com/dart-lang/pub/pull/4968
+[dart-lang/pub#4972]: https://github.com/dart-lang/pub/pull/4972
 
 ## 3.14.0
 
@@ -348,6 +515,12 @@ of 3.15 or greater. For more details, see
   rebuilt on every run for packages depended on by path, and could be stale for
   hosted packages with a path `dependency_override`.
 
+- On Linux, `dart build cli` now separates the CLI runtime in `bundle/bin/`
+  from the application's AOT snapshot in `bundle/lib/`. Deploy the entire bundle
+  and preserve its directory structure, even for applications without native
+  dependencies. Copying individual executables out of the bundle is not
+  supported. For more details, see SDK issue [#64915][].
+
 - When `dart run <package>:<command>` and `dart test` run a precompiled
   executable, `Platform.script` now points at the Dart source file instead of
   the kernel snapshot. Resolving paths relative to `Platform.script` now works
@@ -385,6 +558,7 @@ of 3.15 or greater. For more details, see
 
 [#63240]: https://github.com/dart-lang/sdk/issues/63240
 [#64298]: https://github.com/dart-lang/sdk/issues/64298
+[#64915]: https://github.com/dart-lang/sdk/issues/64915
 
 #### Formatter
 
@@ -454,6 +628,51 @@ of 3.15 or greater. For more details, see
 [#64170]: https://github.com/dart-lang/sdk/issues/64170
 [#64328]: https://github.com/dart-lang/sdk/issues/64328
 
+## 3.13.7
+
+**Released on:** 2026-10-22
+
+This is a patch release that:
+
+- Uses the updatable Conscrypt APEX root certificate store on Android 14+ in
+  `dart:io`, so that root CA additions and distrusts delivered via Google Play
+  system updates are honored. (issue [#64696])
+- Updates BoringSSL to pick up upstream security fixes, including blocking a
+  number of compromised intermediate certificates and X.509 path validation
+  fixes. (issue [#568000])
+
+[#64696]: https://github.com/dart-lang/sdk/pull/64696
+[#568000]: https://dart-review.googlesource.com/c/sdk/+/568000
+
+## 3.13.6
+
+**Released on:** 2026-10-20
+
+This is a patch release that:
+
+- Fixes an issue in dart2js codegen where a single Dart call was generating
+  multiple calls in the compiled JS code. (issue [#64410])
+
+## 3.13.5
+
+**Released on:** 2026-09-29
+
+This is a patch release that:
+
+- Fixes an issue in dart2wasm where tree-shaking (TFA) erroneously removed
+  reachable methods containing static JS interop calls (issue [#64153]).
+
+[#64153]: https://github.com/dart-lang/sdk/issues/64153
+
+## 3.13.4
+
+**Released on:** 2026-09-15
+
+This is a patch release that:
+
+- Fixes crash during dart2js compilation when using --merge-fragments-threshold
+  and --minify flags. (issue [#64150])
+
 ## 3.13.3
 
 **Released on:** 2026-09-01
@@ -487,7 +706,6 @@ This is a patch release that:
 
 [dart-lang/dart_style#1885]: https://github.com/dart-lang/dart_style/issues/1885
 [dart-lang/dart_style#1888]: https://github.com/dart-lang/dart_style/issues/1888
-
 
 ## 3.13.1
 

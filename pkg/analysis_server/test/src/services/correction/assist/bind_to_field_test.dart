@@ -403,6 +403,7 @@ class A {
 
   Future<void> test_untyped_default_function_parameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   A([void ^f(int i) = foo]);
 }
@@ -410,6 +411,7 @@ class A {
 void foo(int k) => null;
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class A {
   void Function(int i) f;
 
@@ -422,11 +424,13 @@ void foo(int k) => null;
 
   Future<void> test_untyped_function_parameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   A(void ^f(int i));
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class A {
   void Function(int i) f;
 
@@ -437,11 +441,13 @@ class A {
 
   Future<void> test_untyped_required_function_parameter() async {
     await resolveTestCode('''
+// @dart = 3.14
 class A {
   A({required void ^f(int i)});
 }
 ''');
     await assertHasAssist('''
+// @dart = 3.14
 class A {
   void Function(int i) f;
 

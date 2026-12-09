@@ -23,17 +23,17 @@ f() => [1, ^, 2];
 ''');
     assertResponse(r'''
 suggestions
+  const
+    kind: keyword
   false
     kind: keyword
   null
     kind: keyword
   true
     kind: keyword
-  const
+  if
     kind: keyword
   for
-    kind: keyword
-  if
     kind: keyword
   switch
     kind: keyword
@@ -48,17 +48,17 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
+  const
+    kind: keyword
+  if
+    kind: keyword
   false
+    kind: keyword
+  for
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  const
-    kind: keyword
-  for
-    kind: keyword
-  if
     kind: keyword
   switch
     kind: keyword
@@ -71,17 +71,17 @@ f() => [1, 2, ^];
 ''');
     assertResponse(r'''
 suggestions
+  const
+    kind: keyword
+  if
+    kind: keyword
   false
+    kind: keyword
+  for
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  const
-    kind: keyword
-  for
-    kind: keyword
-  if
     kind: keyword
   switch
     kind: keyword
@@ -103,17 +103,17 @@ f() => [^1, 2];
 ''');
     assertResponse(r'''
 suggestions
+  const
+    kind: keyword
+  if
+    kind: keyword
   false
+    kind: keyword
+  for
     kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  const
-    kind: keyword
-  for
-    kind: keyword
-  if
     kind: keyword
   switch
     kind: keyword
@@ -128,11 +128,11 @@ f() => [^];
 suggestions
   const
     kind: keyword
-  false
+  if
     kind: keyword
   for
     kind: keyword
-  if
+  false
     kind: keyword
   null
     kind: keyword

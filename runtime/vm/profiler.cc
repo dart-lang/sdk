@@ -677,6 +677,10 @@ void Profiler::StopLocked() {
   Isolate::VisitIsolates(&visitor);
 
   running_ = false;
+
+  // SignalState::Disable makes this safe with the SIGPROF-based profiler.
+  delete sample_block_buffer_;
+  sample_block_buffer_ = nullptr;
 }
 
 intptr_t Profiler::CalculateSampleBufferCapacity() {
@@ -799,7 +803,9 @@ ProcessedSampleBuffer* SampleBlockBuffer::BuildProcessedSampleBuffer(
     buffer = new (zone) ProcessedSampleBuffer();
   }
 
-  FlushSampleBlocks(isolate);
+  if (!filter->take_samples()) {
+    FlushSampleBlocks(isolate);
+  }
 
   for (intptr_t i = 0; i < capacity_; ++i) {
     SampleBlock* block = &blocks_[i];
@@ -1471,7 +1477,7 @@ void CodeLookupTable::Build(Thread* thread) {
   thread->CheckForSafepoint();
 
   // Sort by entry.
-  code_objects_.Sort(CodeDescriptor::Compare);
+  code_objects_.Sort([](auto& a, auto& b) { return a->Start() < b->Start(); });
 
 #if defined(DEBUG)
   if (length() <= 1) {
@@ -1641,11 +1647,7 @@ class PerfettoPerfSampleWriter : public ValueObject {
       });
     });
 
-    mappings_.Sort([](auto a, auto b) -> int {
-      if ((*a)->start < (*b)->start) return -1;
-      if ((*a)->start > (*b)->start) return 1;
-      return 0;
-    });
+    mappings_.Sort([](auto& a, auto& b) { return a->start < b->start; });
 
     // Remove duplicated mappings.
     intptr_t j = 0;

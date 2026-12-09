@@ -30,6 +30,7 @@ class PreferCollectionLiterals extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this, context.typeProvider);
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
     registry.addMethodInvocation(this, visitor);
   }
@@ -38,13 +39,43 @@ class PreferCollectionLiterals extends AnalysisRule {
 class _Visitor(final AnalysisRule rule, final TypeProvider typeProvider)
     extends SimpleAstVisitor<void> {
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    var constructorName = node.constructorName.name?.name;
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    // A dot shorthand creates a `LinkedHashMap` or `LinkedHashSet` only when
+    // its context type is one, so a collection literal, which is a `Map` or a
+    // `Set`, can't replace it.
+    if (node.isHashMap) return;
+    if (node.isHashSet) return;
 
+    _check(node, node.constructorName.name, node.argumentList);
+  }
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (node.constructorName.type.element is TypeAliasElement) {
       // Allow the use of typedef constructors.
       return;
     }
+
+    _check(node, node.constructorName.name?.name, node.argumentList);
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    // Something like `['foo', 'bar', 'baz'].toSet()`.
+    if (node.methodName.name != 'toSet') {
+      return;
+    }
+    if (node.target is ListLiteral) {
+      rule.reportAtNode(node);
+    }
+  }
+
+  /// Checks an invocation of the constructor named [name], or of the unnamed
+  /// constructor, written without a name or as `new`, if [name] is `null`.
+  void _check(Expression node, String? name, ArgumentList argumentList) {
+    var constructorName = name == 'new' ? null : name;
 
     // Maps.
     if (node.isHashMap) {
@@ -53,7 +84,7 @@ class _Visitor(final AnalysisRule rule, final TypeProvider typeProvider)
       if (approximateContextType.isTypeHashMap) return;
     }
     if (node.isMap || node.isHashMap) {
-      if (constructorName == null && node.argumentList.arguments.isEmpty) {
+      if (constructorName == null && argumentList.arguments.isEmpty) {
         rule.reportAtNode(node);
       }
       return;
@@ -66,7 +97,7 @@ class _Visitor(final AnalysisRule rule, final TypeProvider typeProvider)
       if (approximateContextType.isTypeHashSet) return;
     }
     if (node.isSet || node.isHashSet) {
-      var args = node.argumentList.arguments;
+      var args = argumentList.arguments;
       if (constructorName == null) {
         // Allow `LinkedHashSet(equals: (a, b) => false, hashCode: (o) => 13)`.
         if (args.isEmpty) {
@@ -80,17 +111,6 @@ class _Visitor(final AnalysisRule rule, final TypeProvider typeProvider)
           rule.reportAtNode(node);
         }
       }
-    }
-  }
-
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    // Something like `['foo', 'bar', 'baz'].toSet()`.
-    if (node.methodName.name != 'toSet') {
-      return;
-    }
-    if (node.target is ListLiteral) {
-      rule.reportAtNode(node);
     }
   }
 }

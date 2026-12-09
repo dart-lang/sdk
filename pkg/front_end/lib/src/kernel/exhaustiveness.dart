@@ -272,46 +272,26 @@ class CfeTypeOperations(
 
   @override
   DartType? getListElementType(DartType type) {
-    type = type.nonTypeParameterBound;
-    if (type is TypeDeclarationType) {
-      List<DartType>? typeArguments = _classHierarchy
-          .getTypeArgumentsAsInstanceOf(
-            type,
-            _typeEnvironment.coreTypes.listClass,
-          );
-      if (typeArguments != null) {
-        return typeArguments[0];
-      }
-    }
-    return null;
+    return _classHierarchy.typeArgumentsAsInstanceOf(
+      type,
+      _typeEnvironment.coreTypes.listClass,
+    )?[0];
   }
 
   @override
   DartType? getListType(DartType type) {
-    type = type.nonTypeParameterBound;
-    if (type is TypeDeclarationType) {
-      return _classHierarchy.getTypeAsInstanceOf(
-        type,
-        _typeEnvironment.coreTypes.listClass,
-      );
-    }
-    return null;
+    return _classHierarchy.asInstanceOf(
+      type,
+      _typeEnvironment.coreTypes.listClass,
+    );
   }
 
   @override
   DartType? getMapValueType(DartType type) {
-    type = type.nonTypeParameterBound;
-    if (type is TypeDeclarationType) {
-      List<DartType>? typeArguments = _classHierarchy
-          .getTypeArgumentsAsInstanceOf(
-            type,
-            _typeEnvironment.coreTypes.mapClass,
-          );
-      if (typeArguments != null) {
-        return typeArguments[1];
-      }
-    }
-    return null;
+    return _classHierarchy.typeArgumentsAsInstanceOf(
+      type,
+      _typeEnvironment.coreTypes.mapClass,
+    )?[1];
   }
 
   @override

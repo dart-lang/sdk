@@ -8,8 +8,6 @@
 
 // SharedOptions=--enable-experiment=variance
 
-import "package:expect/expect.dart";
-
 extension type Covariant<out X>(Object? covariantBase) {}
 
 extension type Contravariant<in X>(Object? contravariantBase) {}
@@ -42,15 +40,13 @@ abstract class InSignature<in T> {
 }
 
 void main() {
-  Expect.subtype<OutRepresentation<int>, OutRepresentation<num>>();
-  Expect.notSubtype<OutRepresentation<num>, OutRepresentation<int>>();
+  OutRepresentation<num> outNum = OutRepresentation<int>(1);
+  InRepresentation<int> inInt = InRepresentation<num>((num value) {});
+  InoutRepresentation<num> inoutNum = InoutRepresentation<num>(
+    (num value) => value,
+  );
 
-  Expect.subtype<InRepresentation<num>, InRepresentation<int>>();
-  Expect.notSubtype<InRepresentation<int>, InRepresentation<num>>();
-
-  Expect.notSubtype<InoutRepresentation<int>, InoutRepresentation<num>>();
-  Expect.notSubtype<InoutRepresentation<num>, InoutRepresentation<int>>();
-
-  Expect.subtype<InoutAnyPosition<int>, Covariant<num>>();
-  Expect.subtype<InoutAnyPosition<num>, Contravariant<int>>();
+  Covariant<num> covariantNum = InoutAnyPosition<int>(null);
+  Contravariant<int> contravariantInt = InoutAnyPosition<num>(null);
+  Invariant<num> invariantNum = InoutAnyPosition<num>(null);
 }

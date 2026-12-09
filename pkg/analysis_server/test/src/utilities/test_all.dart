@@ -4,6 +4,7 @@
 
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import 'env_test.dart' as env;
 import 'extensions/test_all.dart' as extensions;
 import 'flutter_test.dart' as flutter;
 import 'import_analyzer_test.dart' as import_analyzer;
@@ -16,10 +17,12 @@ import 'selection_coverage_test.dart' as selection_coverage;
 import 'selection_test.dart' as selection;
 import 'source_change_merger_test.dart' as source_change_merger;
 import 'strings_test.dart' as strings;
+import 'timing_byte_store_test.dart' as timing_byte_store;
 
 void main() {
   defineReflectiveSuite(() {
     extensions.main();
+    env.main();
     flutter.main();
     json.main();
     import_analyzer.main();
@@ -31,5 +34,6 @@ void main() {
     selection.main();
     source_change_merger.main();
     strings.main();
+    timing_byte_store.main();
   });
 }

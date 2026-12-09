@@ -216,9 +216,6 @@ class InstructionsBuilder with Builder<ir.Instructions> {
   /// List of instructions.
   final List<ir.Instruction> _instructions = [];
 
-  /// Stored stack traces leading to the instructions for watch points.
-  final Map<ir.Instruction, StackTrace>? _stackTraces;
-
   final List<_PatchableRegion> _patchPoints = [];
 
   /// Whether the instruction block is for a Wasm constant expression.
@@ -230,8 +227,7 @@ class InstructionsBuilder with Builder<ir.Instructions> {
     this.inputs,
     this.outputs, {
     this.constantExpression = false,
-  }) : _stackTraces = moduleBuilder.watchPoints.isNotEmpty ? {} : null,
-       _debugInfoWriter = moduleBuilder.debugInfoTables == null
+  }) : _debugInfoWriter = moduleBuilder.debugInfoTables == null
            ? null
            : DebugInfoWriter(moduleBuilder.debugInfoTables!) {
     _labelStack.add(Expression(const [], outputs));
@@ -262,7 +258,6 @@ class InstructionsBuilder with Builder<ir.Instructions> {
     _localInitialized.fillRange(0, inputs.length, true);
     _localInitializationStack.clear();
     _instructions.clear();
-    _stackTraces?.clear();
     _patchPoints.clear();
   }
 
@@ -295,8 +290,6 @@ class InstructionsBuilder with Builder<ir.Instructions> {
         locals,
         localNames.isEmpty ? const {} : localNames,
         _instructions,
-        _stackTraces,
-        _traceLines,
         debugInfo,
       );
     }
@@ -385,8 +378,6 @@ class InstructionsBuilder with Builder<ir.Instructions> {
       locals,
       localNames.isEmpty ? const {} : localNames,
       newInstructions,
-      _stackTraces,
-      _traceLines,
       newDebugInfo,
     );
   }
@@ -421,9 +412,6 @@ class InstructionsBuilder with Builder<ir.Instructions> {
     );
     if (!_reachable) return;
     _instructions.add(i);
-    if (moduleBuilder.watchPoints.isNotEmpty) {
-      _stackTraces![i] = StackTrace.current;
-    }
   }
 
   ir.Local _addParameter(ir.ValueType type) {
@@ -453,7 +441,7 @@ class InstructionsBuilder with Builder<ir.Instructions> {
   }
 
   bool _localIsInitialized(ir.Local local) {
-    return _localInitialized[local.index];
+    return !_reachable || _localInitialized[local.index];
   }
 
   void _resetLocalInitialization(Label label) {
@@ -611,7 +599,11 @@ class InstructionsBuilder with Builder<ir.Instructions> {
 
   bool _verifyStartOfBlock(Label label, {required List<Object> trace}) {
     return _debugTrace(
-      ["$label:", ...trace, ir.FunctionType(label.inputs, label.outputs)],
+      [
+        "$label:",
+        ...trace,
+        "(${label.inputs.join(", ")}) -> (${label.outputs.join(", ")})",
+      ],
       reachableAfter: _reachable,
       indentAfter: 1,
     );
@@ -965,19 +957,8 @@ class InstructionsBuilder with Builder<ir.Instructions> {
   /// Emit a `call_ref` instruction.
   void call_ref(ir.FunctionType type) {
     assert(
-      (() {
-        if (!_reachable) return true;
-        final actualRefType = _topOfStack;
-        if (actualRefType is! ir.RefType) return false;
-        final actualFuncType = actualRefType.heapType;
-        if (actualFuncType is! ir.FunctionType) return false;
-        return actualFuncType.isStructurallyEqualTo(type);
-      })(),
-      '$_topOfStack != $type',
-    );
-    assert(
       _verifyTypes(
-        [...type.inputs, ir.RefType.func(nullable: true)],
+        [...type.inputs, ir.RefType.def(type, nullable: true)],
         type.outputs,
         trace: ['call_ref', type],
       ),
@@ -1099,7 +1080,7 @@ class InstructionsBuilder with Builder<ir.Instructions> {
     _add(ir.TableSet(table));
   }
 
-  /// Emit a `table.size` instruction.
+  /// Emit a `table.fill` instruction.
   void table_fill(ir.Table table) {
     assert(
       _verifyTypes(
@@ -1110,6 +1091,19 @@ class InstructionsBuilder with Builder<ir.Instructions> {
     );
     assert(table.enclosingModule == module);
     _add(ir.TableFill(table));
+  }
+
+  /// Emit a `table.grow` instruction.
+  void table_grow(ir.Table table) {
+    assert(
+      _verifyTypes(
+        [table.type, ir.NumType.i32],
+        const [ir.NumType.i32],
+        trace: ['table.grow', table.name],
+      ),
+    );
+    assert(table.enclosingModule == module);
+    _add(ir.TableGrow(table));
   }
 
   /// Emit a `table.size` instruction.
@@ -3111,6 +3105,18 @@ class InstructionsBuilder with Builder<ir.Instructions> {
       ),
     );
     _add(const ir.F32Sub());
+  }
+
+  /// Emit an `f64.abs` instruction.
+  void f64_abs() {
+    assert(
+      _verifyTypes(
+        const [ir.NumType.f64],
+        const [ir.NumType.f64],
+        trace: const ['f64.abs'],
+      ),
+    );
+    _add(const ir.F64Abs());
   }
 
   /// Emit an `f64.neg` instruction.

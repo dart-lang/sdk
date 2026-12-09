@@ -505,6 +505,11 @@ abstract class AstVisitor2<R> {
   @experimental
   R? visitCommentReferenceComponent(CommentReferenceComponent node);
 
+  @experimental
+  R? visitCommentReferenceTypeArgumentList(
+    CommentReferenceTypeArgumentList node,
+  );
+
   R? visitCompilationUnit(CompilationUnit node);
 
   @experimental
@@ -520,9 +525,6 @@ abstract class AstVisitor2<R> {
   R? visitConstructorDeclaration2(ConstructorDeclaration2 node);
 
   R? visitConstructorFieldInitializer(ConstructorFieldInitializer node);
-
-  @experimental
-  R? visitConstructorInvocation(ConstructorInvocation node);
 
   @experimental
   R? visitConstructorReference2(ConstructorReference2 node);
@@ -966,6 +968,11 @@ abstract class AstVisitor2<R> {
   R? visitTypeParameter(TypeParameter node);
 
   R? visitTypeParameterList(TypeParameterList node);
+
+  @experimental
+  R? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  );
 
   @experimental
   R? visitUnaryOperatorInvocation(UnaryOperatorInvocation node);

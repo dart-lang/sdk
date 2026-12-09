@@ -168,6 +168,7 @@ class MockVmService implements VmService {
 
   final isolate1 = IsolateRef(id: 'isolate1');
   final isolate2 = IsolateRef(id: 'isolate2');
+  final validIsolateIds = <String>{'isolate1', 'isolate2'};
   final sdkLibrary = LibraryRef(id: 'libSdk', uri: 'dart:core');
   final externalPackageLibrary = LibraryRef(
     id: 'libPkgExternal',
@@ -177,6 +178,16 @@ class MockVmService implements VmService {
     id: 'libPkgLocal',
     uri: 'package:local/foo.dart',
   );
+
+  late final libraries = <LibraryRef>[
+    sdkLibrary,
+    externalPackageLibrary,
+    localPackageLibrary,
+  ];
+
+  /// Optional hook invoked at the start of [getIsolate], useful for simulating
+  /// slow or failing isolate fetches in concurrency tests.
+  Future<void> Function(String isolateId)? beforeGetIsolate;
 
   /// A human-readable string for each request made, useful for verifying in
   /// tests.
@@ -198,15 +209,10 @@ class MockVmService implements VmService {
 
   @override
   Future<Isolate> getIsolate(String isolateId) async {
-    return {isolate1.id, isolate2.id}.contains(isolateId)
-        ? Isolate(
-            id: isolateId,
-            libraries: [
-              sdkLibrary,
-              externalPackageLibrary,
-              localPackageLibrary,
-            ],
-          )
+    requests.add('getIsolate($isolateId)');
+    await beforeGetIsolate?.call(isolateId);
+    return validIsolateIds.contains(isolateId)
+        ? Isolate(id: isolateId, libraries: [...libraries])
         : throw SentinelException.parse('getIsolate', {});
   }
 
@@ -245,7 +251,7 @@ class MockVmService implements VmService {
       return Version(major: 2, minor: 0);
     } else if (method == 'readyToResume') {
       isolateId ??= args != null ? args['isolateId'] as String? : null;
-      return {isolate1.id, isolate2.id}.contains(isolateId)
+      return validIsolateIds.contains(isolateId)
           ? Success()
           : throw SentinelException.parse(method, {});
     }
@@ -262,7 +268,7 @@ class MockVmService implements VmService {
     int? frameIndex,
   }) async {
     // Do nothing, just pretend.
-    return {isolate1.id, isolate2.id}.contains(isolateId)
+    return validIsolateIds.contains(isolateId)
         ? Success()
         : throw SentinelException.parse('resume', {});
   }
@@ -274,7 +280,7 @@ class MockVmService implements VmService {
     bool? shouldPauseOnExit,
   }) async {
     // Do nothing, just pretend.
-    return {isolate1.id, isolate2.id}.contains(isolateId)
+    return validIsolateIds.contains(isolateId)
         ? Success()
         : throw SentinelException.parse('setIsolatePauseMode', {});
   }

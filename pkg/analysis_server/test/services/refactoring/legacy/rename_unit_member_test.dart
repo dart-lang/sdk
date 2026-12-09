@@ -50,12 +50,14 @@ void f() {
 
   Future<void> test_createChange_outsideOfProject_referenceInPart() async {
     newFile('/home/part.dart', r'''
+// @dart = 3.5
 part of 'test/bin/test.dart';
 
 Test test2;
 ''');
 
     await indexTestUnit('''
+// @dart = 3.5
 part '../../part.dart';
 
 class Test {}
@@ -66,6 +68,7 @@ void f(Test a) {}
     refactoring.newName = 'NewName';
 
     await assertSuccessfulRefactoring('''
+// @dart = 3.5
 part '../../part.dart';
 
 class NewName {}
@@ -103,6 +106,7 @@ class NewName {} // existing
   Future<void>
   test_checkFinalConditions_hasTopLevel_FunctionTypeAliasElement() async {
     await indexTestUnit('''
+// @dart = 3.14
 class Test {}
 typedef NewName(); // existing
 ''');
@@ -522,6 +526,7 @@ typedef Test = List<int>;
 
   Future<void> test_checkNewName_TypeAliasElement_legacy() async {
     await indexTestUnit('''
+// @dart = 3.14
 typedef Test();
 ''');
     createRenameRefactoringAtString('Test();');
@@ -785,6 +790,7 @@ void f() {
 
   Future<void> test_createChange_ClassElement_parameterTypeNested() async {
     await indexTestUnit('''
+// @dart = 3.14
 class Test {}
 void f(g(Test p)) {}
 ''');
@@ -795,6 +801,7 @@ void f(g(Test p)) {}
     refactoring.newName = 'NewName';
     // validate change
     return assertSuccessfulRefactoring('''
+// @dart = 3.14
 class NewName {}
 void f(g(NewName p)) {}
 ''');
@@ -1117,6 +1124,7 @@ void f(NewName<String> a) {}
 
   Future<void> test_createChange_typeAlias_legacy() async {
     await indexTestUnit('''
+// @dart = 3.14
 typedef void F();
 void f(F a) {}
 ''');
@@ -1128,6 +1136,7 @@ void f(F a) {}
     refactoring.newName = 'G';
     // validate change
     return assertSuccessfulRefactoring('''
+// @dart = 3.14
 typedef void G();
 void f(G a) {}
 ''');

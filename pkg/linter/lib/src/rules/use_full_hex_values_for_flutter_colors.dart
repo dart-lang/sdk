@@ -7,6 +7,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
@@ -33,6 +34,7 @@ class UseFullHexValuesForFlutterColors extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
@@ -41,15 +43,25 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   static final _underscoresPattern = RegExp('_+');
 
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    _check(node.element, node.argumentList);
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    var element = node.constructorName.element;
+    _check(node.constructorName.element, node.argumentList);
+  }
+
+  void _check(ConstructorElement? element, ArgumentList argumentList) {
     if (element != null &&
         element.isSameAs(
           uri: 'dart.ui',
           className: 'Color',
           constructorName: 'new',
         )) {
-      var arguments = node.argumentList.arguments;
+      var arguments = argumentList.arguments;
       if (arguments.isNotEmpty) {
         var argument = arguments.first;
         if (argument is IntegerLiteral) {

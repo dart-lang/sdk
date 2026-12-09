@@ -1,0 +1,63 @@
+# Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+# Part via name when we don't have a library name, have a wrong library name,
+# a matching library name and a wrong name again.
+
+type: newworld
+worlds:
+    # World 1
+  - entry: lib.dart
+    sources:
+      lib.dart: |
+        part 'part.dart';
+        libMethod() {}
+      part.dart: |
+        part of fancyName;
+        partMethod() {}
+    expectedLibraryCount: 1
+    errors: true
+
+    # World 2
+  - entry: lib.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - lib.dart
+    sources:
+      lib.dart: |
+        library fancyWrongName;
+        part 'part.dart';
+        libMethod() {}
+    expectedLibraryCount: 1
+    advancedInvalidation: problemsInLibrary
+    errors: true
+
+    # World 3
+  - entry: lib.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - lib.dart
+    sources:
+      lib.dart: |
+        library fancyName;
+        part 'part.dart';
+        libMethod() {}
+    expectedLibraryCount: 1
+    advancedInvalidation: problemsInLibrary
+
+    # World 4
+  - entry: lib.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - part.dart
+    sources:
+      part.dart: |
+        part of fancyWrongNameName;
+        partMethod() {}
+    expectedLibraryCount: 1
+    advancedInvalidation: outlineChange
+    errors: true

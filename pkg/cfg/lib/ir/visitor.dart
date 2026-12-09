@@ -27,6 +27,7 @@ abstract interface class InstructionVisitor<R> {
   R visitParameter(Parameter instr);
   R visitLoadLocal(LoadLocal instr);
   R visitStoreLocal(StoreLocal instr);
+  R visitExceptionalInput(ExceptionalInput instr);
   R visitLoadInstanceField(LoadInstanceField instr);
   R visitStoreInstanceField(StoreInstanceField instr);
   R visitLoadStaticField(LoadStaticField instr);
@@ -74,6 +75,9 @@ abstract interface class InstructionVisitor<R> {
   R visitUnboxSimd(UnboxSimd instr);
   R visitSimdOp(SimdOp instr);
   R visitReachabilityFence(ReachabilityFence instr);
+  R visitInterruptCheck(InterruptCheck instr);
+  R visitFfiNativeAddress(FfiNativeAddress instr);
+  R visitFfiCall(FfiCall instr);
   R visitParallelMove(ParallelMove instr);
 }
 
@@ -112,6 +116,7 @@ abstract mixin class DefaultInstructionVisitor<R>
   R visitParameter(Parameter instr) => defaultInstruction(instr);
   R visitLoadLocal(LoadLocal instr) => defaultInstruction(instr);
   R visitStoreLocal(StoreLocal instr) => defaultInstruction(instr);
+  R visitExceptionalInput(ExceptionalInput instr) => defaultInstruction(instr);
   R visitLoadInstanceField(LoadInstanceField instr) =>
       defaultInstruction(instr);
   R visitStoreInstanceField(StoreInstanceField instr) =>
@@ -175,6 +180,11 @@ abstract mixin class DefaultInstructionVisitor<R>
   R visitSimdOp(SimdOp instr) => defaultBackendInstruction(instr);
   R visitReachabilityFence(ReachabilityFence instr) =>
       defaultBackendInstruction(instr);
+  R visitInterruptCheck(InterruptCheck instr) =>
+      defaultBackendInstruction(instr);
+  R visitFfiNativeAddress(FfiNativeAddress instr) =>
+      defaultBackendInstruction(instr);
+  R visitFfiCall(FfiCall instr) => defaultBackendInstruction(instr);
   R visitParallelMove(ParallelMove instr) => defaultBackendInstruction(instr);
 }
 

@@ -70,9 +70,14 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   }
 
   bool _checkExpression(Expression? rawExpression) {
-    var expression = rawExpression?.unParenthesized;
-    return expression is InstanceCreationExpression &&
-        expression.argumentList.arguments.length == 1 &&
-        expression.argumentList.arguments.first is ThisExpression;
+    var arguments = switch (rawExpression?.unParenthesized) {
+      DotShorthandConstructorInvocation(:var argumentList) =>
+        argumentList.arguments,
+      InstanceCreationExpression(:var argumentList) => argumentList.arguments,
+      _ => null,
+    };
+    return arguments != null &&
+        arguments.length == 1 &&
+        arguments.first is ThisExpression;
   }
 }

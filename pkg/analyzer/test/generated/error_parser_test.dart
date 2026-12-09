@@ -76,7 +76,7 @@ abstract enum E {ONE}
 
   void test_abstractTypeDef() {
     parseTestCodeWithDiagnostics(r'''
-abstract typedef F();
+abstract typedef F = void Function();
 // [diag.extraneousModifier][column 1][length 8] Can't have modifier 'abstract' here.
 ''');
   }
@@ -481,7 +481,7 @@ class C {
     // Fasta interprets the `const` as a malformed top level const
     // and `typedef` as the start of an typedef declaration.
     parseTestCodeWithDiagnostics(r'''
-const typedef F();
+const typedef F = void Function();
 // [diag.expectedToken][column 1][length 5] Expected to find ';'.
 //    ^^^^^^^
 // [diag.missingIdentifier] Expected an identifier.
@@ -670,7 +670,7 @@ covariant enum E { v }
 
   void test_covariantTopLevelDeclaration_typedef() {
     parseTestCodeWithDiagnostics(r'''
-covariant typedef F();
+covariant typedef F = void Function();
 // [diag.extraneousModifier][column 1][length 9] Can't have modifier 'covariant' here.
 ''');
   }
@@ -1403,7 +1403,7 @@ class C {
 
   void test_externalTypedef() {
     parseTestCodeWithDiagnostics(r'''
-external typedef F();
+external typedef F = void Function();
 // [diag.externalTypedef][column 1][length 8] Typedefs can't be declared to be 'external'.
 ''');
   }
@@ -1464,7 +1464,7 @@ factory enum E { v }
 
   void test_factoryTopLevelDeclaration_typedef() {
     parseTestCodeWithDiagnostics(r'''
-factory typedef F();
+factory typedef F = void Function();
 // [diag.factoryTopLevelDeclaration][column 1][length 7] Top-level declarations can't be declared to be 'factory'.
 ''');
   }
@@ -1580,7 +1580,7 @@ class C {
     // Fasta interprets the `final` as a malformed top level final
     // and `typedef` as the start of an typedef declaration.
     parseTestCodeWithDiagnostics(r'''
-final typedef F();
+final typedef F = void Function();
 // [diag.expectedToken][column 1][length 5] Expected to find ';'.
 //    ^^^^^^^
 // [diag.missingIdentifier] Expected an identifier.
@@ -1606,6 +1606,7 @@ Function(class) x = null;
 
   void test_functionTypedParameter_const() {
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(const x()) {}
 //     ^^^^^
 // [diag.extraneousModifier] Can't have modifier 'const' here.
@@ -1615,6 +1616,7 @@ void f(const x()) {}
 
   void test_functionTypedParameter_final() {
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(final x()) {}
 //     ^^^^^
 // [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
@@ -1624,6 +1626,7 @@ void f(final x()) {}
 
   void test_functionTypedParameter_incomplete1() {
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(int Function(
 //                  ^
 // [diag.missingFunctionBody][column 21][length 0] A function body must be provided.
@@ -1633,6 +1636,7 @@ void f(int Function(
 
   void test_functionTypedParameter_var() {
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(var x()) {}
 //     ^^^
 // [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
@@ -2283,10 +2287,8 @@ var Function(var arg);
   void test_invalidTypedef() {
     parseTestCodeWithDiagnostics(r'''
 typedef var Function(var arg);
-// [diag.expectedToken][column 1][length 7] Expected to find ';'.
 //      ^^^
 // [diag.missingIdentifier] Expected an identifier.
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
 // [diag.varReturnType] The return type can't be 'var'.
 //                   ^^^
 // [diag.extraneousModifier] Can't have modifier 'var' here.
@@ -3207,24 +3209,24 @@ void f(a, [b = 0) {}
   void test_missingTypedefParameters_nonVoid() {
     parseTestCodeWithDiagnostics(r'''
 typedef int F;
-//           ^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+//          ^
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
 
   void test_missingTypedefParameters_typeParameters() {
     parseTestCodeWithDiagnostics(r'''
 typedef F<E>;
-//          ^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+//      ^
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
 
   void test_missingTypedefParameters_void() {
     parseTestCodeWithDiagnostics(r'''
 typedef void F;
-//            ^
-// [diag.missingTypedefParameters] Typedefs must have an explicit list of parameters.
+//           ^
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
 ''');
   }
 
@@ -3352,6 +3354,80 @@ ParenthesizedExpression
         leftBracket: {
         rightBracket: }
   rightParenthesis: )
+''');
+  }
+
+  void test_namedFunctionExpression_hasReturnType() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+var x = (int f() {});
+//           ^
+// [diag.namedFunctionExpression] Function expressions can't be named.
+''');
+
+    var node = parseResult.findNode.singleTopLevelVariable;
+    assertParsedNodeText(node, r'''
+TopLevelVariable
+  name: x
+  equals: =
+  initializer: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: FunctionExpression
+      parameters: FormalParameterList
+        leftParenthesis: (
+        rightParenthesis: )
+      body: BlockFunctionBody
+        block: Block
+          leftBracket: {
+          rightBracket: }
+    rightParenthesis: )
+''');
+  }
+
+  void test_namedFunctionExpression_nameWhen() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+var x = (when() {});
+//       ^^^^
+// [diag.namedFunctionExpression] Function expressions can't be named.
+''');
+
+    var node = parseResult.findNode.singleTopLevelVariable;
+    assertParsedNodeText(node, r'''
+TopLevelVariable
+  name: x
+  equals: =
+  initializer: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: FunctionExpression
+      parameters: FormalParameterList
+        leftParenthesis: (
+        rightParenthesis: )
+      body: BlockFunctionBody
+        block: Block
+          leftBracket: {
+          rightBracket: }
+    rightParenthesis: )
+''');
+  }
+
+  void test_namedFunctionExpression_nameWhen_hasReturnType() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+var x = (int when() {});
+//           ^^^^
+// [diag.expectedToken] Expected to find ')'.
+''');
+
+    var node = parseResult.findNode.singleTopLevelVariable;
+    assertParsedNodeText(node, r'''
+TopLevelVariable
+  name: x
+  equals: =
+  initializer: ParenthesizedExpression
+    leftParenthesis: (
+    expression2: ParsedUnqualifiedName
+      name: int
+    expression(v1): SimpleIdentifier
+      token: int
+    rightParenthesis: )
 ''');
   }
 
@@ -3731,7 +3807,7 @@ static f() {}
 
   void test_staticTopLevelDeclaration_typedef() {
     parseTestCodeWithDiagnostics(r'''
-static typedef F();
+static typedef F = void Function();
 // [diag.extraneousModifier][column 1][length 6] Can't have modifier 'static' here.
 ''');
   }
@@ -3915,6 +3991,7 @@ String @A string;
   void test_typedef_incomplete() {
     // TODO(brianwilkerson): Improve recovery for this case.
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 class A {}
 class B extends A {}
 
@@ -3932,6 +4009,7 @@ main() {
 
   void test_typedef_namedFunction() {
     parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 typedef void Function();
 //           ^^^^^^^^
 // [diag.expectedIdentifierButGotKeyword] 'Function' can't be used as an identifier because it's a keyword.
@@ -4227,7 +4305,7 @@ class C {
     // Fasta interprets the `var` as a malformed top level var
     // and `typedef` as the start of an typedef declaration.
     parseTestCodeWithDiagnostics(r'''
-var typedef F();
+var typedef F = void Function();
 // [diag.expectedToken][column 1][length 3] Expected to find ';'.
 //  ^^^^^^^
 // [diag.missingIdentifier] Expected an identifier.

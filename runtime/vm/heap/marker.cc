@@ -34,7 +34,7 @@ static intptr_t NumTasks() {
   return marker_tasks;
 }
 
-class MarkingVisitor : public ObjectPointerVisitor {
+class MarkingVisitor final : public ObjectPointerVisitor {
  public:
   MarkingVisitor(IsolateGroup* isolate_group,
                  PageSpace* page_space,
@@ -90,7 +90,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
 
         // The key is marked so we make sure to properly visit all pointers
         // originating from this weak property.
-        cur_weak->untag()->VisitPointersNonvirtual(this);
+        cur_weak->untag()->VisitPointers(this);
         if (has_evacuation_candidate_) {
           has_evacuation_candidate_ = false;
           if (!cur_weak->untag()->IsCardRemembered()) {
@@ -165,7 +165,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
           size = ProcessFinalizerEntry(static_cast<FinalizerEntryPtr>(obj));
         } else if (class_id == kSuspendStateCid) {
           // Shape changing is not compatible with concurrent marking.
-          deferred_work_list_.Push(obj);
+          PushDeferred(obj);
           size = obj->untag()->HeapSize();
         } else if (obj->untag()->IsCardRemembered()) {
           ASSERT((class_id == kArrayCid) || (class_id == kImmutableArrayCid));
@@ -328,7 +328,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
           size = ProcessFinalizerEntry(static_cast<FinalizerEntryPtr>(obj));
         } else if (concurrent_ && class_id == kSuspendStateCid) {
           // Shape changing is not compatible with concurrent marking.
-          deferred_work_list_.Push(obj);
+          PushDeferred(obj);
           size = obj->untag()->HeapSize();
         } else {
           if ((class_id == kArrayCid) || (class_id == kImmutableArrayCid)) {
@@ -383,6 +383,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
     return *ptr;
   }
 
+  DART_FORCE_INLINE
   void VisitPointers(ObjectPtr* first, ObjectPtr* last) override {
     bool has_evacuation_candidate = false;
     for (ObjectPtr* current = first; current <= last; current++) {
@@ -392,6 +393,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
   }
 
 #if defined(DART_COMPRESSED_POINTERS)
+  DART_FORCE_INLINE
   void VisitCompressedPointers(uword heap_base,
                                CompressedObjectPtr* first,
                                CompressedObjectPtr* last) override {
@@ -402,7 +404,24 @@ class MarkingVisitor : public ObjectPointerVisitor {
     }
     has_evacuation_candidate_ |= has_evacuation_candidate;
   }
+#else
+  // Shadow the base version, which would call VisitPointers through the
+  // vtable.
+  DART_FORCE_INLINE
+  void VisitCompressedPointers(uword heap_base,
+                               CompressedObjectPtr* first,
+                               CompressedObjectPtr* last) {
+    VisitPointers(first, last);
+  }
 #endif
+
+  // Shadows the base version, which would dispatch through the vtable.
+  DART_FORCE_INLINE
+  void VisitCompressedPointer(uword heap_base, CompressedObjectPtr* p) {
+    if (MarkObject(LoadCompressedPointerIgnoreRace(p).Decompress(heap_base))) {
+      has_evacuation_candidate_ = true;
+    }
+  }
 
   intptr_t ProcessWeakProperty(WeakPropertyPtr raw_weak) {
     // The fate of the weak property is determined by its key.
@@ -416,7 +435,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
       return raw_weak->untag()->HeapSize();
     }
     // Key is gray or black. Make the weak property black.
-    return raw_weak->untag()->VisitPointersNonvirtual(this);
+    return raw_weak->untag()->VisitPointers(this);
   }
 
   intptr_t ProcessWeakReference(WeakReferencePtr raw_weak) {
@@ -491,7 +510,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
       // encounters it during ordinary marking. This is in the same spirit as
       // the eliminated write barrier, which would have added the newly written
       // key and value to the ordinary marking stack.
-      intptr_t size = obj->untag()->VisitPointersNonvirtual(this);
+      intptr_t size = obj->untag()->VisitPointers(this);
       // Add the size only if we win the marking race to prevent
       // double-counting.
       if (obj->untag()->TryAcquireMarkBit()) {
@@ -636,6 +655,9 @@ class MarkingVisitor : public ObjectPointerVisitor {
   GCLinkedLists* delayed() { return &delayed_; }
 
  private:
+  DART_NOINLINE
+  void PushDeferred(ObjectPtr obj) { deferred_work_list_.Push(obj); }
+
   DART_FORCE_INLINE
   bool MarkObject(ObjectPtr obj) {
     if (obj->IsImmediateObject()) {
@@ -652,7 +674,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
       if (concurrent_ && HasWBE(obj)) {
         // New-space objects still in a TLAB might race with the header's
         // initializing store.
-        deferred_work_list_.Push(obj);
+        PushDeferred(obj);
       } else if (obj->untag()->TryAcquireMarkBit()) {
         new_work_list_.Push(obj);
       }
@@ -682,7 +704,7 @@ class MarkingVisitor : public ObjectPointerVisitor {
     if (class_id == kInstructionsCid) [[unlikely]] {
       // If this is the concurrent marker, this object may be non-writable due
       // to W^X (--write-protect-code).
-      deferred_work_list_.Push(obj);
+      PushDeferred(obj);
       return false;
     }
 
@@ -739,17 +761,7 @@ void GCMarker::Prologue() {
   new_marking_stack_.PushAll(wbe_deferred_marking_stack_.PopAll());
 
 #if defined(DART_DYNAMIC_MODULES)
-  isolate_group_->ForEachIsolate(
-      [&](Isolate* isolate) {
-        Thread* mutator_thread = isolate->mutator_thread();
-        if (mutator_thread != nullptr) {
-          Interpreter* interpreter = mutator_thread->interpreter();
-          if (interpreter != nullptr) {
-            interpreter->ClearLookupCache();
-          }
-        }
-      },
-      /*at_safepoint=*/true);
+  Interpreter::ClearLookupCaches(isolate_group_);
 #endif  // defined(DART_DYNAMIC_MODULES)
 }
 

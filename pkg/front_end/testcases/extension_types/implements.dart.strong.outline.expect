@@ -41,42 +41,42 @@ static extension-type-member method A|constructor#(initializing-formal core::int
   ;
 static extension-type-member synthetic method A|constructor#_#new#tearOff(core::int it) → self::A% /* erasure=core::int, declared=! */
   return self::A|constructor#(it);
-static extension-type-member method A|methodA(lowered final self::A% /* erasure=core::int, declared=! */ #this) → core::int
-  ;
 static extension-type-member method A|get#methodA(lowered final self::A% /* erasure=core::int, declared=! */ #this) → () → core::int
   return () → core::int => self::A|methodA(#this);
+static extension-type-member method A|methodA(lowered final self::A% /* erasure=core::int, declared=! */ #this) → core::int
+  ;
 static extension-type-member method B|constructor#<T extends core::Object? = dynamic>(initializing-formal self::B|constructor#::T% it) → self::B<self::B|constructor#::T%>% /* erasure=self::B|constructor#::T%, declared=! */
   ;
 static extension-type-member synthetic method B|constructor#_#new#tearOff<T extends core::Object? = dynamic>(self::B|constructor#_#new#tearOff::T% it) → self::B<self::B|constructor#_#new#tearOff::T%>% /* erasure=self::B|constructor#_#new#tearOff::T%, declared=! */
   return self::B|constructor#<self::B|constructor#_#new#tearOff::T%>(it);
-static extension-type-member method B|methodB<T extends core::Object? = dynamic>(lowered final self::B<self::B|methodB::T%>% /* erasure=self::B|methodB::T%, declared=! */ #this) → self::B|methodB::T%
-  ;
 static extension-type-member method B|get#methodB<T extends core::Object? = dynamic>(lowered final self::B<self::B|get#methodB::T%>% /* erasure=self::B|get#methodB::T%, declared=! */ #this) → () → self::B|get#methodB::T%
   return () → self::B|get#methodB::T% => self::B|methodB<self::B|get#methodB::T%>(#this);
+static extension-type-member method B|methodB<T extends core::Object? = dynamic>(lowered final self::B<self::B|methodB::T%>% /* erasure=self::B|methodB::T%, declared=! */ #this) → self::B|methodB::T%
+  ;
 static extension-type-member method C1|constructor#(initializing-formal core::int it) → self::C1% /* erasure=core::int, declared=! */
   ;
 static extension-type-member synthetic method C1|constructor#_#new#tearOff(core::int it) → self::C1% /* erasure=core::int, declared=! */
   return self::C1|constructor#(it);
-static extension-type-member method C1|methodC1(lowered final self::C1% /* erasure=core::int, declared=! */ #this) → core::int
-  ;
 static extension-type-member method C1|get#methodC1(lowered final self::C1% /* erasure=core::int, declared=! */ #this) → () → core::int
   return () → core::int => self::C1|methodC1(#this);
+static extension-type-member method C1|methodC1(lowered final self::C1% /* erasure=core::int, declared=! */ #this) → core::int
+  ;
 static extension-type-member method C2|constructor#(initializing-formal core::int it) → self::C2% /* erasure=core::int, declared=! */
   ;
 static extension-type-member synthetic method C2|constructor#_#new#tearOff(core::int it) → self::C2% /* erasure=core::int, declared=! */
   return self::C2|constructor#(it);
-static extension-type-member method C2|methodC2(lowered final self::C2% /* erasure=core::int, declared=! */ #this) → core::int
-  ;
 static extension-type-member method C2|get#methodC2(lowered final self::C2% /* erasure=core::int, declared=! */ #this) → () → core::int
   return () → core::int => self::C2|methodC2(#this);
+static extension-type-member method C2|methodC2(lowered final self::C2% /* erasure=core::int, declared=! */ #this) → core::int
+  ;
 static extension-type-member method D1|constructor#(initializing-formal core::int it) → self::D1% /* erasure=core::int, declared=! */
   ;
 static extension-type-member synthetic method D1|constructor#_#new#tearOff(core::int it) → self::D1% /* erasure=core::int, declared=! */
   return self::D1|constructor#(it);
-static extension-type-member method D1|methodD1(lowered final self::D1% /* erasure=core::int, declared=! */ #this) → core::int
-  ;
 static extension-type-member method D1|get#methodD1(lowered final self::D1% /* erasure=core::int, declared=! */ #this) → () → core::int
   return () → core::int => self::D1|methodD1(#this);
+static extension-type-member method D1|methodD1(lowered final self::D1% /* erasure=core::int, declared=! */ #this) → core::int
+  ;
 static method errors(self::A% /* erasure=core::int, declared=! */ a, self::B<core::String>% /* erasure=core::String, declared=! */ b1, self::B<core::num>% /* erasure=core::num, declared=! */ b2, self::C1% /* erasure=core::int, declared=! */ c1, self::C2% /* erasure=core::int, declared=! */ c2, self::D1% /* erasure=core::int, declared=! */ d1) → dynamic
   ;
 static method method(self::A% /* erasure=core::int, declared=! */ a, self::B<core::String>% /* erasure=core::String, declared=! */ b1, self::B<core::num>% /* erasure=core::num, declared=! */ b2, self::C1% /* erasure=core::int, declared=! */ c1, self::C2% /* erasure=core::int, declared=! */ c2, self::D1% /* erasure=core::int, declared=! */ d1) → dynamic

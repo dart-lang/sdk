@@ -32,6 +32,7 @@ class LookupCache : public ValueObject {
   }
 
   void Clear();
+  bool IsEmpty() const;
   bool Lookup(intptr_t receiver_cid,
               StringPtr function_name,
               ArrayPtr arguments_descriptor,
@@ -133,6 +134,12 @@ class Interpreter {
 
   void VisitObjectPointers(ObjectPointerVisitor* visitor);
   void ClearLookupCache() { lookup_cache_.Clear(); }
+  // Clears the lookup caches of the interpreters of all mutators in
+  // [isolate_group], which must be at a safepoint.
+  static void ClearLookupCaches(IsolateGroup* isolate_group);
+#if defined(TESTING)
+  LookupCache* lookup_cache() { return &lookup_cache_; }
+#endif  // defined(TESTING)
 
 #if defined(DEBUG)
   // Returns true if tracing of executed instructions is enabled.
@@ -160,6 +167,9 @@ class Interpreter {
 
   ObjectPtr* volatile fp_;
   const KBCInstr* volatile pc_;
+  // Stack pointer to resume with after JumpToFrame, or null if the resumed
+  // code sets its own, such as exception handlers.
+  ObjectPtr* volatile sp_;
   DEBUG_ONLY(uint64_t icount_;)
 
   InterpreterSetjmpBuffer* last_setjmp_buffer_;

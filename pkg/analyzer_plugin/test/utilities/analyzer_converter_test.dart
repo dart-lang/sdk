@@ -469,6 +469,7 @@ class A {
 
   Future<void> test_convertElement_functionTypeAlias() async {
     await resolveTestCode('''
+// @dart = 3.14
 typedef int F<T>(String x);
 ''');
     var engineElement = findElement.typeAlias('F');
@@ -480,9 +481,9 @@ typedef int F<T>(String x);
     {
       var location = element.location!;
       expect(location.file, testFile);
-      expect(location.offset, 12);
+      expect(location.offset, 28);
       expect(location.length, 'F'.length);
-      expect(location.startLine, 1);
+      expect(location.startLine, 2);
       expect(location.startColumn, 13);
     }
     expect(element.parameters, '(String x)');

@@ -5,10 +5,13 @@
   (type $#Vtable-0-1 <...>)
   (type $Array<_NamedParameter> <...>)
   (type $Array<_Type> <...>)
-  (type $H0 (sub final $Object (struct
-    (field $#classId i32)
-    (field $#identityHash (mut i32))
-    (field $fun (ref $#Closure-0-1)))))
+  (rec
+    (type $brand0_20 <...>)
+    (type $H0 (sub final $Object (struct
+      (field $#classId i32)
+      (field $#identityHash (mut i32))
+      (field $fun (ref $#Closure-0-1)))))
+  )
   (type $JSExternWrapper <...>)
   (type $Object <...>)
   (type $_FunctionType <...>)
@@ -21,7 +24,7 @@
   (table $M.constant-table0 (import "M" "constant-table0") 1 (ref null $_FunctionType))
   (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 11 funcref)
   (global $"\"globalH0Foo\"" (ref $JSExternWrapper)
-    (i32.const 66)
+    (i32.const 68)
     (i32.const 0)
     (global.get $.globalH0Foo)
     (struct.new $JSExternWrapper))
@@ -39,12 +42,12 @@
     (local $var0 (ref $_FunctionType))
     (local $var1 (ref $#Closure-0-1))
     (local $var2 (ref $H0))
-    i32.const 113
+    i32.const 116
     i32.const 0
     block $label0 (result (ref $#Closure-0-1))
       global.get $"globalH0Foo tear-off"
       br_on_non_null $label0
-      i32.const 51
+      i32.const 36
       i32.const 0
       global.get $global0
       global.get $global2

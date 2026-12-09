@@ -37,11 +37,79 @@ void f(int? v, int? i) {
 ''');
   }
 
+  test_assignment_nullable_importPrefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+int? v;
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as prefix;
+void f(int? i) {
+  prefix.v = i[!!!];
+}
+''');
+  }
+
+  test_assignment_nullable_property() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  int? v;
+}
+void f(C c, int? i) {
+  c.v = i[!!!];
+}
+''');
+  }
+
   test_assignment_nullable_self() async {
     await assertNoDiagnostics(r'''
 void f(int? v) {
   int? v;
   v = v!;
+}
+''');
+  }
+
+  test_assignment_nullable_self_importPrefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+int? v;
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as prefix;
+void f() {
+  prefix.v = prefix.v!;
+}
+''');
+  }
+
+  test_assignment_nullable_self_property() async {
+    await assertNoDiagnostics(r'''
+class C {
+  int? v;
+}
+void f(C c) {
+  c.v = c.v!;
+}
+''');
+  }
+
+  test_assignment_nullable_self_staticProperty() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static int? v;
+}
+void f() {
+  C.v = C.v!;
+}
+''');
+  }
+
+  test_assignment_nullable_staticProperty() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  static int? v;
+}
+void f(int? i) {
+  C.v = i[!!!];
 }
 ''');
   }
@@ -75,12 +143,29 @@ void f(int? i) => Completer<int>().complete(i!);
 ''');
   }
 
+  test_completerComplete_cascade() async {
+    await assertNoDiagnostics(r'''
+import 'dart:async';
+void f(int? i) => Completer<int>()..complete(i!);
+''');
+  }
+
   test_compoundAssignment_promotedToNonNullable() async {
     await assertNoDiagnostics(r'''
 void f(int? v, int? p) {
   v ??= 1;
   v += p!;
 }
+''');
+  }
+
+  test_constructorArgument_dotShorthand() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  A.value(int? p);
+}
+
+A f(int? i) => .value(i[!!!]);
 ''');
   }
 
@@ -116,6 +201,12 @@ void f(int? p) => f((i[!!!]));
   test_futureValue() async {
     await assertNoDiagnostics(r'''
 void f(int? i) => Future<int>.value(i!);
+''');
+  }
+
+  test_futureValue_dotShorthand() async {
+    await assertNoDiagnostics(r'''
+Future<int> f(int? i) => .value(i!);
 ''');
   }
 
@@ -189,6 +280,21 @@ void f(int? a, int? b) {
 ''');
   }
 
+  test_return_closure_nullable() async {
+    // Known false negative: the expected type is the closure's inferred return
+    // type, which is `int` because of the `!` itself, not the context type
+    // `int?`.
+    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+void f(int? i) {
+  int? Function() g = () {
+    return i!;
+  };
+  g();
+}
+''');
+  }
+
   test_return_function_dynamic() async {
     // TODO(srawlins): Why does a dynamic-returning function result in a
     // diagnostic, but a dynamic-returning method does not?
@@ -208,6 +314,17 @@ List<int> f7ok(int? p) => [p!];
   test_return_list_nullable() async {
     await assertDiagnosticsFromMarkup(r'''
 List<int?> f7(int? p) => [p[!!/**/!]];
+''');
+  }
+
+  test_return_localFunction_nullable() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(int? i) {
+  int? g() {
+    return i[!!!];
+  }
+  g();
+}
 ''');
   }
 
@@ -293,6 +410,15 @@ Set<int?> f(int? p) => {p[!!!]};
 ''');
   }
 
+  test_return_topLevelGetter_nullable() async {
+    await assertDiagnosticsFromMarkup(r'''
+int? i;
+int? get g {
+  return i[!!!];
+}
+''');
+  }
+
   test_returnAsync_dynamic() async {
     await assertNoDiagnostics(r'''
 dynamic f(int? p) async => p!;
@@ -355,6 +481,31 @@ f6(int? p) {
         error(diag.undefinedUnqualifiedNameReadNotFound, 22, 1),
       ],
     );
+  }
+
+  test_variableDeclaration_field_nullable() async {
+    await assertDiagnosticsFromMarkup(r'''
+int? i;
+class C {
+  int? f = i[!!!];
+}
+''');
+  }
+
+  test_variableDeclaration_local_nullable() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f(int? i) {
+  int? v = i[!!!];
+  v;
+}
+''');
+  }
+
+  test_variableDeclaration_topLevel_nullable() async {
+    await assertDiagnosticsFromMarkup(r'''
+int? i;
+int? v = i[!!!];
+''');
   }
 
   test_yieldAsyncStar_streamOfNonNullable() async {

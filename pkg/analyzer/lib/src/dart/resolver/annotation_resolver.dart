@@ -34,7 +34,7 @@ class AnnotationResolver {
 
   void _verify(AnnotationImpl node) {
     switch (node.expression) {
-      case ConstructorInvocationImpl():
+      case TypeQualifiedConstructorInvocationImpl():
       case ConstructorTearOffImpl():
       // An annotation that names a class with an unnamed constructor, such as
       // `@C`, is taken as an invocation of that constructor with missing

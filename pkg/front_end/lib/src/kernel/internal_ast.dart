@@ -31,7 +31,6 @@ import 'package:kernel/text/ast_to_text.dart' show Precedence;
 
 import '../base/problems.dart' show unsupported;
 import '../builder/declaration_builders.dart';
-import '../codes/diagnostic.dart' as diag;
 import '../type_inference/context_allocation_strategy.dart';
 import '../type_inference/element_inference.dart';
 import '../type_inference/inference_results.dart';
@@ -476,6 +475,15 @@ class SuperNamedArgument extends NamedArgument {
 class ActualArguments extends InternalNode {
   final List<Argument> argumentList;
 
+  /// Whether these arguments come from a syntactic argument list (`(...)`),
+  /// as opposed to being synthesized by the front end (for example, for the
+  /// operand of an operator invoked on `super`).
+  ///
+  /// Only function literals in a syntactic argument list are recorded by
+  /// [FlowAnalysisPrePass.recordFunctionLiteralArgument], so only they may be
+  /// passed to [FlowAnalysis.deferredFunctionLiteralArgument].
+  final bool isSyntacticArgumentList;
+
   bool _hasNamedBeforePositional;
   int _positionalCount;
 
@@ -484,6 +492,7 @@ class ActualArguments extends InternalNode {
     required bool hasNamedBeforePositional,
     required int positionalCount,
     required super.fileOffset,
+    this.isSyntacticArgumentList = false,
   }) : _hasNamedBeforePositional = hasNamedBeforePositional,
        _positionalCount = positionalCount;
 
@@ -5755,12 +5764,16 @@ class InternalSuperInitializer extends InternalInitializer {
 sealed class InternalForInElement({required super.fileOffset})
     extends InternalNode {
   /// Infers the for-in element and the [iterable].
+  ///
+  /// [inferBody] is called to infer the loop body, inside the loop, between
+  /// [FlowAnalysis.forEach_bodyBegin] and [FlowAnalysis.forEach_end].
   ForInHeaderResult inferForInHeader(
     InferenceVisitorBase visitor, {
     required InternalNode node,
     required InternalExpression iterable,
     required bool isAsync,
     required int forOffset,
+    required void Function() inferBody,
   });
 }
 
@@ -5812,26 +5825,25 @@ sealed class _BaseForInElement({required super.fileOffset})
     required InternalExpression iterable,
     required bool isAsync,
     required int forOffset,
+    required void Function() inferBody,
   }) {
     DartType elementTypeContext = _computeElementTypeContext(visitor);
-
-    ExpressionInferenceResult iterableResult = visitor.inferForInIterable(
-      iterable,
-      elementTypeContext,
-      isAsync: isAsync,
-    );
-    DartType inferredType = iterableResult.inferredType;
-    DeclaredVariable variable = _computeLoopVariable(
-      visitor,
-      inferredType,
-      forOffset: forOffset,
-    );
-
-    return new ForInHeaderResult(
+    ForInData forInData = visitor.inferForInHeader(
+      node: node,
       declaredVariable: _declaredVariable,
-      loopVariable: variable,
-      iterable: iterableResult.expression,
-      computeEncoding: () => _computeEncoding(visitor, loopVariable: variable),
+      elementTypeContext: elementTypeContext,
+      iterable: iterable,
+      computeLoopVariable: (type) =>
+          _computeLoopVariable(visitor, type, forOffset: forOffset),
+      computeEncoding: (variable) =>
+          _computeEncoding(visitor, loopVariable: variable),
+      isAsync: isAsync,
+      inferBody: inferBody,
+    );
+    return new ForInHeaderResult(
+      loopVariable: forInData.loopVariable,
+      iterable: forInData.iterable,
+      encoding: forInData.encoding,
     );
   }
 }
@@ -5889,7 +5901,7 @@ class SingleVariableDeclarationForInElement extends _BaseForInElement {
             loopVariableType,
             canary,
             isVoidAllowed: true,
-            errorTemplate: diag.forInLoopElementTypeNotAssignable,
+            errorTemplates: forInLoopElementType,
             assignedNode: this,
           );
       if (!identical(assignmentResult, canary)) {
@@ -6027,6 +6039,10 @@ class UnassignableForInElement extends _BaseForInElement {
   /// The error that should be emitted prior to the for-in statement.
   final InternalInvalidExpression error;
 
+  /// The result of inferring [expression], computed during
+  /// [_computeElementTypeContext] for use in [_computeEncoding].
+  late final Expression _inferredExpression;
+
   new({required this.expression, required this.error})
     : super(fileOffset: expression.fileOffset);
 
@@ -6037,8 +6053,16 @@ class UnassignableForInElement extends _BaseForInElement {
   }
 
   @override
-  DartType _computeElementTypeContext(InferenceVisitorBase visitor) =>
-      const UnknownType();
+  DartType _computeElementTypeContext(InferenceVisitorBase visitor) {
+    // The expression is inferred here, before the iterable and outside the
+    // loop, since that's where the flow analysis pre-pass visits it. (In
+    // invalid code like this, it may contain writes, closures, and suspension
+    // points; see [FlowAnalysisPrePass.writtenAfter].)
+    _inferredExpression = visitor
+        .inferExpression(expression, const UnknownType())
+        .expression;
+    return const UnknownType();
+  }
 
   @override
   ForInEncoding _computeEncoding(
@@ -6051,9 +6075,7 @@ class UnassignableForInElement extends _BaseForInElement {
         fileOffset: error.fileOffset,
       ),
       bodyPrologue: extern.createBlock([
-        extern.createExpressionStatement(
-          visitor.inferExpression(expression, const UnknownType()).expression,
-        ),
+        extern.createExpressionStatement(_inferredExpression),
       ], fileOffset: TreeNode.noOffset),
     );
   }
@@ -6086,6 +6108,7 @@ class PatternForInElement extends InternalForInElement {
     required InternalExpression iterable,
     required bool isAsync,
     required int forOffset,
+    required void Function() inferBody,
   }) {
     PatternForInData data = visitor.inferPatternForInHeader(
       node: node,
@@ -6093,14 +6116,17 @@ class PatternForInElement extends InternalForInElement {
       iterable: iterable,
       isAsync: isAsync,
       inOffset: inOffset,
+      inferBody: inferBody,
     );
+
+    ForInEncoding encoding = new ForInEncoding(
+      bodyPrologue: data.patternVariableDeclaration,
+    );
+
     return new ForInHeaderResult(
-      declaredVariable: null,
       loopVariable: data.loopVariable,
       iterable: data.iterable,
-      computeEncoding: () => new ForInEncoding(
-        bodyPrologue: data.computePatternVariableDeclaration(),
-      ),
+      encoding: encoding,
     );
   }
 
@@ -6491,9 +6517,6 @@ class ForInEncoding {
 
 /// The result of inferring a for-in loop element and iterable.
 class ForInHeaderResult {
-  /// The [InternalVariable] declared in the for-in statement, if any.
-  final InternalVariable? declaredVariable;
-
   /// The [Variable] that should be used as the variable in the
   /// emitted [ForInStatement].
   final DeclaredVariable loopVariable;
@@ -6502,23 +6525,17 @@ class ForInHeaderResult {
   /// [ForInStatement].
   final Expression iterable;
 
-  /// Function that computes the [ForInEncoding] need for the for-in element.
-  ///
-  /// This must be called between [FlowAnalysis.forEach_bodyBegin] and
-  /// [FlowAnalysis.forEach_end] to ensure the effect of the encoding is seen
-  /// as being part of the loop body.
-  final ForInEncoding Function() computeEncoding;
+  /// The [ForInEncoding] used for the for-in element.
+  final ForInEncoding encoding;
 
   new({
-    required this.declaredVariable,
     required this.loopVariable,
     required this.iterable,
-    required this.computeEncoding,
+    required this.encoding,
   });
 
   @override
-  String toString() =>
-      'ForInHeaderResult($loopVariable,$iterable,$computeEncoding)';
+  String toString() => 'ForInHeaderResult($loopVariable,$iterable,$encoding)';
 }
 
 /// Internal node for a for-in loop statement.

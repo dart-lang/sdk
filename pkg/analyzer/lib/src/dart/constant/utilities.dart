@@ -29,15 +29,6 @@ class ConstantExpressionsDependenciesFinder extends RecursiveAstVisitor2 {
   }
 
   @override
-  void visitConstructorInvocation(ConstructorInvocation node) {
-    if (node.isConst) {
-      _find(node);
-    } else {
-      super.visitConstructorInvocation(node);
-    }
-  }
-
-  @override
   void visitDotShorthandConstructorInvocation2(
     DotShorthandConstructorInvocation2 node,
   ) {
@@ -102,6 +93,17 @@ class ConstantExpressionsDependenciesFinder extends RecursiveAstVisitor2 {
   void visitSwitchCase(SwitchCase node) {
     _find(node.expression2);
     node.statements2.accept2(this);
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    if (node.isConst) {
+      _find(node);
+    } else {
+      super.visitTypeQualifiedConstructorInvocation(node);
+    }
   }
 
   /// Add dependencies of a [CollectionElement] or [Expression] (which is a type
@@ -257,17 +259,6 @@ class ReferenceFinder extends RecursiveAstVisitor2<void> {
   new(this._callback);
 
   @override
-  void visitConstructorInvocation(covariant ConstructorInvocationImpl node) {
-    if (node.isConst) {
-      var constructor = node.constructorReference.element?.baseElement;
-      if (constructor != null && constructor.isConst) {
-        _callback(constructor);
-      }
-    }
-    super.visitConstructorInvocation(node);
-  }
-
-  @override
   void visitDotShorthandConstructorInvocation2(
     covariant DotShorthandConstructorInvocation2Impl node,
   ) {
@@ -331,6 +322,19 @@ class ReferenceFinder extends RecursiveAstVisitor2<void> {
     if (constructor != null) {
       _callback(constructor);
     }
+  }
+
+  @override
+  void visitTypeQualifiedConstructorInvocation(
+    covariant TypeQualifiedConstructorInvocationImpl node,
+  ) {
+    if (node.isConst) {
+      var constructor = node.constructorReference.element?.baseElement;
+      if (constructor != null && constructor.isConst) {
+        _callback(constructor);
+      }
+    }
+    super.visitTypeQualifiedConstructorInvocation(node);
   }
 
   @override

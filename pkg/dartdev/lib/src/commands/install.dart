@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:dartdev/src/commands/build.dart';
 import 'package:dartdev/src/install/file_system.dart';
 import 'package:dartdev/src/install/pub_formats.dart';
+import 'package:dartdev/src/native_assets.dart';
 import 'package:front_end/src/api_prototype/compiler_options.dart'
     show Verbosity;
 import 'package:path/path.dart' as p;
@@ -24,9 +25,7 @@ class InstallCommand extends DartdevCommand {
       '''Install or upgrade a Dart CLI tool for global use.
 
 Install all executables specified in a package's pubspec.yaml executables
-section (https://dart.dev/tools/pub/pubspec#executables) on the PATH. If the
-executables section doesn't exist, installs all `bin/*.dart` entry points as
-executables.
+section (https://dart.dev/tools/pub/pubspec#executables) on the PATH.
 
 If the same package has been previously installed, it will be overwritten.
 
@@ -270,6 +269,167 @@ See https://dart.dev/to/package-descriptors for more details.''';
     }
   }
 
+  /// Writes a redirecting `pubspec.lock` for a local path package into
+  /// [targetLockFile], recording only the root [packageName] entry pointing to
+  /// [sourcePath] (matching `pub global activate --source path`).
+  static void createLocalRedirectingLockFile({
+    required String packageName,
+    required String sourcePath,
+    required PubspecYamlFileSyntax pubspecYaml,
+    required File targetLockFile,
+  }) {
+    final lockFileSyntax = PubspecLockFileSyntax(
+      packages: {
+        packageName: PackageSyntax(
+          dependency: .directMain,
+          description: PathPackageDescriptionSyntax(
+            path$: Directory(sourcePath).absolute.path,
+            relative: false,
+          ),
+          source: .path$,
+          version: pubspecYaml.version ?? '0.0.0',
+        ),
+      },
+      sdks: SDKsSyntax(dart: '^${Platform.version.split(' ').first}'),
+    );
+    targetLockFile.writeAsStringSync(
+      JsonEncoder.withIndent('  ').convert(lockFileSyntax.json),
+    );
+  }
+
+  /// Resolves the package to install.
+  ///
+  /// Resolves either in-place for a local path package, or via a temporary
+  /// helper package for hosted and git packages.
+  static Future<ResolvedInstallPackage> resolvePackageToInstall({
+    required InstallCommandParsedArguments parsedArgs,
+    required String packageName,
+    required Directory tempDirectory,
+  }) async {
+    if (parsedArgs.sourcePath case final sourcePath?) {
+      return await _resolveLocalPackage(
+        packageName: packageName,
+        sourcePath: sourcePath,
+        tempDirectory: tempDirectory,
+      );
+    }
+    return await _resolveRemotePackage(
+      parsedArgs: parsedArgs,
+      packageName: packageName,
+      tempDirectory: tempDirectory,
+    );
+  }
+
+  static Future<ResolvedInstallPackage> _resolveLocalPackage({
+    required String packageName,
+    required String sourcePath,
+    required Directory tempDirectory,
+  }) async {
+    final sourcePackageRootDirectory = Directory.fromUri(
+      Directory(sourcePath).absolute.uri.normalizePath(),
+    ).ensureEndWithSeparator;
+    final sourcePackagePubspecFile = File.fromUri(
+      sourcePackageRootDirectory.uri.resolve('pubspec.yaml'),
+    );
+    if (!await sourcePackagePubspecFile.exists()) {
+      installException(
+        'No pubspec found in ${sourcePackagePubspecFile.path}.',
+      );
+    }
+    final pubspecYaml = PubspecYamlFile.loadSync(sourcePackagePubspecFile);
+    if (pubspecYaml.name != packageName) {
+      installException(
+        'Package name "$packageName" does not match '
+        '"${pubspecYaml.name}" in ${sourcePackagePubspecFile.path}.',
+      );
+    }
+    await resolveHelperPackage(sourcePackageRootDirectory);
+    final packageConfigUri = await DartNativeAssetsBuilder.ensurePackageConfig(
+      sourcePackageRootDirectory.uri,
+    );
+    if (packageConfigUri == null) {
+      installException(
+        'Could not find package config for ${sourcePackageRootDirectory.path}.',
+      );
+    }
+    final packageConfigFile = File.fromUri(packageConfigUri);
+    final workspacePubspecUri =
+        await DartNativeAssetsBuilder.findWorkspacePubspec(
+          packageConfigUri,
+        ) ??
+        sourcePackagePubspecFile.uri;
+    final workspacePubspecFile = File.fromUri(workspacePubspecUri);
+    final lockFileForBundle = File.fromUri(
+      tempDirectory.uri.resolve('pubspec.lock'),
+    );
+    createLocalRedirectingLockFile(
+      packageName: packageName,
+      sourcePath: sourcePath,
+      pubspecYaml: pubspecYaml,
+      targetLockFile: lockFileForBundle,
+    );
+    return (
+      sourcePackageRootDirectory: sourcePackageRootDirectory,
+      sourcePackagePubspecFile: sourcePackagePubspecFile,
+      workspacePubspecFile: workspacePubspecFile,
+      packageConfigFile: packageConfigFile,
+      lockFileForBundle: lockFileForBundle,
+      appBundleDirectory: DartInstallDirectory().localAppBundle(packageName),
+      isLocalPath: true,
+    );
+  }
+
+  static Future<ResolvedInstallPackage> _resolveRemotePackage({
+    required InstallCommandParsedArguments parsedArgs,
+    required String packageName,
+    required Directory tempDirectory,
+  }) async {
+    final helperPackageDirectory = Directory.fromUri(
+      tempDirectory.uri.resolve('helperPackage/'),
+    );
+    helperPackageDirectory.createSync();
+    createHelperPackagePubspec(
+      helperPackageDir: helperPackageDirectory,
+      packageName: packageName,
+      parsedArgs: parsedArgs,
+    );
+    await resolveHelperPackage(helperPackageDirectory);
+
+    final helperPackageLockFile = File.fromUri(
+      helperPackageDirectory.uri.resolve('pubspec.lock'),
+    );
+    final helperPackageConfigFile = File.fromUri(
+      helperPackageDirectory.uri.resolve('.dart_tool/package_config.json'),
+    );
+
+    final sourcePackageRootDirectory = Directory(
+      Uri.parse(
+        PackageConfigFile.loadSync(
+          helperPackageConfigFile,
+        ).packages.firstWhere((e) => e.name == packageName).rootUri,
+      ).toFilePath(),
+    ).ensureEndWithSeparator;
+
+    final sourcePackagePubspecFile = File.fromUri(
+      sourcePackageRootDirectory.uri.resolve('pubspec.yaml'),
+    );
+    final appBundleDirectory = selectAppBundleDirectory(
+      packageName,
+      helperPackageDirectory,
+      helperPackageLockFile,
+    );
+
+    return (
+      sourcePackageRootDirectory: sourcePackageRootDirectory,
+      sourcePackagePubspecFile: sourcePackagePubspecFile,
+      workspacePubspecFile: sourcePackagePubspecFile,
+      packageConfigFile: helperPackageConfigFile,
+      lockFileForBundle: helperPackageLockFile,
+      appBundleDirectory: appBundleDirectory,
+      isLocalPath: false,
+    );
+  }
+
   /// The executables that should be placed on the user's PATH when this
   /// package is installed.
   static DartBuildExecutables loadDeclaredExecutables(
@@ -498,57 +658,202 @@ See https://dart.dev/to/package-descriptors for more details.''';
     }
   }
 
-  /// Checks to see if the binstubs are on the user's PATH and, if not, suggests
-  /// that the user add the directory to their PATH.
-  ///
-  /// [installed] should be the name of an installed executable that can be used
-  /// to test whether accessing it on the path works.
-  static void _suggestIfNotOnPath(String installed) {
-    final binDirPath = DartInstallDirectory().bin.directory.path;
-    if (Platform.isWindows) {
-      // See if the shell can find one of the binstubs.
-      // "\q" means return exit code 0 if found or 1 if not.
-      final result = Process.runSync('where', [r'\q', '$installed.bat']);
-      if (result.exitCode == 0) return;
+  static final _pubBinstubHeaderPattern = RegExp(
+    r'^(?:#|rem)\s+This file was created by pub\b',
+    multiLine: true,
+  );
 
-      log.stdout(
-        'Warning: Dart installs executables into '
-        '$binDirPath, which is not on your path.\n'
-        "You can fix that by adding that directory to your system's "
-        '"Path" environment variable.\n'
-        'A web search for "configure windows path" will show you how.',
-      );
-    } else {
-      // See if the shell can find one of the binstubs.
-      //
-      // The "command" builtin is more reliable than the "which" executable. See
-      // http://unix.stackexchange.com/questions/85249/why-not-use-which-what-to-use-then
-      final result = Process.runSync('command', [
-        '-v',
-        installed,
-      ], runInShell: true);
-      if (result.exitCode == 0) return;
+  static final _pubBinstubPackagePattern = RegExp(
+    r'^(?:#|rem)\s+Package:\s*(\S+)',
+    multiLine: true,
+  );
 
-      var binDir = binDirPath;
-      if (binDir.startsWith(Platform.environment['HOME']!)) {
-        binDir = p.join(
-          r'$HOME',
-          p.relative(binDir, from: Platform.environment['HOME']),
+  /// Checks whether [installedExecutables] are reachable on the user's `PATH`
+  /// without being shadowed by another executable, and logs warnings if not.
+  static void _suggestIfNotOnPath(List<String> installedExecutables) {
+    if (installedExecutables.isEmpty) return;
+
+    final binDir = DartInstallDirectory().bin;
+    final binDirPath = binDir.directory.path;
+    final displayBinDir = _displayPath(binDirPath);
+
+    var binDirOnPath = false;
+    final shadowed = <({String installed, String foundPath})>[];
+    for (final installed in installedExecutables) {
+      final expectedPath = binDir.executable(installed).entity.path;
+      final matches = _findOnPath(installed);
+      if (matches == null) return;
+      if (matches.isEmpty) continue;
+
+      bool isExpected(String match) =>
+          _hasDirectory(match) && _isSameEntity(match, expectedPath);
+      final isFirstExpected = isExpected(matches.first);
+      if (isFirstExpected || matches.skip(1).any(isExpected)) {
+        binDirOnPath = true;
+      }
+      if (!isFirstExpected) {
+        shadowed.add((installed: installed, foundPath: matches.first));
+      }
+    }
+
+    if (!binDirOnPath && !Platform.isWindows && shadowed.isNotEmpty) {
+      // On POSIX `command -v` returns only the first match, so check whether
+      // `binDirPath` also appears later on `PATH`. Append `/` (matching
+      // `binDirPath`) so `lstat` in `identicalSync` dereferences symlinked
+      // `PATH` directories.
+      final pathEnv = Platform.environment['PATH'] ?? '';
+      binDirOnPath = pathEnv.split(':').any((dir) {
+        final candidate = dir.isEmpty
+            ? './'
+            : (dir.endsWith('/') ? dir : '$dir/');
+        return _isSameEntity(candidate, binDirPath);
+      });
+    }
+
+    final warnings = <String>[];
+    for (final (:installed, :foundPath) in shadowed) {
+      if (!_hasDirectory(foundPath)) {
+        warnings.add(
+          'Warning: The installed executable `$installed` is shadowed by a '
+          'shell builtin or keyword.',
+        );
+        continue;
+      }
+      final displayFoundPath = _displayPath(foundPath);
+      final displayFoundDir = _displayPath(p.dirname(foundPath));
+      final pubGlobalPackage = _pubGlobalPackageFromBinstub(foundPath);
+      if (pubGlobalPackage != null) {
+        final orderHint = binDirOnPath
+            ? '\n\nOr place $displayBinDir before $displayFoundDir on your PATH.'
+            : '';
+        warnings.add(
+          'Warning: The installed executable `$installed` is shadowed by a '
+          '`dart pub global` binstub at $displayFoundPath.\n'
+          'To use the `dart install` version, deactivate the legacy global '
+          'package:\n'
+          '\n'
+          '  dart pub global deactivate $pubGlobalPackage$orderHint',
+        );
+      } else {
+        final orderHint = binDirOnPath
+            ? '\nTo use the `dart install` version, place $displayBinDir '
+                  'before $displayFoundDir on your PATH.'
+            : '';
+        warnings.add(
+          'Warning: The installed executable `$installed` is shadowed by '
+          '$displayFoundPath.$orderHint',
         );
       }
-      final shellConfigFiles = Platform.isMacOS
-          // zsh is default on mac - mention that first.
-          ? '(.zshrc, .bashrc, .bash_profile, etc.)'
-          : '(.bashrc, .bash_profile, .zshrc, etc.)';
-      log.stdout(
-        "'Warning: Dart installs executables into "
-        '$binDir, which is not on your path.\n'
-        "You can fix that by adding this to your shell's config file "
-        '$shellConfigFiles:\n'
-        '\n'
-        '  export PATH="\$PATH":"$binDir"\n'
-        '\n',
+    }
+
+    if (!binDirOnPath) {
+      final hasPathShadowing = shadowed.any((s) => _hasDirectory(s.foundPath));
+      if (Platform.isWindows) {
+        final orderingHint = hasPathShadowing
+            ? ' Make sure it appears before the shadowing directory.'
+            : '';
+        warnings.add(
+          'Warning: Dart installs executables into '
+          '$displayBinDir, which is not on your path.\n'
+          "You can fix that by adding that directory to your system's "
+          '"Path" environment variable.$orderingHint\n'
+          'A web search for "configure windows path" will show you how.',
+        );
+      } else {
+        final shellConfigFiles = Platform.isMacOS
+            // zsh is default on mac - mention that first.
+            ? '(.zshrc, .bashrc, .bash_profile, etc.)'
+            : '(.bashrc, .bash_profile, .zshrc, etc.)';
+        final pathExport = hasPathShadowing
+            ? 'export PATH="$displayBinDir":"\$PATH"'
+            : 'export PATH="\$PATH":"$displayBinDir"';
+        warnings.add(
+          'Warning: Dart installs executables into '
+          '$displayBinDir, which is not on your path.\n'
+          "You can fix that by adding this to your shell's config file "
+          '$shellConfigFiles:\n'
+          '\n'
+          '  $pathExport\n',
+        );
+      }
+    }
+
+    if (warnings.isNotEmpty) {
+      log.stdout(warnings.join('\n\n'));
+    }
+  }
+
+  /// Resolves [executable] on `PATH`, returning `const []` if not found or
+  /// `null` if the OS lookup command could not be executed.
+  static List<String>? _findOnPath(String executable) {
+    try {
+      if (Platform.isWindows) {
+        // Search strictly `PATH` (not CWD), applying `PATHEXT` automatically.
+        final result = Process.runSync('where', ['\$PATH:$executable']);
+        if (result.exitCode != 0) return const [];
+        return LineSplitter.split(
+          result.stdout as String,
+        ).map((line) => line.trim()).where((line) => line.isNotEmpty).toList();
+      } else {
+        // The POSIX `command -v` builtin is more reliable than `which`.
+        // Invoke `/bin/sh` directly (matching `Process.run(..., runInShell: true)`)
+        // so minimal `PATH` values without `/bin` still work, and pass
+        // `executable` as `$1` to avoid shell interpretation.
+        final result = Process.runSync('/bin/sh', [
+          '-c',
+          r'command -v -- "$1"',
+          'sh',
+          executable,
+        ]);
+        if (result.exitCode != 0) return const [];
+        final output = (result.stdout as String).trim();
+        return output.isEmpty ? const [] : [output];
+      }
+    } on ProcessException {
+      return null;
+    }
+  }
+
+  static bool _hasDirectory(String path) => p.split(path).length > 1;
+
+  static bool _isSameEntity(String path1, String path2) {
+    try {
+      return FileSystemEntity.identicalSync(path1, path2);
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  static String _displayPath(String pathValue) {
+    final normalized = p.normalize(pathValue);
+    if (Platform.isWindows) return normalized;
+    final home = Platform.environment['HOME'];
+    if (home != null && home.isNotEmpty) {
+      final normalizedHome = p.normalize(home);
+      if (p.isWithin(normalizedHome, normalized)) {
+        return p.join(r'$HOME', p.relative(normalized, from: normalizedHome));
+      }
+    }
+    return normalized;
+  }
+
+  /// If [executablePath] is a binstub created by `dart pub global activate`,
+  /// returns the activated package name; otherwise returns `null`.
+  static String? _pubGlobalPackageFromBinstub(String executablePath) {
+    final file = File(executablePath);
+    try {
+      if (!file.existsSync() || file.lengthSync() > 4096) return null;
+      final contents = utf8.decode(
+        file.readAsBytesSync(),
+        allowMalformed: true,
       );
+      if (!_pubBinstubHeaderPattern.hasMatch(contents) ||
+          !contents.contains('global run')) {
+        return null;
+      }
+      return _pubBinstubPackagePattern.firstMatch(contents)?[1];
+    } on FileSystemException {
+      return null;
     }
   }
 
@@ -558,39 +863,15 @@ See https://dart.dev/to/package-descriptors for more details.''';
     final packageName = await _findPackageName(parsedArgs);
     return await inTempDir((tempDirectory) async {
       try {
-        final helperPackageDirectory = Directory.fromUri(
-          tempDirectory.uri.resolve('helperPackage/'),
-        );
-        helperPackageDirectory.createSync();
-        createHelperPackagePubspec(
-          helperPackageDir: helperPackageDirectory,
-          packageName: packageName,
+        final resolved = await resolvePackageToInstall(
           parsedArgs: parsedArgs,
-        );
-        await resolveHelperPackage(helperPackageDirectory);
-
-        final helperPackageLockFile = File.fromUri(
-          helperPackageDirectory.uri.resolve('pubspec.lock'),
-        );
-        final helperPackageConfigFile = File.fromUri(
-          helperPackageDirectory.uri.resolve('.dart_tool/package_config.json'),
-        );
-
-        final sourcePackageRootDirectory = Directory(
-          Uri.parse(
-            PackageConfigFile.loadSync(
-              helperPackageConfigFile,
-            ).packages.firstWhere((e) => e.name == packageName).rootUri,
-          ).toFilePath(),
-        ).ensureEndWithSeparator;
-
-        final sourcePackagePubspecFile = File.fromUri(
-          sourcePackageRootDirectory.uri.resolve('pubspec.yaml'),
+          packageName: packageName,
+          tempDirectory: tempDirectory,
         );
 
         final executables = loadDeclaredExecutables(
-          sourcePackagePubspecFile,
-          sourcePackageRootDirectory,
+          resolved.sourcePackagePubspecFile,
+          resolved.sourcePackageRootDirectory,
         );
 
         final buildDirectory = Directory.fromUri(
@@ -600,8 +881,8 @@ See https://dart.dev/to/package-descriptors for more details.''';
         await doBuild(
           executables,
           buildDirectory,
-          helperPackageConfigFile,
-          sourcePackagePubspecFile,
+          resolved.packageConfigFile,
+          resolved.workspacePubspecFile,
           verbose,
           Verbosity.all.name,
           logGenerated: true,
@@ -609,25 +890,22 @@ See https://dart.dev/to/package-descriptors for more details.''';
 
         _uniinstallAllPackageVersions(packageName);
 
-        AppBundleDirectory appBundleDirectory = selectAppBundleDirectory(
-          packageName,
-          helperPackageDirectory,
-          helperPackageLockFile,
-        );
         await createAppBundleDirectory(
-          appBundleDirectory,
+          resolved.appBundleDirectory,
           buildDirectory,
-          helperPackageLockFile,
-          sourcePackagePubspecFile,
+          resolved.lockFileForBundle,
+          resolved.sourcePackagePubspecFile,
         );
 
         _installExecutablesOnPath(
           executables,
-          appBundleDirectory,
+          resolved.appBundleDirectory,
           packageName,
           parsedArgs,
         );
-        _suggestIfNotOnPath(executables.first.name);
+        _suggestIfNotOnPath([
+          for (final executable in executables) executable.name,
+        ]);
       } on InstallException catch (e) {
         log.stderr(e.message);
         return genericErrorExitCode;
@@ -667,9 +945,33 @@ See https://dart.dev/to/package-descriptors for more details.''';
   }
 }
 
+typedef ResolvedInstallPackage = ({
+  Directory sourcePackageRootDirectory,
+  File sourcePackagePubspecFile,
+  File workspacePubspecFile,
+  File packageConfigFile,
+  File lockFileForBundle,
+  AppBundleDirectory appBundleDirectory,
+  bool isLocalPath,
+});
+
 sealed class InstallCommandParsedArguments {
   final bool overwrite;
   InstallCommandParsedArguments({required this.overwrite});
+
+  /// The local directory path, if this install targets a local path package.
+  String? get sourcePath => switch (this) {
+    DescriptorInstallCommandParsedArguments(
+      descriptor: {'path': final String path},
+    ) =>
+      path,
+    NonDescriptorInstallCommandParsedArguments(
+      sourceKind: RemoteSourceKind.path,
+      :final source,
+    ) =>
+      source,
+    _ => null,
+  };
 }
 
 class DescriptorInstallCommandParsedArguments

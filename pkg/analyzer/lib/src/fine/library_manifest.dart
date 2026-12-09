@@ -10,6 +10,7 @@ import 'package:analyzer/src/binary/binary_writer.dart';
 import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/dart/analysis/file_state.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/fine/library_manifest_ids.dart';
 import 'package:analyzer/src/fine/lookup_name.dart';
 import 'package:analyzer/src/fine/manifest_context.dart';
@@ -19,6 +20,7 @@ import 'package:analyzer/src/fine/requirements.dart';
 import 'package:analyzer/src/summary/api_signature.dart';
 import 'package:analyzer/src/summary2/linked_element_factory.dart';
 import 'package:analyzer/src/util/performance/operation_performance.dart';
+import 'package:analyzer/src/utilities/extensions/collection.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 import 'package:collection/collection.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -1291,11 +1293,11 @@ class LibraryManifestBuilder {
   void _fillClassDirectSubtypesOfSealed() {
     for (var libraryElement in libraryElements) {
       for (var classElement in libraryElement.classes) {
-        if (classElement.isSealed) {
+        if (classElement.directSubtypesOfSealed case var subtypes?) {
           var classItem = declaredItems[classElement];
           if (classItem != null) {
             classItem as ClassItem;
-            var ids = classElement.directSubtypesOfSealed
+            var ids = subtypes
                 .map((element) => declaredItems[element])
                 .whereType<InterfaceItem>()
                 .map((item) => item.id)
@@ -1340,7 +1342,7 @@ class LibraryManifestBuilder {
     var interface = inheritance.getInterface(element);
 
     for (var entry in interface.map.entries) {
-      var executable = entry.value.baseElement;
+      var executable = entry.value;
 
       var lookupName = executable.lookupName?.asLookupName;
       if (lookupName == null) {
@@ -1354,32 +1356,14 @@ class LibraryManifestBuilder {
       }
 
       var combinedCandidates = interface.combinedSignatures[entry.key];
-      if (combinedCandidates != null) {
-        var candidateElements = combinedCandidates
-            .map((candidate) => candidate.baseElement)
-            .toSet()
-            .toList();
-        if (candidateElements.length == 1) {
-          executable = candidateElements[0];
-        } else {
-          var candidateIds = candidateElements.map((candidate) {
-            return _getInterfaceElementMemberId(candidate);
-          }).toList();
-          var idList = ManifestItemIdList(candidateIds);
-          var id = item.interface.combinedIdsTemp[idList];
-          id ??= ManifestItemId.generate();
-          item.interface.map[lookupName] = id;
-          item.interface.combinedIds[idList] = id;
-          continue;
-        }
-      }
-
-      var id = _getInterfaceElementMemberId(executable);
+      var id = combinedCandidates != null
+          ? _getCombinedMemberId(item.interface, combinedCandidates)
+          : _getInterfaceElementMemberId(executable);
       item.interface.map[lookupName] = id;
     }
 
     for (var entry in interface.implemented.entries) {
-      var executable = entry.value.baseElement;
+      var executable = entry.value;
       var lookupName = executable.lookupName?.asLookupName;
       if (lookupName != null && !lookupName.isPrivate) {
         var id = _getInterfaceElementMemberId(executable);
@@ -1390,7 +1374,7 @@ class LibraryManifestBuilder {
     for (var superImplemented in interface.superImplemented) {
       var layer = <LookupName, ManifestItemId>{};
       for (var entry in superImplemented.entries) {
-        var executable = entry.value.baseElement;
+        var executable = entry.value;
         var lookupName = executable.lookupName?.asLookupName;
         if (lookupName != null && !lookupName.isPrivate) {
           layer[lookupName] = _getInterfaceElementMemberId(executable);
@@ -1400,7 +1384,7 @@ class LibraryManifestBuilder {
     }
 
     for (var entry in inheritance.getInheritedMap(element).entries) {
-      var executable = entry.value.baseElement;
+      var executable = entry.value;
       var lookupName = executable.lookupName?.asLookupName;
       if (lookupName != null && !lookupName.isPrivate) {
         var id = _getInterfaceElementMemberId(executable);
@@ -1443,9 +1427,8 @@ class LibraryManifestBuilder {
     }
 
     // Fill interfaces of supertypes before interfaces of subtypes.
-    // So that if there are synthetic top-merged members in interfaces of
-    // supertypes (these members are not included into declared), we can
-    // get corresponding IDs.
+    // So that we can get IDs of members for combined member signatures in
+    // interfaces of supertypes, which are not declared.
     for (var element in interfaceList) {
       _fillInterfaceElementInterface(element);
     }
@@ -1454,12 +1437,20 @@ class LibraryManifestBuilder {
   void _fillItemMapFromInputManifests({
     required OperationPerformanceImpl performance,
   }) {
-    // Compare structures of the elements against the existing manifests.
-    // At the end `affectedElements` is filled with mismatched by structure.
-    // And for matched by structure we have reference maps.
-    var refElementsMap = Map<Element, List<Element>>.identity();
+    // Key: an element of this bundle, or of an external bundle.
+    // Value: the elements of this bundle, matched by structure, that
+    // reference the key.
+    var referencingElementsMap = Map<Element, List<Element>>.identity();
+
+    // Key: an element of an external bundle.
+    // Value: the ID of the key when the input manifest was built.
     var refExternalIds = Map<Element, ManifestItemId>.identity();
+
+    // Elements of this bundle that will get new IDs.
     var affectedElements = Set<Element>.identity();
+
+    // Compare structures of the elements against the existing manifests.
+    // Mismatched elements are added to `affectedElements`.
     for (var libraryElement in libraryElements) {
       var libraryUri = libraryElement.uri;
       var manifest = _getInputManifest(libraryUri);
@@ -1468,7 +1459,7 @@ class LibraryManifestBuilder {
         library: libraryElement,
         itemMap: declaredItems,
         structureMismatched: affectedElements,
-        refElementsMap: refElementsMap,
+        referencingElementsMap: referencingElementsMap,
         refExternalIds: refExternalIds,
       ).compareStructures();
     }
@@ -1477,34 +1468,28 @@ class LibraryManifestBuilder {
       ..getDataInt('structureMatchedCount').add(declaredItems.length)
       ..getDataInt('structureMismatchedCount').add(affectedElements.length);
 
-    // Propagate invalidation from referenced elements.
-    // Both from external elements, and from input library elements.
-    for (var element in refElementsMap.keys.toList()) {
-      var refElements = refElementsMap[element];
-      if (refElements != null) {
-        for (var referencedElement in refElements) {
-          // If the referenced element is from this bundle, and is determined
-          // to be affected, this makes the current element affected.
-          if (affectedElements.contains(referencedElement)) {
-            // Move the element to affected.
-            // Its dependencies are not interesting anymore.
-            affectedElements.add(element);
-            declaredItems.remove(element);
-            refElementsMap.remove(element);
-            break;
-          }
-          // Maybe has a different external id.
-          var requiredExternalId = refExternalIds[referencedElement];
-          if (requiredExternalId != null) {
-            var currentId = elementFactory.getElementId(referencedElement);
-            if (currentId != requiredExternalId) {
-              // Move the element to affected.
-              // Its dependencies are not interesting anymore.
-              affectedElements.add(element);
-              declaredItems.remove(element);
-              refElementsMap.remove(element);
-              break;
-            }
+    // Initially, the worklist has the affected elements of this bundle and
+    // the external elements that got a new ID.
+    var worklist = affectedElements.toList();
+    for (var entry in refExternalIds.entries) {
+      var currentId = elementFactory.getElementId(entry.key);
+      if (currentId != entry.value) {
+        worklist.add(entry.key);
+      }
+    }
+
+    // An element gets a new ID when an element that it references gets a
+    // new ID, so an element that references an element from the worklist,
+    // directly or through other elements, is affected too, whatever the
+    // order of the declarations.
+    while (worklist.isNotEmpty) {
+      var element = worklist.removeLast();
+      var referencingElements = referencingElementsMap[element];
+      if (referencingElements != null) {
+        for (var referencingElement in referencingElements) {
+          if (affectedElements.add(referencingElement)) {
+            declaredItems.remove(referencingElement);
+            worklist.add(referencingElement);
           }
         }
       }
@@ -1513,6 +1498,27 @@ class LibraryManifestBuilder {
     performance
       ..getDataInt('transitiveMatchedCount').add(declaredItems.length)
       ..getDataInt('transitiveAffectedCount').add(affectedElements.length);
+  }
+
+  /// Returns the ID of the interface member combined from [candidates].
+  ///
+  /// If all candidates have the same ID, returns it. Otherwise, the ID
+  /// depends on the IDs of all candidates, and stays the same while they do.
+  ManifestItemId _getCombinedMemberId(
+    ManifestInterface interface,
+    List<InternalExecutableElement> candidates,
+  ) {
+    var candidateIds = candidates
+        .map(_getInterfaceElementMemberId)
+        .toSet()
+        .toList();
+    if (candidateIds.length == 1) {
+      return candidateIds[0];
+    }
+    var idList = ManifestItemIdList(candidateIds);
+    var id = interface.combinedIdsTemp[idList] ?? ManifestItemId.generate();
+    interface.combinedIds[idList] = id;
+    return id;
   }
 
   /// Returns the manifest from [inputManifests], empty if absent.
@@ -1546,9 +1552,19 @@ class LibraryManifestBuilder {
         );
   }
 
-  ManifestItemId _getInterfaceElementMemberId(ExecutableElementImpl element) {
-    var enclosingElement = element.enclosingElement;
-    enclosingElement as InterfaceElementImpl;
+  ManifestItemId _getInterfaceElementMemberId(
+    InternalExecutableElement member,
+  ) {
+    InternalExecutableElement element;
+    InterfaceElementImpl enclosingElement;
+    if (member is CombinedExecutableElementImpl) {
+      // Not declared, so identified by the interface that has it.
+      element = member;
+      enclosingElement = member.owner;
+    } else {
+      element = member.baseElement;
+      enclosingElement = element.enclosingElement as InterfaceElementImpl;
+    }
 
     var enclosingItem = declaredItems[enclosingElement];
     if (enclosingItem != null) {
@@ -1565,25 +1581,25 @@ class LibraryManifestBuilder {
 
       // SAFETY: null asserts are safe, because element is in this library.
       switch (element) {
-        case GetterElementImpl():
+        case InternalGetterElement():
           var declaredGetter = enclosingItem.declaredGetters[lookupName];
           if (declaredGetter != null) {
             return declaredGetter.id;
           }
           return enclosingItem.interface.map[lookupName]!;
-        case SetterElementImpl():
+        case InternalSetterElement():
           var declaredSetter = enclosingItem.declaredSetters[lookupName];
           if (declaredSetter != null) {
             return declaredSetter.id;
           }
           return enclosingItem.interface.map[lookupName]!;
-        case MethodElementImpl():
+        case InternalMethodElement():
           var declaredMethod = enclosingItem.declaredMethods[lookupName];
           if (declaredMethod != null) {
             return declaredMethod.id;
           }
           return enclosingItem.interface.map[lookupName]!;
-        case ConstructorElementImpl():
+        case InternalConstructorElement():
           if (enclosingItem.declaredConstructors[lookupName] case var item?) {
             return item.id;
           }
@@ -1772,28 +1788,27 @@ class _LibraryMatch {
   /// These elements will get new identifiers.
   final Set<Element> structureMismatched;
 
-  /// Key: an element of [library].
-  /// Value: the elements that the key references.
+  /// Key: an element of this bundle, or of an external bundle.
+  /// Value: the elements of this bundle, matched by structure, that
+  /// reference the key.
   ///
-  /// This includes references to elements of this bundle, and of external
-  /// bundles. This information allows propagating invalidation from affected
-  /// elements to their dependents.
-  // TODO(scheglov): hm... maybe store it? And reverse it.
-  final Map<Element, List<Element>> refElementsMap;
+  /// This information allows propagating invalidation from affected elements
+  /// to the elements that reference them.
+  final Map<Element, List<Element>> referencingElementsMap;
 
   /// Key: an element from an external bundle.
   /// Value: the identifier at the time when [manifest] was built.
   ///
   /// If [LibraryManifestBuilder] later finds that some of these elements now
   /// have different identifiers, it propagates invalidation using
-  /// [refElementsMap].
+  /// [referencingElementsMap].
   final Map<Element, ManifestItemId> refExternalIds;
 
   new({
     required this.manifest,
     required this.library,
     required this.itemMap,
-    required this.refElementsMap,
+    required this.referencingElementsMap,
     required this.refExternalIds,
     required this.structureMismatched,
   });
@@ -1808,21 +1823,21 @@ class _LibraryMatch {
       switch (element) {
         case ClassElementImpl():
           if (!_matchClass(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case EnumElementImpl():
           if (!_matchEnum(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case ExtensionElementImpl():
           if (name != null) {
             if (!_matchExtension(name: name, element: element)) {
-              structureMismatched.add(element);
+              _addMismatchedInstance(element);
             }
           }
         case ExtensionTypeElementImpl():
           if (!_matchExtensionType(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case GetterElementImpl():
           if (!_matchTopGetter(name: name, element: element)) {
@@ -1830,7 +1845,7 @@ class _LibraryMatch {
           }
         case MixinElementImpl():
           if (!_matchMixin(name: name, element: element)) {
-            structureMismatched.add(element);
+            _addMismatchedInstance(element);
           }
         case SetterElementImpl():
           if (!_matchTopSetter(name: name, element: element)) {
@@ -1852,7 +1867,9 @@ class _LibraryMatch {
     }
   }
 
-  /// Records [item] as matching [element], and stores dependencies.
+  /// Records [item] as matching [element], records [element] as referencing
+  /// the elements in [matchContext], and records the IDs of the external
+  /// ones.
   ///
   /// The fact that it does match is checked outside.
   void _addMatchingElementItem(
@@ -1861,8 +1878,27 @@ class _LibraryMatch {
     MatchContext matchContext,
   ) {
     itemMap[element] = item;
-    refElementsMap[element] = matchContext.elementList;
+    for (var referencedElement in matchContext.elements) {
+      referencingElementsMap.add(referencedElement, element);
+    }
     refExternalIds.addAll(matchContext.externalIds);
+  }
+
+  /// Records [element] and its members as mismatched.
+  ///
+  /// The members of a mismatched element are not matched, so they get new
+  /// IDs too, and an item that references a member but not the element, such
+  /// as a redirecting constructor, must get a new ID.
+  void _addMismatchedInstance(InstanceElementImpl element) {
+    structureMismatched
+      ..add(element)
+      ..addAll(element.fields)
+      ..addAll(element.getters)
+      ..addAll(element.setters)
+      ..addAll(element.methods);
+    if (element is InterfaceElementImpl) {
+      structureMismatched.addAll(element.constructors);
+    }
   }
 
   bool _matchClass({

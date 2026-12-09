@@ -67,6 +67,20 @@ class ReplaceContainedWithSizedBoxTest
   @override
   String get lintCode => LintNames.sized_box_for_whitespace;
 
+  Future<void> test_dotShorthand() async {
+    await resolveTestCode('''
+import 'package:flutter/material.dart';
+
+Container buildRow() {
+  return .new(
+    width: 10,
+    child: Row(),
+  );
+}
+''');
+    await assertNoFix();
+  }
+
   Future<void> test_simple() async {
     await resolveTestCode('''
 import 'package:flutter/material.dart';

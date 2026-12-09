@@ -1,6 +1,6 @@
 (module $M
-  (type $#Top (struct
-    (field $#classId i32)))
+  (type $#Top (sub (struct
+    (field $#classId i32))))
   (type $EmbedderStringImpl (sub final $#Top (struct
     (field $#classId i32)
     (field $_ref (ref extern)))))

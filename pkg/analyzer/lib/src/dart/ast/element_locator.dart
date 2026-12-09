@@ -274,6 +274,11 @@ class _ElementMapper extends GeneralizingAstVisitor<Element> {
   }
 
   @override
+  Element? visitRelationalPattern(RelationalPattern node) {
+    return node.element;
+  }
+
+  @override
   Element? visitStringLiteral(StringLiteral node) {
     var parent = node.parent;
     if (parent is ExportDirective) {
@@ -363,11 +368,6 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
   @override
   Element? visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     return node.fieldElement;
-  }
-
-  @override
-  Element? visitConstructorInvocation(ConstructorInvocation node) {
-    return node.constructorReference.element;
   }
 
   @override
@@ -572,6 +572,18 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
     ReceiverPropertyAssignmentTarget node,
   ) {
     return node.write?.element;
+  }
+
+  @override
+  Element? visitRelationalPattern(RelationalPattern node) {
+    return node.element;
+  }
+
+  @override
+  Element? visitTypeQualifiedConstructorInvocation(
+    TypeQualifiedConstructorInvocation node,
+  ) {
+    return node.constructorReference.element;
   }
 
   @override

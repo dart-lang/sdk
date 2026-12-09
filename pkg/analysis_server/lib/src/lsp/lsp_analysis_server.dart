@@ -29,7 +29,7 @@ import 'package:analysis_server/src/server/crash_reporting_attachments.dart';
 import 'package:analysis_server/src/server/detachable_filesystem_manager.dart';
 import 'package:analysis_server/src/server/diagnostic_server.dart';
 import 'package:analysis_server/src/server/error_notifier.dart';
-import 'package:analysis_server/src/session_logger/session_logger.dart';
+import 'package:analysis_server/src/session_logger/session_listener.dart';
 import 'package:analysis_server/src/utilities/process.dart';
 import 'package:analysis_server_plugin/src/correction/performance.dart';
 import 'package:analyzer/dart/analysis/results.dart';
@@ -37,7 +37,6 @@ import 'package:analyzer/dart/analysis/session.dart';
 import 'package:analyzer/error/error.dart' as engine;
 import 'package:analyzer/exception/exception.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/instrumentation/instrumentation.dart';
 import 'package:analyzer/src/dart/analysis/context_locator.dart';
 import 'package:analyzer/src/dart/analysis/status.dart' as analysis;
 import 'package:analyzer/src/generated/sdk.dart';
@@ -147,8 +146,7 @@ class LspAnalysisServer extends AnalysisServer {
     DartSdkManager sdkManager,
     AnalyticsManager analyticsManager,
     CrashReportingAttachmentsBuilder crashReportingAttachmentsBuilder,
-    InstrumentationService instrumentationService,
-    SessionLogger sessionLogger, {
+    SessionListener sessionListener, {
     http.Client? httpClient,
     ProcessRunner? processRunner,
     DiagnosticServer? diagnosticServer,
@@ -170,8 +168,7 @@ class LspAnalysisServer extends AnalysisServer {
          analyticsManager,
          crashReportingAttachmentsBuilder,
          baseResourceProvider,
-         instrumentationService,
-         sessionLogger,
+         sessionListener,
          httpClient,
          processRunner,
          LspNotificationManager(baseResourceProvider.pathContext),
@@ -328,8 +325,14 @@ class LspAnalysisServer extends AnalysisServer {
   /// register/unregister requests for any supported/enabled dynamic
   /// registrations.
   @override
-  Future<void> fetchClientConfiguration(String reason) async {
-    await super.fetchClientConfiguration(reason);
+  Future<void> fetchClientConfiguration(
+    String reason, {
+    bool forceRefreshRoots = false,
+  }) async {
+    await super.fetchClientConfiguration(
+      reason,
+      forceRefreshRoots: forceRefreshRoots,
+    );
 
     // Client config can affect capabilities, so this should only be done after
     // we have the initial/updated config.
@@ -360,11 +363,7 @@ class LspAnalysisServer extends AnalysisServer {
     if (initializationOptions.allowOverlappingHandlers
         case var allowOverlappingHandlers?) {
       MessageScheduler.allowOverlappingHandlers = allowOverlappingHandlers;
-      instrumentationService.logInfo(
-        'MessageScheduler.allowOverlappingHandlers set to '
-        '$allowOverlappingHandlers by LSP client initializationOptions',
-      );
-      sessionLogger.logInfo(
+      sessionListener.logInfo(
         'MessageScheduler.allowOverlappingHandlers set to '
         '$allowOverlappingHandlers by LSP client initializationOptions',
       );
@@ -576,8 +575,7 @@ class LspAnalysisServer extends AnalysisServer {
 
     var fatalException = FatalException(message, exception, stackTrace);
     var attachments = crashReportingAttachmentsBuilder.forException(exception);
-    instrumentationService.logException(fatalException, null, attachments);
-    sessionLogger.logException(
+    sessionListener.logException(
       exception: fatalException,
       attachments: attachments,
     );
@@ -703,7 +701,10 @@ class LspAnalysisServer extends AnalysisServer {
 
   @override
   @protected
-  Future<void> refreshAnalysisRoots(String reason) async {
+  Future<void> refreshAnalysisRoots(
+    String reason, {
+    bool forceRebuild = false,
+  }) async {
     // When there are open folders, they are always the roots. If there are no
     // open workspace folders, then we use the open (priority) files to compute
     // roots.
@@ -738,7 +739,12 @@ class LspAnalysisServer extends AnalysisServer {
     } else {
       var completer = analysisContextRebuildCompleter = Completer();
       try {
-        await contextManager.setRoots(includedPaths, excludedPaths, reason);
+        await contextManager.setRoots(
+          includedPaths,
+          excludedPaths,
+          reason,
+          forceRebuild: forceRebuild,
+        );
       } finally {
         completer.complete();
       }
@@ -932,6 +938,7 @@ class LspAnalysisServer extends AnalysisServer {
     showMessageToUser(MessageType.error, message);
   }
 
+  @override
   void showMessageToUser(MessageType type, String message) {
     channel.sendNotification(
       NotificationMessage(
@@ -1037,8 +1044,7 @@ class LspAnalysisServer extends AnalysisServer {
     // Record to the instrumentation log so the stack trace is accessible. This
     // is an unhandled exception that was not awaited and is almost certainly a
     // bug.
-    instrumentationService.logException(error, stackTrace);
-    sessionLogger.logException(exception: error, stackTrace: stackTrace);
+    sessionListener.logException(exception: error, stackTrace: stackTrace);
 
     sendServerErrorNotification('Unhandled handler error', error, stackTrace);
   }
@@ -1084,9 +1090,7 @@ class LspAnalysisServer extends AnalysisServer {
     try {
       // This async request is why we need to prevent this code running
       // concurrently because they could overlap with each other.
-      await fetchClientConfiguration(reason);
-
-      await refreshAnalysisRoots(reason);
+      await fetchClientConfiguration(reason, forceRefreshRoots: true);
     } finally {
       completer.complete();
     }
@@ -1105,8 +1109,6 @@ class LspAnalysisServer extends AnalysisServer {
       changeForPlugins,
       precomputedNewContentForChange: precomputedNewContentForChange,
     );
-
-    notifyFlutterWidgetDescriptions(path);
   }
 
   /// Computes analysis roots for the set of open files.

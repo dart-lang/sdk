@@ -1571,6 +1571,19 @@ abstract final class DartFixKind {
     DartFixKindPriority.standard,
     "Remove '{0}'",
   );
+
+  /// Remove an `await` flagged by `await_only_futures`.
+  ///
+  /// This has the same message as [removeKeyword] but a higher priority. When
+  /// `await` is used in a function that isn't `async`, both
+  /// `await_in_wrong_context` and `await_only_futures` are reported. Removing
+  /// the `await` resolves both diagnostics, while "Add 'async'" only resolves
+  /// the first, so this fix should be listed first.
+  static const removeKeywordAwait = FixKind(
+    'dart.fix.remove.keyword.await',
+    DartFixKindPriority.standard + 1,
+    "Remove '{0}'",
+  );
   static const removeKeywordMulti = FixKind(
     'dart.fix.remove.keyword.multi',
     DartFixKindPriority.inFile,
@@ -2117,6 +2130,16 @@ abstract final class DartFixKind {
     DartFixKindPriority.inFile,
     "Replace ':' with 'in' in file",
   );
+  static const replaceConfigurationWithJsInterop = FixKind(
+    'dart.fix.replace.configurationWithJsInterop',
+    DartFixKindPriority.standard,
+    "Replace configuration with 'dart.library.js_interop'",
+  );
+  static const replaceConfigurationWithJsInteropMulti = FixKind(
+    'dart.fix.replace.configurationWithJsInterop.multi',
+    DartFixKindPriority.inFile,
+    "Replace configuration with 'dart.library.js_interop' in file",
+  );
   static const replaceContainerWithColoredBox = FixKind(
     'dart.fix.replace.containerWithColoredBox',
     DartFixKindPriority.standard,
@@ -2313,6 +2336,16 @@ abstract final class DartFixKind {
     DartFixKindPriority.inFile,
     "Replace with 'isEmpty' in file",
   );
+  static const replaceWithIsEven = FixKind(
+    'dart.fix.replace.withIsEven',
+    DartFixKindPriority.standard,
+    "Replace with 'isEven'",
+  );
+  static const replaceWithIsEvenOrOddMulti = FixKind(
+    'dart.fix.replace.withIsEvenOrOdd.multi',
+    DartFixKindPriority.inFile,
+    "Replace with 'isEven' or 'isOdd' in file",
+  );
   static const replaceWithIsNaN = FixKind(
     'dart.fix.replace.withIsNaN',
     DartFixKindPriority.standard,
@@ -2327,6 +2360,11 @@ abstract final class DartFixKind {
     'dart.fix.replace.withIsNotEmpty.multi',
     DartFixKindPriority.inFile,
     "Replace with 'isNotEmpty' in file",
+  );
+  static const replaceWithIsOdd = FixKind(
+    'dart.fix.replace.withIsOdd',
+    DartFixKindPriority.standard,
+    "Replace with 'isOdd'",
   );
   static const replaceWithNotNullAware = FixKind(
     'dart.fix.replace.withNotNullAware',

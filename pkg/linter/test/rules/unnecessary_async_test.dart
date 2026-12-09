@@ -68,6 +68,22 @@ void f() {
 ''');
   }
 
+  test_getter_future_returnFuture() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  Future<int> get g [!async!] => Future.value(0);
+}
+''');
+  }
+
+  test_getter_void_noAwait() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  void get g [!async!] {}
+}
+''');
+  }
+
   test_localFunction_void_hasAwait() async {
     await assertNoDiagnostics(r'''
 void foo() {
@@ -157,6 +173,25 @@ class A {
 ''');
   }
 
+  test_operator_future_returnFuture() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  Future<int> operator +(int other) [!async!] => Future.value(0);
+}
+''');
+  }
+
+  test_setter_noAwait() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  set s(int v) async {}
+}
+''',
+      [error(diag.invalidModifierOnSetter, 25, 5), lint(25, 5)],
+    );
+  }
+
   test_topLevelFunction_block_future_intNullable_returnNullable() async {
     await assertNoDiagnostics(r'''
 Future<int?> f(int? x) async {
@@ -191,6 +226,16 @@ class MyFuture<T> implements Future<T> {
   test_topLevelFunction_blockBody_future_int_returnFuture() async {
     await assertDiagnosticsFromMarkup(r'''
 Future<int> f() [!async!] {
+  return Future.value(0);
+}
+''');
+  }
+
+  test_topLevelFunction_blockBody_future_int_returnFuture_nestedLocalFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+Future<int> f() [!async!] {
+  int g() => 0;
+  g();
   return Future.value(0);
 }
 ''');
@@ -397,6 +442,18 @@ void f() [!async!] {
 ''');
   }
 
+  test_topLevelFunction_blockBody_void_hasAwait_nestedLocalFunction() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() [!async!] {
+  void g() async {
+    await 0;
+  }
+
+  g();
+}
+''');
+  }
+
   test_topLevelFunction_blockBody_void_noAwait() async {
     await assertDiagnosticsFromMarkup(r'''
 void f() [!async!] {}
@@ -443,5 +500,14 @@ Future<int> get value async => 0;
     await assertNoDiagnostics(r'''
 int get value => 0;
 ''');
+  }
+
+  test_topLevelSetter_noAwait() async {
+    await assertDiagnostics(
+      r'''
+set s(int v) async {}
+''',
+      [error(diag.invalidModifierOnSetter, 13, 5), lint(13, 5)],
+    );
   }
 }

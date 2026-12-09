@@ -120,6 +120,9 @@ class ^A {}
   final simpleClassRefactorTitle = "Move 'A' to file";
 
   @override
+  bool get addMetaPackageDep => true;
+
+  @override
   String get refactoringCommandId => MoveTopLevelToFile.commandName;
 
   @override
@@ -222,6 +225,39 @@ class A {}
     await verifyCommandEdits(action.command!, expected);
   }
 
+  Future<void> test_existingFile_referencedInDestination() async {
+    var destinationFilePath = join(projectFolderPath, 'lib', 'b.dart');
+    newFile(destinationFilePath, '''
+import 'package:test/main.dart';
+
+B? b;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+    var declarationName = 'B';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+import 'package:test/main.dart';
+
+B? b;
+
+class B {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: destinationFilePath,
+    );
+  }
+
   Future<void> test_existingFile_withHeader() async {
     addTestSource(simpleClassContent);
 
@@ -274,6 +310,384 @@ class A {}
     await initializeServer();
     var action = await expectCodeActionWithTitle(simpleClassRefactorTitle);
     await verifyCommandEdits(action.command!, expected);
+  }
+
+  Future<void> test_exports_barrelConsumer() async {
+    mainFilePath = join(projectFolderPath, 'lib', 'src', 'main.dart');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/src/main.dart';
+''');
+    newFile(join(projectFolderPath, 'lib', 'consumer.dart'), '''
+import 'package:test/barrel.dart';
+
+B? b;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/src/b.dart';
+export 'package:test/src/main.dart';
+>>>>>>>>>> lib/src/b.dart created
+class B {}
+>>>>>>>>>> lib/src/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  /// We don't update conditionals because it's not clear what the user would
+  /// expect. This might mean we leave an analysis error for them to resolve.
+  Future<void> test_exports_conditional() async {
+    newFile(join(projectFolderPath, 'lib', 'main_io.dart'), '''
+class A {}
+
+class B {}
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' if (dart.library.io) 'main_io.dart';
+''');
+    newFile(join(projectFolderPath, 'lib', 'consumer.dart'), '''
+import 'package:test/barrel.dart';
+
+B? b;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_existingDestination_alreadyExported() async {
+    newFile(join(projectFolderPath, 'lib', 'b.dart'), '''
+class Existing {}
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/b.dart' show Existing;
+export 'main.dart' show B;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+class Existing {}
+
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B, Existing;
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_existingDestination_isExportingFile() async {
+    newFile(join(projectFolderPath, 'lib', 'b.dart'), '''
+export 'main.dart' show B;
+
+class Existing {}
+''');
+    var originalSource = '''
+class A {}
+
+class B^ extends A {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+
+import 'package:test/main.dart';
+
+class Existing {}
+
+class B extends A {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  /// When we add a new export, if the destination existed and had other
+  /// declarations in it, we use `show` to avoid bringing all those other new
+  /// declarations in.
+  Future<void> test_exports_existingDestination_notYetExported() async {
+    newFile(join(projectFolderPath, 'lib', 'b.dart'), '''
+class Existing {}
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart';
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+class Existing {}
+
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B;
+export 'package:test/main.dart';
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_getterMoving_setterStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' show b;
+''');
+    var originalSource = '''
+set b(int value) {}
+
+int get ^b => 1;
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+int get b => 1;
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show b;
+export 'package:test/main.dart' show b;
+>>>>>>>>>> lib/main.dart
+set b(int value) {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'b',
+    );
+  }
+
+  Future<void> test_exports_hide_movingAndStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' hide A, B;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+
+class C {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'main.dart' hide A;
+>>>>>>>>>> lib/main.dart
+class A {}
+
+class C {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_hide_movingHiddenAndVisible() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' hide B;
+''');
+    var originalSource = '''
+class A {}
+
+class [!B {}
+
+class C!] {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+
+class C {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show C;
+export 'package:test/main.dart';
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _multipleDeclarations(
+      originalSource: originalSource,
+      expected: expected,
+      count: 2,
+    );
+  }
+
+  Future<void> test_exports_privateDeclaration() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart';
+''');
+    var originalSource = '''
+class A {}
+
+class _B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/__b.dart created
+class _B {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: '_B',
+    );
+  }
+
+  Future<void> test_exports_sameLibrary_part() async {
+    var partFilePath = join(projectFolderPath, 'lib', 'b.dart');
+    newFile(partFilePath, '''
+part of 'main.dart';
+''');
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' show B;
+''');
+    var originalSource = '''
+part 'b.dart';
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart
+part of 'main.dart';
+
+class B {}
+>>>>>>>>>> lib/main.dart
+part 'b.dart';
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+      destinationFilePath: partFilePath,
+    );
+  }
+
+  Future<void> test_exports_show_movingAndStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' show A, B, c;
+''');
+    var originalSource = '''
+class A {}
+
+[!class B {}
+
+int c = 1;!]
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+
+int c = 1;
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B, c;
+export 'package:test/main.dart' show A;
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _multipleDeclarations(
+      originalSource: originalSource,
+      expected: expected,
+      count: 2,
+    );
+  }
+
+  Future<void> test_exports_show_onlyMoving() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'package:test/main.dart' show B;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/barrel.dart
+export 'package:test/b.dart' show B;
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
+  }
+
+  Future<void> test_exports_show_onlyStaying() async {
+    newFile(join(projectFolderPath, 'lib', 'barrel.dart'), '''
+export 'main.dart' show A;
+''');
+    var originalSource = '''
+class A {}
+
+class B^ {}
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/b.dart created
+class B {}
+>>>>>>>>>> lib/main.dart
+class A {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'B',
+    );
   }
 
   Future<void> test_imports_declarationInSrc() async {
@@ -1383,6 +1797,628 @@ class A {}
     await expectNoCodeActionWithTitle(null);
   }
 
+  Future<void> test_parts_crossLibrary_libraryToPart_importInLibrary() async {
+    var originalSource = '''
+import 'package:meta/meta.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+''');
+
+    var targetPartFileName = 'target_part.dart';
+    var targetPartFilePath = join(projectFolderPath, 'lib', targetPartFileName);
+    newFile(targetPartFilePath, '''
+part of 'target_library.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+import 'package:meta/meta.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+>>>>>>>>>> lib/target_part.dart
+part of 'target_library.dart';
+
+@experimental
+class ClassToMove {}
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetPartFilePath,
+    );
+  }
+
+  Future<void> test_parts_crossLibrary_libraryToPart_importInPart() async {
+    var originalSource = '''
+import 'package:meta/meta.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+part 'target_part.dart';
+''');
+
+    var targetPartFileName = 'target_part.dart';
+    var targetPartFilePath = join(projectFolderPath, 'lib', targetPartFileName);
+    newFile(targetPartFilePath, '''
+part of 'target_library.dart';
+
+import 'package:meta/meta.dart';
+''');
+
+    // TODO(brianwilkerson): Don't add an import in the library when there's
+    //  already an import in the part.
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+import 'package:meta/meta.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+>>>>>>>>>> lib/target_part.dart
+part of 'target_library.dart';
+
+import 'package:meta/meta.dart';
+
+@experimental
+class ClassToMove {}
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetPartFilePath,
+    );
+  }
+
+  Future<void> test_parts_crossLibrary_libraryToPart_noImport() async {
+    var originalSource = '''
+import 'package:meta/meta.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+part 'target_part.dart';
+''');
+
+    var targetPartFileName = 'target_part.dart';
+    var targetPartFilePath = join(projectFolderPath, 'lib', targetPartFileName);
+    newFile(targetPartFilePath, '''
+part of 'target_library.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+import 'package:meta/meta.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+>>>>>>>>>> lib/target_part.dart
+part of 'target_library.dart';
+
+@experimental
+class ClassToMove {}
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetPartFilePath,
+    );
+  }
+
+  Future<void>
+  test_parts_crossLibrary_libraryToPart_referencedInSource() async {
+    var originalSource = '''
+ClassToMove? c;
+
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+part 'target_part.dart';
+''');
+
+    var targetPartFileName = 'target_part.dart';
+    var targetPartFilePath = join(projectFolderPath, 'lib', targetPartFileName);
+    newFile(targetPartFilePath, '''
+part of 'target_library.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+import 'package:test/target_library.dart';
+
+ClassToMove? c;
+>>>>>>>>>> lib/target_part.dart
+part of 'target_library.dart';
+
+class ClassToMove {}
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetPartFilePath,
+    );
+  }
+
+  Future<void> test_parts_crossLibrary_partToLibrary_importInLibrary() async {
+    var originalSource = '''
+part of 'original_library.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var originalLibraryFileName = 'original_library.dart';
+    var originalLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      originalLibraryFileName,
+    );
+    newFile(originalLibraryFilePath, '''
+import 'package:meta/meta.dart';
+
+part 'main.dart';
+''');
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+import 'package:meta/meta.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+part of 'original_library.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+@experimental
+class ClassToMove {}
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetLibraryFilePath,
+    );
+  }
+
+  Future<void> test_parts_crossLibrary_partToLibrary_noImport() async {
+    var originalSource = '''
+part of 'original_library.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var originalLibraryFileName = 'original_library.dart';
+    var originalLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      originalLibraryFileName,
+    );
+    newFile(originalLibraryFilePath, '''
+import 'package:meta/meta.dart';
+
+part 'main.dart';
+''');
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+''');
+
+    // TODO(brianwilkerson): Don't produce an extra blank line.
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+part of 'original_library.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+
+@experimental
+class ClassToMove {}
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetLibraryFilePath,
+    );
+  }
+
+  Future<void> test_parts_crossLibrary_partToPart_importInLibrary() async {
+    var originalSource = '''
+part of 'original_library.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var originalLibraryFileName = 'original_library.dart';
+    var originalLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      originalLibraryFileName,
+    );
+    newFile(originalLibraryFilePath, '''
+import 'package:meta/meta.dart';
+
+part 'main.dart';
+''');
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+''');
+
+    var targetPartFileName = 'target_part.dart';
+    var targetPartFilePath = join(projectFolderPath, 'lib', targetPartFileName);
+    newFile(targetPartFilePath, '''
+part of 'target_library.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+part of 'original_library.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+>>>>>>>>>> lib/target_part.dart
+part of 'target_library.dart';
+
+@experimental
+class ClassToMove {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetPartFilePath,
+    );
+  }
+
+  Future<void> test_parts_crossLibrary_partToPart_importInPart() async {
+    var originalSource = '''
+part of 'original_library.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var originalLibraryFileName = 'original_library.dart';
+    var originalLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      originalLibraryFileName,
+    );
+    newFile(originalLibraryFilePath, '''
+import 'package:meta/meta.dart';
+
+part 'main.dart';
+''');
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+part 'target_part.dart';
+''');
+
+    var targetPartFileName = 'target_part.dart';
+    var targetPartFilePath = join(projectFolderPath, 'lib', targetPartFileName);
+    newFile(targetPartFilePath, '''
+part of 'target_library.dart';
+
+import 'package:meta/meta.dart';
+''');
+
+    // TODO(brianwilkerson): Don't add an import in the library when there's
+    //  already an import in the part.
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+part of 'original_library.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+>>>>>>>>>> lib/target_part.dart
+part of 'target_library.dart';
+
+import 'package:meta/meta.dart';
+
+@experimental
+class ClassToMove {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetPartFilePath,
+    );
+  }
+
+  Future<void> test_parts_crossLibrary_partToPart_noImport() async {
+    var originalSource = '''
+part of 'original_library.dart';
+
+@experimental
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var originalLibraryFileName = 'original_library.dart';
+    var originalLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      originalLibraryFileName,
+    );
+    newFile(originalLibraryFilePath, '''
+import 'package:meta/meta.dart';
+
+part 'main.dart';
+''');
+
+    var targetLibraryFileName = 'target_library.dart';
+    var targetLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      targetLibraryFileName,
+    );
+    newFile(targetLibraryFilePath, '''
+part 'target_part.dart';
+''');
+
+    var targetPartFileName = 'target_part.dart';
+    var targetPartFilePath = join(projectFolderPath, 'lib', targetPartFileName);
+    newFile(targetPartFilePath, '''
+part of 'target_library.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+part of 'original_library.dart';
+>>>>>>>>>> lib/target_library.dart
+import 'package:meta/meta.dart';
+
+part 'target_part.dart';
+>>>>>>>>>> lib/target_part.dart
+part of 'target_library.dart';
+
+@experimental
+class ClassToMove {}
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      destinationFilePath: targetPartFilePath,
+    );
+  }
+
+  Future<void> test_parts_singleLibrary_libraryToPart() async {
+    var originalSource = '''
+part 'class_to_move.dart';
+
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+    var destinationFileName = 'class_to_move.dart';
+    var destinationFilePath = join(
+      projectFolderPath,
+      'lib',
+      destinationFileName,
+    );
+    newFile(destinationFilePath, '''
+part of 'main.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/class_to_move.dart
+part of 'main.dart';
+
+class ClassToMove {}
+>>>>>>>>>> lib/main.dart
+part 'class_to_move.dart';
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+    );
+  }
+
+  Future<void>
+  test_parts_singleLibrary_libraryToPart_referencedInSource() async {
+    var originalSource = '''
+part 'class_to_move.dart';
+
+ClassToMove? c;
+
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+    var destinationFileName = 'class_to_move.dart';
+    var destinationFilePath = join(
+      projectFolderPath,
+      'lib',
+      destinationFileName,
+    );
+    newFile(destinationFilePath, '''
+part of 'main.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/class_to_move.dart
+part of 'main.dart';
+
+class ClassToMove {}
+>>>>>>>>>> lib/main.dart
+part 'class_to_move.dart';
+
+ClassToMove? c;
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+    );
+  }
+
+  Future<void> test_parts_singleLibrary_partToLibrary() async {
+    var originalSource = '''
+part of 'class_to_move.dart';
+
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+    var destinationFileName = 'class_to_move.dart';
+    var destinationFilePath = join(
+      projectFolderPath,
+      'lib',
+      destinationFileName,
+    );
+    newFile(destinationFilePath, '''
+part 'main.dart';
+''');
+
+    var expected = '''
+>>>>>>>>>> lib/class_to_move.dart
+part 'main.dart';
+
+class ClassToMove {}
+>>>>>>>>>> lib/main.dart
+part of 'class_to_move.dart';
+''';
+
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+    );
+  }
+
+  Future<void> test_parts_singleLibrary_partToPart() async {
+    var originalSource = '''
+part of 'containing_library.dart';
+
+class Clas^sToMove {}
+''';
+    var declarationName = 'ClassToMove';
+
+    var destinationFileName = 'class_to_move.dart';
+    var destinationFilePath = join(
+      projectFolderPath,
+      'lib',
+      destinationFileName,
+    );
+    newFile(destinationFilePath, '''
+part of 'containing_library.dart';
+''');
+    var containingLibraryFilePath = join(
+      projectFolderPath,
+      'lib',
+      'containing_library.dart',
+    );
+    var containingLibraryFileContent = '''
+part 'main.dart';
+part 'class_to_move.dart';
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/class_to_move.dart
+part of 'containing_library.dart';
+
+class ClassToMove {}
+>>>>>>>>>> lib/main.dart
+part of 'containing_library.dart';
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: declarationName,
+      otherFilePath: containingLibraryFilePath,
+      otherFileContent: containingLibraryFileContent,
+    );
+  }
+
   /// Test that references to getter/setters in different libraries used in
   /// a postfix increment are both imported into the destination file.
   Future<void> test_postfixIncrement_multipleLibraries() async {
@@ -1912,115 +2948,6 @@ mixin MixinToMove { }
     );
   }
 
-  Future<void> test_single_parts_libraryToPart() async {
-    var originalSource = '''
-part 'class_to_move.dart';
-
-class Clas^sToMove {}
-''';
-    var declarationName = 'ClassToMove';
-    var destinationFileName = 'class_to_move.dart';
-    var destinationFilePath = join(
-      projectFolderPath,
-      'lib',
-      destinationFileName,
-    );
-    newFile(destinationFilePath, '''
-part of 'main.dart';
-''');
-
-    var expected = '''
->>>>>>>>>> lib/class_to_move.dart
-part of 'main.dart';
-
-class ClassToMove {}
->>>>>>>>>> lib/main.dart
-part 'class_to_move.dart';
-''';
-
-    await _singleDeclaration(
-      originalSource: originalSource,
-      expected: expected,
-      declarationName: declarationName,
-    );
-  }
-
-  Future<void> test_single_parts_partToLibrary() async {
-    var originalSource = '''
-part of 'class_to_move.dart';
-
-class Clas^sToMove {}
-''';
-    var declarationName = 'ClassToMove';
-    var destinationFileName = 'class_to_move.dart';
-    var destinationFilePath = join(
-      projectFolderPath,
-      'lib',
-      destinationFileName,
-    );
-    newFile(destinationFilePath, '''
-part 'main.dart';
-''');
-
-    var expected = '''
->>>>>>>>>> lib/class_to_move.dart
-part 'main.dart';
-
-class ClassToMove {}
->>>>>>>>>> lib/main.dart
-part of 'class_to_move.dart';
-''';
-
-    await _singleDeclaration(
-      originalSource: originalSource,
-      expected: expected,
-      declarationName: declarationName,
-    );
-  }
-
-  Future<void> test_single_parts_partToPart() async {
-    var originalSource = '''
-part of 'containing_library.dart';
-
-class Clas^sToMove {}
-''';
-    var declarationName = 'ClassToMove';
-    var destinationFileName = 'class_to_move.dart';
-    var destinationFilePath = join(
-      projectFolderPath,
-      'lib',
-      destinationFileName,
-    );
-    newFile(destinationFilePath, '''
-part of 'containing_library.dart';
-''');
-    var containingLibraryFilePath = join(
-      projectFolderPath,
-      'lib',
-      'containing_library.dart',
-    );
-    var containingLibraryFileContent = '''
-part 'main.dart';
-part 'class_to_move.dart';
-''';
-
-    var expected = '''
->>>>>>>>>> lib/class_to_move.dart
-part of 'containing_library.dart';
-
-class ClassToMove {}
->>>>>>>>>> lib/main.dart
-part of 'containing_library.dart';
-''';
-    await _singleDeclaration(
-      originalSource: originalSource,
-      expected: expected,
-      declarationName: declarationName,
-      otherFilePath: containingLibraryFilePath,
-      otherFileContent: containingLibraryFileContent,
-    );
-  }
-
   /// https://github.com/dart-lang/sdk/issues/59968#issuecomment-2622191812
   Future<void> test_single_topLevelVariable_withReferenceToGetter() async {
     var originalSource = '''
@@ -2164,6 +3091,7 @@ int variableToMove = 3;
     required String originalSource,
     required int count,
     required String expected,
+    String? destinationFilePath,
     String? otherFilePath,
     String? otherFileContent,
   }) async {
@@ -2171,6 +3099,9 @@ int variableToMove = 3;
       originalSource: originalSource,
       expected: expected,
       refactoringTitle: 'Move $count declarations to file',
+      commandArguments: [
+        if (destinationFilePath != null) toUri(destinationFilePath).toString(),
+      ],
       otherFilePath: otherFilePath,
       otherFileContent: otherFileContent,
     );
@@ -2180,6 +3111,7 @@ int variableToMove = 3;
     required String originalSource,
     required String declarationName,
     required String expected,
+    String? destinationFilePath,
     String? otherFilePath,
     String? otherFileContent,
     ProgressToken? commandWorkDoneToken,
@@ -2188,6 +3120,9 @@ int variableToMove = 3;
       originalSource: originalSource,
       expected: expected,
       refactoringTitle: "Move '$declarationName' to file",
+      commandArguments: [
+        if (destinationFilePath != null) toUri(destinationFilePath).toString(),
+      ],
       otherFilePath: otherFilePath,
       otherFileContent: otherFileContent,
       commandWorkDoneToken: commandWorkDoneToken,

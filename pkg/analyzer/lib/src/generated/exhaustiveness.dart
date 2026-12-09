@@ -180,7 +180,7 @@ class AnalyzerSealedClassOperations
   ) {
     // Only classes can be sealed.
     sealedClass as ClassElementImpl;
-    return sealedClass.directSubtypesOfSealed;
+    return sealedClass.directSubtypesOfSealed!;
   }
 
   @override

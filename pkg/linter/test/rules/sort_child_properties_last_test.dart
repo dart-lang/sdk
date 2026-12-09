@@ -20,6 +20,19 @@ class SortChildPropertiesLastTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.sort_child_properties_last;
 
+  test_annotation() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/widgets.dart';
+class W extends StatelessWidget {
+  final Widget? child;
+  final int? x;
+  const W({this.child, this.x});
+}
+@W(child: Text(''), x: 0)
+void f() {}
+''');
+  }
+
   test_childArgumentBeforeKeyArgument() async {
     await assertDiagnosticsFromMarkup(r'''
 import 'package:flutter/widgets.dart';

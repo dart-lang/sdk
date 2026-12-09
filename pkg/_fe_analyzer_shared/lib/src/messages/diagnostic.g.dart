@@ -1920,6 +1920,14 @@ const MessageCode invalidVoid = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode invalidVoidAfterAs = const MessageCode(
+  "InvalidVoidAfterAs",
+  pseudoSharedCode: PseudoSharedCode.expectedTypeName,
+  problemMessage: """The type 'void' can't be used after 'as'.""",
+  correctionMessage: """Try removing the cast or using a different type.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode latePatternVariableDeclaration = const MessageCode(
   "LatePatternVariableDeclaration",
   sharedCode: SharedCode.latePatternVariableDeclaration,
@@ -2129,8 +2137,8 @@ const MessageCode missingPrimaryConstructorParameters = const MessageCode(
 const MessageCode missingTypedefParameters = const MessageCode(
   "MissingTypedefParameters",
   pseudoSharedCode: PseudoSharedCode.missingTypedefParameters,
-  problemMessage: """A typedef needs an explicit list of parameters.""",
-  correctionMessage: """Try adding a parameter list to the typedef.""",
+  problemMessage: """A typedef needs to specify the type that it aliases.""",
+  correctionMessage: """Try using the form 'typedef Name = Type;'.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -2419,6 +2427,23 @@ const MessageCode nullAwareCascadeOutOfOrder = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode oldFunctionTypedParameter = const MessageCode(
+  "OldFunctionTypedParameter",
+  sharedCode: SharedCode.oldFunctionTypedParameter,
+  problemMessage: """The old syntax for function-typed parameters is no longer supported.""",
+  correctionMessage: """Try using a function type before the parameter name, such as 'void Function() callback'.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode oldFunctionTypedef = const MessageCode(
+  "OldFunctionTypedef",
+  sharedCode: SharedCode.oldFunctionTypedef,
+  problemMessage:
+      """The old syntax for function typedefs is no longer supported.""",
+  correctionMessage: """Try using '=' and a function type, such as 'typedef Callback = void Function();'.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode onlyTry = const MessageCode(
   "OnlyTry",
   sharedCode: SharedCode.missingCatchOrFinally,
@@ -2471,11 +2496,29 @@ Message _withArgumentsOutOfOrderClauses({
 }
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode partOfDirectiveNotFirst = const MessageCode(
+  "PartOfDirectiveNotFirst",
+  sharedCode: SharedCode.partOfDirectiveNotFirst,
+  problemMessage:
+      """The part-of directive must appear before all other directives.""",
+  correctionMessage:
+      """Try moving the part-of directive before any other directives.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode partOfTwice = const MessageCode(
   "PartOfTwice",
   sharedCode: SharedCode.multiplePartOfDirectives,
   problemMessage: """Only one part-of directive may be declared in a file.""",
   correctionMessage: """Try removing all but one of the part-of directives.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode partWithLibraryDirective = const MessageCode(
+  "PartWithLibraryDirective",
+  sharedCode: SharedCode.partWithLibraryDirective,
+  problemMessage: """A part can't have a library directive.""",
+  correctionMessage: """Try removing the library directive.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -2647,6 +2690,14 @@ const MessageCode requiredParameterWithDefault = const MessageCode(
   problemMessage: """Non-optional parameters can't have a default value.""",
   correctionMessage:
       """Try removing the default value or making the parameter optional.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode scriptTagInPartFile = const MessageCode(
+  "ScriptTagInPartFile",
+  sharedCode: SharedCode.scriptTagInPartFile,
+  problemMessage: """A part file can't have script tag.""",
+  correctionMessage: """Try removing the script tag.""",
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
@@ -3253,7 +3304,11 @@ enum SharedCode {
   newConstructorQualifiedName,
   nonRedirectingGenerativeConstructorWithPrimary,
   nullAwareCascadeOutOfOrder,
+  oldFunctionTypedParameter,
+  oldFunctionTypedef,
   outOfOrderClauses,
+  partOfDirectiveNotFirst,
+  partWithLibraryDirective,
   patternAssignmentDeclaresVariable,
   patternVariableDeclarationOutsideFunctionOrMethod,
   prefixAfterCombinator,
@@ -3264,6 +3319,7 @@ enum SharedCode {
   redirectGenerativeToNonGenerativeConstructor,
   redirectingConstructorWithBody,
   redirectionInNonFactoryConstructor,
+  scriptTagInPartFile,
   sealedEnum,
   sealedMixin,
   sealedMixinClass,

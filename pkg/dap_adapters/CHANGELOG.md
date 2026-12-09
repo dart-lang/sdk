@@ -2,6 +2,9 @@
 
 - Expanding a `dart:ffi` `Pointer` to a `Struct` or `Union` in the debugger now
   shows its decoded fields, including nested structs/unions and inline arrays.
+- Package URI mappings are now cached past the end of IsolateExit so URIs
+  can still be resolved to file paths in async handling of exceptions during
+  their exit.
 
 ## 1.1.0
 

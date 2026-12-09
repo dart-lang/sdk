@@ -182,6 +182,15 @@ extension FragmentImplExtension on FragmentImpl {
 }
 
 extension LibraryFragmentExtension on LibraryFragment {
+  /// The imports without a prefix of this fragment and of its enclosing
+  /// fragments, innermost first.
+  ///
+  /// For the imports reachable through a prefix, use
+  /// [PrefixElementExtension.scopeImports].
+  Iterable<LibraryImport> get unprefixedImportsWithEnclosing => withEnclosing2
+      .expand((fragment) => fragment.libraryImports)
+      .where((import) => import.prefix == null);
+
   /// Returns a list containing this library fragment and all of its enclosing
   /// fragments.
   List<LibraryFragment> get withEnclosing2 {
@@ -217,6 +226,14 @@ extension ListOfTypeParameterElement2Extension on List<TypeParameterElement> {
     return map((e) {
       return e.instantiate(nullabilitySuffix: NullabilitySuffix.none);
     }).toList();
+  }
+}
+
+extension PrefixElementExtension on PrefixElement {
+  /// The imports whose names are reachable through this prefix: its own, then
+  /// those of the prefix it extends in an enclosing fragment, if any.
+  List<LibraryImport> get scopeImports {
+    return (this as PrefixElementImpl).scope.imports;
   }
 }
 

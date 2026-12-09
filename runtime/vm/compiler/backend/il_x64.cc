@@ -2201,14 +2201,12 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
                                  ? locs()->temp(locs()->temp_count() - 1).reg()
                                  : kNoRegister;
 
-  compiler::Label ok, fail_label;
+  compiler::Label ok;
 
-  compiler::Label* deopt = nullptr;
-  if (compiler->is_optimizing()) {
-    deopt = compiler->AddDeoptStub(deopt_id(), ICData::kDeoptGuardField);
-  }
-
-  compiler::Label* fail = (deopt != nullptr) ? deopt : &fail_label;
+  compiler::Label* deopt =
+      compiler->is_optimizing()
+          ? compiler->AddDeoptStub(deopt_id(), ICData::kDeoptGuardField)
+          : nullptr;
 
   if (emit_full_guard) {
     __ LoadObject(field_reg, Field::ZoneHandle(field().Original()));
@@ -2229,39 +2227,11 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
     } else {
       __ cmpl(field_cid_operand, compiler::Immediate(value_cid));
     }
-    __ j(EQUAL, &ok);
-
-    // Check if the tracked state of the guarded field can be initialized
-    // inline. If the field needs length check or requires type arguments and
-    // class hierarchy processing for exactness tracking then we fall through
-    // into runtime which is responsible for computing offset of the length
-    // field based on the class id.
-    const bool is_complicated_field =
-        field().needs_length_check() ||
-        field().static_type_exactness_state().IsUninitialized();
-    if (!is_complicated_field) {
-      // Uninitialized field can be handled inline. Check if the
-      // field is still unitialized.
-      __ cmpl(field_cid_operand, compiler::Immediate(kIllegalCid));
-      __ j(NOT_EQUAL, fail);
-
-      if (value_cid == kDynamicCid) {
-        __ movl(field_cid_operand, value_cid_reg);
-        __ movl(field_nullability_operand, value_cid_reg);
-      } else {
-        ASSERT(field_reg != kNoRegister);
-        __ movl(field_cid_operand, compiler::Immediate(value_cid));
-        __ movl(field_nullability_operand, compiler::Immediate(value_cid));
-      }
-
-      __ jmp(&ok);
-    }
 
     if (deopt == nullptr) {
-      __ Bind(fail);
+      __ j(EQUAL, &ok);
 
-      __ cmpl(compiler::FieldAddress(field_reg, Field::guarded_cid_offset()),
-              compiler::Immediate(kDynamicCid));
+      __ cmpl(field_cid_operand, compiler::Immediate(kDynamicCid));
       __ j(EQUAL, &ok);
 
       __ pushq(field_reg);
@@ -2270,7 +2240,7 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
       __ CallRuntime(kUpdateFieldCidRuntimeEntry, 2, /*tsan_enter_exit=*/false);
       __ Drop(2);  // Drop the field and the value.
     } else {
-      __ jmp(fail);
+      __ j(NOT_EQUAL, deopt);
     }
   } else {
     ASSERT(compiler->is_optimizing());
@@ -2282,7 +2252,7 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
       __ testq(value_reg, compiler::Immediate(kSmiTagMask));
 
       if (field_cid != kSmiCid) {
-        __ j(ZERO, fail);
+        __ j(ZERO, deopt);
         __ LoadClassId(value_cid_reg, value_reg);
         __ CompareImmediate(value_cid_reg, compiler::Immediate(field_cid));
       }
@@ -2292,14 +2262,14 @@ void GuardFieldClassInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
         __ CompareObject(value_reg, Object::null_object());
       }
 
-      __ j(NOT_EQUAL, fail);
+      __ j(NOT_EQUAL, deopt);
     } else if (value_cid == field_cid) {
       // This would normally be caught by Canonicalize, but RemoveRedefinitions
       // may sometimes produce the situation after the last Canonicalize pass.
     } else {
       // Both value's and field's class id is known.
       ASSERT(value_cid != nullability);
-      __ jmp(fail);
+      __ jmp(deopt);
     }
   }
   __ Bind(&ok);
@@ -4207,10 +4177,12 @@ Condition DoubleTestOpInstr::EmitConditionCode(FlowGraphCompiler* compiler,
   SIMD_OP_FLOAT_ARITH(V, Div, div)                                             \
   V(Int32x4Add, addpl)                                                         \
   V(Int32x4Sub, subpl)                                                         \
+  V(Int32x4Mul, pmulld)                                                        \
   V(Int32x4BitAnd, andps)                                                      \
   V(Int32x4BitOr, orps)                                                        \
   V(Int32x4BitXor, xorps)                                                      \
   V(Int32x4Equal, pcmpeqd)                                                     \
+  V(Int32x4GreaterThan, pcmpgtd)                                               \
   V(Float32x4Equal, cmppseq)                                                   \
   V(Float32x4NotEqual, cmppsneq)                                               \
   V(Float32x4LessThan, cmppslt)                                                \
@@ -4228,6 +4200,14 @@ DEFINE_EMIT(SimdBinaryOp,
     case SimdOpInstr::kInt32x4AndNot:
       __ orps(left, right);
       __ xorps(left, right);
+      break;
+    case SimdOpInstr::kInt32x4GreaterThanOrEqual:
+      // TODO(dartbug.com/64170): Use pminsd for fewer instructions when
+      // SSE4.1 is available.
+      __ movaps(FpuTMP, right);  // FpuTMP = b
+      __ pcmpgtd(FpuTMP, left);  // FpuTMP = b > a
+      __ pcmpeqd(left, left);    // left = all ones
+      __ pxor(left, FpuTMP);     // left = ~(b > a) = a >= b
       break;
     case SimdOpInstr::kFloat32x4Scale:
       __ cvtsd2ss(left, left);
@@ -4643,6 +4623,21 @@ DEFINE_EMIT(Int32x4NotEqual,
   __ notps(left, left);
 }
 
+DEFINE_EMIT(Int32x4Negate, (XmmRegister result, XmmRegister value)) {
+  ASSERT(result != value);
+  __ pxor(result, result);
+  __ subpl(result, value);
+}
+
+DEFINE_EMIT(Int32x4Abs,
+            (SameAsFirstInput, XmmRegister value, Temp<XmmRegister> temp)) {
+  // temp = value < 0 ? -1 : 0, then abs(value) = (value ^ temp) - temp.
+  __ pxor(temp, temp);
+  __ pcmpgtd(temp, value);
+  __ pxor(value, temp);
+  __ subpl(value, temp);
+}
+
 DEFINE_EMIT(Int32x4Shift,
             (SameAsFirstInput,
              XmmRegister value,
@@ -4680,6 +4675,7 @@ DEFINE_EMIT(Int32x4Shift,
   ____(Int32x4Shift)                                                           \
   SIMD_OP_SIMPLE_BINARY(CASE)                                                  \
   CASE(Int32x4AndNot)                                                          \
+  CASE(Int32x4GreaterThanOrEqual)                                              \
   CASE(Float32x4Scale)                                                         \
   CASE(Float32x4ShuffleMix)                                                    \
   CASE(Int32x4ShuffleMix)                                                      \
@@ -4697,6 +4693,8 @@ DEFINE_EMIT(Int32x4Shift,
   SIMPLE(Float64x2Min)                                                         \
   SIMPLE(Float64x2Max)                                                         \
   SIMPLE(Int32x4NotEqual)                                                      \
+  SIMPLE(Int32x4Negate)                                                        \
+  SIMPLE(Int32x4Abs)                                                           \
   CASE(Float32x4Shuffle)                                                       \
   CASE(Int32x4Shuffle)                                                         \
   ____(Simd32x4Shuffle)                                                        \

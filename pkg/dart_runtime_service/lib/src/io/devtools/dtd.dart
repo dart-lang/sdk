@@ -18,6 +18,7 @@ const _kDtdAotProductSnapshotName =
     'dart_tooling_daemon_aot_product.dart.snapshot';
 const _kDtdJitSnapshotName = 'dart_tooling_daemon.dart.snapshot';
 const _kMachineFlag = '--machine';
+const _kExitOnStdinEofFlag = '--exit-on-stdin-eof';
 const _kDtdDdsStartedEvent = 'server.dtdStarted';
 
 final _logger = Logger('DTD');
@@ -40,7 +41,10 @@ class HostedDtdInfo extends DtdInfo {
   /// Terminates the hosted DTD isolate or process.
   Future<void> shutdown() async {
     _isolate?.kill(priority: Isolate.immediate);
-    _process?.kill();
+    if (_process case final process?) {
+      process.kill();
+      await process.exitCode;
+    }
   }
 }
 
@@ -190,17 +194,23 @@ Future<HostedDtdInfo?> _startDtdProcess({
     return null;
   }
 
+  Process? process;
+  HostedDtdInfo? hostedDtd;
   StreamSubscription<String>? stdoutSub;
   StreamSubscription<String>? stderrSub;
   try {
-    // Run in the system temp directory so a detached child process does not
-    // hold a Windows directory handle on the caller's working directory.
-    final process = await Process.start(
-      dartAotRuntime,
-      [snapshotPath, _kMachineFlag],
-      mode: ProcessStartMode.detachedWithStdio,
-      workingDirectory: Directory.systemTemp.path,
-    );
+    // Use default ProcessStartMode.normal with --exit-on-stdin-eof instead of
+    // watching signals in library code. The OS closes stdin on any host exit
+    // (SIGTERM, SIGKILL, crashes, Windows TerminateProcess) without colliding
+    // with host signal handlers, letting DTD clean up its pid-file.
+    //
+    // Run in the system temp directory so the child process does not hold a
+    // Windows directory handle on the caller's working directory.
+    process = await Process.start(dartAotRuntime, <String>[
+      snapshotPath,
+      _kMachineFlag,
+      _kExitOnStdinEofFlag,
+    ], workingDirectory: Directory.systemTemp.path);
 
     final completer = Completer<DtdInfo?>();
 
@@ -238,32 +248,35 @@ Future<HostedDtdInfo?> _startDtdProcess({
 
     final result = await completer.future.timeout(
       const Duration(seconds: 5),
-      onTimeout: () {
-        process.kill();
-        return null;
-      },
+      onTimeout: () => null,
     );
 
-    if (result == null) {
-      process.kill();
-      return null;
+    if (result != null) {
+      hostedDtd = HostedDtdInfo(
+        result.localUri,
+        exposedUri: result.exposedUri,
+        process: process,
+        secret: result.secret,
+      );
     }
-    return HostedDtdInfo(
-      result.localUri,
-      exposedUri: result.exposedUri,
-      process: process,
-      secret: result.secret,
-    );
+    return hostedDtd;
   } catch (e, st) {
     _logger.warning('Failed to start DTD process from $snapshotPath', e, st);
     return null;
   } finally {
+    if (hostedDtd == null && process != null) {
+      process.kill();
+      await process.exitCode;
+    }
     await stdoutSub?.cancel();
     await stderrSub?.cancel();
   }
 }
 
 /// Starts a Dart Tooling Daemon instance as a separate isolate or process.
+///
+/// Callers must call [HostedDtdInfo.shutdown] when done so the hosted DTD does
+/// not keep the host process alive.
 Future<HostedDtdInfo?> startDtd({
   required bool machineMode,
   required bool printDtdUri,

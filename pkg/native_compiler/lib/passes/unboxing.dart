@@ -61,7 +61,10 @@ final class Unboxing extends Pass {
       SimdOp() => true,
       LoadArrayElement() => inputIndex == 1,
       StoreArrayElement() =>
-        inputIndex == 1 || (inputIndex == 2 && instr.kind != .fixedLengthList),
+        inputIndex == 1 ||
+            (inputIndex == 2 &&
+                instr.kind != .fixedLengthList &&
+                instr.kind != .record),
       CopyArrayElements() =>
         inputIndex == 1 || inputIndex == 3 || inputIndex == 4,
       StoreExternalField() =>
@@ -69,6 +72,8 @@ final class Unboxing extends Pass {
             objectLayout.isUnboxedField(instr.field),
       StoreInstanceField() =>
         inputIndex == 1 && objectLayout.isUnboxedField(instr.field),
+      FfiCall() =>
+        inputIndex == 0 || instr.argumentTypes[inputIndex - 1].isUnboxed,
       CallInstruction() => false, // TODO: support unboxed parameters.
       Return() => false, // TODO: support unboxed return values.
       _ => false,
@@ -86,10 +91,13 @@ final class Unboxing extends Pass {
       IndexCheck() ||
       SimdOp() => true,
       UnaryDoubleOp() => instr.type is! BoolType,
-      LoadArrayElement() => instr.kind != .fixedLengthList,
+      LoadArrayElement() =>
+        instr.kind != .fixedLengthList && instr.kind != .record,
       LoadExternalArrayElement() => instr.type is IntType,
       LoadExternalField() => objectLayout.isUnboxedField(instr.field),
       LoadInstanceField() => objectLayout.isUnboxedField(instr.field),
+      FfiNativeAddress() => true,
+      FfiCall() => instr.returnType.isUnboxed,
       Parameter() => false, // TODO: support unboxed parameters.
       CallInstruction() => false, // TODO: support unboxed return values.
       Constant() => instr.value.isUnboxed,
@@ -187,4 +195,21 @@ final class Unboxing extends Pass {
     }
     instr.replaceInputAt(inputIndex, replacement);
   }
+}
+
+extension on FfiType {
+  bool get isUnboxed => switch (this) {
+    .int8 ||
+    .int16 ||
+    .int32 ||
+    .int64 ||
+    .uint8 ||
+    .uint16 ||
+    .uint32 ||
+    .uint64 ||
+    .pointer ||
+    .float32 ||
+    .float64 => true,
+    .boolean || .handle || .compound || .voidType => false,
+  };
 }

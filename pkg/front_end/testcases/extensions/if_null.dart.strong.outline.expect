@@ -20,10 +20,10 @@ static extension-member method Extension|get#nullableProperty(lowered final self
   ;
 static extension-member method Extension|set#property(lowered final self::Class #this, core::int? value) → void
   ;
-static extension-member method Extension|method(lowered final self::Class #this) → core::int
-  ;
 static extension-member method Extension|get#method(lowered final self::Class #this) → () → core::int
   return () → core::int => self::Extension|method(#this);
+static extension-member method Extension|method(lowered final self::Class #this) → core::int
+  ;
 static method main() → dynamic
   ;
 static get value() → core::int?

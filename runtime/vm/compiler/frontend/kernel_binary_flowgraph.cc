@@ -6,6 +6,7 @@
 
 #include "vm/closure_functions_cache.h"
 #include "vm/compiler/ffi/callback.h"
+#include "vm/compiler/ffi/marshaller.h"
 #include "vm/compiler/ffi/recognized_method.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"  // For dart::FlowGraphBuilder::SimpleInstanceOfType.
 #include "vm/compiler/frontend/prologue_builder.h"
@@ -278,9 +279,7 @@ Fragment StreamingFlowGraphBuilder::BuildInitializers(
     }
 
     constructor_initialized_field_offsets.Sort(
-        [](const intptr_t* a, const intptr_t* b) {
-          return static_cast<int>(*a) - static_cast<int>(*b);
-        });
+        [](auto& a, auto& b) { return a < b; });
     constructor_initialized_field_offsets.Add(-1);
 
     auto& kernel_data = TypedDataView::Handle(Z);
@@ -1499,8 +1498,10 @@ void StreamingFlowGraphBuilder::InlineBailout(const char* reason) {
   flow_graph_builder_->InlineBailout(reason);
 }
 
-Fragment StreamingFlowGraphBuilder::DebugStepCheck(TokenPosition position) {
-  return flow_graph_builder_->DebugStepCheck(position);
+Fragment StreamingFlowGraphBuilder::DebugStepCheck(
+    TokenPosition position,
+    UntaggedPcDescriptors::Kind kind) {
+  return flow_graph_builder_->DebugStepCheck(position, kind);
 }
 
 Fragment StreamingFlowGraphBuilder::LoadLocal(LocalVariable* variable) {
@@ -3480,9 +3481,12 @@ Fragment StreamingFlowGraphBuilder::BuildStaticInvocation(TokenPosition* p) {
     }
 
     // After reaching debugger(), we automatically do one single-step.
-    // Ensure this doesn't cause us to exit the current scope.
+    // Ensure this doesn't cause us to exit the current scope. The step check
+    // has its own descriptor kind, so the debugger doesn't set breakpoints
+    // there in addition to the call.
     if (recognized_kind == MethodRecognizer::kDebugger) {
-      instructions += DebugStepCheck(position);
+      instructions +=
+          DebugStepCheck(position, UntaggedPcDescriptors::kDebuggerCallReturn);
     }
   }
 
@@ -6304,6 +6308,21 @@ Fragment StreamingFlowGraphBuilder::BuildFfiNativeCallbackFunction(
   const Function& result = Function::ZoneHandle(
       Z, compiler::ffi::NativeCallbackFunction(native_sig, target,
                                                exceptional_return, kind));
+#if defined(SIMULATOR_FFI)
+  if (FLAG_use_simulator && kind != FfiCallbackKind::kAsyncCallback) {
+    const auto marshaller_ptr =
+        compiler::ffi::CallbackMarshaller::FromFunction(Z, result, &error);
+    if (error != nullptr || marshaller_ptr == nullptr ||
+        !marshaller_ptr->IsSupportedOnSimulator()) {
+      code += B->ThrowUnsupportedError(
+          TokenPosition::kNoSource,
+          String::ZoneHandle(
+              Z, Symbols::New(H.thread(), "Not supported on this simulator.")));
+      code += NullConstant();
+      return code;
+    }
+  }
+#endif
   code += Constant(result);
 
   return code;

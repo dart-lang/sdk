@@ -113,6 +113,10 @@ DEFINE_FLAG(bool,
             false,
             "Print additional details about stack overflow.");
 DEFINE_FLAG(bool, gc_at_throw, false, "Run evacuating GC at throw and rethrow");
+DEFINE_FLAG(bool,
+            gc_at_single_step,
+            false,
+            "Run evacuating GC at each single step of the debugger");
 
 DECLARE_FLAG(int, reload_every);
 DECLARE_FLAG(bool, reload_every_optimized);
@@ -2320,7 +2324,7 @@ const char* CallbackContext::ToCString(Zone* zone,
   return buffer.buffer();
 }
 
-#if defined(HOST_ARCH_ARM64) && defined(SIMULATOR_FFI)
+#if defined(SIMULATOR_FFI) && defined(DART_INCLUDE_SIMULATOR)
 extern "C" void DoRedirectedFfiCallback(CallbackContext* ctxt,
                                         uword trampoline) {
   CallbackMetadata out;
@@ -2336,7 +2340,7 @@ extern "C" void DoRedirectedFfiCallback(CallbackContext* ctxt,
   ASSERT(sim != nullptr);
   sim->DoRedirectedFfiCallback(thread, ctxt, &out);
 }
-#endif  // defined(HOST_ARCH_ARM64) && defined(SIMULATOR_FFI)
+#endif  // defined(SIMULATOR_FFI) && defined(DART_INCLUDE_SIMULATOR)
 
 // Check that argument types are valid for the given function.
 // Arg0: function
@@ -3047,6 +3051,12 @@ DEFINE_RUNTIME_ENTRY(SingleStepHandler, 0) {
 #if defined(PRODUCT) || defined(DART_PRECOMPILED_RUNTIME)
   UNREACHABLE();
 #else
+  if (FLAG_gc_at_single_step) {
+    thread->isolate_group()->heap()->CollectGarbage(thread, GCType::kEvacuate,
+                                                    GCReason::kDebugging);
+    thread->isolate_group()->heap()->CollectAllGarbage(GCReason::kDebugging,
+                                                       /*compact=*/true);
+  }
   const Error& error =
       Error::Handle(zone, isolate->debugger()->PauseStepping());
   ThrowIfError(error);
@@ -3928,7 +3938,8 @@ void PatchableCallHandler::UpdateICDataWithTarget(
                       : StaticTypeExactnessState::Compute(
                             Type::Cast(AbstractType::Handle(
                                 ic_data.receivers_static_type())),
-                            receiver());
+                            receiver())
+                            .CollapseSuperTypeExactness();
     }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
     ic_data.EnsureHasReceiverCheck(receiver().GetClassId(), target_function,
@@ -3975,7 +3986,7 @@ void PatchableCallHandler::ReturnJIT(const Code& stub,
 void PatchableCallHandler::ReturnJITorAOT(const Code& stub,
                                           const Object& data,
                                           const Function& target) {
-#if defined(DART_PRECOMPILED_MODE)
+#if defined(DART_PRECOMPILED_RUNTIME)
   ReturnAOT(stub, data);
 #else
   ReturnJIT(stub, data, target);
@@ -4598,9 +4609,8 @@ DEFINE_RUNTIME_ENTRY(DynamicInvocationForwarderModAOT, 2) {
           Object::Handle(zone, args.At(args_desc.FirstArgIndex()));
       const auto& instantiator_type_arguments = TypeArguments::Handle(
           zone, Instance::Cast(receiver).GetTypeArguments());
-      default_type_args = default_type_args.InstantiateFrom(
-          instantiator_type_arguments, Object::null_type_arguments(), kAllFree,
-          Heap::kOld);
+      default_type_args = default_type_args.InstantiateAndCanonicalizeFrom(
+          instantiator_type_arguments, Object::null_type_arguments());
     }
     const auto& arg_names = Array::Handle(zone, args_desc.GetArgumentNames());
     const auto& new_args_desc = Array::Handle(

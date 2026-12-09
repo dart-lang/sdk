@@ -18,15 +18,13 @@ import 'js_util_optimizer.dart';
 import 'static_interop_mock_validator.dart';
 
 class SharedInteropTransformer extends Transformer {
-  final bool _supportsJsUtil;
-
+  final Procedure _boolToJS;
   final Procedure _callMethodVarArgs;
   final Procedure _createJSInteropWrapper;
   final JsInteropDiagnosticReporter _diagnosticReporter;
   final ExportChecker _exportChecker;
   final ExtensionIndex _extensionIndex;
   final Procedure _functionToJS;
-  final Procedure _functionToJSCaptureThis;
   final Procedure _getProperty;
   final Procedure _globalContext;
   late bool _inIsATearoff;
@@ -37,6 +35,7 @@ class SharedInteropTransformer extends Transformer {
   final Procedure _isJSAny;
   final Procedure _isJSBoxedDartObject;
   final Procedure _isJSExportedDartFunction;
+  final Procedure _isJSWrappedPromiseError;
   final Procedure _isJSObject;
   final Procedure _isJSArray;
   final Procedure _isNullableJSArray;
@@ -46,15 +45,16 @@ class SharedInteropTransformer extends Transformer {
   final Procedure _isNullableJSAny;
   final Procedure _isNullableJSBoxedDartObject;
   final Procedure _isNullableJSExportedDartFunction;
+  final Procedure _isNullableJSWrappedPromiseError;
   final Procedure _isNullableJSObject;
   final Procedure _isNullableJSTypedArray;
   final ExtensionTypeDeclaration _jsAny;
   final ExtensionTypeDeclaration _jsObject;
-  final ExtensionTypeDeclaration _jsPromise;
   final Procedure _setProperty;
   final Procedure _stringToJS;
   final StaticInteropMockValidator _staticInteropMockValidator;
   final StatefulStaticTypeContext _staticTypeContext;
+  final bool _supportsJsUtil;
   final TypeEnvironment _typeEnvironment;
   final Procedure _typeofEquals;
 
@@ -67,8 +67,9 @@ class SharedInteropTransformer extends Transformer {
     this._diagnosticReporter,
     this._exportChecker,
     this._extensionIndex,
-  ) : _supportsJsUtil = _typeEnvironment.coreTypes.index.containsLibrary(
-        'dart:js_util',
+  ) : _boolToJS = _typeEnvironment.coreTypes.index.getTopLevelProcedure(
+        'dart:js_interop',
+        'BoolToJSBoolean|get#toJS',
       ),
       _callMethodVarArgs = _typeEnvironment.coreTypes.index
           .getTopLevelProcedure(
@@ -81,11 +82,6 @@ class SharedInteropTransformer extends Transformer {
         'dart:js_interop',
         'FunctionToJSExportedDartFunction|get#toJS',
       ),
-      _functionToJSCaptureThis = _typeEnvironment.coreTypes.index
-          .getTopLevelProcedure(
-            'dart:js_interop',
-            'FunctionToJSExportedDartFunction|get#toJSCaptureThis',
-          ),
       _getProperty = _typeEnvironment.coreTypes.index.getTopLevelProcedure(
         'dart:js_interop_unsafe',
         'JSObjectUnsafeUtilExtension|[]',
@@ -114,6 +110,8 @@ class SharedInteropTransformer extends Transformer {
           .getTopLevelProcedure('dart:js_interop', '_isJSBoxedDartObject'),
       _isJSExportedDartFunction = _typeEnvironment.coreTypes.index
           .getTopLevelProcedure('dart:js_interop', '_isJSExportedDartFunction'),
+      _isJSWrappedPromiseError = _typeEnvironment.coreTypes.index
+          .getTopLevelProcedure('dart:js_interop', '_isJSWrappedPromiseError'),
       _isJSObject = _typeEnvironment.coreTypes.index.getTopLevelProcedure(
         'dart:js_interop',
         '_isJSObject',
@@ -144,6 +142,11 @@ class SharedInteropTransformer extends Transformer {
             'dart:js_interop',
             '_isNullableJSExportedDartFunction',
           ),
+      _isNullableJSWrappedPromiseError = _typeEnvironment.coreTypes.index
+          .getTopLevelProcedure(
+            'dart:js_interop',
+            '_isNullableJSWrappedPromiseError',
+          ),
       _isNullableJSObject = _typeEnvironment.coreTypes.index
           .getTopLevelProcedure('dart:js_interop', '_isNullableJSObject'),
       _isNullableJSArray = _typeEnvironment.coreTypes.index
@@ -160,10 +163,6 @@ class SharedInteropTransformer extends Transformer {
         'dart:js_interop',
         'JSObject',
       ),
-      _jsPromise = _typeEnvironment.coreTypes.index.getExtensionType(
-        'dart:js_interop',
-        'JSPromise',
-      ),
       _setProperty = _typeEnvironment.coreTypes.index.getTopLevelProcedure(
         'dart:js_interop_unsafe',
         'JSObjectUnsafeUtilExtension|[]=',
@@ -178,6 +177,9 @@ class SharedInteropTransformer extends Transformer {
         _typeEnvironment,
       ),
       _staticTypeContext = StatefulStaticTypeContext.stacked(_typeEnvironment),
+      _supportsJsUtil = _typeEnvironment.coreTypes.index.containsLibrary(
+        'dart:js_util',
+      ),
       _typeofEquals = _typeEnvironment.coreTypes.index.getTopLevelProcedure(
         'dart:js_interop',
         'JSAnyUtilityExtension|typeofEquals',
@@ -189,16 +191,6 @@ class SharedInteropTransformer extends Transformer {
       .coreTypes
       .index
       .getTopLevelProcedure('dart:js_util', 'createStaticInteropMock');
-  late final Procedure _futureOfJSAnyToJS = _typeEnvironment.coreTypes.index
-      .getTopLevelProcedure(
-        'dart:js_interop',
-        'FutureOfJSAnyToJSPromise|get#toJS',
-      );
-  late final Procedure _futureOfVoidToJS = _typeEnvironment.coreTypes.index
-      .getTopLevelProcedure(
-        'dart:js_interop',
-        'FutureOfVoidToJSPromise|get#toJS',
-      );
 
   @override
   TreeNode visitLibrary(Library node) {
@@ -297,105 +289,10 @@ class SharedInteropTransformer extends Transformer {
         invocation.name.text.length,
         invocation.location?.file,
       );
-    } else if (target == _functionToJS || target == _functionToJSCaptureThis) {
-      replacement = _transformFunctionToJS(invocation);
     }
     replacement.transformChildren(this);
     _invocation = null;
     return replacement;
-  }
-
-  /// Transforms `fn.toJS` or `fn.toJSCaptureThis` when `fn` is a
-  /// function returning `Future<T>`.
-  ///
-  /// Wraps the function call in a closure that converts the returned
-  /// `Future<T>` to a `JSPromise<T>` using `Future.toJS`.
-  TreeNode _transformFunctionToJS(StaticInvocation invocation) {
-    final receiver = invocation.arguments.positional[0];
-    final funcType = receiver.getStaticType(_staticTypeContext);
-    if (funcType is! FunctionType) return invocation;
-
-    // TODO(#63496): Handle FutureOr<T> return types
-    final futureType = funcType.returnType;
-    if (futureType is! InterfaceType ||
-        futureType.classNode != _typeEnvironment.coreTypes.futureClass) {
-      return invocation;
-    }
-
-    if (funcType.positionalParameters.length >
-        funcType.requiredParameterCount) {
-      _diagnosticReporter.report(
-        diag.jsInteropFunctionToJSReturnFutureOptionalParameters.withArguments(
-          conversion: invocation.target == _functionToJSCaptureThis
-              ? 'toJSCaptureThis'
-              : 'toJS',
-          type: futureType,
-        ),
-        invocation.fileOffset,
-        invocation.name.text.length,
-        invocation.location?.file,
-      );
-      return invocation;
-    }
-
-    final typeArgument = futureType.typeArguments[0];
-    final isVoid = typeArgument is VoidType;
-
-    final parameters = PositionalParameterList.generate(
-      funcType.positionalParameters.length,
-      (i) => PositionalParameter(
-        parameterName: '#param$i',
-        type: funcType.positionalParameters[i],
-        isSynthesized: true,
-      )..fileOffset = invocation.fileOffset,
-    );
-    final callArguments = ExpressionList.mapped(parameters, VariableGet.new);
-
-    assert(funcType.namedParameters.isEmpty);
-    assert(funcType.typeParameters.isEmpty);
-
-    final originalCall = FunctionInvocation(
-      // `.toJS` is disallowed on FunctionAccessKind.Function
-      FunctionAccessKind.FunctionType,
-      receiver,
-      Arguments(callArguments),
-      functionType: funcType,
-    )..fileOffset = invocation.fileOffset;
-
-    final futureToJSInvocation = StaticInvocation(
-      isVoid ? _futureOfVoidToJS : _futureOfJSAnyToJS,
-      Arguments(
-        ExpressionList(originalCall),
-        types: isVoid ? DartTypeList.empty : DartTypeList(typeArgument),
-      ),
-    )..fileOffset = invocation.fileOffset;
-
-    final funcNode = FunctionNode(
-      ReturnStatement(futureToJSInvocation)..fileOffset = invocation.fileOffset,
-      positionalParameters: parameters,
-      requiredParameterCount: funcType.requiredParameterCount,
-      returnType: ExtensionType(
-        _jsPromise,
-        Nullability.nonNullable,
-        DartTypeList(typeArgument),
-      ),
-    )..fileOffset = invocation.fileOffset;
-
-    final funcExpr = FunctionExpression(funcNode)
-      ..fileOffset = invocation.fileOffset;
-
-    final newFuncType = FunctionType(
-      funcType.positionalParameters,
-      funcNode.returnType,
-      funcType.nullability,
-      typeParameters: funcType.typeParameters,
-      requiredParameterCount: funcType.requiredParameterCount,
-    );
-
-    return StaticInvocation(
-      invocation.target,
-      Arguments(ExpressionList(funcExpr), types: DartTypeList(newFuncType)),
-    )..fileOffset = invocation.fileOffset;
   }
 
   @override
@@ -520,22 +417,6 @@ class SharedInteropTransformer extends Transformer {
     );
 
     for (var MapEntry(key: exportName, value: exports) in exportMap.entries) {
-      ExpressionStatement setProperty(
-        VariableGet jsObject,
-        String propertyName,
-        StaticInvocation jsValue,
-      ) {
-        // `jsObject[propertyName] = jsValue`
-        return ExpressionStatement(
-          StaticInvocation(
-            _setProperty,
-            Arguments(
-              ExpressionList(jsObject, StringLiteral(propertyName), jsValue),
-            ),
-          ),
-        )..fileOffset = invocation.fileOffset;
-      }
-
       var firstExport = exports.first;
       // With methods, there's only one export per export name.
       if (firstExport is Procedure &&
@@ -683,6 +564,7 @@ class SharedInteropTransformer extends Transformer {
             ),
           );
         }
+        block.add(setEnumerableTrue(getSetMap));
         // Call `Object.defineProperty` to define the export name with the
         // 'get' and/or 'set' mapping. This allows us to treat get/set
         // semantics as methods.
@@ -889,6 +771,18 @@ class SharedInteropTransformer extends Transformer {
           Arguments(ExpressionList(VariableGet(receiverVar))),
         );
         break;
+      case 'JSWrappedPromiseError' when interopTypeDecl == jsType:
+        // Only do this special case when users are referring directly to the
+        // `dart:js_interop` type and not some wrapper.
+        isJSAnyCheck = null;
+        nullChecksNeeded = false;
+        check = StaticInvocation(
+          interopTypeNullable
+              ? _isNullableJSWrappedPromiseError
+              : _isJSWrappedPromiseError,
+          Arguments(ExpressionList(VariableGet(receiverVar))),
+        );
+        break;
       default:
         for (final descriptor in interopTypeDecl.memberDescriptors) {
           final descriptorNode = descriptor.memberReference!.node;
@@ -1059,4 +953,27 @@ class SharedInteropTransformer extends Transformer {
     ExpressionList(asJSObject(proto ?? NullLiteral(), true)),
     ExtensionType(_jsObject, Nullability.nonNullable),
   );
+
+  /// Set the property `enumerable` to true in `JSObject` [obj].
+  ExpressionStatement setEnumerableTrue(Variable obj) => setProperty(
+    VariableGet(obj),
+    'enumerable',
+    StaticInvocation(_boolToJS, Arguments(ExpressionList(BoolLiteral(true)))),
+  );
+
+  /// Set property [propertyName] in `JSObject` [jsObject] to [jsValue].
+  ExpressionStatement setProperty(
+    VariableGet jsObject,
+    String propertyName,
+    StaticInvocation jsValue,
+  ) {
+    return ExpressionStatement(
+      StaticInvocation(
+        _setProperty,
+        Arguments(
+          ExpressionList(jsObject, StringLiteral(propertyName), jsValue),
+        ),
+      ),
+    )..fileOffset = invocation.fileOffset;
+  }
 }

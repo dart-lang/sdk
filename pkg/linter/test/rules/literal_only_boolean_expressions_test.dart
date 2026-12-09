@@ -59,6 +59,14 @@ void f() {
 ''');
   }
 
+  test_if_binaryOperator() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  [!if (1 > 0) {}!]
+}
+''');
+  }
+
   test_if_notTrue() async {
     await assertDiagnostics(
       r'''
@@ -119,6 +127,14 @@ void bad() {
 ''',
       [lint(15, 21), error(diag.deadCode, 34, 2)],
     );
+  }
+
+  test_if_unaryOperator() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  [!if (-1 > 0) {}!]
+}
+''');
   }
 
   test_if_x() async {

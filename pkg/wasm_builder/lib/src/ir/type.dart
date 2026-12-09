@@ -704,9 +704,21 @@ class NoFuncHeapType extends HeapType {
   String get shorthandName => "nullfunc";
 }
 
+/// A WasmGC recursion group of [DefType]s.
+class RecGroup {
+  /// The types belonging to this recursion group, in emission order.
+  final List<DefType> types;
+
+  RecGroup(this.types);
+}
+
 /// A custom heap type.
 abstract class DefType extends HeapType {
   int? _index;
+
+  /// Optional name for this type in the Wasm `name` custom section and IR
+  /// printer.
+  String? name;
 
   /// The declared supertype of this heap type.
   final DefType? superType;
@@ -714,11 +726,17 @@ abstract class DefType extends HeapType {
   /// The length of the supertype chain of this heap type.
   final int depth;
 
-  bool hasAnySubtypes = false;
+  /// Whether this type is `final` (cannot be subtyped).
+  final bool isFinal;
 
-  DefType({this.superType})
+  DefType({this.name, this.superType, this.isFinal = true})
     : depth = superType != null ? superType.depth + 1 : 0 {
-    superType?.hasAnySubtypes = true;
+    final sup = superType;
+    if (sup != null && sup.isFinal) {
+      throw StateError(
+        "Cannot define subtype $runtimeType of final supertype $sup",
+      );
+    }
   }
 
   int get index => _index ?? (throw "$runtimeType $this not added to module");
@@ -746,12 +764,12 @@ abstract class DefType extends HeapType {
   // if any.
   void serializeDefinition(Serializer s) {
     if (hasSuperType) {
-      s.writeByte(hasAnySubtypes ? 0x50 : 0x4F); // -0x30, -0x31
+      s.writeByte(isFinal ? 0x4F : 0x50); // -0x31 (sub final), -0x30 (sub)
       s.writeUnsigned(1);
       assert(isStructuralSubtypeOf(superType!));
       s.write(superType!);
-    } else if (hasAnySubtypes) {
-      s.writeByte(0x50); // -0x30
+    } else if (!isFinal) {
+      s.writeByte(0x50); // -0x30 (sub)
       s.writeUnsigned(0);
     }
     serializeDefinitionInner(s);
@@ -763,11 +781,11 @@ abstract class DefType extends HeapType {
   static DefType deserializeAllocate(Deserializer d, List<DefType> existing) {
     final code = d.peekByte();
     DefType? superType;
-    bool hasSubtypes;
+    bool isFinal;
     switch (code) {
-      case 0x50: // -0x30
+      case 0x50: // -0x30 (sub)
         d.readByte();
-        hasSubtypes = true;
+        isFinal = false;
         final count = d.readUnsigned();
         if (count == 1) {
           final superTypeIndex = d.readUnsigned();
@@ -776,9 +794,9 @@ abstract class DefType extends HeapType {
           assert(count == 0);
         }
         break;
-      case 0x4F: // -0x31
+      case 0x4F: // -0x31 (sub final)
         d.readByte();
-        hasSubtypes = false;
+        isFinal = true;
         final count = d.readUnsigned();
         if (count == 1) {
           final superTypeIndex = d.readUnsigned();
@@ -788,33 +806,26 @@ abstract class DefType extends HeapType {
         }
         break;
       default:
-        hasSubtypes = false;
+        isFinal = true;
         break;
     }
     final code2 = d.readByte();
-    DefType result;
-    switch (code2) {
-      case 0x60: // -0x20
-        result = FunctionType.deserializeAllocate(d, superType, existing);
-      case 0x5F: // -0x21
-        result = StructType.deserializeAllocate(d, superType, existing);
-      case 0x5E: // -0x22
-        result = ArrayType.deserializeAllocate(d, superType, existing);
-      default:
-        throw "Invalid DefType code: $code2";
-    }
-    result.hasAnySubtypes = hasSubtypes;
-    return result;
+    return switch (code2) {
+      0x60 => FunctionType.deserializeAllocate(d, superType, existing, isFinal),
+      0x5F => StructType.deserializeAllocate(d, superType, existing, isFinal),
+      0x5E => ArrayType.deserializeAllocate(d, superType, existing, isFinal),
+      _ => throw "Invalid DefType code: $code2",
+    };
   }
 
   void deserializeFill(Deserializer d, List<DefType> existing) {
     final code = d.peekByte();
     DefType? superType;
-    bool hasSubtypes;
+    bool isFinal;
     switch (code) {
-      case 0x50: // -0x30
+      case 0x50: // -0x30 (sub)
         d.readByte();
-        hasSubtypes = true;
+        isFinal = false;
         final count = d.readUnsigned();
         if (count == 1) {
           final superTypeIndex = d.readUnsigned();
@@ -823,9 +834,9 @@ abstract class DefType extends HeapType {
           assert(count == 0);
         }
         break;
-      case 0x4F: // -0x31
+      case 0x4F: // -0x31 (sub final)
         d.readByte();
-        hasSubtypes = false;
+        isFinal = true;
         final count = d.readUnsigned();
         if (count == 1) {
           final superTypeIndex = d.readUnsigned();
@@ -835,11 +846,10 @@ abstract class DefType extends HeapType {
         }
         break;
       default:
-        hasSubtypes = false;
+        isFinal = true;
         break;
     }
-    if (!identical(superType, this.superType) ||
-        hasSubtypes != hasAnySubtypes) {
+    if (!identical(superType, this.superType) || isFinal != this.isFinal) {
       throw 'Mismatch between Allocate+Fill implementation.';
     }
     final code2 = d.readByte();
@@ -862,7 +872,22 @@ abstract class DefType extends HeapType {
     // This may generate other types that this one refers to.
     final ip = p.dup();
     if (includeConstituents) {
+      final sup = superType;
+      final wrapSub = sup != null || !isFinal;
+      if (wrapSub) {
+        ip.write('(sub ');
+        if (isFinal) {
+          ip.write('final ');
+        }
+        if (sup != null) {
+          ip.writeDefTypeReference(sup);
+          ip.write(' ');
+        }
+      }
       printTypeDefToInternal(ip);
+      if (wrapSub) {
+        ip.write(')');
+      }
     }
 
     p.write('(type ');
@@ -877,6 +902,9 @@ abstract class DefType extends HeapType {
   }
 
   void printTypeDefToInternal(IrPrinter p);
+
+  @override
+  String toString() => name ?? '<unnamed>';
 }
 
 class UnresolvedDefType extends DefType {
@@ -975,7 +1003,7 @@ class FunctionType extends DefType {
   final List<ValueType> inputs;
   final List<ValueType> outputs;
 
-  FunctionType(this.inputs, this.outputs, {super.superType});
+  FunctionType(this.inputs, this.outputs, {super.superType, super.isFinal});
 
   @override
   HeapType get abstractSuperType => HeapType.func;
@@ -1006,18 +1034,6 @@ class FunctionType extends DefType {
     return true;
   }
 
-  bool isStructurallyEqualTo(FunctionType other) {
-    if (inputs.length != other.inputs.length) return false;
-    if (outputs.length != other.outputs.length) return false;
-    for (int i = 0; i < inputs.length; i++) {
-      if (inputs[i] != other.inputs[i]) return false;
-    }
-    for (int i = 0; i < outputs.length; i++) {
-      if (outputs[i] != other.outputs[i]) return false;
-    }
-    return true;
-  }
-
   @override
   void serializeDefinitionInner(Serializer s) {
     s.writeByte(0x60); // -0x20
@@ -1029,10 +1045,11 @@ class FunctionType extends DefType {
     Deserializer d,
     DefType? superType,
     List<DefType> existing,
+    bool isFinal,
   ) {
     d.readList((d) => ValueType.deserialize(d, existing));
     d.readList((d) => ValueType.deserialize(d, existing));
-    return FunctionType([], [], superType: superType);
+    return FunctionType([], [], superType: superType, isFinal: isFinal);
   }
 
   @override
@@ -1096,23 +1113,19 @@ class FunctionType extends DefType {
   }
 
   @override
-  String toString() => "(${inputs.join(", ")}) -> (${outputs.join(", ")})";
+  String toString() =>
+      name ?? "(${inputs.join(", ")}) -> (${outputs.join(", ")})";
 }
 
-/// A named deftype, i.e. `struct` or `array`.
+/// A data deftype, i.e. `struct` or `array`.
 abstract class DataType extends DefType {
-  String? name;
-
-  DataType(this.name, {super.superType});
+  DataType({super.name, super.superType, super.isFinal});
 
   @override
   HeapType get topType => HeapType.any;
 
   @override
   HeapType get bottomType => HeapType.none;
-
-  @override
-  String toString() => name ?? '<unnamed>';
 }
 
 /// A custom `struct` type.
@@ -1120,7 +1133,12 @@ class StructType extends DataType {
   final List<FieldType> fields = [];
   final Map<int, String> fieldNames = {};
 
-  StructType(super.name, {Iterable<FieldType>? fields, super.superType}) {
+  StructType({
+    super.name,
+    Iterable<FieldType>? fields,
+    super.superType,
+    super.isFinal,
+  }) {
     if (fields != null) this.fields.addAll(fields);
   }
 
@@ -1173,9 +1191,10 @@ class StructType extends DataType {
     Deserializer d,
     DefType? superType,
     List<DefType> existing,
+    bool isFinal,
   ) {
     d.readList((d) => FieldType.deserialize(d, existing));
-    return StructType(null, fields: [], superType: superType);
+    return StructType(fields: [], superType: superType, isFinal: isFinal);
   }
 
   @override
@@ -1185,18 +1204,7 @@ class StructType extends DataType {
 
   @override
   void printTypeDefToInternal(IrPrinter p) {
-    final sup = superType;
-
-    p.write('(');
-    if (sup != null) {
-      p.write('sub ');
-      if (!hasAnySubtypes) {
-        p.write('final ');
-      }
-      p.writeDefTypeReference(sup);
-      p.write(' (');
-    }
-    p.write('struct');
+    p.write('(struct');
     p.withIndent(() {
       for (int i = 0; i < fields.length; ++i) {
         if (p.preferMultiline || fields.length > 2) {
@@ -1218,9 +1226,6 @@ class StructType extends DataType {
         p.write(')');
       }
     });
-    if (sup != null) {
-      p.write(')');
-    }
     p.write(')');
   }
 }
@@ -1229,7 +1234,12 @@ class StructType extends DataType {
 class ArrayType extends DataType {
   late final FieldType elementType;
 
-  ArrayType(super.name, {FieldType? elementType, super.superType}) {
+  ArrayType({
+    super.name,
+    FieldType? elementType,
+    super.superType,
+    super.isFinal,
+  }) {
     if (elementType != null) this.elementType = elementType;
   }
 
@@ -1261,9 +1271,10 @@ class ArrayType extends DataType {
     Deserializer d,
     DefType? superType,
     List<DefType> existing,
+    bool isFinal,
   ) {
     FieldType.deserialize(d, existing);
-    return ArrayType(null, elementType: null, superType: superType);
+    return ArrayType(elementType: null, superType: superType, isFinal: isFinal);
   }
 
   @override

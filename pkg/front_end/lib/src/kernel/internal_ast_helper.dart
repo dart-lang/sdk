@@ -91,12 +91,14 @@ ActualArguments createArguments(
   required List<Argument> arguments,
   required bool hasNamedBeforePositional,
   required int positionalCount,
+  bool isSyntacticArgumentList = false,
 }) {
   return new ActualArguments(
     argumentList: arguments,
     hasNamedBeforePositional: hasNamedBeforePositional,
     positionalCount: positionalCount,
     fileOffset: fileOffset,
+    isSyntacticArgumentList: isSyntacticArgumentList,
   );
 }
 

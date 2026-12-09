@@ -68,6 +68,49 @@ CommentReference
 ''');
   }
 
+  test_beforeClass_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+class A(final int p);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@getter::p
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::p
+''');
+  }
+
+  test_beforeClass_primaryConstructor_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+class A(int p);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <null>
+  expression: SimpleIdentifier
+    token: p
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
   test_beforeClass_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 /// [foo]
@@ -83,6 +126,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -165,6 +209,53 @@ CommentReference
 ''');
   }
 
+  test_beforeEnum_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+enum E(final int p) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@getter::p
+      lookupInterface: <testLibrary>::@enum::E
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@getter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@getter::p
+''');
+  }
+
+  test_beforeEnum_primaryConstructor_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+enum E(int p) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <null>
+  expression: SimpleIdentifier
+    token: p
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
   test_beforeEnum_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 /// This is the [Samurai] kind.
@@ -210,11 +301,34 @@ CommentReference
     CommentReferenceComponent
       name: WITH_SWORD
       element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
+      lookupInterface: <testLibrary>::@enum::Samurai
   expression: SimpleIdentifier
     token: WITH_SWORD
     element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
     staticType: null
   element: <testLibrary>::@enum::Samurai::@getter::WITH_SWORD
+''');
+  }
+
+  test_beforeExtensionType_primaryConstructor_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [p]
+extension type A(int p) {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@getter::p
+      lookupInterface: <testLibrary>::@extensionType::A
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@getter::p
 ''');
   }
 
@@ -262,6 +376,7 @@ CommentReference
 
   test_beforeFunctionTypeAlias_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 /// [p]
 typedef Foo(int p);
 ''');
@@ -272,12 +387,12 @@ CommentReference
   components
     CommentReferenceComponent
       name: p
-      element: p@24
+      element: p@40
   expression: SimpleIdentifier
     token: p
-    element: p@24
+    element: p@40
     staticType: null
-  element: p@24
+  element: p@40
 ''');
   }
 
@@ -361,7 +476,7 @@ abstract class A {
   mb(int p2);
 
   /// [p3] and [p4]
-  mc(int p3, p4());
+  mc(int p3, Function() p4);
 
   /// [p5] and [p6]
   md(int p5, {int p6});
@@ -453,6 +568,202 @@ CommentReference
 ''');
   }
 
+  test_beforePrimaryConstructorBody_declaringFormalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(final int p) {
+  v(0);
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_inExtensionType_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_declaringFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(final int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_fieldFormalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(this.p) {
+  v(0);
+
+  final int p;
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_fieldFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(this.p) {
+  final int p;
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_formalParameter_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(int p) {
+  v(0);
+
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_formalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(int p) {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p
+''');
+  }
+
+  test_beforePrimaryConstructorBody_superFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(int p);
+
+class B(super.p) extends A {
+  /// [p]
+  this;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
+    staticType: null
+  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p
+''');
+  }
+
   test_class_constructor_named_qualified() async {
     // TODO(srawlins): improve coverage regarding constructors, operators, the
     // 'new' keyword, and members on an extension on a type variable
@@ -477,6 +788,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@class::A::@constructor::named
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -520,6 +832,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@class::A::@constructor::named
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -566,6 +879,7 @@ CommentReference
       period: .
       name: named
       element: package:test/a.dart::@class::A::@constructor::named
+      lookupInterface: package:test/a.dart::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -586,6 +900,108 @@ CommentReference
       staticType: null
     staticType: null
   element: package:test/a.dart::@class::A::@constructor::named
+''');
+  }
+
+  test_class_constructor_named_qualified_importPrefix_preferredOverField() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  int foo = 0;
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_importPrefix_preferredOverGetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  int get foo => 0;
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
 ''');
   }
 
@@ -618,6 +1034,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -670,6 +1087,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -722,6 +1140,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -742,6 +1161,226 @@ CommentReference
       staticType: null
     staticType: null
   element: <testLibrary>::@class::B::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_importPrefix_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  void foo() {}
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_importPrefix_preferredOverSetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  A.foo();
+  set foo(int value) {}
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_onTypedef_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  void foo() {}
+}
+typedef B = A;
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@typeAlias::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@typeAlias::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverField() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  int foo = 0;
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverGetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  int get foo => 0;
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
 ''');
   }
 
@@ -769,6 +1408,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -809,6 +1449,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -849,6 +1490,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@constructor::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -862,6 +1504,84 @@ CommentReference
     element: <testLibrary>::@class::B::@constructor::foo
     staticType: null
   element: <testLibrary>::@class::B::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  void foo() {}
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
+''');
+  }
+
+  test_class_constructor_named_qualified_preferredOverSetter() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+  set foo(int value) {}
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::foo
 ''');
   }
 
@@ -911,6 +1631,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@class::A::@constructor::new
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -953,6 +1674,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@class::A::@constructor::new
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1072,6 +1794,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1114,6 +1837,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1165,6 +1889,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1215,6 +1940,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1261,6 +1987,47 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_class_instanceGetter_qualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  T get foo => throw 0;
+}
+
+class B extends A<int> {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1299,6 +2066,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1330,6 +2098,63 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_class_instanceGetter_unqualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int get foo => 0;
+}
+
+class B extends A {
+  /// [foo]
+  void bar() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_class_instanceGetter_unqualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  T get foo => throw 0;
+}
+
+class B extends A<int> {
+  /// [foo]
+  void bar() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -1359,6 +2184,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1401,6 +2227,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1424,15 +2251,15 @@ CommentReference
 ''');
   }
 
-  test_class_instanceMethod_qualified_importPrefix_sameNameAsConstructor() async {
+  test_class_instanceMethod_qualified_inherited() async {
     var result = await resolveTestCodeWithDiagnostics('''
-import '' as p;
 class A {
-  A.foo();
   void foo() {}
 }
 
-/// [p.A.foo]
+class B extends A {}
+
+/// [B.foo]
 void f() {}
 ''');
 
@@ -1441,65 +2268,17 @@ void f() {}
 CommentReference
   components
     CommentReferenceComponent
-      name: p
-      element: <testLibraryFragment>::@prefix::p
-    CommentReferenceComponent
-      period: .
-      name: A
-      element: <testLibrary>::@class::A
+      name: B
+      element: <testLibrary>::@class::B
     CommentReferenceComponent
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
-  expression: PropertyAccess
-    target: PrefixedIdentifier
-      prefix: SimpleIdentifier
-        token: p
-        element: <testLibraryFragment>::@prefix::p
-        staticType: null
-      period: .
-      identifier: SimpleIdentifier
-        token: A
-        element: <testLibrary>::@class::A
-        staticType: null
-      element: <testLibrary>::@class::A
-      staticType: null
-    operator: .
-    propertyName: SimpleIdentifier
-      token: foo
-      element: <testLibrary>::@class::A::@method::foo
-      staticType: null
-    staticType: null
-  element: <testLibrary>::@class::A::@method::foo
-''');
-  }
-
-  test_class_instanceMethod_qualified_sameNameAsConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics('''
-class A {
-  A.foo();
-  void foo() {}
-}
-
-/// [A.foo]
-void f() {}
-''');
-
-    var node = result.findNode.singleCommentReference;
-    assertResolvedNodeText(node, r'''
-CommentReference
-  components
-    CommentReferenceComponent
-      name: A
-      element: <testLibrary>::@class::A
-    CommentReferenceComponent
-      period: .
-      name: foo
-      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
-      token: A
-      element: <testLibrary>::@class::A
+      token: B
+      element: <testLibrary>::@class::B
       staticType: null
     period: .
     identifier: SimpleIdentifier
@@ -1509,6 +2288,86 @@ CommentReference
     element: <testLibrary>::@class::A::@method::foo
     staticType: null
   element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_class_instanceMethod_qualified_inheritedFromInterface() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void foo() {}
+}
+
+abstract class B implements A {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_class_instanceMethod_qualified_inheritedFromMixin() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+mixin M {
+  void foo() {}
+}
+
+class B with M {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@mixin::M::@method::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@mixin::M::@method::foo
+      staticType: null
+    element: <testLibrary>::@mixin::M::@method::foo
+    staticType: null
+  element: <testLibrary>::@mixin::M::@method::foo
 ''');
   }
 
@@ -1527,6 +2386,33 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_class_instanceMethod_unqualified_sameNameAsConstructor() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  A.foo();
+
+  /// [foo]
+  void foo() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -1556,6 +2442,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -1598,6 +2485,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1648,6 +2536,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1699,6 +2588,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1751,6 +2641,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -1771,56 +2662,6 @@ CommentReference
       staticType: null
     staticType: null
   element: <testLibrary>::@class::B::@setter::foo
-''');
-  }
-
-  test_class_instanceSetter_qualified_importPrefix_sameNameAsConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics('''
-import '' as p;
-class A {
-  A.foo();
-  set foo(int value) {}
-}
-
-/// [p.A.foo]
-void f() {}
-''');
-
-    var node = result.findNode.singleCommentReference;
-    assertResolvedNodeText(node, r'''
-CommentReference
-  components
-    CommentReferenceComponent
-      name: p
-      element: <testLibraryFragment>::@prefix::p
-    CommentReferenceComponent
-      period: .
-      name: A
-      element: <testLibrary>::@class::A
-    CommentReferenceComponent
-      period: .
-      name: foo
-      element: <testLibrary>::@class::A::@setter::foo
-  expression: PropertyAccess
-    target: PrefixedIdentifier
-      prefix: SimpleIdentifier
-        token: p
-        element: <testLibraryFragment>::@prefix::p
-        staticType: null
-      period: .
-      identifier: SimpleIdentifier
-        token: A
-        element: <testLibrary>::@class::A
-        staticType: null
-      element: <testLibrary>::@class::A
-      staticType: null
-    operator: .
-    propertyName: SimpleIdentifier
-      token: foo
-      element: <testLibrary>::@class::A::@setter::foo
-      staticType: null
-    staticType: null
-  element: <testLibrary>::@class::A::@setter::foo
 ''');
   }
 
@@ -1846,6 +2687,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1885,10 +2727,51 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: C
       element: <testLibrary>::@typeAlias::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@setter::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@setter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@setter::foo
+''');
+  }
+
+  test_class_instanceSetter_qualified_inheritedFromGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  set foo(T value) {}
+}
+
+class B extends A<int> {}
+
+/// [B.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
       staticType: null
     period: .
     identifier: SimpleIdentifier
@@ -1925,6 +2808,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::B::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -1938,44 +2822,6 @@ CommentReference
     element: <testLibrary>::@class::B::@setter::foo
     staticType: null
   element: <testLibrary>::@class::B::@setter::foo
-''');
-  }
-
-  test_class_instanceSetter_qualified_sameNameAsConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics('''
-class A {
-  A.foo();
-  set foo(int value) {}
-}
-
-/// [A.foo]
-void f() {}
-''');
-
-    var node = result.findNode.singleCommentReference;
-    assertResolvedNodeText(node, r'''
-CommentReference
-  components
-    CommentReferenceComponent
-      name: A
-      element: <testLibrary>::@class::A
-    CommentReferenceComponent
-      period: .
-      name: foo
-      element: <testLibrary>::@class::A::@setter::foo
-  expression: PrefixedIdentifier
-    prefix: SimpleIdentifier
-      token: A
-      element: <testLibrary>::@class::A
-      staticType: null
-    period: .
-    identifier: SimpleIdentifier
-      token: foo
-      element: <testLibrary>::@class::A::@setter::foo
-      staticType: null
-    element: <testLibrary>::@class::A::@setter::foo
-    staticType: null
-  element: <testLibrary>::@class::A::@setter::foo
 ''');
   }
 
@@ -1994,6 +2840,33 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@setter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@setter::foo
+''');
+  }
+
+  test_class_instanceSetter_unqualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  set foo(int value) {}
+}
+
+/// [foo]
+class B extends A {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@setter::foo
@@ -2021,6 +2894,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::B::@setter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::B::@setter::foo
@@ -2121,6 +2995,60 @@ CommentReference
 ''');
   }
 
+  test_class_member_extensionMethod_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  /// [foo]
+  void bar() {}
+}
+
+extension E on A {
+  void foo() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@extension::E::@method::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: null
+  element: <testLibrary>::@extension::E::@method::foo
+''');
+  }
+
+  test_class_member_extensionMethod_unqualified_generic() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A<T> {
+  /// [foo]
+  void bar() {}
+}
+
+extension E<T> on A<T> {
+  void foo(T value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@extension::E::@method::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: null
+  element: <testLibrary>::@extension::E::@method::foo
+''');
+  }
+
   test_class_staticGetter_qualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -2142,6 +3070,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2184,6 +3113,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2234,6 +3164,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2280,6 +3211,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -2311,6 +3243,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -2365,6 +3298,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2407,6 +3341,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2445,6 +3380,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@method::foo
@@ -2499,6 +3435,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2541,6 +3478,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2579,6 +3517,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@setter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@setter::foo
@@ -2697,6 +3636,7 @@ CommentReference
       period: .
       name: named
       element: package:test/foo.dart::@class::A::@constructor::named
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2742,6 +3682,7 @@ CommentReference
       period: .
       name: named
       element: package:test/a.dart::@class::A::@constructor::named
+      lookupInterface: package:test/a.dart::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -2790,6 +3731,7 @@ CommentReference
       period: .
       name: new
       element: package:test/foo.dart::@class::A::@constructor::new
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2831,6 +3773,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@getter::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -2925,6 +3868,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@method::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3310,6 +4254,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@getter::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3351,6 +4296,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@method::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -3392,6 +4338,7 @@ CommentReference
       period: .
       name: foo
       element: package:test/foo.dart::@class::A::@setter::foo
+      lookupInterface: package:test/foo.dart::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -5512,6 +6459,125 @@ CommentReference
 ''');
   }
 
+  test_docImport_typeArguments_class() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// @docImport 'a.dart';
+library;
+
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
+  test_enum_constructor_named_qualified_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+enum E {
+  v.foo();
+  const E.foo();
+  void foo() {}
+}
+
+/// [E.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: E
+      element: <testLibrary>::@enum::E
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@enum::E::@constructor::foo
+      lookupInterface: <testLibrary>::@enum::E
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@enum::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@enum::E::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@enum::E::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@enum::E::@constructor::foo
+''');
+  }
+
+  test_enum_instanceGetter_qualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+enum E { v }
+
+/// [E.index]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: E
+      element: <testLibrary>::@enum::E
+    CommentReferenceComponent
+      period: .
+      name: index
+      element: dart:core::@class::Enum::@getter::index
+      lookupInterface: <testLibrary>::@enum::E
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@enum::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: index
+      element: dart:core::@class::Enum::@getter::index
+      staticType: null
+    element: dart:core::@class::Enum::@getter::index
+    staticType: null
+  element: dart:core::@class::Enum::@getter::index
+''');
+  }
+
   test_enum_instanceGetter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 /// [foo]
@@ -5529,6 +6595,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@getter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@getter::foo
@@ -5554,6 +6621,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@method::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@method::foo
@@ -5579,6 +6647,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@setter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@setter::foo
@@ -5612,6 +6681,45 @@ CommentReference
 ''');
   }
 
+  test_enum_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+enum A {
+  v;
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@enum::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@enum::A::@method::[]
+      lookupInterface: <testLibrary>::@enum::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@enum::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@enum::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@enum::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@enum::A::@method::[]
+''');
+  }
+
   test_enum_staticGetter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 /// [foo]
@@ -5629,6 +6737,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@getter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@getter::foo
@@ -5654,6 +6763,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@method::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@method::foo
@@ -5679,6 +6789,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@enum::E::@setter::foo
+      lookupInterface: <testLibrary>::@enum::E
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@enum::E::@setter::foo
@@ -5708,6 +6819,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -5741,6 +6853,35 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_extension_extendedType_instanceGetter_unqualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int get foo => 0;
+}
+
+class B extends A {}
+
+/// [foo]
+extension E on B {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -5766,6 +6907,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -6168,6 +7310,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
@@ -6195,11 +7338,49 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@class::A::@getter::foo
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@class::A::@getter::foo
     staticType: null
   element: <testLibrary>::@class::A::@getter::foo
+''');
+  }
+
+  test_extension_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension A on int {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@extension::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@extension::A::@method::[]
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@extension::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@extension::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@extension::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@extension::A::@method::[]
 ''');
   }
 
@@ -6551,6 +7732,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@extensionType::A::@constructor::named
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -6593,6 +7775,7 @@ CommentReference
       period: .
       name: named
       element: <testLibrary>::@extensionType::A::@constructor::named
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -6616,6 +7799,96 @@ CommentReference
 ''');
   }
 
+  test_extensionType_constructor_named_qualified_importPrefix_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+extension type A(int it) {
+  A.foo(this.it);
+  void foo() {}
+}
+
+/// [p.A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@extensionType::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+      lookupInterface: <testLibrary>::@extensionType::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@extensionType::A
+        staticType: null
+      element: <testLibrary>::@extensionType::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@constructor::foo
+''');
+  }
+
+  test_extensionType_constructor_named_qualified_preferredOverMethod() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension type A(int it) {
+  A.foo(this.it);
+  void foo() {}
+}
+
+/// [A.foo]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@extensionType::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+      lookupInterface: <testLibrary>::@extensionType::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@extensionType::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@extensionType::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@extensionType::A::@constructor::foo
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@constructor::foo
+''');
+  }
+
   test_extensionType_constructor_unnamed_qualified() async {
     var result = await resolveTestCodeWithDiagnostics('''
 extension type A(int it) {}
@@ -6635,6 +7908,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@extensionType::A::@constructor::new
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -6675,6 +7949,7 @@ CommentReference
       period: .
       name: new
       element: <testLibrary>::@extensionType::A::@constructor::new
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -6719,6 +7994,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -6761,6 +8037,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -6811,6 +8088,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -6856,6 +8134,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -6887,6 +8166,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@getter::foo
@@ -6916,6 +8196,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -6958,6 +8239,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7003,6 +8285,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::B::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7034,6 +8317,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@method::foo
@@ -7063,6 +8347,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7105,6 +8390,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7155,6 +8441,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::B
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7200,6 +8487,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::B
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: B
@@ -7231,11 +8519,50 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@setter::foo
     staticType: null
   element: <testLibrary>::@extensionType::A::@setter::foo
+''');
+  }
+
+  test_extensionType_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+extension type A(int it) {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@extensionType::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@extensionType::A::@method::[]
+      lookupInterface: <testLibrary>::@extensionType::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@extensionType::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@extensionType::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@extensionType::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@method::[]
 ''');
   }
 
@@ -7294,6 +8621,7 @@ CommentReference
       period: .
       name: it
       element: <testLibrary>::@extensionType::A::@getter::it
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7334,6 +8662,7 @@ CommentReference
       period: .
       name: it
       element: <testLibrary>::@extensionType::A::@getter::it
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7378,6 +8707,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7420,6 +8750,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7458,6 +8789,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@getter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@getter::foo
@@ -7487,6 +8819,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7529,6 +8862,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7567,6 +8901,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@method::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@method::foo
@@ -7596,6 +8931,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PrefixedIdentifier
     prefix: SimpleIdentifier
       token: A
@@ -7638,6 +8974,7 @@ CommentReference
       period: .
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -7676,6 +9013,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@extensionType::A::@setter::foo
+      lookupInterface: <testLibrary>::@extensionType::A
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@extensionType::A::@setter::foo
@@ -7799,6 +9137,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@getter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@getter::foo
@@ -7822,11 +9161,40 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@method::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@method::foo
     staticType: null
   element: <testLibrary>::@mixin::M::@method::foo
+''');
+  }
+
+  test_mixin_instanceMethod_unqualified_superclassConstraint() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void foo() {}
+}
+
+mixin M on A {
+  /// [foo]
+  void bar() {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@mixin::M
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
 ''');
   }
 
@@ -7845,11 +9213,50 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@setter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@setter::foo
     staticType: null
   element: <testLibrary>::@mixin::M::@setter::foo
+''');
+  }
+
+  test_mixin_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+mixin A {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@mixin::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@mixin::A::@method::[]
+      lookupInterface: <testLibrary>::@mixin::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@mixin::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@mixin::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@mixin::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@mixin::A::@method::[]
 ''');
   }
 
@@ -7868,6 +9275,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@getter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@getter::foo
@@ -7891,6 +9299,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@method::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@method::foo
@@ -7914,6 +9323,7 @@ CommentReference
     CommentReferenceComponent
       name: foo
       element: <testLibrary>::@mixin::M::@setter::foo
+      lookupInterface: <testLibrary>::@mixin::M
   expression: SimpleIdentifier
     token: foo
     element: <testLibrary>::@mixin::M::@setter::foo
@@ -7971,6 +9381,104 @@ Comment
 ''');
   }
 
+  test_onDeclaringFormalParameter_otherFormalParameter_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(
+  /// [q]
+  final int p,
+  int q,
+);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: q
+      element: <null>
+  expression: SimpleIdentifier
+    token: q
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_inEnum_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E(
+  /// [p]
+  final int p,
+) {
+  v(0);
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@enum::E::@getter::p
+      lookupInterface: <testLibrary>::@enum::E
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@enum::E::@getter::p
+    staticType: null
+  element: <testLibrary>::@enum::E::@getter::p
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_inExtensionType_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(
+  /// [p]
+  int p,
+) {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@extensionType::A::@getter::p
+      lookupInterface: <testLibrary>::@extensionType::A
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@extensionType::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@extensionType::A::@getter::p
+''');
+  }
+
+  test_onDeclaringFormalParameter_self_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A(
+  /// [p]
+  final int p,
+);
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibrary>::@class::A::@getter::p
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibrary>::@class::A::@getter::p
+    staticType: null
+  element: <testLibrary>::@class::A::@getter::p
+''');
+  }
+
   test_onFieldFormalParameter_unqualified() async {
     // TODO(scheglov): add tests for references to nested formal parameters
     var result = await resolveTestCodeWithDiagnostics(r'''
@@ -8001,6 +9509,7 @@ CommentReference
   test_onFunctionTypedFormalParameter_self_unqualified() async {
     // TODO(scheglov): add tests for references to nested formal parameters
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 /// [bar]
 void f(int bar()) {}
 ''');
@@ -8022,6 +9531,7 @@ CommentReference
 
   test_onFunctionTypedFormalParameter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
 void f(
   /// [int]
   void g(int a),
@@ -8096,6 +9606,921 @@ CommentReference
 ''');
   }
 
+  test_operator_gt_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator >(A other) => true;
+}
+
+/// [A.>]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: >
+      element: <testLibrary>::@class::A::@method::>
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: >
+      element: <testLibrary>::@class::A::@method::>
+      staticType: null
+    element: <testLibrary>::@class::A::@method::>
+    staticType: null
+  element: <testLibrary>::@class::A::@method::>
+''');
+  }
+
+  test_operator_gt_qualified_onlyGtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator >=(A other) => true;
+}
+
+/// [A.>]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: >
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: >
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int operator [](int index) => 0;
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_qualified_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  int operator [](int index) => 0;
+}
+
+/// [p.A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_qualified_importPrefix_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [p.A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <null>
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: []
+      element: <null>
+      staticType: null
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int operator [](int index) => 0;
+}
+
+class B extends A {}
+
+/// [B.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_qualified_inherited_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+class B extends A {}
+
+/// [B.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [A.[]]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_qualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  int operator [](int index) => 0;
+}
+
+/// [A.operator []]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      operatorKeyword: operator
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []
+      element: <testLibrary>::@class::A::@method::[]
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [[]]
+class A {
+  int operator [](int index) => 0;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: []
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_index_unqualified_onlyIndexEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [[]]
+class A {
+  void operator []=(int index, int value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: []
+      element: <null>
+  expression: SimpleIdentifier
+    token: []
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_index_unqualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [operator []]
+class A {
+  int operator [](int index) => 0;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      operatorKeyword: operator
+      name: []
+      element: <testLibrary>::@class::A::@method::[]
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: []
+    element: <testLibrary>::@class::A::@method::[]
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]
+''');
+  }
+
+  test_operator_indexEq_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [A.[]=]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_qualified_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [p.A.[]=]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_qualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  void operator []=(int index, int value) {}
+}
+
+/// [A.operator []=]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      operatorKeyword: operator
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      staticType: null
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [[]=]
+class A {
+  void operator []=(int index, int value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: []=
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_indexEq_unqualified_withKeyword() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [operator []=]
+class A {
+  void operator []=(int index, int value) {}
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      operatorKeyword: operator
+      name: []=
+      element: <testLibrary>::@class::A::@method::[]=
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: []=
+    element: <testLibrary>::@class::A::@method::[]=
+    staticType: null
+  element: <testLibrary>::@class::A::@method::[]=
+''');
+  }
+
+  test_operator_lt_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <(A other) => true;
+}
+
+/// [A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <testLibrary>::@class::A::@method::<
+      staticType: null
+    element: <testLibrary>::@class::A::@method::<
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_qualified_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  bool operator <(A other) => true;
+}
+
+/// [p.A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: <
+      element: <testLibrary>::@class::A::@method::<
+      staticType: null
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_qualified_importPrefix_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+import '' as p;
+class A {
+  bool operator <=(A other) => true;
+}
+
+/// [p.A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <null>
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: <testLibrary>::@class::A
+        staticType: null
+      element: <testLibrary>::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: <
+      element: <null>
+      staticType: null
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_lt_qualified_inherited() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <(A other) => true;
+}
+
+class B extends A {}
+
+/// [B.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::B
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <testLibrary>::@class::A::@method::<
+      staticType: null
+    element: <testLibrary>::@class::A::@method::<
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_qualified_inherited_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <=(A other) => true;
+}
+
+class B extends A {}
+
+/// [B.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: B
+      element: <testLibrary>::@class::B
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: B
+      element: <testLibrary>::@class::B
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_lt_qualified_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  bool operator <=(A other) => true;
+}
+
+/// [A.<]
+void f() {}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: <
+      element: <null>
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: <
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_operator_lt_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [<]
+class A {
+  bool operator <(A other) => true;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: <
+      element: <testLibrary>::@class::A::@method::<
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: <
+    element: <testLibrary>::@class::A::@method::<
+    staticType: null
+  element: <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_operator_lt_unqualified_onlyLtEq() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+/// [<]
+class A {
+  bool operator <=(A other) => true;
+}
+''');
+
+    var node = result.findNode.singleCommentReference;
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: <
+      element: <null>
+  expression: SimpleIdentifier
+    token: <
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
   test_operator_qualified_importPrefix() async {
     newFile('$testPackageLibPath/a.dart', '''
 class A {
@@ -8124,6 +10549,7 @@ CommentReference
       operatorKeyword: operator
       name: +
       element: package:test/a.dart::@class::A::@method::+
+      lookupInterface: package:test/a.dart::@class::A
   expression: PropertyAccess
     target: PrefixedIdentifier
       prefix: SimpleIdentifier
@@ -8162,6 +10588,7 @@ CommentReference
       operatorKeyword: operator
       name: +
       element: <testLibrary>::@class::A::@method::+
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: +
     element: <testLibrary>::@class::A::@method::+
@@ -8175,6 +10602,7 @@ CommentReference
     CommentReferenceComponent
       name: +
       element: <testLibrary>::@class::A::@method::+
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: +
     element: <testLibrary>::@class::A::@method::+
@@ -8374,6 +10802,115 @@ CommentReference
 ''');
   }
 
+  test_question_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+/// [A?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+  question: ?
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_question_class_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+/// [p.A?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p.A?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: package:test/a.dart::@class::A
+  question: ?
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: p
+      element: <testLibraryFragment>::@prefix::p
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: A
+      element: package:test/a.dart::@class::A
+      staticType: null
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
+  test_question_invalid_unresolved() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [A?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <null>
+  question: ?
+  expression: SimpleIdentifier
+    token: A
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_question_topLevelFunction() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void foo() {}
+
+/// [foo?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('foo?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      element: <testLibrary>::@function::foo
+  question: ?
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@function::foo
+    staticType: null
+  element: <testLibrary>::@function::foo
+''');
+  }
+
   test_setter_unqualified() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -8395,6 +10932,7 @@ CommentReference
     CommentReferenceComponent
       name: x
       element: <testLibrary>::@class::A::@setter::x
+      lookupInterface: <testLibrary>::@class::A
   expression: SimpleIdentifier
     token: x
     element: <testLibrary>::@class::A::@setter::x
@@ -8409,11 +10947,1828 @@ CommentReference
     CommentReferenceComponent
       name: x
       element: <testLibrary>::@class::A::@setter::x
+      lookupInterface: <testLibrary>::@class::B
   expression: SimpleIdentifier
     token: x
     element: <testLibrary>::@class::A::@setter::x
     staticType: null
   element: <testLibrary>::@class::A::@setter::x
+''');
+  }
+
+  test_typeArguments_argument_class_importPrefix() async {
+    newFile('$testPackageLibPath/b.dart', r'''
+class B {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'b.dart' as p;
+
+class A<T> {}
+
+/// [A<p.B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<p.B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: p
+                element: <testLibraryFragment>::@prefix::p
+              CommentReferenceComponent
+                period: .
+                name: B
+                element: package:test/b.dart::@class::B
+            expression: PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: p
+                element: <testLibraryFragment>::@prefix::p
+                staticType: null
+              period: .
+              identifier: SimpleIdentifier
+                token: B
+                element: package:test/b.dart::@class::B
+                staticType: null
+              element: package:test/b.dart::@class::B
+              staticType: null
+            element: package:test/b.dart::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_class_instanceGetter_qualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {
+  int get foo => 0;
+}
+
+/// [A<B.foo>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B.foo>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+              CommentReferenceComponent
+                period: .
+                name: foo
+                element: <testLibrary>::@class::B::@getter::foo
+                lookupInterface: <testLibrary>::@class::B
+            expression: PrefixedIdentifier
+              prefix: SimpleIdentifier
+                token: B
+                element: <testLibrary>::@class::B
+                staticType: null
+              period: .
+              identifier: SimpleIdentifier
+                token: foo
+                element: <testLibrary>::@class::B::@getter::foo
+                staticType: null
+              element: <testLibrary>::@class::B::@getter::foo
+              staticType: null
+            element: <testLibrary>::@class::B::@getter::foo
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_class_question() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {}
+
+/// [A<B?>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B?>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            question: ?
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_dynamic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<dynamic>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<dynamic>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: dynamic
+                element: dynamic
+            expression: SimpleIdentifier
+              token: dynamic
+              element: dynamic
+              staticType: null
+            element: dynamic
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+enum E { v }
+
+/// [A<E>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<E>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: E
+                element: <testLibrary>::@enum::E
+            expression: SimpleIdentifier
+              token: E
+              element: <testLibrary>::@enum::E
+              staticType: null
+            element: <testLibrary>::@enum::E
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+extension E on int {}
+
+/// [A<E>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<E>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: E
+                element: <testLibrary>::@extension::E
+            expression: SimpleIdentifier
+              token: E
+              element: <testLibrary>::@extension::E
+              staticType: null
+            element: <testLibrary>::@extension::E
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+extension type B(int it) {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@extensionType::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@extensionType::B
+              staticType: null
+            element: <testLibrary>::@extensionType::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_importPrefix() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'dart:math' as p;
+
+class A<T> {}
+
+/// [A<p>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<p>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: p
+                element: <testLibraryFragment>::@prefix::p
+            expression: SimpleIdentifier
+              token: p
+              element: <testLibraryFragment>::@prefix::p
+              staticType: null
+            element: <testLibraryFragment>::@prefix::p
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_importPrefix_invalid_ambiguous() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+class B {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+class C<T> {}
+
+/// [C<p>]
+//     ^
+// [diag.ambiguousCommentReferencePrefix] The prefix 'p' can't be used to reference a library, because it's used to import more than one library: 'package:test/a.dart' and 'package:test/b.dart'.
+void f(p.A a, p.B b) {}
+''');
+
+    var node = result.findNode.commentReference('C<p>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: C
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: p
+                element: <testLibraryFragment>::@prefix::p
+            expression: SimpleIdentifier
+              token: p
+              element: <testLibraryFragment>::@prefix::p
+              staticType: null
+            element: <testLibraryFragment>::@prefix::p
+        rightBracket: >
+      element: <testLibrary>::@class::C
+  expression: SimpleIdentifier
+    token: C
+    element: <testLibrary>::@class::C
+    staticType: null
+  element: <testLibrary>::@class::C
+''');
+  }
+
+  test_typeArguments_argument_invalid_ambiguous() async {
+    newFile('$testPackageLibPath/a1.dart', r'''
+class A {}
+''');
+    newFile('$testPackageLibPath/a2.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a1.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a1.dart'.
+import 'a2.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a2.dart'.
+
+class C<T> {}
+
+/// [C<A>]
+//     ^
+// [diag.ambiguousCommentReferenceName] The name 'A' is ambiguous because it is defined in the libraries 'package:test/a1.dart' and 'package:test/a2.dart'.
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('C<A>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: C
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: A
+                element: multiplyDefinedElement
+                  package:test/a1.dart::@class::A
+                  package:test/a2.dart::@class::A
+            expression: SimpleIdentifier
+              token: A
+              element: multiplyDefinedElement
+                package:test/a1.dart::@class::A
+                package:test/a2.dart::@class::A
+              staticType: null
+            element: multiplyDefinedElement
+              package:test/a1.dart::@class::A
+              package:test/a2.dart::@class::A
+        rightBracket: >
+      element: <testLibrary>::@class::C
+  expression: SimpleIdentifier
+    token: C
+    element: <testLibrary>::@class::C
+    staticType: null
+  element: <testLibrary>::@class::C
+''');
+  }
+
+  test_typeArguments_argument_invalid_unresolved() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <null>
+            expression: SimpleIdentifier
+              token: B
+              element: <null>
+              staticType: null
+            element: <null>
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+mixin M {}
+
+/// [A<M>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<M>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: M
+                element: <testLibrary>::@mixin::M
+            expression: SimpleIdentifier
+              token: M
+              element: <testLibrary>::@mixin::M
+              staticType: null
+            element: <testLibrary>::@mixin::M
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_never() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<Never>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<Never>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: Never
+                element: Never
+            expression: SimpleIdentifier
+              token: Never
+              element: Never
+              staticType: null
+            element: Never
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_topLevelFunction() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+void foo() {}
+
+/// [A<foo>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<foo>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: foo
+                element: <testLibrary>::@function::foo
+            expression: SimpleIdentifier
+              token: foo
+              element: <testLibrary>::@function::foo
+              staticType: null
+            element: <testLibrary>::@function::foo
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+typedef B = int;
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@typeAlias::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@typeAlias::B
+              staticType: null
+            element: <testLibrary>::@typeAlias::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+/// [A<T>]
+class A<T> {}
+''');
+
+    var node = result.findNode.commentReference('A<T>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: T
+                element: #E0 T
+            expression: SimpleIdentifier
+              token: T
+              element: #E0 T
+              staticType: null
+            element: #E0 T
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeParameter_invalid_notInScope() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<T>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<T>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: T
+                element: <null>
+            expression: SimpleIdentifier
+              token: T
+              element: <null>
+              staticType: null
+            element: <null>
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_typeParameter_ofMethod() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  /// [A<U>]
+  void foo<U>() {}
+}
+''');
+
+    var node = result.findNode.commentReference('A<U>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: U
+                element: #E0 U
+            expression: SimpleIdentifier
+              token: U
+              element: #E0 U
+              staticType: null
+            element: #E0 U
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_argument_void() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+/// [A<void>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<void>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: void
+                element: <null>
+            expression: SimpleIdentifier
+              token: void
+              element: <null>
+              staticType: null
+            element: <null>
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_constructor_named_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.named();
+}
+class B {}
+
+/// [A<B>.named]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.named]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: named
+      element: <testLibrary>::@class::A::@constructor::named
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@class::A::@constructor::named
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::named
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::named
+''');
+  }
+
+  test_typeArguments_class_constructor_unnamed_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+}
+class B {}
+
+/// [A<B>.new]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.new]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: new
+      element: <testLibrary>::@class::A::@constructor::new
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: new
+      element: <testLibrary>::@class::A::@constructor::new
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::new
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::new
+''');
+  }
+
+  test_typeArguments_class_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+class B {}
+
+/// [p.A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p.A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: p
+      element: <testLibraryFragment>::@prefix::p
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: A
+      element: package:test/a.dart::@class::A
+      staticType: null
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  void foo() {}
+}
+class B {}
+
+/// [A<B>.foo]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.foo]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_qualified_onClassAndMethod() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  void foo<U>() {}
+}
+class B {}
+
+/// [A<B>.foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_qualified_onMethod() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  void foo<T>() {}
+}
+class B {}
+
+/// [A.foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A.foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_instanceMethod_unqualified() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  void foo<T>() {}
+
+  /// [foo<B>]
+  void bar() {}
+}
+class B {}
+''');
+
+    var node = result.findNode.commentReference('foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_multiple() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+class B {}
+class C {}
+
+/// [A<B, C>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B, C>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: C
+                element: <testLibrary>::@class::C
+            expression: SimpleIdentifier
+              token: C
+              element: <testLibrary>::@class::C
+              staticType: null
+            element: <testLibrary>::@class::C
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_nested() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B<T> {}
+class C {}
+
+/// [A<B<C>>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B<C>>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                typeArguments: CommentReferenceTypeArgumentList
+                  leftBracket: <
+                  arguments
+                    CommentReference
+                      components
+                        CommentReferenceComponent
+                          name: C
+                          element: <testLibrary>::@class::C
+                      expression: SimpleIdentifier
+                        token: C
+                        element: <testLibrary>::@class::C
+                        staticType: null
+                      element: <testLibrary>::@class::C
+                  rightBracket: >
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_question() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+class B {}
+
+/// [A<B>?]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>?]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+  question: ?
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  element: <testLibrary>::@class::A
+''');
+  }
+
+  test_typeArguments_class_staticMethod_qualified_importPrefix_onEach() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  static void foo<U>() {}
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+class B {}
+
+/// [p<B>.A<B>.foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p<B>.A<B>.foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: package:test/a.dart::@class::A::@method::foo
+      lookupInterface: package:test/a.dart::@class::A
+  expression: PropertyAccess
+    target: PrefixedIdentifier
+      prefix: SimpleIdentifier
+        token: p
+        element: <testLibraryFragment>::@prefix::p
+        staticType: null
+      period: .
+      identifier: SimpleIdentifier
+        token: A
+        element: package:test/a.dart::@class::A
+        staticType: null
+      element: package:test/a.dart::@class::A
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: package:test/a.dart::@class::A::@method::foo
+      staticType: null
+    staticType: null
+  element: package:test/a.dart::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_class_staticMethod_qualified_onClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static void foo() {}
+}
+class B {}
+
+/// [A<B>.foo]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>.foo]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@class::A
+    CommentReferenceComponent
+      period: .
+      name: foo
+      element: <testLibrary>::@class::A::@method::foo
+      lookupInterface: <testLibrary>::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@method::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: null
+  element: <testLibrary>::@class::A::@method::foo
+''');
+  }
+
+  test_typeArguments_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum E<T> { v }
+class B {}
+
+/// [E<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('E<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: E
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@enum::E
+  expression: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@enum::E
+    staticType: null
+  element: <testLibrary>::@enum::E
+''');
+  }
+
+  test_typeArguments_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A<T>(T it) {}
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@extensionType::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@extensionType::A
+    staticType: null
+  element: <testLibrary>::@extensionType::A
+''');
+  }
+
+  test_typeArguments_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+class B {}
+
+/// [p<B>.A]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p<B>.A]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibraryFragment>::@prefix::p
+    CommentReferenceComponent
+      period: .
+      name: A
+      element: package:test/a.dart::@class::A
+  expression: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: p
+      element: <testLibraryFragment>::@prefix::p
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: A
+      element: package:test/a.dart::@class::A
+      staticType: null
+    element: package:test/a.dart::@class::A
+    staticType: null
+  element: package:test/a.dart::@class::A
+''');
+  }
+
+  test_typeArguments_importPrefix_unqualified_invalid_ambiguousArgument() async {
+    newFile('$testPackageLibPath/a1.dart', r'''
+class A {}
+''');
+    newFile('$testPackageLibPath/a2.dart', r'''
+class A {}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'dart:math' as p;
+import 'a1.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a1.dart'.
+import 'a2.dart';
+//     ^^^^^^^^^
+// [diag.unusedImport] Unused import: 'a2.dart'.
+
+/// [p<A>]
+//     ^
+// [diag.ambiguousCommentReferenceName] The name 'A' is ambiguous because it is defined in the libraries 'package:test/a1.dart' and 'package:test/a2.dart'.
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('p<A>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: p
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: A
+                element: multiplyDefinedElement
+                  package:test/a1.dart::@class::A
+                  package:test/a2.dart::@class::A
+            expression: SimpleIdentifier
+              token: A
+              element: multiplyDefinedElement
+                package:test/a1.dart::@class::A
+                package:test/a2.dart::@class::A
+              staticType: null
+            element: multiplyDefinedElement
+              package:test/a1.dart::@class::A
+              package:test/a2.dart::@class::A
+        rightBracket: >
+      element: <testLibraryFragment>::@prefix::p
+  expression: SimpleIdentifier
+    token: p
+    element: <testLibraryFragment>::@prefix::p
+    staticType: null
+  element: <testLibraryFragment>::@prefix::p
+''');
+  }
+
+  test_typeArguments_invalid_unresolved() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <null>
+  expression: SimpleIdentifier
+    token: A
+    element: <null>
+    staticType: null
+  element: <null>
+''');
+  }
+
+  test_typeArguments_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+mixin M<T> {}
+class B {}
+
+/// [M<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('M<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: M
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@mixin::M
+  expression: SimpleIdentifier
+    token: M
+    element: <testLibrary>::@mixin::M
+    staticType: null
+  element: <testLibrary>::@mixin::M
+''');
+  }
+
+  test_typeArguments_topLevelFunction() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void foo<T>() {}
+class B {}
+
+/// [foo<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('foo<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: foo
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@function::foo
+  expression: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@function::foo
+    staticType: null
+  element: <testLibrary>::@function::foo
+''');
+  }
+
+  test_typeArguments_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A<T> = List<T>;
+class B {}
+
+/// [A<B>]
+void f() {}
+''');
+
+    var node = result.findNode.commentReference('A<B>]');
+    assertResolvedNodeText(node, r'''
+CommentReference
+  components
+    CommentReferenceComponent
+      name: A
+      typeArguments: CommentReferenceTypeArgumentList
+        leftBracket: <
+        arguments
+          CommentReference
+            components
+              CommentReferenceComponent
+                name: B
+                element: <testLibrary>::@class::B
+            expression: SimpleIdentifier
+              token: B
+              element: <testLibrary>::@class::B
+              staticType: null
+            element: <testLibrary>::@class::B
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::A
+  expression: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@typeAlias::A
+    staticType: null
+  element: <testLibrary>::@typeAlias::A
 ''');
   }
 }

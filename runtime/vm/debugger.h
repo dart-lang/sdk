@@ -367,8 +367,18 @@ class ActivationFrame : public ZoneObject {
   // to the user and can be debugged.
   bool IsDebuggable() const;
 
-  // Returns true if it is possible to rewind the debugger to this frame.
-  bool IsRewindable() const;
+#if defined(DART_DYNAMIC_MODULES)
+  // Returns true if the bytecode instruction of this interpreted frame is a
+  // pause point for single stepping: either it starts a range of the source
+  // positions table, or it is a return. Other instructions inherit the source
+  // position of the instructions before them.
+  bool IsBytecodePausePoint();
+#endif
+
+  // Returns true if it is possible to rewind the debugger to this frame. If
+  // not, and [reason] is not null, sets it to why not, one of the
+  // RewindRefusalReasons in debugger.cc.
+  bool IsRewindable(const char** reason = nullptr) const;
 
   // The context level of a frame is the context level at the
   // PC/token index of the frame. It determines the depth of the context
@@ -462,6 +472,10 @@ class ActivationFrame : public ZoneObject {
   TokenPosition token_pos_ = TokenPosition::kNoSource;
   intptr_t try_index_ = -1;
   intptr_t deopt_id_ = dart::DeoptId::kNone;
+#if defined(DART_DYNAMIC_MODULES)
+  // Computed together with token_pos_ for interpreted frames.
+  bool is_bytecode_pause_point_ = false;
+#endif
 
   intptr_t line_number_ = -1;
   intptr_t column_number_ = -1;
@@ -620,6 +634,9 @@ class GroupDebugger {
                                                CodeBreakpoint** pcbpt);
   CodePtr GetPatchedStubAddress(uword breakpoint_address);
   uint32_t GetPatchedOpcode(uword breakpoint_address);
+  // Sets [opcode] to the instruction replaced by the breakpoint at
+  // [breakpoint_address], or returns false if there is no such breakpoint.
+  bool TryGetPatchedOpcode(uword breakpoint_address, uint32_t* opcode);
 
   void RegisterBreakpointLocation(BreakpointLocation* location);
   void UnregisterBreakpointLocation(BreakpointLocation* location);
@@ -973,6 +990,12 @@ class Debugger {
 
   void RewindToFrame(intptr_t frame_index);
   void RewindToUnoptimizedFrame(StackFrame* frame, const Code& code);
+#if defined(DART_DYNAMIC_MODULES)
+  void RewindToInterpretedFrame(StackFrame* frame,
+                                const Bytecode& bytecode,
+                                bool callee_is_compiled,
+                                uword compiled_frames_end);
+#endif  // defined(DART_DYNAMIC_MODULES)
   void RewindToOptimizedFrame(StackFrame* frame,
                               const Code& code,
                               intptr_t post_deopt_frame_index);

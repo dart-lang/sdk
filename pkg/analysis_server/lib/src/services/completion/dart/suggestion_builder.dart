@@ -7,10 +7,11 @@ import 'package:analysis_server/src/handler/legacy/completion_utils.dart';
 import 'package:analysis_server/src/protocol_server.dart'
     hide Element, ElementKind;
 import 'package:analysis_server/src/protocol_server.dart' as protocol;
-import 'package:analysis_server/src/provisional/completion/dart/completion_dart.dart';
 import 'package:analysis_server/src/services/completion/dart/candidate_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/completion_location.dart';
 import 'package:analysis_server/src/services/completion/dart/completion_manager.dart';
 import 'package:analysis_server/src/services/completion/dart/dart_completion_suggestion.dart';
+import 'package:analysis_server/src/services/completion/dart/precise_relevance.dart';
 import 'package:analysis_server/src/services/completion/dart/relevance_computer.dart';
 import 'package:analysis_server/src/services/completion/dart/utilities.dart';
 import 'package:analysis_server/src/utilities/extensions/ast.dart';
@@ -22,6 +23,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dartdoc/dartdoc_directive_info.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/completion/relevance.dart';
 
 /// A container with enough information to do filtering, and if necessary
 /// build the [CompletionSuggestion] instance.
@@ -173,7 +175,7 @@ class SuggestionBuilder {
     bool suggestUnnamedAsNew = false,
     bool hasClassName = false,
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
     String? completion,
   }) {
     // If the class name is already in the text, then we don't support
@@ -230,7 +232,7 @@ class SuggestionBuilder {
     FieldElement constant,
     String completion, {
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     relevance ??= relevanceComputer.computeTopLevelRelevance2(
       constant,
@@ -256,7 +258,7 @@ class SuggestionBuilder {
     ExtensionElement extension, {
     CompletionSuggestionKind kind = CompletionSuggestionKind.INVOCATION,
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var completion = _getCompletionString(extension);
     if (completion == null) return;
@@ -287,7 +289,7 @@ class SuggestionBuilder {
     String? completion,
     String? displayString,
     required double inheritanceDistance,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     completion ??= _getCompletionString(field);
     if (completion == null) return;
@@ -337,7 +339,7 @@ class SuggestionBuilder {
   void suggestFormalParameter({
     required FormalParameterElement element,
     required int distance,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var variableType = element.type;
     var contextType = request.featureComputer.contextTypeFeature(
@@ -404,7 +406,7 @@ class SuggestionBuilder {
     GetterElement getter, {
     required double inheritanceDistance,
     bool withEnclosingName = false,
-    int? relevance,
+    PreciseRelevance? relevance,
     String? completion,
     String? displayString,
   }) {
@@ -467,7 +469,7 @@ class SuggestionBuilder {
   void suggestInterface(
     InterfaceElement element, {
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var completion = _getCompletionString(element);
     if (completion == null) return;
@@ -491,7 +493,11 @@ class SuggestionBuilder {
 
   /// Add a suggestion for a [keyword]. The [offset] is the offset from the
   /// beginning of the keyword where the cursor will be left.
-  void suggestKeyword(String keyword, {int? offset, int? relevance}) {
+  void suggestKeyword(
+    String keyword, {
+    int? offset,
+    PreciseRelevance? relevance,
+  }) {
     DartType? elementType;
     if (keyword == 'null') {
       elementType = request.featureComputer.typeProvider.nullType;
@@ -504,7 +510,7 @@ class SuggestionBuilder {
     );
     var keywordFeature = request.featureComputer.keywordFeature(
       keyword,
-      request.opType.completionLocation,
+      relevanceComputer.completionLocation,
     );
     relevance ??= relevanceComputer.computeScore(
       contextType: contextType,
@@ -513,7 +519,7 @@ class SuggestionBuilder {
     _addSuggestion(
       CompletionSuggestion(
         CompletionSuggestionKind.KEYWORD,
-        relevance,
+        relevance.truncate(),
         keyword,
         offset ?? keyword.length,
         0,
@@ -555,7 +561,7 @@ class SuggestionBuilder {
   }) {
     // TODO(brianwilkerson): This might want to use the context type rather than
     //  a fixed value.
-    var relevance = Relevance.loadLibrary;
+    var relevance = PreciseRelevance.fromInt(Relevance.loadLibrary);
     _addBuilder(
       _createCompletionSuggestionBuilder(
         function,
@@ -573,7 +579,7 @@ class SuggestionBuilder {
     LocalFunctionElement function, {
     CompletionSuggestionKind kind = CompletionSuggestionKind.INVOCATION,
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var completion = _getCompletionString(function);
     if (completion == null) return;
@@ -598,7 +604,7 @@ class SuggestionBuilder {
   void suggestLocalVariable({
     required LocalVariableElement element,
     required int distance,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var variableType = element.type;
     var contextType = request.featureComputer.contextTypeFeature(
@@ -640,7 +646,7 @@ class SuggestionBuilder {
     String? displayString,
     required CompletionSuggestionKind kind,
     required double inheritanceDistance,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     // TODO(brianwilkerson): Refactor callers so that we're passing in the type
     //  of the target (assuming we don't already have that type available via
@@ -702,7 +708,7 @@ class SuggestionBuilder {
     _addSuggestion(
       CompletionSuggestion(
         CompletionSuggestionKind.IDENTIFIER,
-        500,
+        Relevance.neutral,
         name,
         selectionOffset ?? name.length,
         0,
@@ -723,14 +729,14 @@ class SuggestionBuilder {
     required int selectionOffset,
     required String completion,
     int? replacementLength,
-    required int relevance,
+    required PreciseRelevance relevance,
   }) {
     var name = parameter.name;
     var type = parameter.type.getDisplayString();
 
     var suggestion = DartCompletionSuggestion(
       CompletionSuggestionKind.NAMED_ARGUMENT,
-      relevance,
+      relevance.truncate(),
       completion,
       selectionOffset,
       0,
@@ -871,7 +877,11 @@ class SuggestionBuilder {
   }
 
   /// Add a suggestion for a [prefix] associated with a [library].
-  void suggestPrefix(LibraryElement library, String prefix, {int? relevance}) {
+  void suggestPrefix(
+    LibraryElement library,
+    String prefix, {
+    PreciseRelevance? relevance,
+  }) {
     var elementKind = _computeElementKind(library);
     // TODO(brianwilkerson): If we are in a constant context it would be nice
     //  to promote prefixes for libraries that define constants, but that
@@ -892,7 +902,7 @@ class SuggestionBuilder {
     required RecordTypeField field,
     required String completion,
     required String displayText,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var type = field.type;
     var featureComputer = request.featureComputer;
@@ -906,7 +916,7 @@ class SuggestionBuilder {
     _addSuggestion(
       DartCompletionSuggestion(
         CompletionSuggestionKind.IDENTIFIER,
-        relevance,
+        relevance.truncate(),
         completion,
         completion.length,
         0,
@@ -927,12 +937,12 @@ class SuggestionBuilder {
     required String displayText,
     required int selectionOffset,
     required double inheritanceDistance,
-    required int relevance,
+    required PreciseRelevance relevance,
   }) {
     _addSuggestion(
       DartCompletionSuggestion(
         kind,
-        relevance,
+        relevance.truncate(),
         completion,
         selectionOffset,
         0,
@@ -953,7 +963,7 @@ class SuggestionBuilder {
     SetterElement setter, {
     required double inheritanceDistance,
     bool withEnclosingName = false,
-    int? relevance,
+    PreciseRelevance? relevance,
     String? completion,
   }) {
     var enclosingPrefix = '';
@@ -1017,7 +1027,7 @@ class SuggestionBuilder {
   void suggestStaticField(
     FieldElement element, {
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
     String? completion,
   }) {
     assert(element.isStatic);
@@ -1052,7 +1062,7 @@ class SuggestionBuilder {
       _createCompletionSuggestionBuilder(
         parameter,
         kind: CompletionSuggestionKind.IDENTIFIER,
-        relevance: Relevance.superFormalParameter,
+        relevance: PreciseRelevance.fromInt(Relevance.superFormalParameter),
         isNotImported: isNotImportedLibrary,
       ),
     );
@@ -1065,7 +1075,7 @@ class SuggestionBuilder {
     TopLevelFunctionElement function, {
     CompletionSuggestionKind kind = CompletionSuggestionKind.INVOCATION,
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var completion = _getCompletionString(function);
     if (completion == null) return;
@@ -1092,7 +1102,7 @@ class SuggestionBuilder {
   void suggestTopLevelGetter(
     GetterElement getter, {
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     assert(
       getter.enclosingElement is LibraryElement,
@@ -1145,7 +1155,7 @@ class SuggestionBuilder {
   void suggestTopLevelSetter(
     SetterElement setter, {
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     assert(
       setter.enclosingElement is LibraryElement,
@@ -1198,7 +1208,7 @@ class SuggestionBuilder {
   void suggestTopLevelVariable(
     TopLevelVariableElement variable, {
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var completion = _getCompletionString(variable);
     if (completion == null) return;
@@ -1226,7 +1236,7 @@ class SuggestionBuilder {
   void suggestTypeAlias(
     TypeAliasElement typeAlias, {
     String? prefix,
-    int? relevance,
+    PreciseRelevance? relevance,
   }) {
     var completion = _getCompletionString(typeAlias);
     if (completion == null) return;
@@ -1249,7 +1259,10 @@ class SuggestionBuilder {
   }
 
   /// Add a suggestion for a type [parameter].
-  void suggestTypeParameter(TypeParameterElement parameter, {int? relevance}) {
+  void suggestTypeParameter(
+    TypeParameterElement parameter, {
+    PreciseRelevance? relevance,
+  }) {
     var elementKind = _computeElementKind(parameter);
     var isConstant = _preferConstants
         ? request.featureComputer.isConstantFeature(parameter)
@@ -1276,7 +1289,7 @@ class SuggestionBuilder {
     _addSuggestion(
       CompletionSuggestion(
         CompletionSuggestionKind.IMPORT,
-        relevance,
+        relevance.truncate(),
         uri,
         uri.length,
         0,
@@ -1344,20 +1357,26 @@ class SuggestionBuilder {
   /// Compute the value of the _element kind_ feature for the given [element] in
   /// the completion context.
   double _computeElementKind(Element element, {double? distance}) {
-    var location = request.opType.completionLocation;
+    var location = relevanceComputer.completionLocation;
     var elementKind = request.featureComputer.elementKindFeature(
       element,
       location,
       distance: distance,
     );
-    if (elementKind < 0.0) {
+    if (listener case var listener? when elementKind == 0.0) {
       if (location == null) {
-        listener?.missingCompletionLocationAt(
+        listener.missingCompletionLocationAt(
           request.target.containingNode,
           request.target.entity!,
         );
+      } else if (request.featureComputer.elementKindRelevanceFor(location)
+          case var locationTable?) {
+        var kind = request.featureComputer.computeElementKind2(element);
+        if (locationTable[kind] == null) {
+          listener.missingElementKindEntryFor(location, kind);
+        }
       } else {
-        listener?.missingElementKindTableFor(location);
+        listener.missingElementKindTableFor(location);
       }
     }
     return elementKind;
@@ -1392,7 +1411,7 @@ class SuggestionBuilder {
     String? completion,
     String? displayString,
     required CompletionSuggestionKind kind,
-    required int relevance,
+    required PreciseRelevance relevance,
     required bool isNotImported,
     String? prefix,
   }) {
@@ -1410,7 +1429,7 @@ class SuggestionBuilder {
       suggestionBuilder: this,
       kind: kind,
       completion: completion,
-      relevance: relevance,
+      relevance: relevance.truncate(),
       libraryUriStr: libraryUriStr,
       requiredImports: requiredImports,
       isNotImported: isNotImported,
@@ -1601,8 +1620,17 @@ abstract class SuggestionListener {
   );
 
   /// Invoked when an element kind feature cannot be produced because there is
-  /// no `elementKindRelevance` table associated with the [completionLocation].
-  void missingElementKindTableFor(String completionLocation);
+  /// no entry for [elementKind] in the active element kind relevance table
+  /// associated with the [completionLocation].
+  void missingElementKindEntryFor(
+    CompletionLocation completionLocation,
+    protocol.ElementKind elementKind,
+  );
+
+  /// Invoked when an element kind feature cannot be produced because there is
+  /// no active element kind relevance table associated with the
+  /// [completionLocation].
+  void missingElementKindTableFor(CompletionLocation completionLocation);
 }
 
 /// [CompletionSuggestionBuilder] that is based on a [CompletionSuggestion].

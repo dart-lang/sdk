@@ -21,6 +21,15 @@ enum MemoryOrder {
   acquireRelease,
 }
 
+/// Storage type of an unboxed field value in memory.
+enum FieldStorageType {
+  /// Unsigned 32-bit integer.
+  uint32,
+
+  /// 64-bit integer or pointer.
+  int64,
+}
+
 /// Computes layout of Dart objects (field offsets and instance size).
 class ObjectLayout {
   final VMOffsets vmOffsets;
@@ -41,6 +50,9 @@ class ObjectLayout {
 
   /// Fields stored as unboxed values.
   final Set<CField> _unboxedFields = {};
+
+  /// Storage type of unboxed fields (if not [FieldStorageType.int64]).
+  final Map<CField, FieldStorageType> _fieldStorageType = {};
 
   /// Field memory order (if not relaxed).
   final Map<CField, MemoryOrder> _fieldMemoryOrder = {};
@@ -82,6 +94,11 @@ class ObjectLayout {
   bool isUnboxedField(CField field) {
     // TODO: support unboxed Dart fields.
     return _unboxedFields.contains(field);
+  }
+
+  FieldStorageType getFieldStorageType(CField field) {
+    assert(isUnboxedField(field));
+    return _fieldStorageType[field] ?? FieldStorageType.int64;
   }
 
   MemoryOrder getFieldMemoryOrder(CField field) {
@@ -157,8 +174,10 @@ class ObjectLayout {
     int? offset, {
     bool isFinal = false,
     bool isUnboxed = false,
+    FieldStorageType? storageType,
     MemoryOrder memoryOrder = .relaxed,
   }) {
+    assert(isUnboxed || storageType == null);
     final fieldNode = isFinal
         ? ast.Field.immutable(ast.Name(name), type: type, fileUri: ast.dummyUri)
         : ast.Field.mutable(ast.Name(name), type: type, fileUri: ast.dummyUri);
@@ -169,6 +188,9 @@ class ObjectLayout {
     }
     if (isUnboxed) {
       _unboxedFields.add(field);
+      if (storageType != null && storageType != .int64) {
+        _fieldStorageType[field] = storageType;
+      }
     }
     if (memoryOrder != .relaxed) {
       _fieldMemoryOrder[field] = memoryOrder;
@@ -195,6 +217,10 @@ class ObjectLayout {
     'dart:core',
     '_Closure',
   );
+  late final ast.Class _recordClass = _libraryIndex.getClass(
+    'dart:core',
+    '_Record',
+  );
   late final ast.Class _abstractTypeClass = _libraryIndex.getClass(
     'dart:core',
     '_AbstractType',
@@ -210,6 +236,10 @@ class ObjectLayout {
   late final ast.Class _finalizerImplClass = _libraryIndex.getClass(
     'dart:core',
     '_FinalizerImpl',
+  );
+  late final ast.Class _expandoClass = _libraryIndex.getClass(
+    'dart:core',
+    'Expando',
   );
   late final ast.Class _linkedHashBaseClass = _libraryIndex.getClass(
     'dart:_compact_hash',
@@ -238,6 +268,14 @@ class ObjectLayout {
   late final ast.Class _sendPortClass = _libraryIndex.getClass(
     'dart:isolate',
     'SendPort',
+  );
+  late final ast.Class _ffiPointerClass = _libraryIndex.getClass(
+    'dart:ffi',
+    'Pointer',
+  );
+  late final ast.Class _nativeFinalizerClass = _libraryIndex.getClass(
+    'dart:ffi',
+    '_NativeFinalizer',
   );
   // Synthetic common base class for all typed data lists and ffi Pointer.
   late final ast.Class _pointerBaseClass = ast.Class(
@@ -277,6 +315,14 @@ class ObjectLayout {
     _coreTypes.intNonNullableRawType,
     vmOffsets.String_length_offset,
     isFinal: true,
+  );
+  late final CField StringBase_hash = _createBuiltinField(
+    _stringBaseClass,
+    'hash',
+    _coreTypes.intNonNullableRawType,
+    vmOffsets.String_hash_offset,
+    isUnboxed: true,
+    storageType: .uint32,
   );
   late final CField Array_length = _createBuiltinField(
     _arrayClass,
@@ -320,6 +366,13 @@ class ObjectLayout {
     'hash',
     _coreTypes.intNonNullableRawType,
     vmOffsets.Closure_hash_offset,
+  );
+  late final CField Record_shape = _createBuiltinField(
+    _recordClass,
+    'shape',
+    _coreTypes.intNonNullableRawType,
+    vmOffsets.Record_shape_offset,
+    isFinal: true,
   );
   late final CField AbstractType_hash = _createBuiltinField(
     _abstractTypeClass,
@@ -399,6 +452,28 @@ class ObjectLayout {
     ),
     vmOffsets.FinalizerBase_all_entries_offset,
   );
+  late final CField FinalizerBase_detachments = _createBuiltinField(
+    _finalizerBaseClass,
+    'detachments',
+    ast.InterfaceType(
+      _expandoClass,
+      .nullable,
+      ast.DartTypeList(
+        ast.InterfaceType(
+          _coreTypes.setClass,
+          .nonNullable,
+          ast.DartTypeList(_coreTypes.nonNullableRawType(_finalizerEntryClass)),
+        ),
+      ),
+    ),
+    vmOffsets.FinalizerBase_detachments_offset,
+  );
+  late final CField FinalizerBase_entriesCollected = _createBuiltinField(
+    _finalizerBaseClass,
+    'entriesCollected',
+    _coreTypes.nullableRawType(_finalizerEntryClass),
+    vmOffsets.FinalizerBase_entries_collected_offset,
+  );
   late final CField FinalizerEntry_value = _createBuiltinField(
     _finalizerEntryClass,
     'value',
@@ -423,11 +498,18 @@ class ObjectLayout {
     _coreTypes.nonNullableRawType(_finalizerBaseClass),
     vmOffsets.FinalizerEntry_finalizer_offset,
   );
+  late final CField FinalizerEntry_next = _createBuiltinField(
+    _finalizerEntryClass,
+    'next',
+    _coreTypes.nullableRawType(_finalizerEntryClass),
+    vmOffsets.FinalizerEntry_next_offset,
+  );
   late final CField FinalizerEntry_externalSize = _createBuiltinField(
     _finalizerEntryClass,
     'externalSize',
     _coreTypes.intNonNullableRawType, // intptr_t
     vmOffsets.FinalizerEntry_external_size_offset,
+    isUnboxed: true,
   );
 
   // dart:async
@@ -507,6 +589,14 @@ class ObjectLayout {
     isFinal: true,
   );
 
+  // dart:ffi
+  late final CField NativeFinalizer_callback = _createBuiltinField(
+    _nativeFinalizerClass,
+    'callback',
+    _coreTypes.nonNullableRawType(_ffiPointerClass),
+    vmOffsets.NativeFinalizer_callback_offset,
+  );
+
   // External non-Dart fields.
   late final ast.Class _threadClass = ast.Class(
     name: '#Thread',
@@ -571,6 +661,31 @@ class ObjectLayout {
     'finalizers',
     _coreTypes.listNullableRawType,
     vmOffsets.Isolate_finalizers_offset,
+  );
+  late final ast.Class _isolateGroupClass = ast.Class(
+    name: '#IsolateGroup',
+    supertype: ast.Supertype(_coreTypes.objectClass, ast.DartTypeList.empty),
+    fileUri: ast.dummyUri,
+  )..parent = _vmLibrary;
+  late final CField IsolateGroup_objectStore = _createBuiltinField(
+    _isolateGroupClass,
+    'objectStore',
+    _coreTypes.intNonNullableRawType, // Address.
+    vmOffsets.IsolateGroup_object_store_offset,
+    isUnboxed: true,
+    isFinal: true,
+  );
+  late final ast.Class _objectStoreClass = ast.Class(
+    name: '#ObjectStore',
+    supertype: ast.Supertype(_coreTypes.objectClass, ast.DartTypeList.empty),
+    fileUri: ast.dummyUri,
+  )..parent = _vmLibrary;
+  late final CField ObjectStore_recordFieldNames = _createBuiltinField(
+    _objectStoreClass,
+    'recordFieldNames',
+    _coreTypes.nonNullableRawType(_arrayClass),
+    vmOffsets.ObjectStore_record_field_names_offset,
+    memoryOrder: .acquireRelease,
   );
   late final ast.Class _timelineStreamClass = ast.Class(
     name: '#TimelineStream',
@@ -644,6 +759,7 @@ class ObjectLayout {
       vmOffsets.Pointer_InstanceSize,
       vmOffsets.Pointer_type_arguments_offset,
     ),
+    '_NativeFinalizer': vmOffsets.NativeFinalizer_InstanceSize,
   };
 
   late final Map<String, Object> _dartNativewrappersInstanceLayout = {

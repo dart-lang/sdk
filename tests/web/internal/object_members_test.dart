@@ -2,6 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// dart2jsOptions=--deprecated-js-interop
+// ddcOptions=--deprecated-js-interop
+
 // Make sure `Object` methods work as expected with `dart:html` and interop
 // types. The expectations here aren't guarantees that they should work a
 // particular way, but rather a way to monitor regressions/changes.
@@ -20,6 +23,15 @@ const isDart2JS = const bool.fromEnvironment('dart.library._dart2js_only');
 @JS()
 external void eval(String code);
 
+@JS('Reflect.ownKeys')
+external List<Object?> ownKeys(Object o);
+
+@JS('Object.freeze')
+external JSClass freeze(JSClass o);
+
+@JS()
+external Object get jsFunction;
+
 @JS()
 class JSClass {
   external JSClass();
@@ -28,6 +40,7 @@ class JSClass {
 void main() {
   eval(r'''
     function JSClass() {}
+    function jsFunction() {}
   ''');
 
   // `dart:html` type.
@@ -70,14 +83,28 @@ void main() {
   var js = JSClass();
   expect(js == js, true);
   expect(js == JSClass(), false);
+  // Like `dart:html` types, interop objects should get a random hash for each
+  // new instance.
   hashCode = js.hashCode;
-  if (isDart2JS) {
-    // DDC adds a random hash code to the object (should use a weak map), but
-    // dart2js returns 0 for all `LegacyJavaScriptObject`s.
-    // TODO(srujzs): Modify this once interop has random hash codes.
-    expect(hashCode, 0);
-  }
   expect(hashCode, js.hashCode);
+  attempts = 0;
+  while (js.hashCode == hashCode && attempts < maxAttempts) {
+    js = JSClass();
+    attempts++;
+  }
+  expect(attempts > 0 && attempts != maxAttempts, isTrue);
+  expect(js.hashCode, js.hashCode);
+  // Interop hash codes are stored in a `WeakMap` rather than as a property on
+  // the object, so the object isn't modified and hash codes work for frozen
+  // objects.
+  expect(ownKeys(js).length, 0);
+  final frozen = freeze(JSClass());
+  expect(frozen.hashCode, frozen.hashCode);
+  // JS functions should also get a random hash code that is not stored as a
+  // property.
+  final jsFunctionKeys = ownKeys(jsFunction).length;
+  expect(jsFunction.hashCode, jsFunction.hashCode);
+  expect(ownKeys(jsFunction).length, jsFunctionKeys);
   expect(js.toString, isNotNull);
   // Should forward to underlying `toString` call.
   expect(js.toString(), '[object Object]');

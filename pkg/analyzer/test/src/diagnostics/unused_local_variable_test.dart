@@ -553,7 +553,7 @@ class A {
 
   test_variableDeclarationStatement_isInvoked() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef Foo();
+typedef Foo = Function();
 main() {
   Foo foo = () {};
   foo();
@@ -563,7 +563,7 @@ main() {
 
   test_variableDeclarationStatement_isNullAssigned() async {
     await resolveTestCodeWithDiagnostics(r'''
-typedef Foo();
+typedef Foo = Function();
 main() {
   var v;
   v ??= doSomething();

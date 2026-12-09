@@ -7,6 +7,7 @@ import 'package:cfg/front_end/computed_scopes.dart';
 import 'package:cfg/ir/ssa_computation.dart';
 import 'package:cfg/passes/constant_propagation.dart';
 import 'package:cfg/passes/control_flow_optimizations.dart';
+import 'package:cfg/passes/dead_code_elimination.dart';
 import 'package:cfg/passes/pass.dart';
 import 'package:cfg/passes/simplification.dart';
 import 'package:cfg/passes/value_numbering.dart';
@@ -121,6 +122,7 @@ class CfgMemberCodeGenerator implements CodeGenerator {
       SSAComputation(),
       ValueNumbering(simplification: Simplification()),
       ConstantPropagation(),
+      DeadCodeElimination(),
       LowerIrreducibleControlFlow(),
       ControlFlowOptimizations(),
     ]);

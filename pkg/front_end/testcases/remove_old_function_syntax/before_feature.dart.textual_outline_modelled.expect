@@ -1,0 +1,26 @@
+// @dart = 3.14
+
+class A {
+  A(int this.f(String s));
+  int Function(String)? f;
+}
+
+class B extends A {
+  B(int super.f(String s));
+}
+
+class C(final int g(String s));
+
+main() {}
+
+typedef T F3<T>(T t);
+
+typedef int F2(String s);
+
+typedef void F1();
+
+void f(F1 f1, F2 f2, F3<int> f3) {}
+
+void optionalNamed({int g(String s)?}) {}
+
+void requiredPositional(int g(String s)) {}

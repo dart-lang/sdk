@@ -82,6 +82,25 @@ class ForwardPointersVisitor : public ObjectPointerVisitor {
         thread_(thread),
         visiting_object_(nullptr) {}
 
+  void VisitTypedDataViewPointers(TypedDataViewPtr view,
+                                  CompressedObjectPtr* first,
+                                  CompressedObjectPtr* last) override {
+    ObjectPtr old_backing = view->untag()->typed_data();
+    VisitCompressedPointers(view->heap_base(), first, last);
+    ObjectPtr new_backing = view->untag()->typed_data();
+
+    // If the backing store was forwarded then |data_| still points into the
+    // old one. This happens when reversing an aborted scavenge: views visited
+    // by the scavenger point into to-space copies which are about to be
+    // discarded.
+    //
+    // Unlike the scavenger and the compactor we can look at the new backing
+    // store here: it is a fully formed object and not a forwarding corpse.
+    if (old_backing != new_backing) {
+      view->untag()->RecomputeDataField();
+    }
+  }
+
   void VisitPointers(ObjectPtr* first, ObjectPtr* last) override {
     for (ObjectPtr* p = first; p <= last; p++) {
       ObjectPtr old_target = *p;

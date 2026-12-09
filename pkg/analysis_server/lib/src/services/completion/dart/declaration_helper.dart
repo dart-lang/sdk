@@ -191,7 +191,7 @@ class DeclarationHelper {
     );
     _addConstructors(library, importData);
     if (!skipImports) {
-      _addImportedConstructors(library);
+      _addImportedConstructors(request.libraryFragment);
       _recordOperation(ConstructorsOperation(declarationHelper: this));
     }
   }
@@ -234,7 +234,7 @@ class DeclarationHelper {
 
   /// Add suggestions for declarations through [prefixElement].
   void addDeclarationsThroughImportPrefix(PrefixElement prefixElement) {
-    for (var importElement in prefixElement.imports) {
+    for (var importElement in _importsThroughPrefix(prefixElement)) {
       var importedLibrary = importElement.importedLibrary;
       if (importedLibrary == null) {
         continue;
@@ -351,8 +351,10 @@ class DeclarationHelper {
   }
 
   void addImportPrefixes() {
-    var library = request.libraryElement;
-    for (var element in library.firstFragment.libraryImports) {
+    var libraryImports = request.libraryFragment.withEnclosing2.expand(
+      (fragment) => fragment.libraryImports,
+    );
+    for (var element in libraryImports) {
       var importPrefix = element.prefix;
       if (importPrefix == null) {
         continue;
@@ -805,6 +807,7 @@ class DeclarationHelper {
     required LibraryElement library,
     required Namespace namespace,
     required String? prefix,
+    bool Function(Element element)? isShadowed,
   }) {
     var importData = ImportData(
       libraryUri: library.uri,
@@ -812,6 +815,9 @@ class DeclarationHelper {
       isNotImported: false,
     );
     for (var element in namespace.definedNames2.values) {
+      if (isShadowed != null && isShadowed(element)) {
+        continue;
+      }
       if (!visibilityTracker.isVisible(
         element: element,
         importData: importData,
@@ -1018,17 +1024,35 @@ class DeclarationHelper {
   }
 
   /// Adds suggestions for any constructors that are imported into the
-  /// [library].
-  void _addImportedConstructors(LibraryElement library) {
-    for (var importElement in library.firstFragment.libraryImports) {
+  /// [libraryFragment] or the fragments enclosing it.
+  void _addImportedConstructors(LibraryFragment libraryFragment) {
+    var libraryImports = libraryFragment.withEnclosing2.expand(
+      (fragment) => fragment.libraryImports,
+    );
+    var scope = libraryFragment.scope;
+    for (var importElement in libraryImports) {
       var importedLibrary = importElement.importedLibrary;
-      if (importedLibrary != null) {
-        _addConstructorsImportedFrom(
-          library: importedLibrary,
-          namespace: importElement.namespace,
-          prefix: importElement.prefix?.element.name,
-        );
+      if (importedLibrary == null) {
+        continue;
       }
+      var prefix = importElement.prefix?.element;
+      if (prefix != null) {
+        // A part's own prefix or declaration can shadow the prefix of an
+        // import in an enclosing fragment.
+        var visible = scope.lookup(prefix.name!).getter;
+        if (visible is! PrefixElement ||
+            !_importsThroughPrefix(visible).contains(importElement)) {
+          continue;
+        }
+      }
+      _addConstructorsImportedFrom(
+        library: importedLibrary,
+        namespace: importElement.namespace,
+        prefix: prefix?.name,
+        isShadowed: prefix == null
+            ? (element) => scope.lookup(element.name!).getter != element
+            : null,
+      );
     }
   }
 
@@ -1214,6 +1238,11 @@ class DeclarationHelper {
   /// Suggestions for setters will only be added if [includeSetters] is `true`.
   ///
   /// If [onlySuper] is `true`, only valid super members will be suggested.
+  ///
+  /// If [useReferencingInterface] is `false`, `referencingInterface` is left
+  /// `null` so suggested members are not scored with an inheritance distance
+  /// relative to [type] (for example, when suggesting `Object` members on a
+  /// non-interface type).
   void _addInstanceMembers({
     required InterfaceType type,
     required Set<String> excludedGetters,
@@ -1222,6 +1251,7 @@ class DeclarationHelper {
     bool isKeywordNeeded = false,
     bool isTypeNeeded = false,
     bool onlySuper = false,
+    bool useReferencingInterface = true,
   }) {
     var map = onlySuper ? type.inheritedConcreteMembers : type.interfaceMembers;
 
@@ -1234,7 +1264,9 @@ class DeclarationHelper {
             .add(member);
       }
     }
-    var referencingInterface = _referencingInterfaceFor(type.element);
+    var referencingInterface = useReferencingInterface
+        ? _referencingInterfaceFor(type.element)
+        : null;
     for (var entry in membersByName.entries) {
       var members = entry.value;
       var member = _bestMember(members);
@@ -1450,13 +1482,19 @@ class DeclarationHelper {
     return currentNode;
   }
 
-  /// Adds suggestions for the instance members declared on `Object`.
+  /// Adds suggestions for the instance members declared on `Object` when
+  /// completing on a non-interface type (such as a record, function, or
+  /// `dynamic`).
+  ///
+  /// Sets `useReferencingInterface: false` so `Object`'s members are not
+  /// treated as direct (distance-0) members of the receiver.
   void _addMembersOfDartCoreObject() {
     _addInstanceMembers(
       type: request.objectType,
       excludedGetters: const {},
       includeMethods: true,
       includeSetters: true,
+      useReferencingInterface: false,
     );
   }
 
@@ -1903,6 +1941,40 @@ class DeclarationHelper {
       }
     }
     return null;
+  }
+
+  /// Returns the imports whose declarations are reachable through
+  /// [prefixElement] in the current file.
+  ///
+  /// With enhanced parts, a non-deferred prefix in a part file extends a
+  /// non-deferred prefix with the same name in its parent files.
+  List<LibraryImport> _importsThroughPrefix(PrefixElement prefixElement) {
+    var result = [...prefixElement.imports];
+    if (result.any((import) => import.prefix!.isDeferred)) {
+      return result;
+    }
+    var name = prefixElement.name;
+    var reachedPrefixFile = false;
+    for (var fragment in request.libraryFragment.withEnclosing2) {
+      var imports = [
+        for (var import in fragment.libraryImports)
+          if (import.prefix?.element.name == name) import,
+      ];
+      if (!reachedPrefixFile) {
+        reachedPrefixFile = imports.any(
+          (import) => import.prefix?.element == prefixElement,
+        );
+        continue;
+      }
+      if (imports.isEmpty) {
+        continue;
+      }
+      if (imports.any((import) => import.prefix!.isDeferred)) {
+        break;
+      }
+      result.addAll(imports);
+    }
+    return result;
   }
 
   /// Returns `true` if the [identifier] is a wildcard (a single `_`).
@@ -2374,10 +2446,12 @@ class DeclarationHelper {
       if (_isWildcard(element.name)) return;
       var matcherScore = state.matcher.score(element.displayName);
       if (matcherScore != -1) {
+        var distance = _variableDistance++;
         if (_matchesContextType(element) && !preferNonInvocation) {
           var suggestion = LocalFunctionSuggestion(
             kind: .IDENTIFIER,
             element: element,
+            distance: distance,
             matcherScore: matcherScore,
           );
           collector.addSuggestion(suggestion);
@@ -2385,6 +2459,7 @@ class DeclarationHelper {
         var suggestion = LocalFunctionSuggestion(
           kind: _executableSuggestionKind,
           element: element,
+          distance: distance,
           matcherScore: matcherScore,
         );
         collector.addSuggestion(suggestion);

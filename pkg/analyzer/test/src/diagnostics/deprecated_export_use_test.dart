@@ -123,6 +123,39 @@ void f(A a) {}
 ''');
   }
 
+  test_deprecated_class_twoDeprecatedExports() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+library;
+
+@deprecated
+export 'a.dart';
+
+class B {}
+''');
+
+    newFile('$testPackageLibPath/c.dart', r'''
+library;
+
+@deprecated
+export 'a.dart';
+
+class C {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'b.dart';
+import 'c.dart';
+
+void f(A a, B b, C c) {}
+//     ^
+// [diag.deprecatedExportUse] The ability to import 'A' indirectly is deprecated.
+''');
+  }
+
   test_deprecated_function() async {
     newFile('$testPackageLibPath/a.dart', r'''
 void foo() {}
@@ -367,6 +400,28 @@ class B {}
     await resolveTestCodeWithDiagnostics(r'''
 import 'a.dart';
 import 'b.dart';
+
+void f(A a, B b) {}
+''');
+  }
+
+  test_notDeprecated_class_hasDirectImport_afterDeprecated() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+library;
+
+@deprecated
+export 'a.dart';
+
+class B {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'b.dart';
+import 'a.dart';
 
 void f(A a, B b) {}
 ''');

@@ -10,14 +10,15 @@ import 'dart:typed_data';
 import 'package:_fe_analyzer_shared/src/scanner/characters.dart';
 import 'package:analyzer/src/dart/analysis/byte_store.dart';
 import 'package:analyzer/src/dart/analysis/xxh64.dart';
+import 'package:analyzer/src/generated/engine.dart';
 import 'package:meta/meta.dart';
+import 'package:path/path.dart' as pkg_path;
 
 /// Byte offset of the checksum field in the file header.
 @visibleForTesting
 const int headerChecksumOffset = _Header._headerChecksumOffset;
 
 /// Size in bytes of every physical page in the store.
-@visibleForTesting
 const int pageSize = 1024;
 
 const _FilePageIndex _allocationBitmapFirstPageIndex = _FilePageIndex(3);
@@ -25,6 +26,9 @@ const _FilePageIndex _allocationBitmapFirstPageIndex = _FilePageIndex(3);
 /// The number of entries to evict from a single table chunk (page) when
 /// it becomes full.
 const int _bucketEvictionCount = 16;
+
+/// The extension of the files created by [SingleFileByteStore.inDirectory].
+const String _cacheFileExtension = '.bin';
 
 /// The number of data pages represented by one allocation bitmap chunk.
 const int _dataPagesPerAllocationChunk = pageSize * 8;
@@ -151,7 +155,7 @@ class FileStorage implements Storage {
 /// contains one allocation bit for each of `8192` data pages. Selector bit `i`
 /// chooses slot 0 or 1 of allocation chunk `i`. A set allocation bit means
 /// allocated. Bits are numbered least significant first. Data page numbers
-/// start at zero in the data area; bitmap bits beyond [_dataPageCount] are
+/// start at zero in the data area; bitmap bits beyond [dataPageCount] are
 /// unused.
 ///
 /// The following selector bits choose slots of hash table pages. Each table
@@ -178,15 +182,20 @@ class FileStorage implements Storage {
 /// the cache, discarding all table entries, data page allocations, etc.
 ///
 /// The storage constructor leaves ownership with the caller;
-/// [SingleFileByteStore.file] owns its file until [close]. This instance is the
-/// only byte store in its process accessing the file. Multiple processes can
-/// keep live instances:
+/// [SingleFileByteStore.inDirectory] owns its file until [close] or a storage
+/// failure, see [storageFailure]. This instance
+/// is the only byte store in its process accessing the file. Multiple processes
+/// can keep live instances:
 /// committed reads, commits, and recovery hold exclusive storage access and
 /// reread the header and invalidate metadata when its commit ID changes. Pending
 /// values are private to each instance; the last committed batch wins for a key.
 ///
-/// After an I/O error, close and reopen the file before further operations; an
-/// error during publication can mean either the old or new state was committed.
+/// A [FileSystemException] from storage after construction, such as a full
+/// disk, disables this instance instead of propagating, see [storageFailure].
+/// A cache is an optimization, so its clients should keep working without it,
+/// and the instance cannot continue safely: an error during publication can
+/// mean that either the old or the new state was committed, and in-memory state
+/// may disagree with storage. A new instance recovers from the valid header.
 class SingleFileByteStore implements ByteStore {
   /// Counter for published transactions and newly initialized stores.
   /// A random high word and time-seeded low word make uniqueness across isolates
@@ -197,16 +206,28 @@ class SingleFileByteStore implements ByteStore {
 
   final _BufferPool _bufferPool;
 
-  /// The file owned by this store, which is closed on [close].
+  /// The file owned by this store, which is closed on [close] or a storage
+  /// failure, and then set to `null`.
   ///
-  /// This is only set if the store was created via [SingleFileByteStore.file].
-  /// If the store was created via [SingleFileByteStore.new], this is `null` and
-  /// the caller is responsible for closing their own file.
+  /// This is only set if the store was created via
+  /// [SingleFileByteStore.inDirectory]. If the store was created via
+  /// [SingleFileByteStore.new], this is `null` and the caller is responsible
+  /// for closing their own file.
   RandomAccessFile? _ownedFile;
+
+  /// See [filePath].
+  String? _filePath;
+
   bool _closed = false;
+
+  /// See [storageFailure].
+  FileSystemException? _storageFailure;
 
   /// The committed state represented by cached metadata pages.
   int? _cachedCommitId;
+
+  /// See [freeDataPageCount]. Set by the constructor, under the lock.
+  late int _freeDataPageCount;
 
   /// Approximate process-local recency, indexed by table slot.
   ///
@@ -232,7 +253,7 @@ class SingleFileByteStore implements ByteStore {
   /// Largest value that fits in otherwise empty storage for every valid key,
   /// accounting for its first page and overflow metadata pages.
   late final int maxValueLength = _ValueHeader.maximumValueLength(
-    _dataPageCount,
+    dataPageCount,
   );
 
   /// Latest value queued for each key, owned by this store.
@@ -242,8 +263,14 @@ class SingleFileByteStore implements ByteStore {
   int _pendingValueBytes = 0;
 
   /// Cumulative statistics for this instance.
-  @visibleForTesting
   final _Statistics statistics = ._();
+
+  /// Called after each [flush] that had pending values, with their total bytes
+  /// and the duration of the flush, including waiting for the lock.
+  ///
+  /// Flushes happen both when [flush] is invoked, and inside [putGet] when
+  /// pending values reach a limit, so this is the only way to observe all.
+  void Function(int valueBytes, Duration elapsed)? onFlush;
 
   /// Flush the queue when its values reach this many bytes.
   /// A single larger value is committed immediately.
@@ -324,7 +351,7 @@ class SingleFileByteStore implements ByteStore {
       _maxTableSlotCountLog2,
       'tableSlotCountLog2',
     );
-    if (_dataPageCount <= 0) {
+    if (dataPageCount <= 0) {
       throw ArgumentError(
         'The table and allocation metadata must fit in the file',
       );
@@ -334,42 +361,103 @@ class SingleFileByteStore implements ByteStore {
     _withExclusiveAccess((_) {});
   }
 
-  /// Opens or creates the cache at [path], owning its file until [close].
+  /// Opens or creates the cache in [directoryPath], owning its file until
+  /// [close]. The file is closed if initialization fails.
+  ///
+  /// The file name encodes the format version and every configuration value
+  /// that the header must match, so stores with incompatible configurations
+  /// never share a file. Otherwise, two processes with different
+  /// configurations, such as two SDK versions running at the same time, would
+  /// reset the file on almost every access by the other.
+  ///
+  /// Other cache files in [directoryPath] that were not modified for
+  /// [staleFileAge] are deleted, so that configurations that are no longer
+  /// used do not keep their disk space forever. Opening a file and committing
+  /// to it update its modification time, so files that are still in use are
+  /// kept. The directory must exist; it is shared only with other stores
+  /// opened by this method.
   ///
   /// Uses the same configuration and recovery rules as [SingleFileByteStore].
-  /// The file is closed if initialization fails. The parent directory must exist.
-  factory file(
-    String path, {
+  factory inDirectory(
+    String directoryPath, {
     required int filePageCountLog2,
     required int tableSlotCountLog2,
     required int bufferPoolCapacityLog2,
     required int maxPendingValueBytes,
     required int maxPendingEntryCount,
+    Duration staleFileAge = const Duration(days: 30),
   }) {
+    // Stores that would reject each other's valid header must use different
+    // files, so encode the format version and everything that
+    // `_readCompatibleHeader` compares, directly or via derived values.
+    var fileName =
+        'v${_Header._formatVersion}'
+        '-page$pageSize'
+        '-file$filePageCountLog2'
+        '-table$tableSlotCountLog2'
+        '$_cacheFileExtension';
+    var path = pkg_path.join(directoryPath, fileName);
+
     var file = File(path).openSync(mode: FileMode.append);
+    SingleFileByteStore store;
     try {
-      return SingleFileByteStore(
+      store = SingleFileByteStore(
         FileStorage(file),
         filePageCountLog2: filePageCountLog2,
         tableSlotCountLog2: tableSlotCountLog2,
         bufferPoolCapacityLog2: bufferPoolCapacityLog2,
         maxPendingValueBytes: maxPendingValueBytes,
         maxPendingEntryCount: maxPendingEntryCount,
-      ).._ownedFile = file;
+      );
+      store._ownedFile = file;
+      store._filePath = file.path;
     } catch (_) {
       file.closeSync();
       rethrow;
     }
+
+    // A store that is only read does not commit, so mark the file as used.
+    var now = DateTime.now();
+    try {
+      File(path).setLastModifiedSync(now);
+    } on FileSystemException catch (_) {}
+
+    _deleteStaleFiles(
+      Directory(directoryPath),
+      keep: fileName,
+      modifiedBefore: now.subtract(staleFileAge),
+    );
+    return store;
   }
 
-  /// The path opened by [SingleFileByteStore.file], or null if storage was
-  /// supplied by constructing this object using the [SingleFileByteStore.new]
-  /// constructor.
-  String? get filePath => _ownedFile?.path;
+  /// The number of pages in the data area, which holds the values.
+  int get dataPageCount => _filePageCount - _dataAreaFirstPageIndex.value;
+
+  /// The path opened by [SingleFileByteStore.inDirectory], or null if storage
+  /// was supplied by constructing this object using the
+  /// [SingleFileByteStore.new] constructor. Still available after the file
+  /// is closed.
+  String? get filePath => _filePath;
+
+  /// The number of free pages in the data area, as of the last header that
+  /// this instance read or wrote. Other instances sharing the storage may have
+  /// changed it since.
+  int get freeDataPageCount => _freeDataPageCount;
 
   int get pendingEntryCount => _pendingValues.length;
 
   int get pendingValueBytes => _pendingValueBytes;
+
+  /// The first storage failure after construction, or null if none.
+  ///
+  /// Once set, this store discards its pending values and no longer accesses
+  /// storage: [get] and [tableBucketEntryCounts] return null, [putGet] does
+  /// not queue values, and [flush] does nothing. The file owned by this store,
+  /// if any, is closed immediately, which releases its lock, and the disk
+  /// space if the file was deleted. The failure is logged to the
+  /// instrumentation service. Failures while constructing the store still
+  /// propagate.
+  FileSystemException? get storageFailure => _storageFailure;
 
   int get tableSlotCount => 1 << _tableSlotCountLog2;
 
@@ -382,8 +470,6 @@ class SingleFileByteStore implements ByteStore {
       _allocationBitmapFirstPageIndex +
       2 * _allocationBitmapChunkCount +
       2 * _tablePageCount;
-
-  int get _dataPageCount => _filePageCount - _dataAreaFirstPageIndex.value;
 
   /// Total physical pages in the file, including metadata.
   int get _filePageCount => 1 << _filePageCountLog2;
@@ -404,13 +490,20 @@ class SingleFileByteStore implements ByteStore {
   /// Caller-owned storage remains open. Even if flushing fails, the owned file
   /// is closed and this store cannot be used again. Further calls to [close] do
   /// nothing; [get], [putGet], and [flush] throw [StateError] after closing.
+  ///
+  /// A failure to close the owned file is recorded as [storageFailure].
   void close() {
     if (_closed) return;
     try {
       flush();
     } finally {
       _closed = true;
-      _ownedFile?.closeSync();
+      try {
+        _closeOwnedFile();
+      } on FileSystemException catch (exception, stackTrace) {
+        // An earlier failure has already closed the file, so this is the first.
+        _disable(exception, stackTrace);
+      }
     }
   }
 
@@ -420,32 +513,44 @@ class SingleFileByteStore implements ByteStore {
   ///
   /// Discards an intrinsically oversized batch without evicting anything.
   /// Otherwise, eviction may commit before insertion so freed pages can safely
-  /// be reused. Storage failures propagate without clearing the pending values.
+  /// be reused. A storage failure discards the pending values and sets
+  /// [storageFailure].
   void flush() {
     _checkOpen();
-    if (_pendingValues.isEmpty) return;
-    _withExclusiveAccess((header) {
-      try {
-        header = _prepareCapacity(header);
 
-        // Now that we have enough capacity, after evicting old values,
-        // put pending values shadow pages and commit.
-        var transaction = _WriteTransaction(this, header);
-        for (var entry in _pendingValues.entries) {
-          transaction.put(entry.key, entry.value);
+    if (_storageFailure != null) return;
+    if (_pendingValues.isEmpty) return;
+
+    var timer = Stopwatch()..start();
+    var valueBytes = _pendingValueBytes;
+    try {
+      _withExclusiveAccess((header) {
+        try {
+          header = _prepareCapacity(header);
+
+          // Now that we have enough capacity, after evicting old values,
+          // put pending values shadow pages and commit.
+          var transaction = _WriteTransaction(this, header);
+          for (var entry in _pendingValues.entries) {
+            transaction.put(entry.key, entry.value);
+          }
+          transaction.commit();
+          statistics._committedEntryCount += _pendingValues.length;
+          statistics._committedValueBytes += _pendingValueBytes;
+        } on _CapacityException {
+          // `_prepareCapacity` rejected the batch as too large.
+          statistics._capacityDiscardedBatchCount++;
+        } on FormatException {
+          _reset();
         }
-        transaction.commit();
-        statistics._committedEntryCount += _pendingValues.length;
-        statistics._committedValueBytes += _pendingValueBytes;
-      } on _CapacityException {
-        // `_prepareCapacity` rejected the batch as too large.
-        statistics._capacityDiscardedBatchCount++;
-      } on FormatException {
-        _reset();
-      }
-      _pendingValues.clear();
-      _pendingValueBytes = 0;
-    });
+        _pendingValues.clear();
+        _pendingValueBytes = 0;
+      });
+    } on FileSystemException catch (exception, stackTrace) {
+      _disable(exception, stackTrace);
+      return;
+    }
+    onFlush?.call(valueBytes, timer.elapsed);
   }
 
   /// Returns the pending or committed value, or null if absent or corrupt.
@@ -455,7 +560,8 @@ class SingleFileByteStore implements ByteStore {
   /// valid across subsequent store operations.
   ///
   /// Detected corruption resets the committed cache, including its page
-  /// allocations; pending values remain queued.
+  /// allocations; pending values remain queued. A storage failure returns null
+  /// and sets [storageFailure].
   @override
   Uint8List? get(String key) {
     _checkOpen();
@@ -466,60 +572,69 @@ class SingleFileByteStore implements ByteStore {
       return pendingValue;
     }
 
-    return _withExclusiveAccess((storeHeader) {
-      try {
-        var selectors = _readSelectors(storeHeader.selectorSlot);
+    if (_storageFailure != null) {
+      return null;
+    }
 
-        // Lookup in the commited table.
-        var entry = _lookup(selectors, key);
-        var header = entry.header;
-        if (header == null) {
+    try {
+      return _withExclusiveAccess((storeHeader) {
+        try {
+          var selectors = _readSelectors(storeHeader.selectorSlot);
+
+          // Lookup in the commited table.
+          var entry = _lookup(selectors, key);
+          var header = entry.header;
+          if (header == null) {
+            return null;
+          }
+
+          var value = Uint8List(header.valueLength);
+
+          // Copy the start of the value from the header page.
+          var inlineValueLength = min(
+            value.length,
+            pageSize - header.inlineOffset,
+          );
+          if (inlineValueLength > 0) {
+            var page = _bufferPool.readPage(
+              _dataPageIndexToFilePageIndex(header.firstDataPageIndex),
+            );
+            try {
+              value.setRange(
+                0,
+                inlineValueLength,
+                page.bytes,
+                header.inlineOffset,
+              );
+            } finally {
+              page.release();
+            }
+          }
+
+          // Read the remaining of the value from continuation pages.
+          _bufferPool.readPagesInto([
+            for (var index in header.continuationPages)
+              _dataPageIndexToFilePageIndex(index),
+          ], Uint8List.sublistView(value, inlineValueLength));
+
+          // Verify the complete value, including inline and continuation bytes.
+          if (_xxh64_32(value) != header.valueChecksum) {
+            throw const FormatException('Invalid value checksum');
+          }
+
+          // Mark the entry as recently used so CLOCK gives it a second chance.
+          _clockBits.setBit(entry.entryIndex, true);
+
+          return value;
+        } on FormatException {
+          _reset();
           return null;
         }
-
-        var value = Uint8List(header.valueLength);
-
-        // Copy the start of the value from the header page.
-        var inlineValueLength = min(
-          value.length,
-          pageSize - header.inlineOffset,
-        );
-        if (inlineValueLength > 0) {
-          var page = _bufferPool.readPage(
-            _dataPageIndexToFilePageIndex(header.firstDataPageIndex),
-          );
-          try {
-            value.setRange(
-              0,
-              inlineValueLength,
-              page.bytes,
-              header.inlineOffset,
-            );
-          } finally {
-            page.release();
-          }
-        }
-
-        // Read the remaining of the value from continuation pages.
-        _bufferPool.readPagesInto([
-          for (var index in header.continuationPages)
-            _dataPageIndexToFilePageIndex(index),
-        ], Uint8List.sublistView(value, inlineValueLength));
-
-        // Verify the complete value, including inline and continuation bytes.
-        if (_xxh64_32(value) != header.valueChecksum) {
-          throw const FormatException('Invalid value checksum');
-        }
-
-        // Mark the entry as recently used so CLOCK gives it a second chance.
-        _clockBits.setBit(entry.entryIndex, true);
-
-        return value;
-      } on FormatException {
-        _reset();
-        return null;
-      }
-    });
+      });
+    } on FileSystemException catch (exception, stackTrace) {
+      _disable(exception, stackTrace);
+      return null;
+    }
   }
 
   /// Queues [bytes] for [key] and returns them, taking ownership and replacing
@@ -530,8 +645,8 @@ class SingleFileByteStore implements ByteStore {
   /// Values longer than [maxValueLength] bytes are ignored, preserving any
   /// existing value for [key]. Reaching either queue limit flushes the batch.
   /// Before exceeding the byte limit, the preceding batch is flushed first.
-  /// A failed flush propagates without clearing pending values. If the preceding
-  /// batch cannot be flushed, [bytes] have not yet been queued.
+  /// After a storage failure, including one while flushing the preceding
+  /// batch, [bytes] are not queued.
   ///
   /// Returns [bytes] even when the value is too large or its batch cannot fit
   /// in persistent storage.
@@ -543,6 +658,11 @@ class SingleFileByteStore implements ByteStore {
   Uint8List putGet(String key, Uint8List bytes) {
     _checkOpen();
     _checkKey(key);
+
+    if (_storageFailure != null) {
+      return bytes;
+    }
+
     if (bytes.length > maxValueLength) {
       statistics._oversizedValueCount++;
       statistics._oversizedValueBytes += bytes.length;
@@ -555,6 +675,9 @@ class SingleFileByteStore implements ByteStore {
     var valueLengthDelta = bytes.length - previousValueLength;
     if (_pendingValueBytes + valueLengthDelta > _maxPendingValueBytes) {
       flush();
+      if (_storageFailure != null) {
+        return bytes;
+      }
       valueLengthDelta = bytes.length;
     }
 
@@ -572,6 +695,50 @@ class SingleFileByteStore implements ByteStore {
   @override
   void release(Iterable<String> keys) {}
 
+  /// Returns the number of committed entries in each hash table bucket, in
+  /// bucket order, as written by all instances sharing the storage.
+  ///
+  /// Pending values are not included. Reads the whole table directly from
+  /// storage, so this is for diagnostics, not for regular operations.
+  ///
+  /// A storage failure returns null and sets [storageFailure].
+  Uint8List? tableBucketEntryCounts() {
+    // A full bucket must fit into a byte.
+    assert(_tableEntriesPerPage < 256);
+
+    _checkOpen();
+
+    if (_storageFailure != null) {
+      return null;
+    }
+
+    try {
+      return _withExclusiveAccess((header) {
+        // Bypass the page cache, to keep the pages that lookups use.
+        var selectors = _readSelectors(header.selectorSlot);
+        var tableBytes = Uint8List(_tablePageCount * pageSize);
+        _bufferPool.readPagesInto([
+          for (var index = 0; index < _tablePageCount; index++)
+            _committedTableFilePageIndex(selectors, _TablePageIndex(index)),
+        ], tableBytes);
+
+        // A zero page reference marks an empty slot.
+        var data = ByteData.sublistView(tableBytes);
+        var counts = Uint8List(_tablePageCount);
+        for (var slot = 0; slot < tableSlotCount; slot++) {
+          var offset = slot * _tableEntrySize + _tableEntryPageReferenceOffset;
+          if (data.getUint32(offset, Endian.little) != 0) {
+            counts[slot ~/ _tableEntriesPerPage]++;
+          }
+        }
+        return counts;
+      });
+    } on FileSystemException catch (exception, stackTrace) {
+      _disable(exception, stackTrace);
+      return null;
+    }
+  }
+
   _FilePageIndex _allocationBitmapChunkIndexToFilePageIndex(
     int chunkSlot,
     _AllocationBitmapChunkIndex chunkIndex,
@@ -584,6 +751,16 @@ class SingleFileByteStore implements ByteStore {
     if (_closed) {
       throw StateError('The byte store is closed');
     }
+  }
+
+  /// Closes [_ownedFile], if it is still open.
+  ///
+  /// The field is cleared before closing, so a failed close is not retried:
+  /// the state of a file whose close failed is unspecified.
+  void _closeOwnedFile() {
+    var file = _ownedFile;
+    _ownedFile = null;
+    file?.closeSync();
   }
 
   _FilePageIndex _committedTableFilePageIndex(
@@ -601,9 +778,29 @@ class SingleFileByteStore implements ByteStore {
       dataPageIndex.value,
       null,
       'dataPageIndex',
-      _dataPageCount,
+      dataPageCount,
     );
     return _dataAreaFirstPageIndex + dataPageIndex.value;
+  }
+
+  /// Discards pending values, which could not be persisted after this, records
+  /// [exception] as [storageFailure], closes the owned file, and logs it.
+  void _disable(FileSystemException exception, StackTrace stackTrace) {
+    _pendingValues.clear();
+    _pendingValueBytes = 0;
+
+    _storageFailure = exception;
+    try {
+      _closeOwnedFile();
+    } on FileSystemException {
+      // The first failure is the one to record.
+    }
+
+    // A storage failure, such as a full disk, is expected, not a bug.
+    AnalysisEngine.instance.instrumentationService.logInfo(
+      'SingleFileByteStore is disabled after a storage failure: '
+      '$exception\n$stackTrace',
+    );
   }
 
   /// Probes only within the key's table page, wrapping at its bucket boundary.
@@ -664,7 +861,7 @@ class SingleFileByteStore implements ByteStore {
         }
 
         // Sanity check.
-        if (storedPage > _dataPageCount) {
+        if (storedPage > dataPageCount) {
           throw const FormatException('Invalid table entry page');
         }
 
@@ -725,7 +922,7 @@ class SingleFileByteStore implements ByteStore {
 
     // Reject a batch that cannot fit even in an empty store before evicting
     // any committed entries.
-    if (requiredPages > _dataPageCount) {
+    if (requiredPages > dataPageCount) {
       throw _CapacityException();
     }
 
@@ -768,7 +965,7 @@ class SingleFileByteStore implements ByteStore {
     }
 
     // Sanity check.
-    if (header.freePageCount > _dataPageCount) {
+    if (header.freePageCount > dataPageCount) {
       return null;
     }
 
@@ -794,7 +991,7 @@ class SingleFileByteStore implements ByteStore {
     // Iterate over the linked list of overflow metadata pages.
     var nextOverflowMetadataPageIndex = header.firstOverflowMetadataPageIndex;
     while (nextOverflowMetadataPageIndex != null) {
-      if (nextOverflowMetadataPageIndex.value >= _dataPageCount ||
+      if (nextOverflowMetadataPageIndex.value >= dataPageCount ||
           !seen.add(nextOverflowMetadataPageIndex)) {
         throw const FormatException(
           'Invalid or repeated overflow metadata page',
@@ -814,7 +1011,7 @@ class SingleFileByteStore implements ByteStore {
 
       // Sanity check.
       for (var index in metadata.dataPages) {
-        if (index.value >= _dataPageCount || !seen.add(index)) {
+        if (index.value >= dataPageCount || !seen.add(index)) {
           throw const FormatException('Invalid or repeated continuation page');
         }
       }
@@ -861,13 +1058,18 @@ class SingleFileByteStore implements ByteStore {
     var filePageIndex = _dataPageIndexToFilePageIndex(index);
     var page = _bufferPool.readPage(filePageIndex);
     try {
-      return _ValueHeader.read(page, index, _dataPageCount);
+      return _ValueHeader.read(page, index, dataPageCount);
     } finally {
       page.release();
     }
   }
 
   _Header _reset() {
+    // Initializing new, empty storage is not a loss.
+    if (!_bufferPool.hasPageCount(0)) {
+      statistics._resetCount++;
+    }
+
     // Discard any existing content.
     _bufferPool.setPageCount(0);
     _bufferPool.flush();
@@ -878,7 +1080,7 @@ class SingleFileByteStore implements ByteStore {
     _bucketClockHands.fillRange(0, _bucketClockHands.length, 0);
     var header = _writeHeader(
       selectorSlot: 0,
-      freePageCount: _dataPageCount,
+      freePageCount: dataPageCount,
       dataReclamationClockHand: 0,
     );
     _bufferPool.flush();
@@ -915,6 +1117,7 @@ class SingleFileByteStore implements ByteStore {
       }
 
       _cachedCommitId = header.commitId;
+      _freeDataPageCount = header.freePageCount;
       return action(header);
     });
   }
@@ -934,6 +1137,7 @@ class SingleFileByteStore implements ByteStore {
       freePageCount: freePageCount,
       dataReclamationClockHand: dataReclamationClockHand,
     );
+    _freeDataPageCount = freePageCount;
 
     // Write the complete header to publish the selector slot and commit ID.
     // The caller must flush storage to make this publication durable.
@@ -964,6 +1168,41 @@ class SingleFileByteStore implements ByteStore {
 
   static void _checkKey(String key) {
     if (!_ValueHeader.isValidKey(key)) throw ArgumentError.value(key, 'key');
+  }
+
+  /// Deletes cache files in [directory], other than [keep], last modified
+  /// before [modifiedBefore].
+  ///
+  /// The caller has just marked [keep] as used, but that can fail, so [keep]
+  /// is still excluded explicitly.
+  ///
+  /// Failures are ignored: a file can disappear concurrently, and on Windows
+  /// a file that another process has open cannot be deleted.
+  static void _deleteStaleFiles(
+    Directory directory, {
+    required String keep,
+    required DateTime modifiedBefore,
+  }) {
+    try {
+      for (var entity in directory.listSync()) {
+        if (entity is! File) continue;
+        var name = entity.uri.pathSegments.last;
+        if (name == keep ||
+            !name.startsWith('v') ||
+            !name.endsWith(_cacheFileExtension)) {
+          continue;
+        }
+        try {
+          if (entity.lastModifiedSync().isBefore(modifiedBefore)) {
+            entity.deleteSync();
+          }
+        } on FileSystemException {
+          // Try again next time.
+        }
+      }
+    } on FileSystemException {
+      // Try again next time.
+    }
   }
 }
 
@@ -1412,7 +1651,7 @@ class _CapacityException implements Exception {}
 
 /// The decoded file header, independent of the buffer it was read from.
 ///
-/// Header bytes 0..7 contain the magic `DARTBS01`; byte 8 is the active
+/// Header bytes 0..7 contain the magic `DARTBSTR`; byte 8 is the active
 /// [selectorSlot] (0 or 1), and byte 9 is the format version.
 /// Bytes 10 and 11 hold the base-two logarithms of the physical page count and
 /// table slot count. Bytes 12..15 hold the page size and 16..19 the chunk count,
@@ -1440,7 +1679,7 @@ class _Header {
 
   static const int _formatVersion = 1;
   static const List<int> _headerMagic = [
-    0x44, 0x41, 0x52, 0x54, 0x42, 0x53, 0x30, 0x31, // DARTBS01.
+    0x44, 0x41, 0x52, 0x54, 0x42, 0x53, 0x54, 0x52, // DARTBSTR.
   ];
 
   final int filePageCountLog2;
@@ -1694,9 +1933,11 @@ class _Statistics {
   int _commitCount = 0;
   int _committedEntryCount = 0;
   int _committedValueBytes = 0;
-  int _evictedEntryCount = 0;
+  int _evictedForSpaceEntryCount = 0;
+  int _evictedFromFullBucketEntryCount = 0;
   int _oversizedValueBytes = 0;
   int _oversizedValueCount = 0;
+  int _resetCount = 0;
 
   new _();
 
@@ -1716,14 +1957,22 @@ class _Statistics {
   /// Value bytes written by successfully committed batches.
   int get committedValueBytes => _committedValueBytes;
 
-  /// Entries durably evicted.
-  int get evictedEntryCount => _evictedEntryCount;
+  /// Entries durably evicted to free data pages for a batch.
+  int get evictedForSpaceEntryCount => _evictedForSpaceEntryCount;
+
+  /// Entries durably evicted from full hash-table buckets, to insert new keys.
+  int get evictedFromFullBucketEntryCount => _evictedFromFullBucketEntryCount;
 
   /// Total bytes in values ignored because they exceeded the size limit.
   int get oversizedValueBytes => _oversizedValueBytes;
 
   /// Values ignored because they exceeded the size limit.
   int get oversizedValueCount => _oversizedValueCount;
+
+  /// Resets that discarded existing storage content, because it was corrupt,
+  /// incompletely published, or incompatible. Initializing empty storage is not
+  /// counted.
+  int get resetCount => _resetCount;
 }
 
 /// The first page of a value contains its metadata and, without overflow, an
@@ -2029,7 +2278,8 @@ class _WriteTransaction {
   int _freePageCount;
   int _dataReclamationClockHand;
   int _rebuiltBucketCount = 0;
-  int _evictedEntryCount = 0;
+  int _evictedForSpaceEntryCount = 0;
+  int _evictedFromFullBucketEntryCount = 0;
   final SingleFileByteStore _store;
   final int _selectorSlot;
 
@@ -2134,7 +2384,9 @@ class _WriteTransaction {
     }
 
     _store.statistics._commitCount++;
-    _store.statistics._evictedEntryCount += _evictedEntryCount;
+    _store.statistics._evictedForSpaceEntryCount += _evictedForSpaceEntryCount;
+    _store.statistics._evictedFromFullBucketEntryCount +=
+        _evictedFromFullBucketEntryCount;
     _store.statistics._bucketRebuildCount += _rebuiltBucketCount;
 
     return header;
@@ -2193,6 +2445,7 @@ class _WriteTransaction {
 
       // Creates a copy of [currentPageIndex] page in [_workingTablePages].
       _evictEntry(pageIndex, entryIndexAtPage);
+      _evictedForSpaceEntryCount++;
 
       // Switch data of [currentPageIndex] to [_workingTablePages].
       currentPageData = ByteData.sublistView(_workingTablePages[pageIndex]!);
@@ -2356,7 +2609,7 @@ class _WriteTransaction {
 
     // Iterate from the previous maybe free data page to the last.
     var dataPageIndexRaw = _nextAllocationPageIndex.value;
-    while (dataPageIndexRaw < _store._dataPageCount) {
+    while (dataPageIndexRaw < _store.dataPageCount) {
       var chunkIndex = _AllocationBitmapChunkIndex(
         dataPageIndexRaw ~/ _dataPagesPerAllocationChunk,
       );
@@ -2367,7 +2620,7 @@ class _WriteTransaction {
       // The final bitmap chunk may contain unused bits beyond the data area.
       var chunkEnd = min(
         (chunkIndex.value + 1) * _dataPagesPerAllocationChunk,
-        _store._dataPageCount,
+        _store.dataPageCount,
       );
 
       // Iterate through the bitmap chunk bits.
@@ -2449,6 +2702,7 @@ class _WriteTransaction {
       }
 
       _evictEntry(index, slot);
+      _evictedFromFullBucketEntryCount++;
       victimsRemaining--;
     }
 
@@ -2477,7 +2731,7 @@ class _WriteTransaction {
     );
 
     // Sanity check.
-    if (storedPage == 0 || storedPage > _store._dataPageCount) {
+    if (storedPage == 0 || storedPage > _store.dataPageCount) {
       throw const FormatException('Invalid table entry page');
     }
 
@@ -2496,7 +2750,6 @@ class _WriteTransaction {
 
     // This entry is definitely not used.
     _getBucketClockBits(index).setBit(slot, false);
-    _evictedEntryCount++;
   }
 
   Uint8List _getBucketClockBits(_TablePageIndex index) {

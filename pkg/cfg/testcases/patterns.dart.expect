@@ -28,9 +28,6 @@ B0 = EntryBlock()
 
 --- test1
 B0 = EntryBlock() dominates:(B7, B16, B6)
-  Constant(true)
-  Constant(null)
-  Constant(#undefined)
   v1 = Parameter(x)
   v5 = TypeTest(v1, String)
   Branch(v5, true: B6, false: B7)
@@ -55,9 +52,7 @@ B21 = TargetBlock() idom:B7
 --- test2
 B0 = EntryBlock() dominates:(B13, B46, B12)
   v6 = Constant(null)
-  Constant(false)
   v18 = Constant(1)
-  Constant(true)
   v36 = Constant(0)
   v1 = Parameter(obj)
   v3 = InterfaceCall getter B.a(v1)
@@ -89,12 +84,9 @@ B46 = JoinBlock(B13, B21, B44, B43) idom:B0
 --- test3
 B0 = EntryBlock() dominates:(B12, B45, B11)
   v4 = Constant("foo")
-  Constant(false)
   v17 = Constant(1)
-  Constant(true)
   v35 = Constant(0)
   v70 = Constant(null)
-  Constant(#undefined)
   v1 = Parameter(obj)
   v3 = InterfaceCall getter C.d(v1)
   v5 = InterfaceCall D.[](v3, v4)

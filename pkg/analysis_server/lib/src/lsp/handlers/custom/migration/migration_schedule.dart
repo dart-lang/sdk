@@ -103,6 +103,14 @@ class MigrationSchedule._(
   /// A cleanup-only migration doesn't: its single round applies fixes at the
   /// version each package is already on.
   final bool _advancesSdkVersion,
+
+  /// The lowest supported SDK version that any requested package declares as
+  /// its minimum, including packages that are skipped.
+  ///
+  /// It's where the first round starts when one runs. It's `null` when no
+  /// package declares a minimum SDK version that migration supports, or when
+  /// [plan] rejects the target SDK version before it reads the packages.
+  final Version? lowestSupportedSdkVersion,
 ) {
   /// The migrating packages, indexed by declared package name.
   ///
@@ -143,13 +151,14 @@ class MigrationSchedule._(
                 'and ${knownSdkVersions.last}.',
               );
         }
-        return MigrationSchedule._(const [], null, false);
+        return MigrationSchedule._(const [], null, false, null);
       }
     }
 
     var advancesSdkVersion = steps.runPrepare || steps.runBump;
 
     var packages = <MigratingPackage>[];
+    Version? lowestSupportedVersion;
     for (var pubspec in pubspecs) {
       var summary = summaryBuilder.forPackage(pubspec);
 
@@ -173,6 +182,10 @@ class MigrationSchedule._(
           '${knownSdkVersions.last}.',
         );
         continue;
+      }
+      if (lowestSupportedVersion == null ||
+          supportedVersion < lowestSupportedVersion) {
+        lowestSupportedVersion = supportedVersion;
       }
 
       if (finalSdkVersion != null) {
@@ -200,6 +213,7 @@ class MigrationSchedule._(
       // Without a target, every package runs exactly one round.
       advancesSdkVersion ? finalSdkVersion : null,
       advancesSdkVersion,
+      lowestSupportedVersion,
     );
   }
 

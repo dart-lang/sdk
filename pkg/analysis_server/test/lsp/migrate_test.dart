@@ -11,10 +11,13 @@ import 'package:analysis_server/src/services/correction/fix_internal.dart';
 import 'package:analysis_server/src/utilities/pubspec.dart';
 import 'package:analyzer/src/context/packages.dart';
 import 'package:analyzer_testing/package_config_file_builder.dart';
+import 'package:http/http.dart' as http;
 import 'package:linter/src/rules.dart';
 import 'package:pub_semver/pub_semver.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
+import 'package:unified_analytics/src/enums.dart';
+import 'package:unified_analytics/unified_analytics.dart';
 import 'package:yaml/yaml.dart';
 
 import '../tool/lsp_spec/matchers.dart';
@@ -22,6 +25,7 @@ import 'server_abstract.dart';
 
 void main() {
   defineReflectiveSuite(() {
+    defineReflectiveTests(MigrateAnalyticsTest);
     defineReflectiveTests(MigrateDependencyConflictTest);
     defineReflectiveTests(MigrateLockstepTest);
     defineReflectiveTests(MigrateMultiVersionTest);
@@ -122,6 +126,352 @@ abstract class AbstractMigrateTest extends AbstractLspAnalysisServerTest {
     );
 
     await initialize(workspaceFolders: workspaceFolders);
+  }
+}
+
+@reflectiveTest
+class MigrateAnalyticsTest extends AbstractMigrateTest {
+  final _analytics = _RecordingAnalytics();
+
+  @override
+  Analytics get analytics => _analytics;
+
+  /// The data of every migrate run event sent so far.
+  Iterable<Map<String, Object?>> get _migrateRunEventData => _analytics.events
+      .where((event) => event.eventName == DashEvent.migrateRun)
+      .map((event) => event.eventData);
+
+  Future<void> test_bumped_multipleVersions() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.11.0'
+''');
+    newFile(mainFilePath, 'void m(int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult(targetSdk: '3.13.0');
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.11',
+      'toSdkVersion': '3.13',
+      'targetSdk': true,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+      'cleanupCheckDurationMs': isNonNegative,
+    });
+  }
+
+  /// A package raised to an SDK version without clean up fixes has nothing to
+  /// look for, so no check duration is sent.
+  Future<void> test_cleanupCheck_noCleanUpFixes() async {
+    // 3.14 registers no clean up fixes.
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.13.0'
+''');
+    newFile(mainFilePath, 'void m(int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult();
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.13',
+      'toSdkVersion': '3.14',
+      'targetSdk': false,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_failed() async {
+    // Setup writes a package config for `test`, not `test_project`, so the
+    // bump can't update it.
+    newFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(mainFilePath, 'void m(int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult(expectedSummary: contains(': Failed'));
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.12',
+      'toSdkVersion': '3.13',
+      'targetSdk': false,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_flags_bumpAndCleanup() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(mainFilePath, 'void m(int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult(
+      steps: [MigrationStep.Bump, MigrationStep.Cleanup],
+      apply: true,
+    );
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.12',
+      'toSdkVersion': '3.13',
+      'targetSdk': false,
+      'prepare': false,
+      'bump': true,
+      'cleanup': true,
+      'apply': true,
+    });
+  }
+
+  Future<void> test_flags_cleanup() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(mainFilePath, 'void m(int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult(steps: [MigrationStep.Cleanup]);
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.12',
+      'toSdkVersion': '3.12',
+      'targetSdk': false,
+      'prepare': false,
+      'bump': false,
+      'cleanup': true,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_flags_prepare() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(mainFilePath, 'void m(int x) {}\n');
+    await initialize();
+
+    await _assertMigrationResult(steps: [MigrationStep.Prepare]);
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.12',
+      'toSdkVersion': '3.13',
+      'targetSdk': false,
+      'prepare': true,
+      'bump': false,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_fromSdkVersion_ignoresUnsupportedVersion() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    var unsupportedPackagePath = convertPath('/home/unsupported_package');
+    writePubspecFile(join(unsupportedPackagePath, 'pubspec.yaml'), '''
+name: unsupported_package
+environment:
+  sdk: '^2.19.0'
+''');
+    await initialize();
+
+    await _assertMigrationResult(
+      uris: [projectFolderUri, toUri(unsupportedPackagePath)],
+    );
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.12',
+      'toSdkVersion': '3.13',
+      'targetSdk': false,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+      'cleanupCheckDurationMs': isNonNegative,
+    });
+  }
+
+  Future<void> test_fromSdkVersion_lowestAcrossPackages() async {
+    // The lowest version is in the middle, so a migration that kept the first,
+    // the last or the highest version would report a different one. The first
+    // package is skipped because it's already at the latest version.
+    var latestVersion = knownSdkVersions.last;
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^$latestVersion'
+''');
+    var lowestPackagePath = convertPath('/home/lowest_package');
+    writePubspecFile(join(lowestPackagePath, 'pubspec.yaml'), '''
+name: lowest_package
+environment:
+  sdk: '^3.12.0'
+''');
+    var higherPackagePath = convertPath('/home/higher_package');
+    writePubspecFile(join(higherPackagePath, 'pubspec.yaml'), '''
+name: higher_package
+environment:
+  sdk: '^3.13.0'
+''');
+    var packageUris = [
+      projectFolderUri,
+      toUri(lowestPackagePath),
+      toUri(higherPackagePath),
+    ];
+    await initialize(workspaceFolders: packageUris);
+
+    await _assertMigrationResult(uris: packageUris);
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.12',
+      'toSdkVersion': '3.13',
+      'targetSdk': false,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+      'cleanupCheckDurationMs': isNonNegative,
+    });
+  }
+
+  Future<void> test_skipped_latestVersion() async {
+    var latestVersion = knownSdkVersions.last;
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^$latestVersion'
+''');
+    await initialize();
+
+    await _assertMigrationResult();
+
+    _expectRunEvent({
+      'fromSdkVersion': '${latestVersion.major}.${latestVersion.minor}',
+      'targetSdk': false,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_skipped_noLowerBound() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: 'any'
+''');
+    await initialize();
+
+    await _assertMigrationResult();
+
+    _expectRunEvent({
+      'targetSdk': false,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_skipped_noLowerBound_targetSdk() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: 'any'
+''');
+    await initialize();
+
+    await _assertMigrationResult(targetSdk: '3.13.0');
+
+    _expectRunEvent({
+      'toSdkVersion': '3.13',
+      'targetSdk': true,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_skipped_pastTarget() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.13.0'
+''');
+    await initialize();
+
+    await _assertMigrationResult(targetSdk: '3.12.0');
+
+    _expectRunEvent({
+      'fromSdkVersion': '3.13',
+      'toSdkVersion': '3.12',
+      'targetSdk': true,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  Future<void> test_skipped_unsupportedVersion() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^2.19.0'
+''');
+    await initialize();
+
+    await _assertMigrationResult();
+
+    _expectRunEvent({
+      'targetSdk': false,
+      'prepare': true,
+      'bump': true,
+      'cleanup': false,
+      'apply': false,
+    });
+  }
+
+  /// Expects that the migration sent one run event whose data, besides its
+  /// duration and session ID, is [expected].
+  void _expectRunEvent(Map<String, Object> expected) {
+    var events = _migrateRunEventData.toList();
+    expect(events, [
+      {
+        'durationMs': isNonNegative,
+        'migrateSessionId': isA<int>(),
+        ...expected,
+      },
+    ]);
+    if (events.single['cleanupCheckDurationMs'] case int cleanupCheckMs) {
+      expect(
+        cleanupCheckMs,
+        lessThanOrEqualTo(events.single['durationMs'] as int),
+      );
+    }
   }
 }
 
@@ -1873,8 +2223,42 @@ resolution: workspace
       isResponseError(
         ErrorCodes.InvalidParams,
         message: contains(
-          "The directory '$projectFolderPath' is part of a workspace and can't "
-          'be migrated independently.',
+          "The directory '$projectFolderPath' is part of a pub workspace. "
+          "Migrating pub workspaces isn't supported yet.",
+        ),
+      ),
+    );
+  }
+
+  Future<void> test_error_workspaceRoot() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+workspace:
+  - pkg_a
+''');
+    newFile(join(projectFolderPath, 'pkg_a', 'pubspec.yaml'), '''
+name: pkg_a
+environment:
+  sdk: '^3.12.0'
+resolution: workspace
+''');
+    await initialize();
+
+    var request = makeRequest(
+      CustomMethods.migrate,
+      DartMigrateParams(uris: [projectFolderUri], apply: true),
+    );
+    var response = await sendRequestToServer(request);
+
+    expect(
+      response.error,
+      isResponseError(
+        ErrorCodes.InvalidParams,
+        message: contains(
+          "The directory '$projectFolderPath' is a pub workspace root. "
+          "Migrating pub workspaces isn't supported yet.",
         ),
       ),
     );
@@ -4113,5 +4497,16 @@ Optional cleanup fixes can modernize your code further:
 
 To preview them, apply this migration, run 'dart pub get', and then run 'dart migrate --dry-run --step=cleanup' on the same packages.''',
     );
+  }
+}
+
+/// Analytics that keeps every event it's sent instead of reporting it.
+class _RecordingAnalytics extends NoOpAnalytics {
+  final List<Event> events = [];
+
+  @override
+  Future<http.Response>? send(Event event) {
+    events.add(event);
+    return null;
   }
 }

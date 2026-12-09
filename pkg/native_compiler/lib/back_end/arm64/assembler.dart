@@ -8,6 +8,8 @@ import 'package:native_compiler/back_end/assembler.dart';
 import 'package:native_compiler/back_end/code.dart';
 import 'package:native_compiler/back_end/locations.dart';
 import 'package:native_compiler/back_end/object_pool.dart';
+import 'package:native_compiler/back_end/stub_code_generator.dart'
+    show PlatformStub;
 import 'package:native_compiler/runtime/object_layout.dart';
 import 'package:native_compiler/runtime/vm_defs.dart';
 import 'package:cfg/ir/constant_value.dart';
@@ -265,6 +267,18 @@ const Set<FPRegister> allFPRegisters = {
   V31,
 };
 
+/// Floating-point argument registers according to the C ABI.
+const List<FPRegister> abiArgumentFPRegisters = [
+  V0,
+  V1,
+  V2,
+  V3,
+  V4,
+  V5,
+  V6,
+  V7,
+];
+
 const Set<FPRegister> reservedFPRegisters = {fpTempReg};
 
 /// Floating-point registers preserved by a call according to C ABI
@@ -390,6 +404,9 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
 
   Arm64Assembler(super.vmOffsets, super.addCallSiteMetadata, this.objectLayout);
 
+  /// Size of each instruction in bytes.
+  static const int instructionSize = 4;
+
   @override
   int get currentPcOffset => length << 2;
 
@@ -460,12 +477,13 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     add(poolPointerReg, poolPointerReg, Immediate(heapObjectTag));
     pushPair(poolPointerReg, codeReg);
 
-    // Load and untag current pool pointer.
-    ldr(
-      poolPointerReg,
-      fieldAddress(codeReg, vmOffsets.Code_object_pool_offset),
-    );
-    sub(poolPointerReg, poolPointerReg, Immediate(heapObjectTag));
+    loadPoolPointer();
+  }
+
+  /// Load and untag current pool pointer from [codeReg].
+  void loadPoolPointer([Register ppReg = poolPointerReg]) {
+    ldr(ppReg, fieldAddress(codeReg, vmOffsets.Code_object_pool_offset));
+    sub(ppReg, ppReg, Immediate(heapObjectTag));
   }
 
   @override
@@ -815,6 +833,49 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
   }
 
   @override
+  void orImmediate(
+    Register dst,
+    Register src,
+    int value, [
+    OperandSize sz = OperandSize.s64,
+    Register scratch = temp2Reg,
+  ]) {
+    assert(sz.is32or64);
+    assert(_isInt(sz.bitWidth, value) || _isUint(sz.bitWidth, value));
+    if (value == 0) {
+      if (dst != src) {
+        mov(dst, src, sz);
+      }
+    } else if (value == -1 || (value == 0xffffffff && sz.is32)) {
+      movn(dst, 0, 0, sz);
+    } else if (canEncodeBitMasks(value, sz)) {
+      orr(dst, src, Immediate(value), sz);
+    } else {
+      assert(src != scratch);
+      loadImmediate(scratch, value);
+      orr(dst, src, scratch, sz);
+    }
+  }
+
+  @override
+  void copyMemoryWords(
+    Register src,
+    Register dst,
+    Register size,
+    Register temp,
+  ) {
+    final loop = Label();
+    final done = Label();
+    cbz(size, done);
+    bind(loop);
+    ldr(temp, WritebackRegOffsetAddress(src, wordSize, isPostIndexed: true));
+    str(temp, WritebackRegOffsetAddress(dst, wordSize, isPostIndexed: true));
+    subs(size, size, Immediate(wordSize));
+    b(loop, .notZero);
+    bind(done);
+  }
+
+  @override
   void callRuntime(RuntimeEntry entry, int argumentCount) {
     ldr(
       R5,
@@ -881,17 +942,15 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     addCallSiteMetadata?.call(.stubCall);
   }
 
-  // TODO: remove after all stubs are implemented in the compiler
-  void callVmStub(StubCode vmStub) {
-    loadFromPool(codeReg, vmStub);
+  void callPlatformStub(PlatformStub stub) {
+    loadFromPool(codeReg, stub);
     ldr(LR, fieldAddress(codeReg, vmOffsets.Code_entry_point_offset.first));
     blr(LR);
     addCallSiteMetadata?.call(.stubCall);
   }
 
-  // TODO: remove after all stubs are implemented in the compiler
-  void jumpVmStub(StubCode vmStub) {
-    loadFromPool(codeReg, vmStub);
+  void jumpPlatformStub(PlatformStub stub) {
+    loadFromPool(codeReg, stub);
     ldr(LR, fieldAddress(codeReg, vmOffsets.Code_entry_point_offset.first));
     br(LR);
   }
@@ -956,8 +1015,11 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     if (initializeFields) {
       // TODO: support compressed pointers.
       const maxUnrolledSize = 16 * wordSize;
+      final alignment = objectAlignment(wordSize);
+      assert(alignment == 2 * wordSize);
+      assert(roundUp(instanceSize, alignment) == instanceSize);
+      int offset = vmOffsets.Instance_first_field_offset;
       if (instanceSize <= maxUnrolledSize) {
-        int offset = vmOffsets.Instance_first_field_offset;
         for (; offset + 2 * wordSize <= instanceSize; offset += 2 * wordSize) {
           stp(initValueReg, initValueReg, pairAddress(resultReg, offset));
         }
@@ -967,12 +1029,14 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
         }
         assert(offset == instanceSize);
       } else {
+        if (offset < roundUp(offset, alignment)) {
+          str(initValueReg, address(resultReg, offset));
+          offset += wordSize;
+        }
+        // Start with a 2-word aligned offset and fill by 2 words.
+        assert(roundUp(offset, alignment) == offset);
         final fieldReg = scratch1Reg;
-        addImmediate(
-          fieldReg,
-          resultReg,
-          vmOffsets.Instance_first_field_offset,
-        );
+        addImmediate(fieldReg, resultReg, offset);
 
         final loop = Label();
         bind(loop);
@@ -985,11 +1049,8 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
             isPostIndexed: true,
           ),
         );
-        // There is at least two word (kAllocationRedZoneSize) gap at the end of page
-        // which makes it possible to initialize objects by two words at once and
-        // write slightly beyond the end.
         cmp(fieldReg, newTopReg);
-        b(loop, Condition.unsignedLess);
+        b(loop, .unsignedLess);
       }
     }
 
@@ -1001,7 +1062,6 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     Register resultReg,
     Register tagsReg,
     Register instanceSizeReg,
-    Register lengthReg,
     Register scratch1Reg,
     Register scratch2Reg,
     Label slowPath, {
@@ -1009,8 +1069,15 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     int? lengthFieldOffset,
     int? dataFieldOffset,
     int? headerSize,
+    Register? lengthReg,
     Register initValueReg = nullReg,
   }) {
+    assert(
+      !initializeFields ||
+          (lengthReg != null &&
+              lengthFieldOffset != null &&
+              headerSize != null),
+    );
     final endReg = scratch1Reg;
     final newTopReg = scratch2Reg;
     // Load Thread.top_ and Thread.end_.
@@ -1030,27 +1097,49 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
       // TODO: support compressed pointers.
       final fieldReg = scratch1Reg;
 
-      str(lengthReg, address(resultReg, lengthFieldOffset!));
+      str(lengthReg!, address(resultReg, lengthFieldOffset!));
       addImmediate(fieldReg, resultReg, headerSize!);
       if (dataFieldOffset != null) {
         str(fieldReg, address(resultReg, dataFieldOffset));
       }
 
+      final alignment = objectAlignment(wordSize);
+      assert(alignment == 2 * wordSize);
+      assert(headerSize % wordSize == 0);
+      if (headerSize < roundUp(headerSize, alignment)) {
+        str(
+          initValueReg,
+          WritebackRegOffsetAddress(fieldReg, wordSize, isPostIndexed: true),
+        );
+      }
+      // Start with a 2-word aligned offset and fill by 2 words.
+      final done = Label();
       final loop = Label();
+      cmp(fieldReg, newTopReg);
+      b(done, .equal);
       bind(loop);
       stp(
         initValueReg,
         initValueReg,
         WritebackRegOffsetAddress(fieldReg, 2 * wordSize, isPostIndexed: true),
       );
-      // There is at least two word (kAllocationRedZoneSize) gap at the end of page
-      // which makes it possible to initialize objects by two words at once and
-      // write slightly beyond the end.
       cmp(fieldReg, newTopReg);
-      b(loop, Condition.unsignedLess);
+      b(loop, .unsignedLess);
+      bind(done);
     }
 
     addImmediate(resultReg, resultReg, heapObjectTag);
+  }
+
+  /// Branch to [target] if [object] should be added to the remembered set
+  /// and/or deferred marking worklist.
+  void branchIfRemembered(Register object, Label target, Register scratch) {
+    assert(scratch != object);
+    assert(scratch != temp2Reg);
+    andImmediate(scratch, object, vmOffsets.Page_kPageMask);
+    ldr(scratch, address(scratch, vmOffsets.Page_survivor_end_offset));
+    cmp(object, scratch);
+    b(target, .unsignedLess);
   }
 
   @override
@@ -1133,6 +1222,21 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
       ldar(result, scratch, sz);
     } else {
       ldar(result, base, sz);
+    }
+  }
+
+  void storeRelease(
+    Register value,
+    Register base,
+    int offset, [
+    OperandSize sz = OperandSize.s64,
+    Register scratch = temp2Reg,
+  ]) {
+    if (offset != 0) {
+      addImmediate(scratch, base, offset, .s64, scratch);
+      stlr(value, scratch, sz);
+    } else {
+      stlr(value, base, sz);
     }
   }
 
@@ -2287,6 +2391,17 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
   void nop() {
     emit(
       B31 | B30 | B28 | B26 | B24 | B17 | B16 | B13 | B4 | B3 | B2 | B1 | B0,
+    );
+  }
+
+  /// Form PC-relative address: [rd] = PC of this instruction + [offset].
+  void adr(Register rd, int offset) {
+    assert(_isInt(21, offset));
+    emit(
+      B28 |
+          ((offset & 0x3) << 29) |
+          (((offset >> 2) & 0x7ffff) << 5) |
+          rd.encodingRd(),
     );
   }
 

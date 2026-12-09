@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -16,6 +17,17 @@ void main() {
 class AvoidPrivateTypedefFunctionsTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.avoid_private_typedef_functions;
+
+  test_constructorReference() async {
+    await assertDiagnostics(
+      r'''
+typedef _F = void Function();
+_F? v;
+var x = new _F();
+''',
+      [error(diag.newWithNonType, 49, 2)],
+    );
+  }
 
   test_nonFunctionTypeAlias() async {
     await assertNoDiagnostics(r'''
@@ -161,6 +173,7 @@ typedef [!_Td!] = int Function();
 
   test_private_legacyTypeAlias_usedZeroTimes() async {
     await assertDiagnosticsFromMarkup(r'''
+// @dart = 3.14
 typedef int [!_Td!]();
 ''');
   }
@@ -173,6 +186,7 @@ typedef Td = int Function();
 
   test_public_legacyTypeAlias_usedZeroTimes() async {
     await assertNoDiagnostics(r'''
+// @dart = 3.14
 typedef int Td();
 ''');
   }

@@ -1,0 +1,51 @@
+# Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+# First we're fine, using a part correctly. Then on a subsequent compile another
+# library imports the part. Another compile fixes it. In all of it the output
+# should match the output from compiling it from scratch.
+
+type: newworld
+worlds:
+    # World 1
+  - entry: main.dart
+    sources:
+      main.dart: |
+        import 'lib1.dart';
+        import 'lib2.dart';
+      lib1.dart: |
+        part 'part.dart';
+        lib1Method() {}
+      part.dart: |
+        part of 'lib1.dart';
+        partMethod() {}
+      lib2.dart: |
+        lib2Method() {}
+    expectedLibraryCount: 3
+
+    # World 2
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - lib2.dart
+    sources:
+      lib2.dart: |
+        import 'part.dart';
+        lib2Method() {}
+    expectedLibraryCount: 4
+    advancedInvalidation: outlineChange
+    errors: true
+
+    # World 3
+  - entry: main.dart
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - lib2.dart
+    sources:
+      lib2.dart: |
+        lib2Method() {}
+    expectedLibraryCount: 3
+    advancedInvalidation: problemsInLibrary

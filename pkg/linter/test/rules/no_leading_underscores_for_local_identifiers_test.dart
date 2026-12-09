@@ -95,6 +95,14 @@ void f() {
 ''');
   }
 
+  test_forElement_variable() async {
+    await assertDiagnosticsFromMarkup(r'''
+void f() {
+  [for (var [!_i!] = 0; ;) 0];
+}
+''');
+  }
+
   test_forLoop_firstVariable() async {
     await assertDiagnosticsFromMarkup(r'''
 void f() {
@@ -414,6 +422,17 @@ void f(int [!_foo!]) {
     _foo++;
     print(foo);
   }
+}
+''', code: diag.noLeadingUnderscoresForLocalIdentifiersShadowed);
+  }
+
+  test_shadow_localFunction() async {
+    await assertDiagnosticsFromMarkup('''
+void f() {
+  int foo = 1;
+  void [!_foo!]() {}
+  _foo();
+  foo;
 }
 ''', code: diag.noLeadingUnderscoresForLocalIdentifiersShadowed);
   }

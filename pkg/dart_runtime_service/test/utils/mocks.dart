@@ -2,7 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'dart:async';
 import 'dart:collection';
 
 import 'package:dart_runtime_service/dart_runtime_service_io.dart';
@@ -14,25 +13,16 @@ import 'package:dart_runtime_service/dart_runtime_service_io.dart';
 /// a full backend implementation.
 base class FakeDartRuntimeServiceBackend extends DartRuntimeServiceBackend
     with DartRuntimeServiceIoBackend {
-  FakeDartRuntimeServiceBackend({required super.frontend});
+  FakeDartRuntimeServiceBackend({
+    required super.frontend,
+    this.historyStreams = const <String>{},
+  });
 
   @override
   Future<void> initialize() async {}
 
   @override
-  Future<void> onServiceReady(DartRuntimeService service) async {}
-
-  @override
   Future<void> shutdown() async {}
-
-  @override
-  Future<void> clearState() async {}
-
-  @override
-  Future<void> onServerStarted() async {}
-
-  @override
-  Future<void> onServerShutdown() async {}
 
   @override
   UnmodifiableListView<ServiceRpcHandler> get rpcs =>
@@ -49,6 +39,9 @@ base class FakeDartRuntimeServiceBackend extends DartRuntimeServiceBackend
   ExpressionEvaluator? get expressionEvaluator => null;
 
   @override
+  final Set<String> historyStreams;
+
+  @override
   ClientManager<DartRuntimeServiceBackend> clientManagerBuilder() {
     return ClientManager(
       backend: this,
@@ -57,23 +50,21 @@ base class FakeDartRuntimeServiceBackend extends DartRuntimeServiceBackend
   }
 
   @override
-  FutureOr<void> onStreamCancel({required String streamId}) {}
+  Future<void> onStreamCancel({required String streamId}) async {}
 
   @override
-  void onClientSubscribe(
+  Future<void> onClientSubscribe(
     Client client,
     String streamId, {
     Map<String, Object?> params = const <String, Object?>{},
-  }) {}
+  }) async {}
 
   @override
   void onClientUnsubscribe(Client client, String streamId) {}
 
   @override
-  FutureOr<bool> onStreamListen({
+  Future<bool> onStreamListen({
     required String streamId,
     required Map<String, Object?> params,
-  }) {
-    return true;
-  }
+  }) async => true;
 }

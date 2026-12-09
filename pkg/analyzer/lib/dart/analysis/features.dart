@@ -20,6 +20,11 @@ abstract class Feature {
   /// Feature information for class modifiers.
   static final class_modifiers = ExperimentalFeatures.class_modifiers;
 
+  /// Feature information for closure creation order.
+  @experimental
+  static final closure_creation_order =
+      ExperimentalFeatures.closure_creation_order;
+
   /// Feature information for number literal digit separators.
   static final digit_separators = ExperimentalFeatures.digit_separators;
 
@@ -98,6 +103,10 @@ abstract class Feature {
 
   /// Feature information for records.
   static final records = ExperimentalFeatures.records;
+
+  /// Feature information for the removal of the old function syntax.
+  static final remove_old_function_syntax =
+      ExperimentalFeatures.remove_old_function_syntax;
 
   /// Feature information for spread collections.
   static final spread_collections = ExperimentalFeatures.spread_collections;

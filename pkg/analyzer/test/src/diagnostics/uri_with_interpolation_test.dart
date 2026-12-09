@@ -48,4 +48,45 @@ part '${'foo'}.dart';
 // [diag.uriWithInterpolation] URIs can't use string interpolation.
 ''');
   }
+
+  test_partOf() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to ''${'test'}.dart'', not 'package:test/test.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of '${'test'}.dart';
+//      ^^^^^^^^^^^^^^^^
+// [diag.uriWithInterpolation] URIs can't use string interpolation.
+''',
+    });
+  }
+
+  test_partOf_adjacentStrings() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+//   ^^^^^^^^^^^
+// [diag.partOfDifferentLibrary] The part-of directive of the included file refers to ''te' '${'st'}.dart'', not 'package:test/test.dart'.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'te' '${'st'}.dart';
+//      ^^^^^^^^^^^^^^^^^^^
+// [diag.uriWithInterpolation] URIs can't use string interpolation.
+''',
+    });
+  }
+
+  test_partOf_adjacentStrings_noInterpolation() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'te' 'st.dart';
+''',
+    });
+  }
 }

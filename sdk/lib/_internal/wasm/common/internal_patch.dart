@@ -142,6 +142,12 @@ external bool get deferredLoadingEnabled;
 /// with a load id (instead of a module name).
 external bool get deferredLoadingViaEmbedderLoadId;
 
+/// Whether JS<->Wasm typed-data copies can define a private linear memory
+/// directly in the main module without introducing multiple memories.
+///
+/// See sdk/lib/_internal/wasm/js/js_helper_patch.dart how this is used.
+external bool get useInModuleCopyMemory;
+
 /// Compiler intrinsic to push an element to a Wasm array in a class field or
 /// variable.
 ///

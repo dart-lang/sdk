@@ -346,15 +346,11 @@ bool CallSpecializer::TryStringLengthOneEquality(InstanceCallInstr* call,
         /*null_aware=*/false);
     ReplaceCall(call, comp);
 
-    // Remove dead instructions.
-    if ((to_remove_left != nullptr) &&
-        (to_remove_left->input_use_list() == nullptr)) {
-      to_remove_left->ReplaceUsesWith(flow_graph()->constant_null());
+    // Remove dead instructions. Keep any that an environment still uses.
+    if ((to_remove_left != nullptr) && !to_remove_left->HasUses()) {
       to_remove_left->RemoveFromGraph();
     }
-    if ((to_remove_right != nullptr) &&
-        (to_remove_right->input_use_list() == nullptr)) {
-      to_remove_right->ReplaceUsesWith(flow_graph()->constant_null());
+    if ((to_remove_right != nullptr) && !to_remove_right->HasUses()) {
       to_remove_right->RemoveFromGraph();
     }
     return true;
@@ -549,7 +545,10 @@ bool CallSpecializer::TryReplaceWithBinaryOp(InstanceCallInstr* call,
       } else if (binary_feedback.OperandsAre(kFloat32x4Cid)) {
         operands_type = kFloat32x4Cid;
       } else if (binary_feedback.OperandsAre(kInt32x4Cid)) {
-        ASSERT(op_kind != Token::kMUL);  // Int32x4 doesn't have a multiply op.
+        if ((op_kind == Token::kMUL) &&
+            !FlowGraphCompiler::SupportsInt32x4Mul()) {
+          return false;
+        }
         operands_type = kInt32x4Cid;
       } else if (binary_feedback.OperandsAre(kFloat64x2Cid)) {
         operands_type = kFloat64x2Cid;
@@ -839,8 +838,9 @@ bool CallSpecializer::TryInlineInstanceSetter(InstanceCallInstr* instr) {
     return false;
   }
 
-  switch (flow_graph()->CheckForInstanceCall(
-      instr, UntaggedFunction::kImplicitSetter)) {
+  const FlowGraph::ToCheck check = flow_graph()->CheckForInstanceCall(
+      instr, UntaggedFunction::kImplicitSetter);
+  switch (check) {
     case FlowGraph::ToCheck::kCheckNull:
       AddCheckNull(instr->Receiver(), instr->function_name(), instr->deopt_id(),
                    instr->env(), instr);
@@ -859,11 +859,14 @@ bool CallSpecializer::TryInlineInstanceSetter(InstanceCallInstr* instr) {
   bool is_unchecked_call = false;
   if (!CompilerState::Current().is_aot()) {
     if (targets.IsMonomorphic() && targets.MonomorphicExactness().IsExact()) {
+      const intptr_t receiver_cid = targets.MonomorphicReceiverCid();
       if (targets.MonomorphicExactness().IsTriviallyExact()) {
-        flow_graph()->AddExactnessGuard(instr,
-                                        targets.MonomorphicReceiverCid());
+        flow_graph()->AddExactnessGuard(instr, receiver_cid);
+        is_unchecked_call = true;
+      } else if (check == FlowGraph::ToCheck::kCheckCid ||
+                 instr->Receiver()->Type()->ToNullableCid() == receiver_cid) {
+        is_unchecked_call = true;
       }
-      is_unchecked_call = true;
     }
   }
 
@@ -2202,6 +2205,11 @@ bool CallSpecializer::TryReplaceInstanceCallWithInline(
     }
 
     // Insert receiver class or null check if needed.
+    if (exactness_info.emit_exactness_guard && !exactness.IsTriviallyExact() &&
+        (call->Receiver()->Type()->ToNullableCid() != receiver_cid)) {
+      ASSERT(!CompilerState::Current().is_aot());
+      check = FlowGraph::ToCheck::kCheckCid;
+    }
     switch (check) {
       case FlowGraph::ToCheck::kCheckCid: {
         Instruction* check_class = flow_graph->CreateCheckClass(
@@ -2373,6 +2381,9 @@ class SimdLowering : public ValueObject {
       case MethodRecognizer::kInt32x4Sub:
         Int32x4Binary(Token::kSUB);
         return true;
+      case MethodRecognizer::kInt32x4Mul:
+        Int32x4Binary(Token::kMUL);
+        return true;
       case MethodRecognizer::kInt32x4BitAnd:
         Int32x4Binary(Token::kBIT_AND);
         return true;
@@ -2387,6 +2398,18 @@ class SimdLowering : public ValueObject {
         return true;
       case MethodRecognizer::kInt32x4NotEqual:
         Int32x4Compare(Token::kNE);
+        return true;
+      case MethodRecognizer::kInt32x4GreaterThan:
+        Int32x4Compare(Token::kGT);
+        return true;
+      case MethodRecognizer::kInt32x4GreaterThanOrEqual:
+        Int32x4Compare(Token::kGTE);
+        return true;
+      case MethodRecognizer::kInt32x4LessThan:
+        Int32x4Compare(Token::kLT);
+        return true;
+      case MethodRecognizer::kInt32x4LessThanOrEqual:
+        Int32x4Compare(Token::kLTE);
         return true;
       case MethodRecognizer::kInt32x4FromInts:
         UnboxScalar(0, kUnboxedInt32, 4);
@@ -2769,6 +2792,8 @@ class SimdLowering : public ValueObject {
       case MethodRecognizer::kInt32x4ShrS:
       case MethodRecognizer::kInt32x4ShrU:
       case MethodRecognizer::kInt32x4AndNot:
+      case MethodRecognizer::kInt32x4Negate:
+      case MethodRecognizer::kInt32x4Abs:
         // TODO(riscv)
         return false;
       default:
@@ -3126,6 +3151,7 @@ static bool InlineSimdOp(FlowGraph* flow_graph,
     case MethodRecognizer::kFloat64x2Sub:
     case MethodRecognizer::kInt32x4Add:
     case MethodRecognizer::kInt32x4Sub:
+    case MethodRecognizer::kInt32x4Mul:
     case MethodRecognizer::kInt32x4BitAnd:
     case MethodRecognizer::kInt32x4BitOr:
     case MethodRecognizer::kInt32x4BitXor:
@@ -3527,13 +3553,26 @@ bool CallSpecializer::TryInlineRecognizedMethod(
     case MethodRecognizer::kInt32x4BitXor:
     case MethodRecognizer::kInt32x4Not:
 #if !defined(TARGET_ARCH_IA32)
+    case MethodRecognizer::kInt32x4Negate:
     case MethodRecognizer::kInt32x4Equal:
     case MethodRecognizer::kInt32x4NotEqual:
     case MethodRecognizer::kInt32x4Shl:
     case MethodRecognizer::kInt32x4ShrS:
     case MethodRecognizer::kInt32x4ShrU:
     case MethodRecognizer::kInt32x4AndNot:
+    case MethodRecognizer::kInt32x4GreaterThan:
+    case MethodRecognizer::kInt32x4GreaterThanOrEqual:
+    case MethodRecognizer::kInt32x4LessThan:
+    case MethodRecognizer::kInt32x4LessThanOrEqual:
+    case MethodRecognizer::kInt32x4Abs:
 #endif
+      return InlineSimdOp(flow_graph, is_dynamic_call, call, receiver, kind,
+                          graph_entry, entry, last, result);
+
+    case MethodRecognizer::kInt32x4Mul:
+      if (!FlowGraphCompiler::SupportsInt32x4Mul()) {
+        return false;
+      }
       return InlineSimdOp(flow_graph, is_dynamic_call, call, receiver, kind,
                           graph_entry, entry, last, result);
 

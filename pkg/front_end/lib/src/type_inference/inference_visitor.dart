@@ -6,7 +6,7 @@
 // "nulled out".
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
-import 'package:_fe_analyzer_shared/src/type_inference/assigned_variables.dart';
+import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/null_shorting.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/type_analysis_result.dart';
@@ -19,6 +19,8 @@ import 'package:_fe_analyzer_shared/src/util/null_value.dart';
 import 'package:_fe_analyzer_shared/src/util/stack_checker.dart';
 import 'package:_fe_analyzer_shared/src/util/value_kind.dart';
 import 'package:kernel/ast.dart';
+import 'package:kernel/class_hierarchy.dart'
+    show ClassHierarchyBaseDartTypeExtension;
 import 'package:kernel/names.dart';
 import 'package:kernel/src/non_null.dart';
 import 'package:kernel/type_algebra.dart';
@@ -84,27 +86,6 @@ abstract class InferenceVisitor {
 
   /// Performs type inference on the given [initializer].
   InitializerInferenceResult inferInitializer(InternalInitializer initializer);
-}
-
-abstract class ReturnContext {}
-
-class StandardReturnContext implements ReturnContext {
-  const new();
-}
-
-class AnonymousMethodReturnContext extends ReturnContext {
-  final Variable resultVariable;
-  final InternalLabeledStatement internalLabel;
-  final LabeledStatement label;
-  final List<DartType> returnTypes = [];
-  final DartType typeContext;
-
-  new({
-    required this.resultVariable,
-    required this.internalLabel,
-    required this.label,
-    required this.typeContext,
-  });
 }
 
 class InferenceVisitorImpl extends InferenceVisitorBase
@@ -2701,7 +2682,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
   }) {
     Expression replacementNode;
 
-    _RedirectionTarget redirectionTarget = _getRedirectionTarget(target);
+    RedirectionTarget redirectionTarget = _getRedirectionTarget(target);
     Member resolvedTarget = redirectionTarget.target;
     if (redirectionTarget.typeArguments.any((type) => type is UnknownType)) {
       return null;
@@ -2891,7 +2872,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     }
   }
 
-  _RedirectionTarget _getRedirectionTarget(Procedure factory) {
+  RedirectionTarget _getRedirectionTarget(Procedure factory) {
     List<DartType> typeArguments = new List<DartType>.generate(
       factory.function.typeParameters.length,
       (int i) {
@@ -2910,7 +2891,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           target.function?.redirectingFactoryTarget;
       if (redirectingFactoryTarget == null ||
           redirectingFactoryTarget.isError) {
-        return new _RedirectionTarget(target, typeArguments);
+        return new RedirectionTarget(target, typeArguments);
       }
       Member nextMember = redirectingFactoryTarget.target!;
       _ensureLoaded(nextMember);
@@ -3225,8 +3206,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     );
   }
 
-  @override
-  ExpressionInferenceResult inferForInIterable(
+  ExpressionInferenceResult _inferForInIterable(
     InternalExpression iterable,
     DartType elementType, {
     required bool isAsync,
@@ -3251,20 +3231,73 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       wrapType(const DynamicType(), iterableClass, Nullability.nonNullable),
       inferredExpressionType,
       inferredIterable,
-      errorTemplate: diag.forInLoopTypeNotIterable,
+      errorTemplates: forInLoopTypeNotIterable,
       assignedNode: iterable,
     );
     DartType inferredType = const DynamicType();
-    if (inferredExpressionType is TypeDeclarationType) {
-      // TODO(johnniwinther): Should we use the type of
-      //  `iterable.iterator.current` instead?
-      List<DartType>? supertypeArguments = hierarchyBuilder
-          .getTypeArgumentsAsInstanceOf(inferredExpressionType, iterableClass);
-      if (supertypeArguments != null) {
-        inferredType = supertypeArguments[0];
-      }
+    // TODO(johnniwinther): Should we use the type of
+    //  `iterable.iterator.current` instead?
+    List<DartType>? supertypeArguments = hierarchyBuilder
+        .typeArgumentsAsInstanceOf(inferredExpressionType, iterableClass);
+    if (supertypeArguments != null) {
+      inferredType = supertypeArguments[0];
     }
     return new ExpressionInferenceResult(inferredType, inferredIterable);
+  }
+
+  @override
+  ForInData inferForInHeader({
+    required InternalNode node,
+    required InternalVariable? declaredVariable,
+    required DartType elementTypeContext,
+    required InternalExpression iterable,
+    required DeclaredVariable Function(DartType) computeLoopVariable,
+    required ForInEncoding Function(DeclaredVariable) computeEncoding,
+    required void Function() inferBody,
+    required bool isAsync,
+  }) {
+    ExpressionInferenceResult iterableResult = _inferForInIterable(
+      iterable,
+      elementTypeContext,
+      isAsync: isAsync,
+    );
+    DartType inferredType = iterableResult.inferredType;
+    DeclaredVariable variable = computeLoopVariable(inferredType);
+
+    flowAnalysis.forEach_bodyBegin(node);
+
+    if (declaredVariable != null) {
+      flowAnalysis.declare(
+        declaredVariable,
+        new SharedTypeView(declaredVariable.type),
+        initialized: true,
+      );
+
+      _contextAllocationStrategy.handleDeclarationOfVariable(
+        declaredVariable.astVariable,
+        captureKind: captureKindForVariable(declaredVariable),
+      );
+    }
+
+    if (declaredVariable?.astVariable != variable) {
+      // [variable] is synthesized.
+      _contextAllocationStrategy.handleDeclarationOfVariable(
+        variable,
+        captureKind: CaptureKind.notCaptured,
+      );
+    }
+
+    ForInEncoding encoding = computeEncoding(variable);
+
+    inferBody();
+
+    // This is matched by the call to [forEach_bodyBegin] above.
+    flowAnalysis.forEach_end();
+    return new ForInData(
+      loopVariable: variable,
+      iterable: iterableResult.expression,
+      encoding: encoding,
+    );
   }
 
   @override
@@ -3274,6 +3307,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     required InternalExpression iterable,
     required bool isAsync,
     required int inOffset,
+    required void Function() inferBody,
   }) {
     int? stackBase;
     assert(checkStackBase(node, stackBase = stackHeight));
@@ -3283,7 +3317,11 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       hasAwait: isAsync,
       pattern: pattern,
       expression: iterable,
-      dispatchBody: () {},
+      dispatchBody: inferBody,
+      variables: {
+        for (InternalPatternVariable variable in pattern.patternVariables)
+          variable.name: variable,
+      },
     );
     DartType matchedValueType = result.elementType.unwrapTypeView();
     if (result.patternForInExpressionIsNotIterableError != null) {
@@ -3308,17 +3346,6 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression inferredIterable = popRewrite() as Expression;
 
     DartType elementType = result.elementType.unwrapTypeView();
-    inferredIterable = ensureAssignable(
-      wrapType(
-        const DynamicType(),
-        isAsync ? coreTypes.streamClass : coreTypes.iterableClass,
-        Nullability.nonNullable,
-      ),
-      result.expressionType.unwrapTypeView(),
-      inferredIterable,
-      errorTemplate: diag.forInLoopTypeNotIterable,
-      assignedNode: iterable,
-    );
 
     DeclaredVariable loopVariable = extern.createUninitializedVariable(
       type: elementType,
@@ -3326,20 +3353,48 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       isFinal: true,
     );
 
+    _contextAllocationStrategy.handleDeclarationOfVariable(
+      loopVariable,
+      captureKind: CaptureKind.notCaptured,
+    );
+
     return new PatternForInData(
       loopVariable: loopVariable,
       iterable: inferredIterable,
-      computePatternVariableDeclaration: () =>
-          extern.createPatternVariableDeclaration(
-            pattern: outputPattern,
-            initializer: extern.createVariableGet(
-              loopVariable,
-              fileOffset: inOffset,
-            ),
-            isFinal: false,
-            fileOffset: inOffset,
-            matchedValueType: matchedValueType,
-          ),
+      patternVariableDeclaration: extern.createPatternVariableDeclaration(
+        pattern: outputPattern,
+        initializer: extern.createVariableGet(
+          loopVariable,
+          fileOffset: inOffset,
+        ),
+        isFinal: false,
+        fileOffset: inOffset,
+        matchedValueType: matchedValueType,
+      ),
+    );
+  }
+
+  @override
+  void handle_patternForIn_afterExpression(
+    InternalNode node,
+    InternalExpression expression, {
+    required bool hasAwait,
+    required SharedTypeView expressionType,
+    required SharedTypeView elementType,
+  }) {
+    Expression inferredIterable = popRewrite() as Expression;
+    pushRewrite(
+      ensureAssignable(
+        wrapType(
+          const DynamicType(),
+          hasAwait ? coreTypes.streamClass : coreTypes.iterableClass,
+          Nullability.nonNullable,
+        ),
+        expressionType.unwrapTypeView(),
+        inferredIterable,
+        errorTemplates: forInLoopTypeNotIterable,
+        assignedNode: expression,
+      ),
     );
   }
 
@@ -3347,48 +3402,21 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     ScopeProviderInfo scopeProviderInfo = _contextAllocationStrategy
         .enterScopeProvider(scopeProviderInfoKind: ScopeProviderInfoKind.Loop);
 
+    late StatementInferenceResult bodyResult;
     ForInHeaderResult headerResult = node.element.inferForInHeader(
       this,
       node: node,
       iterable: node.iterable,
       isAsync: node.isAsync,
       forOffset: node.fileOffset,
+      inferBody: () {
+        bodyResult = inferStatement(node.body);
+      },
     );
     DeclaredVariable variable = headerResult.loopVariable;
     Expression iterable = headerResult.iterable;
 
-    flowAnalysis.forEach_bodyBegin(node);
-
-    InternalVariable? declaredVariable = headerResult.declaredVariable;
-    if (declaredVariable != null) {
-      flowAnalysis.declare(
-        declaredVariable,
-        new SharedTypeView(declaredVariable.type),
-        initialized: true,
-      );
-
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        declaredVariable.astVariable,
-        captureKind: captureKindForVariable(declaredVariable),
-      );
-    }
-
-    if (declaredVariable?.astVariable != variable) {
-      // [variable] is synthesized.
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        variable,
-        captureKind: CaptureKind.notCaptured,
-      );
-    }
-
-    ForInEncoding encoding = headerResult.computeEncoding();
-
-    StatementInferenceResult bodyResult = inferStatement(node.body);
-
-    // This is matched by the call to [forEach_bodyBegin] in
-    // [handleForInWithoutVariable] or [handleForInDeclaringVariable].
-    flowAnalysis.forEach_end();
-
+    ForInEncoding encoding = headerResult.encoding;
     Statement body = bodyResult.statement;
 
     body = _handleContinues(node, body);
@@ -4571,19 +4599,10 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     bool isNull = coreTypes.isNull(spreadTypeBound);
     bool isDynamic = spreadType is DynamicType;
     bool isNever = coreTypes.isBottom(spreadType);
-    List<DartType>? iterableTypeArguments;
-    List<DartType>? mapTypeArguments;
-    if (spreadTypeBound is TypeDeclarationType) {
-      iterableTypeArguments = typeSchemaEnvironment
-          .getTypeArgumentsAsInstanceOf(
-            spreadTypeBound,
-            coreTypes.iterableClass,
-          );
-      mapTypeArguments = typeSchemaEnvironment.getTypeArgumentsAsInstanceOf(
-        spreadTypeBound,
-        coreTypes.mapClass,
-      );
-    }
+    List<DartType>? iterableTypeArguments = typeSchemaEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(spreadTypeBound, coreTypes.iterableClass);
+    List<DartType>? mapTypeArguments = typeSchemaEnvironment.hierarchy
+        .typeArgumentsAsInstanceOf(spreadTypeBound, coreTypes.mapClass);
     bool isMap = mapTypeArguments != null;
     bool isIterable = iterableTypeArguments != null;
 
@@ -5000,6 +5019,11 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           patternVariableDeclaration.pattern,
           patternVariableDeclaration.initializer,
           isFinal: patternVariableDeclaration.isFinal,
+          variables: {
+            for (InternalPatternVariable variable
+                in patternVariableDeclaration.pattern.patternVariables)
+              variable.name: variable,
+          },
         );
     DartType matchedValueType = analysisResult.initializerType.unwrapTypeView();
 
@@ -5120,48 +5144,23 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     // [ScopeProviderInfoKind.Loop].
     ScopeProviderInfo scopeProviderInfo = _contextAllocationStrategy
         .enterScopeProvider(scopeProviderInfoKind: ScopeProviderInfoKind.Loop);
+
+    late ElementInferenceResult bodyResult;
     ForInHeaderResult result = node.element.inferForInHeader(
       this,
       node: node,
       iterable: node.iterable,
       isAsync: node.isAsync,
       forOffset: node.forOffset,
+      inferBody: () {
+        bodyResult = inferElement(node.body, context);
+      },
     );
 
     DeclaredVariable variable = result.loopVariable;
     Expression iterable = result.iterable;
-
-    flowAnalysis.forEach_bodyBegin(node);
-
-    InternalVariable? declaredVariable = result.declaredVariable;
-    if (declaredVariable != null) {
-      flowAnalysis.declare(
-        declaredVariable,
-        new SharedTypeView(declaredVariable.type),
-        initialized: true,
-      );
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        declaredVariable.astVariable,
-        captureKind: captureKindForVariable(declaredVariable),
-      );
-    }
-
-    if (declaredVariable?.astVariable != variable) {
-      // [variable] is synthesized.
-      _contextAllocationStrategy.handleDeclarationOfVariable(
-        variable,
-        captureKind: CaptureKind.notCaptured,
-      );
-    }
-
-    ForInEncoding encoding = result.computeEncoding();
-
-    ElementInferenceResult bodyResult = inferElement(node.body, context);
+    ForInEncoding encoding = result.encoding;
     InferredElement body = bodyResult.element;
-
-    // This is matched by the call to [forEach_bodyBegin] in
-    // [handleForInWithoutVariable] or [handleForInDeclaringVariable].
-    flowAnalysis.forEach_end();
     _contextAllocationStrategy.exitScopeProvider(scopeProviderInfo);
     return new ElementInferenceResult(
       inferredType: bodyResult.inferredType,
@@ -6327,7 +6326,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6396,7 +6395,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6417,7 +6416,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -6503,7 +6502,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6524,7 +6523,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -6666,7 +6665,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6769,7 +6768,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Expression index = ensureAssignableResult(
       indexType,
       indexResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     ).expression;
 
@@ -6781,7 +6780,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -6929,7 +6928,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       readIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -6954,7 +6953,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       writeIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -6966,7 +6965,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -7139,7 +7138,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7147,7 +7146,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7172,7 +7171,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -7399,7 +7398,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7423,7 +7422,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -7435,7 +7434,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     valueResult = ensureAssignableResult(
       valueType,
       valueResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.value,
     );
     Expression value = valueResult.expression;
@@ -7643,14 +7642,12 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     rightResult = ensureAssignableResult(
       contextType,
       rightResult,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: right,
     );
     inferredRight = rightResult.expression;
 
-    FunctionType functionType = equalsTarget
-        .getFunctionType(this)
-        .equalsFunctionType;
+    FunctionType functionType = _getEqualsFunctionType(equalsTarget);
     equals = new EqualsCall(
       left,
       inferredRight,
@@ -7671,12 +7668,27 @@ class InferenceVisitorImpl extends InferenceVisitorBase
         notEqual: isNot,
       ),
     );
-    return new ExpressionInferenceResult(
-      equalsTarget.isNever
-          ? const NeverType.nonNullable()
-          : coreTypes.boolRawType(Nullability.nonNullable),
-      equals,
-    );
+    return new ExpressionInferenceResult(functionType.returnType, equals);
+  }
+
+  FunctionType _getEqualsFunctionType(ObjectAccessTarget equalsTarget) {
+    FunctionType functionType = equalsTarget
+        .getFunctionType(this)
+        .equalsFunctionType;
+    if (!equalsTarget.isNever) {
+      DartType boolType = coreTypes.boolRawType(Nullability.nonNullable);
+      if (functionType.returnType != boolType) {
+        functionType = new FunctionType(
+          functionType.positionalParameters,
+          boolType,
+          functionType.declaredNullability,
+          namedParameters: functionType.namedParameters,
+          typeParameters: functionType.typeParameters,
+          requiredParameterCount: functionType.requiredParameterCount,
+        );
+      }
+    }
+    return functionType;
   }
 
   /// Creates a binary expression of the binary operator with [binaryName] using
@@ -8541,7 +8553,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       readIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -8599,7 +8611,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       indexResult.inferredType,
       writeIndex,
       whyNotPromoted: whyNotPromotedIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -8607,7 +8619,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       valueType,
       binaryResult,
       fileOffset: node.fileOffset,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node,
     );
     Expression binary = binaryResult.expression;
@@ -8749,7 +8761,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -8802,7 +8814,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       valueType,
       binaryResult,
       fileOffset: node.fileOffset,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node,
     );
     Expression binary = binaryResult.expression;
@@ -8812,7 +8824,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -9007,7 +9019,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       readIndexType,
       indexResult.inferredType,
       readIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
 
@@ -9064,14 +9076,14 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       writeIndexType,
       indexResult.inferredType,
       writeIndex,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node.index,
     );
     binaryResult = ensureAssignableResult(
       valueType,
       binaryResult,
       fileOffset: node.fileOffset,
-      errorTemplate: diag.argumentTypeNotAssignable,
+      errorTemplates: argumentTypeNotAssignable,
       assignedNode: node,
     );
     Expression binary = binaryResult.expression;
@@ -10779,6 +10791,11 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           node.pattern,
           node.initializer,
           isFinal: node.isFinal,
+          variables: {
+            for (InternalPatternVariable variable
+                in node.pattern.patternVariables)
+              variable.name: variable,
+          },
         );
     DartType matchedValueType = analysisResult.initializerType.unwrapTypeView();
 
@@ -11157,19 +11174,20 @@ class InferenceVisitorImpl extends InferenceVisitorBase
             expression,
             contextType,
           );
+          DartType type = expressionResult.inferredType;
           if (contextType is! UnknownType) {
-            expressionResult =
-                coerceExpressionForAssignment(
-                  contextType,
-                  expressionResult,
-                  internalNodeForTesting: node,
-                ) ??
-                expressionResult;
+            CoercionResult? coercionResult = coerceExpressionForAssignment(
+              contextType,
+              expressionResult,
+              internalNodeForTesting: node,
+            );
+            if (coercionResult != null) {
+              type = coercionResult.type;
+              expressionResult = coercionResult.result;
+            }
           }
 
-          positionalTypes[positionalIndex] =
-              expressionResult.postCoercionType ??
-              expressionResult.inferredType;
+          positionalTypes[positionalIndex] = type;
           positional[positionalIndex] = expressionResult.expression;
           positionalIndex++;
         case NamedRecordField():
@@ -11179,19 +11197,19 @@ class InferenceVisitorImpl extends InferenceVisitorBase
             field.value,
             contextType,
           );
+          DartType type = expressionResult.inferredType;
           if (contextType is! UnknownType) {
-            expressionResult =
-                coerceExpressionForAssignment(
-                  contextType,
-                  expressionResult,
-                  internalNodeForTesting: node,
-                ) ??
-                expressionResult;
+            CoercionResult? coercionResult = coerceExpressionForAssignment(
+              contextType,
+              expressionResult,
+              internalNodeForTesting: node,
+            );
+            if (coercionResult != null) {
+              type = coercionResult.type;
+              expressionResult = coercionResult.result;
+            }
           }
           Expression expression = expressionResult.expression;
-          DartType type =
-              expressionResult.postCoercionType ??
-              expressionResult.inferredType;
           namedResults[field.name] = new NamedRecordResult(
             expression: extern.createNamedExpression(
               field.name,
@@ -11381,7 +11399,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
             context.unwrapTypeSchemaView(),
             expressionResult,
             internalNodeForTesting: node,
-          ) ??
+          )?.result ??
           expressionResult;
     }
 
@@ -12217,9 +12235,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     );
 
     Procedure equalsTarget = equalsInvokeTarget.classMember as Procedure;
-    FunctionType equalsType = equalsInvokeTarget
-        .getFunctionType(this)
-        .equalsFunctionType;
+    FunctionType equalsType = _getEqualsFunctionType(equalsInvokeTarget);
 
     assert(
       checkStack(node, stackBase, [/* expression = */ ValueKinds.Expression]),
@@ -12642,9 +12658,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       assert(equalsInvokeTarget.isInstanceMember);
 
       lengthCheckTarget = equalsInvokeTarget.classMember as Procedure;
-      lengthCheckType = equalsInvokeTarget
-          .getFunctionType(this)
-          .equalsFunctionType;
+      lengthCheckType = _getEqualsFunctionType(equalsInvokeTarget);
     }
 
     pushRewrite(
@@ -12999,7 +13013,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
               invokeTarget.isNever,
         );
 
-        functionType = invokeTarget.getFunctionType(this).equalsFunctionType;
+        functionType = _getEqualsFunctionType(invokeTarget);
         accessKind = RelationalAccessKind.Instance;
         target = invokeTarget.classMember as Procedure;
         break;
@@ -14325,17 +14339,19 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
   List<VariableBase> _capturedVariablesForNode(InternalNode node) {
     List<VariableBase> capturedVariables = [];
-    AssignedVariablesNodeInfo nodeInfo = assignedVariables.getInfoForNode(node);
+    FlowAnalysisPrePassNodeInfo nodeInfo = flowAnalysisPrePass.getInfoForNode(
+      node,
+    );
     for (PromotionKey variableKey in nodeInfo.read) {
       capturedVariables.add(
-        assignedVariables.promotionKeyStore
+        flowAnalysisPrePass.promotionKeyStore
             .variableForKey(variableKey)!
             .astVariable,
       );
     }
     for (PromotionKey variableKey in nodeInfo.written) {
       capturedVariables.add(
-        assignedVariables.promotionKeyStore
+        flowAnalysisPrePass.promotionKeyStore
             .variableForKey(variableKey)!
             .astVariable,
       );
@@ -14507,21 +14523,3 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     return 0;
   }
 }
-
-class _RedirectionTarget {
-  final Member target;
-  final List<DartType> typeArguments;
-
-  new(this.target, this.typeArguments);
-}
-
-class NamedRecordResult({
-  required final NamedExpression expression,
-  required final DartType type,
-});
-
-class PatternForVariablesResult({
-  required final List<VariableDeclaration> variables,
-  required final List<VariableDeclaration> intermediateVariables,
-  required final PatternVariableDeclaration patternVariableDeclaration,
-});

@@ -20,7 +20,7 @@ class UseResultVerifier {
     }
   }
 
-  void checkConstructorInvocation(ConstructorInvocation node) {
+  void checkConstructorInvocation(TypeQualifiedConstructorInvocation node) {
     var element = node.constructorReference.element;
     if (element == null) {
       return;
@@ -123,8 +123,9 @@ class UseResultVerifier {
   }
 
   static ElementAnnotation? _getUseResultMetadata(Element element) {
-    // Implicit getters/setters.
-    if (element is PropertyAccessorElement && element.isOriginVariable) {
+    // Implicit getters/setters, also through combined member signatures.
+    if (element is PropertyAccessorElement &&
+        element.baseElement.isOriginVariable) {
       element = element.variable;
     }
 
@@ -191,6 +192,8 @@ class UseResultVerifier {
         parent is IndexExpression2 ||
         parent is InterpolationExpression ||
         parent is ListLiteral ||
+        parent is LogicalAnd ||
+        parent is LogicalOr ||
         parent is MapLiteralEntry ||
         parent is NamedArgument ||
         parent is PatternAssignment ||

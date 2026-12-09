@@ -30,7 +30,8 @@ class MachOWriter : public SharedObjectWriter {
               const char* id,
               const char* path = nullptr,
               Dwarf* dwarf = nullptr,
-              MachOWriter* object = nullptr);
+              MachOWriter* object = nullptr,
+              MachOWriter* debug_info = nullptr);
 
 #if defined(TARGET_ARCH_ARM64)
   static constexpr intptr_t kPageSize = 16 * KB;
@@ -66,6 +67,9 @@ class MachOWriter : public SharedObjectWriter {
                                 const MachOWriter* debug_info);
 
   MachOWriter* const object_writer_;
+  // The writer for the separate debugging information, if any. Only set for
+  // snapshots. Must be finalized after this writer.
+  MachOWriter* const debug_info_writer_;
   MachOHeader& header_;
 };
 

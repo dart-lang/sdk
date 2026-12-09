@@ -39,7 +39,8 @@ class JitCallSpecializer : public CallSpecializer {
 
   void ReplaceWithStaticCall(InstanceCallInstr* instr,
                              const Function& target,
-                             intptr_t call_count);
+                             intptr_t call_count,
+                             bool receiver_class_checked);
 
   DISALLOW_COPY_AND_ASSIGN(JitCallSpecializer);
 };
