@@ -126,7 +126,7 @@ class ClassItem extends InterfaceItem<ClassElementImpl> {
 
 class ConstructorItem extends ExecutableItem<ConstructorElementImpl> {
   final List<ManifestNode> constantInitializers;
-  final ManifestElement? redirectedConstructor;
+  final ManifestRedirectedConstructor? redirectedConstructor;
   final ManifestElement? superConstructor;
 
   new({
@@ -158,7 +158,7 @@ class ConstructorItem extends ExecutableItem<ConstructorElementImpl> {
         constantInitializers: element.constantInitializers
             .map((initializer) => ManifestNode.encode(context, initializer))
             .toFixedList(),
-        redirectedConstructor: ManifestElement.encodeOptional(
+        redirectedConstructor: ManifestRedirectedConstructor.encodeOptional(
           context,
           element.redirectedConstructor,
         ),
@@ -180,7 +180,7 @@ class ConstructorItem extends ExecutableItem<ConstructorElementImpl> {
         reader,
       ),
       constantInitializers: ManifestNode.readList(reader),
-      redirectedConstructor: ManifestElement.readOptional(reader),
+      redirectedConstructor: ManifestRedirectedConstructor.readOptional(reader),
       superConstructor: ManifestElement.readOptional(reader),
     );
   }
@@ -1261,6 +1261,57 @@ class ManifestMetadata {
 
   void write(BinaryWriter writer) {
     writer.writeList(annotations, (x) => x.write(writer));
+  }
+}
+
+/// The target of a redirecting constructor, with the type arguments of its
+/// class, such as `int` in `= B<int>.named`.
+class ManifestRedirectedConstructor {
+  /// The declaration of the target, without the type arguments.
+  final ManifestElement element;
+
+  /// The return type of the target, with the type arguments.
+  final ManifestType returnType;
+
+  new({required this.element, required this.returnType});
+
+  factory encode(EncodeContext context, InternalConstructorElement element) {
+    return ManifestRedirectedConstructor(
+      element: ManifestElement.encode(context, element),
+      returnType: element.returnType.encode(context),
+    );
+  }
+
+  factory read(BinaryReader reader) {
+    return ManifestRedirectedConstructor(
+      element: ManifestElement.read(reader),
+      returnType: ManifestType.read(reader),
+    );
+  }
+
+  bool match(MatchContext context, InternalConstructorElement element) {
+    return this.element.match(context, element) &&
+        returnType.match(context, element.returnType);
+  }
+
+  void write(BinaryWriter writer) {
+    element.write(writer);
+    returnType.write(writer);
+  }
+
+  static ManifestRedirectedConstructor? encodeOptional(
+    EncodeContext context,
+    InternalConstructorElement? element,
+  ) {
+    return element != null
+        ? ManifestRedirectedConstructor.encode(context, element)
+        : null;
+  }
+
+  static ManifestRedirectedConstructor? readOptional(BinaryReader reader) {
+    return reader.readOptionalObject(() {
+      return ManifestRedirectedConstructor.read(reader);
+    });
   }
 }
 
@@ -2799,6 +2850,22 @@ extension _LookupNameToSetterItemMapExtension on Map<LookupName, SetterItem> {
       writeKey: (name) => name.write(writer),
       writeValue: (items) => items.write(writer),
     );
+  }
+}
+
+extension _ManifestRedirectedConstructorOrNullExtension
+    on ManifestRedirectedConstructor? {
+  bool match(MatchContext context, InternalConstructorElement? element) {
+    if (this case var self?) {
+      return element != null && self.match(context, element);
+    }
+    return element == null;
+  }
+
+  void writeOptional(BinaryWriter writer) {
+    writer.writeOptionalObject(this, (it) {
+      it.write(writer);
+    });
   }
 }
 

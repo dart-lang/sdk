@@ -1606,10 +1606,7 @@ class LibraryManifestPrinter extends ManifestPrinter {
         _writeMetadata(item);
         _writeNamedType('functionType', item.functionType);
         _writeFormalParameterDefaultValues(item);
-        _writelnNamedElement(
-          'redirectedConstructor',
-          item.redirectedConstructor,
-        );
+        _writeRedirectedConstructor(item.redirectedConstructor);
         _writelnNamedElement('superConstructor', item.superConstructor);
       });
     });
@@ -1820,6 +1817,16 @@ class LibraryManifestPrinter extends ManifestPrinter {
         } else {
           sink.writelnWithIndent('isValid: ${node.isValid}');
         }
+      });
+    }
+  }
+
+  void _writeRedirectedConstructor(ManifestRedirectedConstructor? target) {
+    if (target != null) {
+      sink.writelnWithIndent('redirectedConstructor');
+      sink.withIndent(() {
+        _writelnNamedElement('element', target.element);
+        _writeNamedType('returnType', target.returnType);
       });
     }
   }

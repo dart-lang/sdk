@@ -69433,6 +69433,291 @@ enum E2 implements A {
     );
   }
 
+  test_manifest_class_constructor_redirectedConstructor_factory_typeAlias() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = X.bar;
+  factory A.foo2() = Y.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+typedef X = B<int>;
+typedef Y = B<int>;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+    declaredTypeAliases
+      X: #M7
+      Y: #M8
+    exportMapId: #M9
+    exportMap
+      A: #M0
+      B: #M4
+      X: #M7
+      Y: #M8
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = X.bar;
+  factory A.foo2() = Y.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+typedef X = B<int>;
+typedef Y = B<String>;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M10(new)
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+    declaredTypeAliases
+      X: #M7
+      Y: #M11(new)
+    exportMapId: #M12(new)
+    exportMap
+      A: #M0
+      B: #M4
+      X: #M7
+      Y: #M11(new)
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_typeArgument() async {
+    configuration.withElementManifests = true;
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = B<int>.bar;
+  factory A.foo2() = B<int>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M1
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  int @ dart:core
+          foo2: #M2
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  int @ dart:core
+        interface: #M3
+      B: #M4
+        flags: isSimplyBounded
+        typeParameters
+          #0 covariant
+            bound: <null>
+        supertype: Object @ dart:core
+        interfaces
+          A @ package:test/test.dart
+        declaredConstructors
+          bar: #M5
+              flags: hasEnclosingTypeParameterReference isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: B @ package:test/test.dart
+                  typeParameter#0
+              superConstructor: (dart:core, interfaceConstructor, Object, new) #M6
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = B<int>.bar;
+  factory A.foo2() = B<String>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M1
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  int @ dart:core
+          foo2: #M9(new)
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
+                returnType: B @ package:test/test.dart
+                  String @ dart:core
+        interface: #M3
+      B: #M4
+        flags: isSimplyBounded
+        typeParameters
+          #0 covariant
+            bound: <null>
+        supertype: Object @ dart:core
+        interfaces
+          A @ package:test/test.dart
+        declaredConstructors
+          bar: #M5
+              flags: hasEnclosingTypeParameterReference isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: B @ package:test/test.dart
+                  typeParameter#0
+              superConstructor: (dart:core, interfaceConstructor, Object, new) #M6
+        interface: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M4
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_typeArgument_element() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = B<C>.bar;
+  factory A.foo2() = B<D>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+class C {}
+
+class D {}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+      C: #M7
+        interface: #M8
+      D: #M9
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      A: #M0
+      B: #M4
+      C: #M7
+      D: #M9
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = B<C>.bar;
+  factory A.foo2() = B<D>.bar;
+}
+
+class B<T> implements A {
+  B.bar();
+}
+
+class C {}
+
+final class D {}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M12(new)
+        interface: #M3
+      B: #M4
+        declaredConstructors
+          bar: #M5
+        interface: #M6
+      C: #M7
+        interface: #M8
+      D: #M13(new)
+        interface: #M14(new)
+    exportMapId: #M15(new)
+    exportMap
+      A: #M0
+      B: #M4
+      C: #M7
+      D: #M13(new)
+''',
+    );
+  }
+
   test_manifest_class_constructor_redirectedConstructor_generic() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
