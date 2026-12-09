@@ -3420,14 +3420,14 @@ final class I32x4List extends WasmV128ArrayBase
   @override
   @pragma('wasm:prefer-inline')
   Int32x4 operator [](int index) {
-    IndexErrorUtils.checkIndex(index, length, '[]');
+    IndexErrorUtils.checkIndexBCE(index, length, '[]');
     return I32x4.fromV128(_data[_offsetInElements + index]);
   }
 
   @override
   @pragma('wasm:prefer-inline')
   void operator []=(int index, Int32x4 value) {
-    IndexErrorUtils.checkIndex(index, length, '[]=');
+    IndexErrorUtils.checkIndexBCE(index, length, '[]=');
     _data[_offsetInElements + index] = (value as I32x4).bits;
   }
 
@@ -3470,14 +3470,14 @@ final class F32x4List extends WasmV128ArrayBase
   @override
   @pragma('wasm:prefer-inline')
   Float32x4 operator [](int index) {
-    IndexErrorUtils.checkIndex(index, length, '[]');
+    IndexErrorUtils.checkIndexBCE(index, length, '[]');
     return F32x4.fromV128(_data[_offsetInElements + index]);
   }
 
   @override
   @pragma('wasm:prefer-inline')
   void operator []=(int index, Float32x4 value) {
-    IndexErrorUtils.checkIndex(index, length, '[]=');
+    IndexErrorUtils.checkIndexBCE(index, length, '[]=');
     _data[_offsetInElements + index] = (value as F32x4).bits;
   }
 
@@ -3520,14 +3520,14 @@ final class F64x2List extends WasmV128ArrayBase
   @override
   @pragma('wasm:prefer-inline')
   Float64x2 operator [](int index) {
-    IndexErrorUtils.checkIndex(index, length, '[]');
+    IndexErrorUtils.checkIndexBCE(index, length, '[]');
     return F64x2.fromV128(_data[_offsetInElements + index]);
   }
 
   @override
   @pragma('wasm:prefer-inline')
   void operator []=(int index, Float64x2 value) {
-    IndexErrorUtils.checkIndex(index, length, '[]=');
+    IndexErrorUtils.checkIndexBCE(index, length, '[]=');
     _data[_offsetInElements + index] = (value as F64x2).bits;
   }
 
