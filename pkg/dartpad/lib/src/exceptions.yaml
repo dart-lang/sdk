@@ -132,3 +132,4 @@ groups:
     7201:
       name: ExecutionFailed
       description: Error happened when running `main()` from user-code.
+      deprecated: As of Dart 3.15 errors from `main()` are reported in `Sandbox.console`.

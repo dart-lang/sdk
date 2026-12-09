@@ -378,6 +378,9 @@ final class ModuleLoadingFailedException extends SandboxException {
 }
 
 /// Error happened when running `main()` from user-code.
+@Deprecated(
+  'As of Dart 3.15 errors from `main()` are reported in `Sandbox.console`.',
+)
 final class ExecutionFailedException extends SandboxException {
   ExecutionFailedException(String message, {super.data})
     : super._(message, .executionFailed);
