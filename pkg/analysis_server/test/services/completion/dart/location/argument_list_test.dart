@@ -19,6 +19,26 @@ class ArgumentListTest extends AbstractCompletionDriverTest
     with ArgumentListTestCases {}
 
 mixin ArgumentListTestCases on AbstractCompletionDriverTest {
+  Future<void> test_afterColon_annotation() async {
+    await computeSuggestions('''
+class A {
+  const A({required int a});
+}
+
+const v01 = 0;
+
+@A(a: ^)
+void f() {}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListAnnotationNamed
+suggestions
+  v01
+    kind: topLevelVariable
+''');
+  }
+
   Future<void> test_afterColon_beforeRightParen() async {
     await computeSuggestions('''
 void f() {foo(bar: ^);}
@@ -49,6 +69,29 @@ suggestions
   const
     kind: keyword
   null
+    kind: keyword
+''');
+  }
+
+  Future<void> test_afterColon_constructor() async {
+    await computeSuggestions('''
+class A {
+  A({required int a});
+}
+
+void f(int v01) {
+  A(a: ^);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListConstructorNamed
+suggestions
+  v01
+    kind: parameter
+  const
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -1056,6 +1099,25 @@ location: argumentListWidgetConstructorNamed
 suggestions
   foo01: ^,
     kind: namedArgument
+''');
+  }
+
+  Future<void> test_widgetConstructor_named_value() async {
+    await computeSuggestions('''
+import 'package:flutter/material.dart';
+
+Widget f(int v01) => MyWidget(foo01: ^);
+
+class MyWidget extends Widget {
+  MyWidget({required int foo01});
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListWidgetConstructorNamed
+suggestions
+  v01
+    kind: parameter
 ''');
   }
 

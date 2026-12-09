@@ -2400,10 +2400,13 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
           );
       }
     } else if (offset >= node.colon.end) {
-      var inArgumentList = node.parent is ArgumentList;
-      if (inArgumentList) {
-        collector.completionLocation =
-            CompletionLocation.argumentListMethodNamed;
+      var inArgumentList = false;
+      if (node.parent case ArgumentList argumentList) {
+        inArgumentList = true;
+        collector.completionLocation = CompletionLocation.argumentList(
+          argumentList,
+          isNamed: true,
+        );
       }
       var parameterType =
           node.correspondingParameter?.type ?? DynamicTypeImpl.instance;
