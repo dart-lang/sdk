@@ -12913,7 +12913,7 @@ sealed class ConstructorInitializerImpl extends AstNodeImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 @RuleHandlerCategory()
-abstract final class ConstructorInvocation implements Expression {
+sealed class ConstructorInvocation implements Expression {
   /// The list of arguments to the constructor.
   ArgumentList get argumentList;
 
@@ -34084,7 +34084,7 @@ final class InstanceCreationExpressionImpl extends ExpressionImpl
 /// A top-level V2 declaration that contributes an [InstanceFragment].
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class InstanceDeclaration
+sealed class InstanceDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
   /// The body containing the members explicitly written by this declaration.
   InstanceDeclarationBody get body;
@@ -58423,7 +58423,7 @@ final class ThrowExpressionImpl extends ExpressionImpl
 /// A declaration that can appear directly in a compilation unit in V2.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TopLevelDeclaration implements AnnotatedNode {
+sealed class TopLevelDeclaration implements AnnotatedNode {
   /// The `augment` keyword, or `null` if the keyword was absent.
   ///
   /// The parser records the keyword on every top-level declaration, including

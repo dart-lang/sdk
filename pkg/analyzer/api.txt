@@ -2119,7 +2119,7 @@ package:analyzer/dart/ast/ast.dart:
     period (getter: Token?)
     thisKeyword (getter: Token?)
   ConstructorInitializer (class extends Object implements AstNode, sealed (immediate subtypes: AssertInitializer, ConstructorFieldInitializer, RedirectingConstructorInvocation, SuperConstructorInvocation))
-  ConstructorInvocation@1 (class extends Object implements Expression, abstract, final, experimental):
+  ConstructorInvocation@1 (class extends Object implements Expression, sealed (immediate subtypes: DotShorthandConstructorInvocation2, TypeQualifiedConstructorInvocation), experimental):
     argumentList (getter: ArgumentList)
     element (getter: ConstructorElement?)
     isConst (getter: bool)
@@ -2685,7 +2685,7 @@ package:analyzer/dart/ast/ast.dart:
     constructorName (getter: ConstructorName)
     isConst (getter: bool)
     keyword (getter: Token?)
-  InstanceDeclaration (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
+  InstanceDeclaration (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, sealed (immediate subtypes: ClassDeclaration2, ClassTypeAlias2, EnumDeclaration2, ExtensionDeclaration2, ExtensionTypeDeclaration2, MixinDeclaration2), experimental):
     body (getter: InstanceDeclarationBody)
     declaredFragment (getter: InstanceFragment?)
     typeParameters (getter: TypeParameterList?)
@@ -3304,7 +3304,7 @@ package:analyzer/dart/ast/ast.dart:
     expression (getter: Expression)
     expression2 (getter: Expression, experimental)
     throwKeyword (getter: Token)
-  TopLevelDeclaration (class extends Object implements AnnotatedNode, abstract, final, experimental):
+  TopLevelDeclaration (class extends Object implements AnnotatedNode, sealed (immediate subtypes: FunctionTypeAlias2, GenericTypeAlias2, InstanceDeclaration, TopLevelFunctionDeclaration, TopLevelGetterDeclaration, TopLevelSetterDeclaration, TopLevelVariablesDeclaration), experimental):
     augmentKeyword (getter: Token?)
   TopLevelFunctionDeclaration (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
     body (getter: FunctionBody)
