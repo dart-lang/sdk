@@ -1092,8 +1092,7 @@ void KernelLoader::LoadLibraryImportsAndExports(Library* library,
                                                 const Class& toplevel_class) {
   Array& show_names = Array::Handle(Z);
   Array& hide_names = Array::Handle(Z);
-  Namespace& ns = Namespace::Handle(Z);
-  LibraryPrefix& library_prefix = LibraryPrefix::Handle(Z);
+  LibraryDependency& dependency = LibraryDependency::Handle(Z);
 
   const intptr_t deps_count = helper_.ReadListLength();
   const Array& deps = Array::Handle(Array::New(deps_count));
@@ -1178,24 +1177,23 @@ void KernelLoader::LoadLibraryImportsAndExports(Library* library,
           "Pass --experimental-shared-data");
     }
     String& prefix = H.DartSymbolPlain(dependency_helper.name_index_);
-    ns = Namespace::New(target_library, show_names, hide_names, *library);
-    if ((dependency_helper.flags_ & LibraryDependencyHelper::Export) != 0) {
-      library->AddExport(ns);
-      deps.SetAt(dep, ns);
-    } else if (prefix.IsNull() || prefix.Length() == 0) {
-      library->AddImport(ns);
-      deps.SetAt(dep, ns);
-    } else {
-      const bool is_deferred =
-          (dependency_helper.flags_ & LibraryDependencyHelper::Deferred) != 0;
-      library_prefix = LibraryPrefix::New(prefix, ns, is_deferred, *library);
-      deps.SetAt(dep, library_prefix);
+    if (!prefix.IsNull() && prefix.Length() == 0) {
+      prefix = String::null();
     }
+    const bool is_export =
+        (dependency_helper.flags_ & LibraryDependencyHelper::Export) != 0;
+    const bool is_deferred =
+        (dependency_helper.flags_ & LibraryDependencyHelper::Deferred) != 0;
+    dependency =
+        LibraryDependency::New(target_library, *library, prefix, show_names,
+                               hide_names, is_export, is_deferred);
 
     if (FLAG_enable_mirrors && dependency_helper.annotation_count_ > 0) {
       ASSERT(annotations_kernel_offset > 0);
-      library->AddMetadata(ns, annotations_kernel_offset);
+      library->AddMetadata(dependency, annotations_kernel_offset);
     }
+
+    deps.SetAt(dep, dependency);
   }
 
   library->set_dependencies(deps);

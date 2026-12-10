@@ -789,13 +789,13 @@ intptr_t BytecodeReaderHelper::ReadConstantPool(const Function& function,
       case ConstantPoolTag::kDeferredLibraryPrefix: {
         const auto& enclosing_library = Library::CheckedHandle(Z, ReadObject());
         const intptr_t dependency_index = reader_.ReadUInt();
-        // As in the compiler, the prefix is found by the index of the deferred
-        // import in the dependencies of the enclosing library.
+        // As in the compiler, the dependency is found by the index of the
+        // deferred import in the dependencies of the enclosing library.
         const auto& deps = Array::Handle(Z, enclosing_library.dependencies());
         ASSERT(!deps.IsNull());
         obj = deps.At(dependency_index);
-        ASSERT(obj.IsLibraryPrefix());
-        ASSERT(LibraryPrefix::Cast(obj).is_deferred_load());
+        ASSERT(obj.IsLibraryDependency());
+        ASSERT(LibraryDependency::Cast(obj).is_deferred());
       } break;
       case ConstantPoolTag::kAllocateClosure: {
         const intptr_t closure_index = reader_.ReadUInt();
@@ -2619,12 +2619,11 @@ void BytecodeReaderHelper::ReadLibraryDependencies(const Library& library) {
   auto& prefix_name = String::Handle(Z);
   auto& show_names = Array::Handle(Z);
   auto& hide_names = Array::Handle(Z);
-  auto& ns = Namespace::Handle(Z);
-  auto& library_prefix = LibraryPrefix::Handle(Z);
+  auto& dependency = LibraryDependency::Handle(Z);
 
   const intptr_t num_dependencies = reader_.ReadUInt();
-  // As in the kernel loader, record the namespace or prefix of each
-  // dependency, so that deferred prefixes can be found by their import.
+  // As in the kernel loader, record each dependency so that deferred imports
+  // can be found by index.
   const auto& deps = Array::Handle(Z, Array::New(num_dependencies, Heap::kOld));
   for (intptr_t i = 0; i < num_dependencies; ++i) {
     const intptr_t flags = reader_.ReadUInt();
@@ -2632,23 +2631,19 @@ void BytecodeReaderHelper::ReadLibraryDependencies(const Library& library) {
     prefix_name = String::null();
     if ((flags & kIsPrefixedFlag) != 0) {
       prefix_name ^= ReadObject();
+      if (!prefix_name.IsNull() && prefix_name.Length() == 0) {
+        prefix_name = String::null();
+      }
     }
     show_names = ReadNameList();
     hide_names = ReadNameList();
 
-    ns = Namespace::New(target_library, show_names, hide_names, library);
-    if ((flags & kIsExportFlag) != 0) {
-      library.AddExport(ns);
-      deps.SetAt(i, ns);
-    } else if (prefix_name.IsNull() || prefix_name.Length() == 0) {
-      library.AddImport(ns);
-      deps.SetAt(i, ns);
-    } else {
-      const bool is_deferred = (flags & kIsDeferredFlag) != 0;
-      library_prefix =
-          LibraryPrefix::New(prefix_name, ns, is_deferred, library);
-      deps.SetAt(i, library_prefix);
-    }
+    const bool is_export = (flags & kIsExportFlag) != 0;
+    const bool is_deferred = (flags & kIsDeferredFlag) != 0;
+    dependency =
+        LibraryDependency::New(target_library, library, prefix_name, show_names,
+                               hide_names, is_export, is_deferred);
+    deps.SetAt(i, dependency);
   }
   library.set_dependencies(deps);
 }

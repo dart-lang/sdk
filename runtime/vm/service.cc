@@ -6216,7 +6216,7 @@ static void GetDefaultClassesAliases(Thread* thread, JSONStream* js) {
          ++id) {
       DEFINE_ADD_VALUE_F(id);
     }
-    DEFINE_ADD_VALUE_F_CID(LibraryPrefix);
+    DEFINE_ADD_VALUE_F_CID(LibraryDependency);
   }
   {
     JSONArray internals(&map, "Type");

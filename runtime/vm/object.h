@@ -5401,8 +5401,6 @@ class Library : public Object {
   ScriptPtr LookupScript(const String& url, bool useResolvedUri = false) const;
   ArrayPtr LoadedScripts() const;
 
-  void AddExport(const Namespace& ns) const;
-
   void AddMetadata(const Object& declaration, intptr_t kernel_offset) const;
   void AddMetadata(const Object& declaration,
                    const Object& metadata_value) const;
@@ -5439,14 +5437,6 @@ class Library : public Object {
   GrowableObjectArrayPtr used_scripts() const {
     return untag()->used_scripts();
   }
-
-  // Library imports.
-  ArrayPtr imports() const { return untag()->imports(); }
-  ArrayPtr exports() const { return untag()->exports(); }
-  void AddImport(const Namespace& ns) const;
-  intptr_t num_imports() const { return untag()->num_imports_; }
-  NamespacePtr ImportAt(intptr_t index) const;
-  LibraryPtr ImportLibraryAt(intptr_t index) const;
 
   ArrayPtr dependencies() const { return untag()->dependencies(); }
   void set_dependencies(const Array& deps) const;
@@ -5610,9 +5600,6 @@ class Library : public Object {
   void EnsureTopLevelClassIsFinalized() const;
 
  private:
-  static constexpr int kInitialImportsCapacity = 4;
-  static constexpr int kImportsCapacityIncrement = 8;
-
   static LibraryPtr New();
 
   // These methods are only used by the Precompiler to obfuscate
@@ -5621,7 +5608,6 @@ class Library : public Object {
   void set_url(const String& url) const;
   void set_private_key(const String& key) const;
 
-  void set_num_imports(intptr_t value) const;
   void set_flags(uint8_t flags) const;
   ArrayPtr loaded_scripts() const { return untag()->loaded_scripts(); }
   ArrayPtr metadata() const {
@@ -5633,9 +5619,7 @@ class Library : public Object {
   ArrayPtr dictionary() const { return untag()->dictionary(); }
   void InitClassDictionary() const;
 
-  void InitImportList() const;
   void RehashDictionary(const Array& old_dict, intptr_t new_dict_size) const;
-  static LibraryPtr NewLibraryHelper(const String& url, bool import_core_lib);
   ObjectPtr LookupEntry(const String& name, intptr_t* index) const;
   ObjectPtr LookupLocalObject(const String& name) const;
   ObjectPtr LookupLocalObjectAllowPrivate(const String& name) const;
@@ -5650,38 +5634,7 @@ class Library : public Object {
   friend class DictionaryIterator;
   friend class Isolate;
   friend class LibraryDeserializationCluster;
-  friend class Namespace;
   friend class Object;
-  friend class Precompiler;
-};
-
-// A Namespace contains the names in a library dictionary, filtered by
-// the show/hide combinators.
-class Namespace : public Object {
- public:
-  LibraryPtr target() const { return untag()->target(); }
-  ArrayPtr show_names() const { return untag()->show_names(); }
-  ArrayPtr hide_names() const { return untag()->hide_names(); }
-  LibraryPtr owner() const { return untag()->owner(); }
-
-  static intptr_t InstanceSize() {
-    return RoundedAllocationSize(sizeof(UntaggedNamespace));
-  }
-
-  bool HidesName(const String& name) const;
-  ObjectPtr Lookup(const String& name,
-                   ZoneGrowableArray<intptr_t>* trail = nullptr) const;
-
-  static NamespacePtr New(const Library& library,
-                          const Array& show_names,
-                          const Array& hide_names,
-                          const Library& owner);
-
- private:
-  static NamespacePtr New();
-
-  FINAL_HEAP_OBJECT_IMPLEMENTATION(Namespace, Object);
-  friend class Class;
   friend class Precompiler;
 };
 
@@ -8945,40 +8898,40 @@ class Instance : public Object {
   friend class Obfuscator;  // RawGetFieldAtOffset, RawSetFieldAtOffset
 };
 
-class LibraryPrefix : public Instance {
+// Represents an import or export directive of a library, including
+// optional prefix, show/hide combinators, and deferred flag.
+class LibraryDependency : public Instance {
  public:
-  StringPtr name() const { return untag()->name(); }
+  LibraryPtr target() const { return untag()->target(); }
+  StringPtr prefix_name() const { return untag()->prefix_name(); }
+  LibraryPtr owner() const { return untag()->owner(); }
+  ArrayPtr show_names() const { return untag()->show_names(); }
+  ArrayPtr hide_names() const { return untag()->hide_names(); }
 
-  ArrayPtr imports() const { return untag()->imports(); }
-  intptr_t num_imports() const { return untag()->num_imports_; }
-  LibraryPtr importer() const { return untag()->importer(); }
-
-  LibraryPtr GetLibrary(int index) const;
-  void AddImport(const Namespace& import) const;
-
-  bool is_deferred_load() const { return untag()->is_deferred_load_; }
-
-  static intptr_t InstanceSize() {
-    return RoundedAllocationSize(sizeof(UntaggedLibraryPrefix));
+  bool is_export() const {
+    return UntaggedLibraryDependency::ExportBit::decode(untag()->flags_);
+  }
+  bool is_import() const { return !is_export(); }
+  bool is_deferred() const {
+    return UntaggedLibraryDependency::DeferredBit::decode(untag()->flags_);
   }
 
-  static LibraryPrefixPtr New(const String& name,
-                              const Namespace& import,
-                              bool deferred_load,
-                              const Library& importer);
+  static intptr_t InstanceSize() {
+    return RoundedAllocationSize(sizeof(UntaggedLibraryDependency));
+  }
+
+  static LibraryDependencyPtr New(const Library& target,
+                                  const Library& owner,
+                                  const String& prefix_name,
+                                  const Array& show_names,
+                                  const Array& hide_names,
+                                  bool is_export,
+                                  bool is_deferred);
 
  private:
-  static constexpr int kInitialSize = 2;
-  static constexpr int kIncrementSize = 2;
+  static LibraryDependencyPtr New();
 
-  void set_name(const String& value) const;
-  void set_imports(const Array& value) const;
-  void set_num_imports(intptr_t value) const;
-  void set_importer(const Library& value) const;
-
-  static LibraryPrefixPtr New();
-
-  FINAL_HEAP_OBJECT_IMPLEMENTATION(LibraryPrefix, Instance);
+  FINAL_HEAP_OBJECT_IMPLEMENTATION(LibraryDependency, Instance);
   friend class Class;
 };
 

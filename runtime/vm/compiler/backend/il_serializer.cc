@@ -1700,15 +1700,15 @@ void FlowGraphSerializer::WriteObjectImpl(const Object& x,
       }
       break;
     }
-    case kLibraryPrefixCid: {
-      const auto& prefix = LibraryPrefix::Cast(x);
-      const Library& library = Library::Handle(Z, prefix.importer());
+    case kLibraryDependencyCid: {
+      const auto& dep = LibraryDependency::Cast(x);
+      const Library& library = Library::Handle(Z, dep.owner());
       Write<classid_t>(Class::Handle(Z, library.toplevel_class()).id());
       const Array& deps = Array::Handle(Z, library.dependencies());
       ASSERT(!deps.IsNull());
       intptr_t dep_index = -1;
       for (intptr_t i = 0, n = deps.Length(); i < n; ++i) {
-        if (deps.At(i) == prefix.ptr()) {
+        if (deps.At(i) == dep.ptr()) {
           dep_index = i;
           break;
         }
@@ -2024,16 +2024,16 @@ const Object& FlowGraphDeserializer::ReadObjectImpl(intptr_t cid,
       result ^= result.Canonicalize(thread());
       return result;
     }
-    case kLibraryPrefixCid: {
+    case kLibraryDependencyCid: {
       const Class& toplevel_class =
           Class::Handle(Z, GetClassById(Read<classid_t>()));
       const Library& library = Library::Handle(Z, toplevel_class.library());
       const intptr_t dep_index = Read<intptr_t>();
       const Array& deps = Array::Handle(Z, library.dependencies());
       ASSERT(!deps.IsNull());
-      const auto& prefix =
-          LibraryPrefix::CheckedZoneHandle(Z, deps.At(dep_index));
-      return prefix;
+      const auto& dep =
+          LibraryDependency::CheckedZoneHandle(Z, deps.At(dep_index));
+      return dep;
     }
     case kMintCid: {
       const int64_t value = Read<int64_t>();

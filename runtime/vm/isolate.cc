@@ -1798,21 +1798,21 @@ void Isolate::FlagsCopyFrom(const Dart_IsolateFlags& api_flags) {
 
 #define REUSABLE_HANDLE_INITIALIZERS(object) object##_handle_(nullptr),
 
-class LibraryPrefixMapTraits {
+class LibraryDependencyMapTraits {
  public:
   static bool ReportStats() { return false; }
-  static const char* Name() { return "LibraryPrefixMapTraits"; }
+  static const char* Name() { return "LibraryDependencyMapTraits"; }
 
   static bool IsMatch(const Object& a, const Object& b) {
-    if (!a.IsLibraryPrefix() || !b.IsLibraryPrefix()) {
+    if (!a.IsLibraryDependency() || !b.IsLibraryDependency()) {
       return false;
     }
     return a.ptr() == b.ptr();
   }
 
   static uword Hash(const Object& obj) {
-    auto& prefix = LibraryPrefix::Cast(obj);
-    return String::Hash(prefix.name());
+    auto& dep = LibraryDependency::Cast(obj);
+    return String::Hash(dep.prefix_name());
   }
 };
 
@@ -2884,21 +2884,21 @@ void Isolate::DeferredMarkLiveTemporaries() {
 void Isolate::init_loaded_prefixes_set_storage() {
   ASSERT(loaded_prefixes_set_storage_ == nullptr);
   loaded_prefixes_set_storage_ =
-      HashTables::New<UnorderedHashSet<LibraryPrefixMapTraits>>(4);
+      HashTables::New<UnorderedHashSet<LibraryDependencyMapTraits>>(4);
 }
 
-bool Isolate::IsPrefixLoaded(const LibraryPrefix& prefix) const {
-  UnorderedHashSet<LibraryPrefixMapTraits> loaded_prefixes_set(
+bool Isolate::IsPrefixLoaded(const LibraryDependency& dep) const {
+  UnorderedHashSet<LibraryDependencyMapTraits> loaded_prefixes_set(
       loaded_prefixes_set_storage_);
-  bool result = loaded_prefixes_set.GetOrNull(prefix) != Object::null();
+  bool result = loaded_prefixes_set.GetOrNull(dep) != Object::null();
   loaded_prefixes_set.Release();
   return result;
 }
 
-void Isolate::SetPrefixIsLoaded(const LibraryPrefix& prefix) {
-  UnorderedHashSet<LibraryPrefixMapTraits> loaded_prefixes_set(
+void Isolate::SetPrefixIsLoaded(const LibraryDependency& dep) {
+  UnorderedHashSet<LibraryDependencyMapTraits> loaded_prefixes_set(
       loaded_prefixes_set_storage_);
-  loaded_prefixes_set.InsertOrGet(prefix);
+  loaded_prefixes_set.InsertOrGet(dep);
   loaded_prefixes_set_storage_ = loaded_prefixes_set.Release().ptr();
 }
 

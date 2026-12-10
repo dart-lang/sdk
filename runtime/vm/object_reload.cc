@@ -785,30 +785,25 @@ void Library::CheckReload(const Library& replacement,
   if (deps.IsNull() || original_deps.IsNull()) {
     return;
   }
-  Object& object = Object::Handle();
-  LibraryPrefix& prefix = LibraryPrefix::Handle();
-  LibraryPrefix& original_prefix = LibraryPrefix::Handle();
+  LibraryDependency& dep = LibraryDependency::Handle();
+  LibraryDependency& original_dep = LibraryDependency::Handle();
   String& name = String::Handle();
   String& original_name = String::Handle();
   for (intptr_t i = 0, n = deps.Length(); i < n; ++i) {
-    object = deps.At(i);
-    if (!object.IsLibraryPrefix()) continue;
-    prefix ^= object.ptr();
-    if (!prefix.is_deferred_load()) continue;
+    dep ^= deps.At(i);
+    if (dep.IsNull() || !dep.is_deferred()) continue;
 
-    name = prefix.name();
+    name = dep.prefix_name();
     for (intptr_t j = 0, m = original_deps.Length(); j < m; ++j) {
-      object = original_deps.At(j);
-      if (!object.IsLibraryPrefix()) continue;
-      original_prefix ^= object.ptr();
-      if (!original_prefix.is_deferred_load()) continue;
-      original_name = original_prefix.name();
+      original_dep ^= original_deps.At(j);
+      if (original_dep.IsNull() || !original_dep.is_deferred()) continue;
+      original_name = original_dep.prefix_name();
       if (!name.Equals(original_name)) continue;
 
-      // The replacement of the old prefix with the new prefix
+      // The replacement of the old dependency with the new dependency
       // in Isolate::loaded_prefixes_set_ implicitly carried
-      // the loaded state over to the new prefix.
-      context->AddBecomeMapping(original_prefix, prefix);
+      // the loaded state over to the new dependency.
+      context->AddBecomeMapping(original_dep, dep);
       break;
     }
   }

@@ -369,20 +369,25 @@ static InstancePtr CreateCombinatorMirror(const Object& identifiers,
 
 static InstancePtr CreateLibraryDependencyMirror(Thread* thread,
                                                  const Instance& importer,
-                                                 const Library& importee,
-                                                 const Array& show_names,
-                                                 const Array& hide_names,
-                                                 const Object& metadata,
-                                                 const LibraryPrefix& prefix,
-                                                 const String& prefix_name,
-                                                 const bool is_import,
-                                                 const bool is_deferred) {
+                                                 const LibraryDependency& dep) {
+  const Library& importee = Library::Handle(dep.target());
   const Instance& importee_mirror =
       Instance::Handle(CreateLibraryMirror(thread, importee));
   if (importee_mirror.IsNull()) {
     // Imported library is censored: censor the import.
     return Instance::null();
   }
+
+  const Array& show_names = Array::Handle(dep.show_names());
+  const Array& hide_names = Array::Handle(dep.hide_names());
+  const Library& owner = Library::Handle(dep.owner());
+  Object& metadata = Object::Handle(owner.GetMetadata(dep));
+  if (metadata.IsError()) {
+    Exceptions::PropagateError(Error::Cast(metadata));
+    UNREACHABLE();
+  }
+
+  const String& prefix_name = String::Handle(dep.prefix_name());
 
   intptr_t n = show_names.IsNull() ? 0 : show_names.Length();
   intptr_t m = hide_names.IsNull() ? 0 : hide_names.Length();
@@ -402,53 +407,26 @@ static InstancePtr CreateLibraryDependencyMirror(Thread* thread,
 
   const Array& args = Array::Handle(Array::New(7));
   args.SetAt(0, importer);
-  if (importee.Loaded() || prefix.IsNull()) {
+  if (importee.Loaded() || prefix_name.IsNull()) {
     // A native extension is never "loaded" by the embedder. Use the fact that
-    // it doesn't have an prefix where asa  deferred import does to distinguish
+    // it doesn't have a prefix whereas a deferred import does to distinguish
     // it from a deferred import. It will appear like an empty library.
     args.SetAt(1, importee_mirror);
   } else {
-    args.SetAt(1, prefix);
+    args.SetAt(1, dep);
   }
   args.SetAt(2, combinators);
   args.SetAt(3, prefix_name);
-  args.SetAt(4, Bool::Get(is_import));
-  args.SetAt(5, Bool::Get(is_deferred));
+  args.SetAt(4, Bool::Get(dep.is_import()));
+  args.SetAt(5, Bool::Get(dep.is_deferred()));
   args.SetAt(6, metadata);
   return CreateMirror(Symbols::_LibraryDependencyMirror(), args);
 }
 
-static InstancePtr CreateLibraryDependencyMirror(Thread* thread,
-                                                 const Instance& importer,
-                                                 const Namespace& ns,
-                                                 const LibraryPrefix& prefix,
-                                                 const bool is_import,
-                                                 const bool is_deferred) {
-  const Library& importee = Library::Handle(ns.target());
-  const Array& show_names = Array::Handle(ns.show_names());
-  const Array& hide_names = Array::Handle(ns.hide_names());
-
-  const Library& owner = Library::Handle(ns.owner());
-  Object& metadata = Object::Handle(owner.GetMetadata(ns));
-  if (metadata.IsError()) {
-    Exceptions::PropagateError(Error::Cast(metadata));
-    UNREACHABLE();
-  }
-
-  auto& prefix_name = String::Handle();
-  if (!prefix.IsNull()) {
-    prefix_name = prefix.name();
-  }
-
-  return CreateLibraryDependencyMirror(thread, importer, importee, show_names,
-                                       hide_names, metadata, prefix,
-                                       prefix_name, is_import, is_deferred);
-}
-
 DEFINE_NATIVE_ENTRY(LibraryMirror_fromPrefix, 0, 1) {
-  GET_NON_NULL_NATIVE_ARGUMENT(LibraryPrefix, prefix,
+  GET_NON_NULL_NATIVE_ARGUMENT(LibraryDependency, dep,
                                arguments->NativeArgAt(0));
-  const Library& deferred_lib = Library::Handle(prefix.GetLibrary(0));
+  const Library& deferred_lib = Library::Handle(dep.target());
   if (!deferred_lib.Loaded()) {
     return Instance::null();
   }
@@ -460,57 +438,20 @@ DEFINE_NATIVE_ENTRY(LibraryMirror_libraryDependencies, 0, 2) {
   GET_NON_NULL_NATIVE_ARGUMENT(MirrorReference, ref, arguments->NativeArgAt(1));
   const Library& lib = Library::Handle(ref.GetLibraryReferent());
 
-  Array& ports = Array::Handle();
-  Namespace& ns = Namespace::Handle();
-  Instance& dep = Instance::Handle();
-  LibraryPrefix& prefix = LibraryPrefix::Handle();
   GrowableObjectArray& deps =
       GrowableObjectArray::Handle(GrowableObjectArray::New());
 
-  // Unprefixed imports.
-  ports = lib.imports();
-  for (intptr_t i = 0; i < ports.Length(); i++) {
-    ns ^= ports.At(i);
-    if (!ns.IsNull()) {
-      dep = CreateLibraryDependencyMirror(thread, lib_mirror, ns, prefix, true,
-                                          false);
-      if (!dep.IsNull()) {
-        deps.Add(dep);
-      }
-    }
-  }
-
-  // Exports.
-  ports = lib.exports();
-  for (intptr_t i = 0; i < ports.Length(); i++) {
-    ns ^= ports.At(i);
-    dep = CreateLibraryDependencyMirror(thread, lib_mirror, ns, prefix, false,
-                                        false);
-    if (!dep.IsNull()) {
-      deps.Add(dep);
-    }
-  }
-
-  // Prefixed imports.
   const Array& library_deps = Array::Handle(lib.dependencies());
   if (!library_deps.IsNull()) {
-    Object& entry = Object::Handle();
-    for (intptr_t i = 0; i < library_deps.Length(); i++) {
-      entry = library_deps.At(i);
-      if (entry.IsLibraryPrefix()) {
-        prefix ^= entry.ptr();
-        ports = prefix.imports();
-        for (intptr_t j = 0; j < ports.Length(); j++) {
-          ns ^= ports.At(j);
-          if (!ns.IsNull()) {
-            dep =
-                CreateLibraryDependencyMirror(thread, lib_mirror, ns, prefix,
-                                              true, prefix.is_deferred_load());
-            if (!dep.IsNull()) {
-              deps.Add(dep);
-            }
-          }
-        }
+    LibraryDependency& library_dep = LibraryDependency::Handle();
+    Instance& dep_mirror = Instance::Handle();
+    for (intptr_t i = 0, n = library_deps.Length(); i < n; i++) {
+      library_dep ^= library_deps.At(i);
+      if (library_dep.IsNull()) continue;
+      dep_mirror =
+          CreateLibraryDependencyMirror(thread, lib_mirror, library_dep);
+      if (!dep_mirror.IsNull()) {
+        deps.Add(dep_mirror);
       }
     }
   }

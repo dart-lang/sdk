@@ -1559,8 +1559,8 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
   void DeferredMarkLiveTemporaries();
 
   void init_loaded_prefixes_set_storage();
-  bool IsPrefixLoaded(const LibraryPrefix& prefix) const;
-  void SetPrefixIsLoaded(const LibraryPrefix& prefix);
+  bool IsPrefixLoaded(const LibraryDependency& dep) const;
+  void SetPrefixIsLoaded(const LibraryDependency& dep);
 
   bool SetOwnerThread(ThreadId expected_old_owner, ThreadId new_owner);
 

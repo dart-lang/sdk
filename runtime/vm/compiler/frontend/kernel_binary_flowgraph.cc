@@ -4426,15 +4426,15 @@ Fragment StreamingFlowGraphBuilder::BuildLibraryPrefixAction(
   const Library& current_library = Library::Handle(
       Z, Class::Handle(Z, parsed_function()->function().Owner()).library());
   const Array& dependencies = Array::Handle(Z, current_library.dependencies());
-  const LibraryPrefix& prefix =
-      LibraryPrefix::CheckedZoneHandle(Z, dependencies.At(dependency_index));
-  ASSERT(prefix.is_deferred_load());
+  const LibraryDependency& dep = LibraryDependency::CheckedZoneHandle(
+      Z, dependencies.At(dependency_index));
+  ASSERT(dep.is_deferred());
   const Function& function =
       Function::ZoneHandle(Z, Library::Handle(Z, Library::CoreLibrary())
                                   .LookupFunctionAllowPrivate(selector));
   ASSERT(!function.IsNull());
   Fragment instructions;
-  instructions += Constant(prefix);
+  instructions += Constant(dep);
   instructions += StaticCall(pos, function, 1, ICData::kStatic);
   return instructions;
 }

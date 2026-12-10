@@ -33,7 +33,6 @@ static constexpr intptr_t kClassIdTagMax = (1 << 20) - 1;
   V(Field)                                                                     \
   V(Script)                                                                    \
   V(Library)                                                                   \
-  V(Namespace)                                                                 \
   V(KernelProgramInfo)                                                         \
   V(WeakSerializationReference)                                                \
   V(WeakArray)                                                                 \
@@ -71,7 +70,7 @@ static constexpr intptr_t kClassIdTagMax = (1 << 20) - 1;
 // being a predefined class.
 #define CLASS_LIST_INSTANCE_SINGLETONS(V)                                      \
   V(Instance)                                                                  \
-  V(LibraryPrefix)                                                             \
+  V(LibraryDependency)                                                         \
   V(TypeArguments)                                                             \
   V(AbstractType)                                                              \
   V(Type)                                                                      \
@@ -221,7 +220,6 @@ static constexpr intptr_t kClassIdTagMax = (1 << 20) - 1;
   V(Field)                                                                     \
   V(Script)                                                                    \
   V(Library)                                                                   \
-  V(Namespace)                                                                 \
   V(KernelProgramInfo)                                                         \
   V(WeakSerializationReference)                                                \
   V(WeakArray)                                                                 \
@@ -251,7 +249,7 @@ static constexpr intptr_t kClassIdTagMax = (1 << 20) - 1;
   V(LanguageError)                                                             \
   V(UnhandledException)                                                        \
   V(UnwindError)                                                               \
-  V(LibraryPrefix)                                                             \
+  V(LibraryDependency)                                                         \
   V(TypeArguments)                                                             \
   V(Type)                                                                      \
   V(FunctionType)                                                              \
