@@ -3548,7 +3548,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       // Use the type parameters or formal parameters for the offset, because
       // they are visited before the body, and may contain expressions.
       var enterOffset = (node.typeParameters ?? node.formalParameters).offset;
-      flowAnalysis.flow!.functionExpression_begin(node, offset: enterOffset);
       flowAnalysis.closure_enter(
         node,
         element.formalParameters,
@@ -3564,7 +3563,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         true,
         offset: exitOffset,
       );
-      flowAnalysis.flow!.functionExpression_end(offset: exitOffset);
       nullSafetyDeadCodeVerifier.flowEnd(node);
     });
 
