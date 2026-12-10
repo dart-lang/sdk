@@ -305,6 +305,7 @@ class _DebuggingSession {
 class Server {
   static const WEBSOCKET_PATH = '/ws';
   static const ROOT_REDIRECT_PATH = '/index.html';
+  static const _secFetchSiteHeader = 'Sec-Fetch-Site';
 
   final VMService _service;
   final String _ip;
@@ -573,6 +574,27 @@ class Server {
     return false;
   }
 
+  /// Whether [request] was initiated by a cross-site context, according to the
+  /// `Sec-Fetch-Site` header.
+  ///
+  /// Browsers attach this header to every request to a potentially trustworthy
+  /// origin, which includes the loopback addresses the service binds to, and a
+  /// page cannot set it because `Sec-` names are forbidden request headers.
+  /// `same-site` is accepted because [_isAllowedOrigin] already accepts a
+  /// loopback origin on any port. A request without the header comes from a
+  /// non-browser client and is accepted.
+  static bool _isCrossSiteFetch(HttpRequest request) {
+    final values = request.headers[_secFetchSiteHeader];
+    if (values == null) {
+      return false;
+    }
+    if (values.length != 1) {
+      return true;
+    }
+    final site = values.single.trim().toLowerCase();
+    return site != 'same-origin' && site != 'same-site' && site != 'none';
+  }
+
   /// Checks the [requestUri] for the service auth token and returns the path
   /// as a String. If the service auth token check fails, returns null.
   /// Returns a Uri if a redirect is required.
@@ -757,7 +779,17 @@ class Server {
       await _redirectToDevTools(request);
       return;
     }
-    // HTTP based service request.
+    // HTTP based service request. Reject it if a browser tells us it came
+    // from a cross-site context. The origin check above lets through requests
+    // that carry no Origin header, which is what browsers send for a no-CORS
+    // GET (<img>, <script>, fetch(mode: 'no-cors')), and such a request still
+    // invokes the service method named by its path.
+    if (!_originCheckDisabled && _isCrossSiteFetch(request)) {
+      request.response.statusCode = HttpStatus.forbidden;
+      request.response.write('forbidden cross-site request');
+      request.response.close();
+      return;
+    }
     final client = HttpRequestClient(request, _service);
     final message = Message.fromUri(
       client,

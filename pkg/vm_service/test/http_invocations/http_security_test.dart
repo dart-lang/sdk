@@ -112,6 +112,46 @@ final securityTests = <IsolateTest>[
       client.close();
     }
   },
+
+  // 7. Test GET request with a cross-site Sec-Fetch-Site header and no Origin
+  // header (should be blocked with 403)
+  (VmService service, _) async {
+    final wsUri = Uri.parse(service.wsUri!);
+    final authority = wsUri.authority;
+    final token = wsUri.pathSegments.first;
+    final client = HttpClient();
+    try {
+      final request =
+          await client.getUrl(Uri.parse('http://$authority/$token/getVM'));
+      request.headers.set('Sec-Fetch-Site', 'cross-site');
+      final response = await request.close();
+      Expect.equals(HttpStatus.forbidden, response.statusCode);
+      await response.drain();
+    } finally {
+      client.close();
+    }
+  },
+
+  // 8. Test GET requests with an allowed Sec-Fetch-Site header and no Origin
+  // header (should succeed)
+  (VmService service, _) async {
+    final wsUri = Uri.parse(service.wsUri!);
+    final authority = wsUri.authority;
+    final token = wsUri.pathSegments.first;
+    final client = HttpClient();
+    try {
+      for (final site in ['same-origin', 'same-site', 'none']) {
+        final request =
+            await client.getUrl(Uri.parse('http://$authority/$token/getVM'));
+        request.headers.set('Sec-Fetch-Site', site);
+        final response = await request.close();
+        Expect.equals(HttpStatus.ok, response.statusCode);
+        await response.drain();
+      }
+    } finally {
+      client.close();
+    }
+  },
 ];
 
 void main([args = const <String>[]]) {
