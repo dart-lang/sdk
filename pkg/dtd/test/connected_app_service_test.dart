@@ -343,9 +343,13 @@ void main() {
 
       test('only after subscription has been established', () async {
         var eventsCount = 0;
+        subscription = client.onVmServiceUpdate().listen((e) {
+          eventStream.add(e);
+          eventsCount++;
+        });
         expect(eventsCount, 0);
 
-        // This event will be dropped.
+        // This event will be dropped because streamListen has not been called.
         final testApp1 = DartCliAppProcess();
         await testApp1.start();
         var response = await client.registerVmService(
@@ -355,7 +359,7 @@ void main() {
         expect(response.type, 'Success');
         expect(response.value, null);
 
-        // This event will be dropped.
+        // This event will be dropped because streamListen has not been called.
         final testApp2 = DartCliAppProcess();
         await testApp2.start();
         response = await client.registerVmService(
@@ -365,17 +369,7 @@ void main() {
         expect(response.type, 'Success');
         expect(response.value, null);
 
-        // Await a zero delay to release the Dart event loop, ensuring the
-        // stream notifications from above have already occurred before we add
-        // a stream subscription.
-        await Future<void>.delayed(Duration.zero);
-
         // Subscribe late and verify that we do not get any previous events.
-        expect(eventsCount, 0);
-        subscription = client.onVmServiceUpdate().listen((e) {
-          eventStream.add(e);
-          eventsCount++;
-        });
         await client.streamListen(ConnectedAppServiceConstants.serviceName);
 
         expect(eventsCount, 0);
