@@ -7,6 +7,7 @@ import 'dart:collection';
 import 'dart:io' as io;
 
 import 'package:analysis_server/lsp_protocol/protocol.dart';
+import 'package:args/args.dart';
 import 'package:cli_util/cli_logging.dart' show Progress;
 import 'package:collection/collection.dart';
 import 'package:dartdev/src/commands/utils/lsp_workspace_edits.dart';
@@ -14,6 +15,7 @@ import 'package:dartdev/src/lsp_analysis_server.dart';
 import 'package:language_server_protocol/protocol_custom_generated.dart' as lsp;
 import 'package:language_server_protocol/protocol_generated.dart' as lsp;
 import 'package:path/path.dart' as path;
+import 'package:unified_analytics/unified_analytics.dart';
 
 import '../core.dart';
 import '../experiments.dart';
@@ -90,6 +92,40 @@ To use the tool, run either ['dart fix --dry-run'] for a preview of the proposed
 
   @override
   Future<int> run() async {
+    final args = argResults!;
+    final mode = _analyticsMode(args);
+    final stopwatch = Stopwatch()..start();
+    try {
+      return await _run();
+    } finally {
+      stopwatch.stop();
+      if (mode != null) {
+        // Report the mode and how long the run took. This uses the generic
+        // `timing` event because `dart_cli_command_executed` has no room for
+        // more parameters.
+        additionalAnalyticsEvents.add(
+          Event.timing(
+            workflow: cmdName,
+            variableName: 'total',
+            elapsedMilliseconds: stopwatch.elapsedMilliseconds,
+            label: mode,
+          ),
+        );
+      }
+    }
+  }
+
+  /// The mode to report to analytics for a run with [args]: `dry-run` or
+  /// `apply`, or `null` if the run only prints usage or compares to goldens.
+  static String? _analyticsMode(ArgResults args) {
+    if (args.flag('compare-to-golden')) return null;
+    final dryRun = args.flag('dry-run');
+    final apply = args.flag('apply');
+    if (dryRun == apply) return null;
+    return dryRun ? 'dry-run' : 'apply';
+  }
+
+  Future<int> _run() async {
     final args = argResults!;
     final globalArgs = globalResults!;
     final suppressAnalytics =

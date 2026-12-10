@@ -17,6 +17,7 @@ Future<void> main(List<String> args) async {
   } else {
     // Create child process and keeps writing into stdout.
     final p = await Process.start(Platform.executable, [
+      ...Platform.executableArguments,
       Platform.script.toFilePath(),
       'child',
     ]);

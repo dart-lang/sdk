@@ -452,6 +452,41 @@ Future<Object?> loadDynamicModule({Uri? uri, Uint8List? bytes}) {
 @pragma("vm:external-name", "Internal_loadDynamicModule")
 external Object? _loadDynamicModule(Uint8List bytes);
 
+/// Loads a dynamic module from [bytes] and runs its entry point method like
+/// the main function of a program: if it accepts a parameter, it is passed
+/// [arguments], and if it accepts a second parameter, it is passed [message],
+/// as for the main function of an isolate spawned with a message.
+///
+/// Only declared by the VM, for dynamic_module_runner, which runs tests
+/// compiled as dynamic modules.
+///
+/// Returns a future containing the result of the entry point method.
+Future<Object?> runDynamicModule(
+  Uint8List bytes,
+  List<String> arguments,
+  Object? message,
+) {
+  try {
+    // Like the arguments of main, the arguments are a fixed-length list.
+    return Future.value(
+      _runDynamicModule(
+        bytes,
+        List<String>.of(arguments, growable: false),
+        message,
+      ),
+    );
+  } catch (e, st) {
+    return Future.error(e, st);
+  }
+}
+
+@pragma("vm:external-name", "Internal_runDynamicModule")
+external Object? _runDynamicModule(
+  Uint8List bytes,
+  List<String> arguments,
+  Object? message,
+);
+
 @pragma("vm:shared")
 final _toStringVisiting = FinalThreadLocal<List<Object>>(() => <Object>[]);
 @patch

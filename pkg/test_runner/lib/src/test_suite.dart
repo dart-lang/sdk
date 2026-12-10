@@ -988,7 +988,12 @@ class StandardTestSuite extends TestSuite {
       configuration.runtimeConfiguration.computeRuntimeCommands(
         compilationArtifact,
         runtimeArguments,
-        environment,
+        {
+          ...environment,
+          ...compilerConfiguration.computeRuntimeEnvironment(
+            compilationArtifact,
+          ),
+        },
         testFile.sharedObjects,
         isCrashExpected,
       ),

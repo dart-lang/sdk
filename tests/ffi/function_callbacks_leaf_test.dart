@@ -19,6 +19,7 @@ void main(List<String> arguments) async {
   if (arguments.isEmpty) {
     for (int i in [1, 2, 3]) {
       final result = Process.runSync(Platform.resolvedExecutable, [
+        ...Platform.executableArguments,
         Platform.script.toFilePath(),
         '$i',
       ]);

@@ -5,6 +5,8 @@
 import 'package:compiler/src/deferred_load/program_split_constraints/builder.dart';
 import 'package:kernel/kernel.dart';
 
+import 'id_table.dart';
+
 /// An [ImportSetTransition] is similar to a [SetTransition]
 /// except its source and transitions are represented as a single [ImportSet].
 class ImportSetTransition {
@@ -19,43 +21,27 @@ class ImportSetTransition {
   ImportSetTransition(this.source, this.transitions);
 }
 
-/// Indirectly represents a deferred import in an [ImportSet].
-///
-/// We could directly store the [declaration] in [ImportSet], but adding this
-/// class makes some of the import set operations more efficient.
-class _DeferredImport {
-  final LibraryDependency declaration;
-
-  /// Canonical index associated with [declaration]. This is used to efficiently
-  /// implement [ImportSetLattice.union].
-  final int index;
-
-  _DeferredImport(this.declaration, this.index);
-}
-
 /// A compact lattice representation of import sets and subsets.
 ///
 /// We use a graph of nodes to represent elements of the lattice, but only
 /// create new nodes on-demand as they are needed by the deferred loading
 /// algorithm.
 ///
-/// The constructions of nodes is carefully done by storing imports in a
-/// specific order. This ensures that we have a unique and canonical
+/// The constructions of nodes is carefully done by storing imports in canonical
+/// [PrefixId] order. This ensures that we have a unique and canonical
 /// representation for each subset.
 class ImportSetLattice {
-  /// A map of [LibraryDependency] to its initial [ImportSet].
-  final Map<LibraryDependency, ImportSet> initialSets = {};
+  final IdTable idTable;
+
+  /// Dense map from [PrefixId] to its initial [ImportSet].
+  final IdMap<PrefixId, ImportSet?> initialSets;
 
   /// A list of [ImportSetTransition]s which should be applied to
   /// [ImportSet]s either during [union] or just before finalization.
   final List<ImportSetTransition> importSetTransitions = [];
 
-  /// Index of deferred imports that defines the canonical order used by the
-  /// operations below.
-  final Map<LibraryDependency, _DeferredImport> _importIndex = {};
-
   /// The canonical instance representing the empty import set.
-  final ImportSet emptySet = _EmptyImportSet();
+  final ImportSet emptySet;
 
   /// The [ImportSet] representing the root output unit.
   late ImportSet _rootSet;
@@ -64,34 +50,42 @@ class ImportSetLattice {
     return _rootSet;
   }
 
+  ImportSetLattice(this.idTable)
+    : initialSets = IdMap<PrefixId, ImportSet?>.filled(
+        idTable.prefixCount,
+        null,
+      ),
+      emptySet = _EmptyImportSet(idTable);
+
   /// Get the smallest [ImportSet] that contains [import]. When
   /// unconstrained, this [ImportSet] is a singleton [ImportSet] containing
-  /// only the supplied [LibraryDependency]. However, when constrained the returned
-  /// [ImportSet] may contain multiple [LibraryDependency]s.
-  ImportSet initialSetOf(LibraryDependency import) =>
+  /// only the supplied [PrefixId]. However, when constrained the returned
+  /// [ImportSet] may contain multiple [PrefixId]s.
+  ImportSet initialSetOf(PrefixId import) =>
       initialSets[import] ??= _singleton(import);
 
   /// A private method to generate a true singleton [ImportSet] for a given
-  /// [LibraryDependency].
-  ImportSet _singleton(LibraryDependency import) {
-    // Ensure we have import in the index.
-    return emptySet._add(_wrap(import));
-  }
+  /// [PrefixId].
+  ImportSet _singleton(PrefixId import) => emptySet._add(import);
 
   /// A helper method to convert a [Set<LibraryDependency>] to an [ImportSet].
   ImportSet setOfImportsToImportSet(Set<LibraryDependency> setOfImports) {
-    List<_DeferredImport> imports = setOfImports.map(_wrap).toList();
-    imports.sort((a, b) => a.index - b.index);
+    final imports = IdList<PrefixId>.sized(setOfImports.length);
+    int i = 0;
+    for (final import in setOfImports) {
+      imports[i++] = idTable.prefixId(import);
+    }
+    imports.sort();
     var result = emptySet;
-    for (var import in imports) {
-      result = result._add(import);
+    for (int j = 0; j < imports.length; ++j) {
+      result = result._add(imports[j]);
     }
     return result;
   }
 
   /// Builds the [rootSet] which contains transitions for all other deferred
   /// imports as well as [rootImport].
-  void buildRootSet(LibraryDependency rootImport, Part rootPart) {
+  void buildRootSet(PrefixId rootImport, Part rootPart) {
     _rootSet = setOfImportsToImportSet(rootPart.imports);
     _rootSet.part = rootPart;
     initialSets[rootImport] = _rootSet;
@@ -102,7 +96,9 @@ class ImportSetLattice {
     Map<LibraryDependency, Set<LibraryDependency>> initialTransitions,
   ) {
     initialTransitions.forEach((import, setOfImports) {
-      initialSets[import] = setOfImportsToImportSet(setOfImports);
+      initialSets[idTable.prefixId(import)] = setOfImportsToImportSet(
+        setOfImports,
+      );
     });
   }
 
@@ -133,7 +129,7 @@ class ImportSetLattice {
     // back onto the prefix.
     ImportSet result;
     // 'removed' imports in decreasing canonical order.
-    List<_DeferredImport> imports = [];
+    List<PrefixId> imports = [];
 
     while (true) {
       if (a is! _NonEmptyImportSet) {
@@ -151,7 +147,7 @@ class ImportSetLattice {
         imports.add(b._import);
         b = b._previous;
       } else {
-        assert(identical(a._import, b._import));
+        assert(a._import == b._import);
         imports.add(a._import);
         a = a._previous;
         b = b._previous;
@@ -211,29 +207,25 @@ class ImportSetLattice {
     } while (hasChanges);
     return finalTransitions;
   }
-
-  /// Get the index for an [import] according to the canonical order.
-  _DeferredImport _wrap(LibraryDependency import) {
-    return _importIndex[import] ??= _DeferredImport(
-      import,
-      _importIndex.length,
-    );
-  }
 }
 
 /// A canonical set of deferred imports.
 abstract class ImportSet {
+  final IdTable _idTable;
+
   /// Links to other import sets in the lattice by adding one import.
-  final Map<_DeferredImport, _NonEmptyImportSet> _transitions = {};
+  final Map<PrefixId, _NonEmptyImportSet> _transitions = {};
 
   /// The output unit corresponding to this set of imports, if any.
   Part? part;
 
+  ImportSet._(this._idTable);
+
   int get length;
 
   /// Returns an iterable over the imports in this set in canonical order.
-  Iterable<_DeferredImport> _collectImports() {
-    List<_DeferredImport> result = [];
+  Iterable<PrefixId> _collectImports() {
+    List<PrefixId> result = [];
     ImportSet current = this;
     while (current is _NonEmptyImportSet) {
       result.add(current._import);
@@ -266,7 +258,7 @@ abstract class ImportSet {
   /// This assumes that import's canonical order comes after all imports in
   /// this current set. This should only be called from [ImportSetLattice],
   /// since it is where we preserve this invariant.
-  ImportSet _add(_DeferredImport import) {
+  ImportSet _add(PrefixId import) {
     var self = this;
     assert(self is! _NonEmptyImportSet || import.index > self._import.index);
     return _transitions[import] ??= _NonEmptyImportSet(
@@ -281,7 +273,7 @@ abstract class ImportSet {
     StringBuffer sb = StringBuffer();
     sb.write('ImportSet(size: $length, ');
     for (var import in _collectImports()) {
-      sb.write('${import.declaration.name} ');
+      sb.write('${_idTable.prefix(import).name} ');
     }
     sb.write(')');
     return '$sb';
@@ -290,7 +282,7 @@ abstract class ImportSet {
   /// Converts an [ImportSet] to a [Set<LibraryDependency>].
   /// Note: Not for performance sensitive code.
   Set<LibraryDependency> toSet() =>
-      _collectImports().map((i) => i.declaration).toSet();
+      _collectImports().map(_idTable.prefix).toSet();
 }
 
 class _NonEmptyImportSet extends ImportSet {
@@ -299,7 +291,7 @@ class _NonEmptyImportSet extends ImportSet {
   /// This set comprises [_import] appended onto [_previous]. *Note*: [_import]
   /// is the last element in the set in the canonical order imposed by
   /// [ImportSetLattice].
-  final _DeferredImport _import;
+  final PrefixId _import;
 
   /// The set containing all previous elements.
   final ImportSet _previous;
@@ -307,10 +299,13 @@ class _NonEmptyImportSet extends ImportSet {
   @override
   final int length;
 
-  _NonEmptyImportSet(this._import, this._previous, this.length);
+  _NonEmptyImportSet(this._import, this._previous, this.length)
+    : super._(_previous._idTable);
 }
 
 class _EmptyImportSet extends ImportSet {
+  _EmptyImportSet(super.idTable) : super._();
+
   @override
   int get length => 0;
 }

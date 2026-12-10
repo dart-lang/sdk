@@ -174,6 +174,11 @@ abstract class CompilerConfiguration {
   ) {
     return artifact == null ? [] : [artifact.filename];
   }
+
+  /// Environment variables to set when running the compiled test, in addition
+  /// to those of the test suite and the test.
+  Map<String, String> computeRuntimeEnvironment(CommandArtifact? artifact) =>
+      const {};
 }
 
 /// The "none" compiler.
@@ -2030,11 +2035,12 @@ class BytecodeCompilerConfiguration extends CompilerConfiguration {
       ..._configuration.sharedOptions,
       ..._experimentsArgument(_configuration, testFile),
       if (_isAot) ...[
+        // The dynamic module runner gets the test from an environment
+        // variable, see computeRuntimeEnvironment.
         ..._replaceDartFiles(
           originalArguments,
           '${_configuration.buildDirectory}/dynamic_module_runner.snapshot',
         ),
-        artifact!.filename,
       ] else ...[
         '--interpreter',
         ...originalArguments,
@@ -2042,6 +2048,15 @@ class BytecodeCompilerConfiguration extends CompilerConfiguration {
       ...testFile.dartOptions,
     ];
   }
+
+  // The test is given to the dynamic module runner in an environment variable
+  // rather than on the command line. Processes inherit it, so a test that runs
+  // itself again with Platform.executable, Platform.executableArguments and
+  // Platform.script runs the dynamic module runner with the same test.
+  @override
+  Map<String, String> computeRuntimeEnvironment(CommandArtifact? artifact) => {
+    if (_isAot) 'DART_DYNAMIC_MODULE_RUNNER_MODULE': artifact!.filename,
+  };
 }
 
 class ModularAotCompilerConfiguration extends CompilerConfiguration {

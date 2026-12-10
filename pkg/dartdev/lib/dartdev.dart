@@ -268,6 +268,19 @@ class DartdevRunner extends CommandRunner<int> {
     }
   }
 
+  /// Returns the [DartdevCommand] run for the given [commandNames] (the
+  /// top-level command followed by any subcommands), if there is one.
+  DartdevCommand? _leafCommand(List<Object?> commandNames) {
+    Command<int>? command;
+    var subcommands = commands;
+    for (final name in commandNames) {
+      command = subcommands[name];
+      if (command == null) return null;
+      subcommands = command.subcommands;
+    }
+    return command is DartdevCommand ? command : null;
+  }
+
   @override
   Future<int> runCommand(ArgResults topLevelResults) async {
     final stopwatch = Stopwatch()..start();
@@ -461,6 +474,11 @@ class DartdevRunner extends CommandRunner<int> {
                 pubspecEnvironmentSdk: pubspecTelemetry?.environmentSdk,
               ),
             );
+            for (final event
+                in _leafCommand(commandNames)?.additionalAnalyticsEvents ??
+                    const <Event>[]) {
+              unifiedAnalytics.send(event);
+            }
           }
         } on UsageException catch (e) {
           log.stderr('$e');

@@ -12,6 +12,9 @@ LibTest/collection/ListMixin/ListMixin_class_A01_t02: Slow, Pass # Does many cal
 [ $simulator ]
 LanguageFeatures/FinalizationRegistry/ffi/*: SkipByDesign # https://github.com/dart-lang/sdk/issues/37299
 
+[ $compiler == dart2bytecode && $runtime == dart_precompiled ]
+LibTest/io/Process/start_A03_t02: SkipByDesign # Runs itself again without the parent environment, which gives the dynamic module runner its module.
+
 [ $compiler == dartk && $runtime == vm && $system == macos ]
 LibTest/collection/ListBase/ListBase_class_A01_t02: Slow, Pass
 LibTest/collection/ListBase/ListBase_class_A01_t03: Slow, Pass

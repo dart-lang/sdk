@@ -428,10 +428,11 @@ final class SandboxedIframe {
 
   SandboxedIframe._(this._iframe, this.port);
 
-  /// Removes the iframe and cleanups associated resources.
+  /// Removes the `<iframe>` from the DOM.
   ///
-  /// This removes the `<iframe>` and will invalidate the [Sandbox] returned
-  /// from [Workspace.connectSandboxedIframe].
+  /// This does not close the [Sandbox] returned from
+  /// [Workspace.connectSandboxedIframe], use [Sandbox.close] to release the
+  /// resources it holds in the worker.
   Future<void> close() async {
     _iframe.remove();
   }

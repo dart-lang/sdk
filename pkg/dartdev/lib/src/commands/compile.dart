@@ -1038,7 +1038,8 @@ class CompileWasmCommand extends CompileSubcommandCommand {
       if (args.flag(enableAssertsOption.flag)) '--${enableAssertsOption.flag}',
       if (!generateSourceMap) '--no-source-maps',
       if (optimizationLevel != null) '--optimization-level=$optimizationLevel',
-      if (args.flag('minify')) '--minify',
+      if (args.wasParsed('minify'))
+        args.flag('minify') ? '--minify' : '--no-minify',
       if (!args.flag('strip-wasm')) '--no-strip-wasm',
       if (args.flag('enable-deferred-loading')) '--enable-deferred-loading',
       if (standalone) '--standalone',

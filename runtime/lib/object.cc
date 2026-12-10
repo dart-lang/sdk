@@ -556,11 +556,16 @@ DEFINE_NATIVE_ENTRY(Internal_instantiateClosure, 0, 2) {
   return closure.ptr();
 }
 
-DEFINE_NATIVE_ENTRY(Internal_loadDynamicModule, 0, 1) {
 #if defined(DART_DYNAMIC_MODULES)
-  GET_NON_NULL_NATIVE_ARGUMENT(TypedDataBase, module_bytes,
-                               arguments->NativeArgAt(0));
-
+// Loads a dynamic module from [module_bytes] and invokes its entry point,
+// passing it [entry_point_arguments] if it accepts a parameter, and
+// [entry_point_message] if it accepts a second parameter, as for the main
+// function of a spawned isolate.
+static ObjectPtr LoadDynamicModule(Thread* thread,
+                                   Zone* zone,
+                                   const TypedDataBase& module_bytes,
+                                   const Instance& entry_point_arguments,
+                                   const Instance& entry_point_message) {
   const intptr_t length = module_bytes.LengthInBytes();
   uint8_t* data = reinterpret_cast<uint8_t*>(::malloc(length));
   if (data == nullptr) {
@@ -604,16 +609,44 @@ DEFINE_NATIVE_ENTRY(Internal_loadDynamicModule, 0, 1) {
   }
   const auto& args = Array::Handle(zone, Array::New(num_arguments));
   if (num_arguments > 0) {
-    // <String>[]
-    const auto& arg0 = Array::Handle(
-        zone, Array::New(0, Type::Handle(zone, Type::StringType())));
-    args.SetAt(0, arg0);
+    args.SetAt(0, entry_point_arguments);
+  }
+  if (num_arguments > 1) {
+    args.SetAt(1, entry_point_message);
   }
   result = DartEntry::InvokeFunction(function, args);
   if (result.IsError()) {
     Exceptions::PropagateError(Error::Cast(result));
   }
   return result.ptr();
+}
+#endif  // defined(DART_DYNAMIC_MODULES)
+
+DEFINE_NATIVE_ENTRY(Internal_loadDynamicModule, 0, 1) {
+#if defined(DART_DYNAMIC_MODULES)
+  GET_NON_NULL_NATIVE_ARGUMENT(TypedDataBase, module_bytes,
+                               arguments->NativeArgAt(0));
+  // As for main, an entry point with a parameter gets an empty <String>[].
+  const auto& no_arguments = Array::Handle(
+      zone, Array::New(0, Type::Handle(zone, Type::StringType())));
+  return LoadDynamicModule(thread, zone, module_bytes, no_arguments,
+                           Object::null_instance());
+#else
+  Exceptions::ThrowUnsupportedError(
+      "Loading of dynamic modules is not supported.");
+  return Object::null();
+#endif  // defined(DART_DYNAMIC_MODULES)
+}
+
+DEFINE_NATIVE_ENTRY(Internal_runDynamicModule, 0, 3) {
+#if defined(DART_DYNAMIC_MODULES)
+  GET_NON_NULL_NATIVE_ARGUMENT(TypedDataBase, module_bytes,
+                               arguments->NativeArgAt(0));
+  GET_NON_NULL_NATIVE_ARGUMENT(Instance, entry_point_arguments,
+                               arguments->NativeArgAt(1));
+  GET_NATIVE_ARGUMENT(Instance, entry_point_message, arguments->NativeArgAt(2));
+  return LoadDynamicModule(thread, zone, module_bytes, entry_point_arguments,
+                           entry_point_message);
 #else
   Exceptions::ThrowUnsupportedError(
       "Loading of dynamic modules is not supported.");
