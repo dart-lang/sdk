@@ -41,7 +41,7 @@ class ElementUsageFrontierDetector<TagInfo extends Object>
   }
 
   @override
-  void checkUsage(Element? element, AstNode node) {
+  void checkUsage(Element? element, AstNode node, {SourceRange? usageRange}) {
     bool allTrue = true;
     for (var inElementStack in _inElementStacksArbitrary) {
       if (!inElementStack.last) {
@@ -59,7 +59,7 @@ class ElementUsageFrontierDetector<TagInfo extends Object>
     }
     if (allTrue) return;
 
-    super.checkUsage(element, node);
+    super.checkUsage(element, node, usageRange: usageRange);
   }
 
   void popElement() {

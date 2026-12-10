@@ -22,6 +22,30 @@ class ElementUsageFrontierVisitor<TagInfo extends Object>
   new(this._detector);
 
   @override
+  void visitAnnotation(Annotation node) {
+    // An annotation that doesn't invoke a constructor, such as `@A.c` or
+    // `@p.E.a`, is a reference, and its identifiers are checked as usual.
+    if (node.elementAnnotation?.element is! ConstructorElement) {
+      super.visitAnnotation(node);
+      return;
+    }
+
+    _detector.annotation(node);
+    // The constructor name is reported together with the type, above. It is
+    // either `constructorName`, or the identifier of the name, as in
+    // `@A.named()`, where `A` could be an import prefix when parsing.
+    var name = node.name;
+    if (name is PrefixedIdentifier &&
+        name.identifier.element is ConstructorElement) {
+      name.prefix.accept(this);
+    } else {
+      name.accept(this);
+    }
+    node.typeArguments?.accept(this);
+    node.arguments?.accept(this);
+  }
+
+  @override
   void visitAssignmentExpression(AssignmentExpression node) {
     _detector.assignmentExpression(node);
     super.visitAssignmentExpression(node);

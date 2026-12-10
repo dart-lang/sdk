@@ -43,9 +43,23 @@ class ElementUsageDetector<TagInfo extends Object> {
     }
   }
 
+  /// Checks the constructor that [node] invokes, if any, and its arguments,
+  /// the same way as for an instance creation expression.
+  ///
+  /// The constructor is reported at its reference, such as `A`, `p.A`,
+  /// `A<int>`, or `A.named`. The other identifiers of [node] are checked
+  /// separately.
   void annotation(Annotation node) {
     var element = node.elementAnnotation?.element;
-    checkUsage(element, node.name);
+    if (element is! ConstructorElement) {
+      return;
+    }
+    var end = (node.constructorName ?? node.typeArguments ?? node.name).end;
+    checkUsage(
+      element,
+      node,
+      usageRange: SourceRange(node.name.offset, end - node.name.offset),
+    );
     var arguments = node.arguments;
     if (arguments != null) {
       _invocationArguments(element, arguments);
@@ -72,7 +86,10 @@ class ElementUsageDetector<TagInfo extends Object> {
 
   /// Reports the usage of [element] at [node] if [element] is in
   /// any of [usagesMetadataOnly] or [usagesArbitrary].
-  void checkUsage(Element? element, AstNode node) {
+  ///
+  /// The usage is reported at [usageRange], or at a range derived from [node]
+  /// if it is `null`.
+  void checkUsage(Element? element, AstNode node, {SourceRange? usageRange}) {
     if (element == null) {
       return;
     }
@@ -178,7 +195,7 @@ class ElementUsageDetector<TagInfo extends Object> {
 
     for (var reportThis in givesNonNullResults) {
       reportThis.elementUsageReporter.report(
-        errorEntity.sourceRange,
+        usageRange ?? errorEntity.sourceRange,
         displayName,
         // Getting it again might not be ideal...
         reportThis.elementUsageSet.getTagInfo(element, elementMetadata)!,
