@@ -232,6 +232,50 @@ void f() {
 ''');
   }
 
+  test_ifNull_dotShorthandConstructorInvocation() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C.named();
+}
+void f(C? c) {
+  c ?? .named();
+}
+''');
+  }
+
+  test_ifNull_dotShorthandField() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  static final C value = C();
+}
+void f(C? c) {
+  c ?? [!.value!];
+}
+''');
+  }
+
+  test_ifNull_dotShorthandGetter() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static C get instance => C();
+}
+void f(C? c) {
+  c ?? .instance;
+}
+''');
+  }
+
+  test_ifNull_dotShorthandMethodInvocation() async {
+    await assertNoDiagnostics(r'''
+class C {
+  static C create() => C();
+}
+void f(C? c) {
+  c ?? .create();
+}
+''');
+  }
+
   test_ifNull_rightSideHasEffect() async {
     await assertNoDiagnostics(r'''
 void f() {

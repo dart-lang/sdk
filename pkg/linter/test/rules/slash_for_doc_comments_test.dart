@@ -61,10 +61,8 @@ extension on int {}
   }
 
   test_extensionType() async {
-    // Known false negative: extension type declarations are not visited.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
-/** A. */
+    await assertDiagnosticsFromMarkup(r'''
+[!/** A. */!]
 extension type A(int it) {}
 ''');
   }

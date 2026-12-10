@@ -46,8 +46,10 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     extends SimpleAstVisitor<void> {
   @override
   void visitIndexExpression(IndexExpression node) {
-    var question = node.question;
-    if (question == null) return;
+    // The operator of the index: `?` in `a?[0]`, or the operator of the
+    // cascade section, `?..` or `..`, which `IndexExpression` calls `period`.
+    var operator = node.question ?? node.period;
+    if (operator == null) return;
     if (node.isNullAware &&
         node.realTarget.isExtensionOverrideOrStaticTypeIsNullable &&
         _isExtensionOnNullableType(
@@ -58,7 +60,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
                     ?.enclosingElement
               : node.element?.enclosingElement,
         )) {
-      rule.reportAtToken(question);
+      rule.reportAtToken(operator);
     }
   }
 
