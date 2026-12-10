@@ -107,6 +107,7 @@ class ModuleSnapshot : public AllStatic {
     kMaps,
     kSets,
     kInstances,
+    kAnnotations,
     kCodes,
     kICDatas,
     kSubtypeTestCaches,
@@ -574,14 +575,24 @@ class ClassRefDeserializationCluster : public DeserializationCluster {
     for (intptr_t i = 0; i < count; i++) {
       library_ = static_cast<LibraryPtr>(d->ReadRef());
       class_name_ = static_cast<StringPtr>(d->ReadRef());
+      const bool allocate_finalize = d->ReadUnsigned() != 0;
       if (class_name_.IsNull()) {
         class_ = library_.toplevel_class();
         ASSERT(!class_.IsNull());
+        ASSERT(!allocate_finalize);
       } else {
         class_ = library_.LookupClass(class_name_);
         if (class_.IsNull()) {
           FATAL("Unable to find class %s in %s", class_name_.ToCString(),
                 library_.ToCString());
+        }
+        if (allocate_finalize) {
+          ErrorPtr finalize_err = class_.EnsureIsAllocateFinalized(d->thread());
+          if (finalize_err != Error::null()) {
+            FATAL("Unable to finalize class %s for allocation: %s",
+                  class_.ToCString(),
+                  Error::Handle(d->zone(), finalize_err).ToErrorCString());
+          }
         }
       }
       d->AssignRefPreLoad(class_);
@@ -1560,6 +1571,40 @@ class InstanceDeserializationCluster : public DeserializationCluster {
   intptr_t instance_size_ = 0;
 };
 
+class AnnotationsDeserializationCluster : public DeserializationCluster {
+ public:
+  AnnotationsDeserializationCluster() : DeserializationCluster("Annotations") {}
+  ~AnnotationsDeserializationCluster() {}
+
+  void PostLoad(Deserializer* d, const Array& refs) override {
+    Zone* zone = d->zone();
+    auto& declaration = Object::Handle(zone);
+    auto& metadata = Array::Handle(zone);
+    auto& library = Library::Handle(zone);
+    auto& owner = Class::Handle(zone);
+    const intptr_t count = d->ReadUnsigned();
+    for (intptr_t i = 0; i < count; ++i) {
+      declaration = d->ReadRef();
+      metadata ^= d->ReadRef();
+      metadata ^= metadata.Canonicalize(d->thread());
+      if (declaration.IsLibrary()) {
+        library = Library::Cast(declaration).ptr();
+      } else if (declaration.IsClass()) {
+        library = Class::Cast(declaration).library();
+      } else if (declaration.IsField()) {
+        owner = Field::Cast(declaration).Owner();
+        library = owner.library();
+      } else if (declaration.IsFunction()) {
+        owner = Function::Cast(declaration).Owner();
+        library = owner.library();
+      } else {
+        UNREACHABLE();
+      }
+      library.AddMetadata(declaration, metadata);
+    }
+  }
+};
+
 class TypeParametersDeserializationCluster : public DeserializationCluster {
  public:
   TypeParametersDeserializationCluster()
@@ -2407,6 +2452,8 @@ DeserializationCluster* Deserializer::ReadCluster() {
       return new (Z) CodeSourceMapDeserializationCluster();
     case ModuleSnapshot::kInstances:
       return new (Z) InstanceDeserializationCluster(Z);
+    case ModuleSnapshot::kAnnotations:
+      return new (Z) AnnotationsDeserializationCluster();
     default:
       break;
   }
