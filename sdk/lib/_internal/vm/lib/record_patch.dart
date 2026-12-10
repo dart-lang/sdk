@@ -15,10 +15,6 @@ final class _Record implements Record {
   // record field accesses.
   @pragma("vm:never-inline")
   bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-
     if (other is! _Record) {
       return false;
     }
