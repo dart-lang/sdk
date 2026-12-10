@@ -3249,6 +3249,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var declaredVariableEntries = _registry._forDeclaredVariableHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < declaredVariableEntries.length; i++) {
+      var entry = declaredVariableEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleDeclaredVariable(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -3304,6 +3321,41 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleFieldsDeclaration(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var nonLocalVariablesDeclarationEntries =
+        _registry._forNonLocalVariablesDeclarationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < nonLocalVariablesDeclarationEntries.length; i++) {
+      var entry = nonLocalVariablesDeclarationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNonLocalVariablesDeclaration(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var variablesDeclarationEntries = _registry._forVariablesDeclarationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < variablesDeclarationEntries.length; i++) {
+      var entry = variablesDeclarationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleVariablesDeclaration(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -4674,6 +4726,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var declaredVariableEntries = _registry._forDeclaredVariableHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < declaredVariableEntries.length; i++) {
+      var entry = declaredVariableEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleDeclaredVariable(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -4690,6 +4759,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleLocalVariablesDeclaration(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var variablesDeclarationEntries = _registry._forVariablesDeclarationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < variablesDeclarationEntries.length; i++) {
+      var entry = variablesDeclarationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleVariablesDeclaration(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -7086,6 +7172,23 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
         timer?.stop();
       }
     }
+    var declaredVariableEntries = _registry._forDeclaredVariableHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < declaredVariableEntries.length; i++) {
+      var entry = declaredVariableEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleDeclaredVariable(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
     node.visitChildren2(this);
   }
 
@@ -7102,6 +7205,41 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleTopLevelVariablesDeclaration(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var nonLocalVariablesDeclarationEntries =
+        _registry._forNonLocalVariablesDeclarationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < nonLocalVariablesDeclarationEntries.length; i++) {
+      var entry = nonLocalVariablesDeclarationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleNonLocalVariablesDeclaration(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    var variablesDeclarationEntries = _registry._forVariablesDeclarationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < variablesDeclarationEntries.length; i++) {
+      var entry = variablesDeclarationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleVariablesDeclaration(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -10609,6 +10747,8 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   final List<_HandlerEntry<ConstructorInvocationHandler>>
   _forConstructorInvocationHandler = [];
 
+  final List<_HandlerEntry<DeclaredVariableHandler>>
+  _forDeclaredVariableHandler = [];
   final List<_HandlerEntry<FormalParameterHandler>> _forFormalParameterHandler =
       [];
   final List<_HandlerEntry<FunctionInvocationHandler>>
@@ -10623,6 +10763,8 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   _forNamedAssignmentTargetHandler = [];
   final List<_HandlerEntry<NamedFunctionInvocationHandler>>
   _forNamedFunctionInvocationHandler = [];
+  final List<_HandlerEntry<NonLocalVariablesDeclarationHandler>>
+  _forNonLocalVariablesDeclarationHandler = [];
   final List<_HandlerEntry<PropertyAssignmentTargetHandler>>
   _forPropertyAssignmentTargetHandler = [];
   final List<_HandlerEntry<PropertyExtractionHandler>>
@@ -10630,6 +10772,8 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   final List<_HandlerEntry<SingleStringLiteralHandler>>
   _forSingleStringLiteralHandler = [];
   final List<_HandlerEntry<TypedLiteralHandler>> _forTypedLiteralHandler = [];
+  final List<_HandlerEntry<VariablesDeclarationHandler>>
+  _forVariablesDeclarationHandler = [];
   new({required this._enableTiming});
   bool get hasNodeProcessors => _hasNodeProcessors;
   @override
@@ -12861,35 +13005,40 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
           );
         case 232:
           _hasNodeProcessors = true;
+          _forDeclaredVariableHandler.add(
+            _HandlerEntry(rule, timer, handler as DeclaredVariableHandler),
+          );
+        case 233:
+          _hasNodeProcessors = true;
           _forFormalParameterHandler.add(
             _HandlerEntry(rule, timer, handler as FormalParameterHandler),
           );
-        case 233:
+        case 234:
           _hasNodeProcessors = true;
           _forFunctionInvocationHandler.add(
             _HandlerEntry(rule, timer, handler as FunctionInvocationHandler),
           );
-        case 234:
+        case 235:
           _hasNodeProcessors = true;
           _forIndexAssignmentTargetHandler.add(
             _HandlerEntry(rule, timer, handler as IndexAssignmentTargetHandler),
           );
-        case 235:
+        case 236:
           _hasNodeProcessors = true;
           _forIndexExpression2Handler.add(
             _HandlerEntry(rule, timer, handler as IndexExpression2Handler),
           );
-        case 236:
+        case 237:
           _hasNodeProcessors = true;
           _forNameExpressionHandler.add(
             _HandlerEntry(rule, timer, handler as NameExpressionHandler),
           );
-        case 237:
+        case 238:
           _hasNodeProcessors = true;
           _forNamedAssignmentTargetHandler.add(
             _HandlerEntry(rule, timer, handler as NamedAssignmentTargetHandler),
           );
-        case 238:
+        case 239:
           _hasNodeProcessors = true;
           _forNamedFunctionInvocationHandler.add(
             _HandlerEntry(
@@ -12898,7 +13047,16 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as NamedFunctionInvocationHandler,
             ),
           );
-        case 239:
+        case 240:
+          _hasNodeProcessors = true;
+          _forNonLocalVariablesDeclarationHandler.add(
+            _HandlerEntry(
+              rule,
+              timer,
+              handler as NonLocalVariablesDeclarationHandler,
+            ),
+          );
+        case 241:
           _hasNodeProcessors = true;
           _forPropertyAssignmentTargetHandler.add(
             _HandlerEntry(
@@ -12907,22 +13065,27 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as PropertyAssignmentTargetHandler,
             ),
           );
-        case 240:
+        case 242:
           _hasNodeProcessors = true;
           _forPropertyExtractionHandler.add(
             _HandlerEntry(rule, timer, handler as PropertyExtractionHandler),
           );
-        case 241:
+        case 243:
           _hasNodeProcessors = true;
           _forSingleStringLiteralHandler.add(
             _HandlerEntry(rule, timer, handler as SingleStringLiteralHandler),
           );
-        case 242:
+        case 244:
           _hasNodeProcessors = true;
           _forTypedLiteralHandler.add(
             _HandlerEntry(rule, timer, handler as TypedLiteralHandler),
           );
-        case 243:
+        case 245:
+          _hasNodeProcessors = true;
+          _forVariablesDeclarationHandler.add(
+            _HandlerEntry(rule, timer, handler as VariablesDeclarationHandler),
+          );
+        case 246:
           _afterLibrary.add(
             _AfterLibrarySubscription(
               rule,
@@ -14263,17 +14426,20 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
     if (handler is AssignmentExpression2Handler) 229,
     if (handler is AssignmentTargetHandler) 230,
     if (handler is ConstructorInvocationHandler) 231,
-    if (handler is FormalParameterHandler) 232,
-    if (handler is FunctionInvocationHandler) 233,
-    if (handler is IndexAssignmentTargetHandler) 234,
-    if (handler is IndexExpression2Handler) 235,
-    if (handler is NameExpressionHandler) 236,
-    if (handler is NamedAssignmentTargetHandler) 237,
-    if (handler is NamedFunctionInvocationHandler) 238,
-    if (handler is PropertyAssignmentTargetHandler) 239,
-    if (handler is PropertyExtractionHandler) 240,
-    if (handler is SingleStringLiteralHandler) 241,
-    if (handler is TypedLiteralHandler) 242,
-    if (handler is LibraryEndHandler) 243,
+    if (handler is DeclaredVariableHandler) 232,
+    if (handler is FormalParameterHandler) 233,
+    if (handler is FunctionInvocationHandler) 234,
+    if (handler is IndexAssignmentTargetHandler) 235,
+    if (handler is IndexExpression2Handler) 236,
+    if (handler is NameExpressionHandler) 237,
+    if (handler is NamedAssignmentTargetHandler) 238,
+    if (handler is NamedFunctionInvocationHandler) 239,
+    if (handler is NonLocalVariablesDeclarationHandler) 240,
+    if (handler is PropertyAssignmentTargetHandler) 241,
+    if (handler is PropertyExtractionHandler) 242,
+    if (handler is SingleStringLiteralHandler) 243,
+    if (handler is TypedLiteralHandler) 244,
+    if (handler is VariablesDeclarationHandler) 245,
+    if (handler is LibraryEndHandler) 246,
   ];
 }

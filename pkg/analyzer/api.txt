@@ -214,6 +214,8 @@ package:analyzer/analysis_rule/rule_handler.dart:
     handleContinueStatement (method: void Function(ContinueStatement))
   DeclaredIdentifierHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleDeclaredIdentifier (method: void Function(DeclaredIdentifier))
+  DeclaredVariableHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleDeclaredVariable (method: void Function(DeclaredVariable))
   DeclaredVariablePatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleDeclaredVariablePattern (method: void Function(DeclaredVariablePattern))
   DelimitedFormalParametersHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
@@ -414,6 +416,8 @@ package:analyzer/analysis_rule/rule_handler.dart:
     handleNativeClause (method: void Function(NativeClause))
   NativeFunctionBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleNativeFunctionBody (method: void Function(NativeFunctionBody))
+  NonLocalVariablesDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleNonLocalVariablesDeclaration (method: void Function(NonLocalVariablesDeclaration))
   NullAssertPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleNullAssertPattern (method: void Function(NullAssertPattern))
   NullAssertionExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
@@ -508,7 +512,7 @@ package:analyzer/analysis_rule/rule_handler.dart:
     handleRethrowExpression (method: void Function(RethrowExpression))
   ReturnStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleReturnStatement (method: void Function(ReturnStatement))
-  RuleHandler (class extends Object, sealed (immediate subtypes: AdjacentStringsHandler, AnnotationHandler, AnonymousBlockBodyHandler, AnonymousExpressionBodyHandler, AnonymousMethodInvocationHandler, ArgumentListHandler, AsExpressionHandler, AssertInitializerHandler, AssertStatementHandler, AssignedVariablePatternHandler, AssignmentExpression2Handler, AssignmentTargetHandler, AwaitExpressionHandler, BinaryOperatorInvocationHandler, BlockEnumDeclarationBodyHandler, BlockFunctionBodyHandler, BlockHandler, BlockInstanceDeclarationBodyHandler, BooleanLiteralHandler, BreakStatementHandler, CallInvocationHandler, CascadeExpressionHandler, CascadeIndexAssignmentTargetHandler, CascadeIndexExpressionHandler, CascadeMethodInvocationHandler, CascadePropertyAssignmentTargetHandler, CascadePropertyExtractionHandler, CascadeSectionHandler, CaseClauseHandler, CastPatternHandler, CatchClauseHandler, CatchClauseParameterHandler, ClassDeclaration2Handler, ClassTypeAlias2Handler, CombinatorNameHandler, CommentHandler, CommentReferenceComponentHandler, CommentReferenceHandler, CommentReferenceTypeArgumentListHandler, CompilationUnitHandler, CompoundAssignmentHandler, ConditionalExpressionHandler, ConfigurationHandler, ConstantPatternHandler, ConstructorDeclaration2Handler, ConstructorFieldInitializerHandler, ConstructorInvocationHandler, ConstructorReference2Handler, ConstructorSelectorHandler, ConstructorTearOffHandler, ConstructorTypeReferenceHandler, ContinueStatementHandler, DeclaredIdentifierHandler, DeclaredVariablePatternHandler, DelimitedFormalParametersHandler, DirectAssignmentHandler, DoStatementHandler, DotShorthandConstructorInvocation2Handler, DotShorthandMethodInvocationHandler, DotShorthandNameExpressionHandler, DottedNameHandler, DoubleLiteralHandler, EmptyFunctionBodyHandler, EmptyStatementHandler, EnumConstantArgumentsHandler, EnumConstantDeclaration2Handler, EnumDeclaration2Handler, ExportDirectiveHandler, ExpressionFunctionBodyHandler, ExpressionStatementHandler, ExtendsClauseHandler, ExtensionDeclaration2Handler, ExtensionOnClauseHandler, ExtensionOverride2Handler, ExtensionTypeDeclaration2Handler, Field2Handler, FieldFormalParameterHandler, FieldsDeclarationHandler, ForEachPartsWithDeclarationHandler, ForEachPartsWithIdentifierHandler, ForEachPartsWithPatternHandler, ForElementHandler, ForPartsWithDeclarationsHandler, ForPartsWithExpressionHandler, ForPartsWithPatternHandler, ForStatementHandler, FormalParameterDefaultClauseHandler, FormalParameterHandler, FormalParameterListHandler, FunctionExpressionHandler, FunctionInstantiationHandler, FunctionInvocationHandler, FunctionTypeAlias2Handler, FunctionTypedFormalParameterSuffixHandler, GenericFunctionTypeHandler, GenericTypeAlias2Handler, GetterDeclarationHandler, GuardedPatternHandler, HideCombinatorHandler, IfElementHandler, IfNullAssignmentHandler, IfNullHandler, IfStatementHandler, ImplementsClauseHandler, ImplicitCallTearOffHandler, ImplicitFunctionInstantiationHandler, ImportDirectiveHandler, ImportPrefixReferenceHandler, ImportPrefixedAssignmentTargetHandler, ImportPrefixedFunctionInvocationHandler, ImportPrefixedNameExpressionHandler, IncrementOrDecrementExpressionHandler, IndexAssignmentTargetHandler, IndexExpression2Handler, IntegerLiteralHandler, InterpolationExpressionHandler, InterpolationStringHandler, InvalidExpressionAssignmentTargetHandler, InvalidExtensionOverrideAssignmentTargetHandler, InvalidExtensionOverrideExpressionHandler, InvalidSuperAssignmentTargetHandler, InvalidSuperExpressionHandler, IsExpressionHandler, LabelHandler, LabelReferenceHandler, LabeledStatementHandler, LibraryDirectiveHandler, LibraryEndHandler, ListLiteralHandler, ListPatternHandler, LocalFunctionDeclarationHandler, LocalVariableHandler, LocalVariablesDeclarationHandler, LocalVariablesDeclarationStatementHandler, LogicalAndHandler, LogicalAndPatternHandler, LogicalNotHandler, LogicalOrHandler, LogicalOrPatternHandler, MapLiteralEntryHandler, MapPatternEntryHandler, MapPatternHandler, MethodDeclaration2Handler, MixinDeclaration2Handler, MixinOnClauseHandler, NameExpressionHandler, NameWithTypeParametersHandler, NamedArgumentHandler, NamedAssignmentTargetHandler, NamedFunctionInvocationHandler, NamedTypeHandler, NativeClauseHandler, NativeFunctionBodyHandler, NullAssertPatternHandler, NullAssertionExpressionHandler, NullAwareElementHandler, NullCheckPatternHandler, NullLiteralHandler, ObjectPatternHandler, OperatorDeclarationHandler, ParenthesizedExpressionHandler, ParenthesizedPatternHandler, ParsedCascadeNameHandler, ParsedDotShorthandExpressionHandler, ParsedDotShorthandNameHandler, ParsedNameAccessAssignmentTargetHandler, ParsedNameAccessHandler, ParsedTypeArgumentsHandler, ParsedUnqualifiedNameHandler, ParsedValueArgumentsHandler, PartDirectiveHandler, PartOfDirectiveHandler, PatternAssignmentHandler, PatternFieldHandler, PatternFieldNameHandler, PatternVariableDeclarationHandler, PatternVariableDeclarationStatementHandler, PrimaryConstructorBody2Handler, PrimaryConstructorDeclarationHandler, PrimaryConstructorNameHandler, PropertyAssignmentTargetHandler, PropertyExtractionHandler, ReceiverIndexAssignmentTargetHandler, ReceiverIndexExpressionHandler, ReceiverMethodInvocationHandler, ReceiverPropertyAssignmentTargetHandler, ReceiverPropertyExtractionHandler, RecordLiteralHandler, RecordLiteralNamedFieldHandler, RecordPatternHandler, RecordTypeAnnotationHandler, RecordTypeAnnotationNamedFieldHandler, RecordTypeAnnotationNamedFieldsHandler, RecordTypeAnnotationPositionalFieldHandler, RedirectingConstructorInvocationHandler, RegularFormalParameterHandler, RelationalPatternHandler, RestPatternElementHandler, RethrowExpressionHandler, ReturnStatementHandler, ScriptTagHandler, SemicolonEnumDeclarationBodyHandler, SemicolonInstanceDeclarationBodyHandler, SetOrMapLiteralHandler, SetterDeclarationHandler, ShowCombinatorHandler, SimpleStringLiteralHandler, SingleStringLiteralHandler, SpreadElementHandler, StaticQualifierHandler, StringInterpolationHandler, SuperConstructorInvocationHandler, SuperFormalParameterHandler, SuperReferenceHandler, SwitchCaseHandler, SwitchDefaultHandler, SwitchExpressionCaseHandler, SwitchExpressionHandler, SwitchPatternCaseHandler, SwitchStatementHandler, SymbolLiteralHandler, ThisExpressionHandler, ThrowExpressionHandler, TopLevelFunctionDeclarationHandler, TopLevelGetterDeclarationHandler, TopLevelSetterDeclarationHandler, TopLevelVariable2Handler, TopLevelVariablesDeclarationHandler, TryStatementHandler, TypeArgumentListHandler, TypeLiteralHandler, TypeParameterHandler, TypeParameterListHandler, TypeQualifiedConstructorInvocationHandler, TypedLiteralHandler, UnaryOperatorInvocationHandler, UnqualifiedFunctionInvocationHandler, UnqualifiedNameAssignmentTargetHandler, UnqualifiedNameExpressionHandler, WhenClauseHandler, WhileStatementHandler, WildcardPatternHandler, WithClauseHandler, YieldStatementHandler), experimental)
+  RuleHandler (class extends Object, sealed (immediate subtypes: AdjacentStringsHandler, AnnotationHandler, AnonymousBlockBodyHandler, AnonymousExpressionBodyHandler, AnonymousMethodInvocationHandler, ArgumentListHandler, AsExpressionHandler, AssertInitializerHandler, AssertStatementHandler, AssignedVariablePatternHandler, AssignmentExpression2Handler, AssignmentTargetHandler, AwaitExpressionHandler, BinaryOperatorInvocationHandler, BlockEnumDeclarationBodyHandler, BlockFunctionBodyHandler, BlockHandler, BlockInstanceDeclarationBodyHandler, BooleanLiteralHandler, BreakStatementHandler, CallInvocationHandler, CascadeExpressionHandler, CascadeIndexAssignmentTargetHandler, CascadeIndexExpressionHandler, CascadeMethodInvocationHandler, CascadePropertyAssignmentTargetHandler, CascadePropertyExtractionHandler, CascadeSectionHandler, CaseClauseHandler, CastPatternHandler, CatchClauseHandler, CatchClauseParameterHandler, ClassDeclaration2Handler, ClassTypeAlias2Handler, CombinatorNameHandler, CommentHandler, CommentReferenceComponentHandler, CommentReferenceHandler, CommentReferenceTypeArgumentListHandler, CompilationUnitHandler, CompoundAssignmentHandler, ConditionalExpressionHandler, ConfigurationHandler, ConstantPatternHandler, ConstructorDeclaration2Handler, ConstructorFieldInitializerHandler, ConstructorInvocationHandler, ConstructorReference2Handler, ConstructorSelectorHandler, ConstructorTearOffHandler, ConstructorTypeReferenceHandler, ContinueStatementHandler, DeclaredIdentifierHandler, DeclaredVariableHandler, DeclaredVariablePatternHandler, DelimitedFormalParametersHandler, DirectAssignmentHandler, DoStatementHandler, DotShorthandConstructorInvocation2Handler, DotShorthandMethodInvocationHandler, DotShorthandNameExpressionHandler, DottedNameHandler, DoubleLiteralHandler, EmptyFunctionBodyHandler, EmptyStatementHandler, EnumConstantArgumentsHandler, EnumConstantDeclaration2Handler, EnumDeclaration2Handler, ExportDirectiveHandler, ExpressionFunctionBodyHandler, ExpressionStatementHandler, ExtendsClauseHandler, ExtensionDeclaration2Handler, ExtensionOnClauseHandler, ExtensionOverride2Handler, ExtensionTypeDeclaration2Handler, Field2Handler, FieldFormalParameterHandler, FieldsDeclarationHandler, ForEachPartsWithDeclarationHandler, ForEachPartsWithIdentifierHandler, ForEachPartsWithPatternHandler, ForElementHandler, ForPartsWithDeclarationsHandler, ForPartsWithExpressionHandler, ForPartsWithPatternHandler, ForStatementHandler, FormalParameterDefaultClauseHandler, FormalParameterHandler, FormalParameterListHandler, FunctionExpressionHandler, FunctionInstantiationHandler, FunctionInvocationHandler, FunctionTypeAlias2Handler, FunctionTypedFormalParameterSuffixHandler, GenericFunctionTypeHandler, GenericTypeAlias2Handler, GetterDeclarationHandler, GuardedPatternHandler, HideCombinatorHandler, IfElementHandler, IfNullAssignmentHandler, IfNullHandler, IfStatementHandler, ImplementsClauseHandler, ImplicitCallTearOffHandler, ImplicitFunctionInstantiationHandler, ImportDirectiveHandler, ImportPrefixReferenceHandler, ImportPrefixedAssignmentTargetHandler, ImportPrefixedFunctionInvocationHandler, ImportPrefixedNameExpressionHandler, IncrementOrDecrementExpressionHandler, IndexAssignmentTargetHandler, IndexExpression2Handler, IntegerLiteralHandler, InterpolationExpressionHandler, InterpolationStringHandler, InvalidExpressionAssignmentTargetHandler, InvalidExtensionOverrideAssignmentTargetHandler, InvalidExtensionOverrideExpressionHandler, InvalidSuperAssignmentTargetHandler, InvalidSuperExpressionHandler, IsExpressionHandler, LabelHandler, LabelReferenceHandler, LabeledStatementHandler, LibraryDirectiveHandler, LibraryEndHandler, ListLiteralHandler, ListPatternHandler, LocalFunctionDeclarationHandler, LocalVariableHandler, LocalVariablesDeclarationHandler, LocalVariablesDeclarationStatementHandler, LogicalAndHandler, LogicalAndPatternHandler, LogicalNotHandler, LogicalOrHandler, LogicalOrPatternHandler, MapLiteralEntryHandler, MapPatternEntryHandler, MapPatternHandler, MethodDeclaration2Handler, MixinDeclaration2Handler, MixinOnClauseHandler, NameExpressionHandler, NameWithTypeParametersHandler, NamedArgumentHandler, NamedAssignmentTargetHandler, NamedFunctionInvocationHandler, NamedTypeHandler, NativeClauseHandler, NativeFunctionBodyHandler, NonLocalVariablesDeclarationHandler, NullAssertPatternHandler, NullAssertionExpressionHandler, NullAwareElementHandler, NullCheckPatternHandler, NullLiteralHandler, ObjectPatternHandler, OperatorDeclarationHandler, ParenthesizedExpressionHandler, ParenthesizedPatternHandler, ParsedCascadeNameHandler, ParsedDotShorthandExpressionHandler, ParsedDotShorthandNameHandler, ParsedNameAccessAssignmentTargetHandler, ParsedNameAccessHandler, ParsedTypeArgumentsHandler, ParsedUnqualifiedNameHandler, ParsedValueArgumentsHandler, PartDirectiveHandler, PartOfDirectiveHandler, PatternAssignmentHandler, PatternFieldHandler, PatternFieldNameHandler, PatternVariableDeclarationHandler, PatternVariableDeclarationStatementHandler, PrimaryConstructorBody2Handler, PrimaryConstructorDeclarationHandler, PrimaryConstructorNameHandler, PropertyAssignmentTargetHandler, PropertyExtractionHandler, ReceiverIndexAssignmentTargetHandler, ReceiverIndexExpressionHandler, ReceiverMethodInvocationHandler, ReceiverPropertyAssignmentTargetHandler, ReceiverPropertyExtractionHandler, RecordLiteralHandler, RecordLiteralNamedFieldHandler, RecordPatternHandler, RecordTypeAnnotationHandler, RecordTypeAnnotationNamedFieldHandler, RecordTypeAnnotationNamedFieldsHandler, RecordTypeAnnotationPositionalFieldHandler, RedirectingConstructorInvocationHandler, RegularFormalParameterHandler, RelationalPatternHandler, RestPatternElementHandler, RethrowExpressionHandler, ReturnStatementHandler, ScriptTagHandler, SemicolonEnumDeclarationBodyHandler, SemicolonInstanceDeclarationBodyHandler, SetOrMapLiteralHandler, SetterDeclarationHandler, ShowCombinatorHandler, SimpleStringLiteralHandler, SingleStringLiteralHandler, SpreadElementHandler, StaticQualifierHandler, StringInterpolationHandler, SuperConstructorInvocationHandler, SuperFormalParameterHandler, SuperReferenceHandler, SwitchCaseHandler, SwitchDefaultHandler, SwitchExpressionCaseHandler, SwitchExpressionHandler, SwitchPatternCaseHandler, SwitchStatementHandler, SymbolLiteralHandler, ThisExpressionHandler, ThrowExpressionHandler, TopLevelFunctionDeclarationHandler, TopLevelGetterDeclarationHandler, TopLevelSetterDeclarationHandler, TopLevelVariable2Handler, TopLevelVariablesDeclarationHandler, TryStatementHandler, TypeArgumentListHandler, TypeLiteralHandler, TypeParameterHandler, TypeParameterListHandler, TypeQualifiedConstructorInvocationHandler, TypedLiteralHandler, UnaryOperatorInvocationHandler, UnqualifiedFunctionInvocationHandler, UnqualifiedNameAssignmentTargetHandler, UnqualifiedNameExpressionHandler, VariablesDeclarationHandler, WhenClauseHandler, WhileStatementHandler, WildcardPatternHandler, WithClauseHandler, YieldStatementHandler), experimental)
   ScriptTagHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleScriptTag (method: void Function(ScriptTag))
   SemicolonEnumDeclarationBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
@@ -587,6 +591,8 @@ package:analyzer/analysis_rule/rule_handler.dart:
     handleUnqualifiedNameAssignmentTarget (method: void Function(UnqualifiedNameAssignmentTarget))
   UnqualifiedNameExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleUnqualifiedNameExpression (method: void Function(UnqualifiedNameExpression))
+  VariablesDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleVariablesDeclaration (method: void Function(VariablesDeclaration))
   WhenClauseHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleWhenClause (method: void Function(WhenClause))
   WhileStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
@@ -2166,6 +2172,12 @@ package:analyzer/dart/ast/ast.dart:
     keyword (getter: Token?)
     name (getter: Token)
     type (getter: TypeAnnotation?)
+  DeclaredVariable (class extends Object implements FragmentDeclaringNode, abstract, final, experimental):
+    declaredFragment (getter: VariableFragment?)
+    equals (getter: Token?)
+    initializer (getter: Expression?)
+    name (getter: Token)
+    parent2 (getter: VariablesDeclaration)
   DeclaredVariablePattern (class extends Object implements VariablePattern, FragmentDeclaringNode, sealed (immediate subtypes: <non-public>)):
     declaredFragment (getter: BindPatternVariableFragment?)
     keyword (getter: Token?)
@@ -2347,11 +2359,8 @@ package:analyzer/dart/ast/ast.dart:
     implementsClause (getter: ImplementsClause?)
     namePart (getter: ClassNamePart)
     typeKeyword (getter: Token)
-  Field2 (class extends Object implements FragmentDeclaringNode, abstract, final, experimental):
+  Field2 (class extends Object implements DeclaredVariable, abstract, final, experimental):
     declaredFragment (getter: FieldFragment?)
-    equals (getter: Token?)
-    initializer (getter: Expression?)
-    name (getter: Token)
     parent2 (getter: FieldsDeclaration)
   FieldDeclaration (class extends Object implements ClassMember, abstract, final):
     abstractKeyword (getter: Token?)
@@ -2367,18 +2376,9 @@ package:analyzer/dart/ast/ast.dart:
     name (getter: Token)
     period (getter: Token)
     thisKeyword (getter: Token)
-  FieldsDeclaration (class extends Object implements MemberDeclaration, abstract, final, experimental):
-    abstractKeyword (getter: Token?)
-    constFinalOrVarKeyword (getter: Token?)
-    constKeyword (getter: Token?)
+  FieldsDeclaration (class extends Object implements MemberDeclaration, NonLocalVariablesDeclaration, abstract, final, experimental):
     covariantKeyword (getter: Token?)
-    externalKeyword (getter: Token?)
-    finalKeyword (getter: Token?)
-    lateKeyword (getter: Token?)
-    semicolon (getter: Token)
     staticKeyword (getter: Token?)
-    type (getter: TypeAnnotation?)
-    varKeyword (getter: Token?)
     variables (getter: NodeList<Field2>)
   ForEachParts (class extends Object implements ForLoopParts, sealed (immediate subtypes: ForEachPartsWithDeclaration, ForEachPartsWithIdentifier, ForEachPartsWithPattern)):
     inKeyword (getter: Token)
@@ -2787,19 +2787,10 @@ package:analyzer/dart/ast/ast.dart:
     name (getter: Token)
     returnType (getter: TypeAnnotation?)
     typeParameters (getter: TypeParameterList?)
-  LocalVariable (class extends Object implements FragmentDeclaringNode, abstract, final, experimental):
+  LocalVariable (class extends Object implements DeclaredVariable, abstract, final, experimental):
     declaredFragment (getter: LocalVariableFragment?)
-    equals (getter: Token?)
-    initializer (getter: Expression?)
-    name (getter: Token)
     parent2 (getter: LocalVariablesDeclaration)
-  LocalVariablesDeclaration (class extends Object implements AnnotatedNode, abstract, final, experimental):
-    constFinalOrVarKeyword (getter: Token?)
-    constKeyword (getter: Token?)
-    finalKeyword (getter: Token?)
-    lateKeyword (getter: Token?)
-    type (getter: TypeAnnotation?)
-    varKeyword (getter: Token?)
+  LocalVariablesDeclaration (class extends Object implements VariablesDeclaration, abstract, final, experimental):
     variables (getter: NodeList<LocalVariable>)
   LocalVariablesDeclarationStatement (class extends Object implements Statement, abstract, final, experimental):
     declaration (getter: LocalVariablesDeclaration)
@@ -2962,6 +2953,11 @@ package:analyzer/dart/ast/ast.dart:
     clear (method: void Function(), deprecated)
     insert (method: void Function(int, E), deprecated)
     removeAt (method: E Function(int), deprecated)
+  NonLocalVariablesDeclaration (class extends Object implements VariablesDeclaration, abstract, final, experimental):
+    abstractKeyword (getter: Token?)
+    augmentKeyword (getter: Token?)
+    externalKeyword (getter: Token?)
+    semicolon (getter: Token)
   NullAssertPattern (class extends Object implements DartPattern, abstract, final):
     operator (getter: Token)
     pattern (getter: DartPattern)
@@ -3332,11 +3328,8 @@ package:analyzer/dart/ast/ast.dart:
     name (getter: Token)
     returnType (getter: TypeAnnotation?)
     setKeyword (getter: Token)
-  TopLevelVariable2 (class extends Object implements FragmentDeclaringNode, abstract, final, experimental):
+  TopLevelVariable2 (class extends Object implements DeclaredVariable, abstract, final, experimental):
     declaredFragment (getter: TopLevelVariableFragment?)
-    equals (getter: Token?)
-    initializer (getter: Expression?)
-    name (getter: Token)
     parent2 (getter: TopLevelVariablesDeclaration)
   TopLevelVariableDeclaration (class extends Object implements CompilationUnitMember, abstract, final):
     abstractKeyword (getter: Token?)
@@ -3344,16 +3337,7 @@ package:analyzer/dart/ast/ast.dart:
     externalKeyword (getter: Token?)
     semicolon (getter: Token)
     variables (getter: VariableDeclarationList)
-  TopLevelVariablesDeclaration (class extends Object implements TopLevelDeclaration, abstract, final, experimental):
-    abstractKeyword (getter: Token?)
-    constFinalOrVarKeyword (getter: Token?)
-    constKeyword (getter: Token?)
-    externalKeyword (getter: Token?)
-    finalKeyword (getter: Token?)
-    lateKeyword (getter: Token?)
-    semicolon (getter: Token)
-    type (getter: TypeAnnotation?)
-    varKeyword (getter: Token?)
+  TopLevelVariablesDeclaration (class extends Object implements TopLevelDeclaration, NonLocalVariablesDeclaration, abstract, final, experimental):
     variables (getter: NodeList<TopLevelVariable2>)
   TryStatement (class extends Object implements Statement, abstract, final):
     body (getter: Block)
@@ -3436,6 +3420,14 @@ package:analyzer/dart/ast/ast.dart:
     element (getter: VariableElement)
   VariableWriteResolution (class extends Object implements NamedWriteResolutionWithElement, abstract, final, experimental):
     element (getter: VariableElement)
+  VariablesDeclaration (class extends Object implements AnnotatedNode, abstract, final, experimental):
+    constFinalOrVarKeyword (getter: Token?)
+    constKeyword (getter: Token?)
+    finalKeyword (getter: Token?)
+    lateKeyword (getter: Token?)
+    type (getter: TypeAnnotation?)
+    varKeyword (getter: Token?)
+    variables (getter: NodeList<DeclaredVariable>)
   WhenClause (class extends Object implements AstNode, abstract, final):
     expression (getter: Expression)
     expression2 (getter: Expression, experimental)

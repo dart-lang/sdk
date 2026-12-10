@@ -14683,6 +14683,33 @@ final class DeclaredIdentifierImpl extends DeclarationImpl
   }
 }
 
+/// A variable in a [VariablesDeclaration]: a field, a top-level variable, or
+/// a local variable, with an optional initializer.
+///
+/// The variable of a for-each loop is a [DeclaredIdentifier], and the
+/// variables of patterns are [DeclaredVariablePattern]s.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class DeclaredVariable implements FragmentDeclaringNode {
+  @override
+  VariableFragment? get declaredFragment;
+
+  /// The equal sign separating the name from the initializer, or `null` if
+  /// there is no initializer.
+  Token? get equals;
+
+  /// The expression used to compute the initial value of the variable, or
+  /// `null` if there is no initializer.
+  Expression? get initializer;
+
+  /// The name of the variable.
+  Token get name;
+
+  @override
+  VariablesDeclaration get parent2;
+}
+
 /// A variable pattern that declares a variable.
 ///
 ///     variablePattern ::=
@@ -21812,20 +21839,9 @@ final class ExtensionTypeDeclarationImpl extends CompilationUnitMemberImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class Field2 implements FragmentDeclaringNode {
+abstract final class Field2 implements DeclaredVariable {
   @override
   FieldFragment? get declaredFragment;
-
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the field, or `null`
-  /// if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the field.
-  Token get name;
 
   @override
   FieldsDeclaration get parent2;
@@ -22533,42 +22549,17 @@ final class FieldFormalParameterImpl extends FormalParameterImpl
 ///             <identifierList>
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class FieldsDeclaration implements MemberDeclaration {
-  /// The `abstract` keyword, or `null` if the keyword isn't used.
-  Token? get abstractKeyword;
-
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
+abstract final class FieldsDeclaration
+    implements MemberDeclaration, NonLocalVariablesDeclaration {
   /// The `covariant` keyword, or `null` if the keyword isn't used.
   Token? get covariantKeyword;
-
-  /// The `external` keyword, or `null` if the keyword isn't used.
-  Token? get externalKeyword;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The semicolon terminating the declaration.
-  Token get semicolon;
 
   /// The `static` keyword, or `null` if the keyword isn't used.
   Token? get staticKeyword;
 
-  /// The type of the fields, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
   /// The fields being declared.
+  @override
   NodeList<Field2> get variables;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
 }
 
 @GenerateNodeImpl(
@@ -37386,20 +37377,9 @@ final class LocalFunctionDeclarationImpl extends StatementImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class LocalVariable implements FragmentDeclaringNode {
+abstract final class LocalVariable implements DeclaredVariable {
   @override
   LocalVariableFragment? get declaredFragment;
-
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the variable, or
-  /// `null` if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the variable.
-  Token get name;
 
   @override
   LocalVariablesDeclaration get parent2;
@@ -37611,27 +37591,9 @@ class LocalVariableInfo {
 ///         [TypeAnnotation]? [LocalVariable] (',' [LocalVariable])*
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class LocalVariablesDeclaration implements AnnotatedNode {
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The type of the variables, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// The variables being declared.
+abstract final class LocalVariablesDeclaration implements VariablesDeclaration {
+  @override
   NodeList<LocalVariable> get variables;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
 }
 
 @GenerateNodeImpl(
@@ -43334,6 +43296,25 @@ final class NodeListImpl<E extends AstNodeImpl>
     _hasV1Projections = true;
     _initializeElements(elements);
   }
+}
+
+/// A declaration of fields or top-level variables.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class NonLocalVariablesDeclaration
+    implements VariablesDeclaration {
+  /// The `abstract` keyword, or `null` if the keyword isn't used.
+  Token? get abstractKeyword;
+
+  /// The `augment` keyword, or `null` if the keyword isn't used.
+  Token? get augmentKeyword;
+
+  /// The `external` keyword, or `null` if the keyword isn't used.
+  Token? get externalKeyword;
+
+  /// The semicolon terminating the declaration.
+  Token get semicolon;
 }
 
 /// A postfix null assertion expression.
@@ -59432,20 +59413,9 @@ final class TopLevelSetterDeclarationImpl extends TopLevelDeclarationImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TopLevelVariable2 implements FragmentDeclaringNode {
+abstract final class TopLevelVariable2 implements DeclaredVariable {
   @override
   TopLevelVariableFragment? get declaredFragment;
-
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the variable, or
-  /// `null` if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the variable.
-  Token get name;
 
   @override
   TopLevelVariablesDeclaration get parent2;
@@ -59828,36 +59798,9 @@ final class TopLevelVariableDeclarationImpl extends CompilationUnitMemberImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelVariablesDeclaration
-    implements TopLevelDeclaration {
-  /// The `abstract` keyword, or `null` if the keyword isn't used.
-  Token? get abstractKeyword;
-
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
-  /// The `external` keyword, or `null` if the keyword isn't used.
-  Token? get externalKeyword;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The semicolon terminating the declaration.
-  Token get semicolon;
-
-  /// The type of the variables, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// The variables being declared.
+    implements TopLevelDeclaration, NonLocalVariablesDeclaration {
+  @override
   NodeList<TopLevelVariable2> get variables;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
 }
 
 @GenerateNodeImpl(
@@ -63475,6 +63418,35 @@ final class VariableReadResolutionImpl
   final TypeImpl type;
 
   new({required this.element, required this.type});
+}
+
+/// A declaration of one or more variables that share their keywords and
+/// type, such as `final int a = 0, b = 1;`: fields, top-level variables, or
+/// local variables.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class VariablesDeclaration implements AnnotatedNode {
+  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
+  Token? get constFinalOrVarKeyword;
+
+  /// If [constFinalOrVarKeyword] is `const`, returns it.
+  Token? get constKeyword;
+
+  /// If [constFinalOrVarKeyword] is `final`, returns it.
+  Token? get finalKeyword;
+
+  /// The `late` keyword, or `null` if the keyword isn't used.
+  Token? get lateKeyword;
+
+  /// The type of the variables, or `null` if no type was declared.
+  TypeAnnotation? get type;
+
+  /// The variables being declared.
+  NodeList<DeclaredVariable> get variables;
+
+  /// If [constFinalOrVarKeyword] is `var`, returns it.
+  Token? get varKeyword;
 }
 
 /// A direct write to a variable.
