@@ -3270,8 +3270,9 @@ void Class::set_type_parameters(const TypeParameters& value) const {
          is_declared_in_bytecode() || is_prefinalized());
   if (!value.IsNull() && (declaration_type() != Type::null()) &&
       (Type::Handle(declaration_type()).arguments() == TypeArguments::null())) {
-    // An unfinalized non-generic class may have had its non-generic
-    // declaration_type_ copied during reload before becoming generic.
+    // A non-generic class becoming generic during Phase 2 reload loading may
+    // have had its old non-generic declaration_type_ copied by RegisterClass
+    // before Class::CheckReload rejects the reload.
     untag()->set_declaration_type<std::memory_order_release>(Type::null());
   }
   untag()->set_type_parameters(value.ptr());
