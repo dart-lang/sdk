@@ -1768,10 +1768,12 @@ abstract class AstCodeGenerator
           translator.convertType(b, boxInfo.nonNullableType, argumentType);
         }
 
-        final resultType = translator.outputOrVoid(call(target));
-        // `super ==` should return bool.
-        assert(resultType == w.NumType.i32);
-        b.br(resultBlock);
+        final outputs = call(target);
+        if (outputs.isNotEmpty) {
+          // `super ==` should return bool.
+          assert(outputs.single == w.NumType.i32);
+          b.br(resultBlock);
+        }
 
         b.end(); // argumentNullBlock
 
