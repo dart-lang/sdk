@@ -159,6 +159,27 @@ main() {
       });
     });
 
+    test('loop rule applies to closures still paused at the loop end', () {
+      // This is the order in which flow analysis visits a switch statement
+      // with labeled cases: the potential loop is inside the group, so it
+      // ends while the closures in earlier arms are still paused.
+      checker.groupBegin();
+      checker.potentialLoopBegin(isLoop: false);
+      checker.markLoop();
+      checker.armBegin();
+      checker.write(x);
+      checker.armEnd();
+      checker.markLoop();
+      checker.armBegin();
+      closure('C');
+      checker.armEnd();
+      checker.potentialLoopEnd();
+      checker.groupEnd();
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
     test('variable declared in loop is excluded from loop rule', () {
       checker.potentialLoopBegin(isLoop: true);
       checker.declare(x);
