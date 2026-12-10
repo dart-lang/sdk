@@ -13119,6 +13119,7 @@ library
       typeParameters
         #E1 T
           firstFragment: #F15
+          variance: unrelated
       aliasedType: dynamic Function()
 ''');
   }

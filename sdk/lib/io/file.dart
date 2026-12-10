@@ -367,6 +367,13 @@ abstract interface class File implements FileSystemEntity {
   /// If [newPath] identifies an existing file, that file is
   /// removed first. If [newPath] identifies an existing directory, the
   /// operation fails and the future completes with an exception.
+  ///
+  /// On macOS, when the file system supports it (APFS does), the copy may be
+  /// a clone that shares storage with this file until either of them is
+  /// modified. On Linux, a regular file may be cloned when the file system
+  /// supports it (Btrfs and XFS can), and the clone can share storage the same
+  /// way. A clone reserves no space for its contents, so a later write to
+  /// either file can fail for lack of space even though the copy succeeded.
   Future<File> copy(String newPath);
 
   /// Synchronously copies this file.
@@ -379,6 +386,13 @@ abstract interface class File implements FileSystemEntity {
   /// If [newPath] identifies an existing file, that file is
   /// removed first. If [newPath] identifies an existing directory the
   /// operation fails and an exception is thrown.
+  ///
+  /// On macOS, when the file system supports it (APFS does), the copy may be
+  /// a clone that shares storage with this file until either of them is
+  /// modified. On Linux, a regular file may be cloned when the file system
+  /// supports it (Btrfs and XFS can), and the clone can share storage the same
+  /// way. A clone reserves no space for its contents, so a later write to
+  /// either file can fail for lack of space even though the copy succeeded.
   File copySync(String newPath);
 
   /// The length of the file.

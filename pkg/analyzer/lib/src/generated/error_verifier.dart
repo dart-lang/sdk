@@ -611,7 +611,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         withClause: node.withClause,
         implementsClause: node.implementsClause,
       );
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       _checkForMainFunction1(declaredFragment, node.namePart.typeName);
       _checkForMixinClassErrorCodes(node, members, superclass, withClause);
       _checkForMultiplePrimaryConstructorBodyDeclarations(members);
@@ -655,7 +655,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         withClause: node.withClause,
         implementsClause: node.implementsClause,
       );
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
     });
     super.visitClassTypeAlias2(node);
   }
@@ -1012,7 +1012,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         node.namePart,
       );
       _checkForNotInitializedFieldDeclarations(declaredFragment, members);
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       _checkForMainFunction1(declaredFragment, node.namePart.typeName);
       _checkForEnumInstantiatedToBoundsIsNotWellBounded(node, element);
       _checkForMultiplePrimaryConstructorBodyDeclarations(members);
@@ -1139,7 +1139,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         node.namePart,
       );
 
-      _checkForNonCovariantTypeParameterPositionInRepresentationType(
+      _checkForWrongTypeParameterVarianceInRepresentationType(
         node,
         declaredFragment,
       );
@@ -1153,7 +1153,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       _checkForExtensionTypeMemberConflicts(node: node, element: element);
       _checkForExtensionTypeWithAbstractMember(node);
       _checkForExtensionTypeRepresentationErrorCodes(node);
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       _checkForMultiplePrimaryConstructorBodyDeclarations(members);
 
       var interface = _inheritanceManager.getInterface(element);
@@ -1752,7 +1752,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         node.body.members,
       );
       _checkForMainFunction1(declaredFragment, node.name);
-      _checkForWrongTypeParameterVarianceInSuperinterfaces(element);
+      _checkForWrongTypeParameterVarianceInSuperinterfaces(declaredFragment);
       //      _checkForBadFunctionUse(node);
       super.visitMixinDeclaration2(node);
     });
@@ -6895,40 +6895,6 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     );
   }
 
-  void _checkForNonCovariantTypeParameterPositionInRepresentationType(
-    ExtensionTypeDeclaration2Impl node,
-    ExtensionTypeFragmentImpl fragment,
-  ) {
-    // Report only on the introductory declaration, since augmentations repeat
-    // the type parameters without declaring a representation type.
-    if (fragment.isAugmentation) {
-      return;
-    }
-
-    var typeParameters = node.namePart.typeParameters?.typeParameters;
-    if (typeParameters == null) {
-      return;
-    }
-
-    var element = fragment.element;
-    var representationType = element.representation.type;
-
-    for (var typeParameterNode in typeParameters) {
-      var typeParameterElement = typeParameterNode.declaredFragment!.element;
-
-      var variance = typeParameterElement.computeVarianceInType(
-        representationType,
-      );
-      if (!variance.greaterThanOrEqual(Variance.covariant)) {
-        diagnosticReporter.report(
-          diag.nonCovariantTypeParameterPositionInRepresentationType.at(
-            typeParameterNode,
-          ),
-        );
-      }
-    }
-  }
-
   void _checkForNonFinalFieldInEnum({
     required FieldsDeclarationImpl? fieldDeclaration,
     required PrimaryConstructorDeclarationImpl? primaryConstructor,
@@ -7914,6 +7880,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     InterfaceElementImpl enclosingElement,
     FieldsDeclarationImpl node,
   ) {
+    if (!enclosingElement._hasVarianceConstrainedMembers) {
+      return;
+    }
+
     var firstField = node.fields.first;
     var element = firstField.declaredFragment!.element;
 
@@ -7940,8 +7910,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     InterfaceElementImpl enclosingElement,
     MethodDeclarationV1OriginImpl method,
   ) {
-    // Only need to report errors for parameters with explicitly defined type
-    // parameters in classes or mixins.
+    if (!enclosingElement._hasVarianceConstrainedMembers) {
+      return;
+    }
+
     for (var typeParameter in enclosingElement.typeParameters) {
       if (typeParameter.isLegacyCovariant) {
         continue;
@@ -8001,18 +7973,66 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
   }
 
-  void _checkForWrongTypeParameterVarianceInSuperinterfaces(
-    InterfaceElementImpl element,
+  void _checkForWrongTypeParameterVarianceInRepresentationType(
+    ExtensionTypeDeclaration2Impl node,
+    ExtensionTypeFragmentImpl fragment,
   ) {
+    // Report only on the introductory declaration, since augmentations repeat
+    // the type parameters without declaring a representation type.
+    if (fragment.isAugmentation) {
+      return;
+    }
+
+    var typeParameters = node.namePart.typeParameters?.typeParameters;
+    if (typeParameters == null) {
+      return;
+    }
+
+    var element = fragment.element;
+    var representationType = element.representation.type;
+
+    for (var typeParameterNode in typeParameters) {
+      var typeParameterElement = typeParameterNode.declaredFragment!.element;
+
+      var variance = typeParameterElement.computeVarianceInType(
+        representationType,
+      );
+      if (typeParameterElement.isLegacyCovariant) {
+        if (!variance.greaterThanOrEqual(Variance.covariant)) {
+          diagnosticReporter.report(
+            diag.nonCovariantTypeParameterPositionInRepresentationType.at(
+              typeParameterNode,
+            ),
+          );
+        }
+      } else {
+        _checkForWrongVariancePosition(
+          typeParameterElement,
+          variance,
+          typeParameterNode.name,
+        );
+      }
+    }
+  }
+
+  void _checkForWrongTypeParameterVarianceInSuperinterfaces(
+    InterfaceFragmentImpl fragment,
+  ) {
+    if (fragment.isAugmentation) {
+      return;
+    }
+
+    var element = fragment.element;
+
     void checkOne(DartType? superInterface) {
       if (superInterface != null) {
         for (var typeParameter in element.typeParameters) {
           var superVariance = typeParameter.computeVarianceInType(
             superInterface,
           );
-          // Let `D` be a class or mixin declaration, let `S` be a direct
-          // superinterface of `D`, and let `X` be a type parameter declared by
-          // `D`.
+          // Let `D` be a class, enum, mixin, or extension type declaration,
+          // let `S` be a direct superinterface of `D`, and let `X` be a type
+          // parameter declared by `D`.
           // If `X` is an `out` type parameter, it can only occur in `S` in an
           // covariant or unrelated position.
           // If `X` is an `in` type parameter, it can only occur in `S` in an
@@ -8059,9 +8079,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
   }
 
-  /// Check for invalid variance positions in members of a class or mixin.
+  /// Check for invalid variance positions in members of a class, enum, or
+  /// mixin, or in the representation type of an extension type.
   ///
-  /// Let `C` be a class or mixin declaration with type parameter `T`.
+  /// Let `C` be a class, enum, or mixin declaration with type parameter `T`.
   /// If `T` is an `out` type parameter then `T` can only appear in covariant
   /// positions within the accessors and methods of `C`.
   /// If `T` is an `in` type parameter then `T` can only appear in contravariant
@@ -8070,8 +8091,16 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// variance modifier then `T` can appear in any variant position within the
   /// accessors and methods of `C`.
   ///
-  /// Errors should only be reported in classes and mixins since those are the
-  /// only components that allow explicit variance modifiers.
+  /// If `C` is an extension type declaration with type parameter `T`, then the
+  /// same `out`, `in`, and `inout` rules apply to the representation type of
+  /// `C`, while the accessors and methods of `C` are unconstrained.
+  /// An unannotated type parameter of an extension type can only appear in
+  /// covariant positions in its representation type, which callers handle
+  /// separately.
+  ///
+  /// Errors should only be reported in classes, enums, mixins, and extension
+  /// types since those are the only declarations that allow explicit variance
+  /// modifiers.
   ///
   /// For [typeParameter], check whether [variance] is valid and report any
   /// diagnostic at [errorTarget].
@@ -8995,6 +9024,20 @@ class _UninstantiatedBoundChecker extends RecursiveAstVisitor2<void> {
       _diagnosticReporter.report(diag.notInstantiatedBound.at(node));
     }
   }
+}
+
+extension on InterfaceElementImpl {
+  /// Whether instance members of this declaration are checked against its
+  /// explicit type parameter variance modifiers.
+  ///
+  /// Extension types only constrain type parameter variance on their
+  /// representation type and superinterfaces, not on their members.
+  bool get _hasVarianceConstrainedMembers => switch (this) {
+    ClassElementImpl() => true,
+    EnumElementImpl() => true,
+    MixinElementImpl() => true,
+    ExtensionTypeElementImpl() => false,
+  };
 }
 
 extension on LibraryElement {

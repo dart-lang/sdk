@@ -386,6 +386,7 @@ library
       typeParameters
         #E3 T
           firstFragment: #F10
+          variance: covariant
       aliasedType: D<T, U> Function<U>()
   topLevelVariables
     hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer x
@@ -9118,8 +9119,10 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
         #E1 U
           firstFragment: #F3
+          variance: covariant
       aliasedType: U Function(T)
   topLevelVariables
     isOriginDeclaration isStatic f
@@ -9202,8 +9205,10 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
         #E1 U
           firstFragment: #F3
+          variance: covariant
       aliasedType: U Function(T)
   topLevelVariables
     isOriginDeclaration isStatic f

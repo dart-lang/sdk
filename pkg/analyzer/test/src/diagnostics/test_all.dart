@@ -948,6 +948,8 @@ import 'values_declaration_in_enum_test.dart' as values_declaration_in_enum;
 import 'variable_not_initialized_test.dart' as variable_not_initialized;
 import 'variable_type_mismatch_test.dart' as variable_type_mismatch;
 import 'void_with_type_arguments_test.dart' as void_with_type_arguments;
+import 'wrong_explicit_type_parameter_variance_in_superinterface_test.dart'
+    as wrong_explicit_type_parameter_variance_in_superinterface;
 import 'wrong_number_of_parameters_for_operator_test.dart'
     as wrong_number_of_parameters_for_operator;
 import 'wrong_number_of_type_arguments_enum_test.dart'
@@ -1581,6 +1583,7 @@ main() {
     variable_not_initialized.main();
     variable_type_mismatch.main();
     void_with_type_arguments.main();
+    wrong_explicit_type_parameter_variance_in_superinterface.main();
     wrong_number_of_parameters_for_operator.main();
     wrong_number_of_type_arguments_enum.main();
     wrong_number_of_type_arguments_extension.main();

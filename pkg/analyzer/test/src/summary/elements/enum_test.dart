@@ -18431,6 +18431,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       supertype: Enum
       fields
         isConst isOriginEnumValues isStatic values
@@ -18493,6 +18494,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       supertype: Enum
       fields
         isConst isOriginEnumValues isStatic values
@@ -18555,6 +18557,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
       supertype: Enum
       fields
         isConst isOriginEnumValues isStatic values
@@ -18621,10 +18624,13 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
         #E1 U
           firstFragment: #F3
+          variance: contravariant
         #E2 V
           firstFragment: #F4
+          variance: covariant
       supertype: Enum
       fields
         isConst isOriginEnumValues isStatic values

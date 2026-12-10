@@ -7,16 +7,19 @@
 
 #include "bin/file.h"
 
-#include <copyfile.h>  // NOLINT
-#include <errno.h>     // NOLINT
-#include <fcntl.h>     // NOLINT
-#include <libgen.h>    // NOLINT
-#include <limits.h>    // NOLINT
-#include <sys/mman.h>  // NOLINT
-#include <sys/stat.h>  // NOLINT
-#include <sys/time.h>  // NOLINT
-#include <unistd.h>    // NOLINT
-#include <utime.h>     // NOLINT
+#include <copyfile.h>       // NOLINT
+#include <errno.h>          // NOLINT
+#include <fcntl.h>          // NOLINT
+#include <libgen.h>         // NOLINT
+#include <limits.h>         // NOLINT
+#include <sys/acl.h>        // NOLINT
+#include <sys/clonefile.h>  // NOLINT
+#include <sys/mman.h>       // NOLINT
+#include <sys/stat.h>       // NOLINT
+#include <sys/time.h>       // NOLINT
+#include <sys/xattr.h>      // NOLINT
+#include <unistd.h>         // NOLINT
+#include <utime.h>          // NOLINT
 
 #include "bin/builtin.h"
 #include "bin/fdutils.h"
@@ -487,10 +490,82 @@ bool File::RenameLink(Namespace* namespc,
          (NO_RETRY_EXPECTED(rename(old_path, new_path)) == 0);
 }
 
+#if !defined(DART_HOST_OS_IOS)
+// Whether `fd` has an extended ACL. Also true if that cannot be determined.
+static bool HasAcl(int fd) {
+  acl_t acl = acl_get_fd_np(fd, ACL_TYPE_EXTENDED);
+  if (acl == nullptr) {
+    return errno != ENOENT;
+  }
+  acl_free(acl);
+  return true;
+}
+
+// Whether `fd` is quarantined. Also true if that cannot be determined.
+static bool IsQuarantined(int fd) {
+  return (fgetxattr(fd, "com.apple.quarantine", nullptr, 0, 0, 0) >= 0) ||
+         (errno != ENOATTR);
+}
+
+// Returns true if cloning can preserve copyfile's metadata behavior.
+static bool CanCloneInsteadOfCopy(int fd, const char* dir) {
+  struct stat st;
+  if ((NO_RETRY_EXPECTED(fstat(fd, &st)) != 0) || !S_ISREG(st.st_mode)) {
+    return false;  // We can only clone regular files.
+  }
+  if ((st.st_mode & (S_ISUID | S_ISGID)) != 0) {
+    return false;  // Cloning clears setuid and setgid bits.
+  }
+  if (st.st_flags != 0) {
+    return false;  // copyfile drops some BSD flags.
+  }
+  if (HasAcl(fd)) {
+    return false;  // copyfile and clonefile handle ACLs differently.
+  }
+  if (IsQuarantined(fd)) {
+    return false;  // copyfile updates the quarantine timestamp.
+  }
+  if (geteuid() != 0) {
+    // copyfile tries to preserve the source group. A clone made by a non-root
+    // caller inherits the destination directory's group.
+    struct stat dir_st;
+    return (NO_RETRY_EXPECTED(stat(dir, &dir_st)) == 0) &&
+           (dir_st.st_gid == st.st_gid);
+  }
+  return true;
+}
+
+static bool TryClone(const char* old_path, const char* new_path) {
+  char dir[PATH_MAX];
+  if (dirname_r(new_path, dir) == nullptr) {
+    return false;
+  }
+  // O_NONBLOCK, because `old_path` may have been replaced by a FIFO since the
+  // caller checked its type.
+  const int fd =
+      TEMP_FAILURE_RETRY(open(old_path, O_RDONLY | O_CLOEXEC | O_NONBLOCK));
+  if (fd < 0) {
+    return false;
+  }
+  // Without CLONE_NOFOLLOW cloning into a dangling symlink would succeed
+  // and create a clone at a location pointed to by that symlink.
+  const bool cloned = CanCloneInsteadOfCopy(fd, dir) &&
+                      (TEMP_FAILURE_RETRY(fclonefileat(fd, AT_FDCWD, new_path,
+                                                       CLONE_NOFOLLOW)) == 0);
+  close(fd);
+  return cloned;
+}
+#endif  // !defined(DART_HOST_OS_IOS)
+
 bool File::Copy(Namespace* namespc,
                 const char* old_path,
                 const char* new_path) {
   File::Type type = File::GetType(namespc, old_path, true);
+#if !defined(DART_HOST_OS_IOS)
+  if (type == kIsFile && TryClone(old_path, new_path)) {
+    return true;
+  }
+#endif
   if (type == kIsFile || type == kIsSock || type == kIsPipe) {
     // `copyfile` will complete with [ENOTSUP] if the source file is:
     // "...not a directory, symbolic link, or regular file."

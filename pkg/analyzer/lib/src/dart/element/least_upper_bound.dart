@@ -77,10 +77,11 @@ class InterfaceLeastUpperBoundHelper {
           if (!typeSystem.isSubtypeOf(args1[i], args2[i]) ||
               !typeSystem.isSubtypeOf(args2[i], args1[i])) {
             // No bound will be valid, find bound at the interface level.
-            return _computeLeastUpperBound(
-              type1,
-              type2,
-            ).withNullability(nullability);
+            var result = _computeLeastUpperBound(type1, type2);
+            if (nullability != NullabilitySuffix.none) {
+              result = result.withNullability(nullability);
+            }
+            return result;
           }
           // TODO(kallentu): : Fix asymmetric bounds behavior for invariant type
           //  parameters.

@@ -1254,7 +1254,10 @@ const char* File::GetCanonicalPath(Namespace* namespc,
       (strncmp(pathname, "\\\\?\\", 4) != 0)) {
     if ((result_size > 8) &&
         (wcsncmp(canonical_path.get(), L"\\\\?\\UNC\\", 8) == 0)) {
-      // Leave '\\?\UNC\' prefix intact - stripping it makes invalid UNC name.
+      // Convert '\\?\UNC\server\share' to '\\server\share': simply stripping
+      // the prefix would make an invalid UNC name.
+      canonical_path[6] = L'\\';
+      offset = 6;
     } else {
       offset = 4;
     }

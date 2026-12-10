@@ -134,6 +134,22 @@ void f(
     await verify_values(code, ofType: InlineValueVariableLookup);
   }
 
+  Future<void> test_parameter_nestedInFunctionType_legacy() async {
+    // A parameter nested inside a legacy function-typed parameter should
+    // not produce a value.
+    code = TestCode.parse(r'''
+// @dart = 3.14
+void f(
+  int /*[0*/value/*0]*/, {
+  required void /*[1*/func/*1]*/(int value),
+}) {
+  ^
+}
+''');
+
+    await verify_values(code, ofType: InlineValueVariableLookup);
+  }
+
   Future<void> test_parameter_read() async {
     code = TestCode.parse(r'''
 void f(int aaa, int bbb) {

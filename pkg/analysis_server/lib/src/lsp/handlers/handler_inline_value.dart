@@ -335,9 +335,17 @@ class _InlineValueVisitor extends GeneralizingAstVisitor<void> {
   }
 
   @override
-  void visitGenericFunctionType(GenericFunctionType node) {
-    // Don't descent into function types or we may generate values
+  void visitFunctionTypedFormalParameterSuffix(
+    FunctionTypedFormalParameterSuffix node,
+  ) {
+    // Don't descent into function typed parameters or we might generate values
     // for their parameters.
+  }
+
+  @override
+  void visitGenericFunctionType(GenericFunctionType node) {
+    // Don't descent into function types or we might generate values for their
+    // parameters.
   }
 
   @override

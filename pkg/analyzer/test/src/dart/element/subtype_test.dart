@@ -98,6 +98,40 @@ class SubtypeTest extends AbstractTypeSystemTest {
     isNotSubtype(A_num, A_int);
   }
 
+  test_extensionType_typeArguments_contravariant() {
+    buildTestLibrary(
+      extensionTypes: [ExtensionTypeSpec('extension type A<in T>(Object? it)')],
+    );
+
+    isSubtype(parseType('A<num>'), parseType('A<int>'));
+    isSubtype(parseType('A<num>'), parseType('A<num>'));
+    isNotSubtype(parseType('A<int>'), parseType('A<num>'));
+  }
+
+  test_extensionType_typeArguments_covariant() {
+    buildTestLibrary(
+      extensionTypes: [
+        ExtensionTypeSpec('extension type A<out T>(Object? it)'),
+      ],
+    );
+
+    isSubtype(parseType('A<int>'), parseType('A<num>'));
+    isSubtype(parseType('A<num>'), parseType('A<num>'));
+    isNotSubtype(parseType('A<num>'), parseType('A<int>'));
+  }
+
+  test_extensionType_typeArguments_invariant() {
+    buildTestLibrary(
+      extensionTypes: [
+        ExtensionTypeSpec('extension type A<inout T>(Object? it)'),
+      ],
+    );
+
+    isSubtype(parseType('A<num>'), parseType('A<num>'));
+    isNotSubtype(parseType('A<int>'), parseType('A<num>'));
+    isNotSubtype(parseType('A<num>'), parseType('A<int>'));
+  }
+
   test_functionType_01() {
     isNotSubtype2(
       'E0 Function<E0>(E0, num)',

@@ -181,9 +181,32 @@ of 3.15 or greater. For more details, see
 - A validation check is added to `domain` of class `Cookie`. Setting it to a
   string containing characters other than ASCII letters, digits, `-` and `.`,
   or to a string ending with `.`, now throws a `FormatException`.
+- On macOS, `File.copy` and `File.copySync` clone the file instead of writing
+  a full copy when the file system supports it (APFS does). The copy shares
+  storage with the original until either is modified, so it is nearly free to
+  make, but it reserves no space: a later write to either file can fail for
+  lack of space even though the copy succeeded. Only plain files are cloned;
+  a copy to another volume or over an existing file, and a file with an ACL,
+  file flags, setuid or setgid bits, or a quarantine attribute, is copied as
+  before. A clone can succeed where a full copy would have failed partway,
+  such as when the copy's extended attributes could not be written. See
+  [#65000][].
+- On Linux, `File.copy` and `File.copySync` try to clone a regular file
+  instead of writing a full copy, which works when the file system supports
+  it (Btrfs and XFS can). The clone can share storage with the original until
+  either is modified. It reserves no space for its contents, so a later write
+  to either file can fail for lack of space even though the copy succeeded.
+  See [#65000][].
+- On Windows, `Platform.resolvedExecutable` and
+  `FileSystemEntity.resolveSymbolicLinks` (and `resolveSymbolicLinksSync`) now
+  normalize UNC paths to `\\server\share\...` instead of
+  `\\?\UNC\server\share\...` unless the input path had a `\\?\` prefix.
+  For more details, see SDK issue [#63916][].
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
+[#63916]: https://github.com/dart-lang/sdk/issues/63916
 [#64806]: https://github.com/dart-lang/sdk/issues/64806
+[#65000]: https://github.com/dart-lang/sdk/issues/65000
 
 #### `dart:math`
 

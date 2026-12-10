@@ -42,6 +42,8 @@ class VarianceBuilder {
             _typeParameters(node.namePart.typeParameters);
           } else if (node is EnumDeclaration2Impl) {
             _typeParameters(node.namePart.typeParameters);
+          } else if (node is ExtensionTypeDeclaration2Impl) {
+            _typeParameters(node.namePart.typeParameters);
           } else if (node is FunctionTypeAlias2Impl) {
             _functionTypeAlias(node);
           } else if (node is GenericTypeAlias2Impl) {

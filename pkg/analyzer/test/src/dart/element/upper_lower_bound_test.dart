@@ -2089,6 +2089,81 @@ class UpperBoundTest extends _BoundsTestBase {
     );
   }
 
+  void test_extensionType_variance_contravariant() {
+    buildTestLibrary(
+      extensionTypes: [ExtensionTypeSpec('extension type A<in T>(Object? it)')],
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<int>'),
+      parseInterfaceType('A<num>'),
+      parseInterfaceType('A<int>'),
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<int>'),
+      parseInterfaceType('A<double>'),
+      parseInterfaceType('A<Never>'),
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<num>'),
+      parseInterfaceType('A<num>'),
+      parseInterfaceType('A<num>'),
+    );
+  }
+
+  void test_extensionType_variance_covariant() {
+    buildTestLibrary(
+      extensionTypes: [
+        ExtensionTypeSpec('extension type A<out T>(Object? it)'),
+      ],
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<int>'),
+      parseInterfaceType('A<double>'),
+      parseInterfaceType('A<num>'),
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<num>'),
+      parseInterfaceType('A<num>'),
+      parseInterfaceType('A<num>'),
+    );
+  }
+
+  void test_extensionType_variance_invariant() {
+    buildTestLibrary(
+      extensionTypes: [
+        ExtensionTypeSpec('extension type A<inout T>(Object? it)'),
+        ExtensionTypeSpec(
+          'extension type B<inout T>(Object it) implements Object',
+        ),
+      ],
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<int>'),
+      parseInterfaceType('A<int>'),
+      parseInterfaceType('A<int>'),
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<int>'),
+      parseInterfaceType('A<double>'),
+      parseType('Object?'),
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('A<int>?'),
+      parseInterfaceType('A<double>'),
+      parseType('Object?'),
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('B<int>'),
+      parseInterfaceType('B<double>'),
+      parseType('Object'),
+    );
+    _checkLeastUpperBound(
+      parseInterfaceType('B<int>?'),
+      parseInterfaceType('B<double>'),
+      parseType('Object?'),
+    );
+  }
+
   void test_extensionType_withTypeParameters_objectNone() {
     buildTestLibrary(
       extensionTypes: [

@@ -1892,6 +1892,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F7
+          variance: contravariant
       aliasedType: void Function(T)
   functions
     isOriginDeclaration isStatic defaultF

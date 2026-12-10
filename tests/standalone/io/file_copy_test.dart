@@ -6,6 +6,7 @@
 
 import 'dart:io';
 import 'dart:ffi' as ffi;
+import 'dart:math';
 
 import "package:expect/async_helper.dart";
 import "package:expect/expect.dart";
@@ -13,6 +14,14 @@ import 'package:ffi/ffi.dart';
 
 const FILE_CONTENT1 = 'some string';
 const FILE_CONTENT2 = 'some other string';
+
+// Spans many file system blocks and ends partway through one, so that a copy
+// made by cloning shares whole blocks and a partial last block. No block
+// repeats, so blocks copied to the wrong place are caught.
+final LARGE_CONTENT = () {
+  final random = Random(65000);
+  return List<int>.generate((1 << 20) + 123, (_) => random.nextInt(256));
+}();
 
 @ffi.Native<ffi.Int Function(ffi.Pointer<ffi.Char>, ffi.Int)>()
 external int mkfifo(ffi.Pointer<ffi.Char> pathname, int mode);
@@ -76,6 +85,76 @@ void testCopySync() {
   Expect.equals(FILE_CONTENT2, file3.readAsStringSync());
 
   tmp.deleteSync(recursive: true);
+}
+
+void overwriteStart(File file, List<int> bytes) {
+  final raf = file.openSync(mode: FileMode.append);
+  try {
+    raf.setPositionSync(0);
+    raf.writeFromSync(bytes);
+  } finally {
+    raf.closeSync();
+  }
+}
+
+List<int> largeContentStartingWith(List<int> bytes) => [
+  ...bytes,
+  ...LARGE_CONTENT.skip(bytes.length),
+];
+
+// A copy that shares storage with its source, as a clone does, must still
+// behave as a separate file when either one is written to.
+void expectIndependent(File source, File copy) {
+  Expect.listEquals(LARGE_CONTENT, copy.readAsBytesSync());
+  overwriteStart(copy, FILE_CONTENT1.codeUnits);
+  Expect.listEquals(LARGE_CONTENT, source.readAsBytesSync());
+  overwriteStart(source, FILE_CONTENT2.codeUnits);
+  Expect.listEquals(
+    largeContentStartingWith(FILE_CONTENT1.codeUnits),
+    copy.readAsBytesSync(),
+  );
+  Expect.listEquals(
+    largeContentStartingWith(FILE_CONTENT2.codeUnits),
+    source.readAsBytesSync(),
+  );
+}
+
+File largeFile(Directory dir, String name) =>
+    File('${dir.path}/$name')..writeAsBytesSync(LARGE_CONTENT);
+
+File longerFile(Directory dir, String name) =>
+    File('${dir.path}/$name')
+      ..writeAsBytesSync(List<int>.filled(2 * LARGE_CONTENT.length, 7));
+
+void testLargeCopySync() {
+  final tmp = Directory.systemTemp.createTempSync('dart-file-copy');
+  try {
+    final source1 = largeFile(tmp, 'source1');
+    expectIndependent(source1, source1.copySync('${tmp.path}/copy1'));
+
+    // None of a longer destination's old content is left behind.
+    final source2 = largeFile(tmp, 'source2');
+    final copy2 = longerFile(tmp, 'copy2');
+    expectIndependent(source2, source2.copySync(copy2.path));
+  } finally {
+    tmp.deleteSync(recursive: true);
+  }
+}
+
+void testLargeCopy() async {
+  asyncStart();
+  final tmp = Directory.systemTemp.createTempSync('dart-file-copy');
+  try {
+    final source1 = largeFile(tmp, 'source1');
+    expectIndependent(source1, await source1.copy('${tmp.path}/copy1'));
+
+    final source2 = largeFile(tmp, 'source2');
+    final copy2 = longerFile(tmp, 'copy2');
+    expectIndependent(source2, await source2.copy(copy2.path));
+  } finally {
+    tmp.deleteSync(recursive: true);
+  }
+  asyncEnd();
 }
 
 void testWithForwardSlashes() {
@@ -142,6 +221,8 @@ main() {
   testCopySync();
   testCopy();
   testFifo();
+  testLargeCopySync();
+  testLargeCopy();
   // This is Windows only test.
   testWithForwardSlashes();
 }

@@ -3900,6 +3900,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: dynamic
+          variance: unrelated
       aliasedType: void Function()
     hasSelfReference D
       reference: <testLibrary>::@typeAlias::D
@@ -3908,6 +3909,7 @@ library
         #E1 T
           firstFragment: #F4
           bound: dynamic
+          variance: unrelated
       aliasedType: void Function()
 ''');
   }
@@ -3942,6 +3944,7 @@ library
         #E0 T
           firstFragment: #F2
           bound: dynamic
+          variance: covariant
       aliasedType: List<T>
     hasSelfReference D
       reference: <testLibrary>::@typeAlias::D
@@ -3950,6 +3953,7 @@ library
         #E1 T
           firstFragment: #F4
           bound: dynamic
+          variance: covariant
       aliasedType: List<T>
 ''');
   }
@@ -5888,6 +5892,7 @@ library
       typeParameters
         #E1 X
           firstFragment: #F5
+          variance: contravariant
       aliasedType: void Function(X)
 ''');
   }
@@ -5942,6 +5947,7 @@ library
       typeParameters
         #E1 X
           firstFragment: #F5
+          variance: covariant
       aliasedType: X Function()
 ''');
   }
@@ -5996,6 +6002,7 @@ library
       typeParameters
         #E1 X
           firstFragment: #F5
+          variance: invariant
       aliasedType: X Function(X)
 ''');
   }
@@ -6050,6 +6057,7 @@ library
       typeParameters
         #E1 X
           firstFragment: #F5
+          variance: invariant
       aliasedType: X Function(X)
 ''');
   }
@@ -6244,6 +6252,7 @@ library
       typeParameters
         #E1 X
           firstFragment: #F5
+          variance: contravariant
       aliasedType: List<void Function(X)>
 ''');
   }
@@ -6298,6 +6307,7 @@ library
       typeParameters
         #E1 X
           firstFragment: #F5
+          variance: covariant
       aliasedType: Map<X, int>
 ''');
   }
@@ -6445,6 +6455,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: contravariant
       constructors
         hasEnclosingTypeParameterReference isOriginImplicitDefault new
           reference: <testLibrary>::@class::C::@constructor::new
@@ -6479,6 +6490,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: covariant
       constructors
         hasEnclosingTypeParameterReference isOriginImplicitDefault new
           reference: <testLibrary>::@class::C::@constructor::new
@@ -6513,6 +6525,7 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
       constructors
         hasEnclosingTypeParameterReference isOriginImplicitDefault new
           reference: <testLibrary>::@class::C::@constructor::new
@@ -6551,10 +6564,13 @@ library
       typeParameters
         #E0 T
           firstFragment: #F2
+          variance: invariant
         #E1 U
           firstFragment: #F3
+          variance: contravariant
         #E2 V
           firstFragment: #F4
+          variance: covariant
       constructors
         hasEnclosingTypeParameterReference isOriginImplicitDefault new
           reference: <testLibrary>::@class::C::@constructor::new
@@ -8601,6 +8617,76 @@ library
     isSimplyBounded mixin M
       reference: <testLibrary>::@mixin::M
       firstFragment: #F3
+      superclassConstraints
+        Object
+''');
+  }
+
+  test_classAlias_typeParameters_variance() async {
+    var library = await buildLibrary(r'''
+mixin M {}
+class C<in T, out U, inout V, W> = Object with M;
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 isMixinApplication class C (nameOffset:17) (firstTokenOffset:11) (offset:17)
+          element: <testLibrary>::@class::C
+          typeParameters
+            #F2 T (nameOffset:22) (firstTokenOffset:19) (offset:22)
+              element: #E0 T
+            #F3 U (nameOffset:29) (firstTokenOffset:25) (offset:29)
+              element: #E1 U
+            #F4 V (nameOffset:38) (firstTokenOffset:32) (offset:38)
+              element: #E2 V
+            #F5 W (nameOffset:41) (firstTokenOffset:41) (offset:41)
+              element: #E3 W
+          constructors
+            #F6 isConst isOriginMixinApplication new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)
+              element: <testLibrary>::@class::C::@constructor::new
+              typeName: C
+      mixins
+        #F7 mixin M (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@mixin::M
+  classes
+    isMixinApplication isSimplyBounded class C
+      reference: <testLibrary>::@class::C
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+          variance: contravariant
+        #E1 U
+          firstFragment: #F3
+          variance: covariant
+        #E2 V
+          firstFragment: #F4
+          variance: invariant
+        #E3 W
+          firstFragment: #F5
+      supertype: Object
+      mixins
+        M
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginMixinApplication new
+          reference: <testLibrary>::@class::C::@constructor::new
+          firstFragment: #F6
+          constantInitializers
+            SuperConstructorInvocation
+              superKeyword: super @0
+              argumentList: ArgumentList
+                leftParenthesis: ( @0
+                rightParenthesis: ) @0
+              element: dart:core::@class::Object::@constructor::new
+  mixins
+    isSimplyBounded mixin M
+      reference: <testLibrary>::@mixin::M
+      firstFragment: #F7
       superclassConstraints
         Object
 ''');
@@ -26147,8 +26233,10 @@ library
       typeParameters
         #E4 T
           firstFragment: #F11
+          variance: covariant
         #E5 U
           firstFragment: #F12
+          variance: covariant
       aliasedType: C<T, U>
 ''');
   }
@@ -26910,8 +26998,10 @@ library
       typeParameters
         #E4 T
           firstFragment: #F11
+          variance: covariant
         #E5 U
           firstFragment: #F12
+          variance: covariant
       aliasedType: C<T, U>
 ''');
   }
@@ -45665,6 +45755,7 @@ library
       typeParameters
         #E1 U
           firstFragment: #F5
+          variance: unrelated
       aliasedType: int
 ''');
   }
