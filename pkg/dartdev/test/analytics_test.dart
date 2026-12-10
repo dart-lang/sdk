@@ -172,6 +172,41 @@ void main() {
       ]);
     });
 
+    for (final mode in ['dry-run', 'apply']) {
+      test('fix --$mode', () async {
+        final p = project(mainSrc: 'void main() {}');
+        final analytics = await p.runLocalWithFakeAnalytics([
+          'fix',
+          '--$mode',
+          '.',
+        ]);
+        expect(analytics.sentEvents, hasLength(2));
+        expect(
+          analytics.sentEvents.first.eventName.label,
+          'dart_cli_command_executed',
+        );
+        final timing = analytics.sentEvents.last;
+        expect(timing.eventName.label, 'timing');
+        expect(
+          timing.eventData,
+          allOf(
+            containsPair('workflow', 'fix'),
+            containsPair('variableName', 'total'),
+            containsPair('label', mode),
+            containsPair('elapsedMilliseconds', isA<int>()),
+          ),
+        );
+      }, timeout: Timeout.factor(5));
+    }
+
+    test('fix without a mode sends no timing event', () async {
+      final p = project(mainSrc: 'void main() {}');
+      final analytics = await p.runLocalWithFakeAnalytics(['fix', '.']);
+      expect(analytics.sentEvents.map((e) => e.eventName.label), [
+        'dart_cli_command_executed',
+      ]);
+    });
+
     test('info', () async {
       final p = project();
       final analytics = await p.runLocalWithFakeAnalytics(['info']);

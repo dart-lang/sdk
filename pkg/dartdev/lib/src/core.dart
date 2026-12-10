@@ -10,6 +10,7 @@ import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:cli_util/cli_logging.dart';
 import 'package:path/path.dart' as path;
+import 'package:unified_analytics/unified_analytics.dart';
 
 import 'experiments.dart';
 import 'progress.dart';
@@ -183,6 +184,13 @@ abstract class DartdevCommand extends Command<int> {
   }) {
     flagContributor?.call(argParser, _name);
   }
+
+  /// Additional analytics events recorded while running this command.
+  ///
+  /// These are sent by the runner after the `dart_cli_command_executed` event,
+  /// and only when that event is sent (analytics are enabled and dartdev has a
+  /// root tool).
+  final List<Event> additionalAnalyticsEvents = [];
 
   /// Experiments enabled for this command (both from command-specific flags
   /// and global/VM flags passed before the subcommand).
