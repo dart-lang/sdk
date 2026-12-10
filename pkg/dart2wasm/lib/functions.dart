@@ -768,9 +768,11 @@ List<w.ValueType> _getInputTypes(
 ) {
   Member member = target.asMember;
   int typeParamCount = 0;
-  Iterable<DartType> params;
+  List<w.ValueType> params;
   if (member is Field) {
-    params = [if (target.isImplicitSetter) member.setterType];
+    params = [
+      if (target.isImplicitSetter) translator.translateType(member.setterType),
+    ];
   } else {
     assert(member is Procedure);
     FunctionNode function = member.function!;
@@ -778,23 +780,21 @@ List<w.ValueType> _getInputTypes(
     List<String> names = [
       for (var p in function.namedParameters) p.parameterName,
     ]..sort();
-    final isNoSuchMethodForwarder =
-        member is Procedure && member.isNoSuchMethodForwarder;
-    Map<String, DartType> nameTypes = {
+    Map<String, w.ValueType> nameTypes = {
       for (var p in function.namedParameters)
-        p.parameterName: translator.typeOfParameterVariable(
+        p.parameterName: translator.translateTypeOfParameter(
           p,
           p.isRequired,
-          isNoSuchMethodForwarder: isNoSuchMethodForwarder,
+          member,
         ),
     };
     final positionals = function.positionalParameters;
     params = [
       for (int i = 0; i < positionals.length; ++i)
-        translator.typeOfParameterVariable(
+        translator.translateTypeOfParameter(
           positionals[i],
           i < function.requiredParameterCount,
-          isNoSuchMethodForwarder: isNoSuchMethodForwarder,
+          member,
         ),
       for (String name in names) nameTypes[name]!,
     ];
@@ -814,7 +814,7 @@ List<w.ValueType> _getInputTypes(
   }
 
   inputs.addAll(typeParameters);
-  inputs.addAll(params.map(translator.translateType));
+  inputs.addAll(params);
 
   return inputs;
 }
@@ -845,9 +845,9 @@ w.FunctionType makeFunctionTypeForBody(
     for (final _ in function.typeParameters)
       translator.translateType(translator.types.typeType),
     for (final p in function.positionalParameters)
-      translator.translateType(translator.typeOfCheckedParameterVariable(p)),
+      translator.translateTypeOfCheckedParameter(p, member),
     for (final p in function.namedParameters)
-      translator.translateType(translator.typeOfCheckedParameterVariable(p)),
+      translator.translateTypeOfCheckedParameter(p, member),
   ];
 
   final hasNoReturnValue = synthesizeNullReturnValue || synthesizeNoReturn;

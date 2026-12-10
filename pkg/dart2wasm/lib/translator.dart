@@ -2046,6 +2046,11 @@ class Translator with KernelNodes {
     return inferredTypeMetadata[node]?.skipCheck ?? false;
   }
 
+  bool _isInstanceEquals(Member member) =>
+      member is Procedure &&
+      member.isInstanceMember &&
+      member.name == equalsName;
+
   DartType typeOfParameterVariable(
     Variable node,
     bool isRequired, {
@@ -2063,12 +2068,6 @@ class Translator with KernelNodes {
     final isCovariant =
         node.isCovariantByDeclaration || node.isCovariantByClass;
     if (isCovariant) {
-      // If [node] is a parameter of a `operator==` method, then the argument to
-      // it cannot be nullable.
-      final member = node.parent!.parent;
-      if (member is Procedure && member.name == equalsName) {
-        return coreTypes.objectNonNullableRawType;
-      }
       // The type argument of a static type is not required to conform
       // to the bounds of the type variable. Thus, any object can be
       // passed to a parameter that is covariant by class.
@@ -2115,18 +2114,39 @@ class Translator with KernelNodes {
     return _inferredTypeOfField(node) ?? node.type;
   }
 
+  w.ValueType _translateParameterType(DartType type, Member member) {
+    if (_isInstanceEquals(member)) {
+      // `operator ==` can never be called with `null`.
+      // `withDeclaredNullability` narrows nullable primitives (e.g. `int?`) so
+      // they unbox, while `.withNullability(false)` removes nullability from
+      // types like `dynamic`, `void`, `Null`, or `FutureOr<Object?>`.
+      return translateType(
+        type.withDeclaredNullability(Nullability.nonNullable),
+      ).withNullability(false);
+    }
+    return translateType(type);
+  }
+
   w.ValueType translateTypeOfParameter(
     Variable node,
     bool isRequired,
     Member member,
   ) {
-    return translateType(
+    return _translateParameterType(
       typeOfParameterVariable(
         node,
         isRequired,
         isNoSuchMethodForwarder:
             member is Procedure && member.isNoSuchMethodForwarder,
       ),
+      member,
+    );
+  }
+
+  w.ValueType translateTypeOfCheckedParameter(Variable node, Member member) {
+    return _translateParameterType(
+      typeOfCheckedParameterVariable(node),
+      member,
     );
   }
 
