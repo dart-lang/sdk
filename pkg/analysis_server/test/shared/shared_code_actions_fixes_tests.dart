@@ -605,16 +605,16 @@ void f() {
   useFunction(te^st);
 }
 
-useFunction(int g(a, b)) {}
+useFunction(int Function(int a, int b) g) {}
 ''';
 
     const expectedContent = r'''
 void f() {
-  ${1:int Function(a, b)} ${2:test};
+  ${1:int Function(int a, int b)} ${2:test};
   useFunction(test);
 }
 
-useFunction(int g(a, b)) {}
+useFunction(int Function(int a, int b) g) {}
 ''';
 
     setLegacySnippetTextEditSupport();
@@ -974,16 +974,16 @@ void f() {
   useFunction(te^st);
 }
 
-useFunction(int g(a, b)) {}
+useFunction(int Function(int a, int b) g) {}
 ''';
 
     const expectedContent = r'''
 void f() {
-  ${1:int Function(a, b)} ${2:test};
+  ${1:int Function(int a, int b)} ${2:test};
   useFunction(test);
 }
 
-useFunction(int g(a, b)) {}
+useFunction(int Function(int a, int b) g) {}
 ''';
 
     setSnippetTextEditSupport();
