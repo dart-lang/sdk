@@ -9,8 +9,7 @@ import 'package:web/web.dart' as web;
 
 import 'asset_server/asset_server_client.dart';
 
-export 'package:dartpad/dartpad.dart'
-    show ConsoleLevel, SandboxNotFoundException;
+export 'package:dartpad/dartpad.dart' show ConsoleLevel;
 export 'package:test/test.dart' show TestOn, printOnFailure;
 export 'checks_ext.dart';
 
