@@ -54,6 +54,20 @@ void f() {}
 ''');
   }
 
+  test_deprecatedClass_usedInAnnotation_typeArgument() async {
+    await assertDiagnosticsFromMarkup(r'''
+@deprecated
+class D {}
+
+class A<T> {
+  const A();
+}
+
+@A<[!D!]>()
+void f() {}
+''');
+  }
+
   test_deprecatedClass_usedInClassTypeAlias() async {
     await assertDiagnosticsFromMarkup(r'''
 @deprecated
@@ -312,22 +326,103 @@ class A {
   const A.named();
 }
 
-@A.[!named!]()
+@[!A.named!]()
+void f() {}
+''');
+  }
+
+  test_deprecatedConstructor_usedInAnnotation_named_noArguments() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  @deprecated
+  const A.named();
+}
+
+@A.named
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 46, 8), lint(47, 7)],
+    );
+  }
+
+  test_deprecatedConstructor_usedInAnnotation_named_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  @deprecated
+  const A.named();
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@[!p.A.named!]()
+void f() {}
+''');
+  }
+
+  test_deprecatedConstructor_usedInAnnotation_named_typeArguments() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {
+  @deprecated
+  const A.named();
+}
+
+@[!A<int>.named!]()
 void f() {}
 ''');
   }
 
   test_deprecatedConstructor_usedInAnnotation_unnamed() async {
-    // Known false negative: in `@A()` only the class name `A` is checked, not
-    // the unnamed constructor that the annotation invokes.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
+    await assertDiagnosticsFromMarkup(r'''
 class A {
   @deprecated
   const A();
 }
 
-@A()
+@[!A!]()
+void f() {}
+''');
+  }
+
+  test_deprecatedConstructor_usedInAnnotation_unnamed_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  @deprecated
+  const A();
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@[!p.A!]()
+void f() {}
+''');
+  }
+
+  test_deprecatedConstructor_usedInAnnotation_unnamed_typeArguments() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {
+  @deprecated
+  const A();
+}
+
+@[!A<int>!]()
+void f() {}
+''');
+  }
+
+  test_deprecatedConstructor_usedInAnnotation_unnamed_typeArguments_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  @deprecated
+  const A();
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@[!p.A<int>!]()
 void f() {}
 ''');
   }
@@ -412,6 +507,33 @@ enum E {
   one, @deprecated two;
 }
 late E e = E.[!two!];
+''');
+  }
+
+  test_deprecatedEnumValue_usedInAnnotation() async {
+    await assertDiagnosticsFromMarkup(r'''
+enum E {
+  @deprecated
+  a,
+}
+
+@E.[!a!]
+void f() {}
+''');
+  }
+
+  test_deprecatedEnumValue_usedInAnnotation_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+enum E {
+  @deprecated
+  a,
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@p.E.[!a!]
+void f() {}
 ''');
   }
 
@@ -925,6 +1047,17 @@ class B extends A {
 ''');
   }
 
+  test_deprecatedNamedParameterOfConstructor_usedInAnnotation() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  const A({@deprecated int? p});
+}
+
+@A([!p!]: 1)
+void f() {}
+''');
+  }
+
   test_deprecatedNamedParameterOfFunction() async {
     await assertDiagnosticsFromMarkup(r'''
 void f({@deprecated int? p}) {}
@@ -1049,6 +1182,17 @@ class C({@deprecated int? p}) {
 ''');
   }
 
+  test_deprecatedPositionalParameterOfConstructor_usedInAnnotation() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  const A([@deprecated int? p]);
+}
+
+@A([!1!])
+void f() {}
+''');
+  }
+
   test_deprecatedPositionalParameterOfFunction() async {
     await assertDiagnosticsFromMarkup(r'''
 void f([@deprecated int? p]) {}
@@ -1099,6 +1243,33 @@ class A {
 }
 
 var a = A.[!f!];
+''');
+  }
+
+  test_deprecatedStaticField_usedInAnnotation() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  @deprecated
+  static const c = 0;
+}
+
+@A.[!c!]
+void f() {}
+''');
+  }
+
+  test_deprecatedStaticField_usedInAnnotation_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  @deprecated
+  static const c = 0;
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@p.A.[!c!]
+void f() {}
 ''');
   }
 

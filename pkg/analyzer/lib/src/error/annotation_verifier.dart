@@ -104,8 +104,8 @@ class AnnotationVerifier {
     } else if (parent is TopLevelSetterDeclaration) {
       var type = parent.declaredFragment?.element.type;
       checkType(type?.returnType);
-    } else if (parent case FieldsDeclaration(:var fields)) {
-      for (var field in fields) {
+    } else if (parent case FieldsDeclaration(:var variables)) {
+      for (var field in variables) {
         checkType(field.declaredElement.type, errorNode: field);
       }
     } else if (parent case TopLevelVariablesDeclaration(:var variables)) {
@@ -340,7 +340,7 @@ class AnnotationVerifier {
         }
       }
     } else if (parent is FieldsDeclaration) {
-      for (var variable in parent.fields) {
+      for (var variable in parent.variables) {
         var element = variable.declaredElement;
         if (element.isPrivate) {
           _diagnosticReporter.report(
@@ -585,7 +585,7 @@ class AnnotationVerifier {
         }
       }
     } else if (parent is FieldsDeclaration) {
-      for (var variable in parent.fields) {
+      for (var variable in parent.variables) {
         var fieldElement = variable.declaredElement;
         if (parent.staticKeyword != null && element.isVisibleForOverriding) {
           // This is reported by `_checkKinds`.
@@ -799,9 +799,9 @@ class AnnotationVerifier {
   /// can correspond to multiple element targets.
   List<Element> _targetElements(AstNode target) {
     switch (target) {
-      case FieldsDeclaration(:var fields):
+      case FieldsDeclaration(:var variables):
         return [
-          for (var variable in fields) ?variable.declaredFragment?.element,
+          for (var variable in variables) ?variable.declaredFragment?.element,
         ];
       case FormalParameter():
         var element = target.declaredFragment?.element;

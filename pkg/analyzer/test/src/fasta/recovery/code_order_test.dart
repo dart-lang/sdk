@@ -1044,7 +1044,7 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: dynamic
             semicolon: ; <synthetic>
@@ -1091,7 +1091,7 @@ CompilationUnit
                         leftParenthesis: (
                         rightParenthesis: )
                   rightParenthesis: )
-            fields
+            variables
               Field
                 name: x
             semicolon: ;

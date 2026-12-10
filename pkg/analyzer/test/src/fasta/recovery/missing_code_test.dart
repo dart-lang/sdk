@@ -4860,7 +4860,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -4929,7 +4929,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5002,7 +5002,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5075,7 +5075,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;

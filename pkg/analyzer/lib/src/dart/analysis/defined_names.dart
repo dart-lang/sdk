@@ -20,7 +20,7 @@ DefinedNames computeDefinedNames(CompilationUnitImpl unit) {
     if (member is MethodDeclarationV1OriginImpl) {
       appendName(names.classMemberNames, member.nameToken);
     } else if (member is FieldsDeclarationImpl) {
-      for (var field in member.fields) {
+      for (var field in member.variables) {
         appendName(names.classMemberNames, field.name);
       }
     }

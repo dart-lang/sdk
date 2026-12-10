@@ -37,7 +37,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -53,7 +53,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -113,7 +113,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -164,7 +164,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -173,7 +173,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -228,7 +228,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -300,7 +300,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -309,7 +309,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -368,7 +368,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -433,7 +433,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -506,7 +506,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -577,7 +577,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -649,7 +649,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -665,7 +665,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -723,7 +723,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -772,7 +772,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -781,7 +781,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -834,7 +834,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -843,7 +843,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -902,7 +902,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -911,7 +911,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -970,7 +970,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1039,7 +1039,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1117,7 +1117,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1193,7 +1193,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1267,7 +1267,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -1280,7 +1280,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1335,7 +1335,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -1378,13 +1378,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1434,13 +1434,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1496,13 +1496,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1560,7 +1560,7 @@ CompilationUnit
             constFinalOrVarKeyword: const
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -1623,7 +1623,7 @@ CompilationUnit
             constFinalOrVarKeyword: const
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -1693,7 +1693,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -1824,7 +1824,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -1837,7 +1837,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1894,7 +1894,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -1937,7 +1937,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1980,7 +1980,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2029,7 +2029,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2301,7 +2301,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2317,7 +2317,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -2377,7 +2377,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2428,7 +2428,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2437,7 +2437,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -2492,7 +2492,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2564,7 +2564,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2573,7 +2573,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2632,7 +2632,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2697,7 +2697,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2770,7 +2770,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2841,7 +2841,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2913,7 +2913,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2929,7 +2929,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -2987,7 +2987,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3036,7 +3036,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3045,7 +3045,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -3098,7 +3098,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3107,7 +3107,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3166,7 +3166,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3175,7 +3175,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3234,7 +3234,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3303,7 +3303,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3381,7 +3381,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3457,7 +3457,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3531,7 +3531,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -3544,7 +3544,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -3599,7 +3599,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -3642,13 +3642,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -3698,13 +3698,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3760,13 +3760,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3824,7 +3824,7 @@ CompilationUnit
             constFinalOrVarKeyword: final
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -3887,7 +3887,7 @@ CompilationUnit
             constFinalOrVarKeyword: final
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -3957,7 +3957,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -4088,7 +4088,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -4101,7 +4101,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -4158,7 +4158,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -4201,7 +4201,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -4244,7 +4244,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4293,7 +4293,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4566,7 +4566,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4582,7 +4582,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -4644,7 +4644,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4697,7 +4697,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4706,7 +4706,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -4763,7 +4763,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4837,7 +4837,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4846,7 +4846,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4907,7 +4907,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4974,7 +4974,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5049,7 +5049,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5122,7 +5122,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5196,7 +5196,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5212,7 +5212,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5272,7 +5272,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5323,7 +5323,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5332,7 +5332,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5387,7 +5387,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5396,7 +5396,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5457,7 +5457,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5466,7 +5466,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5527,7 +5527,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5598,7 +5598,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5678,7 +5678,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5756,7 +5756,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5832,7 +5832,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -5845,7 +5845,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5902,7 +5902,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -5947,13 +5947,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6005,13 +6005,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6069,13 +6069,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6135,7 +6135,7 @@ CompilationUnit
             constFinalOrVarKeyword: const
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -6200,7 +6200,7 @@ CompilationUnit
             constFinalOrVarKeyword: const
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -6272,7 +6272,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -6407,7 +6407,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -6420,7 +6420,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6479,7 +6479,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -6524,7 +6524,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6569,7 +6569,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6620,7 +6620,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6902,7 +6902,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6918,7 +6918,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6980,7 +6980,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7033,7 +7033,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7042,7 +7042,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -7099,7 +7099,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7173,7 +7173,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7182,7 +7182,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7243,7 +7243,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7310,7 +7310,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7385,7 +7385,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7458,7 +7458,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7532,7 +7532,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7548,7 +7548,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -7608,7 +7608,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7659,7 +7659,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7668,7 +7668,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -7723,7 +7723,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7732,7 +7732,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7793,7 +7793,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7802,7 +7802,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7863,7 +7863,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -7934,7 +7934,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -8014,7 +8014,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -8092,7 +8092,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -8168,7 +8168,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -8181,7 +8181,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -8238,7 +8238,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -8283,13 +8283,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -8341,13 +8341,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -8405,13 +8405,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -8471,7 +8471,7 @@ CompilationUnit
             constFinalOrVarKeyword: final
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -8536,7 +8536,7 @@ CompilationUnit
             constFinalOrVarKeyword: final
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -8608,7 +8608,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -8743,7 +8743,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -8756,7 +8756,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -8815,7 +8815,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -8860,7 +8860,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -8905,7 +8905,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -8956,7 +8956,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9239,7 +9239,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9255,7 +9255,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -9319,7 +9319,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9374,7 +9374,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9383,7 +9383,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -9442,7 +9442,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9518,7 +9518,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9527,7 +9527,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9590,7 +9590,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9659,7 +9659,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9736,7 +9736,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9811,7 +9811,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9887,7 +9887,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -9903,7 +9903,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -9965,7 +9965,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10018,7 +10018,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10027,7 +10027,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -10084,7 +10084,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10093,7 +10093,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10156,7 +10156,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10165,7 +10165,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10228,7 +10228,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10301,7 +10301,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10383,7 +10383,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10463,7 +10463,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10541,7 +10541,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -10554,7 +10554,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -10613,7 +10613,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -10660,13 +10660,13 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -10720,13 +10720,13 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10786,13 +10786,13 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -10852,7 +10852,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -10919,7 +10919,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -10995,7 +10995,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -11069,7 +11069,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -11140,7 +11140,7 @@ CompilationUnit
         members
           FieldsDeclaration
             staticKeyword: static
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
@@ -11153,7 +11153,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -11209,7 +11209,7 @@ CompilationUnit
         members
           FieldsDeclaration
             staticKeyword: static
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
@@ -11253,13 +11253,13 @@ CompilationUnit
         members
           FieldsDeclaration
             staticKeyword: static
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -11310,13 +11310,13 @@ CompilationUnit
         members
           FieldsDeclaration
             staticKeyword: static
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -11373,13 +11373,13 @@ CompilationUnit
         members
           FieldsDeclaration
             staticKeyword: static
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -11437,7 +11437,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -11500,7 +11500,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -11571,7 +11571,7 @@ CompilationUnit
         members
           FieldsDeclaration
             staticKeyword: static
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
@@ -11703,7 +11703,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -11719,7 +11719,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -11781,7 +11781,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -11834,7 +11834,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -11843,7 +11843,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -11900,7 +11900,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -11974,7 +11974,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -11983,7 +11983,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12044,7 +12044,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12111,7 +12111,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12186,7 +12186,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12259,7 +12259,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12333,7 +12333,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12349,7 +12349,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -12409,7 +12409,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12460,7 +12460,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12469,7 +12469,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -12524,7 +12524,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12533,7 +12533,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12594,7 +12594,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12603,7 +12603,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12664,7 +12664,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12735,7 +12735,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12815,7 +12815,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12893,7 +12893,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -12969,7 +12969,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -12982,7 +12982,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -13039,7 +13039,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -13084,13 +13084,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -13142,13 +13142,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -13206,13 +13206,13 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -13274,7 +13274,7 @@ CompilationUnit
             constFinalOrVarKeyword: var
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -13341,7 +13341,7 @@ CompilationUnit
             constFinalOrVarKeyword: var
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -13413,7 +13413,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -13548,7 +13548,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -13561,7 +13561,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -13620,7 +13620,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -13665,7 +13665,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -13710,7 +13710,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -13761,7 +13761,7 @@ CompilationUnit
           FieldsDeclaration
             staticKeyword: static
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14043,7 +14043,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14059,7 +14059,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -14121,7 +14121,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14174,7 +14174,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14183,7 +14183,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -14240,7 +14240,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14314,7 +14314,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14323,7 +14323,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14384,7 +14384,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14451,7 +14451,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14526,7 +14526,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14599,7 +14599,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14673,7 +14673,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14689,7 +14689,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -14749,7 +14749,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14800,7 +14800,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14809,7 +14809,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -14864,7 +14864,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14873,7 +14873,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14934,7 +14934,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -14943,7 +14943,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -15004,7 +15004,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -15075,7 +15075,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -15155,7 +15155,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -15233,7 +15233,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -15309,7 +15309,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -15322,7 +15322,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -15381,7 +15381,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15396,7 +15396,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -15457,7 +15457,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15508,7 +15508,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15516,7 +15516,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -15572,7 +15572,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15580,7 +15580,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -15642,7 +15642,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15650,7 +15650,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -15710,7 +15710,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15775,7 +15775,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15851,7 +15851,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15927,7 +15927,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
               Field
@@ -15999,7 +15999,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -16044,13 +16044,13 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -16102,13 +16102,13 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -16166,13 +16166,13 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -16230,7 +16230,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -16295,7 +16295,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -16369,7 +16369,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -16441,7 +16441,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -16510,7 +16510,7 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
@@ -16523,7 +16523,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -16577,7 +16577,7 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
@@ -16619,13 +16619,13 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -16674,13 +16674,13 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -16735,13 +16735,13 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -16797,7 +16797,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -16858,7 +16858,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: A
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -16927,7 +16927,7 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
@@ -17055,7 +17055,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17071,7 +17071,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -17131,7 +17131,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17182,7 +17182,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17191,7 +17191,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -17246,7 +17246,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17318,7 +17318,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17327,7 +17327,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17386,7 +17386,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17451,7 +17451,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17524,7 +17524,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17595,7 +17595,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17667,7 +17667,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17683,7 +17683,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -17741,7 +17741,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17790,7 +17790,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17799,7 +17799,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -17852,7 +17852,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17861,7 +17861,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17920,7 +17920,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17929,7 +17929,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -17988,7 +17988,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -18057,7 +18057,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -18135,7 +18135,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -18211,7 +18211,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -18285,7 +18285,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -18298,7 +18298,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -18355,7 +18355,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18370,7 +18370,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -18429,7 +18429,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18478,7 +18478,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18486,7 +18486,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -18540,7 +18540,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18548,7 +18548,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -18608,7 +18608,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18616,7 +18616,7 @@ CompilationUnit
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -18674,7 +18674,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18737,7 +18737,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18811,7 +18811,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18885,7 +18885,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
               Field
@@ -18955,7 +18955,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -18998,13 +18998,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -19054,13 +19054,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -19116,13 +19116,13 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -19182,7 +19182,7 @@ CompilationUnit
             constFinalOrVarKeyword: var
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -19247,7 +19247,7 @@ CompilationUnit
             constFinalOrVarKeyword: var
             type: NamedType
               name: f
-            fields
+            variables
               Field
                 name: int
             semicolon: ; <synthetic>
@@ -19317,7 +19317,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ; <synthetic>
@@ -19448,7 +19448,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -19461,7 +19461,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -19518,7 +19518,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -19561,7 +19561,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -19604,7 +19604,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -19653,7 +19653,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =

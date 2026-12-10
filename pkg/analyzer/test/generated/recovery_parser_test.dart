@@ -1617,7 +1617,7 @@ CompilationUnit
                 rightBracket: }
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: v
             semicolon: ;
@@ -2867,7 +2867,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -2913,7 +2913,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -2959,7 +2959,7 @@ CompilationUnit
         members
           FieldsDeclaration
             staticKeyword: static
-            fields
+            variables
               Field
                 name: c
             semicolon: ; <synthetic>
@@ -3006,7 +3006,7 @@ CompilationUnit
             staticKeyword: static
             type: NamedType
               name: c
-            fields
+            variables
               Field
                 name: x
             semicolon: ; <synthetic>
@@ -3053,7 +3053,7 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
             semicolon: ; <synthetic>
@@ -3098,7 +3098,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: <empty> <synthetic>
             semicolon: ; <synthetic>
@@ -3421,7 +3421,7 @@ CompilationUnit
                   NamedType
                     name: int
                 rightBracket: > <synthetic>
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -3666,7 +3666,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3746,7 +3746,7 @@ CompilationUnit
                   NamedType
                     name: double
                 rightBracket: >
-            fields
+            variables
               Field
                 name: g
             semicolon: ;

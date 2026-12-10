@@ -1101,7 +1101,7 @@ ExtensionTypeDeclaration2
         augmentKeyword: augment
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: foo
             equals: =
@@ -1158,7 +1158,7 @@ ExtensionTypeDeclaration2
         staticKeyword: static
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: foo
             equals: =
@@ -1209,7 +1209,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: x
       equals: =
@@ -1261,7 +1261,7 @@ ExtensionTypeDeclaration2
         constFinalOrVarKeyword: final
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: foo
             equals: =
@@ -1329,7 +1329,7 @@ ExtensionTypeDeclaration2
         staticKeyword: static
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: foo
             equals: =
@@ -1385,7 +1385,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: x
       equals: =

@@ -34,7 +34,7 @@ FieldsDeclaration
     name: Object
     element: dart:core::@class::Object
     type: Object
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -79,7 +79,7 @@ FieldsDeclaration
     name: Object
     element: dart:core::@class::Object
     type: Object
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -126,7 +126,7 @@ FieldsDeclaration
     name: int
     element: dart:core::@class::int
     type: int
-  fields
+  variables
     Field
       name: b
       equals: =
@@ -177,7 +177,7 @@ FieldsDeclaration
     name: int
     element: dart:core::@class::int
     type: int
-  fields
+  variables
     Field
       name: b
       equals: =
@@ -228,7 +228,7 @@ FieldsDeclaration
     name: int
     element: dart:core::@class::int
     type: int
-  fields
+  variables
     Field
       name: b
       equals: =
@@ -284,7 +284,7 @@ class A {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: a
       equals: =
@@ -369,7 +369,7 @@ class A<T> {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: f
       equals: =

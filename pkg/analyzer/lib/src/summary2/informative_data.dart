@@ -810,7 +810,7 @@ class _InfoBuilder {
           ...node.body.constants.map(_buildEnumConstant),
           for (var declaration
               in node.body.members.whereType<FieldsDeclaration>())
-            for (var field in declaration.fields)
+            for (var field in declaration.variables)
               _buildField(declaration, field),
         ],
       ),
@@ -868,7 +868,7 @@ class _InfoBuilder {
     FieldsDeclaration declaration,
     Field2 node,
   ) {
-    var codeOffset = node == declaration.fields.first
+    var codeOffset = node == declaration.variables.first
         ? declaration.offset
         : node.offset;
     return _InfoFieldDeclaration(
@@ -973,7 +973,7 @@ class _InfoBuilder {
             methods.add(_buildMethodDeclaration(member));
         }
       } else if (processFields && member is FieldsDeclaration) {
-        for (var field in member.fields) {
+        for (var field in member.variables) {
           fields.add(_buildField(member, field));
         }
       }

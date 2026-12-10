@@ -78,7 +78,8 @@ class _ReferenceVisitor(final LocalVariableElement element)
       CascadeExpression(:var isNullAware) => isNullAware,
       IfStatement(:var expression, :var caseClause) =>
         expression == expr && caseClause != null,
-      IndexExpression(:var isNullAware) => isNullAware,
+      IndexExpression(:var index, :var isNullAware) =>
+        index != expr && isNullAware,
       IsExpression(:var expression) => expression == expr,
       MethodInvocation(:var isNullAware) => isNullAware,
       PostfixExpression(:var operand, :var operator) =>

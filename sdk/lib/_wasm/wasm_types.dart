@@ -821,6 +821,10 @@ extension type const WasmF32x4(WasmV128 value) implements WasmV128 {
   @pragma("wasm:intrinsic")
   external WasmF32x4 sqrt();
 
+  /// Wasm `f64x2.promote_low_f32x4` instruction.
+  @pragma("wasm:intrinsic")
+  external WasmF64x2 promoteLowF64x2();
+
   @pragma("wasm:intrinsic")
   external WasmF32x4 min(WasmF32x4 other);
   @pragma("wasm:intrinsic")
@@ -879,6 +883,10 @@ extension type const WasmF64x2(WasmV128 value) implements WasmV128 {
   external WasmF64x2 abs();
   @pragma("wasm:intrinsic")
   external WasmF64x2 sqrt();
+
+  /// Wasm `f32x4.demote_f64x2_zero` instruction.
+  @pragma("wasm:intrinsic")
+  external WasmF32x4 demoteZeroF32x4();
 
   @pragma("wasm:intrinsic")
   external WasmF64x2 min(WasmF64x2 other);

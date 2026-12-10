@@ -242,9 +242,9 @@ class ScopeContext {
 
       node.visitChildrenWithHooks(
         visitor,
-        visitFields: (fields) {
+        visitVariables: (variables) {
           withScope(fieldsScope, () {
-            fields.accept2(visitor);
+            variables.accept2(visitor);
           });
         },
       );

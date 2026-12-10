@@ -81,6 +81,7 @@ extension DtdParameters on Never {
   static const eventData = 'eventData';
   static const eventKind = 'eventKind';
   static const exposedUri = 'exposedUri';
+  static const includeOtherDtds = 'includeOtherDtds';
   static const kind = 'kind';
   static const method = 'method';
   static const name = 'name';

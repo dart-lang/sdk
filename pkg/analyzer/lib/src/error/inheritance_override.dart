@@ -374,7 +374,7 @@ class _ClassVerifier {
     for (var member in members) {
       if (member is FieldsDeclarationImpl) {
         var isStatic = member.staticKeyword != null;
-        for (var field in member.fields) {
+        for (var field in member.variables) {
           var fieldFragment = field.declaredFragment!;
           _checkDeclaredField(field.name, fieldFragment.element);
           if (!isStatic && element is! EnumElementImpl) {
@@ -949,7 +949,7 @@ class _ClassVerifier {
         if (classElement is EnumElement && member.abstractKeyword != null) {
           continue;
         }
-        for (var field in member.fields) {
+        for (var field in member.variables) {
           var name = field.name.lexeme;
           if (checkMemberNameCombo(member, name, name)) return true;
           if (member.finalKeyword == null) {

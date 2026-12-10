@@ -334,7 +334,7 @@ extension FieldDeclarationExtension on FieldDeclaration {
 }
 
 extension FieldsDeclarationExtension on FieldsDeclaration {
-  Element get firstVariableElement => fields.first.declaredFragment!.element;
+  Element get firstVariableElement => variables.first.declaredFragment!.element;
 }
 
 extension InterpolationExpressionExtension on InterpolationExpression {

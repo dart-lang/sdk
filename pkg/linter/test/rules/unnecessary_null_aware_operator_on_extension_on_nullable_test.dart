@@ -44,6 +44,50 @@ void f(int? i) {
 ''');
   }
 
+  test_cascade_indexAssignment() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension E on int? {
+  void operator []=(int i, String v) {}
+}
+void f(int? i) {
+  i[!?..!][0] = '';
+}
+''');
+  }
+
+  test_cascade_indexAssignment_notNullAware() async {
+    await assertNoDiagnostics(r'''
+extension E on int? {
+  void operator []=(int i, String v) {}
+}
+void f(int? i) {
+  i..[0] = '';
+}
+''');
+  }
+
+  test_cascade_indexOperator() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension E on int? {
+  String operator [](int i) => '';
+}
+void f(int? i) {
+  i[!?..!][0];
+}
+''');
+  }
+
+  test_cascade_indexOperator_notNullAware() async {
+    await assertNoDiagnostics(r'''
+extension E on int? {
+  String operator [](int i) => '';
+}
+void f(int? i) {
+  i..[0];
+}
+''');
+  }
+
   test_cascade_method() async {
     await assertDiagnosticsFromMarkup(r'''
 extension E on int? {

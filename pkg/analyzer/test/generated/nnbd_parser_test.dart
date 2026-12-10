@@ -1827,14 +1827,14 @@ CompilationUnit
             type: NamedType
               name: String
               question: ?
-            fields
+            variables
               Field
                 name: x
             semicolon: ;
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: y
             semicolon: ;
@@ -1960,14 +1960,14 @@ CompilationUnit
             type: NamedType
               name: String
               question: ?
-            fields
+            variables
               Field
                 name: x
             semicolon: ;
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: y
             semicolon: ;
@@ -2120,14 +2120,14 @@ CompilationUnit
             type: NamedType
               name: String
               question: ?
-            fields
+            variables
               Field
                 name: x
             semicolon: ;
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: y
             semicolon: ;

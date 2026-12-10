@@ -305,6 +305,19 @@ List<Object> wrapIt(Object e) => [e];
 ''');
   }
 
+  test_missingOnClause_usedInThrownExtensionCall() async {
+    await assertNoDiagnostics(r'''
+void f() {
+  try {} catch (e) {
+    throw e();
+  }
+}
+extension on Object {
+  Object call() => this;
+}
+''');
+  }
+
   test_missingOnClause_usedInThrownFunctionInvocation() async {
     await assertNoDiagnostics(r'''
 void f() {

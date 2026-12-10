@@ -7768,9 +7768,6 @@ abstract final class ClassDeclaration2 implements InstanceDeclaration {
   /// The `abstract` keyword, or `null` if the keyword was absent.
   Token? get abstractKeyword;
 
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
 
@@ -8608,9 +8605,6 @@ abstract final class ClassTypeAlias implements TypeAlias {
 abstract final class ClassTypeAlias2 implements InstanceDeclaration {
   /// The `abstract` keyword, or `null` if the keyword was absent.
   Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
 
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
@@ -11931,9 +11925,6 @@ abstract final class ConstructorDeclaration implements ClassMember {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ConstructorDeclaration2
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The body of the constructor.
   FunctionBody get body;
 
@@ -12917,12 +12908,19 @@ sealed class ConstructorInitializerImpl extends AstNodeImpl
 /// [SuperConstructorInvocation] and [RedirectingConstructorInvocation].
 ///
 /// The expression of an annotation with arguments, such as `@C()`, is also a
-/// constructor invocation, resolved like the same invocation in a constant
-/// context. To skip annotations, check whether [parent2] is an [Annotation].
+/// constructor invocation, always a [TypeQualifiedConstructorInvocation],
+/// resolved like the same invocation in a constant context. To skip
+/// annotations, check whether [parent2] is an [Annotation].
+///
+/// A fix must not replace such an invocation with another kind of
+/// expression, such as a literal: after `@`, the grammar allows only a name
+/// or a type-qualified constructor invocation, so the result would be a
+/// syntax error. An invocation in the arguments of an annotation, as in
+/// `@W(C())`, is an ordinary expression.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 @RuleHandlerCategory()
-abstract final class ConstructorInvocation implements Expression {
+sealed class ConstructorInvocation implements Expression {
   /// The list of arguments to the constructor.
   ArgumentList get argumentList;
 
@@ -14683,6 +14681,33 @@ final class DeclaredIdentifierImpl extends DeclarationImpl
     }
     return null;
   }
+}
+
+/// A variable in a [VariablesDeclaration]: a field, a top-level variable, or
+/// a local variable, with an optional initializer.
+///
+/// The variable of a for-each loop is a [DeclaredIdentifier], and the
+/// variables of patterns are [DeclaredVariablePattern]s.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class DeclaredVariable implements FragmentDeclaringNode {
+  @override
+  VariableFragment? get declaredFragment;
+
+  /// The equal sign separating the name from the initializer, or `null` if
+  /// there is no initializer.
+  Token? get equals;
+
+  /// The expression used to compute the initial value of the variable, or
+  /// `null` if there is no initializer.
+  Expression? get initializer;
+
+  /// The name of the variable.
+  Token get name;
+
+  @override
+  VariablesDeclaration get parent2;
 }
 
 /// A variable pattern that declares a variable.
@@ -18277,9 +18302,6 @@ abstract final class EnumDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class EnumDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   EnumDeclarationBody get body;
 
@@ -20168,9 +20190,6 @@ abstract final class ExtensionDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ExtensionDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   ExtensionFragment? get declaredFragment;
 
@@ -21349,9 +21368,6 @@ abstract final class ExtensionTypeDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ExtensionTypeDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   ExtensionTypeFragment? get declaredFragment;
 
@@ -21823,20 +21839,9 @@ final class ExtensionTypeDeclarationImpl extends CompilationUnitMemberImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class Field2 implements FragmentDeclaringNode {
+abstract final class Field2 implements DeclaredVariable {
   @override
   FieldFragment? get declaredFragment;
-
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the field, or `null`
-  /// if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the field.
-  Token get name;
 
   @override
   FieldsDeclaration get parent2;
@@ -22544,45 +22549,17 @@ final class FieldFormalParameterImpl extends FormalParameterImpl
 ///             <identifierList>
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class FieldsDeclaration implements MemberDeclaration {
-  /// The `abstract` keyword, or `null` if the keyword isn't used.
-  Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword isn't used.
-  Token? get augmentKeyword;
-
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
+abstract final class FieldsDeclaration
+    implements MemberDeclaration, NonLocalVariablesDeclaration {
   /// The `covariant` keyword, or `null` if the keyword isn't used.
   Token? get covariantKeyword;
-
-  /// The `external` keyword, or `null` if the keyword isn't used.
-  Token? get externalKeyword;
-
-  /// The fields being declared.
-  NodeList<Field2> get fields;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The semicolon terminating the declaration.
-  Token get semicolon;
 
   /// The `static` keyword, or `null` if the keyword isn't used.
   Token? get staticKeyword;
 
-  /// The type of the fields, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
+  /// The fields being declared.
+  @override
+  NodeList<Field2> get variables;
 }
 
 @GenerateNodeImpl(
@@ -22596,7 +22573,7 @@ abstract final class FieldsDeclaration implements MemberDeclaration {
     GenerateNodeProperty('lateKeyword', tokenGroupId: 0),
     GenerateNodeProperty('constFinalOrVarKeyword', tokenGroupId: 0),
     GenerateNodeProperty('type'),
-    GenerateNodeProperty('fields'),
+    GenerateNodeProperty('variables'),
     GenerateNodeProperty('semicolon'),
   ],
 )
@@ -22635,7 +22612,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
 
   @generated
   @override
-  final NodeListImpl<Field2Impl> fields = NodeListImpl._();
+  final NodeListImpl<Field2Impl> variables = NodeListImpl._();
 
   @generated
   @override
@@ -22659,11 +22636,11 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     required this.lateKeyword,
     required this.constFinalOrVarKeyword,
     required TypeAnnotationImpl? type,
-    required List<Field2Impl> fields,
+    required List<Field2Impl> variables,
     required this.semicolon,
   }) : _type = type {
     _becomeParentOf2(type);
-    this.fields._initialize(this, fields);
+    this.variables._initialize(this, variables);
   }
 
   @override
@@ -22706,7 +22683,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     if (type case var type?) {
       return type.beginToken;
     }
-    if (fields.beginToken case var result?) {
+    if (variables.beginToken case var result?) {
       return result;
     }
     return semicolon;
@@ -22729,9 +22706,6 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   @override
   VariableDeclarationListImpl get v1VariableList =>
       _v1VariableList ??= VariableDeclarationListImpl.v1Projection(this);
-
-  @override
-  NodeListImpl<Field2Impl> get variables => fields;
 
   @override
   Token? get varKeyword {
@@ -22761,7 +22735,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     ..addToken('lateKeyword', lateKeyword)
     ..addToken('constFinalOrVarKeyword', constFinalOrVarKeyword)
     ..addNode('type', type)
-    ..addNodeList('fields', fields)
+    ..addNodeList('variables', variables)
     ..addToken('semicolon', semicolon);
 
   @generated
@@ -22788,9 +22762,9 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
       type = null;
       return;
     }
-    if (fields.containsChild(oldNode)) {
+    if (variables.containsChild(oldNode)) {
       throw UnsupportedError(
-        "Cannot remove child 'fields' because NodeList cannot be resized.",
+        "Cannot remove child 'variables' because NodeList cannot be resized.",
       );
     }
     super.removeChild(oldNode);
@@ -22803,7 +22777,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
       type = newNode as TypeAnnotationImpl?;
       return;
     }
-    if (fields.replaceChild(oldNode, newNode)) {
+    if (variables.replaceChild(oldNode, newNode)) {
       return;
     }
     super.replaceChild(oldNode, newNode);
@@ -22822,7 +22796,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   void visitChildren2(AstVisitor2 visitor) {
     _visitCommentAndAnnotations2(visitor);
     type?.accept2(visitor);
-    fields.accept2(visitor);
+    variables.accept2(visitor);
   }
 
   /// Visits the children of this node.
@@ -22835,7 +22809,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
     void Function(TypeAnnotationImpl)? visitType,
-    void Function(NodeListImpl<Field2Impl>)? visitFields,
+    void Function(NodeListImpl<Field2Impl>)? visitVariables,
   }) {
     _visitCommentAndAnnotations2(visitor);
     if (type case var type?) {
@@ -22845,10 +22819,10 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
         type.accept2(visitor);
       }
     }
-    if (visitFields != null) {
-      visitFields(fields);
+    if (visitVariables != null) {
+      visitVariables(variables);
     } else {
-      fields.accept2(visitor);
+      variables.accept2(visitor);
     }
   }
 
@@ -22870,7 +22844,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
         return type;
       }
     }
-    if (fields._elementContainingRange(rangeOffset, rangeEnd)
+    if (variables._elementContainingRange(rangeOffset, rangeEnd)
         case var result?) {
       return result;
     }
@@ -27663,9 +27637,6 @@ abstract final class FunctionTypeAlias implements TypeAlias {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class FunctionTypeAlias2
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   TypeAliasFragment? get declaredFragment;
 
@@ -28767,9 +28738,6 @@ abstract final class GenericTypeAlias implements TypeAlias {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class GenericTypeAlias2
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   TypeAliasFragment? get declaredFragment;
 
@@ -29191,9 +29159,6 @@ final class GenericTypeAliasImpl extends TypeAliasImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class GetterDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the getter.
   FunctionBody get body;
 
@@ -32907,8 +32872,12 @@ final class ImportPrefixReferenceImpl extends AstNodeImpl
   }
 }
 
-/// A prefix or postfix increment or decrement expression.
+/// A prefix or postfix increment or decrement expression, such as `++x` or
+/// `x--`.
 ///
+/// This node represents both forms. Check [position] when the value of the
+/// expression matters: a prefix expression produces the updated value, and a
+/// postfix expression produces the value before the update.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class IncrementOrDecrementExpression implements Expression {
@@ -34114,7 +34083,7 @@ final class InstanceCreationExpressionImpl extends ExpressionImpl
 /// A top-level V2 declaration that contributes an [InstanceFragment].
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class InstanceDeclaration
+sealed class InstanceDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
   /// The body containing the members explicitly written by this declaration.
   InstanceDeclarationBody get body;
@@ -37408,20 +37377,9 @@ final class LocalFunctionDeclarationImpl extends StatementImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class LocalVariable implements FragmentDeclaringNode {
+abstract final class LocalVariable implements DeclaredVariable {
   @override
   LocalVariableFragment? get declaredFragment;
-
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the variable, or
-  /// `null` if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the variable.
-  Token get name;
 
   @override
   LocalVariablesDeclaration get parent2;
@@ -37633,27 +37591,9 @@ class LocalVariableInfo {
 ///         [TypeAnnotation]? [LocalVariable] (',' [LocalVariable])*
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class LocalVariablesDeclaration implements AnnotatedNode {
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The type of the variables, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// The variables being declared.
+abstract final class LocalVariablesDeclaration implements VariablesDeclaration {
+  @override
   NodeList<LocalVariable> get variables;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
 }
 
 @GenerateNodeImpl(
@@ -39832,7 +39772,13 @@ final class MapPatternImpl extends DartPatternImpl implements MapPattern {
 /// A declaration occupying a member position in an instance declaration body.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-sealed class MemberDeclaration implements AnnotatedNode {}
+sealed class MemberDeclaration implements AnnotatedNode {
+  /// The `augment` keyword, or `null` if the keyword was absent.
+  ///
+  /// The parser records the keyword on every member declaration, including the
+  /// ones that the specification doesn't allow to be augmented.
+  Token? get augmentKeyword;
+}
 
 sealed class MemberDeclarationImpl extends AnnotatedNodeImpl
     implements MemberDeclaration {
@@ -39935,9 +39881,6 @@ abstract final class MethodDeclaration implements ClassMember {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class MethodDeclaration2
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the method.
   FunctionBody get body;
 
@@ -40548,8 +40491,6 @@ sealed class MethodDeclarationV1OriginImpl
         MemberDeclarationImpl,
         FlowAnalysisRootImpl,
         FragmentDeclaringNode {
-  Token? get augmentKeyword;
-
   FunctionBodyImpl get body;
 
   @override
@@ -41202,9 +41143,6 @@ abstract final class MixinDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class MixinDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
 
@@ -43360,6 +43298,25 @@ final class NodeListImpl<E extends AstNodeImpl>
   }
 }
 
+/// A declaration of fields or top-level variables.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class NonLocalVariablesDeclaration
+    implements VariablesDeclaration {
+  /// The `abstract` keyword, or `null` if the keyword isn't used.
+  Token? get abstractKeyword;
+
+  /// The `augment` keyword, or `null` if the keyword isn't used.
+  Token? get augmentKeyword;
+
+  /// The `external` keyword, or `null` if the keyword isn't used.
+  Token? get externalKeyword;
+
+  /// The semicolon terminating the declaration.
+  Token get semicolon;
+}
+
 /// A postfix null assertion expression.
 ///
 ///     nullAssertionExpression ::=
@@ -44390,9 +44347,6 @@ final class ObjectPatternImpl extends DartPatternImpl implements ObjectPattern {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class OperatorDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the operator.
   FunctionBody get body;
 
@@ -48569,9 +48523,6 @@ abstract final class PrimaryConstructorBody implements ClassMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class PrimaryConstructorBody2 implements MemberDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The body of the constructor.
   FunctionBody get body;
 
@@ -54109,9 +54060,6 @@ final class SetOrMapLiteralImpl extends TypedLiteralImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class SetterDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the setter.
   FunctionBody get body;
 
@@ -58464,7 +58412,13 @@ final class ThrowExpressionImpl extends ExpressionImpl
 /// A declaration that can appear directly in a compilation unit in V2.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TopLevelDeclaration implements AnnotatedNode {}
+sealed class TopLevelDeclaration implements AnnotatedNode {
+  /// The `augment` keyword, or `null` if the keyword was absent.
+  ///
+  /// The parser records the keyword on every top-level declaration, including
+  /// the ones that the specification doesn't allow to be augmented.
+  Token? get augmentKeyword;
+}
 
 sealed class TopLevelDeclarationImpl extends AnnotatedNodeImpl
     implements TopLevelDeclaration {
@@ -58476,9 +58430,6 @@ sealed class TopLevelDeclarationImpl extends AnnotatedNodeImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelFunctionDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the function.
   FunctionBody get body;
 
@@ -58825,9 +58776,6 @@ final class TopLevelFunctionDeclarationImpl extends TopLevelDeclarationImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelGetterDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the getter.
   FunctionBody get body;
 
@@ -59147,9 +59095,6 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelSetterDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the setter.
   FunctionBody get body;
 
@@ -59468,20 +59413,9 @@ final class TopLevelSetterDeclarationImpl extends TopLevelDeclarationImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TopLevelVariable2 implements FragmentDeclaringNode {
+abstract final class TopLevelVariable2 implements DeclaredVariable {
   @override
   TopLevelVariableFragment? get declaredFragment;
-
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the variable, or
-  /// `null` if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the variable.
-  Token get name;
 
   @override
   TopLevelVariablesDeclaration get parent2;
@@ -59864,39 +59798,9 @@ final class TopLevelVariableDeclarationImpl extends CompilationUnitMemberImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelVariablesDeclaration
-    implements TopLevelDeclaration {
-  /// The `abstract` keyword, or `null` if the keyword isn't used.
-  Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword isn't used.
-  Token? get augmentKeyword;
-
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
-  /// The `external` keyword, or `null` if the keyword isn't used.
-  Token? get externalKeyword;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The semicolon terminating the declaration.
-  Token get semicolon;
-
-  /// The type of the variables, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// The variables being declared.
+    implements TopLevelDeclaration, NonLocalVariablesDeclaration {
+  @override
   NodeList<TopLevelVariable2> get variables;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
 }
 
 @GenerateNodeImpl(
@@ -63514,6 +63418,35 @@ final class VariableReadResolutionImpl
   final TypeImpl type;
 
   new({required this.element, required this.type});
+}
+
+/// A declaration of one or more variables that share their keywords and
+/// type, such as `final int a = 0, b = 1;`: fields, top-level variables, or
+/// local variables.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class VariablesDeclaration implements AnnotatedNode {
+  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
+  Token? get constFinalOrVarKeyword;
+
+  /// If [constFinalOrVarKeyword] is `const`, returns it.
+  Token? get constKeyword;
+
+  /// If [constFinalOrVarKeyword] is `final`, returns it.
+  Token? get finalKeyword;
+
+  /// The `late` keyword, or `null` if the keyword isn't used.
+  Token? get lateKeyword;
+
+  /// The type of the variables, or `null` if no type was declared.
+  TypeAnnotation? get type;
+
+  /// The variables being declared.
+  NodeList<DeclaredVariable> get variables;
+
+  /// If [constFinalOrVarKeyword] is `var`, returns it.
+  Token? get varKeyword;
 }
 
 /// A direct write to a variable.

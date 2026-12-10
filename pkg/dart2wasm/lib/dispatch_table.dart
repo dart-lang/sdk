@@ -134,8 +134,8 @@ class SelectorInfo {
         member.enclosingClass!,
         Nullability.nonNullable,
       );
-      List<DartType> positional;
-      Map<String, DartType> named;
+      List<w.ValueType> positional;
+      Map<String, w.ValueType> named;
       List<DartType> returns;
       if (member is Field) {
         if (target.isImplicitGetter) {
@@ -143,7 +143,7 @@ class SelectorInfo {
           named = const {};
           returns = [translator.typeOfReturnValue(member)];
         } else {
-          positional = [member.setterType];
+          positional = [translator.translateType(member.setterType)];
           named = const {};
           returns = const [];
         }
@@ -154,22 +154,20 @@ class SelectorInfo {
           named = const {};
           returns = [function.computeFunctionType(Nullability.nonNullable)];
         } else {
-          final isNoSuchMethodForwarder =
-              member is Procedure && member.isNoSuchMethodForwarder;
           positional = [
             for (int i = 0; i < function.positionalParameters.length; i++)
-              translator.typeOfParameterVariable(
+              translator.translateTypeOfParameter(
                 function.positionalParameters[i],
                 i < function.requiredParameterCount,
-                isNoSuchMethodForwarder: isNoSuchMethodForwarder,
+                member,
               ),
           ];
           named = {
             for (NamedParameter param in function.namedParameters)
-              param.parameterName: translator.typeOfParameterVariable(
+              param.parameterName: translator.translateTypeOfParameter(
                 param,
                 param.isRequired,
-                isNoSuchMethodForwarder: isNoSuchMethodForwarder,
+                member,
               ),
           };
           returns = returnCount == 0
@@ -180,15 +178,13 @@ class SelectorInfo {
       assert(returns.length <= outputSets.length);
       inputSets[0].add(translator.translateType(receiver));
       for (int i = 0; i < positional.length; i++) {
-        DartType type = positional[i];
-        inputSets[1 + i].add(translator.translateType(type));
+        inputSets[1 + i].add(positional[i]);
         ensureBoxed[1 + i] |=
             paramInfo.positional[i] == ParameterInfo.defaultValueSentinel;
       }
       for (String name in named.keys) {
         int i = nameIndex[name]!;
-        DartType type = named[name]!;
-        inputSets[1 + i].add(translator.translateType(type));
+        inputSets[1 + i].add(named[name]!);
         ensureBoxed[1 + i] |=
             paramInfo.named[name] == ParameterInfo.defaultValueSentinel;
       }
@@ -215,7 +211,10 @@ class SelectorInfo {
       ),
     );
     if (name == '==') {
-      // == can't be called with null
+      // `Translator.translateTypeOfParameter` already makes `operator ==`
+      // parameters non-nullable, so `inputs[1]` can only be nullable here when
+      // `inputSets[1]` is empty (unreachable selector).
+      assert(inputSets[1].isEmpty || !inputs[1].nullable);
       inputs[1] = inputs[1].withNullability(false);
     }
     List<w.ValueType> outputs = List.generate(

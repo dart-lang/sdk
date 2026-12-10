@@ -1757,13 +1757,23 @@ abstract class AstCodeGenerator
         final argumentNullBlock = b.block(const [], const []);
 
         visitThis(receiverType);
-        translateExpression(argument, argumentType.withNullability(true));
-        b.br_on_null(argumentNullBlock);
+        if (argumentType is w.RefType) {
+          translateExpression(argument, argumentType.withNullability(true));
+          b.br_on_null(argumentNullBlock);
+        } else {
+          final boxInfo =
+              translator.classInfo[translator.boxedClasses[argumentType]!]!;
+          translateExpression(argument, boxInfo.nullableType);
+          b.br_on_null(argumentNullBlock);
+          translator.convertType(b, boxInfo.nonNullableType, argumentType);
+        }
 
-        final resultType = translator.outputOrVoid(call(target));
-        // `super ==` should return bool.
-        assert(resultType == w.NumType.i32);
-        b.br(resultBlock);
+        final outputs = call(target);
+        if (outputs.isNotEmpty) {
+          // `super ==` should return bool.
+          assert(outputs.single == w.NumType.i32);
+          b.br(resultBlock);
+        }
 
         b.end(); // argumentNullBlock
 

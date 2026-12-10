@@ -39,6 +39,7 @@ class SlashForDocComments extends AnalysisRule {
     registry.addEnumConstantDeclaration(this, visitor);
     registry.addEnumDeclaration(this, visitor);
     registry.addExtensionDeclaration(this, visitor);
+    registry.addExtensionTypeDeclaration(this, visitor);
     registry.addFieldDeclaration(this, visitor);
     registry.addFunctionDeclaration(this, visitor);
     registry.addFunctionDeclarationStatement(this, visitor);
@@ -93,6 +94,11 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
   @override
   void visitExtensionDeclaration(ExtensionDeclaration node) {
+    checkComment(node.documentationComment);
+  }
+
+  @override
+  void visitExtensionTypeDeclaration(ExtensionTypeDeclaration node) {
     checkComment(node.documentationComment);
   }
 

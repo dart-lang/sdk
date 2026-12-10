@@ -195,7 +195,13 @@ class DartToolingDaemon {
 
     internalServices = Map.fromEntries(
       [
-        ConnectedAppService(secret: secret, unrestrictedMode: unrestrictedMode),
+        ConnectedAppService(
+          connectionInfoProvider: () => _connectionInfo,
+          peerDtdInstancesProvider: () =>
+              _readRunningDtdInstances() ?? const <DTDConnectionInfo>[],
+          secret: secret,
+          unrestrictedMode: unrestrictedMode,
+        ),
         FileSystemService(
           secret: secret,
           unrestrictedMode: unrestrictedMode,
@@ -242,6 +248,9 @@ class DartToolingDaemon {
   String? _pidFilePath;
 
   StreamSubscription<List<int>>? _stdinSubscription;
+
+  /// The current connection info for this daemon instance.
+  DTDConnectionInfo? _connectionInfo;
 
   /// The milliseconds since epoch when this DTD instance was started.
   final int _epoch = DateTime.now().millisecondsSinceEpoch;
@@ -592,10 +601,11 @@ class DartToolingDaemon {
   /// Writes out DTD connection information to a file named with the DTD process
   /// PID in the [dtdDirName] directory within the Dart data home directory.
   void _recordDtdConnectionInfo() {
-    final dataHome = _getDtdDataHome();
-    if (dataHome == null) return;
     try {
       final info = _createConnectionInfo();
+      _connectionInfo = info;
+      final dataHome = _getDtdDataHome();
+      if (dataHome == null) return;
       if (createPidFile(dataHome, jsonEncode(info.toJson()))) {
         _pidFilePath = p.join(dataHome, pid.toString());
       }
@@ -609,9 +619,10 @@ class DartToolingDaemon {
   /// Updates the DTD connection information in the PID file when the IDE
   /// workspace roots change.
   void _updateDtdConnectionInfo(List<Uri> workspaceRoots) {
-    if (_pidFilePath == null) return;
     try {
       final info = _createConnectionInfo(workspaceRoots: workspaceRoots);
+      _connectionInfo = info;
+      if (_pidFilePath == null) return;
       updatePidFile(jsonEncode(info.toJson()));
     } catch (_) {
       // PID file discovery (`dart tooling-daemon --list`) is best-effort.
@@ -620,10 +631,12 @@ class DartToolingDaemon {
     }
   }
 
-  /// Lists all running DTD instances on the local system.
-  static void _listRunningDtdInstances({bool machineMode = false}) {
+  /// Returns the connection information for all other active DTD instances
+  /// recorded in the local Dart data home directory, sorted by epoch
+  /// descending, or `null` if the data home directory is unavailable.
+  static List<DTDConnectionInfo>? _readRunningDtdInstances() {
     final dataHome = _getDtdDataHome();
-    if (dataHome == null) return;
+    if (dataHome == null) return null;
 
     final instances = <DTDConnectionInfo>[];
     final pidFiles = listPidFiles(dataHome);
@@ -639,6 +652,13 @@ class DartToolingDaemon {
     // Sort instances by epoch time descending so the most recently
     // launched processes are listed first.
     instances.sort((a, b) => b.epoch.compareTo(a.epoch));
+    return instances;
+  }
+
+  /// Lists all running DTD instances on the local system.
+  static void _listRunningDtdInstances({bool machineMode = false}) {
+    final instances = _readRunningDtdInstances();
+    if (instances == null) return;
 
     if (machineMode) {
       print(jsonEncode(instances.map((e) => e.toJson()).toList()));

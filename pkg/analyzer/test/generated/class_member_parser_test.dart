@@ -1835,7 +1835,7 @@ FieldsDeclaration
   covariantKeyword: covariant
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -1874,7 +1874,7 @@ FieldsDeclaration
                 name: N
             rightBracket: >
       rightBracket: >
-  fields
+  variables
     Field
       name: _allComponents
       equals: =
@@ -1976,7 +1976,7 @@ FieldsDeclaration
           type: NamedType
             name: String
       rightParenthesis: )
-  fields
+  variables
     Field
       name: v
   semicolon: ;
@@ -2026,7 +2026,7 @@ FieldsDeclaration
           type: NamedType
             name: String
       rightParenthesis: )
-  fields
+  variables
     Field
       name: v
   semicolon: ;
@@ -2064,7 +2064,7 @@ FieldsDeclaration
       name: p
       period: .
     name: A
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -2092,7 +2092,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: get
   semicolon: ;
@@ -2116,7 +2116,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: operator
   semicolon: ;
@@ -2140,7 +2140,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: operator
       equals: =
@@ -2176,7 +2176,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: set
   semicolon: ;
@@ -2202,7 +2202,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: for
   semicolon: ;
@@ -2228,7 +2228,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: <empty> <synthetic>
   semicolon: ;
@@ -2254,7 +2254,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: <empty> <synthetic>
   semicolon: ;
@@ -2280,7 +2280,7 @@ FieldsDeclaration
   staticKeyword: static
   type: NamedType
     name: A
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -2311,7 +2311,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -4745,7 +4745,7 @@ FieldsDeclaration
   abstractKeyword: abstract
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4776,7 +4776,7 @@ FieldsDeclaration
   abstractKeyword: abstract
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4809,7 +4809,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4844,7 +4844,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4878,7 +4878,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: const
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -4913,7 +4913,7 @@ FieldsDeclaration
   externalKeyword: external
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4944,7 +4944,7 @@ FieldsDeclaration
   abstractKeyword: abstract
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4977,7 +4977,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5012,7 +5012,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5045,7 +5045,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5078,7 +5078,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5107,7 +5107,7 @@ FieldsDeclaration
   lateKeyword: late
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5138,7 +5138,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: const
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -5174,7 +5174,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5207,7 +5207,7 @@ FieldsDeclaration
   lateKeyword: late
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: x
   semicolon: ;
@@ -5235,7 +5235,7 @@ class C {
 FieldsDeclaration
   lateKeyword: late
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5261,7 +5261,7 @@ class C {
 FieldsDeclaration
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5287,7 +5287,7 @@ class C {
 FieldsDeclaration
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5316,7 +5316,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5347,7 +5347,7 @@ class C {
 FieldsDeclaration
   lateKeyword: late
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5450,7 +5450,7 @@ FieldsDeclaration
   staticKeyword: static
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: a
       equals: =
@@ -5504,7 +5504,7 @@ FieldsDeclaration
       /// Doc
   staticKeyword: static
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: a
       equals: =

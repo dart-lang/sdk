@@ -169,7 +169,7 @@ MixinDeclaration2
         constFinalOrVarKeyword: final
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: F
             equals: =
@@ -441,7 +441,7 @@ MixinDeclaration2
         augmentKeyword: augment
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -491,7 +491,7 @@ MixinDeclaration2
         staticKeyword: static
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -543,7 +543,7 @@ MixinDeclaration2
         constFinalOrVarKeyword: final
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -592,7 +592,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: x
   semicolon: ;

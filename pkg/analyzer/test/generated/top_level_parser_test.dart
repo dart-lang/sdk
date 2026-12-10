@@ -1256,7 +1256,7 @@ CompilationUnit
             constFinalOrVarKeyword: final
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: x
             semicolon: ;
@@ -1354,7 +1354,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6791,7 +6791,7 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;

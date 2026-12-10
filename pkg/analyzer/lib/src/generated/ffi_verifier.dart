@@ -387,7 +387,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
       _validateFieldsInCompound(node);
     }
 
-    for (var declared in node.fields) {
+    for (var declared in node.variables) {
       var declaredElement = declared.declaredFragment?.element;
       if (declaredElement != null) {
         _checkFfiNative(
@@ -1735,7 +1735,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
       return;
     }
 
-    var firstField = node.fields.first;
+    var firstField = node.variables.first;
     NodeList<Annotation> annotations = node.metadata;
 
     if (node.externalKeyword == null) {

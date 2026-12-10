@@ -266,7 +266,7 @@ class AnalyzerCompiledData<T> extends CompiledData<T> {
                     return member.offset;
                   }
                 } else if (member is FieldsDeclaration) {
-                  for (var variable in member.fields) {
+                  for (var variable in member.variables) {
                     if (variable.name.lexeme == name) {
                       return variable.offset;
                     }

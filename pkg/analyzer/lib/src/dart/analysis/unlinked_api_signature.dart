@@ -153,7 +153,7 @@ class _UnitApiSignatureComputer {
         hasConstConstructor &&
             node.staticKeyword == null &&
             node.finalKeyword != null;
-    var fields = node.fields;
+    var fields = node.variables;
     signature.addInt(fields.length);
 
     for (var field in fields) {

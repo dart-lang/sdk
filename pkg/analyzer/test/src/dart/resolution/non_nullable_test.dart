@@ -63,7 +63,7 @@ FieldsDeclaration
     type: T Function<T>(int, T)?
       alias: <testLibrary>::@typeAlias::F
         nullabilitySuffix: NullabilitySuffix.question
-  fields
+  variables
     Field
       name: f
       declaredFragment: <testLibraryFragment> f@51

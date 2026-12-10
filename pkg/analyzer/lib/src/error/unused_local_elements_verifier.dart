@@ -800,7 +800,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitFieldsDeclaration(FieldsDeclaration node) {
-    for (var field in node.fields) {
+    for (var field in node.variables) {
       _visitFieldElement(field.declaredFragment!.element);
     }
 

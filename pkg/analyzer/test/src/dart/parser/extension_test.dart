@@ -451,7 +451,7 @@ ExtensionDeclaration2
         staticKeyword: static
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -503,7 +503,7 @@ ExtensionDeclaration2
         constFinalOrVarKeyword: final
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -553,7 +553,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: x
       equals: =

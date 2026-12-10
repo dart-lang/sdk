@@ -218,6 +218,7 @@ enum StaticIntrinsic {
   wasmF32x4Neg('dart:_wasm', null, 'WasmF32x4|unary-'),
   wasmF32x4Abs('dart:_wasm', null, 'WasmF32x4|abs'),
   wasmF32x4Sqrt('dart:_wasm', null, 'WasmF32x4|sqrt'),
+  wasmF32x4PromoteLowF64x2('dart:_wasm', null, 'WasmF32x4|promoteLowF64x2'),
   wasmF32x4Min('dart:_wasm', null, 'WasmF32x4|min'),
   wasmF32x4Max('dart:_wasm', null, 'WasmF32x4|max'),
   wasmF32x4Lt('dart:_wasm', null, 'WasmF32x4|lt'),
@@ -235,6 +236,7 @@ enum StaticIntrinsic {
   wasmF64x2Neg('dart:_wasm', null, 'WasmF64x2|unary-'),
   wasmF64x2Abs('dart:_wasm', null, 'WasmF64x2|abs'),
   wasmF64x2Sqrt('dart:_wasm', null, 'WasmF64x2|sqrt'),
+  wasmF64x2DemoteZeroF32x4('dart:_wasm', null, 'WasmF64x2|demoteZeroF32x4'),
   wasmF64x2Min('dart:_wasm', null, 'WasmF64x2|min'),
   wasmF64x2Max('dart:_wasm', null, 'WasmF64x2|max'),
   wasmF64x2Ceil('dart:_wasm', null, 'WasmF64x2|ceil'),
@@ -3197,6 +3199,11 @@ class Intrinsifier {
         codeGen.translateExpression(value, w.NumType.v128);
         b.f32x4_sqrt();
         return w.NumType.v128;
+      case StaticIntrinsic.wasmF32x4PromoteLowF64x2:
+        Expression value = node.arguments.positional[0];
+        codeGen.translateExpression(value, w.NumType.v128);
+        b.f64x2_promote_low_f32x4();
+        return w.NumType.v128;
       case StaticIntrinsic.wasmF32x4Lt:
         Expression value1 = node.arguments.positional[0];
         Expression value2 = node.arguments.positional[1];
@@ -3302,6 +3309,11 @@ class Intrinsifier {
         Expression value = node.arguments.positional[0];
         codeGen.translateExpression(value, w.NumType.v128);
         b.f64x2_sqrt();
+        return w.NumType.v128;
+      case StaticIntrinsic.wasmF64x2DemoteZeroF32x4:
+        Expression value = node.arguments.positional[0];
+        codeGen.translateExpression(value, w.NumType.v128);
+        b.f32x4_demote_f64x2_zero();
         return w.NumType.v128;
       case StaticIntrinsic.wasmF64x2Ceil:
         Expression value = node.arguments.positional[0];

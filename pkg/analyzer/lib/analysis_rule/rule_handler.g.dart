@@ -371,6 +371,20 @@ abstract interface class DeclaredIdentifierHandler implements RuleHandler {
   void handleDeclaredIdentifier(DeclaredIdentifier node);
 }
 
+/// The handler of every node kind that is a [DeclaredVariable]:
+/// - [Field2]
+/// - [LocalVariable]
+/// - [TopLevelVariable2]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class DeclaredVariableHandler implements RuleHandler {
+  void handleDeclaredVariable(DeclaredVariable node);
+}
+
 /// The handler of [DeclaredVariablePattern] nodes.
 @experimental
 abstract interface class DeclaredVariablePatternHandler implements RuleHandler {
@@ -1068,6 +1082,20 @@ abstract interface class NativeFunctionBodyHandler implements RuleHandler {
   void handleNativeFunctionBody(NativeFunctionBody node);
 }
 
+/// The handler of every node kind that is a [NonLocalVariablesDeclaration]:
+/// - [FieldsDeclaration]
+/// - [TopLevelVariablesDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class NonLocalVariablesDeclarationHandler
+    implements RuleHandler {
+  void handleNonLocalVariablesDeclaration(NonLocalVariablesDeclaration node);
+}
+
 /// The handler of [NullAssertionExpression] nodes.
 @experimental
 abstract interface class NullAssertionExpressionHandler implements RuleHandler {
@@ -1655,6 +1683,20 @@ abstract interface class UnqualifiedNameAssignmentTargetHandler
 abstract interface class UnqualifiedNameExpressionHandler
     implements RuleHandler {
   void handleUnqualifiedNameExpression(UnqualifiedNameExpression node);
+}
+
+/// The handler of every node kind that is a [VariablesDeclaration]:
+/// - [FieldsDeclaration]
+/// - [LocalVariablesDeclaration]
+/// - [TopLevelVariablesDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class VariablesDeclarationHandler implements RuleHandler {
+  void handleVariablesDeclaration(VariablesDeclaration node);
 }
 
 /// The handler of [WhenClause] nodes.

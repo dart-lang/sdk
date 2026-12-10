@@ -642,7 +642,7 @@ class ToSourceVisitor implements AstVisitor2<void> {
     _visitToken(node.lateKeyword, suffix: ' ');
     _visitToken(node.constFinalOrVarKeyword, suffix: ' ');
     _visitNode(node.type, suffix: ' ');
-    _visitNodeList(node.fields, separator: ', ');
+    _visitNodeList(node.variables, separator: ', ');
     sink.write(';');
   }
 

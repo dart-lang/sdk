@@ -2031,7 +2031,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;
@@ -2081,7 +2081,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;
@@ -2127,7 +2127,7 @@ ClassDeclaration2
         augmentKeyword: augment
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2179,7 +2179,7 @@ ClassDeclaration2
         covariantKeyword: covariant
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2232,7 +2232,7 @@ ClassDeclaration2
         lateKeyword: late
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
         semicolon: ;
@@ -2279,7 +2279,7 @@ ClassDeclaration2
         staticKeyword: static
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2333,7 +2333,7 @@ ClassDeclaration2
         constFinalOrVarKeyword: final
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2387,7 +2387,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;
@@ -2437,7 +2437,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;

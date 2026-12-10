@@ -2624,7 +2624,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: a
                 equals: =
@@ -2746,7 +2746,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: a
                 equals: =
@@ -2973,7 +2973,7 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: mixin
             semicolon: ; <synthetic>
@@ -3103,7 +3103,7 @@ CompilationUnit
         leftBracket: {
         members
           FieldsDeclaration
-            fields
+            variables
               Field
                 name: A
                 equals: =
@@ -3179,7 +3179,7 @@ CompilationUnit
         members
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: a
             semicolon: ;

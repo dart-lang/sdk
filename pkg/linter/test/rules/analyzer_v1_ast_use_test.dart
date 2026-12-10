@@ -105,11 +105,22 @@ void foo() {}
 ''');
   }
 
+  test_constructor_annotation_named() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'v1_ast.dart';
+
+class A {
+  @V1Ast()
+  const A.named();
+}
+
+@[!A.named!]()
+void f() {}
+''');
+  }
+
   test_constructor_annotation_unnamed() async {
-    // Known false negative: in `@A()` only the class name `A` is checked, not
-    // the unnamed constructor that the annotation invokes.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
+    await assertDiagnosticsFromMarkup(r'''
 import 'v1_ast.dart';
 
 class A {
@@ -117,7 +128,7 @@ class A {
   const A();
 }
 
-@A()
+@[!A!]()
 void f() {}
 ''');
   }

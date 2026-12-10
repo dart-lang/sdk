@@ -98,6 +98,62 @@ class D extends C {}
 ''');
   }
 
+  test_noDiagnostic_selfAsIndex_nullAwareCascadeIndex() async {
+    await assertNoDiagnostics(r'''
+extension on C? {
+  void m(C? c) {
+    var self = this;
+    c?..[self];
+  }
+}
+class C {
+  operator [](Object? index) {}
+}
+''');
+  }
+
+  test_noDiagnostic_selfAsIndex_nullAwareCascadeIndexAssignment() async {
+    await assertNoDiagnostics(r'''
+extension on C? {
+  void m(C? c) {
+    var self = this;
+    c?..[self] = 0;
+  }
+}
+class C {
+  operator []=(Object? index, int value) {}
+}
+''');
+  }
+
+  test_noDiagnostic_selfAsIndex_nullAwareIndexAccess() async {
+    await assertNoDiagnostics(r'''
+extension on C? {
+  void m(C? c) {
+    var self = this;
+    c?[self];
+  }
+}
+class C {
+  operator [](Object? index) {}
+}
+''');
+  }
+
+  test_noDiagnostic_selfAsIndex_nullAwareIndexAssignment() async {
+    await assertNoDiagnostics(r'''
+extension on C? {
+  void m(C? c) {
+    var self = this;
+    c?[self] = 0;
+  }
+}
+class C {
+  operator []=(Object? index, int value) {}
+}
+''');
+  }
+
   test_thisPromotion_anonymousMethod_notNullAware() async {
     await assertNoDiagnostics(r'''
 extension on C? {
@@ -244,23 +300,6 @@ class C {
 ''');
   }
 
-  test_thisPromotion_nullAwareCascadeIndex_selfAsIndex() async {
-    // Known false positive: `self` is the index, not the target; the rule only
-    // checks that the parent `IndexExpression` is null-aware.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertDiagnosticsFromMarkup(r'''
-extension on C? {
-  void m(C? c) {
-    var [!self!] = this;
-    c?..[self];
-  }
-}
-class C {
-  operator [](Object? index) {}
-}
-''');
-  }
-
   test_thisPromotion_nullAwareCascadeIndexAssignment() async {
     await assertDiagnosticsFromMarkup(r'''
 extension on C? {
@@ -271,23 +310,6 @@ extension on C? {
 }
 class C {
   operator []=(int index, int value) {}
-}
-''');
-  }
-
-  test_thisPromotion_nullAwareCascadeIndexAssignment_selfAsIndex() async {
-    // Known false positive: `self` is the index, not the target; the rule only
-    // checks that the parent `IndexExpression` is null-aware.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertDiagnosticsFromMarkup(r'''
-extension on C? {
-  void m(C? c) {
-    var [!self!] = this;
-    c?..[self] = 0;
-  }
-}
-class C {
-  operator []=(Object? index, int value) {}
 }
 ''');
   }

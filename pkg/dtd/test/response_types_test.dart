@@ -206,6 +206,52 @@ void main() {
       );
     });
 
+    test('fromDTDResponse and toJson with DTD metadata fields', () {
+      final response = DTDResponse('id', 'method', {
+        'type': 'VmServicesResponse',
+        'vmServices': [
+          const VmServiceInfo(
+            uri: 'uri1',
+            exposedUri: 'exposedUri1',
+            ideName: 'VSCode',
+            name: 'name1',
+            workingDirectory: 'file:///path/to/cwd/',
+            workspaceRoots: [
+              'file:///path/to/root1/',
+              'file:///path/to/root2/',
+            ],
+          ).toJson(),
+        ],
+      });
+      final servicesResponse = VmServicesResponse.fromDTDResponse(response);
+      expect(servicesResponse.vmServicesInfos.length, equals(1));
+      final info = servicesResponse.vmServicesInfos.single;
+      expect(info.uri, equals('uri1'));
+      expect(info.name, equals('name1'));
+      expect(info.exposedUri, equals('exposedUri1'));
+      expect(info.workingDirectory, equals('file:///path/to/cwd/'));
+      expect(
+        info.workspaceRoots,
+        equals(['file:///path/to/root1/', 'file:///path/to/root2/']),
+      );
+      expect(info.ideName, equals('VSCode'));
+
+      expect(
+        info.toJson(),
+        equals({
+          'uri': 'uri1',
+          'name': 'name1',
+          'exposedUri': 'exposedUri1',
+          'workingDirectory': 'file:///path/to/cwd/',
+          'workspaceRoots': [
+            'file:///path/to/root1/',
+            'file:///path/to/root2/',
+          ],
+          'ideName': 'VSCode',
+        }),
+      );
+    });
+
     test('fromDTDResponse throws on invalid type', () {
       final response = DTDResponse('id', 'method', {
         'type': 'InvalidType',

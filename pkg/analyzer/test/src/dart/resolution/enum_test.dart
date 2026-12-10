@@ -979,7 +979,7 @@ enum E {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: foo
       equals: =
@@ -1884,7 +1884,7 @@ EnumDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: a
             declaredFragment: <testLibraryFragment> a@41
@@ -3205,7 +3205,7 @@ enum A(int foo) {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3246,7 +3246,7 @@ enum A(final int foo) {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3291,7 +3291,7 @@ augment enum A {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3349,7 +3349,7 @@ augment enum A {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3427,7 +3427,7 @@ enum A(int foo) {
 FieldsDeclaration
   lateKeyword: late
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3471,7 +3471,7 @@ enum A(int foo) {
 FieldsDeclaration
   staticKeyword: static
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: bar
       equals: =

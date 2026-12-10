@@ -862,6 +862,98 @@ Used by `FileSystem.getIDEWorkspaceRoots`
 }
 ```
 
+## ConnectedApp service
+
+The `ConnectedApp` service is coupled tightly with the Dart Tooling Daemon, and
+is present immediately when the Dart Tooling Daemon starts. It tracks active VM
+service connections registered with DTD.
+
+### getVmServices
+
+Returns a list of VM service connections that the Dart Tooling Daemon is aware
+of.
+
+#### Parameters
+
+- `bool? includeOtherDtds` - Optional (defaults to `false`). When `true`, DTD
+  also queries other active DTD instances running on the local machine and
+  aggregates their registered VM services into the response (deduplicated by
+  `uri`). Unreachable or unresponsive peer DTD instances are silently omitted
+  after a timeout. Requires `secret` unless DTD was started with
+  `--unrestricted`.
+- `String? secret` - Required when `includeOtherDtds` is `true` (unless DTD was
+  started with `--unrestricted`). The secret that was passed back to the calling
+  process when the Dart Tooling Daemon was started.
+
+#### Result
+
+If successful, responds with [`VmServicesResponse`](#vmservicesresponse).
+
+If `includeOtherDtds` is `true` and `secret` is missing or does not match the
+secret created when the Dart Tooling Daemon was started (and DTD is not running
+in `--unrestricted` mode), the 142 (Permission denied) [RPC error](#rpc-errors)
+code is returned.
+
+#### Code Sample
+
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "ConnectedApp.getVmServices",
+  "params": {
+    "includeOtherDtds": true,
+    "secret": "aBVsK8nRfdJsDEnS"
+  },
+  "id": "2"
+}
+```
+
+#### Response
+
+```json
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "type": "VmServicesResponse",
+    "vmServices": [
+      {
+        "uri": "ws://127.0.0.1:8181/auth=/ws",
+        "exposedUri": "ws://127.0.0.1:8181/auth=/ws",
+        "name": "bin/main.dart",
+        "workingDirectory": "file:///path/to/working/dir/",
+        "workspaceRoots": [
+          "file:///path/to/workspace/"
+        ],
+        "ideName": "VSCode"
+      }
+    ]
+  },
+  "id": "2"
+}
+```
+
+### ConnectedApp Service Types
+
+#### `VmServicesResponse`
+
+Response for communicating the list of registered [`VmServiceInfo`](#vmserviceinfo) entries.
+
+#### `VmServiceInfo`
+
+Metadata describing a registered VM service connection:
+
+- `String uri` - The URI for the VM service connection.
+- `String? exposedUri` - Optional URI exposed to the user/client machine.
+- `String? name` - Optional human-readable name for the VM service connection.
+- `String? workingDirectory` - Optional current working directory of the DTD
+  instance where this VM service is registered, as a `file://` directory URI
+  string.
+- `List<String>? workspaceRoots` - Optional IDE workspace roots configured on
+  the DTD instance where this VM service is registered, as `file://` directory
+  URI strings.
+- `String? ideName` - Optional name of the IDE associated with the DTD instance
+  where this VM service is registered, if any.
+
 ## DTD RPC Responses
 
 ### RPC Errors

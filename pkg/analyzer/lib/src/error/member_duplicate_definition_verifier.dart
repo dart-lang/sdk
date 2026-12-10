@@ -126,7 +126,7 @@ class MemberDuplicateDefinitionVerifier {
           }
         case FieldsDeclarationImpl():
           var isStatic = member.staticKeyword != null;
-          for (var field in member.fields) {
+          for (var field in member.variables) {
             var fieldFragment = field.declaredFragment!;
             if (fieldFragment.isAugmentation) {
               continue;
@@ -191,7 +191,7 @@ class MemberDuplicateDefinitionVerifier {
     for (var member in members) {
       if (member is FieldsDeclaration) {
         if (member.staticKeyword != null) {
-          for (var field in member.fields) {
+          for (var field in member.variables) {
             var identifier = field.name;
             String name = identifier.lexeme;
             if (instanceScope.containsKey(name)) {
@@ -493,7 +493,7 @@ class MemberDuplicateDefinitionVerifier {
     for (var member in node.body.members) {
       if (member is FieldsDeclarationImpl) {
         if (member.staticKeyword != null) {
-          for (var field in member.fields) {
+          for (var field in member.variables) {
             var identifier = field.name;
             var name = identifier.lexeme;
             if (instanceScope.containsKey(name)) {

@@ -7,6 +7,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
@@ -27,16 +28,32 @@ class SortChildPropertiesLast extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addAnnotation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
+  void visitAnnotation(Annotation node) {
+    var element = node.element;
+    if (element is! ConstructorElement) return;
+    if (!element.returnType.isWidgetType) return;
+
+    var arguments = node.arguments;
+    if (arguments == null) return;
+
+    _checkArguments(arguments.arguments);
+  }
+
+  @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (!node.staticType.isWidgetType) return;
 
-    var arguments = node.argumentList.arguments;
+    _checkArguments(node.argumentList.arguments);
+  }
+
+  void _checkArguments(List<Argument> arguments) {
     if (arguments.length < 2 ||
         isChildArg(arguments.last) ||
         arguments.where(isChildArg).length != 1) {

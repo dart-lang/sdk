@@ -37,7 +37,7 @@ class OverrideVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitFieldsDeclaration(FieldsDeclaration node) {
-    for (var field in node.fields) {
+    for (var field in node.variables) {
       var fieldElement = field.declaredFragment!.element;
       if (fieldElement.metadata.hasOverride) {
         _checkField(fieldElement, field.name);

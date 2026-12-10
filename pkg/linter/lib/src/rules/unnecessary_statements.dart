@@ -94,6 +94,29 @@ class _ReportNoClearEffectVisitor extends UnifyingAstVisitor<void> {
   }
 
   @override
+  void visitDotShorthandConstructorInvocation(
+    DotShorthandConstructorInvocation node,
+  ) {
+    // See [visitInstanceCreationExpression].
+  }
+
+  @override
+  void visitDotShorthandInvocation(DotShorthandInvocation node) {
+    // Has a clear effect. Do not descend.
+  }
+
+  @override
+  void visitDotShorthandPropertyAccess(DotShorthandPropertyAccess node) {
+    // Allow getters, as in [visitPropertyAccess].
+    var element = node.propertyName.element;
+    if (element is GetterElement && element.isOriginDeclaration) {
+      return;
+    }
+
+    super.visitDotShorthandPropertyAccess(node);
+  }
+
+  @override
   void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) {
     // Has a clear effect. Do not descend.
   }

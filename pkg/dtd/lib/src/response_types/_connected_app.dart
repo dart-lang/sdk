@@ -48,19 +48,30 @@ class VmServiceInfo {
   const VmServiceInfo({
     required this.uri,
     this.exposedUri,
+    this.ideName,
     this.name,
+    this.workingDirectory,
+    this.workspaceRoots,
   });
 
   /// Deserializes a [json] object to create a [VmServiceInfo] object.
   static VmServiceInfo fromJson(Map<String, Object?> json) => VmServiceInfo(
         uri: json[_kUri] as String,
         exposedUri: json[_kExposedUri] as String?,
+        ideName: json[_kIdeName] as String?,
         name: json[_kName] as String?,
+        workingDirectory: json[_kWorkingDirectory] as String?,
+        workspaceRoots: (json[_kWorkspaceRoots] as List<Object?>?)
+            ?.whereType<String>()
+            .toList(),
       );
 
-  static const String _kUri = 'uri';
   static const String _kExposedUri = 'exposedUri';
+  static const String _kIdeName = 'ideName';
   static const String _kName = 'name';
+  static const String _kUri = 'uri';
+  static const String _kWorkingDirectory = 'workingDirectory';
+  static const String _kWorkspaceRoots = 'workspaceRoots';
 
   /// The URI for the VM service connection.
   final String uri;
@@ -86,11 +97,35 @@ class VmServiceInfo {
   /// service did not provide a name.
   final String? name;
 
+  /// The current working directory of the DTD instance where this VM service is
+  /// registered, as a `file://` directory URI string.
+  ///
+  /// May be null if returned by an older DTD instance that does not populate
+  /// connection metadata.
+  final String? workingDirectory;
+
+  /// The IDE workspace roots configured on the DTD instance where this VM
+  /// service is registered, as `file://` directory URI strings.
+  ///
+  /// May be null if returned by an older DTD instance that does not populate
+  /// connection metadata.
+  final List<String>? workspaceRoots;
+
+  /// The name of the IDE associated with the DTD instance where this VM service
+  /// is registered, if any.
+  ///
+  /// May be null if no IDE name was configured or if returned by an older DTD
+  /// instance that does not populate connection metadata.
+  final String? ideName;
+
   /// Serializes this [VmServiceInfo] object to JSON.
   Map<String, Object?> toJson() => <String, Object?>{
         _kUri: uri,
         if (exposedUri != null) _kExposedUri: exposedUri,
         if (name != null) _kName: name,
+        if (workingDirectory != null) _kWorkingDirectory: workingDirectory,
+        if (workspaceRoots != null) _kWorkspaceRoots: workspaceRoots,
+        if (ideName != null) _kIdeName: ideName,
       };
 
   @override
