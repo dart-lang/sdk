@@ -55,6 +55,28 @@ callable:
   - library: 'dart:vmservice_io'
   - library: 'dart:_internal'
     member: 'extractTypeArguments'
+  # Used by tests of private members of dart:_http, see http_testing.dart.
+  - library: 'dart:_http'
+    extension:
+      - 'Testing$HttpDate'
+      - 'Testing$_HttpConnection'
+      - 'Testing$_HttpHeaders'
+      - 'Testing$_HttpRequest'
+      - 'Testing$_WebSocketImpl'
+      - 'Testing$_WebSocketProtocolTransformer'
+  - library: 'dart:_http'
+    class:
+      - '_Cookie'
+      - '_HashBase'
+      - '_HttpHeaders'
+      - '_HttpIncoming'
+      - '_HttpParser'
+      - '_SHA1'
+      - '_WebSocketPerMessageDeflate'
+      - '_WebSocketProtocolTransformer'
+  # Used by tests that need to control the VM, such as forcing a GC.
+  - library: 'dart:_internal'
+    class: 'VMInternalsForTesting'
 
 dynamically-callable:
   - library: 'dart:async'

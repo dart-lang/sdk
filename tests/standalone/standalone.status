@@ -84,6 +84,10 @@ io/socket_ipv6_test: Skip # Test harness doesn't support multitest with Fuchsia
 io/http_big_header_test: SkipSlow # Issue 52110
 io/socket_sigpipe_test: SkipByDesign # Test uses ffi
 
+[ $compiler == dart2bytecode && $runtime == dart_precompiled ]
+io/platform_executable_test: SkipByDesign # The test assumes a JIT invocation.
+io/process_child_test: SkipByDesign # The test does not exercise the exec path on AOT.
+
 [ $compiler != dartk && $runtime != dart_precompiled && $runtime != vm ]
 env_test: Skip # This is testing a vm command line parsing scenario.
 
