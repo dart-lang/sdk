@@ -354,7 +354,8 @@ final class F32x4 extends WasmTypedDataBase implements Float32x4 {
       F32x4.fromV128((bits as I32x4)._bits);
 
   @pragma("wasm:prefer-inline")
-  factory F32x4.fromFloat64x2(Float64x2 xy) => F32x4(xy.x, xy.y, 0.0, 0.0);
+  factory F32x4.fromFloat64x2(Float64x2 xy) =>
+      F32x4.fromV128(WasmF64x2((xy as F64x2)._bits).demoteZeroF32x4());
 
   @pragma("wasm:prefer-inline")
   double get x => WasmF32x4(_bits).extractLane(0).toDouble();
@@ -505,7 +506,8 @@ final class F64x2 extends WasmTypedDataBase implements Float64x2 {
       F64x2.fromV128(WasmF64x2.splat(WasmF64.fromDouble(0.0)));
 
   @pragma("wasm:prefer-inline")
-  factory F64x2.fromFloat32x4(Float32x4 v) => F64x2(v.x, v.y);
+  factory F64x2.fromFloat32x4(Float32x4 v) =>
+      F64x2.fromV128(WasmF32x4((v as F32x4)._bits).promoteLowF64x2());
 
   @pragma("wasm:prefer-inline")
   double get x => WasmF64x2(_bits).extractLane(0).toDouble();

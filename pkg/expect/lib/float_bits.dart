@@ -21,6 +21,9 @@ sealed class FloatBits {
   /// Materializes these bits as a Dart [double].
   double toDouble();
 
+  /// These bits with the sign bit flipped, the IEEE-754 negate operation.
+  FloatBits negate();
+
   /// Whether the number is a NaN (Not-a-Number) value.
   ///
   /// IEEE-754 NaNs are values with all exponent bits set and at least one
@@ -80,6 +83,18 @@ final class const Float64(final int high, final int low) implements FloatBits {
   /// The largest positive subnormal.
   static const positiveLargestSubnormal = Float64(0x000FFFFF, 0xFFFFFFFF);
 
+  /// The negation of [positiveSmallestNormal].
+  static const negativeSmallestNormal = Float64(0x80100000, 0);
+
+  /// The smallest positive normal.
+  static const positiveSmallestNormal = Float64(0x00100000, 0);
+
+  /// The negation of [positiveLargestNormal].
+  static const negativeLargestNormal = Float64(0xFFEFFFFF, 0xFFFFFFFF);
+
+  /// The largest finite value.
+  static const positiveLargestNormal = Float64(0x7FEFFFFF, 0xFFFFFFFF);
+
   /// The negation of [positiveQuietNanLowPayload].
   static const negativeQuietNanLowPayload = Float64(0xFFF80000, 0x000000FF);
 
@@ -110,6 +125,10 @@ final class const Float64(final int high, final int low) implements FloatBits {
     positiveSmallestSubnormal,
     negativeLargestSubnormal,
     positiveLargestSubnormal,
+    negativeSmallestNormal,
+    positiveSmallestNormal,
+    negativeLargestNormal,
+    positiveLargestNormal,
     negativeQuietNanLowPayload,
     positiveQuietNanLowPayload,
     negativeSignalingNanLowPayload,
@@ -121,6 +140,9 @@ final class const Float64(final int high, final int low) implements FloatBits {
     final data = ByteData(8)..setFloat64(0, value, .little);
     return Float64(data.getUint32(4, .little), data.getUint32(0, .little));
   }
+
+  @override
+  Float64 negate() => Float64(high ^ 0x80000000, low);
 
   @override
   double toDouble() =>
@@ -172,6 +194,10 @@ final class const Float64(final int high, final int low) implements FloatBits {
     positiveSmallestSubnormal => '+subMin',
     negativeLargestSubnormal => '-subMax',
     positiveLargestSubnormal => '+subMax',
+    negativeSmallestNormal => '-normMin',
+    positiveSmallestNormal => '+normMin',
+    negativeLargestNormal => '-normMax',
+    positiveLargestNormal => '+normMax',
     negativeQuietNanLowPayload => '-qNaN.lo',
     positiveQuietNanLowPayload => '+qNaN.lo',
     negativeSignalingNanLowPayload => '-sNaN.lo',
@@ -213,6 +239,18 @@ final class const Float32(final int bits) implements FloatBits {
   /// The largest positive subnormal.
   static const positiveLargestSubnormal = Float32(0x007FFFFF);
 
+  /// The negation of [positiveSmallestNormal].
+  static const negativeSmallestNormal = Float32(0x80800000);
+
+  /// The smallest positive normal.
+  static const positiveSmallestNormal = Float32(0x00800000);
+
+  /// The negation of [positiveLargestNormal].
+  static const negativeLargestNormal = Float32(0xFF7FFFFF);
+
+  /// The largest finite value.
+  static const positiveLargestNormal = Float32(0x7F7FFFFF);
+
   /// The canonical quiet NaN with the sign bit set.
   static const negativeQuietNan = Float32(0xFFC00000);
 
@@ -251,6 +289,10 @@ final class const Float32(final int bits) implements FloatBits {
     positiveSmallestSubnormal,
     negativeLargestSubnormal,
     positiveLargestSubnormal,
+    negativeSmallestNormal,
+    positiveSmallestNormal,
+    negativeLargestNormal,
+    positiveLargestNormal,
     negativeQuietNan,
     positiveQuietNan,
     negativeQuietNanPayload,
@@ -263,6 +305,9 @@ final class const Float32(final int bits) implements FloatBits {
   factory fromDouble(double value) => Float32(
     (ByteData(4)..setFloat32(0, value, .little)).getUint32(0, .little),
   );
+
+  @override
+  Float32 negate() => Float32(bits ^ 0x80000000);
 
   @override
   double toDouble() =>
@@ -308,6 +353,10 @@ final class const Float32(final int bits) implements FloatBits {
     positiveSmallestSubnormal => '+f32SubMin',
     negativeLargestSubnormal => '-f32SubMax',
     positiveLargestSubnormal => '+f32SubMax',
+    negativeSmallestNormal => '-f32NormMin',
+    positiveSmallestNormal => '+f32NormMin',
+    negativeLargestNormal => '-f32NormMax',
+    positiveLargestNormal => '+f32NormMax',
     negativeQuietNan => '-f32NaN',
     positiveQuietNan => '+f32NaN',
     negativeQuietNanPayload => '-f32qNaN',

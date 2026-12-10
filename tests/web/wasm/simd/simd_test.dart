@@ -917,6 +917,16 @@ void _testF32x4() {
   Expect.equals(vSqrt.extractLane(2).toDouble(), 2.0);
   Expect.equals(vSqrt.extractLane(3).toDouble(), 2.0);
 
+  // promoteLowF64x2
+  var vPromote = WasmF32x4.fromLaneValues(
+    WasmF32.fromDouble(1.5),
+    WasmF32.fromDouble(-0.25),
+    WasmF32.fromDouble(7.0),
+    WasmF32.fromDouble(8.0),
+  ).promoteLowF64x2();
+  Expect.equals(vPromote.extractLane(0).toDouble(), 1.5);
+  Expect.equals(vPromote.extractLane(1).toDouble(), -0.25);
+
   // min
   var vMin = v1.min(v2); // min(10.5, 2.0) -> 2.0
   Expect.equals(vMin.extractLane(0).toDouble(), 2.0);
@@ -1092,6 +1102,16 @@ void _testF64x2() {
   var vSqrt = WasmF64x2.splat(WasmF64.fromDouble(4.0)).sqrt();
   Expect.equals(vSqrt.extractLane(0).toDouble(), 2.0);
   Expect.equals(vSqrt.extractLane(1).toDouble(), 2.0);
+
+  // demoteZeroF32x4
+  var vDemote = WasmF64x2.fromDoubles(1.5, 0.1).demoteZeroF32x4();
+  Expect.equals(vDemote.extractLane(0).toDouble(), 1.5);
+  Expect.equals(
+    vDemote.extractLane(1).toDouble(),
+    WasmF32.fromDouble(0.1).toDouble(),
+  );
+  Expect.equals(vDemote.extractLane(2).toDouble(), 0.0);
+  Expect.equals(vDemote.extractLane(3).toDouble(), 0.0);
 
   // min
   var vMin = v1.min(v2); // 2.0
