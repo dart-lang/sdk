@@ -26153,20 +26153,12 @@ FinalizablePersistentHandle* ExternalTypedData::AddFinalizer(
   return dart::AddFinalizer(*this, peer, callback, external_size);
 }
 
-ExternalTypedDataPtr ExternalTypedData::New(
-    intptr_t class_id,
-    uint8_t* data,
-    intptr_t len,
-    Heap::Space space,
-    bool perform_eager_msan_initialization_check) {
+ExternalTypedDataPtr ExternalTypedData::New(intptr_t class_id,
+                                            uint8_t* data,
+                                            intptr_t len,
+                                            Heap::Space space) {
   if (len < 0 || len > ExternalTypedData::MaxElements(class_id)) {
     FATAL("Fatal error in ExternalTypedData::New: invalid len %" Pd "\n", len);
-  }
-
-  if (perform_eager_msan_initialization_check) {
-    // Once the TypedData is created, Dart might read this memory. Check for
-    // initialization at construction to make it easier to track the source.
-    MSAN_CHECK_INITIALIZED(data, len);
   }
 
   const auto& result = ExternalTypedData::Handle(

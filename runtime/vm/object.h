@@ -12257,12 +12257,10 @@ class ExternalTypedData : public TypedDataBase {
     return (kSmiMax / ElementSizeInBytes(class_id));
   }
 
-  static ExternalTypedDataPtr New(
-      intptr_t class_id,
-      uint8_t* data,
-      intptr_t len,
-      Heap::Space space = Heap::kNew,
-      bool perform_eager_msan_initialization_check = true);
+  static ExternalTypedDataPtr New(intptr_t class_id,
+                                  uint8_t* data,
+                                  intptr_t len,
+                                  Heap::Space space = Heap::kNew);
 
   static ExternalTypedDataPtr NewFinalizeWithFree(uint8_t* data, intptr_t len);
 
