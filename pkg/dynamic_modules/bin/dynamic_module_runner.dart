@@ -4,9 +4,12 @@
 
 import 'dart:io';
 
-import 'package:dynamic_modules/dynamic_modules.dart' show loadModuleFromBytes;
+import 'package:dynamic_modules/src/runner.dart' show runModuleFromBytes;
 
-Future<void> main(List<String> args) {
+/// Runs the dynamic module given as the first command-line argument, passing
+/// it the remaining arguments and the message of an isolate spawned from the
+/// runner.
+Future<void> main(List<String> args, Object? message) {
   final bytes = File(args[0]).readAsBytesSync();
-  return loadModuleFromBytes(bytes);
+  return runModuleFromBytes(bytes, args.sublist(1), message);
 }
