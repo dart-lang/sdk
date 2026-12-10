@@ -253,6 +253,24 @@ var t2 = --a;
 ''');
   }
 
+  test_initializer_primaryConstructorParameter_promotion() async {
+    // During linking, the primary constructor parameters must be declared to
+    // flow analysis before the initializer is analyzed. Otherwise, the
+    // promotion of `x` that's stored in `c` is lost, because `x` is first
+    // read inside the `&&`, and that read isn't preserved by the join. So `y`
+    // would be inferred as `int?`, and the return in `f` would be an error.
+    await resolveTestCodeWithDiagnostics('''
+class C(int? x, bool b) {
+  var y = (() {
+    var c = b && x != null;
+    x;
+    return c ? x : 0;
+  })();
+}
+int f(C c) => c.y;
+''');
+  }
+
   test_initializer_relational() async {
     await _assertErrorOnlyLeft(['>', '>=', '<', '<=']);
   }

@@ -67,12 +67,6 @@ class VariableDeclarationResolver {
         inScopePrimaryConstructorParameters,
         offset: beforeInitializerOffset,
       );
-      if (inScopePrimaryConstructorParameters != null) {
-        _typeAnalyzer.flowAnalysis.declarePrimaryConstructorParameters(
-          inScopePrimaryConstructorParameters,
-          offset: beforeInitializerOffset,
-        );
-      }
     } else if (element.isLate) {
       _typeAnalyzer.flowAnalysis.flow?.lateInitializer_begin(
         node,

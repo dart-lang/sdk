@@ -177,6 +177,30 @@ class FlowAnalysisHelper {
     }
   }
 
+  /// This method is called whenever the [TypeAnalyzer] enters a closure (a
+  /// function expression or local function declaration) inside a flow
+  /// analysis root.
+  ///
+  /// The closure's [parameters] are declared to flow analysis at [offset].
+  void closure_enter(
+    AstNodeImpl node,
+    List<FormalParameterElementImpl>? parameters, {
+    required int offset,
+  }) {
+    flow!.functionExpression_begin(node, offset: offset);
+
+    if (parameters != null) {
+      for (var parameter in parameters) {
+        flow!.declare(
+          parameter,
+          SharedTypeView(parameter.type),
+          initialized: true,
+          offset: offset,
+        );
+      }
+    }
+  }
+
   /// Computes the [FlowAnalysisPrePass] map for the given [node].
   FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
   computeFlowAnalysisPrePass(
@@ -208,42 +232,6 @@ class FlowAnalysisHelper {
     flow!.handleContinue(target, offset: node.semicolon.offset);
   }
 
-  void declarePrimaryConstructorParameters(
-    List<FormalParameterElementImpl> primaryConstructorParameters, {
-    required int offset,
-  }) {
-    for (var parameter in primaryConstructorParameters) {
-      flow!.declare(
-        parameter,
-        SharedTypeView(parameter.type),
-        initialized: true,
-        offset: offset,
-      );
-    }
-  }
-
-  void executableDeclaration_enter(
-    AstNodeImpl node,
-    List<FormalParameterElementImpl>? parameters, {
-    required bool isClosure,
-    required int offset,
-  }) {
-    if (isClosure) {
-      flow!.functionExpression_begin(node, offset: offset);
-    }
-
-    if (parameters != null) {
-      for (var parameter in parameters) {
-        flow!.declare(
-          parameter,
-          SharedTypeView(parameter.type),
-          initialized: true,
-          offset: offset,
-        );
-      }
-    }
-  }
-
   void executableDeclaration_exit(
     FunctionBody body,
     bool isClosure, {
@@ -264,7 +252,8 @@ class FlowAnalysisHelper {
   ///
   /// [node] is the flow analysis root that is being entered. [parameters] is
   /// the formal parameter list of [node], or `null` if [node] doesn't have a
-  /// formal parameter list.
+  /// formal parameter list. The parameters are declared to flow analysis (and
+  /// to the pre-traversal), at [offset].
   ///
   /// [visit] is a callback that can be used to visit the region of code rooted
   /// at [node]. This is used to compute assigned variables information within
@@ -306,6 +295,18 @@ class FlowAnalysisHelper {
             enableLog: enableLog,
           )
           ..checkOffset(offset);
+    if (parameters != null) {
+      // The pre-traversal declares the parameters (see
+      // [computeFlowAnalysisPrePass]), so flow analysis must declare them too.
+      for (var parameter in parameters) {
+        flow!.declare(
+          parameter,
+          SharedTypeView(parameter.type),
+          initialized: true,
+          offset: offset,
+        );
+      }
+    }
   }
 
   /// This method is called whenever the [TypeAnalyzer] leaves a *flow
