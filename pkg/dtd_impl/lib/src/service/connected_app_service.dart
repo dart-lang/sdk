@@ -91,16 +91,12 @@ class ConnectedAppService extends InternalService {
         _getVmServices,
       );
 
-    _vmServiceUpdatesSubscription = _vmServiceUpdates.stream.listen((update) {
-      client.streamNotify(_streamId, {
-        DtdParameters.streamId: _streamId,
-        DtdParameters.eventKind: update.kind.id,
-        DtdParameters.eventData: {
-          DtdParameters.uri: update.vmServiceInfo.uri,
-          DtdParameters.exposedUri: update.vmServiceInfo.exposedUri,
-          DtdParameters.name: update.vmServiceInfo.name,
-        },
-        DtdParameters.timestamp: DateTime.now().millisecondsSinceEpoch,
+    final streamManager = client.dtd.streamManager;
+    _vmServiceUpdatesSubscription ??= _vmServiceUpdates.stream.listen((update) {
+      streamManager.postEventHelper(_streamId, update.kind.id, {
+        DtdParameters.uri: update.vmServiceInfo.uri,
+        DtdParameters.exposedUri: update.vmServiceInfo.exposedUri,
+        DtdParameters.name: update.vmServiceInfo.name,
       });
     });
   }
@@ -122,9 +118,8 @@ class ConnectedAppService extends InternalService {
   /// registered and unregistered events.
   final _vmServiceUpdates = StreamController<_VmServiceUpdate>.broadcast();
 
-  /// A [StreamSubscription] to the [_vmServiceUpdates] stream that is
-  /// responsible for passing VM service registration and unregistration updates
-  /// to the [DTDClient] that this [ConnectedAppService] was registered for.
+  /// A [StreamSubscription] to the [_vmServiceUpdates] stream that passes VM
+  /// service registration and unregistration updates to the DTD stream manager.
   ///
   /// This [StreamSubscription] must be cancelled in `shutdown`.
   StreamSubscription<_VmServiceUpdate>? _vmServiceUpdatesSubscription;
