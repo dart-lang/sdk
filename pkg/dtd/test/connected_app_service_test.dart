@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:async/async.dart';
 import 'package:dtd/dtd.dart';
@@ -15,6 +16,12 @@ void main() {
   late ToolingDaemonTestProcess toolingDaemonProcess;
   late DartToolingDaemon client;
   late String? dtdSecret;
+  final expectedConnectionMetadata = <String, Object?>{
+    'workingDirectory': Directory.current.uri.toString(),
+    'workspaceRoots': <String>[],
+    if (Platform.environment['DASH__IDE_NAME'] case final ideName?)
+      'ideName': ideName,
+  };
 
   Future<void> startDtd({bool unrestricted = false}) async {
     toolingDaemonProcess = ToolingDaemonTestProcess(unrestricted: unrestricted);
@@ -59,7 +66,7 @@ void main() {
                 .vmServicesInfos
                 .map((s) => s.toJson()),
             [
-              {'uri': testApp.vmServiceUri},
+              {'uri': testApp.vmServiceUri, ...expectedConnectionMetadata},
             ],
           );
 
@@ -74,7 +81,7 @@ void main() {
                 .vmServicesInfos
                 .map((s) => s.toJson()),
             [
-              {'uri': testApp.vmServiceUri},
+              {'uri': testApp.vmServiceUri, ...expectedConnectionMetadata},
             ],
           );
         });
@@ -112,7 +119,7 @@ void main() {
                 .vmServicesInfos
                 .map((s) => s.toJson()),
             [
-              {'uri': testApp.vmServiceUri},
+              {'uri': testApp.vmServiceUri, ...expectedConnectionMetadata},
             ],
           );
 
@@ -141,6 +148,47 @@ void main() {
               secret: 'fake_secret',
             ),
             throwsAnRpcError(RpcErrorCodes.kPermissionDenied),
+          );
+        });
+      });
+
+      group(ConnectedAppServiceConstants.getVmServices, () {
+        test('throws for missing secret with includeOtherDtds', () {
+          expect(
+            () => client.getVmServices(includeOtherDtds: true),
+            throwsAnRpcError(RpcErrorCodes.kPermissionDenied),
+          );
+        });
+
+        test('throws for invalid secret with includeOtherDtds', () {
+          expect(
+            () => client.getVmServices(
+              includeOtherDtds: true,
+              secret: 'fake_secret',
+            ),
+            throwsAnRpcError(RpcErrorCodes.kPermissionDenied),
+          );
+        });
+
+        test('succeeds with valid secret and includeOtherDtds', () async {
+          final testApp = DartCliAppProcess();
+          await testApp.start();
+          await client.registerVmService(
+            uri: testApp.vmServiceUri,
+            secret: dtdSecret!,
+          );
+          final response = await client.getVmServices(
+            includeOtherDtds: true,
+            secret: dtdSecret!,
+          );
+          expect(
+            response.vmServicesInfos.map((s) => s.toJson()),
+            contains(
+              equals({
+                'uri': testApp.vmServiceUri,
+                ...expectedConnectionMetadata,
+              }),
+            ),
           );
         });
       });
@@ -175,6 +223,27 @@ void main() {
         expect(response.type, 'Success');
         expect(response.value, null);
       });
+
+      test(
+          '${ConnectedAppServiceConstants.getVmServices} succeeds with '
+          'includeOtherDtds without secret', () async {
+        final testApp = DartCliAppProcess();
+        await testApp.start();
+        await client.registerVmService(
+          uri: testApp.vmServiceUri,
+          secret: 'invalid secret',
+        );
+        final response = await client.getVmServices(includeOtherDtds: true);
+        expect(
+          response.vmServicesInfos.map((s) => s.toJson()),
+          contains(
+            equals({
+              'uri': testApp.vmServiceUri,
+              ...expectedConnectionMetadata,
+            }),
+          ),
+        );
+      });
     });
 
     test(ConnectedAppServiceConstants.getVmServices, () async {
@@ -204,8 +273,16 @@ void main() {
       expect(
         servicesResponse.vmServicesInfos.map((s) => s.toJson()),
         [
-          {'uri': testApp1.vmServiceUri, 'name': 'app 1'},
-          {'uri': testApp2.vmServiceUri, 'exposedUri': testApp2.vmServiceUri},
+          {
+            'uri': testApp1.vmServiceUri,
+            'name': 'app 1',
+            ...expectedConnectionMetadata,
+          },
+          {
+            'uri': testApp2.vmServiceUri,
+            'exposedUri': testApp2.vmServiceUri,
+            ...expectedConnectionMetadata,
+          },
         ],
       );
     });

@@ -1,3 +1,11 @@
+## 4.1.0-wip
+- Added `includeOtherDtds` and `secret` parameters to `getVmServices` to support
+  privileged discovery of VM services registered across other active local DTD
+  instances.
+- Added optional `workingDirectory`, `workspaceRoots` (as `file://` URI
+  strings), and `ideName` fields to `VmServiceInfo`.
+- Added `DtdParameters.includeOtherDtds`.
+
 ## 4.0.0
 - **Breaking Change**: rename `EventParameters` constants to `DtdParameters`.
 - **Breaking Change**: delete the `kFileSystemServiceName` constant in favor of

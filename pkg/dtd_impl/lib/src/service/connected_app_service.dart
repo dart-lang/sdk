@@ -8,10 +8,12 @@ import 'dart:async';
 import 'package:dds/src/utils/mutex.dart';
 import 'package:dtd/dtd.dart';
 import 'package:json_rpc_2/json_rpc_2.dart';
+import 'package:path/path.dart' as p;
 import 'package:vm_service/vm_service.dart' hide Parameter, Success;
 import 'package:vm_service/vm_service_io.dart';
 
 import '../dtd_client.dart';
+import '../dtd_connection_info.dart';
 import 'internal_service.dart';
 
 typedef _VmServiceUpdate = ({
@@ -44,7 +46,21 @@ enum _VmServiceUpdateKind {
 /// DTD clients can use this service to gain access to the VM service URIs for
 /// all running applications in the context of this DTD instance.
 class ConnectedAppService extends InternalService {
-  ConnectedAppService({required this.secret, required this.unrestrictedMode});
+  ConnectedAppService({
+    required this._connectionInfoProvider,
+    required this._peerDtdInstancesProvider,
+    required this.secret,
+    required this.unrestrictedMode,
+  });
+
+  static const _peerDtdQueryTimeout = Duration(seconds: 2);
+
+  /// Returns the current DTD instance's connection metadata, if available.
+  final DTDConnectionInfo? Function() _connectionInfoProvider;
+
+  /// Returns the connection metadata for other active DTD instances on the
+  /// local machine.
+  final List<DTDConnectionInfo> Function() _peerDtdInstancesProvider;
 
   /// The secret that a client must provide to call protected service methods
   /// like 'registerVmService'.
@@ -59,12 +75,10 @@ class ConnectedAppService extends InternalService {
   final bool unrestrictedMode;
 
   /// This [Mutex] is used to protect the global state of [_vmServices] so that
-  /// any read and write operations with asynchronous gaps are executed in
-  /// sequence.
+  /// write operations with asynchronous gaps are executed in sequence.
   ///
-  /// Any operation that updates the contents of [_vmServices] should be guarded
-  /// with `_mutex.runGuarded` and any operation that reads the contents of
-  /// [_vmServices] should be guarded with `_mutex.runGuardedWeak`.
+  /// Any operation that updates the contents of [_vmServices] across an
+  /// asynchronous gap should be guarded with `_mutex.runGuarded`.
   final _mutex = Mutex();
 
   @override
@@ -210,15 +224,113 @@ class ConnectedAppService extends InternalService {
   }
 
   /// Returns a response containing information for each VM service connection
-  /// in the context of this DTD instance.
-  Future<Map<String, Object?>> _getVmServices(Parameters _) async {
-    return await _mutex.runGuardedWeak(() {
-      return VmServicesResponse(
-        vmServicesInfos: _vmServices.values
-            .map((vmServiceWithInfo) => vmServiceWithInfo.info)
-            .toList(),
-      ).toJson();
-    });
+  /// in the context of this DTD instance, and optionally across other active
+  /// local DTD instances when `includeOtherDtds` is `true`.
+  ///
+  /// Passing `includeOtherDtds: true` requires the client to provide [secret]
+  /// unless [unrestrictedMode] is enabled.
+  Future<Map<String, Object?>> _getVmServices(Parameters parameters) async {
+    final includeOtherDtds = parameters[DtdParameters.includeOtherDtds]
+        .asBoolOr(false);
+    if (includeOtherDtds &&
+        !unrestrictedMode &&
+        secret != parameters[DtdParameters.secret].asStringOrNull) {
+      throw RpcErrorCodes.buildRpcException(RpcErrorCodes.kPermissionDenied);
+    }
+    // Snapshot `_vmServices` synchronously without `_mutex.runGuardedWeak` to
+    // avoid blocking behind slow VM service handshakes or deadlocking on
+    // concurrent `registerVmService` calls.
+    final localConnectionInfo = _connectionInfoProvider();
+    final localInfos = <VmServiceInfo>[
+      for (final vmServiceWithInfo in _vmServices.values)
+        _withConnectionInfo(vmServiceWithInfo.info, localConnectionInfo),
+    ];
+    if (!includeOtherDtds) {
+      return VmServicesResponse(vmServicesInfos: localInfos).toJson();
+    }
+
+    final seenUris = <String>{for (final info in localInfos) info.uri};
+    final combinedInfos = <VmServiceInfo>[...localInfos];
+
+    final peerInstances = _peerDtdInstancesProvider();
+    if (peerInstances.isNotEmpty) {
+      final peerResults = await Future.wait(
+        peerInstances.map(_queryPeerDtdVmServices),
+      );
+      for (final peerInfos in peerResults) {
+        for (final info in peerInfos) {
+          if (seenUris.add(info.uri)) {
+            combinedInfos.add(info);
+          }
+        }
+      }
+    }
+
+    return VmServicesResponse(vmServicesInfos: combinedInfos).toJson();
+  }
+
+  static String? _directoryUriOrNull(String dirPath) =>
+      p.isAbsolute(dirPath) ? Uri.directory(dirPath).toString() : null;
+
+  static VmServiceInfo _withConnectionInfo(
+    VmServiceInfo info,
+    DTDConnectionInfo? connectionInfo,
+  ) {
+    if (connectionInfo == null) return info;
+    return VmServiceInfo(
+      uri: info.uri,
+      exposedUri: info.exposedUri,
+      ideName: info.ideName ?? connectionInfo.ideName,
+      name: info.name,
+      workingDirectory:
+          info.workingDirectory ??
+          _directoryUriOrNull(connectionInfo.workingDirectory),
+      workspaceRoots:
+          info.workspaceRoots ??
+          <String>[
+            for (final root in connectionInfo.workspaceRoots)
+              ?_directoryUriOrNull(root),
+          ],
+    );
+  }
+
+  static Future<List<VmServiceInfo>> _queryPeerDtdVmServices(
+    DTDConnectionInfo peerInfo,
+  ) async {
+    final uri = Uri.tryParse(peerInfo.wsUri);
+    if (uri == null) return const <VmServiceInfo>[];
+
+    final connectFuture = DartToolingDaemon.connect(uri);
+    var cancelled = false;
+    try {
+      final response = await connectFuture
+          .then<VmServicesResponse>(
+            (c) => cancelled
+                ? const VmServicesResponse(vmServicesInfos: <VmServiceInfo>[])
+                : c.getVmServices(),
+          )
+          .timeout(_peerDtdQueryTimeout);
+      return <VmServiceInfo>[
+        for (final info in response.vmServicesInfos)
+          _withConnectionInfo(info, peerInfo),
+      ];
+    } on Object {
+      // Peer DTD queries are best-effort: isolate all peer failures including
+      // timeouts, network/RPC exceptions, json_rpc_2 StateErrors on
+      // mid-request disconnects, and TypeErrors on malformed peer payloads.
+      return const <VmServiceInfo>[];
+    } finally {
+      cancelled = true;
+      unawaited(
+        connectFuture.then((c) async {
+          try {
+            await c.close();
+          } on Object {
+            // Ignore errors while closing a failed or timed-out peer client.
+          }
+        }, onError: (Object _) {}),
+      );
+    }
   }
 }
 
