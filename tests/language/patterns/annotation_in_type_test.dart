@@ -28,6 +28,10 @@ String object(Object? x) {
   return 'no match';
 }
 
+String cast(Object? x) => switch (x) {
+  var y as (@A(0) int,) => 'cast ${y.$1}',
+};
+
 String switchExpression(Object? x) => switch (x) {
   (@A(0) int,) y => 'switchExpression ${y.$1}',
   _ => 'no match',
@@ -44,6 +48,7 @@ main() {
   Expect.equals('wildcard', wildcard((1,)));
   Expect.equals('object', object(<(int,)>[]));
   Expect.equals('no match', object(<int>[]));
+  Expect.equals('cast 1', cast((1,)));
   Expect.equals('switchExpression 1', switchExpression((1,)));
   Expect.equals(
     'patternVariableDeclaration 1',

@@ -200,6 +200,11 @@ class NullSafetyDeadCodeVerifier {
   /// node is ignored, because it continues the same dead code range.
   _DeadCodeStart? _firstDead;
 
+  /// The number of calls to [withTrackingSuppressed] that are currently in
+  /// progress. While this is nonzero, nodes are neither reported as dead code
+  /// nor recorded as unreachable.
+  int _suppressionDepth = 0;
+
   new(this._typeSystem, this._diagnosticReporter, this._flowAnalysis);
 
   /// The [node] ends a basic block in the control flow. If [_firstDead] is
@@ -355,6 +360,7 @@ class NullSafetyDeadCodeVerifier {
     NodeListImpl<ExpressionImpl> updaters,
     DeadCodeForPartsState state,
   ) {
+    if (_suppressionDepth > 0) return;
     var isReachable = _flowAnalysis?.flow?.isReachable ?? true;
     if (!isReachable && !state._hadFirstDeadNode) {
       // A dead code range started either at the beginning of the loop body or
@@ -447,6 +453,33 @@ class NullSafetyDeadCodeVerifier {
     _visitNode(node, node.beginToken);
   }
 
+  /// Calls [callback] with dead code tracking suppressed, so that the nodes
+  /// visited while it runs are neither reported as dead code nor recorded as
+  /// unreachable.
+  ///
+  /// This is used for type annotations (including any annotations inside
+  /// them) that are visited at a point where flow analysis's notion of
+  /// reachability doesn't match the code that surrounds them. Type annotations
+  /// aren't part of the runtime execution flow, so it doesn't make sense to
+  /// classify them as live or dead; they should simply inherit the liveness of
+  /// the code that surrounds them, to avoid spurious dead code highlighting in
+  /// the user's editor. For example, the type of a cast pattern is visited
+  /// after the inner pattern, and if the cast or the inner pattern can't
+  /// succeed, flow analysis considers the code after it to be unreachable,
+  /// even though the cast pattern itself is reachable.
+  ///
+  /// (By contrast, a type literal expression, such as `int` in `var x = int;`,
+  /// is part of the runtime execution flow, so it does make sense to classify
+  /// it as live or dead.)
+  void withTrackingSuppressed(void Function() callback) {
+    _suppressionDepth++;
+    try {
+      callback();
+    } finally {
+      _suppressionDepth--;
+    }
+  }
+
   bool _containsFirstDeadNode(AstNode parent) {
     for (var node = _firstDead?.node; node != null; node = node.parent2) {
       if (node == parent) return true;
@@ -505,6 +538,8 @@ class NullSafetyDeadCodeVerifier {
     // Comments are visited after bodies of functions.
     // So, they look unreachable, but this does not make sense.
     if (node is Comment) return;
+
+    if (_suppressionDepth > 0) return;
 
     var flowAnalysis = _flowAnalysis;
     if (flowAnalysis == null) return;

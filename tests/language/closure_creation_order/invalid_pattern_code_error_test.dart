@@ -16,7 +16,10 @@
 // is created match the order in which flow analysis visits the code. The
 // pre-traversal used to visit expressions inside the type annotations of
 // declared variable, wildcard, and object patterns, which the analyzer didn't
-// resolve, so the check failed (or the analyzer crashed).
+// resolve, so the check failed (or the analyzer crashed). And the analyzer
+// resolved the type annotation of a cast pattern before its inner pattern,
+// which is the opposite of the order in which the pre-traversal visits them,
+// so flow analysis failed an assertion that offsets are visited in order.
 //
 // The `ifCase*InPattern*` tests (writes and closures in relational patterns)
 // cover a similar problem with the patterns of if-case statements and
@@ -191,6 +194,16 @@ void patternForInType(List<(int,)> list) {
   //            ^^^^^^^^
   // [analyzer] COMPILE_TIME_ERROR.CONST_WITH_NON_CONSTANT_ARGUMENT
   //              ^
+  // [cfe] Not a constant expression.
+}
+
+void ifCaseCastType(Object o) {
+  int? x = 0;
+  () => x;
+  if (o case var y as (@C(x = null) int,)) print(y);
+  //                      ^^^^^^^^
+  // [analyzer] COMPILE_TIME_ERROR.CONST_WITH_NON_CONSTANT_ARGUMENT
+  //                        ^
   // [cfe] Not a constant expression.
 }
 

@@ -7053,8 +7053,13 @@ final class CastPatternImpl extends DartPatternImpl implements CastPattern {
     SharedMatchContext context,
   ) {
     inferenceLogWriter?.enterPattern(this);
-    type.accept2(typeAnalyzer);
+    // The type was already resolved to a type by `ScopeAnalyzer`, so
+    // `requiredType` is available now. But the type may contain expressions
+    // (e.g. in annotations), so it's visited after the inner pattern, matching
+    // the order of the flow analysis pre-pass (which visits them in source
+    // order).
     var requiredType = type.typeOrThrow;
+    var wasReachable = typeAnalyzer.flow.isReachable;
 
     var analysisResult = typeAnalyzer.analyzeCastPattern(
       context: context,
@@ -7062,6 +7067,21 @@ final class CastPatternImpl extends DartPatternImpl implements CastPattern {
       innerPattern: pattern,
       requiredType: SharedTypeView(requiredType),
     );
+    if (wasReachable && !typeAnalyzer.flow.isReachable) {
+      // The cast or the inner pattern can't succeed, so flow analysis now
+      // considers the code after them to be unreachable. But the type isn't
+      // part of the runtime execution flow, so it doesn't make sense to
+      // classify it as live or dead; it should simply inherit the liveness of
+      // the cast pattern that contains it (which is reachable), so that editors
+      // don't display it as dead code. (If the cast pattern was already
+      // unreachable, the type is inside a dead code range that began earlier,
+      // so it inherits that range's deadness without any special treatment.)
+      typeAnalyzer.nullSafetyDeadCodeVerifier.withTrackingSuppressed(
+        () => type.accept2(typeAnalyzer),
+      );
+    } else {
+      type.accept2(typeAnalyzer);
+    }
 
     typeAnalyzer.checkPatternNeverMatchesValueType(
       context: context,
