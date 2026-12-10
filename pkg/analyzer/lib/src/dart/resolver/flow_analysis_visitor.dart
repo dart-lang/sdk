@@ -1436,6 +1436,17 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitUnqualifiedFunctionInvocation(
+    covariant UnqualifiedFunctionInvocationImpl node,
+  ) {
+    // Invoking a local variable or formal parameter reads it.
+    if (node.scopeLookupResult?.getter case PromotableElementImpl element) {
+      flowAnalysisPrePass.read(element);
+    }
+    super.visitUnqualifiedFunctionInvocation(node);
+  }
+
+  @override
   void visitUnqualifiedNameExpression(
     covariant UnqualifiedNameExpressionImpl node,
   ) {
