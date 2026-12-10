@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "platform/memory_sanitizer.h"
 #include "platform/signal_blocker.h"
 #endif
 
@@ -365,8 +366,13 @@ static int OpenStubBackingFile(VirtualMemory* stub_page,
   }
   // The file might have been replaced since it was mapped.
   struct stat st;
-  if (fstat(fd, &st) != 0 ||
-      static_cast<uint64_t>(st.st_ino) != mapping.inode) {
+  if (fstat(fd, &st) != 0) {
+    Utils::Close(fd);
+    return -1;
+  }
+  // MSan only intercepts __fxstat, not fstat in glibc 2.33+.
+  MSAN_UNPOISON(&st, sizeof(st));
+  if (static_cast<uint64_t>(st.st_ino) != mapping.inode) {
     Utils::Close(fd);
     return -1;
   }
