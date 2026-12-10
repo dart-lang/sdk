@@ -107,7 +107,7 @@ vars = {
 
   # Prefer to use hashes of binaryen that have been reviewed & rolled into g3.
   "binaryen_rev" : "091310d182547a355cd9d1fc47eeede9e83f12ea",
-  "boringssl_rev": "18d1ab4f10edab007a1d297deadef93d38e659b8",
+  "boringssl_rev": "c56b5bfc003f5b0a2d71eea4941f177929a69fad",
   "browser-compat-data_tag": "ac8cae697014da1ff7124fba33b0b4245cc6cd1b", # v1.0.22
   "cpu_features_rev": "936b9ab5515dead115606559502e3864958f7f6e",
   "devtools_rev": "061ff49dba3ca6365ea24f3f2cbf7944771d5750",
