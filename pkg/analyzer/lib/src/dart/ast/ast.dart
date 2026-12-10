@@ -12908,8 +12908,15 @@ sealed class ConstructorInitializerImpl extends AstNodeImpl
 /// [SuperConstructorInvocation] and [RedirectingConstructorInvocation].
 ///
 /// The expression of an annotation with arguments, such as `@C()`, is also a
-/// constructor invocation, resolved like the same invocation in a constant
-/// context. To skip annotations, check whether [parent2] is an [Annotation].
+/// constructor invocation, always a [TypeQualifiedConstructorInvocation],
+/// resolved like the same invocation in a constant context. To skip
+/// annotations, check whether [parent2] is an [Annotation].
+///
+/// A fix must not replace such an invocation with another kind of
+/// expression, such as a literal: after `@`, the grammar allows only a name
+/// or a type-qualified constructor invocation, so the result would be a
+/// syntax error. An invocation in the arguments of an annotation, as in
+/// `@W(C())`, is an ordinary expression.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 @RuleHandlerCategory()
