@@ -272,4 +272,491 @@ main() {
       );
     });
   });
+
+  group('per-node sets:', () {
+    NodeSets emptySets = (
+      read: const {},
+      written: const {},
+      readCaptured: const {},
+      captured: const {},
+    );
+
+    /// Creates a node called [name], whose body is [body].
+    void node(String name, {void Function()? body, int offset = 0}) {
+      checker.nodeBegin();
+      body?.call();
+      checker.nodeEnd(name, offset: offset);
+    }
+
+    /// Returns the sets of variables that the checker collected, by checking
+    /// against empty sets. The result maps the name of each node (or
+    /// `anywhere`, for the code as a whole) to a map from the name of each
+    /// non-empty set to its contents.
+    Map<String, Map<String, Set<PromotionKey>>> observedSets() {
+      var result = <String, Map<String, Set<PromotionKey>>>{};
+      for (var mismatch in checker.checkNodes(
+        (_) => emptySets,
+        expectedAnywhere: emptySets,
+      )) {
+        expect(mismatch.extra, isEmpty);
+        var name = mismatch.info ?? 'anywhere';
+        var property = mismatch.property.replaceFirst('anywhere.', '');
+        (result[name] ??= {})[property] = mismatch.missing.keys.toSet();
+      }
+      return result;
+    }
+
+    test('events outside any node only affect the code as a whole', () {
+      checker.declare(x);
+      checker.read(y);
+      checker.write(z);
+      expect(observedSets(), {
+        'anywhere': {
+          'read': {y},
+          'written': {z},
+        },
+      });
+    });
+
+    test('events in a node', () {
+      checker.declare(x);
+      checker.declare(y);
+      node(
+        'N',
+        body: () {
+          checker.read(x);
+          checker.write(y);
+        },
+      );
+      expect(observedSets(), {
+        'N': {
+          'read': {x},
+          'written': {y},
+        },
+        'anywhere': {
+          'read': {x},
+          'written': {y},
+        },
+      });
+    });
+
+    test('events in nested nodes are passed along to enclosing nodes', () {
+      checker.declare(x);
+      checker.declare(y);
+      node(
+        'N',
+        body: () {
+          checker.read(x);
+          node('M', body: () => checker.write(y));
+        },
+      );
+      expect(observedSets(), {
+        'M': {
+          'written': {y},
+        },
+        'N': {
+          'read': {x},
+          'written': {y},
+        },
+        'anywhere': {
+          'read': {x},
+          'written': {y},
+        },
+      });
+    });
+
+    test('variables declared in a node are removed from its sets', () {
+      node(
+        'N',
+        body: () {
+          checker.declare(x);
+          checker.read(x);
+          checker.write(x);
+          node(
+            'M',
+            body: () {
+              checker.read(x);
+              checker.write(x);
+            },
+          );
+        },
+      );
+      expect(observedSets(), {
+        'M': {
+          'read': {x},
+          'written': {x},
+        },
+        'anywhere': {
+          'read': {x},
+          'written': {x},
+        },
+      });
+    });
+
+    test('declarations are not passed along to enclosing nodes', () {
+      node(
+        'N',
+        body: () {
+          node('M', body: () => checker.declare(x));
+          checker.read(x);
+        },
+      );
+      // `x` is declared in `M`, not `N`, so the read in `N` isn't removed.
+      expect(observedSets(), {
+        'N': {
+          'read': {x},
+        },
+        'anywhere': {
+          'read': {x},
+        },
+      });
+    });
+
+    test('reads and writes in a closure are captured', () {
+      checker.declare(x);
+      checker.declare(y);
+      node(
+        'N',
+        body: () {
+          closure(
+            'C',
+            body: () {
+              checker.read(x);
+              checker.write(y);
+            },
+          );
+        },
+      );
+      expect(observedSets(), {
+        'C': {
+          'read': {x},
+          'written': {y},
+        },
+        'N': {
+          'read': {x},
+          'written': {y},
+          'readCaptured': {x},
+          'captured': {y},
+        },
+        'anywhere': {
+          'read': {x},
+          'written': {y},
+          'readCaptured': {x},
+          'captured': {y},
+        },
+      });
+    });
+
+    test('captures are passed along to enclosing nodes', () {
+      checker.declare(x);
+      checker.declare(y);
+      node(
+        'N',
+        body: () => node(
+          'M',
+          body: () => closure(
+            'C',
+            body: () {
+              checker.read(x);
+              checker.write(y);
+            },
+          ),
+        ),
+      );
+      var expectedSets = {
+        'read': {x},
+        'written': {y},
+        'readCaptured': {x},
+        'captured': {y},
+      };
+      expect(observedSets(), {
+        'C': {
+          'read': {x},
+          'written': {y},
+        },
+        'M': expectedSets,
+        'N': expectedSets,
+        'anywhere': expectedSets,
+      });
+    });
+
+    test('closure outside any node', () {
+      checker.declare(x);
+      closure('C', body: () => checker.write(x));
+      expect(observedSets(), {
+        'C': {
+          'written': {x},
+        },
+        'anywhere': {
+          'written': {x},
+          'captured': {x},
+        },
+      });
+    });
+
+    test('variable declared in a closure and captured by a nested one', () {
+      closure(
+        'C',
+        body: () {
+          checker.declare(x);
+          closure(
+            'D',
+            body: () {
+              checker.read(x);
+              checker.write(x);
+            },
+          );
+        },
+      );
+      // The variable is removed from all of `C`'s sets, but it's still
+      // captured as far as the code as a whole is concerned.
+      expect(observedSets(), {
+        'D': {
+          'read': {x},
+          'written': {x},
+        },
+        'anywhere': {
+          'read': {x},
+          'written': {x},
+          'readCaptured': {x},
+          'captured': {x},
+        },
+      });
+    });
+
+    test('variable declared in a closure is not captured by it', () {
+      closure(
+        'C',
+        body: () {
+          checker.declare(x);
+          checker.read(x);
+          checker.write(x);
+        },
+      );
+      expect(observedSets(), {
+        'anywhere': {
+          'read': {x},
+          'written': {x},
+        },
+      });
+    });
+
+    test('node with no events', () {
+      node('N');
+      expect(observedSets(), isEmpty);
+    });
+
+    group('checkNodes:', () {
+      test('no mismatch when the sets agree', () {
+        checker.declare(x);
+        node('N', body: () => checker.write(x));
+        expect(
+          checker.checkNodes(
+            (_) => (
+              read: const {},
+              written: {x},
+              readCaptured: const {},
+              captured: const {},
+            ),
+            expectedAnywhere: (
+              read: const {},
+              written: {x},
+              readCaptured: const {},
+              captured: const {},
+            ),
+          ),
+          isEmpty,
+        );
+      });
+
+      test('missing and extra variables', () {
+        node('N', offset: 5, body: () => checker.read(x, offset: 10));
+        var mismatches = checker.checkNodes(
+          (_) => (
+            read: {y},
+            written: const {},
+            readCaptured: const {},
+            captured: const {},
+          ),
+          expectedAnywhere: (
+            read: {x},
+            written: const {},
+            readCaptured: const {},
+            captured: const {},
+          ),
+        );
+        expect(mismatches, hasLength(1));
+        var mismatch = mismatches.single;
+        expect(mismatch.info, 'N');
+        expect(mismatch.offset, 5);
+        expect(mismatch.property, 'read');
+        expect(mismatch.missing, {x: 10});
+        expect(mismatch.extra, {y});
+      });
+
+      test('extra variables only', () {
+        node('N', offset: 5);
+        var mismatches = checker.checkNodes(
+          (_) => (
+            read: const {},
+            written: {x},
+            readCaptured: const {},
+            captured: const {},
+          ),
+          expectedAnywhere: emptySets,
+        );
+        expect(mismatches, hasLength(1));
+        var mismatch = mismatches.single;
+        expect(mismatch.info, 'N');
+        expect(mismatch.offset, 5);
+        expect(mismatch.property, 'written');
+        expect(mismatch.missing, isEmpty);
+        expect(mismatch.extra, {x});
+      });
+
+      test('mismatch in each set', () {
+        checker.declare(x);
+        node(
+          'N',
+          body: () {
+            checker.read(x, offset: 3);
+            checker.write(x, offset: 4);
+            closure(
+              'C',
+              offset: 5,
+              body: () {
+                checker.read(x, offset: 6);
+                checker.write(x, offset: 7);
+              },
+            );
+          },
+        );
+        Map<String, Map<PromotionKey, int>> missing(String name) => {
+          for (var mismatch in checker.checkNodes(
+            (_) => emptySets,
+            expectedAnywhere: emptySets,
+          ))
+            if ((mismatch.info ?? 'anywhere') == name)
+              mismatch.property: mismatch.missing,
+        };
+        // The offset reported for each variable is that of the first event
+        // that caused it to be collected.
+        expect(missing('N'), {
+          'read': {x: 3},
+          'written': {x: 4},
+          'readCaptured': {x: 6},
+          'captured': {x: 7},
+        });
+        expect(missing('anywhere'), {
+          'anywhere.read': {x: 3},
+          'anywhere.written': {x: 4},
+          'anywhere.readCaptured': {x: 6},
+          'anywhere.captured': {x: 7},
+        });
+      });
+
+      test('each node is compared with its own expected sets', () {
+        checker.declare(x);
+        checker.declare(y);
+        node('N', body: () => checker.write(x));
+        node('M', body: () => checker.write(y));
+        expect(
+          checker.checkNodes(
+            (info) => (
+              read: const {},
+              written: {info == 'N' ? x : y},
+              readCaptured: const {},
+              captured: const {},
+            ),
+            expectedAnywhere: (
+              read: const {},
+              written: {x, y},
+              readCaptured: const {},
+              captured: const {},
+            ),
+          ),
+          isEmpty,
+        );
+      });
+
+      test('node visited more than once', () {
+        node('N');
+        node('N');
+        expect(
+          () =>
+              checker.checkNodes((_) => emptySets, expectedAnywhere: emptySets),
+          throwsStateError,
+        );
+      });
+
+      test('closure visited more than once', () {
+        closure('C');
+        closure('C');
+        expect(
+          () =>
+              checker.checkNodes((_) => emptySets, expectedAnywhere: emptySets),
+          throwsStateError,
+        );
+      });
+
+      test('describe', () {
+        checker.nodeBegin();
+        checker.read(x, offset: 10);
+        checker.nodeEnd('N', description: 'node N', offset: 5);
+        var mismatches = checker.checkNodes(
+          (_) => (
+            read: {y},
+            written: const {},
+            readCaptured: const {},
+            captured: const {},
+          ),
+          expectedAnywhere: (
+            read: const {},
+            written: {z},
+            readCaptured: const {},
+            captured: const {},
+          ),
+        );
+        String describe(PrePassMismatch<String> mismatch) =>
+            mismatch.describe(describeVariable: (key) => 'v${key.index}');
+        expect(mismatches.map(describe), [
+          'read disagrees with flow analysis for the node at offset 5 '
+              '(node N):\n'
+              '  missing (unsound): v0 (first visited at offset 10)\n'
+              '  extra (imprecise): v1',
+          'anywhere.read disagrees with flow analysis:\n'
+              '  missing (unsound): v0 (first visited at offset 10)',
+          'anywhere.written disagrees with flow analysis:\n'
+              '  extra (imprecise): v2',
+        ]);
+      });
+    });
+
+    group('asserts:', () {
+      test('nodeEnd for a closure', () {
+        checker.closureBegin('C');
+        expect(() => checker.nodeEnd('N'), throwsA(isA<AssertionError>()));
+      });
+
+      test('closureEnd for a node', () {
+        checker.nodeBegin();
+        expect(() => checker.closureEnd(), throwsA(isA<AssertionError>()));
+      });
+
+      test('checkNodes with an unterminated node', () {
+        checker.nodeBegin();
+        expect(
+          () =>
+              checker.checkNodes((_) => emptySets, expectedAnywhere: emptySets),
+          throwsA(isA<AssertionError>()),
+        );
+      });
+    }, skip: _assertionsEnabled ? false : 'Assertions are disabled');
+  });
+}
+
+bool get _assertionsEnabled {
+  bool enabled = false;
+  assert(enabled = true);
+  return enabled;
 }
