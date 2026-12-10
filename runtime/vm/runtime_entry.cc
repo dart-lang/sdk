@@ -6438,21 +6438,12 @@ DEFINE_LEAF_RUNTIME_ENTRY(PropagateError,
                           DLRT_PropagateError);
 
 DEFINE_RUNTIME_ENTRY(InitializeSharedField, 1) {
-  // Running the initializer means running arbitrary Dart code that might yield
-  // to a reload safepoint or have its active mutator slot stolen. Make sure we
-  // likewise yield while waiting for the lock to avoid the holder of the lock
-  // being blocked on locker-waiters for reload or a mutator slot.
-  ReloadableStealableWriteRwLocker locker(
-      thread, thread->isolate_group()->shared_field_initializer_rwlock());
   const Field& field = Field::CheckedHandle(zone, arguments.ArgAt(0));
-  Object& result = Object::Handle(zone, field.StaticValue());
-  if (result.ptr() == Object::sentinel().ptr()) {
-    // Haven't lost a race to set the initial value.
-    result = field.InitializeStatic();
-    ThrowIfError(result);
-    result = field.StaticValue();
-    ASSERT(result.ptr() != Object::sentinel().ptr());
-  }
+  ASSERT(field.is_shared());
+  Object& result = Object::Handle(zone, field.InitializeStatic());
+  ThrowIfError(result);
+  result = field.StaticValue();
+  ASSERT(result.ptr() != Object::sentinel().ptr());
   arguments.SetReturn(result);
 }
 
