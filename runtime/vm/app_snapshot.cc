@@ -2372,7 +2372,6 @@ class LibrarySerializationCluster : public SerializationCluster {
       AutoTraceObjectName(lib, lib->untag()->url());
       WriteFromTo(lib);
       s->Write<int32_t>(lib->untag()->index_);
-      s->Write<uint16_t>(lib->untag()->num_imports_);
       s->Write<int8_t>(lib->untag()->load_state_);
       s->Write<uint8_t>(lib->untag()->flags_);
       if (s->kind() != Snapshot::kFullAOT) {
@@ -2407,73 +2406,12 @@ class LibraryDeserializationCluster : public DeserializationCluster {
       lib->untag()->native_entry_symbol_resolver_ = nullptr;
       lib->untag()->ffi_native_resolver_ = nullptr;
       lib->untag()->index_ = d.Read<int32_t>();
-      lib->untag()->num_imports_ = d.Read<uint16_t>();
       lib->untag()->load_state_ = d.Read<int8_t>();
       lib->untag()->flags_ = d.Read<uint8_t>();
 #if !defined(DART_PRECOMPILED_RUNTIME)
       ASSERT(d_->kind() != Snapshot::kFullAOT);
       lib->untag()->kernel_library_index_ = d.Read<uint32_t>();
 #endif
-    }
-  }
-};
-
-#if !defined(DART_PRECOMPILED_RUNTIME)
-class NamespaceSerializationCluster : public SerializationCluster {
- public:
-  NamespaceSerializationCluster()
-      : SerializationCluster("Namespace",
-                             kNamespaceCid,
-                             compiler::target::Namespace::InstanceSize()) {}
-  ~NamespaceSerializationCluster() {}
-
-  void Trace(Serializer* s, ObjectPtr object) {
-    NamespacePtr ns = Namespace::RawCast(object);
-    objects_.Add(ns);
-    PushFromTo(ns);
-  }
-
-  void WriteAlloc(Serializer* s) {
-    const intptr_t count = objects_.length();
-    s->WriteUnsigned(count);
-    for (intptr_t i = 0; i < count; i++) {
-      NamespacePtr ns = objects_[i];
-      s->AssignRef(ns);
-    }
-  }
-
-  void WriteFill(Serializer* s) {
-    const intptr_t count = objects_.length();
-    for (intptr_t i = 0; i < count; i++) {
-      NamespacePtr ns = objects_[i];
-      AutoTraceObject(ns);
-      WriteFromTo(ns);
-    }
-  }
-
- private:
-  GrowableArray<NamespacePtr> objects_;
-};
-#endif  // !DART_PRECOMPILED_RUNTIME
-
-class NamespaceDeserializationCluster : public DeserializationCluster {
- public:
-  NamespaceDeserializationCluster() : DeserializationCluster("Namespace") {}
-  ~NamespaceDeserializationCluster() {}
-
-  void ReadAlloc(Deserializer* d) override {
-    ReadAllocFixedSize(d, Namespace::InstanceSize());
-  }
-
-  void ReadFill(Deserializer* d_) override {
-    Deserializer::Local d(d_);
-
-    ASSERT(!is_canonical());  // Never canonical.
-    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
-      NamespacePtr ns = static_cast<NamespacePtr>(d.Ref(id));
-      Deserializer::InitializeHeader(ns, kNamespaceCid,
-                                     Namespace::InstanceSize());
-      d.ReadFromTo(ns);
     }
   }
 };
@@ -4989,53 +4927,53 @@ class InstanceDeserializationCluster
 };
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
-class LibraryPrefixSerializationCluster : public SerializationCluster {
+class LibraryDependencySerializationCluster : public SerializationCluster {
  public:
-  LibraryPrefixSerializationCluster()
-      : SerializationCluster("LibraryPrefix",
-                             kLibraryPrefixCid,
-                             compiler::target::LibraryPrefix::InstanceSize()) {}
-  ~LibraryPrefixSerializationCluster() {}
+  LibraryDependencySerializationCluster()
+      : SerializationCluster(
+            "LibraryDependency",
+            kLibraryDependencyCid,
+            compiler::target::LibraryDependency::InstanceSize()) {}
+  ~LibraryDependencySerializationCluster() {}
 
   void Trace(Serializer* s, ObjectPtr object) {
-    LibraryPrefixPtr prefix = LibraryPrefix::RawCast(object);
-    objects_.Add(prefix);
-    PushFromTo(prefix);
+    LibraryDependencyPtr dep = LibraryDependency::RawCast(object);
+    objects_.Add(dep);
+    PushFromTo(dep);
   }
 
   void WriteAlloc(Serializer* s) {
     const intptr_t count = objects_.length();
     s->WriteUnsigned(count);
     for (intptr_t i = 0; i < count; i++) {
-      LibraryPrefixPtr prefix = objects_[i];
-      s->AssignRef(prefix);
+      LibraryDependencyPtr dep = objects_[i];
+      s->AssignRef(dep);
     }
   }
 
   void WriteFill(Serializer* s) {
     const intptr_t count = objects_.length();
     for (intptr_t i = 0; i < count; i++) {
-      LibraryPrefixPtr prefix = objects_[i];
-      AutoTraceObject(prefix);
-      WriteFromTo(prefix);
-      s->Write<uint16_t>(prefix->untag()->num_imports_);
-      s->Write<bool>(prefix->untag()->is_deferred_load_);
+      LibraryDependencyPtr dep = objects_[i];
+      AutoTraceObject(dep);
+      WriteFromTo(dep);
+      s->Write<uint8_t>(dep->untag()->flags_);
     }
   }
 
  private:
-  GrowableArray<LibraryPrefixPtr> objects_;
+  GrowableArray<LibraryDependencyPtr> objects_;
 };
 #endif  // !DART_PRECOMPILED_RUNTIME
 
-class LibraryPrefixDeserializationCluster : public DeserializationCluster {
+class LibraryDependencyDeserializationCluster : public DeserializationCluster {
  public:
-  LibraryPrefixDeserializationCluster()
-      : DeserializationCluster("LibraryPrefix") {}
-  ~LibraryPrefixDeserializationCluster() {}
+  LibraryDependencyDeserializationCluster()
+      : DeserializationCluster("LibraryDependency") {}
+  ~LibraryDependencyDeserializationCluster() {}
 
   void ReadAlloc(Deserializer* d) override {
-    ReadAllocFixedSize(d, LibraryPrefix::InstanceSize());
+    ReadAllocFixedSize(d, LibraryDependency::InstanceSize());
   }
 
   void ReadFill(Deserializer* d_) override {
@@ -5043,12 +4981,11 @@ class LibraryPrefixDeserializationCluster : public DeserializationCluster {
 
     ASSERT(!is_canonical());  // Never canonical.
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
-      LibraryPrefixPtr prefix = static_cast<LibraryPrefixPtr>(d.Ref(id));
-      Deserializer::InitializeHeader(prefix, kLibraryPrefixCid,
-                                     LibraryPrefix::InstanceSize());
-      d.ReadFromTo(prefix);
-      prefix->untag()->num_imports_ = d.Read<uint16_t>();
-      prefix->untag()->is_deferred_load_ = d.Read<bool>();
+      LibraryDependencyPtr dep = static_cast<LibraryDependencyPtr>(d.Ref(id));
+      Deserializer::InitializeHeader(dep, kLibraryDependencyCid,
+                                     LibraryDependency::InstanceSize());
+      d.ReadFromTo(dep);
+      dep->untag()->flags_ = d.Read<uint8_t>();
     }
   }
 };
@@ -8310,8 +8247,6 @@ SerializationCluster* Serializer::NewClusterForClass(intptr_t cid,
       return new (Z) ScriptSerializationCluster();
     case kLibraryCid:
       return new (Z) LibrarySerializationCluster();
-    case kNamespaceCid:
-      return new (Z) NamespaceSerializationCluster();
     case kKernelProgramInfoCid:
       return new (Z) KernelProgramInfoSerializationCluster();
     case kCodeCid:
@@ -8356,8 +8291,8 @@ SerializationCluster* Serializer::NewClusterForClass(intptr_t cid,
       return new (Z) UnhandledExceptionSerializationCluster();
     case kUnwindErrorCid:
       return new (Z) UnwindErrorSerializationCluster();
-    case kLibraryPrefixCid:
-      return new (Z) LibraryPrefixSerializationCluster();
+    case kLibraryDependencyCid:
+      return new (Z) LibraryDependencySerializationCluster();
     case kTypeCid:
       return new (Z) TypeSerializationCluster(is_canonical, is_deeply_immutable,
                                               cluster_represents_canonical_set);
@@ -9532,10 +9467,6 @@ DeserializationCluster* Deserializer::ReadCluster() {
       ASSERT(!is_canonical);
       ASSERT(!is_deeply_immutable);
       return new (Z) LibraryDeserializationCluster();
-    case kNamespaceCid:
-      ASSERT(!is_canonical);
-      ASSERT(!is_deeply_immutable);
-      return new (Z) NamespaceDeserializationCluster();
 #if !defined(DART_PRECOMPILED_RUNTIME)
     case kKernelProgramInfoCid:
       ASSERT(!is_canonical);
@@ -9624,10 +9555,10 @@ DeserializationCluster* Deserializer::ReadCluster() {
       ASSERT(!is_canonical);
       ASSERT(!is_deeply_immutable);
       return new (Z) UnwindErrorDeserializationCluster();
-    case kLibraryPrefixCid:
+    case kLibraryDependencyCid:
       ASSERT(!is_canonical);
       ASSERT(!is_deeply_immutable);
-      return new (Z) LibraryPrefixDeserializationCluster();
+      return new (Z) LibraryDependencyDeserializationCluster();
     case kTypeCid:
       ASSERT(is_deeply_immutable);
       return new (Z)

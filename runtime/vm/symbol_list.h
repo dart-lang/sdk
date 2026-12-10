@@ -204,7 +204,7 @@ namespace dart {
   V(Length, "length")                                                          \
   V(LessEqualOperator, "<=")                                                   \
   V(LibraryClass, "Library")                                                   \
-  V(LibraryPrefix, "LibraryPrefix")                                            \
+  V(LibraryDependency, "LibraryDependency")                                    \
   V(List, "List")                                                              \
   V(ListFactory, "List.")                                                      \
   V(ListFilledFactory, "List.filled")                                          \
@@ -219,7 +219,6 @@ namespace dart {
   V(MonomorphicSmiableCall, "MonomorphicSmiableCall")                          \
   V(MoveNext, "moveNext")                                                      \
   V(Mutex, "Mutex")                                                            \
-  V(Namespace, "Namespace")                                                    \
   V(NativeFieldWrapperClass1, "NativeFieldWrapperClass1")                      \
   V(Never, "Never")                                                            \
   V(NoSuchMethod, "noSuchMethod")                                              \
@@ -372,9 +371,9 @@ namespace dart {
   V(_Int8List, "_Int8List")                                                    \
   V(_IntegerImplementation, "_IntegerImplementation")                          \
   V(_IsolateMirror, "_IsolateMirror")                                          \
+  V(_LibraryDependency, "_LibraryDependency")                                  \
   V(_LibraryDependencyMirror, "_LibraryDependencyMirror")                      \
   V(_LibraryMirror, "_LibraryMirror")                                          \
-  V(_LibraryPrefix, "_LibraryPrefix")                                          \
   V(_List, "_List")                                                            \
   V(_ListFactory, "_List.")                                                    \
   V(_ListFilledFactory, "_List.filled")                                        \

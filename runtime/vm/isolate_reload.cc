@@ -1202,10 +1202,9 @@ void IsolateGroupReloadContext::BuildModifiedLibrariesClosure(
   for (intptr_t i = 0; i < num_libs; i++) {
     (*imported_by)[i] = new (zone_) ZoneGrowableArray<intptr_t>(zone_, 0);
   }
-  Array& ports = Array::Handle();
-  Namespace& ns = Namespace::Handle();
+  Array& deps = Array::Handle();
+  LibraryDependency& dep = LibraryDependency::Handle();
   Library& target = Library::Handle();
-  String& target_url = String::Handle();
 
   for (intptr_t lib_idx = 0; lib_idx < num_libs; lib_idx++) {
     lib ^= libs.At(lib_idx);
@@ -1215,43 +1214,14 @@ void IsolateGroupReloadContext::BuildModifiedLibrariesClosure(
       continue;
     }
 
-    // Add imports to the import-by graph.
-    ports = lib.imports();
-    for (intptr_t import_idx = 0; import_idx < ports.Length(); import_idx++) {
-      ns ^= ports.At(import_idx);
-      if (!ns.IsNull()) {
-        target = ns.target();
-        target_url = target.url();
-        (*imported_by)[target.index()]->Add(lib.index());
-      }
-    }
-
-    // Add exports to the import-by graph.
-    ports = lib.exports();
-    for (intptr_t export_idx = 0; export_idx < ports.Length(); export_idx++) {
-      ns ^= ports.At(export_idx);
-      if (!ns.IsNull()) {
-        target = ns.target();
-        (*imported_by)[target.index()]->Add(lib.index());
-      }
-    }
-
-    // Add prefixed imports to the import-by graph.
-    DictionaryIterator entries(lib);
-    Object& entry = Object::Handle();
-    LibraryPrefix& prefix = LibraryPrefix::Handle();
-    while (entries.HasNext()) {
-      entry = entries.GetNext();
-      if (entry.IsLibraryPrefix()) {
-        prefix ^= entry.ptr();
-        ports = prefix.imports();
-        for (intptr_t import_idx = 0; import_idx < ports.Length();
-             import_idx++) {
-          ns ^= ports.At(import_idx);
-          if (!ns.IsNull()) {
-            target = ns.target();
-            (*imported_by)[target.index()]->Add(lib.index());
-          }
+    // Add imports and exports to the import-by graph.
+    deps = lib.dependencies();
+    if (!deps.IsNull()) {
+      for (intptr_t dep_idx = 0, n = deps.Length(); dep_idx < n; dep_idx++) {
+        dep ^= deps.At(dep_idx);
+        if (!dep.IsNull()) {
+          target = dep.target();
+          (*imported_by)[target.index()]->Add(lib.index());
         }
       }
     }

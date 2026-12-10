@@ -1222,10 +1222,10 @@ void Precompiler::AddConstObject(const class Instance& instance) {
     return;
   }
 
-  if (instance.IsLibraryPrefix()) {
-    const LibraryPrefix& prefix = LibraryPrefix::Cast(instance);
-    ASSERT(prefix.is_deferred_load());
-    const Library& target = Library::Handle(Z, prefix.GetLibrary(0));
+  if (instance.IsLibraryDependency()) {
+    const LibraryDependency& dep = LibraryDependency::Cast(instance);
+    ASSERT(dep.is_deferred());
+    const Library& target = Library::Handle(Z, dep.target());
     cls = target.toplevel_class();
     if (!classes_to_retain_.HasKey(&cls)) {
       classes_to_retain_.Insert(&Class::ZoneHandle(Z, cls.ptr()));
@@ -2762,8 +2762,6 @@ void Precompiler::DropLibraryEntries() {
           used++;
           continue;
         }
-      } else if (entry.IsLibraryPrefix()) {
-        // Always drop.
       } else {
         FATAL("Unexpected library entry: %s", entry.ToCString());
       }

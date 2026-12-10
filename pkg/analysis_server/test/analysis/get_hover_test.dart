@@ -2103,6 +2103,7 @@ typedef A = Map<int, String>;
 
   Future<void> test_simpleIdentifier_typedef_legacy() async {
     newFile(testFilePath, '''
+// @dart = 3.14
 typedef void A(int a);
 ''');
     var hover = await prepareHover('A');

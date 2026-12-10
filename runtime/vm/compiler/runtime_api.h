@@ -946,12 +946,6 @@ class Library : public AllStatic {
   FINAL_CLASS();
 };
 
-class Namespace : public AllStatic {
- public:
-  static word InstanceSize();
-  FINAL_CLASS();
-};
-
 class KernelProgramInfo : public AllStatic {
  public:
   static word InstanceSize();
@@ -1073,7 +1067,7 @@ class TypeParameter : public AllStatic {
   static word index_offset();
 };
 
-class LibraryPrefix : public AllStatic {
+class LibraryDependency : public AllStatic {
  public:
   static word InstanceSize();
   FINAL_CLASS();

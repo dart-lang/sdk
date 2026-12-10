@@ -247,36 +247,36 @@ DEFINE_NATIVE_ENTRY(Type_equality, 0, 2) {
   return Bool::Get(type.IsEquivalent(other, TypeEquality::kSyntactical)).ptr();
 }
 
-DEFINE_NATIVE_ENTRY(LibraryPrefix_isLoaded, 0, 1) {
+DEFINE_NATIVE_ENTRY(LibraryDependency_isLoaded, 0, 1) {
   if (isolate == nullptr) {
     ThrowCantRunWithoutIsolateError();
     UNREACHABLE();
   }
-  const LibraryPrefix& prefix =
-      LibraryPrefix::CheckedHandle(zone, arguments->NativeArgAt(0));
-  return Bool::Get(isolate->IsPrefixLoaded(prefix)).ptr();
+  const LibraryDependency& dep =
+      LibraryDependency::CheckedHandle(zone, arguments->NativeArgAt(0));
+  return Bool::Get(isolate->IsPrefixLoaded(dep)).ptr();
 }
 
-DEFINE_NATIVE_ENTRY(LibraryPrefix_setLoaded, 0, 1) {
+DEFINE_NATIVE_ENTRY(LibraryDependency_setLoaded, 0, 1) {
   if (isolate == nullptr) {
     ThrowCantRunWithoutIsolateError();
     UNREACHABLE();
   }
-  const LibraryPrefix& prefix =
-      LibraryPrefix::CheckedHandle(zone, arguments->NativeArgAt(0));
-  isolate->SetPrefixIsLoaded(prefix);
+  const LibraryDependency& dep =
+      LibraryDependency::CheckedHandle(zone, arguments->NativeArgAt(0));
+  isolate->SetPrefixIsLoaded(dep);
   return Instance::null();
 }
 
-DEFINE_NATIVE_ENTRY(LibraryPrefix_loadingUnit, 0, 1) {
-  const LibraryPrefix& prefix =
-      LibraryPrefix::CheckedHandle(zone, arguments->NativeArgAt(0));
-  const Library& target = Library::Handle(zone, prefix.GetLibrary(0));
+DEFINE_NATIVE_ENTRY(LibraryDependency_loadingUnit, 0, 1) {
+  const LibraryDependency& dep =
+      LibraryDependency::CheckedHandle(zone, arguments->NativeArgAt(0));
+  const Library& target = Library::Handle(zone, dep.target());
   const LoadingUnit& unit = LoadingUnit::Handle(zone, target.loading_unit());
   return Smi::New(unit.IsNull() ? LoadingUnit::kIllegalId : unit.id());
 }
 
-DEFINE_NATIVE_ENTRY(LibraryPrefix_issueLoad, 0, 1) {
+DEFINE_NATIVE_ENTRY(LibraryDependency_issueLoad, 0, 1) {
   const Smi& id = Smi::CheckedHandle(zone, arguments->NativeArgAt(0));
   auto isolate_group = thread->isolate_group();
   Array& units =

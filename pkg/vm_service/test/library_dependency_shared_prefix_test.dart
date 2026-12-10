@@ -25,12 +25,15 @@ void main([args = const <String>[]]) =>
       );
       final lib = await service.getObject(isolate.id!, libRef.id!) as Library;
 
-      final prefixed = <String, String>{
+      final prefixed = <String, (String, bool)>{
         for (final dep in lib.dependencies!)
           if (dep.prefix case final prefix? when prefix.isNotEmpty)
-            dep.target!.name!: prefix,
+            dep.target!.name!: (prefix, dep.isDeferred!),
       };
-      expect(prefixed, {'dart.collection': 'l', 'dart.math': 'l'});
+      expect(prefixed, {
+        'dart.collection': ('l', false),
+        'dart.math': ('l', true),
+      });
     }).run(
       testeeMain: testee_lib.main,
       extraArgs: ['--enable-experiment=enhanced-parts'],

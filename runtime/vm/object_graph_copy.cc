@@ -58,14 +58,13 @@
   V(KernelProgramInfo)                                                         \
   V(LanguageError)                                                             \
   V(Library)                                                                   \
-  V(LibraryPrefix)                                                             \
+  V(LibraryDependency)                                                         \
   V(LoadingUnit)                                                               \
   V(LocalVarDescriptors)                                                       \
   V(MegamorphicCache)                                                          \
   V(Mint)                                                                      \
   V(MirrorReference)                                                           \
   V(MonomorphicSmiableCall)                                                    \
-  V(Namespace)                                                                 \
   V(NativeFinalizer)                                                           \
   V(Number)                                                                    \
   V(ObjectPool)                                                                \

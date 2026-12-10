@@ -4,27 +4,27 @@
 
 part of "core_patch.dart";
 
-// This type corresponds to the VM-internal class LibraryPrefix.
+// This type corresponds to the VM-internal class LibraryDependency.
 @pragma("vm:entry-point")
-class _LibraryPrefix {
-  factory _LibraryPrefix._uninstantiable() {
+class _LibraryDependency {
+  factory _LibraryDependency._uninstantiable() {
     throw "Unreachable";
   }
 
-  @pragma("vm:external-name", "LibraryPrefix_isLoaded")
+  @pragma("vm:external-name", "LibraryDependency_isLoaded")
   external bool _isLoaded();
-  @pragma("vm:external-name", "LibraryPrefix_setLoaded")
+  @pragma("vm:external-name", "LibraryDependency_setLoaded")
   external void _setLoaded();
-  @pragma("vm:external-name", "LibraryPrefix_loadingUnit")
+  @pragma("vm:external-name", "LibraryDependency_loadingUnit")
   external Object _loadingUnit();
-  @pragma("vm:external-name", "LibraryPrefix_issueLoad")
+  @pragma("vm:external-name", "LibraryDependency_issueLoad")
   external static void _issueLoad(Object unit);
 
   static final _loads = Map<Object, Completer<void>>();
 }
 
 class _DeferredNotLoadedError extends Error implements NoSuchMethodError {
-  final _LibraryPrefix prefix;
+  final _LibraryDependency prefix;
 
   _DeferredNotLoadedError(this.prefix);
 
@@ -43,16 +43,16 @@ class _DeferredNotLoadedError extends Error implements NoSuchMethodError {
 
 @pragma("vm:entry-point")
 void _completeLoads(Object unit, String? errorMessage, bool transientError) {
-  Completer<void>? load = _LibraryPrefix._loads[unit];
+  Completer<void>? load = _LibraryDependency._loads[unit];
   if (load == null) {
     // Embedder loaded even though prefix.loadLibrary() wasn't called.
-    _LibraryPrefix._loads[unit] = load = Completer<void>();
+    _LibraryDependency._loads[unit] = load = Completer<void>();
   }
   if (errorMessage == null) {
     load.complete(null);
   } else {
     if (transientError) {
-      _LibraryPrefix._loads.remove(unit);
+      _LibraryDependency._loads.remove(unit);
     }
     load.completeError(DeferredLoadException(errorMessage));
   }
@@ -60,17 +60,17 @@ void _completeLoads(Object unit, String? errorMessage, bool transientError) {
 
 @pragma("vm:entry-point")
 @pragma("vm:never-inline") // Don't duplicate prefix checking code.
-Future<void> _loadLibrary(_LibraryPrefix prefix) async {
+Future<void> _loadLibrary(_LibraryDependency prefix) async {
   if (!prefix._isLoaded()) {
     Object unit = prefix._loadingUnit();
     // Don't issue a load request for the root unit. A deferred prefix can
     // point to a library in the root unit if there is also an immediate import
     // of that library.
     if (unit != 1) {
-      Completer<void>? load = _LibraryPrefix._loads[unit];
+      Completer<void>? load = _LibraryDependency._loads[unit];
       if (load == null) {
-        _LibraryPrefix._loads[unit] = load = Completer<void>();
-        _LibraryPrefix._issueLoad(unit);
+        _LibraryDependency._loads[unit] = load = Completer<void>();
+        _LibraryDependency._issueLoad(unit);
       }
       await load.future;
     }
@@ -85,7 +85,7 @@ Future<void> _loadLibrary(_LibraryPrefix prefix) async {
 
 @pragma("vm:entry-point")
 @pragma("vm:never-inline") // Don't duplicate prefix checking code.
-void _checkLoaded(_LibraryPrefix prefix) {
+void _checkLoaded(_LibraryDependency prefix) {
   if (!prefix._isLoaded()) {
     throw _DeferredNotLoadedError(prefix);
   }

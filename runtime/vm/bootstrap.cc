@@ -199,7 +199,7 @@ ErrorPtr Bootstrap::DoBootstrapping(const uint8_t* kernel_buffer,
     lib = isolate_group->object_store()->bootstrap_library(id);
     ASSERT(lib.ptr() == Library::LookupLibrary(thread, uri));
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(uri, false);
+      lib = Library::New(uri);
       lib.SetLoadRequested();
       lib.Register(thread);
       isolate_group->object_store()->set_bootstrap_library(id, lib);

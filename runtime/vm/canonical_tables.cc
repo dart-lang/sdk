@@ -71,8 +71,8 @@ uword MetadataMapTraits::Hash(const Object& key) {
                          Hash(Object::Handle(Field::Cast(key).Owner())));
   } else if (key.IsTypeParameter()) {
     return TypeParameter::Cast(key).Hash();
-  } else if (key.IsNamespace()) {
-    return Hash(Library::Handle(Namespace::Cast(key).target()));
+  } else if (key.IsLibraryDependency()) {
+    return Hash(Library::Handle(LibraryDependency::Cast(key).target()));
   }
   UNREACHABLE();
 }

@@ -1337,9 +1337,10 @@ ConstantInstr::ConstantInstr(const Object& value,
     // represented as TypedData, and so those values are also neither immutable
     // (as there are no immutable TypedData values) or canonical.
     //
-    // LibraryPrefixes are also never canonicalized since their equality is
+    // LibraryDependencies are also never canonicalized since their equality is
     // their identity.
-    ASSERT(value.IsArray() || value.IsTypedData() || value.IsLibraryPrefix());
+    ASSERT(value.IsArray() || value.IsTypedData() ||
+           value.IsLibraryDependency());
   }
 #endif
 }

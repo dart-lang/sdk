@@ -585,14 +585,13 @@
   SIZEOF(KernelProgramInfo, InstanceSize, UntaggedKernelProgramInfo)           \
   SIZEOF(LanguageError, InstanceSize, UntaggedLanguageError)                   \
   SIZEOF(Library, InstanceSize, UntaggedLibrary)                               \
-  SIZEOF(LibraryPrefix, InstanceSize, UntaggedLibraryPrefix)                   \
+  SIZEOF(LibraryDependency, InstanceSize, UntaggedLibraryDependency)           \
   SIZEOF(LinkedHashBase, InstanceSize, UntaggedLinkedHashBase)                 \
   SIZEOF(LocalHandle, InstanceSize, LocalHandle)                               \
   SIZEOF(MegamorphicCache, InstanceSize, UntaggedMegamorphicCache)             \
   SIZEOF(Mint, InstanceSize, UntaggedMint)                                     \
   SIZEOF(MirrorReference, InstanceSize, UntaggedMirrorReference)               \
   SIZEOF(MonomorphicSmiableCall, InstanceSize, UntaggedMonomorphicSmiableCall) \
-  SIZEOF(Namespace, InstanceSize, UntaggedNamespace)                           \
   SIZEOF(NativeArguments, StructSize, NativeArguments)                         \
   SIZEOF(Number, InstanceSize, UntaggedNumber)                                 \
   SIZEOF(Object, InstanceSize, UntaggedObject)                                 \

@@ -1906,10 +1906,7 @@ class UntaggedLibrary : public UntaggedObject {
   COMPRESSED_POINTER_FIELD(ClassPtr, toplevel_class)
   COMPRESSED_POINTER_FIELD(GrowableObjectArrayPtr, used_scripts)
   COMPRESSED_POINTER_FIELD(LoadingUnitPtr, loading_unit)
-  // List of Namespaces imported without prefix.
-  COMPRESSED_POINTER_FIELD(ArrayPtr, imports)
-  // List of re-exported Namespaces.
-  COMPRESSED_POINTER_FIELD(ArrayPtr, exports)
+  // List of LibraryDependency objects representing imports and exports.
   COMPRESSED_POINTER_FIELD(ArrayPtr, dependencies)
 #if !defined(DART_PRECOMPILED_RUNTIME)
   COMPRESSED_POINTER_FIELD(KernelProgramInfoPtr, kernel_program_info)
@@ -1917,7 +1914,7 @@ class UntaggedLibrary : public UntaggedObject {
   CompressedObjectPtr* to_snapshot(Snapshot::Kind kind) {
     switch (kind) {
       case Snapshot::kFullAOT:
-        return reinterpret_cast<CompressedObjectPtr*>(&exports_);
+        return reinterpret_cast<CompressedObjectPtr*>(&loading_unit_);
       case Snapshot::kFull:
       case Snapshot::kFullJIT:
 #if !defined(DART_PRECOMPILED_RUNTIME)
@@ -1941,10 +1938,9 @@ class UntaggedLibrary : public UntaggedObject {
   Dart_NativeEntrySymbol native_entry_symbol_resolver_;
   Dart_FfiNativeResolver ffi_native_resolver_;
 
-  classid_t index_;       // Library id number.
-  uint16_t num_imports_;  // Number of entries in imports_.
-  int8_t load_state_;     // Of type LibraryState.
-  uint8_t flags_;         // Container for encoded Library BitFields below.
+  classid_t index_;    // Library id number.
+  int8_t load_state_;  // Of type LibraryState.
+  uint8_t flags_;      // Container for encoded Library BitFields below.
 
   using DartSchemeBit = BitField<decltype(flags_), bool>;
   // True if debugger can stop in library.
@@ -1959,34 +1955,6 @@ class UntaggedLibrary : public UntaggedObject {
   friend class Isolate;
   friend class module_snapshot::LibraryDeserializationCluster;
   friend class module_snapshot::FunctionDeserializationCluster;
-};
-
-class UntaggedNamespace : public UntaggedObject {
-  RAW_HEAP_OBJECT_IMPLEMENTATION(Namespace);
-
-  // library with name dictionary.
-  COMPRESSED_POINTER_FIELD(LibraryPtr, target)
-  VISIT_FROM(target)
-  // list of names that are exported.
-  COMPRESSED_POINTER_FIELD(ArrayPtr, show_names)
-  // list of names that are hidden.
-  COMPRESSED_POINTER_FIELD(ArrayPtr, hide_names)
-  COMPRESSED_POINTER_FIELD(LibraryPtr, owner)
-  VISIT_TO(owner)
-  CompressedObjectPtr* to_snapshot(Snapshot::Kind kind) {
-    switch (kind) {
-      case Snapshot::kFullAOT:
-        return reinterpret_cast<CompressedObjectPtr*>(&target_);
-      case Snapshot::kFull:
-      case Snapshot::kFullJIT:
-        return reinterpret_cast<CompressedObjectPtr*>(&owner_);
-      case Snapshot::kModule:
-      case Snapshot::kInvalid:
-        break;
-    }
-    UNREACHABLE();
-    return nullptr;
-  }
 };
 
 // Contains information about a kernel [Component].
@@ -2978,24 +2946,29 @@ class UntaggedInstance : public UntaggedObject {
 #endif
 };
 
-class UntaggedLibraryPrefix : public UntaggedInstance {
-  RAW_HEAP_OBJECT_IMPLEMENTATION(LibraryPrefix);
+class UntaggedLibraryDependency : public UntaggedInstance {
+  RAW_HEAP_OBJECT_IMPLEMENTATION(LibraryDependency);
 
-  // Library prefix name.
-  COMPRESSED_POINTER_FIELD(StringPtr, name)
-  VISIT_FROM(name)
-  // Libraries imported with this prefix.
-  COMPRESSED_POINTER_FIELD(ArrayPtr, imports)
-  // Library which declares this prefix.
-  COMPRESSED_POINTER_FIELD(LibraryPtr, importer)
-  VISIT_TO(importer)
+  // Target library being imported or exported.
+  COMPRESSED_POINTER_FIELD(LibraryPtr, target)
+  VISIT_FROM(target)
+  // Prefix name for prefixed imports, or null for unprefixed imports/exports.
+  COMPRESSED_POINTER_FIELD(StringPtr, prefix_name)
+  // Library which declares this dependency.
+  COMPRESSED_POINTER_FIELD(LibraryPtr, owner)
+  // List of explicitly shown names, or null.
+  COMPRESSED_POINTER_FIELD(ArrayPtr, show_names)
+  // List of explicitly hidden names, or null.
+  COMPRESSED_POINTER_FIELD(ArrayPtr, hide_names)
+  VISIT_TO(hide_names)
+
   CompressedObjectPtr* to_snapshot(Snapshot::Kind kind) {
     switch (kind) {
       case Snapshot::kFullAOT:
-        return reinterpret_cast<CompressedObjectPtr*>(&imports_);
+        return reinterpret_cast<CompressedObjectPtr*>(&prefix_name_);
       case Snapshot::kFull:
       case Snapshot::kFullJIT:
-        return reinterpret_cast<CompressedObjectPtr*>(&importer_);
+        return reinterpret_cast<CompressedObjectPtr*>(&hide_names_);
       case Snapshot::kModule:
       case Snapshot::kInvalid:
         break;
@@ -3003,8 +2976,11 @@ class UntaggedLibraryPrefix : public UntaggedInstance {
     UNREACHABLE();
     return nullptr;
   }
-  uint16_t num_imports_;  // Number of library entries in libraries_.
-  bool is_deferred_load_;
+
+  uint8_t flags_;
+
+  using ExportBit = BitField<decltype(flags_), bool>;
+  using DeferredBit = BitField<decltype(flags_), bool, ExportBit::kNextBit>;
 };
 
 class UntaggedTypeArguments : public UntaggedInstance {

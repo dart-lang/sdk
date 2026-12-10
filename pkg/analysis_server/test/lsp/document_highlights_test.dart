@@ -2106,6 +2106,16 @@ typedef /*[0*/TD/*0]*/ = String;
     );
   }
 
+  Future<void> test_typeAlias_generic_function() async {
+    await _testMarkedContent(
+      '''
+typedef /*[0*/myFunc/*0]*/ = void Function();
+/*[1*/myFunc/*1]*/? f;
+''',
+      kinds: {0: .Write, 1: .Read},
+    );
+  }
+
   Future<void> test_typeParameter_class() async {
     await _testMarkedContent(
       '''

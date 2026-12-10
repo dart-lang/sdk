@@ -61,14 +61,8 @@ namespace dart {
   F(Library, toplevel_class_)                                                  \
   F(Library, used_scripts_)                                                    \
   F(Library, loading_unit_)                                                    \
-  F(Library, imports_)                                                         \
-  F(Library, exports_)                                                         \
   F(Library, dependencies_)                                                    \
   F(Library, loaded_scripts_)                                                  \
-  F(Namespace, target_)                                                        \
-  F(Namespace, show_names_)                                                    \
-  F(Namespace, hide_names_)                                                    \
-  F(Namespace, owner_)                                                         \
   F(KernelProgramInfo, kernel_component_)                                      \
   F(KernelProgramInfo, string_offsets_)                                        \
   F(KernelProgramInfo, string_data_)                                           \
@@ -127,9 +121,11 @@ namespace dart {
   F(UnhandledException, exception_)                                            \
   F(UnhandledException, stacktrace_)                                           \
   F(UnwindError, message_)                                                     \
-  F(LibraryPrefix, name_)                                                      \
-  F(LibraryPrefix, importer_)                                                  \
-  F(LibraryPrefix, imports_)                                                   \
+  F(LibraryDependency, target_)                                                \
+  F(LibraryDependency, prefix_name_)                                           \
+  F(LibraryDependency, owner_)                                                 \
+  F(LibraryDependency, show_names_)                                            \
+  F(LibraryDependency, hide_names_)                                            \
   F(TypeArguments, instantiations_)                                            \
   F(TypeArguments, length_)                                                    \
   F(TypeArguments, hash_)                                                      \
