@@ -248,4 +248,108 @@ TryStatement
         rightBracket: }
 ''');
   }
+
+  test_catch_withType_annotationInType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A(int _);
+}
+
+void f() {
+  try {} on (@A(0) int,) {}
+}
+''');
+
+    var node = result.findNode.singleTryStatement;
+    assertResolvedNodeText(node, r'''
+TryStatement
+  tryKeyword: try
+  body: Block
+    leftBracket: {
+    rightBracket: }
+  catchClauses
+    CatchClause
+      onKeyword: on
+      exceptionType: RecordTypeAnnotation
+        leftParenthesis: (
+        positionalFields
+          RecordTypeAnnotationPositionalField
+            metadata
+              Annotation
+                atSign: @
+                expression: TypeQualifiedConstructorInvocation
+                  constructorReference: ConstructorReference2
+                    typeReference: ConstructorTypeReference
+                      name: A
+                      element: <testLibrary>::@class::A
+                      type: A
+                    element: <testLibrary>::@class::A::@constructor::new
+                  argumentList: ArgumentList
+                    leftParenthesis: (
+                    arguments2
+                      IntegerLiteral
+                        literal: 0
+                        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                        staticType: int
+                    rightParenthesis: )
+                  staticType: A
+                name: SimpleIdentifier
+                  token: A
+                  element: <testLibrary>::@class::A
+                  staticType: null
+                arguments: ArgumentList
+                  leftParenthesis: (
+                  arguments
+                    IntegerLiteral
+                      literal: 0
+                      correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                      staticType: int
+                  rightParenthesis: )
+                element: <testLibrary>::@class::A::@constructor::new
+            type: NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+        rightParenthesis: )
+        type: (int,)
+      body: Block
+        leftBracket: {
+        rightBracket: }
+''');
+  }
+
+  test_catch_withType_annotationInType_writeInAnnotation() async {
+    // The annotation is invalid, but the write in it is still visited by flow
+    // analysis.
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? _);
+}
+
+void f(int? x) {
+  x = 0;
+  try {} on (@C(x = null) int,) {
+//              ^^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+    x;
+  }
+}
+''');
+
+    var node = result.findNode.expressionStatement('x;');
+    assertResolvedNodeText(node, r'''
+ExpressionStatement
+  expression2: UnqualifiedNameExpression
+    name: x
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::x
+      type: int?
+    staticType: int?
+  expression(v1): SimpleIdentifier
+    token: x
+    element: <testLibrary>::@function::f::@formalParameter::x
+    staticType: int?
+  semicolon: ;
+''');
+  }
 }

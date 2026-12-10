@@ -344,10 +344,11 @@ abstract class FlowAnalysis<
   /// static type. [castType] should be the type being cast to.
   ///
   /// [offset] is the last source offset that should be considered to be prior
-  /// to the cast taking effect. Any value from the first character of the `as`
-  /// token to the last character of the type should work, since no expressions
-  /// can appear in this range, but the last character of the type is probably
-  /// the best choice.
+  /// to the cast taking effect. The offset of the last token of the type is
+  /// probably the best choice. (An earlier offset, such as the offset of the
+  /// `as` token, won't work, because the type may contain expressions, for
+  /// example in annotations, and those are visited before this method is
+  /// called.)
   void asExpression_end(
     ExpressionInfo? subExpressionInfo, {
     required SharedTypeView subExpressionType,
@@ -1917,8 +1918,11 @@ abstract class FlowAnalysis<
   /// [stackTraceVariable].
   ///
   /// [offset] is the last source offset that should be considered to be prior
-  /// to entry into the catch clause. The offset of the `{` token is probably
-  /// the best choice.
+  /// to entry into the catch clause. The offset of the first token of the
+  /// catch clause (`on` or `catch`) is probably the best choice. (A later
+  /// offset, such as the offset of the `{` token, won't work, because the
+  /// exception type may contain expressions, for example in annotations, and
+  /// those are visited after this method is called.)
   void tryCatchStatement_catchBegin(
     Variable? exceptionVariable,
     Variable? stackTraceVariable, {

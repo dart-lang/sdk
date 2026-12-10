@@ -4742,7 +4742,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
               as PromotableElementImpl?,
           catchClause.stackTraceParameter?.declaredFragment?.element
               as PromotableElementImpl?,
-          offset: catchClause.body.offset,
+          offset: catchClause.offset,
         );
         catchClause.accept2(this);
         flow.tryCatchStatement_catchEnd();

@@ -157,7 +157,7 @@ class FlowAnalysisHelper {
       getExpressionInfo(expression),
       subExpressionType: SharedTypeView(expression.typeOrThrow),
       castType: SharedTypeView(typeAnnotation.typeOrThrow),
-      offset: node.asOperator.offset,
+      offset: typeAnnotation.endToken.offset,
     );
   }
 
