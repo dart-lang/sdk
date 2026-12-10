@@ -316,6 +316,7 @@ PrefixUsages _scanTransitiveDepsExcludingParents(
   buffer.references.addAll(roots.references);
   buffer.constants.addAll(roots.constants);
   buffer.selectorIds.addAll(roots.selectorIds);
+  buffer.selectorNames.addAll(roots.selectorNames);
 
   int referenceIndex = 0;
   int constantIndex = 0;

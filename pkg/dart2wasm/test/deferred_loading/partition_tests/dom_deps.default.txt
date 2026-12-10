@@ -1,12 +1,7 @@
 Part 0
   ImportSet
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart prefix: D0
-     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart prefix: D1
   References
-     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@fields::opaque
-     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@fields::unguardedBool
-     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@getters::opaque
-     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@getters::unguardedBool
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::assertStatement2Unguarded1
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::assertStatement2Unguarded2
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::assertStatement2Unguarded3
@@ -92,13 +87,24 @@ Part 0
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::while2Unguarded1
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::while2Unguarded2
   Constants
-     - StringConstant("1")
-     - StringConstant("a")
 
 Part 1
   ImportSet
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart prefix: D1
   References
+     - dart:_js_types::_JSFloat32ArrayImpl&JSFloatArrayBase&_DoubleListMixin::@methods::+
+     - dart:_js_types::_JSUint8ArrayImpl&JSIntegerArrayBase&_IntListMixin::@methods::+
+     - dart:_list::GrowableList::@factories::dart:_list::_ofEfficientLengthIterable
+     - dart:_list::GrowableList::@factories::dart:_list::_ofListBase
+     - dart:_list::GrowableList::@factories::of
+     - dart:_simd::F32x4::@methods::+
+     - dart:_simd::F64x2::@methods::+
+     - dart:_simd::I32x4::@methods::+
+     - dart:_wasm::@methods::WasmF32x4|constructor#
+     - dart:_wasm::@methods::WasmF64x2|constructor#
+     - dart:_wasm::@methods::WasmI32x4|constructor#
+     - dart:collection::ListBase::@methods::+
+     - dart:core::List::@factories::of
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@fields::guardedBool
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@getters::guardedBool
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::assertStatementGuarded1
@@ -146,3 +152,16 @@ Part 1
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::whileGuarded1
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@methods::whileGuarded2
   Constants
+
+Part 2
+  ImportSet
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart prefix: D0
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart prefix: D1
+  References
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@fields::opaque
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@fields::unguardedBool
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@getters::opaque
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@getters::unguardedBool
+  Constants
+     - StringConstant("1")
+     - StringConstant("a")
