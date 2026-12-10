@@ -7768,9 +7768,6 @@ abstract final class ClassDeclaration2 implements InstanceDeclaration {
   /// The `abstract` keyword, or `null` if the keyword was absent.
   Token? get abstractKeyword;
 
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
 
@@ -8608,9 +8605,6 @@ abstract final class ClassTypeAlias implements TypeAlias {
 abstract final class ClassTypeAlias2 implements InstanceDeclaration {
   /// The `abstract` keyword, or `null` if the keyword was absent.
   Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
 
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
@@ -11931,9 +11925,6 @@ abstract final class ConstructorDeclaration implements ClassMember {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ConstructorDeclaration2
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The body of the constructor.
   FunctionBody get body;
 
@@ -18277,9 +18268,6 @@ abstract final class EnumDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class EnumDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   EnumDeclarationBody get body;
 
@@ -20168,9 +20156,6 @@ abstract final class ExtensionDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ExtensionDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   ExtensionFragment? get declaredFragment;
 
@@ -21349,9 +21334,6 @@ abstract final class ExtensionTypeDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ExtensionTypeDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   ExtensionTypeFragment? get declaredFragment;
 
@@ -22547,9 +22529,6 @@ final class FieldFormalParameterImpl extends FormalParameterImpl
 abstract final class FieldsDeclaration implements MemberDeclaration {
   /// The `abstract` keyword, or `null` if the keyword isn't used.
   Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword isn't used.
-  Token? get augmentKeyword;
 
   /// The `const`, `final`, or `var` keyword, or `null` if none was used.
   Token? get constFinalOrVarKeyword;
@@ -27663,9 +27642,6 @@ abstract final class FunctionTypeAlias implements TypeAlias {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class FunctionTypeAlias2
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   TypeAliasFragment? get declaredFragment;
 
@@ -28767,9 +28743,6 @@ abstract final class GenericTypeAlias implements TypeAlias {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class GenericTypeAlias2
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   TypeAliasFragment? get declaredFragment;
 
@@ -29191,9 +29164,6 @@ final class GenericTypeAliasImpl extends TypeAliasImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class GetterDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the getter.
   FunctionBody get body;
 
@@ -39832,7 +39802,13 @@ final class MapPatternImpl extends DartPatternImpl implements MapPattern {
 /// A declaration occupying a member position in an instance declaration body.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-sealed class MemberDeclaration implements AnnotatedNode {}
+sealed class MemberDeclaration implements AnnotatedNode {
+  /// The `augment` keyword, or `null` if the keyword was absent.
+  ///
+  /// The parser records the keyword on every member declaration, including the
+  /// ones that the specification doesn't allow to be augmented.
+  Token? get augmentKeyword;
+}
 
 sealed class MemberDeclarationImpl extends AnnotatedNodeImpl
     implements MemberDeclaration {
@@ -39935,9 +39911,6 @@ abstract final class MethodDeclaration implements ClassMember {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class MethodDeclaration2
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the method.
   FunctionBody get body;
 
@@ -40548,8 +40521,6 @@ sealed class MethodDeclarationV1OriginImpl
         MemberDeclarationImpl,
         FlowAnalysisRootImpl,
         FragmentDeclaringNode {
-  Token? get augmentKeyword;
-
   FunctionBodyImpl get body;
 
   @override
@@ -41202,9 +41173,6 @@ abstract final class MixinDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class MixinDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
 
@@ -44390,9 +44358,6 @@ final class ObjectPatternImpl extends DartPatternImpl implements ObjectPattern {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class OperatorDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the operator.
   FunctionBody get body;
 
@@ -48569,9 +48534,6 @@ abstract final class PrimaryConstructorBody implements ClassMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class PrimaryConstructorBody2 implements MemberDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The body of the constructor.
   FunctionBody get body;
 
@@ -54109,9 +54071,6 @@ final class SetOrMapLiteralImpl extends TypedLiteralImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class SetterDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the setter.
   FunctionBody get body;
 
@@ -58464,7 +58423,13 @@ final class ThrowExpressionImpl extends ExpressionImpl
 /// A declaration that can appear directly in a compilation unit in V2.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TopLevelDeclaration implements AnnotatedNode {}
+abstract final class TopLevelDeclaration implements AnnotatedNode {
+  /// The `augment` keyword, or `null` if the keyword was absent.
+  ///
+  /// The parser records the keyword on every top-level declaration, including
+  /// the ones that the specification doesn't allow to be augmented.
+  Token? get augmentKeyword;
+}
 
 sealed class TopLevelDeclarationImpl extends AnnotatedNodeImpl
     implements TopLevelDeclaration {
@@ -58476,9 +58441,6 @@ sealed class TopLevelDeclarationImpl extends AnnotatedNodeImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelFunctionDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the function.
   FunctionBody get body;
 
@@ -58825,9 +58787,6 @@ final class TopLevelFunctionDeclarationImpl extends TopLevelDeclarationImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelGetterDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the getter.
   FunctionBody get body;
 
@@ -59147,9 +59106,6 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelSetterDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the setter.
   FunctionBody get body;
 
@@ -59867,9 +59823,6 @@ abstract final class TopLevelVariablesDeclaration
     implements TopLevelDeclaration {
   /// The `abstract` keyword, or `null` if the keyword isn't used.
   Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword isn't used.
-  Token? get augmentKeyword;
 
   /// The `const`, `final`, or `var` keyword, or `null` if none was used.
   Token? get constFinalOrVarKeyword;

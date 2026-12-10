@@ -1949,7 +1949,6 @@ package:analyzer/dart/ast/ast.dart:
     withClause (getter: WithClause?)
   ClassDeclaration2 (class extends Object implements InstanceDeclaration, abstract, final, experimental):
     abstractKeyword (getter: Token?)
-    augmentKeyword (getter: Token?)
     baseKeyword (getter: Token?)
     classKeyword (getter: Token)
     declaredFragment (getter: ClassFragment?)
@@ -1981,7 +1980,6 @@ package:analyzer/dart/ast/ast.dart:
     withClause (getter: WithClause)
   ClassTypeAlias2 (class extends Object implements InstanceDeclaration, abstract, final, experimental):
     abstractKeyword (getter: Token?)
-    augmentKeyword (getter: Token?)
     baseKeyword (getter: Token?)
     body (getter: SemicolonInstanceDeclarationBody)
     classKeyword (getter: Token)
@@ -2096,7 +2094,6 @@ package:analyzer/dart/ast/ast.dart:
     typeName (getter: SimpleIdentifier?)
     typeName2 (getter: Token?, experimental)
   ConstructorDeclaration2 (class extends Object implements MemberDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     constKeyword (getter: Token?)
     declaredFragment (getter: ConstructorFragment?)
@@ -2258,7 +2255,6 @@ package:analyzer/dart/ast/ast.dart:
     namePart (getter: ClassNamePart)
     withClause (getter: WithClause?)
   EnumDeclaration2 (class extends Object implements InstanceDeclaration, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: EnumDeclarationBody)
     declaredFragment (getter: EnumFragment?)
     enumKeyword (getter: Token)
@@ -2310,7 +2306,6 @@ package:analyzer/dart/ast/ast.dart:
     typeKeyword (getter: Token?)
     typeParameters (getter: TypeParameterList?)
   ExtensionDeclaration2 (class extends Object implements InstanceDeclaration, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     declaredFragment (getter: ExtensionFragment?)
     extensionKeyword (getter: Token)
     name (getter: Token?)
@@ -2347,7 +2342,6 @@ package:analyzer/dart/ast/ast.dart:
     primaryConstructor (getter: PrimaryConstructorDeclaration, deprecated)
     typeKeyword (getter: Token)
   ExtensionTypeDeclaration2 (class extends Object implements InstanceDeclaration, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     declaredFragment (getter: ExtensionTypeFragment?)
     extensionKeyword (getter: Token)
     implementsClause (getter: ImplementsClause?)
@@ -2375,7 +2369,6 @@ package:analyzer/dart/ast/ast.dart:
     thisKeyword (getter: Token)
   FieldsDeclaration (class extends Object implements MemberDeclaration, abstract, final, experimental):
     abstractKeyword (getter: Token?)
-    augmentKeyword (getter: Token?)
     constFinalOrVarKeyword (getter: Token?)
     constKeyword (getter: Token?)
     covariantKeyword (getter: Token?)
@@ -2528,7 +2521,6 @@ package:analyzer/dart/ast/ast.dart:
     returnType (getter: TypeAnnotation?)
     typeParameters (getter: TypeParameterList?)
   FunctionTypeAlias2 (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     declaredFragment (getter: TypeAliasFragment?)
     name (getter: Token)
     parameters (getter: FormalParameterList)
@@ -2555,7 +2547,6 @@ package:analyzer/dart/ast/ast.dart:
     type (getter: TypeAnnotation)
     typeParameters (getter: TypeParameterList?)
   GenericTypeAlias2 (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     declaredFragment (getter: TypeAliasFragment?)
     equals (getter: Token)
     name (getter: Token)
@@ -2564,7 +2555,6 @@ package:analyzer/dart/ast/ast.dart:
     typeParameters (getter: TypeParameterList?)
     typedefKeyword (getter: Token)
   GetterDeclaration (class extends Object implements MemberDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     declaredFragment (getter: GetterFragment?)
     externalKeyword (getter: Token?)
@@ -2853,7 +2843,8 @@ package:analyzer/dart/ast/ast.dart:
     key2 (getter: Expression, experimental)
     separator (getter: Token)
     value (getter: DartPattern)
-  MemberDeclaration (class extends Object implements AnnotatedNode, sealed (immediate subtypes: ConstructorDeclaration2, FieldsDeclaration, GetterDeclaration, MethodDeclaration2, OperatorDeclaration, PrimaryConstructorBody2, SetterDeclaration), experimental)
+  MemberDeclaration (class extends Object implements AnnotatedNode, sealed (immediate subtypes: ConstructorDeclaration2, FieldsDeclaration, GetterDeclaration, MethodDeclaration2, OperatorDeclaration, PrimaryConstructorBody2, SetterDeclaration), experimental):
+    augmentKeyword (getter: Token?)
   MethodDeclaration (class extends Object implements ClassMember, abstract, final):
     augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
@@ -2873,7 +2864,6 @@ package:analyzer/dart/ast/ast.dart:
     returnType (getter: TypeAnnotation?)
     typeParameters (getter: TypeParameterList?)
   MethodDeclaration2 (class extends Object implements MemberDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     declaredFragment (getter: MethodFragment?)
     externalKeyword (getter: Token?)
@@ -2910,7 +2900,6 @@ package:analyzer/dart/ast/ast.dart:
     onClause (getter: MixinOnClause?)
     typeParameters (getter: TypeParameterList?)
   MixinDeclaration2 (class extends Object implements InstanceDeclaration, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     baseKeyword (getter: Token?)
     declaredFragment (getter: MixinFragment?)
     implementsClause (getter: ImplementsClause?)
@@ -2994,7 +2983,6 @@ package:analyzer/dart/ast/ast.dart:
     rightParenthesis (getter: Token)
     type (getter: NamedType)
   OperatorDeclaration (class extends Object implements MemberDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     declaredFragment (getter: MethodFragment?)
     externalKeyword (getter: Token?)
@@ -3090,7 +3078,6 @@ package:analyzer/dart/ast/ast.dart:
     initializers (getter: NodeList<ConstructorInitializer>)
     thisKeyword (getter: Token)
   PrimaryConstructorBody2 (class extends Object implements MemberDeclaration, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     colon (getter: Token?)
     declaration (getter: PrimaryConstructorDeclaration?)
@@ -3209,7 +3196,6 @@ package:analyzer/dart/ast/ast.dart:
     leftBracket (getter: Token)
     rightBracket (getter: Token)
   SetterDeclaration (class extends Object implements MemberDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     declaredFragment (getter: SetterFragment?)
     externalKeyword (getter: Token?)
@@ -3318,9 +3304,9 @@ package:analyzer/dart/ast/ast.dart:
     expression (getter: Expression)
     expression2 (getter: Expression, experimental)
     throwKeyword (getter: Token)
-  TopLevelDeclaration (class extends Object implements AnnotatedNode, abstract, final, experimental)
-  TopLevelFunctionDeclaration (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
+  TopLevelDeclaration (class extends Object implements AnnotatedNode, abstract, final, experimental):
     augmentKeyword (getter: Token?)
+  TopLevelFunctionDeclaration (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
     body (getter: FunctionBody)
     declaredFragment (getter: TopLevelFunctionFragment?)
     externalKeyword (getter: Token?)
@@ -3330,7 +3316,6 @@ package:analyzer/dart/ast/ast.dart:
     returnType (getter: TypeAnnotation?)
     typeParameters (getter: TypeParameterList?)
   TopLevelGetterDeclaration (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     declaredFragment (getter: GetterFragment?)
     externalKeyword (getter: Token?)
@@ -3339,7 +3324,6 @@ package:analyzer/dart/ast/ast.dart:
     name (getter: Token)
     returnType (getter: TypeAnnotation?)
   TopLevelSetterDeclaration (class extends Object implements TopLevelDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
     declaredFragment (getter: SetterFragment?)
     externalKeyword (getter: Token?)
@@ -3362,7 +3346,6 @@ package:analyzer/dart/ast/ast.dart:
     variables (getter: VariableDeclarationList)
   TopLevelVariablesDeclaration (class extends Object implements TopLevelDeclaration, abstract, final, experimental):
     abstractKeyword (getter: Token?)
-    augmentKeyword (getter: Token?)
     constFinalOrVarKeyword (getter: Token?)
     constKeyword (getter: Token?)
     externalKeyword (getter: Token?)
