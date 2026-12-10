@@ -79,7 +79,7 @@ ExtensionDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: f
             equals: =

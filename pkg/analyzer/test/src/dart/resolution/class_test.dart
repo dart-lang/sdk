@@ -198,7 +198,7 @@ FieldsDeclaration
     question: ?
     element: #E0 T
     type: InvalidType
-  fields
+  variables
     Field
       name: foo
       declaredFragment: <testLibraryFragment> foo@25
@@ -770,7 +770,7 @@ ClassDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: foo
             equals: =
@@ -786,7 +786,7 @@ ClassDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: bar
             equals: =
@@ -914,7 +914,7 @@ ClassDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: a
             declaredFragment: <testLibraryFragment> a@34
@@ -2621,7 +2621,7 @@ class A(int foo) {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -2661,7 +2661,7 @@ class A(final int foo) {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -2703,7 +2703,7 @@ augment class A {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -2758,7 +2758,7 @@ augment class A {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -2833,7 +2833,7 @@ class A(int foo) {
 FieldsDeclaration
   lateKeyword: late
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -2876,7 +2876,7 @@ class A(int foo) {
 FieldsDeclaration
   staticKeyword: static
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: bar
       equals: =

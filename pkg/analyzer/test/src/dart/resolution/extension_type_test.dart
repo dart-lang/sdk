@@ -930,7 +930,7 @@ ExtensionTypeDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: foo
             equals: =
@@ -946,7 +946,7 @@ ExtensionTypeDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: bar
             equals: =
@@ -4676,7 +4676,7 @@ ExtensionTypeDeclaration2
           name: String
           element: dart:core::@class::String
           type: String
-        fields
+        variables
           Field
             name: int
             equals: =
@@ -4774,7 +4774,7 @@ ExtensionTypeDeclaration2
           name: String
           element: dart:core::@class::String
           type: String
-        fields
+        variables
           Field
             name: int
             equals: =

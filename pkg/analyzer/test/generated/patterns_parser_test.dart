@@ -9473,7 +9473,7 @@ ClassDeclaration2
     members
       FieldsDeclaration
         constFinalOrVarKeyword: var
-        fields
+        variables
           Field
             name: <empty> <synthetic>
             equals: =

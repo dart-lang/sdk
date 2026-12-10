@@ -3449,7 +3449,11 @@ Expected previous: ${_describeEntity(token)}
         matchedV1Names.add(entity.name);
       }
 
-      _writeNamedChildEntity(node, entity2);
+      // `FieldsDeclaration.fields` is about to be renamed to `variables`.
+      var name = node is FieldsDeclaration && entity2.name == 'fields'
+          ? 'variables'
+          : null;
+      _writeNamedChildEntity(node, entity2, name: name);
 
       var entityValue = entity?.value;
       // TODO(scheglov): https://github.com/dart-lang/sdk/issues/63806

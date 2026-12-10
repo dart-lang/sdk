@@ -137,7 +137,7 @@ FieldsDeclaration
     name: T
     element: #E0 T
     type: T
-  fields
+  variables
     Field
       name: f
       declaredFragment: <testLibraryFragment> f@22
