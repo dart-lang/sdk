@@ -255,7 +255,7 @@ class TypesBuilder {
   void _fieldsDeclaration(FieldsDeclarationImpl node) {
     var type = node.type?.type;
     if (type != null) {
-      for (var variable in node.fields) {
+      for (var variable in node.variables) {
         var variableFragment = variable.declaredFragment!;
         if (variableFragment.previousFragment == null) {
           variableFragment.element.type = type;

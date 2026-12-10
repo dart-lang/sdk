@@ -71,7 +71,7 @@ class AstFinder {
     var classBody = unitMember.body as BlockInstanceDeclarationBody;
     for (var classMember in classBody.members) {
       if (classMember is FieldsDeclaration) {
-        for (var field in classMember.fields) {
+        for (var field in classMember.variables) {
           if (field.name.lexeme == fieldName) {
             return field;
           }

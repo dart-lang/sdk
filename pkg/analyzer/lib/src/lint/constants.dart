@@ -28,7 +28,7 @@ import 'package:analyzer/src/utilities/extensions/ast.dart';
 bool _hasInvalidNamedReadInFieldInitializers(List<AnnotatedNode> members) {
   for (var member in members) {
     if (member is FieldsDeclaration && member.staticKeyword == null) {
-      for (var variable in member.fields) {
+      for (var variable in member.variables) {
         if (variable.initializer?._hasInvalidNamedRead ?? false) {
           return true;
         }

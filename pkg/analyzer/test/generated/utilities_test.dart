@@ -818,8 +818,8 @@ class A {
     _assertAnnotatedNode(destination);
     _assertReplaceInList(
       destination: destination,
-      child: destination.fields[0],
-      replacement: destination.fields[1],
+      child: destination.variables[0],
+      replacement: destination.variables[1],
     );
     _assertReplacementForChildren<FieldsDeclaration>(
       destination: destination,

@@ -84,7 +84,7 @@ class _LocalNameScope {
     scope.addTypeParameters(node.namePart.typeParameters);
     for (var member in node.body.members) {
       if (member is FieldsDeclarationImpl) {
-        for (var field in member.fields) {
+        for (var field in member.variables) {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
@@ -117,7 +117,7 @@ class _LocalNameScope {
     scope.addTypeParameters(node.namePart.typeParameters);
     for (var member in node.body.members) {
       if (member is FieldsDeclarationImpl) {
-        for (var field in member.fields) {
+        for (var field in member.variables) {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {

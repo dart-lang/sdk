@@ -22549,9 +22549,6 @@ abstract final class FieldsDeclaration implements MemberDeclaration {
   /// The `external` keyword, or `null` if the keyword isn't used.
   Token? get externalKeyword;
 
-  /// The fields being declared.
-  NodeList<Field2> get fields;
-
   /// If [constFinalOrVarKeyword] is `final`, returns it.
   Token? get finalKeyword;
 
@@ -22566,6 +22563,9 @@ abstract final class FieldsDeclaration implements MemberDeclaration {
 
   /// The type of the fields, or `null` if no type was declared.
   TypeAnnotation? get type;
+
+  /// The fields being declared.
+  NodeList<Field2> get variables;
 
   /// If [constFinalOrVarKeyword] is `var`, returns it.
   Token? get varKeyword;
@@ -22582,7 +22582,7 @@ abstract final class FieldsDeclaration implements MemberDeclaration {
     GenerateNodeProperty('lateKeyword', tokenGroupId: 0),
     GenerateNodeProperty('constFinalOrVarKeyword', tokenGroupId: 0),
     GenerateNodeProperty('type'),
-    GenerateNodeProperty('fields'),
+    GenerateNodeProperty('variables'),
     GenerateNodeProperty('semicolon'),
   ],
 )
@@ -22621,7 +22621,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
 
   @generated
   @override
-  final NodeListImpl<Field2Impl> fields = NodeListImpl._();
+  final NodeListImpl<Field2Impl> variables = NodeListImpl._();
 
   @generated
   @override
@@ -22645,11 +22645,11 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     required this.lateKeyword,
     required this.constFinalOrVarKeyword,
     required TypeAnnotationImpl? type,
-    required List<Field2Impl> fields,
+    required List<Field2Impl> variables,
     required this.semicolon,
   }) : _type = type {
     _becomeParentOf2(type);
-    this.fields._initialize(this, fields);
+    this.variables._initialize(this, variables);
   }
 
   @override
@@ -22692,7 +22692,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     if (type case var type?) {
       return type.beginToken;
     }
-    if (fields.beginToken case var result?) {
+    if (variables.beginToken case var result?) {
       return result;
     }
     return semicolon;
@@ -22715,9 +22715,6 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   @override
   VariableDeclarationListImpl get v1VariableList =>
       _v1VariableList ??= VariableDeclarationListImpl.v1Projection(this);
-
-  @override
-  NodeListImpl<Field2Impl> get variables => fields;
 
   @override
   Token? get varKeyword {
@@ -22747,7 +22744,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     ..addToken('lateKeyword', lateKeyword)
     ..addToken('constFinalOrVarKeyword', constFinalOrVarKeyword)
     ..addNode('type', type)
-    ..addNodeList('fields', fields)
+    ..addNodeList('variables', variables)
     ..addToken('semicolon', semicolon);
 
   @generated
@@ -22774,9 +22771,9 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
       type = null;
       return;
     }
-    if (fields.containsChild(oldNode)) {
+    if (variables.containsChild(oldNode)) {
       throw UnsupportedError(
-        "Cannot remove child 'fields' because NodeList cannot be resized.",
+        "Cannot remove child 'variables' because NodeList cannot be resized.",
       );
     }
     super.removeChild(oldNode);
@@ -22789,7 +22786,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
       type = newNode as TypeAnnotationImpl?;
       return;
     }
-    if (fields.replaceChild(oldNode, newNode)) {
+    if (variables.replaceChild(oldNode, newNode)) {
       return;
     }
     super.replaceChild(oldNode, newNode);
@@ -22808,7 +22805,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   void visitChildren2(AstVisitor2 visitor) {
     _visitCommentAndAnnotations2(visitor);
     type?.accept2(visitor);
-    fields.accept2(visitor);
+    variables.accept2(visitor);
   }
 
   /// Visits the children of this node.
@@ -22821,7 +22818,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
     void Function(TypeAnnotationImpl)? visitType,
-    void Function(NodeListImpl<Field2Impl>)? visitFields,
+    void Function(NodeListImpl<Field2Impl>)? visitVariables,
   }) {
     _visitCommentAndAnnotations2(visitor);
     if (type case var type?) {
@@ -22831,10 +22828,10 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
         type.accept2(visitor);
       }
     }
-    if (visitFields != null) {
-      visitFields(fields);
+    if (visitVariables != null) {
+      visitVariables(variables);
     } else {
-      fields.accept2(visitor);
+      variables.accept2(visitor);
     }
   }
 
@@ -22856,7 +22853,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
         return type;
       }
     }
-    if (fields._elementContainingRange(rangeOffset, rangeEnd)
+    if (variables._elementContainingRange(rangeOffset, rangeEnd)
         case var result?) {
       return result;
     }

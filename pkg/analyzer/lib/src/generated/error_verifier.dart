@@ -1197,7 +1197,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   @override
   void visitFieldsDeclaration(covariant FieldsDeclarationImpl node) {
     var isStatic = node.staticKeyword != null;
-    for (var variable in node.fields) {
+    for (var variable in node.variables) {
       var declaredFragment = variable.declaredFragment!;
       var hasConstVariableAugmentation = _checkForConstVariableAugmentation(
         fragment: declaredFragment,
@@ -1239,7 +1239,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           _enclosingInstanceElement is EnumElement ||
           _enclosingInstanceElement is ExtensionElement ||
           _enclosingInstanceElement is ExtensionTypeElement) {
-        for (var variable in node.fields) {
+        for (var variable in node.variables) {
           var declaredFragment = variable.declaredFragment!;
           _checkForIncompleteInducedAccessors(
             fragment: declaredFragment,
@@ -1282,9 +1282,9 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           type.accept2(this);
         });
       },
-      visitFields: (fields) {
+      visitVariables: (variables) {
         _withThisContext(thisContext, () {
-          fields.accept2(this);
+          variables.accept2(this);
         });
       },
     );
@@ -5212,7 +5212,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    for (var field in node.fields) {
+    for (var field in node.variables) {
       diagnosticReporter.report(
         diag.extensionDeclaresInstanceField.at(field.name),
       );
@@ -5260,7 +5260,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    for (var field in node.fields) {
+    for (var field in node.variables) {
       diagnosticReporter.report(
         diag.extensionTypeDeclaresInstanceField.at(field.name),
       );
@@ -6912,7 +6912,9 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
             !fieldDeclaration.isAbstractWhenAugmentationsEnabled(_featureSet)) {
           if (fieldDeclaration.finalKeyword == null) {
             diagnosticReporter.report(
-              diag.nonFinalFieldInEnum.at(fieldDeclaration.fields.first.name),
+              diag.nonFinalFieldInEnum.at(
+                fieldDeclaration.variables.first.name,
+              ),
             );
           }
         }
@@ -7003,7 +7005,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     bool hasGenerativeConstructor,
   ) {
     if (fieldDeclaration.constKeyword != null) {
-      for (var variable in fieldDeclaration.fields) {
+      for (var variable in fieldDeclaration.variables) {
         if (variable.initializer == null) {
           diagnosticReporter.report(
             diag.constNotInitialized
@@ -7033,7 +7035,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       }
     }
 
-    for (var variable in fieldDeclaration.fields) {
+    for (var variable in fieldDeclaration.variables) {
       var element = variable.declaredFragment!.element;
 
       if (variable.initializer != null) {
@@ -7884,7 +7886,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var firstField = node.fields.first;
+    var firstField = node.variables.first;
     var element = firstField.declaredFragment!.element;
 
     for (var typeParameter in enclosingElement.typeParameters) {

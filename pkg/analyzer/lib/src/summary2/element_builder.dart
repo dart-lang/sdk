@@ -1734,7 +1734,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
     var isConst = node.constKeyword != null;
     var isFinal = node.finalKeyword != null;
     var isStatic = node.staticKeyword != null;
-    for (var field in node.fields) {
+    for (var field in node.variables) {
       var nameToken = field.name;
 
       var fragment = FieldFragmentImpl(name: _getFragmentName(nameToken));
@@ -2421,7 +2421,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
       lateKeyword: null,
       constFinalOrVarKeyword: constKeyword,
       type: type,
-      fields: [field],
+      variables: [field],
       semicolon: Tokens.semicolon(),
     );
   }

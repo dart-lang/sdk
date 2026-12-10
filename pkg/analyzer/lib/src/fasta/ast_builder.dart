@@ -6425,7 +6425,7 @@ class AstBuilder extends StackListener {
         lateKeyword: lateToken,
         constFinalOrVarKeyword: varFinalOrConst,
         type: type,
-        fields: [
+        variables: [
           for (var variable in variables)
             Field2Impl(
               name: variable.name,

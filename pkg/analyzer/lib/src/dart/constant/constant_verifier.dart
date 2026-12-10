@@ -1002,7 +1002,7 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   }) {
     for (var member in members) {
       if (member is FieldsDeclaration && member.staticKeyword == null) {
-        for (var variableDeclaration in member.fields) {
+        for (var variableDeclaration in member.variables) {
           if (isEnumDeclaration &&
               variableDeclaration.name.lexeme == 'values') {
             continue;
@@ -1048,7 +1048,7 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   }) {
     for (var member in members) {
       if (member is FieldsDeclaration && member.staticKeyword == null) {
-        for (var variableDeclaration in member.fields) {
+        for (var variableDeclaration in member.variables) {
           if (isEnumDeclaration &&
               variableDeclaration.name.lexeme == 'values') {
             continue;

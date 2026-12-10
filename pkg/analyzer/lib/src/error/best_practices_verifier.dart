@@ -455,7 +455,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
 
     try {
       super.visitFieldsDeclaration(node);
-      for (var field in node.fields) {
+      for (var field in node.variables) {
         if (!_invalidAccessVerifier._inTestDirectory) {
           _checkForAssignmentOfDoNotStore(field.initializer);
         }
