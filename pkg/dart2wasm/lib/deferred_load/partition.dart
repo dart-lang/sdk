@@ -19,6 +19,7 @@ import '../reference_extensions.dart';
 import 'dependencies.dart';
 import 'devirtualization_oracle.dart';
 import 'dominators.dart';
+import 'id_table.dart';
 import 'import_set.dart';
 
 export 'import_set.dart' show Part;
@@ -51,18 +52,18 @@ Partitioning partitionAppplication(
   // Assume instance members which are marked as `@pragma('wasm:entry-point')`
   // have interface calls from the outside (which may be e.g. backend code
   // generator emitting dispatch table calls to it).
-  final selectorRoots = <int>{};
+  final selectorRoots = <SelectorId>{};
   for (final root in roots) {
     final node = root.node;
     if (node is Member && node.isInstanceMember && !node.isAbstract) {
       final metadata = procedureAttributeMetadata[node]!;
       if (root.isGetter) {
-        selectorRoots.add(metadata.getterSelectorId);
+        selectorRoots.add(SelectorId(metadata.getterSelectorId));
       } else if (root.isSetter) {
-        selectorRoots.add(metadata.methodOrSetterSelectorId);
+        selectorRoots.add(SelectorId(metadata.methodOrSetterSelectorId));
       } else {
-        selectorRoots.add(metadata.methodOrSetterSelectorId);
-        selectorRoots.add(metadata.getterSelectorId);
+        selectorRoots.add(SelectorId(metadata.methodOrSetterSelectorId));
+        selectorRoots.add(SelectorId(metadata.getterSelectorId));
       }
     }
   }
@@ -72,7 +73,9 @@ Partitioning partitionAppplication(
     procedureAttributeMetadata,
     selectorMetadata,
   );
+  final idTable = IdTable(loadingMap.rootImport, selectorMetadata.length);
   final depsCollector = DependenciesCollector(
+    idTable,
     procedureAttributeMetadata,
     coreTypes,
     classHierarchy,
@@ -83,6 +86,7 @@ Partitioning partitionAppplication(
   final algorithm = _Algorithm(
     component,
     loadingMap.rootImport,
+    idTable,
     depsCollector,
     constraints,
   );
@@ -204,46 +208,52 @@ class Partitioning {
 class _Algorithm {
   final Component component;
   final LibraryDependency rootImport;
+  final IdTable idTable;
   final DependenciesCollector depsCollector;
   final ConstraintData? userConstraints;
 
-  final ImportSetLattice importSets = ImportSetLattice();
+  // Everything below is sized by [idTable]'s counts. It is therefore set up at
+  // the end of [collectDependencies], once [idTable] is frozen.
+  late final ImportSetLattice importSets;
 
   // The work queues for propagating import set additions.
+  late final _WorkQueue<ReferenceId> referenceQueue;
+  late final _WorkQueue<ConstantId> constantQueue;
 
-  late final referenceQueue = _WorkQueue<Reference>(importSets);
-  late final constantQueue = _WorkQueue<Constant>(importSets);
+  // Caches of direct dependencies of [ReferenceId]s/[ConstantId]s.
+  late final IdMap<ReferenceId, DirectReferenceDependencies>
+  directReferenceDependencies;
+  late final IdMap<ConstantId, DirectConstantDependencies>
+  directConstantDependencies;
 
-  // Caches of direct dependencies of [Reference]s/[Constants]s.
-  final Map<Reference, DirectReferenceDependencies>
-  directReferenceDependencies = {};
-  final Map<Constant, DirectConstantDependencies> directConstantDependencies =
-      {};
-
-  // The [ImportSet] the given [Reference]/[Constant]s are needed for.
-  final Map<Reference, ImportSet> referenceToImportSet = {};
-  final Map<Constant, ImportSet> constantToImportSet = {};
+  // The [ImportSet] the given [ReferenceId]/[ConstantId]s are needed for.
+  late final IdMap<ReferenceId, ImportSet?> referenceToImportSet;
+  late final IdMap<ConstantId, ImportSet?> constantToImportSet;
 
   _Algorithm(
     this.component,
     this.rootImport,
+    this.idTable,
     this.depsCollector,
     this.userConstraints,
   );
 
-  Partitioning run(Set<Reference> roots, Set<int> selectorRoots) {
-    collectDependencies(roots);
+  Partitioning run(Set<Reference> roots, Set<SelectorId> selectorRoots) {
+    final rootReferenceIds = idTable.internReferences(roots);
+    final rootSelectorIds = IdList.of(selectorRoots);
+
+    collectDependencies();
 
     // Sentinel used to represent the artificial import of all roots.
-    deferSelectors(rootImport, roots, selectorRoots);
+    deferSelectors(rootReferenceIds, rootSelectorIds);
 
-    final dominators = deferSelectors(rootImport, roots, selectorRoots);
+    final dominators = deferSelectors(rootReferenceIds, rootSelectorIds);
 
     final allDeferredImportsIncludingRoot = dominators.allNodes
         .map((n) => n.prefix)
         .toSet();
     final rootPart = Part(true, allDeferredImportsIncludingRoot);
-    importSets.buildRootSet(rootImport, rootPart);
+    importSets.buildRootSet(PrefixId.root, rootPart);
 
     final transitions = computeConstraints(
       rootImport,
@@ -253,7 +263,7 @@ class _Algorithm {
     importSets.buildInitialSets(transitions.singletonTransitions);
     importSets.buildSetTransitions(transitions.setTransitions);
 
-    enqueueRootsAndPropagate(roots);
+    enqueueRootsAndPropagate(rootReferenceIds);
     applySetTransitions();
 
     return createParitition(rootPart, rootImport, dominators);
@@ -402,32 +412,63 @@ class _Algorithm {
     return ConstraintData(newNamedNodes.values.toList(), newOrderNodes);
   }
 
-  void collectDependencies(Set<Reference> roots) {
-    for (final reference in roots) {
-      ensureReferenceDependencies(reference);
+  void collectDependencies() {
+    // Collecting dependencies interns newly discovered references and constants
+    // into [idTable], so looping until we catch up to its counts visits the
+    // full transitive closure of the roots.
+    final referenceDependencies = <DirectReferenceDependencies>[];
+    final constantDependencies = <DirectConstantDependencies>[];
+    int nextReference = 0;
+    int nextConstant = 0;
+    while (nextReference < idTable.referenceCount ||
+        nextConstant < idTable.constantCount) {
+      while (nextReference < idTable.referenceCount) {
+        final referenceId = ReferenceId(nextReference++);
+        referenceDependencies.add(
+          depsCollector.directReferenceDependencies(
+            idTable.reference(referenceId),
+          ),
+        );
+      }
+      while (nextConstant < idTable.constantCount) {
+        final constantId = ConstantId(nextConstant++);
+        constantDependencies.add(
+          depsCollector.directConstantDependencies(
+            idTable.constant(constantId),
+          ),
+        );
+      }
     }
+    idTable.freeze();
+
+    directReferenceDependencies = IdMap.of(referenceDependencies);
+    directConstantDependencies = IdMap.of(constantDependencies);
+    importSets = ImportSetLattice(idTable);
+    referenceQueue = _WorkQueue(importSets, idTable.referenceCount);
+    constantQueue = _WorkQueue(importSets, idTable.constantCount);
+    referenceToImportSet = IdMap.filled(idTable.referenceCount, null);
+    constantToImportSet = IdMap.filled(idTable.constantCount, null);
   }
 
   Dominators deferSelectors(
-    LibraryDependency rootImport,
-    Set<Reference> roots,
-    Set<int> selectorRoots,
+    IdList<ReferenceId> roots,
+    IdList<SelectorId> selectorRoots,
   ) {
     final dominators = computeDominators(
-      rootImport,
+      idTable,
       roots,
       directReferenceDependencies,
       directConstantDependencies,
     );
 
     final prefixRoots = computePrefixRoots(
-      rootImport,
+      idTable,
       roots,
       selectorRoots,
       directReferenceDependencies,
-      directConstantDependencies,
     );
     final prefixDominatorUsages = computeTransitiveDominatorUsages(
+      idTable,
       dominators,
       prefixRoots,
       directReferenceDependencies,
@@ -435,11 +476,13 @@ class _Algorithm {
     );
 
     final classDominators = computeClassDominators(
+      idTable,
       dominators,
       prefixDominatorUsages,
     );
 
     final selectorDominators = computeSelectorDominators(
+      idTable,
       dominators,
       prefixDominatorUsages,
     );
@@ -448,12 +491,15 @@ class _Algorithm {
     dominators.root.visitDFS((dominatorNode) {
       // The transitive usages via this prefix, minus the usages of the parent
       // dominators.
-      final usages = prefixDominatorUsages.usages[dominatorNode.prefix]!;
+      final usages =
+          prefixDominatorUsages[idTable.prefixId(dominatorNode.prefix)]!;
+      final usageReferences = usages.references;
 
       // Scan for all classes that we depend on & dominate, then move
       // appliable methods down the tree.
-      for (final reference in usages.references) {
-        if (reference.node is! Class) continue;
+      for (int i = 0; i < usageReferences.length; ++i) {
+        final reference = usageReferences[i];
+        if (!idTable.isClassReference(reference)) continue;
 
         // We only consider moving methods down the tree if the class dominator
         // actually uses the class. That means we are guaranteed to defer the
@@ -478,33 +524,41 @@ class _Algorithm {
         final classDominator = classDominators.classDominators[reference]!;
         if (classDominator != dominatorNode) continue;
 
-        final deps = directReferenceDependencies[reference]!;
-        final (deletions, moves) = _collectMethodsToMove(
+        final deps = directReferenceDependencies[reference];
+        final (updatedReferences, moves) = _collectMethodsToMove(
           selectorDominators,
           usages,
           dominatorNode,
           deps,
         );
 
-        // Remove all unused methods.
-        deps.references.removeAll(deletions);
-
-        // Execute moves.
-        for (final (reference, selectorDominator, selectorId, selectorName)
-            in moves) {
-          deps.references.remove(reference);
-          final deferredUses = deps.deferredReferences[reference] ??= {};
-          final before = deferredUses.length;
-          addDeferredMethodDependencyRecursive(
-            prefixDominatorUsages,
-            selectorDominator,
-            selectorId,
-            selectorName,
-            deferredUses,
-          );
-          final after = deferredUses.length;
-          assert((after - before) > 0);
+        if (updatedReferences == null) {
+          assert(moves.isEmpty);
+          continue;
         }
+
+        var updatedDeferredReferences = deps.deferredReferences;
+        if (moves.isNotEmpty) {
+          final deferredMap = deps.deferredReferences.toMap();
+          for (final (reference, selectorDominator, selectorId, selectorName)
+              in moves) {
+            final deferredUses = deferredMap[reference] ??= {};
+            final before = deferredUses.length;
+            addDeferredMethodDependencyRecursive(
+              prefixDominatorUsages,
+              selectorDominator,
+              selectorId,
+              selectorName,
+              deferredUses,
+            );
+            assert(deferredUses.length > before);
+          }
+          updatedDeferredReferences = DeferredEdgeList.fromMap(deferredMap);
+        }
+        directReferenceDependencies[reference] = deps.withUpdatedReferences(
+          updatedReferences,
+          updatedDeferredReferences,
+        );
       }
     });
 
@@ -512,8 +566,8 @@ class _Algorithm {
   }
 
   (
-    List<Reference>,
-    List<(Reference, DominatorNode<LibraryDependency>, int, Name)>,
+    IdList<ReferenceId>?,
+    List<(ReferenceId, DominatorNode<LibraryDependency>, SelectorId, NameId?)>,
   )
   _collectMethodsToMove(
     SelectorDominators selectorDominators,
@@ -521,17 +575,29 @@ class _Algorithm {
     DominatorNode<LibraryDependency> classDominator,
     DirectReferenceDependencies deps,
   ) {
-    final deletions = <Reference>[];
-    final moves = <(Reference, DominatorNode<LibraryDependency>, int, Name)>[];
+    final moves =
+        <
+          (ReferenceId, DominatorNode<LibraryDependency>, SelectorId, NameId?)
+        >[];
 
-    for (final reference in deps.references) {
+    final references = deps.references;
+    final kept = IdBuffer<ReferenceId>(references.length);
+    for (int i = 0; i < references.length; ++i) {
+      final reference = references[i];
       // Skip dependency on super class.
-      if (reference.node is Class) continue;
+      if (idTable.isClassReference(reference)) {
+        kept.add(reference);
+        continue;
+      }
 
-      final (selectorId, selectorName) = _getSelectorIdAndName(reference);
+      final (selectorId, name) = _getSelectorIdAndName(
+        idTable.reference(reference),
+      );
+      final selectorName = idTable.lookupNameId(name);
       final selectorCallDominator = selectorDominators.selectorIds[selectorId];
-      final dynamicCallDominator =
-          selectorDominators.selectorNames[selectorName];
+      final dynamicCallDominator = selectorName != null
+          ? selectorDominators.selectorNames[selectorName]
+          : null;
 
       if (selectorCallDominator == null && dynamicCallDominator == null) {
         // There are no dynamic or interface based calls to the selector,
@@ -543,14 +609,13 @@ class _Algorithm {
         // (**) There may actually be no call sites at all: RTA+TFA can
         // leave dead code behind. TFA may think that the selector is used -
         // but the only usage site may be in dead code.
-        deletions.add(reference);
         continue;
       }
 
       // If the node that allocates the class also has calls to the selector we
       // cannot move it.
-      if (classDominatorUsages.selectorIds.contains(selectorId) ||
-          classDominatorUsages.selectorNames.contains(selectorName)) {
+      if (classDominatorUsages.usesSelector(selectorId, selectorName)) {
+        kept.add(reference);
         continue;
       }
 
@@ -565,11 +630,13 @@ class _Algorithm {
         moves.add((reference, destination, selectorId, selectorName));
         continue;
       }
+
+      kept.add(reference);
     }
-    return (deletions, moves);
+    return (kept.length == references.length ? null : kept.toIdList(), moves);
   }
 
-  (int, Name) _getSelectorIdAndName(Reference reference) {
+  (SelectorId, Name) _getSelectorIdAndName(Reference reference) {
     final member = reference.node as Member;
     assert(member.isInstanceMember);
     final metadata = depsCollector.procedureAttributeMetadata[member]!;
@@ -577,17 +644,19 @@ class _Algorithm {
     assert(member.isInstanceMember);
     if (member is Field) {
       if (reference == member.getterReference) {
-        return (metadata.getterSelectorId, member.name);
+        return (SelectorId(metadata.getterSelectorId), member.name);
       }
       assert(reference == member.setterReference);
-      return (metadata.methodOrSetterSelectorId, member.name);
+      return (SelectorId(metadata.methodOrSetterSelectorId), member.name);
     }
     member as Procedure;
     assert(reference == member.reference);
     return (
-      ((member.kind == ProcedureKind.Getter)
-          ? metadata.getterSelectorId
-          : metadata.methodOrSetterSelectorId),
+      SelectorId(
+        (member.kind == ProcedureKind.Getter)
+            ? metadata.getterSelectorId
+            : metadata.methodOrSetterSelectorId,
+      ),
       member.name,
     );
   }
@@ -595,16 +664,16 @@ class _Algorithm {
   void addDeferredMethodDependencyRecursive(
     ProgramPrefixUsages prefixDominatorUsages,
     DominatorNode<LibraryDependency> destination,
-    int selectorId,
-    Name selectorName,
-    Set<LibraryDependency> deferredUses,
+    SelectorId selectorId,
+    NameId? selectorName,
+    Set<PrefixId> deferredUses,
   ) {
     // If [destination] has calls to the selector, that's where we stop.
-    final destinationUsages = prefixDominatorUsages.usages[destination.prefix]!;
-    if (destinationUsages.selectorIds.contains(selectorId) ||
-        destinationUsages.selectorNames.contains(selectorName)) {
+    final destinationId = idTable.prefixId(destination.prefix);
+    final destinationUsages = prefixDominatorUsages[destinationId]!;
+    if (destinationUsages.usesSelector(selectorId, selectorName)) {
       assert(destination.prefix != rootImport);
-      deferredUses.add(destination.prefix);
+      deferredUses.add(destinationId);
       return;
     }
 
@@ -620,22 +689,24 @@ class _Algorithm {
     }
   }
 
-  void enqueueRootsAndPropagate(Set<Reference> roots) {
-    for (final root in roots) {
-      referenceQueue.enqueue(root, importSets.rootSet);
+  void enqueueRootsAndPropagate(IdList<ReferenceId> roots) {
+    final rootSet = importSets.rootSet;
+    for (int i = 0; i < roots.length; ++i) {
+      referenceQueue.enqueue(roots[i], rootSet);
     }
-    directReferenceDependencies.forEach((reference, deps) {
-      deps.deferredReferences.forEach((reference, imports) {
-        for (final import in imports) {
-          referenceQueue.enqueue(reference, importSets.initialSetOf(import));
-        }
-      });
-      deps.deferredConstants.forEach((constant, imports) {
-        for (final import in imports) {
-          constantQueue.enqueue(constant, importSets.initialSetOf(import));
-        }
-      });
-    });
+
+    for (final deps in directReferenceDependencies.values) {
+      final deferredReferences = deps.deferredReferences;
+      for (int j = 0; j < deferredReferences.length; ++j) {
+        final (reference, import) = deferredReferences[j];
+        referenceQueue.enqueue(reference, importSets.initialSetOf(import));
+      }
+      final deferredConstants = deps.deferredConstants;
+      for (int j = 0; j < deferredConstants.length; ++j) {
+        final (constant, import) = deferredConstants[j];
+        constantQueue.enqueue(constant, importSets.initialSetOf(import));
+      }
+    }
 
     while (referenceQueue.isNotEmpty || constantQueue.isNotEmpty) {
       while (referenceQueue.isNotEmpty) {
@@ -664,21 +735,24 @@ class _Algorithm {
     final referenceToPart = <Reference, Part>{};
     final constantToPart = <Constant, Part>{};
     final parts = <Part>[rootPart];
-    referenceToImportSet.forEach((reference, importSet) {
-      Part? part = importSet.part;
+    Part partFor(ImportSet importSet) {
+      var part = importSet.part;
       if (part == null) {
         part = Part(false, importSet.toSet());
         parts.add(importSet.part = part);
       }
-      referenceToPart[reference] = part;
+      return part;
+    }
+
+    referenceToImportSet.forEach((reference, importSet) {
+      if (importSet != null) {
+        referenceToPart[idTable.reference(reference)] = partFor(importSet);
+      }
     });
     constantToImportSet.forEach((constant, importSet) {
-      Part? part = importSet.part;
-      if (part == null) {
-        part = Part(false, importSet.toSet());
-        parts.add(importSet.part = part);
+      if (importSet != null) {
+        constantToPart[idTable.constant(constant)] = partFor(importSet);
       }
-      constantToPart[constant] = part;
     });
 
     final deferredInputLoadingList = <LibraryDependency, Set<Part>>{};
@@ -693,7 +767,7 @@ class _Algorithm {
       if (node.children.isEmpty) return;
 
       final prefix = node.prefix;
-      final importSet = importSets.initialSets[prefix]!;
+      final importSet = importSets.initialSets[idTable.prefixId(prefix)]!;
       final part = importSet.part ??= Part(false, importSet.toSet());
       deferredImportPart[prefix] = part;
     });
@@ -723,62 +797,30 @@ class _Algorithm {
     );
   }
 
-  /// Ensures we have all transitive direct dependencies of [reference]
-  /// cached and all transitive deferred dependencies of [reference] enqueued.
-  void ensureReferenceDependencies(Reference reference) {
-    if (directReferenceDependencies.containsKey(reference)) return;
-
-    final deps = depsCollector.directReferenceDependencies(reference);
-    directReferenceDependencies[reference] = deps;
-
-    deps.references.forEach(ensureReferenceDependencies);
-    deps.deferredReferences.forEach((reference, imports) {
-      ensureReferenceDependencies(reference);
-    });
-    deps.constants.forEach(ensureConstantDependencies);
-    deps.deferredConstants.forEach((constant, imports) {
-      ensureConstantDependencies(constant);
-    });
-  }
-
-  /// Ensures we have all transitive dependencies of [constant] cached.
-  void ensureConstantDependencies(Constant constant) {
-    if (directConstantDependencies.containsKey(constant)) return;
-
-    final deps = depsCollector.directConstantDependencies(constant);
-    directConstantDependencies[constant] = deps;
-
-    final reference = deps.reference;
-    if (reference != null) {
-      ensureReferenceDependencies(reference);
-    }
-    deps.constants.forEach(ensureConstantDependencies);
-  }
-
   /// Processes each [ImportSet], applying [SetTransition]s if their
   /// prerequisites are met.
   void applySetTransitions() {
-    final imports = {
-      ...referenceToImportSet.values,
-      ...constantToImportSet.values,
+    final imports = <ImportSet>{
+      for (final importSet in referenceToImportSet.values) ?importSet,
+      for (final importSet in constantToImportSet.values) ?importSet,
     };
     final finalTransitions = importSets.computeFinalTransitions(imports);
     referenceToImportSet.updateAll(
-      (reference, importSet) => finalTransitions[importSet]!,
+      (_, importSet) => importSet != null ? finalTransitions[importSet]! : null,
     );
     constantToImportSet.updateAll(
-      (reference, importSet) => finalTransitions[importSet]!,
+      (_, importSet) => importSet != null ? finalTransitions[importSet]! : null,
     );
   }
 
-  /// Given an [Reference], an [oldSet] and a [newSet], either ignore the
+  /// Given a [Reference], an [oldSet] and a [newSet], either ignore the
   /// update, apply the update immediately if we can avoid unions, or apply the
   /// update later if we cannot. For more detail on [oldSet] and [newSet],
   /// please see the comment in [dart2js].
   ///
   /// [dart2js] pkg/compiler/lib/src/deferred_load/deferred_load.dart
   void updateReference(
-    Reference reference,
+    ReferenceId reference,
     ImportSet oldSet,
     ImportSet newSet,
   ) {
@@ -810,7 +852,7 @@ class _Algorithm {
     }
   }
 
-  void updateConstant(Constant constant, ImportSet oldSet, ImportSet newSet) {
+  void updateConstant(ConstantId constant, ImportSet oldSet, ImportSet newSet) {
     final currentSet = constantToImportSet[constant] ?? importSets.emptySet;
 
     // If [currentSet] == [newSet], then currentSet must include all of newSet.
@@ -842,48 +884,50 @@ class _Algorithm {
   /// Updates the dependencies of a given [Reference] from [oldSet] to
   /// [newSet].
   void _updateReferenceDependencies(
-    Reference reference,
+    ReferenceId reference,
     ImportSet oldSet,
     ImportSet newSet,
   ) {
-    final deps = directReferenceDependencies[reference]!;
-    for (final reference in deps.references) {
-      updateReference(reference, oldSet, newSet);
+    final deps = directReferenceDependencies[reference];
+    final references = deps.references;
+    for (int i = 0; i < references.length; ++i) {
+      updateReference(references[i], oldSet, newSet);
     }
-    for (final constant in deps.constants) {
-      updateConstant(constant, oldSet, newSet);
+    final constants = deps.constants;
+    for (int i = 0; i < constants.length; ++i) {
+      updateConstant(constants[i], oldSet, newSet);
     }
   }
 
   void _updateConstantDependencies(
-    Constant constant,
+    ConstantId constant,
     ImportSet oldSet,
     ImportSet newSet,
   ) {
-    final deps = directConstantDependencies[constant]!;
-    final reference = deps.reference;
-    if (reference != null) {
+    final deps = directConstantDependencies[constant];
+    if (deps.reference case final reference?) {
       updateReference(reference, oldSet, newSet);
     }
-
-    for (final constant in deps.constants) {
-      updateConstant(constant, oldSet, newSet);
+    final constants = deps.constants;
+    for (int i = 0; i < constants.length; ++i) {
+      updateConstant(constants[i], oldSet, newSet);
     }
   }
 }
 
-/// Keeps track of a worklist of objects that need additional imports to be
-/// added to them.
-class _WorkQueue<T extends Object> {
+/// Keeps track of a worklist of dense integer IDs that need additional imports
+/// to be added to them.
+class _WorkQueue<K extends DenseId> {
   final ImportSetLattice _importSets;
-  final Queue<T> _queue = Queue();
-  final Map<T, ImportSet> _pendingWork = {};
+  final Queue<K> _queue = Queue();
+  final IdMap<K, ImportSet?> _pendingWork;
 
-  _WorkQueue(this._importSets);
+  _WorkQueue(this._importSets, int capacity)
+    : _pendingWork = IdMap<K, ImportSet?>.filled(capacity, null);
 
   bool get isNotEmpty => _queue.isNotEmpty;
 
-  void enqueue(T key, ImportSet importsToAdd) {
+  void enqueue(K key, ImportSet importsToAdd) {
     final existingImportSet = _pendingWork[key];
     if (existingImportSet != null) {
       _pendingWork[key] = _importSets.union(existingImportSet, importsToAdd);
@@ -893,10 +937,11 @@ class _WorkQueue<T extends Object> {
     _queue.add(key);
   }
 
-  (T, ImportSet) dequeue() {
+  (K, ImportSet) dequeue() {
     assert(isNotEmpty);
     final object = _queue.removeFirst();
-    final importSet = _pendingWork.remove(object)!;
+    final importSet = _pendingWork[object]!;
+    _pendingWork[object] = null;
     return (object, importSet);
   }
 }

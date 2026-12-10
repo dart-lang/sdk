@@ -10,8 +10,10 @@ import 'package:vm/metadata/procedure_attributes.dart';
 
 import '../modules.dart';
 import 'devirtualization_oracle.dart';
+import 'id_table.dart';
 
 class DependenciesCollector {
+  final IdTable _idTable;
   final CoreTypes _coreTypes;
   final ClosedWorldClassHierarchy _classHierarchy;
   final DevirtualizionOracle _devirtualizionOracle;
@@ -19,6 +21,11 @@ class DependenciesCollector {
   final bool _assertsEnabled;
 
   final Map<TreeNode, ProcedureAttributesMetadata> procedureAttributeMetadata;
+
+  final _references = _DependencyBuffer<ReferenceId>();
+  final _constants = _DependencyBuffer<ConstantId>();
+  final _selectors = _DependencyBuffer<SelectorId>();
+  final _names = _DependencyBuffer<NameId>();
 
   late final _checkLibraryIsLoadedFromLoadId = _coreTypes.index.getProcedure(
     'dart:_internal',
@@ -38,6 +45,7 @@ class DependenciesCollector {
   );
 
   DependenciesCollector(
+    this._idTable,
     this.procedureAttributeMetadata,
     this._coreTypes,
     this._classHierarchy,
@@ -60,36 +68,41 @@ class DependenciesCollector {
       // modeled as dependencies (they land in the root unit).
     }
 
-    final children = <Constant>{};
-    constant.visitChildren(_ConstantDependenciesCollector._(children));
-    return DirectConstantDependencies(children, extraReference);
+    final extraReferenceId = extraReference != null
+        ? _idTable.referenceId(extraReference)
+        : null;
+
+    _constants.reset();
+    constant.visitChildren(_ConstantDependenciesCollector._(this));
+    if (_constants.isEmpty && extraReferenceId == null) {
+      return DirectConstantDependencies.empty;
+    }
+    return DirectConstantDependencies(
+      _constants.toDirectList(),
+      extraReferenceId,
+    );
   }
 
   DirectReferenceDependencies directReferenceDependencies(Reference reference) {
     final TreeNode node = reference.node!;
 
-    final deps = DirectReferenceDependencies();
+    _references.reset();
+    _constants.reset();
+    _selectors.reset();
+    _names.reset();
+
     if (node is Class) {
-      _enqueueInstanceMembers(node, deps);
-      return deps;
+      _enqueueInstanceMembers(node);
+      return _buildReferenceDependencies();
     }
 
-    final collector = _ReferenceDependenciesCollector._(
-      procedureAttributeMetadata,
-      _recognizeDeferredLoadingGuard,
-      _disableAllGuards,
-      _classHierarchy,
-      _devirtualizionOracle,
-      _assertsEnabled,
-      reference,
-      deps,
-    );
+    final collector = _ReferenceDependenciesCollector._(this, reference);
 
     // We collect dependencies of [node] and therefore only have to visit
     // AST elements that represent code (such as `FunctionNode`, `Initializer`).
     if (node is Procedure) {
       node.function.accept(collector);
-      return deps;
+      return _buildReferenceDependencies();
     }
     if (node is Constructor) {
       node.function.accept(collector);
@@ -102,7 +115,7 @@ class DependenciesCollector {
         }
       }
       collector.addReference(node.enclosingClass.reference);
-      return deps;
+      return _buildReferenceDependencies();
     }
     if (node is Field) {
       if (node.isInstanceMember) {
@@ -128,12 +141,31 @@ class DependenciesCollector {
           // The field storage itself has no dependencies.
         }
       }
-      return deps;
+      return _buildReferenceDependencies();
     }
     throw UnsupportedError('Unexpected reference: $reference');
   }
 
-  LibraryDependency? _recognizeDeferredLoadingGuard(StaticInvocation node) {
+  DirectReferenceDependencies _buildReferenceDependencies() {
+    if (_references.isEmpty &&
+        _constants.isEmpty &&
+        _selectors.isEmpty &&
+        _names.isEmpty) {
+      return DirectReferenceDependencies.empty;
+    }
+    return DirectReferenceDependencies(
+      _references.toDirectList(),
+      _references.toDeferredList(),
+      _constants.toDirectList(),
+      _constants.toDeferredList(),
+      _selectors.toDirectList(),
+      _selectors.toDeferredList(),
+      _names.toDirectList(),
+      _names.toDeferredList(),
+    );
+  }
+
+  PrefixId? _recognizeDeferredLoadingGuard(StaticInvocation node) {
     final target = node.target;
     if (target != _loadLibraryFromLoadId &&
         target != _checkLibraryIsLoadedFromLoadId) {
@@ -148,17 +180,17 @@ class DependenciesCollector {
     final args = node.arguments.positional;
     final loadId = (args[0] as IntLiteral).value;
     assert(loadId > 0); // 0 means root
-    return _loadingMap.loadIdToDeferredImport[loadId];
+    return _idTable.prefixId(_loadingMap.loadIdToDeferredImport[loadId]);
   }
 
   bool _disableAllGuards(StaticInvocation node) {
     return node.target == _exportWasmFunction;
   }
 
-  void _enqueueInstanceMembers(Class klass, DirectReferenceDependencies deps) {
+  void _enqueueInstanceMembers(Class klass) {
     final superReference = klass.superclass?.reference;
     if (superReference != null) {
-      deps.references.add(superReference);
+      _addDirectReference(superReference);
     }
     for (final m in klass.members) {
       if (m.isInstanceMember && !m.isAbstract) {
@@ -166,13 +198,13 @@ class DependenciesCollector {
           if (!_devirtualizionOracle.isAlwaysStaticallyDispatchedTo(
             m.getterReference,
           )) {
-            deps.references.add(m.getterReference);
+            _addDirectReference(m.getterReference);
           }
           if (m.hasSetter) {
             if (!_devirtualizionOracle.isAlwaysStaticallyDispatchedTo(
               m.setterReference!,
             )) {
-              deps.references.add(m.setterReference!);
+              _addDirectReference(m.setterReference!);
             }
           }
           continue;
@@ -181,16 +213,20 @@ class DependenciesCollector {
         if (!_devirtualizionOracle.isAlwaysStaticallyDispatchedTo(
           m.reference,
         )) {
-          deps.references.add(m.reference);
+          _addDirectReference(m.reference);
         }
       }
     }
   }
+
+  void _addDirectReference(Reference used) {
+    _references.addDirect(_idTable.referenceId(used));
+  }
 }
 
 class _ConstantDependenciesCollector extends RecursiveVisitor {
-  final Set<Constant> _directChildren;
-  _ConstantDependenciesCollector._(this._directChildren);
+  final DependenciesCollector _owner;
+  _ConstantDependenciesCollector._(this._owner);
 
   @override
   void defaultConstantReference(Constant node) {
@@ -198,35 +234,16 @@ class _ConstantDependenciesCollector extends RecursiveVisitor {
       // Integers and doubles don't have identity, they are compared by value.
       return;
     }
-    _directChildren.add(node);
+    _owner._constants.addDirect(_owner._idTable.constantId(node));
   }
 }
 
 class _ReferenceDependenciesCollector extends RecursiveVisitor {
-  late final Map<TreeNode, ProcedureAttributesMetadata>
-  _procedureAttributeMetadata;
-
-  final LibraryDependency? Function(StaticInvocation node)
-  _recognizeDeferredLoadingGuard;
-  final bool Function(StaticInvocation node) _disableAllGuards;
-  final DevirtualizionOracle _devirtualizionOracle;
-  final ClosedWorldClassHierarchy _classHierarchy;
-  final bool _assertsEnabled;
-
+  final DependenciesCollector _owner;
   final Reference reference;
-  final DirectReferenceDependencies deps;
-  final List<LibraryDependency> _activeLoadGuards = [];
+  final List<PrefixId> _activeLoadGuards = [];
 
-  _ReferenceDependenciesCollector._(
-    this._procedureAttributeMetadata,
-    this._recognizeDeferredLoadingGuard,
-    this._disableAllGuards,
-    this._classHierarchy,
-    this._devirtualizionOracle,
-    this._assertsEnabled,
-    this.reference,
-    this.deps,
-  );
+  _ReferenceDependenciesCollector._(this._owner, this.reference);
 
   // ---------------------------------------------------------------------------
   // Ensure all AST nodes are handled - in case future AST nodes are added, they
@@ -247,7 +264,7 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
 
   @override
   void visitStaticInvocation(StaticInvocation node) {
-    if (_disableAllGuards(node)) {
+    if (_owner._disableAllGuards(node)) {
       // If a function looks like this:
       // ```
       //   void foo() {
@@ -273,7 +290,7 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
     }
     node.visitChildren(this);
     addReference(node.targetReference);
-    if (_recognizeDeferredLoadingGuard(node) case var guard?) {
+    if (_owner._recognizeDeferredLoadingGuard(node) case var guard?) {
       _activeLoadGuards.add(guard);
     }
   }
@@ -285,7 +302,7 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
 
   @override
   void visitAssertBlock(AssertBlock node) {
-    if (_assertsEnabled) {
+    if (_owner._assertsEnabled) {
       node.visitChildren(this);
       // Either the assert throws (in which case code after the assert is
       // unreachable) or the load guards produced in the assert evaluation still
@@ -295,7 +312,7 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
 
   @override
   void visitAssertStatement(AssertStatement node) {
-    if (_assertsEnabled) {
+    if (_owner._assertsEnabled) {
       node.visitChildren(this);
       // Either the assert throws (in which case code after the assert is
       // unreachable) or the load guards produced in the assert evaluation still
@@ -496,7 +513,9 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
   @override
   void visitInstanceGet(InstanceGet node) {
     node.visitChildren(this);
-    final target = _devirtualizionOracle.staticDispatchTargetForGet(node);
+    final target = _owner._devirtualizionOracle.staticDispatchTargetForGet(
+      node,
+    );
     if (target != null) {
       addReference(target);
     } else {
@@ -507,7 +526,9 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
   @override
   void visitInstanceSet(InstanceSet node) {
     node.visitChildren(this);
-    final target = _devirtualizionOracle.staticDispatchTargetForSet(node);
+    final target = _owner._devirtualizionOracle.staticDispatchTargetForSet(
+      node,
+    );
     if (target != null) {
       addReference(target);
     } else {
@@ -518,7 +539,9 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
   @override
   void visitInstanceInvocation(InstanceInvocation node) {
     node.visitChildren(this);
-    final target = _devirtualizionOracle.staticDispatchTargetForCall(node);
+    final target = _owner._devirtualizionOracle.staticDispatchTargetForCall(
+      node,
+    );
     if (target != null) {
       addReference(target);
     } else {
@@ -654,42 +677,18 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
   }
 
   void addReference(Reference used) {
-    if (_activeLoadGuards.isEmpty) {
-      if (deps.references.add(used)) {
-        deps.deferredReferences.remove(used);
-      }
-      return;
-    }
-    if (!deps.references.contains(used)) {
-      if (deps.deferredReferences[used] case final existingGuards?) {
-        existingGuards.add(_activeLoadGuards.last);
-        return;
-      }
-      deps.deferredReferences[used] = {_activeLoadGuards.last};
-    }
+    _add(_owner._references, _owner._idTable.referenceId(used));
   }
 
   void addConstant(Constant used) {
-    if (_activeLoadGuards.isEmpty) {
-      if (deps.constants.add(used)) {
-        deps.deferredConstants.remove(used);
-      }
-      return;
-    }
-    if (!deps.constants.contains(used)) {
-      if (deps.deferredConstants[used] case final existingGuards?) {
-        existingGuards.add(_activeLoadGuards.last);
-        return;
-      }
-      deps.deferredConstants[used] = {_activeLoadGuards.last};
-    }
+    _add(_owner._constants, _owner._idTable.constantId(used));
   }
 
   void _addSuperTargetReference(
     Member interfaceTarget, {
     required bool setter,
   }) {
-    final member = _classHierarchy.getDispatchTarget(
+    final member = _owner._classHierarchy.getDispatchTarget(
       (reference.asMember).enclosingClass!.superclass!,
       interfaceTarget.name,
       setter: setter,
@@ -704,30 +703,23 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
   }
 
   void addDynamicSelectorUse(Name used) {
-    if (_activeLoadGuards.isEmpty) {
-      if (deps.dynamicSelectors.add(used)) {
-        deps.deferredDynamicSelectors.remove(used);
-      }
-      return;
-    }
-    if (!deps.dynamicSelectors.contains(used)) {
-      (deps.deferredDynamicSelectors[used] ??= {}).add(_activeLoadGuards.last);
-    }
+    _add(_owner._names, _owner._idTable.nameId(used));
   }
 
   void addSelectorUse(Member member, {required bool getter}) {
-    final metadata = _procedureAttributeMetadata[member]!;
+    final metadata = _owner.procedureAttributeMetadata[member]!;
     final selectorId = getter
         ? metadata.getterSelectorId
         : metadata.methodOrSetterSelectorId;
+    _add(_owner._selectors, SelectorId(selectorId));
+  }
+
+  @pragma('vm:prefer-inline')
+  void _add<K extends DenseId>(_DependencyBuffer<K> buffer, K id) {
     if (_activeLoadGuards.isEmpty) {
-      if (deps.selectorIds.add(selectorId)) {
-        deps.deferredSelectorIds.remove(selectorId);
-      }
-      return;
-    }
-    if (!deps.selectorIds.contains(selectorId)) {
-      (deps.deferredSelectorIds[selectorId] ??= {}).add(_activeLoadGuards.last);
+      buffer.addDirect(id);
+    } else {
+      buffer.addDeferred(id, _activeLoadGuards.last);
     }
   }
 
@@ -849,19 +841,53 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
 }
 
 class DirectReferenceDependencies {
+  static final empty = DirectReferenceDependencies(
+    IdList.empty(),
+    DeferredEdgeList.empty(),
+    IdList.empty(),
+    DeferredEdgeList.empty(),
+    IdList.empty(),
+    DeferredEdgeList.empty(),
+    IdList.empty(),
+    DeferredEdgeList.empty(),
+  );
+
   // The static dependencies.
-  final Set<Reference> references = {};
-  final Map<Reference, Set<LibraryDependency>> deferredReferences = {};
-  final Set<Constant> constants = {};
-  final Map<Constant, Set<LibraryDependency>> deferredConstants = {};
+  final IdList<ReferenceId> references;
+  final DeferredEdgeList<ReferenceId> deferredReferences;
+  final IdList<ConstantId> constants;
+  final DeferredEdgeList<ConstantId> deferredConstants;
 
   // The selectors used during calls.
-  final Set<int> selectorIds = {};
-  final Map<int, Set<LibraryDependency>> deferredSelectorIds = {};
-  final Set<Name> dynamicSelectors = {};
-  final Map<Name, Set<LibraryDependency>> deferredDynamicSelectors = {};
+  final IdList<SelectorId> selectorIds;
+  final DeferredEdgeList<SelectorId> deferredSelectorIds;
+  final IdList<NameId> dynamicSelectors;
+  final DeferredEdgeList<NameId> deferredDynamicSelectors;
 
-  DirectReferenceDependencies();
+  DirectReferenceDependencies(
+    this.references,
+    this.deferredReferences,
+    this.constants,
+    this.deferredConstants,
+    this.selectorIds,
+    this.deferredSelectorIds,
+    this.dynamicSelectors,
+    this.deferredDynamicSelectors,
+  );
+
+  DirectReferenceDependencies withUpdatedReferences(
+    IdList<ReferenceId> references,
+    DeferredEdgeList<ReferenceId> deferredReferences,
+  ) => DirectReferenceDependencies(
+    references,
+    deferredReferences,
+    constants,
+    deferredConstants,
+    selectorIds,
+    deferredSelectorIds,
+    dynamicSelectors,
+    deferredDynamicSelectors,
+  );
 
   bool get isEmpty =>
       references.isEmpty &&
@@ -875,8 +901,10 @@ class DirectReferenceDependencies {
 }
 
 class DirectConstantDependencies {
-  final Set<Constant> constants;
-  final Reference? reference;
+  static final empty = DirectConstantDependencies(IdList.empty(), null);
+
+  final IdList<ConstantId> constants;
+  final ReferenceId? reference;
 
   DirectConstantDependencies(this.constants, this.reference);
 
@@ -885,47 +913,47 @@ class DirectConstantDependencies {
 
 /// Computes the roots for each deferred import.
 ProgramPrefixUsages computePrefixRoots(
-  LibraryDependency programRootPrefix,
-  Set<Reference> programRoots,
-  Set<int> programSelectorRoots,
-  Map<Reference, DirectReferenceDependencies> directReferenceDependencies,
-  Map<Constant, DirectConstantDependencies> directConstantDependencies,
+  IdTable idTable,
+  IdList<ReferenceId> programRoots,
+  IdList<SelectorId> programSelectorRoots,
+  IdMap<ReferenceId, DirectReferenceDependencies> directReferenceDependencies,
 ) {
-  final rootUsages = PrefixUsages(programRootPrefix);
-  rootUsages.references.addAll(programRoots);
-  rootUsages.selectorIds.addAll(programSelectorRoots);
+  final prefixCount = idTable.prefixCount;
+  final builders = IdMap<PrefixId, _PrefixUsagesBuilder?>.filled(
+    prefixCount,
+    null,
+  );
 
-  final prefixRoots = <LibraryDependency, PrefixUsages>{
-    programRootPrefix: rootUsages,
-  };
+  @pragma('vm:prefer-inline')
+  void collectEdges<K extends DenseId>(
+    DeferredEdgeList<K> edges,
+    IdBuffer<K> Function(_PrefixUsagesBuilder) bufferOf,
+  ) {
+    for (int i = 0; i < edges.length; ++i) {
+      final (targetId, prefixId) = edges[i];
+      assert(prefixId != PrefixId.root);
+      bufferOf(builders[prefixId] ??= _PrefixUsagesBuilder()).add(targetId);
+    }
+  }
 
-  directReferenceDependencies.forEach((_, deps) {
-    deps.deferredReferences.forEach((reference, imports) {
-      for (final import in imports) {
-        (prefixRoots[import] ??= PrefixUsages(
-          import,
-        )).references.add(reference);
-      }
-    });
-    deps.deferredConstants.forEach((constant, imports) {
-      for (final import in imports) {
-        (prefixRoots[import] ??= PrefixUsages(import)).constants.add(constant);
-      }
-    });
-    deps.deferredSelectorIds.forEach((selectorId, imports) {
-      for (final import in imports) {
-        (prefixRoots[import] ??= PrefixUsages(
-          import,
-        )).selectorIds.add(selectorId);
-      }
-    });
-    deps.deferredDynamicSelectors.forEach((name, imports) {
-      for (final import in imports) {
-        (prefixRoots[import] ??= PrefixUsages(import)).selectorNames.add(name);
-      }
-    });
-  });
-  return ProgramPrefixUsages(prefixRoots);
+  for (final deps in directReferenceDependencies.values) {
+    collectEdges(deps.deferredReferences, (b) => b.references);
+    collectEdges(deps.deferredConstants, (b) => b.constants);
+    collectEdges(deps.deferredSelectorIds, (b) => b.selectorIds);
+    collectEdges(deps.deferredDynamicSelectors, (b) => b.selectorNames);
+  }
+
+  final usages = IdMap<PrefixId, PrefixUsages?>.generate(
+    prefixCount,
+    (prefixId) => builders[prefixId]?.build(),
+  );
+  usages[PrefixId.root] = PrefixUsages(
+    programRoots,
+    IdList.empty(),
+    programSelectorRoots,
+    IdList.empty(),
+  );
+  return usages;
 }
 
 /// Maps each deferred library import to [PrefixUsages].
@@ -933,19 +961,72 @@ ProgramPrefixUsages computePrefixRoots(
 /// Depending on the usage, the [PrefixUsages] may only be the roots (i.e. the
 /// ones accessed directly via `D.*` accesses) or it may be the transitive
 /// closure of them or the transitive closure minus that of dominators.
-class ProgramPrefixUsages {
-  final Map<LibraryDependency, PrefixUsages> usages;
-  ProgramPrefixUsages(this.usages);
-}
+typedef ProgramPrefixUsages = IdMap<PrefixId, PrefixUsages?>;
 
 class PrefixUsages {
-  final LibraryDependency prefix;
+  final IdList<ReferenceId> references;
+  final IdList<ConstantId> constants;
 
-  final Set<Reference> references = {};
-  final Set<Constant> constants = {};
+  // Sorted by the constructor, so that [usesSelector] can binary-search them.
+  final IdList<SelectorId> selectorIds;
+  final IdList<NameId> selectorNames;
 
-  final Set<int> selectorIds = {};
-  final Set<Name> selectorNames = {};
+  PrefixUsages(
+    this.references,
+    this.constants,
+    this.selectorIds,
+    this.selectorNames,
+  ) {
+    selectorIds.sort();
+    selectorNames.sort();
+  }
 
-  PrefixUsages(this.prefix);
+  bool usesSelector(SelectorId selectorId, NameId? nameId) =>
+      selectorIds.containsSorted(selectorId) ||
+      (nameId != null && selectorNames.containsSorted(nameId));
+}
+
+class _PrefixUsagesBuilder {
+  final references = IdBuffer<ReferenceId>();
+  final constants = IdBuffer<ConstantId>();
+  final selectorIds = IdBuffer<SelectorId>();
+  final selectorNames = IdBuffer<NameId>();
+
+  PrefixUsages build() => PrefixUsages(
+    references.toIdList(),
+    constants.toIdList(),
+    selectorIds.toIdList(),
+    selectorNames.toIdList(),
+  );
+}
+
+/// The direct and deferred dependencies of one kind collected for a single
+/// reference or constant. Reused across them via [reset].
+class _DependencyBuffer<K extends DenseId> {
+  final Set<K> _direct = {};
+  final Map<K, Set<PrefixId>> _deferred = {};
+
+  bool get isEmpty => _direct.isEmpty && _deferred.isEmpty;
+
+  void reset() {
+    _direct.clear();
+    _deferred.clear();
+  }
+
+  @pragma('vm:prefer-inline')
+  void addDirect(K id) {
+    if (_direct.add(id) && _deferred.isNotEmpty) {
+      _deferred.remove(id);
+    }
+  }
+
+  @pragma('vm:prefer-inline')
+  void addDeferred(K id, PrefixId guard) {
+    if (!_direct.contains(id)) {
+      (_deferred[id] ??= {}).add(guard);
+    }
+  }
+
+  IdList<K> toDirectList() => IdList.of(_direct);
+  DeferredEdgeList<K> toDeferredList() => DeferredEdgeList.fromMap(_deferred);
 }
