@@ -101,15 +101,6 @@ _vm_builder(
     "vm-linux-release-x64",
     category = "vm|jit|linux|r",
 )
-_nightly_builder(
-    "vm-linux-debug-ia32",
-    category = "vm|jit|linux|d3",
-    location_filters = paths.to_location_filters(paths.ia32),
-)
-_vm_builder(
-    "vm-linux-release-ia32",
-    category = "vm|jit|linux|r3",
-)
 _vm_builder(
     "vm-linux-release-simarm",
     category = "vm|jit|linux|ra",

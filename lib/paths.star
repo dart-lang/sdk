@@ -83,11 +83,6 @@ _WINDOWS_PATHS = [
     ".*codeview.*",
 ]
 
-_IA32_PATHS = [
-    ".*ia32.*",
-    "runtime/vm/compiler/.+",
-]
-
 _ARM_PATHS = [
     ".*arm[^6].*",
     "runtime/vm/compiler/.+",
@@ -194,7 +189,6 @@ paths = struct(
     ddc = _DDC_PATHS,
     devtools = _DEVTOOLS_PATHS,
     fuchsia = _FUCHSIA_PATHS,
-    ia32 = _IA32_PATHS,
     io = _IO_PATHS,
     mac = _MAC_PATHS,
     modular_aot = _MODULAR_AOT_PATHS,
