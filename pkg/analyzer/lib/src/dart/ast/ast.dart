@@ -32877,8 +32877,12 @@ final class ImportPrefixReferenceImpl extends AstNodeImpl
   }
 }
 
-/// A prefix or postfix increment or decrement expression.
+/// A prefix or postfix increment or decrement expression, such as `++x` or
+/// `x--`.
 ///
+/// This node represents both forms. Check [position] when the value of the
+/// expression matters: a prefix expression produces the updated value, and a
+/// postfix expression produces the value before the update.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class IncrementOrDecrementExpression implements Expression {
