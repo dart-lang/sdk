@@ -153,27 +153,50 @@ class VerifyTests {
         if (result is! ParsedUnitResult) {
           fail('Could not parse $testFilePath');
         }
-        for (var declaration in result.unit.declarations) {
-          if (declaration is ClassDeclaration) {
-            if (declaration.body case BlockClassBody body) {
-              for (var member in body.members) {
-                if (member is MethodDeclaration) {
-                  var name = member.name.lexeme;
-                  // Handle both 'solo_test_' and 'solo_fail_'.
-                  if (name.startsWith('solo_')) {
-                    fail("Solo test: $name in '$testFilePath'");
-                  }
-                  for (var annotation in member.metadata) {
-                    if (annotation.name.name == 'soloTest') {
-                      fail("Solo test: $name in '$testFilePath'");
-                    }
-                  }
-                }
-              }
-            }
-          }
+        for (var name in _soloTestNames(result.unit)) {
+          fail("Solo test: $name in '$testFilePath'");
         }
       }
     });
   }
+}
+
+/// Returns the names of the classes and methods in [unit] that are marked to
+/// run solo: classes annotated with `@soloTest`, and methods of classes and
+/// mixins named `solo_...` or annotated with `@soloTest`.
+List<String> _soloTestNames(CompilationUnit unit) {
+  var names = <String>[];
+
+  void addSoloMethods(ClassBody body) {
+    if (body is! BlockClassBody) {
+      return;
+    }
+    for (var member in body.members) {
+      if (member is! MethodDeclaration) {
+        continue;
+      }
+      var name = member.name.lexeme;
+      // Handle both 'solo_test_' and 'solo_fail_'.
+      if (name.startsWith('solo_') || _hasSoloTestAnnotation(member.metadata)) {
+        names.add(name);
+      }
+    }
+  }
+
+  for (var declaration in unit.declarations) {
+    switch (declaration) {
+      case ClassDeclaration():
+        if (_hasSoloTestAnnotation(declaration.metadata)) {
+          names.add(declaration.namePart.typeName.lexeme);
+        }
+        addSoloMethods(declaration.body);
+      case MixinDeclaration():
+        addSoloMethods(declaration.body);
+    }
+  }
+  return names;
+}
+
+bool _hasSoloTestAnnotation(List<Annotation> metadata) {
+  return metadata.any((annotation) => annotation.name.name == 'soloTest');
 }
