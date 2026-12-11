@@ -26,6 +26,10 @@
 - update `invalid_runtime_check_with_js_interop_types` to report `is` checks
   against unrelated user JS interop types that are nested in other types, e.g.
   `List<JSObject> l; l is List<A>` with `extension type A(JSObject _) {}`.
+- update `invalid_runtime_check_with_js_interop_types` to report invalid type
+  tests and catch clauses involving an extension type whose representation
+  type contains JS interop types, e.g. `e is List<String>` or `on E` where
+  `extension type E(List<JSString> _) {}`.
 
 # 3.13.0
 
