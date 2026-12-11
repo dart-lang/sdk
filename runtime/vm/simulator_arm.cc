@@ -3315,12 +3315,24 @@ void Simulator::DecodeSIMDDataProcessing(Instr* instr) {
       for (int i = 0; i < 4; i++) {
         s8d.u32[i] = ~s8m.u32[i];
       }
+    } else if ((instr->Bits(8, 4) == 6) && (instr->Bit(4) == 1) &&
+               (instr->Bits(20, 2) == 2) && (instr->Bits(23, 2) == 0)) {
+      // Format(instr, "vminqi'sz 'qd, 'qn, 'qm");
+      for (int i = 0; i < 4; i++) {
+        s8d.i32[i] = Utils::Minimum(s8n.i32[i], s8m.i32[i]);
+      }
     } else if ((instr->Bits(8, 4) == 15) && (instr->Bit(4) == 0) &&
                (instr->Bits(20, 2) == 2) && (instr->Bits(23, 2) == 0)) {
       // Format(instr, "vminqs 'qd, 'qn, 'qm");
       for (int i = 0; i < 4; i++) {
         s8d.f32[i] =
             vminf(NeonFlushToZero(s8n.f32[i]), NeonFlushToZero(s8m.f32[i]));
+      }
+    } else if ((instr->Bits(8, 4) == 6) && (instr->Bit(4) == 0) &&
+               (instr->Bits(20, 2) == 2) && (instr->Bits(23, 2) == 0)) {
+      // Format(instr, "vmaxqi'sz 'qd, 'qn, 'qm");
+      for (int i = 0; i < 4; i++) {
+        s8d.i32[i] = Utils::Maximum(s8n.i32[i], s8m.i32[i]);
       }
     } else if ((instr->Bits(8, 4) == 15) && (instr->Bit(4) == 0) &&
                (instr->Bits(20, 2) == 0) && (instr->Bits(23, 2) == 0)) {
