@@ -59,6 +59,7 @@ extension on Annotation {
     var element = this.element;
     return element is GetterElement &&
         element.name == 'soloTest' &&
-        element.library.name == 'test_reflective_loader';
+        element.library.uri.toString() ==
+            'package:test_reflective_loader/test_reflective_loader.dart';
   }
 }
