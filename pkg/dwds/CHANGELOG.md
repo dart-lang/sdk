@@ -1,7 +1,11 @@
-## 28.0.0-wip
+## 28.0.0
 
 - Add optional `originCheck` callback to `DebugSettings` to allow additional
   cross-origin requests to the injected client handler.
+- Add optional `originCheck` callback to `WebSocketSocketHandler` to validate
+  WebSocket `Origin` headers.
+- Close `ExtensionBackend` in `DevHandler.close()` so its HTTP server does not
+  remain open after shutdown.
 
 **Breaking changes**
 
