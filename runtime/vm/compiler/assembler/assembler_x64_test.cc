@@ -5543,6 +5543,72 @@ ASSEMBLER_TEST_RUN(Pshufd, test) {
       "ret\n");
 }
 
+ASSEMBLER_TEST_GENERATE(Pminsd, assembler) {
+  __ movq(RAX, CallingConventions::kArg1Reg);
+  __ movups(XMM0, Address(RAX, 0));
+  __ movups(XMM1, Address(RAX, 16));
+  __ pminsd(XMM0, XMM1);
+  __ movups(Address(RAX, 32), XMM0);
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Pminsd, test) {
+  typedef void (*PminsdCode)(int32_t* data);
+  auto check = [&](const int32_t (&left)[4], const int32_t (&right)[4],
+                   const int32_t (&expected)[4]) {
+    int32_t data[12];
+    for (intptr_t i = 0; i < 4; i++) {
+      data[i] = left[i];
+      data[4 + i] = right[i];
+      data[8 + i] = static_cast<int32_t>(0xAAAAAAAA);
+    }
+    reinterpret_cast<PminsdCode>(test->entry())(data);
+    for (intptr_t i = 0; i < 4; i++) {
+      EXPECT_EQ(expected[i], data[8 + i]);
+    }
+  };
+  check({5, -6, 7, kMinInt32}, {5, 0, 3, kMaxInt32}, {5, -6, 3, kMinInt32});
+  check({5, 0, 3, kMaxInt32}, {5, -6, 7, kMinInt32}, {5, -6, 3, kMinInt32});
+  check({0, -1, kMinInt32, 1}, {-1, 0, kMaxInt32, -1}, {-1, -1, kMinInt32, -1});
+  EXPECT_DISASSEMBLY_ENDS_WITH(
+      "pminsd xmm0,xmm1\n"
+      "movups [rax+0x20],xmm0\n"
+      "ret\n");
+}
+
+ASSEMBLER_TEST_GENERATE(Pmaxsd, assembler) {
+  __ movq(RAX, CallingConventions::kArg1Reg);
+  __ movups(XMM0, Address(RAX, 0));
+  __ movups(XMM1, Address(RAX, 16));
+  __ pmaxsd(XMM0, XMM1);
+  __ movups(Address(RAX, 32), XMM0);
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Pmaxsd, test) {
+  typedef void (*PmaxsdCode)(int32_t* data);
+  auto check = [&](const int32_t (&left)[4], const int32_t (&right)[4],
+                   const int32_t (&expected)[4]) {
+    int32_t data[12];
+    for (intptr_t i = 0; i < 4; i++) {
+      data[i] = left[i];
+      data[4 + i] = right[i];
+      data[8 + i] = static_cast<int32_t>(0xAAAAAAAA);
+    }
+    reinterpret_cast<PmaxsdCode>(test->entry())(data);
+    for (intptr_t i = 0; i < 4; i++) {
+      EXPECT_EQ(expected[i], data[8 + i]);
+    }
+  };
+  check({5, -6, 7, kMinInt32}, {5, 0, 3, kMaxInt32}, {5, 0, 7, kMaxInt32});
+  check({5, 0, 3, kMaxInt32}, {5, -6, 7, kMinInt32}, {5, 0, 7, kMaxInt32});
+  check({0, -1, kMinInt32, 1}, {-1, 0, kMaxInt32, -1}, {0, 0, kMaxInt32, 1});
+  EXPECT_DISASSEMBLY_ENDS_WITH(
+      "pmaxsd xmm0,xmm1\n"
+      "movups [rax+0x20],xmm0\n"
+      "ret\n");
+}
+
 ASSEMBLER_TEST_GENERATE(SquareRootDouble, assembler) {
   __ sqrtsd(XMM0, XMM0);
   __ ret();
