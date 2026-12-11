@@ -51,6 +51,20 @@ void f() {}
 ''');
   }
 
+  test_annotation_explicitTypeArgument_prefixed_named() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {
+  const C.named();
+}
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as p;
+
+@p.C<int>.named()
+void f() {}
+''');
+  }
+
   test_annotation_implicitTypeArgument() async {
     await assertDiagnosticsFromMarkup(r'''
 class C<T> {
@@ -58,6 +72,24 @@ class C<T> {
 }
 
 @[!C!]()
+void f() {}
+''');
+  }
+
+  test_annotation_implicitTypeArgument_extensionType() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension type const X<T>(int i) {}
+
+@[!X!](1)
+void f() {}
+''');
+  }
+
+  test_annotation_implicitTypeArgument_extensionType_named() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension type const X<T>.named(int i) {}
+
+@[!X!].named(1)
 void f() {}
 ''');
   }
@@ -101,6 +133,22 @@ void f() {}
 ''');
   }
 
+  test_annotation_mixin() async {
+    await assertDiagnostics(
+      r'''
+mixin M<T> {}
+
+@M()
+void f() {}
+''',
+      [
+        error(diag.constWithUndefinedConstructorDefault, 16, 1),
+        error(diag.mixinInstantiate, 16, 1),
+        lint(16, 1),
+      ],
+    );
+  }
+
   test_annotation_noArguments() async {
     await assertDiagnostics(
       r'''
@@ -112,6 +160,140 @@ class C<T> {
 void f() {}
 ''',
       [error(diag.noAnnotationConstructorArguments, 35, 8)],
+    );
+  }
+
+  test_annotation_noArguments_constant() async {
+    await assertNoDiagnostics(r'''
+class C<T> {
+  const C();
+}
+
+const C<int> k = C<int>();
+
+@k
+void f() {}
+''');
+  }
+
+  test_annotation_noArguments_nonGeneric() async {
+    await assertDiagnostics(
+      r'''
+class C {
+  const C();
+}
+
+@C
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 26, 2)],
+    );
+  }
+
+  test_annotation_noArguments_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {
+  const C();
+}
+''');
+    await assertDiagnostics(
+      r'''
+import 'a.dart' as p;
+
+@p.C
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 23, 4), lint(24, 3)],
+    );
+  }
+
+  test_annotation_noArguments_prefixed_named() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {
+  const C.named();
+  static const int foo = 0;
+}
+''');
+    await assertDiagnostics(
+      r'''
+import 'a.dart' as p;
+
+@p.C.named
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 23, 10)],
+    );
+  }
+
+  test_annotation_noArguments_prefixed_staticField() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {
+  const C.named();
+  static const int foo = 0;
+}
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart' as p;
+
+@p.C.foo
+void f() {}
+''');
+  }
+
+  test_annotation_noArguments_typeAlias() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C();
+}
+
+typedef A<T> = C<T>;
+
+@A
+void f() {}
+''',
+      [error(diag.invalidAnnotation, 51, 2), lint(52, 1)],
+    );
+  }
+
+  test_annotation_noArguments_typeAlias_selfReference() async {
+    await assertDiagnostics(
+      r'''
+typedef F<T> = List<F<T>>;
+
+@F
+void f() {}
+''',
+      [
+        error(diag.typeAliasCannotReferenceItself, 8, 1),
+        error(diag.invalidAnnotation, 28, 2),
+      ],
+    );
+  }
+
+  test_annotation_noArguments_typeAlias_typeParameter() async {
+    await assertDiagnostics(
+      r'''
+typedef A<T extends int> = T;
+
+@A
+void f() {}
+''',
+      [error(diag.invalidAnnotation, 31, 2), lint(32, 1)],
+    );
+  }
+
+  test_annotation_noArguments_unnamed() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C();
+}
+
+@C
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 29, 2), lint(30, 1)],
     );
   }
 
@@ -150,6 +332,32 @@ class C<T> {
 @C()
 void f() {}
 ''');
+  }
+
+  test_annotation_twoNames() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C.named();
+}
+
+@C.named.x()
+void f() {}
+''',
+      [error(diag.constWithNonType, 36, 7)],
+    );
+  }
+
+  test_annotation_typeAlias_functionType() async {
+    await assertDiagnostics(
+      r'''
+typedef F<T> = void Function(T);
+
+@F()
+void f() {}
+''',
+      [error(diag.constWithNonType, 35, 1)],
+    );
   }
 
   test_annotation_typeAlias_generic() async {
@@ -205,6 +413,109 @@ typedef A<T> = C<T>;
 @A()
 void f() {}
 ''');
+  }
+
+  test_annotation_typeAlias_selfReference() async {
+    await assertDiagnostics(
+      r'''
+typedef F<T> = List<F<T>>;
+
+@F()
+void f() {}
+''',
+      [
+        error(diag.typeAliasCannotReferenceItself, 8, 1),
+        lint(29, 1),
+        error(diag.constWithNonType, 29, 1),
+      ],
+    );
+  }
+
+  test_annotation_typeAlias_typeParameter() async {
+    await assertDiagnostics(
+      r'''
+typedef A<T extends int> = T;
+
+@A()
+void f() {}
+''',
+      [error(diag.instantiateTypeAliasExpandsToTypeParameter, 32, 1)],
+    );
+  }
+
+  test_annotation_typeArguments_afterConstructorName() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C.named();
+}
+
+@C.named<int>()
+void f() {}
+''',
+      [lint(36, 1), error(diag.wrongNumberOfTypeArgumentsConstructor, 43, 5)],
+    );
+  }
+
+  test_annotation_unresolvedConstructor() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C();
+}
+
+@C.missing()
+void f() {}
+''',
+      [lint(30, 1), error(diag.constWithUndefinedConstructor, 32, 7)],
+    );
+  }
+
+  test_annotation_unresolvedConstructor_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {
+  const C();
+}
+''');
+    await assertDiagnostics(
+      r'''
+import 'a.dart' as p;
+
+@p.C.missing()
+void f() {}
+''',
+      [lint(24, 3), error(diag.constWithUndefinedConstructor, 28, 7)],
+    );
+  }
+
+  test_annotation_unresolvedConstructor_typeAlias() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C();
+}
+
+typedef A<T> = C<T>;
+
+@A.missing()
+void f() {}
+''',
+      [lint(52, 1), error(diag.constWithUndefinedConstructor, 54, 7)],
+    );
+  }
+
+  test_annotation_unresolvedConstructor_unnamed() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C.named();
+}
+
+@C()
+void f() {}
+''',
+      [error(diag.constWithUndefinedConstructorDefault, 36, 1), lint(36, 1)],
+    );
   }
 
   test_catchVariable_omitted() async {
