@@ -474,6 +474,109 @@ void testConcatenatedBlocksZLib() {
   Expect.listEquals([1, 2, 3], decodedData);
 }
 
+void testConcatenatedBlocksRaw() {
+  final encoder = ZLibEncoder(raw: true);
+  final hello = utf8.encode('Hello');
+  final member = encoder.convert(hello);
+  final compressed = [...member, ...encoder.convert([]), ...member];
+  Expect.listEquals([
+    ...hello,
+    ...hello,
+  ], ZLibDecoder(raw: true, gzip: true).convert(compressed));
+  Expect.listEquals(hello, ZLibDecoder(raw: true).convert(compressed));
+}
+
+List<int> _decodeRawChunks(
+  List<List<int>> chunks, {
+  required bool flush,
+  required bool end,
+}) {
+  final filter = RawZLibFilter.inflateFilter(
+    raw: true,
+    gzip: true,
+    preserveHistory: true,
+  );
+  final result = BytesBuilder();
+  for (final (index, input) in chunks.indexed) {
+    filter.process(input, 0, input.length);
+    while (true) {
+      final output = filter.processed(
+        flush: flush,
+        end: end && index == chunks.length - 1,
+      );
+      if (output == null) break;
+      result.add(output);
+    }
+  }
+  return result.takeBytes();
+}
+
+void testConcatenatedBlocksRawFilterHistory() {
+  final encoder = ZLibEncoder(raw: true);
+  final hello = utf8.encode('Hello');
+  final empty = encoder.convert([]);
+  // A finished raw stream referring to the preceding "Hello" history.
+  const helloWithContext = [0xf3, 0x00, 0x11, 0x00];
+  final compressed = [...encoder.convert(hello), ...helloWithContext];
+  final cases = <(List<int>, List<int>)>[
+    (compressed, [...hello, ...hello]),
+    (
+      [
+        ...empty,
+        ...encoder.convert(hello),
+        ...empty,
+        ...empty,
+        ...helloWithContext,
+        ...empty,
+      ],
+      [...hello, ...hello],
+    ),
+    ([...empty, ...empty], []),
+  ];
+  for (final end in [false, true]) {
+    for (final flush in [false, true]) {
+      for (final (input, expected) in cases) {
+        Expect.listEquals(
+          expected,
+          _decodeRawChunks([input], flush: flush, end: end),
+        );
+        for (var split = 0; split <= input.length; split++) {
+          Expect.listEquals(
+            expected,
+            _decodeRawChunks(
+              [input.sublist(0, split), input.sublist(split)],
+              flush: flush,
+              end: end,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  // Both decoder entry points reset history between streams by default.
+  Expect.throwsFormatException(
+    () => ZLibDecoder(raw: true, gzip: true).convert(compressed),
+  );
+  final filter = RawZLibFilter.inflateFilter(raw: true, gzip: true);
+  filter.process(compressed, 0, compressed.length);
+  Expect.throwsFormatException(() {
+    while (filter.processed() != null) {}
+  });
+}
+
+void testRawFilterPreserveHistoryRequiresConcatenatedRawStreams() {
+  for (final (raw, gzip) in [(false, false), (false, true), (true, false)]) {
+    Expect.throwsArgumentError(
+      () => RawZLibFilter.inflateFilter(
+        raw: raw,
+        gzip: gzip,
+        preserveHistory: true,
+      ),
+    );
+  }
+}
+
 void testInvalidDataAfterBlockGZip() {
   /// gzip files consist of concatenated compressed data sets.
   /// See RFC-1952.
@@ -556,6 +659,9 @@ void main() {
   testGZipChunkBoundaries();
   testGZipChunkBoundariesThreeChunks();
   testConcatenatedBlocksZLib();
+  testConcatenatedBlocksRaw();
+  testConcatenatedBlocksRawFilterHistory();
+  testRawFilterPreserveHistoryRequiresConcatenatedRawStreams();
   testInvalidDataAfterBlockGZip();
   testInvalidDataAfterBlockZLib();
   asyncEnd();

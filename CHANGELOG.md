@@ -242,6 +242,10 @@ of 3.15 or greater. For more details, see
 [#64558]: https://github.com/dart-lang/sdk/issues/64558
 [#64996]: https://github.com/dart-lang/sdk/issues/64996
 
+- Added the `preserveHistory` named parameter to `RawZLibFilter.inflateFilter`.
+  It defaults to `false`. Set it to `true` with `raw: true` and `gzip: true` to
+  retain the LZ77 history window between concatenated raw DEFLATE streams.
+
 #### `dart:typed_data`
 
 - Added the multiplication operator `*` to `Int32x4`, a lane-wise 32-bit integer

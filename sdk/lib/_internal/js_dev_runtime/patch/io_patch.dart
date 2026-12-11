@@ -732,6 +732,7 @@ class RawZLibFilter {
     int windowBits,
     List<int>? dictionary,
     bool raw,
+    bool preserveHistory,
   ) {
     throw UnsupportedError("_newZLibInflateFilter");
   }

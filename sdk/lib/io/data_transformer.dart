@@ -424,13 +424,31 @@ abstract interface class RawZLibFilter {
 
   /// Returns a [RawZLibFilter] whose [process] and [processed] methods
   /// decompress data.
+  ///
+  /// If [preserveHistory] is true, the LZ77 history window is preserved between
+  /// concatenated raw DEFLATE streams. This requires both [raw] and [gzip] to
+  /// be true. By default, the history window is reset between these streams.
   factory RawZLibFilter.inflateFilter({
     bool gzip = false,
     int windowBits = ZLibOption.defaultWindowBits,
     List<int>? dictionary,
     bool raw = false,
+    @Since("3.15") bool preserveHistory = false,
   }) {
-    return _makeZLibInflateFilter(gzip, windowBits, dictionary, raw);
+    if (preserveHistory && !(raw && gzip)) {
+      throw ArgumentError.value(
+        preserveHistory,
+        'preserveHistory',
+        'Requires raw and gzip to be true',
+      );
+    }
+    return _makeZLibInflateFilter(
+      gzip,
+      windowBits,
+      dictionary,
+      raw,
+      preserveHistory,
+    );
   }
 
   /// Process a chunk of data.
@@ -464,6 +482,7 @@ abstract interface class RawZLibFilter {
     int windowBits,
     List<int>? dictionary,
     bool raw,
+    bool preserveHistory,
   );
 }
 
@@ -521,7 +540,13 @@ class _ZLibDecoderSink extends _FilterSink {
     bool raw,
   ) : super(
         sink,
-        RawZLibFilter._makeZLibInflateFilter(gzip, windowBits, dictionary, raw),
+        RawZLibFilter._makeZLibInflateFilter(
+          gzip,
+          windowBits,
+          dictionary,
+          raw,
+          false,
+        ),
       );
 }
 

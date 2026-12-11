@@ -62,6 +62,7 @@ void FUNCTION_NAME(Filter_CreateZLibInflate)(Dart_NativeArguments args) {
   int64_t window_bits = DartUtils::GetNativeIntegerArgument(args, 2);
   Dart_Handle dict_obj = Dart_GetNativeArgument(args, 3);
   bool raw = DartUtils::GetNativeBooleanArgument(args, 4);
+  bool preserve_history = DartUtils::GetNativeBooleanArgument(args, 5);
 
   Filter::Dictionary dictionary;
   if (!Dart_IsNull(dict_obj)) {
@@ -70,8 +71,9 @@ void FUNCTION_NAME(Filter_CreateZLibInflate)(Dart_NativeArguments args) {
   }
   intptr_t dictionary_length = dictionary.length;
 
-  ZLibInflateFilter* filter = new ZLibInflateFilter(
-      gzip, static_cast<int32_t>(window_bits), std::move(dictionary), raw);
+  ZLibInflateFilter* filter =
+      new ZLibInflateFilter(gzip, static_cast<int32_t>(window_bits),
+                            std::move(dictionary), raw, preserve_history);
   if (filter == nullptr) {
     Dart_PropagateError(
         Dart_NewApiError("Could not allocate ZLibInflateFilter"));
@@ -355,11 +357,15 @@ intptr_t ZLibInflateFilter::Processed(uint8_t* buffer,
   stream_.avail_out = length;
   stream_.next_out = buffer;
   bool error = false;
+  // Z_FINISH can skip saving the history window when a stream ends in one call.
+  // Concatenated raw streams may need that history after inflateResetKeep.
+  const bool finish = end && !preserve_history_;
+  const int flush_mode =
+      finish ? Z_FINISH : (flush ? Z_SYNC_FLUSH : Z_NO_FLUSH);
   int v;
-  while ((v = inflate(&stream_, end     ? Z_FINISH
-                                : flush ? Z_SYNC_FLUSH
-                                        : Z_NO_FLUSH)) == Z_STREAM_END &&
-         gzip_) {
+  for (;;) {
+    v = inflate(&stream_, flush_mode);
+    if (v != Z_STREAM_END || !gzip_) break;
     // Allow for concatenated compressed data sets. For example:
     // final data = [
     //  ...gzip.encode([1, 2, 3]),
@@ -367,7 +373,7 @@ intptr_t ZLibInflateFilter::Processed(uint8_t* buffer,
     // ];
     // final decoded = gzip.decode(data);  // [1, 2, 3, 4, 5, 6]
     //
-    // This is only supported for gzip data because RFC-1950 says:
+    // Concatenation is enabled by the gzip option because RFC-1950 says:
     // > Any data which may appear after ADLER32 are not part of the zlib
     // > stream.
     // while RFC-1952 says:
@@ -375,14 +381,19 @@ intptr_t ZLibInflateFilter::Processed(uint8_t* buffer,
     // > sets)... The members simply appear one after another in the file,
     // > with no additional information before, between, or after them.
 
-    // The return code for `inflateReset` can be ignored because, if the
+    // The return codes for the reset functions can be ignored because, if the
     // result is an error, the same error will be returned in the next
     // call to `inflate`.
-    inflateReset(&stream_);
-    // A member can end without adding any output in this call: it is empty,
-    // or only its end was left to read. Go on with the next member while
-    // input remains: returning 0 here would free the input buffer below and
-    // tell the caller that all of it was consumed.
+    if (preserve_history_) {
+      // Restart raw decoding while preserving the LZ77 window, including
+      // across empty finished streams.
+      inflateResetKeep(&stream_);
+    } else {
+      inflateReset(&stream_);
+    }
+    // Return any output and leave remaining input for the next call. If the
+    // member ended without output, keep decoding available input because
+    // returning zero here would discard it.
     if (stream_.next_out != buffer || stream_.avail_in == 0) {
       break;
     }

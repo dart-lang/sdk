@@ -24,8 +24,9 @@ base class _ZLibInflateFilter extends _FilterImpl {
     int windowBits,
     List<int>? dictionary,
     bool raw,
+    bool preserveHistory,
   ) {
-    _init(gzip, windowBits, dictionary, raw);
+    _init(gzip, windowBits, dictionary, raw, preserveHistory);
   }
   @pragma("vm:external-name", "Filter_CreateZLibInflate")
   external void _init(
@@ -33,6 +34,7 @@ base class _ZLibInflateFilter extends _FilterImpl {
     int windowBits,
     List<int>? dictionary,
     bool raw,
+    bool preserveHistory,
   );
 }
 
@@ -86,5 +88,6 @@ class RawZLibFilter {
     int windowBits,
     List<int>? dictionary,
     bool raw,
-  ) => _ZLibInflateFilter(gzip, windowBits, dictionary, raw);
+    bool preserveHistory,
+  ) => _ZLibInflateFilter(gzip, windowBits, dictionary, raw, preserveHistory);
 }

@@ -891,6 +891,9 @@ class _WebSocketPerMessageDeflate {
   RawZLibFilter _ensureDecoder() => decoder ??= RawZLibFilter.inflateFilter(
     windowBits: serverSide ? clientMaxWindowBits : serverMaxWindowBits,
     raw: true,
+    // RFC 7692 allows blocks after BFINAL=1 without resetting the LZ77 window.
+    gzip: true,
+    preserveHistory: true,
   );
 
   RawZLibFilter _ensureEncoder() => encoder ??= RawZLibFilter.deflateFilter(
