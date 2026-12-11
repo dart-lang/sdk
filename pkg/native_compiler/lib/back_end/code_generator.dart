@@ -197,7 +197,10 @@ abstract base class CodeGenerator extends Pass
       }
       _currentBlockIndex = -1;
 
-      for (final slowPath in _slowPaths) {
+      // Iterate using index up to '_slowPaths.length' to support
+      // adding more slow paths while generating slow paths.
+      for (var i = 0; i < _slowPaths.length; ++i) {
+        final slowPath = _slowPaths[i];
         currentInstruction = _currentInstruction = slowPath.instruction;
         _asm.bind(slowPath.entry);
         slowPath.generator();
