@@ -8,7 +8,9 @@
 #include "bin/platform.h"
 
 #include <errno.h>
+#if defined(DART_HOST_OS_LINUX)
 #include <sched.h>
+#endif
 #include <signal.h>
 #include <string.h>
 #include <sys/prctl.h>
@@ -19,7 +21,9 @@
 #include <sys/utsname.h>
 #include <unistd.h>
 
+#if defined(DART_HOST_OS_LINUX)
 #include <fstream>
+#endif
 
 #include "bin/console.h"
 #include "bin/file.h"
@@ -123,6 +127,7 @@ bool Platform::Initialize(bool install_crash_handler /* = true */) {
   return true;
 }
 
+#if defined(DART_HOST_OS_LINUX)
 static size_t CGroupQuota() {
   uint64_t quota = std::numeric_limits<uint64_t>::max();
 
@@ -150,7 +155,9 @@ static size_t CGroupQuota() {
       // Ceiling divide.
       if (denom != 0) {
         uint64_t this_level_quota = (numer + denom - 1) / denom;
-        quota = Utils::Minimum(quota, this_level_quota);
+        // Ensure at least 1 processor is reported even if numer is 0.
+        quota = Utils::Minimum(quota,
+                               Utils::Maximum<uint64_t>(1, this_level_quota));
       }
     }
 
@@ -161,16 +168,19 @@ static size_t CGroupQuota() {
   }
   return quota;
 }
+#endif
 
 int Platform::NumberOfProcessors() {
   size_t count = sysconf(_SC_NPROCESSORS_ONLN);
 
+#if defined(DART_HOST_OS_LINUX)
   cpu_set_t mask;
   if (sched_getaffinity(0, sizeof(mask), &mask) == 0) {
     count = Utils::Minimum(count, static_cast<size_t>(CPU_COUNT(&mask)));
   }
 
   count = Utils::Minimum(count, CGroupQuota());
+#endif
 
   return count;
 }
