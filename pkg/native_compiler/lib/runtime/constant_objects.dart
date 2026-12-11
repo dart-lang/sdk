@@ -62,3 +62,36 @@ final class RuntimeConstantObject(final RuntimeConstantObjectKind kind)
     };
   }
 }
+
+/// Constant representing a VM-internal `LibraryDependency` object
+/// (`_LibraryDependency` in dart:core).
+final class LibraryDependencyConstant(final ast.LibraryDependency dependency)
+    extends ast.AuxiliaryConstant {
+  @override
+  void visitChildren(ast.Visitor v) {}
+
+  @override
+  void toTextInternal(ast_printer.AstPrinter printer) {
+    printer.write('#library-dependency ');
+    printer.writeLibraryReference(dependency.importedLibraryReference);
+    printer.write(' as ${dependency.name}');
+  }
+
+  @override
+  String toString() => toStringInternal();
+
+  @override
+  int get hashCode => dependency.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LibraryDependencyConstant && other.dependency == dependency;
+
+  @override
+  ast.DartType getType(StaticTypeContext context) {
+    final coreTypes = context.typeEnvironment.coreTypes;
+    return coreTypes.nonNullableRawType(
+      coreTypes.index.getClass('dart:core', '_LibraryDependency'),
+    );
+  }
+}

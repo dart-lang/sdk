@@ -150,6 +150,8 @@
   CONSTANT(Instructions, kPolymorphicEntryOffsetAOT)                           \
   CONSTANT(Instructions, kBarePayloadAlignment)                                \
   CONSTANT(Instructions, kNonBarePayloadAlignment)                             \
+  CONSTANT(LibraryDependency, kExportBitPos)                                   \
+  CONSTANT(LibraryDependency, kDeferredBitPos)                                 \
   CONSTANT(NativeArguments, kArgcBitsPos)                                      \
   CONSTANT(NativeArguments, kArgcBitsSize)                                     \
   CONSTANT(NativeArguments, kGenericFunctionBitPos)                            \

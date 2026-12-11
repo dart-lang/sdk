@@ -4,7 +4,9 @@
 
 import 'package:cfg/ir/field.dart';
 import 'package:cfg/ir/global_context.dart';
-import 'package:kernel/ast.dart' as ast show DartType, InterfaceType, Name;
+import 'package:kernel/ast.dart'
+    as ast
+    show DartType, InterfaceType, LibraryDependency, Name;
 import 'package:cfg/ir/constant_value.dart';
 import 'package:cfg/ir/flow_graph.dart';
 import 'package:cfg/ir/functions.dart';
@@ -1909,6 +1911,50 @@ final class Suspend extends Definition with CanThrow, HasSideEffects {
 
   @override
   R accept<R>(InstructionVisitor<R> v) => v.visitSuspend(this);
+}
+
+enum DeferredLibraryActionOpcode {
+  /// Start loading the deferred library and return a [Future] that completes
+  /// when loading finishes.
+  loadLibrary,
+
+  /// Check that the deferred library has been loaded and throw an error if not.
+  checkLibraryIsLoaded,
+}
+
+/// Action related to deferred library loading.
+final class DeferredLibraryAction extends Definition with CanThrow {
+  final DeferredLibraryActionOpcode op;
+  final ast.LibraryDependency dependency;
+
+  DeferredLibraryAction(
+    super.graph,
+    super.sourcePosition,
+    this.op,
+    this.dependency,
+  ) : assert(dependency.isDeferred),
+      super(inputCount: 0);
+
+  @override
+  bool get hasSideEffects => op == .loadLibrary;
+
+  @override
+  bool get isIdempotent => op == .checkLibraryIsLoaded;
+
+  @override
+  bool attributesEqual(covariant DeferredLibraryAction other) =>
+      op == other.op && dependency == other.dependency;
+
+  @override
+  CType get type => switch (op) {
+    .loadLibrary => StaticType(
+      GlobalContext.instance.coreTypes.futureNonNullableRawType,
+    ),
+    .checkLibraryIsLoaded => const TopType(),
+  };
+
+  @override
+  R accept<R>(InstructionVisitor<R> v) => v.visitDeferredLibraryAction(this);
 }
 
 enum BinaryIntOpcode(final String token) {

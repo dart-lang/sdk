@@ -64,6 +64,8 @@ enum PredefinedClusters {
   twoByteStrings,
   libraryRefs,
   libraries,
+  libraryDependencyRefs,
+  libraryDependencies,
   privateNames,
   qualifiedPrivateNames,
   scripts,
@@ -351,6 +353,7 @@ class SnapshotSerializer {
     ast.ExtensionType() => preprocess(obj.extensionTypeErasure),
     ast.NeverType() when obj.nullability == .nullable => const ast.NullType(),
     TypeArgumentsConstant() when isAllDynamic(obj.types) => null,
+    LibraryDependencyConstant() => obj.dependency,
     WrapperConstant() => preprocess(obj.unwrap),
     _ => obj,
   };
@@ -398,6 +401,11 @@ class SnapshotSerializer {
       _declaredLibraries.contains(obj)
           ? PredefinedClusters.libraries
           : PredefinedClusters.libraryRefs,
+    ),
+    ast.LibraryDependency() => getPredefinedCluster(
+      _declaredLibraries.contains(obj.enclosingLibrary)
+          ? PredefinedClusters.libraryDependencies
+          : PredefinedClusters.libraryDependencyRefs,
     ),
     ast.Class() => getPredefinedCluster(
       _declaredLibraries.contains(obj.enclosingLibrary)
@@ -501,6 +509,8 @@ class SnapshotSerializer {
       switch (clusterId) {
         .libraryRefs => LibraryRefSerializationCluster(),
         .libraries => LibrarySerializationCluster(),
+        .libraryDependencyRefs => LibraryDependencyRefSerializationCluster(),
+        .libraryDependencies => LibraryDependencySerializationCluster(),
         .scripts => ScriptSerializationCluster(),
         .lineStarts => LineStartsSerializationCluster(),
         .classRefs => ClassRefSerializationCluster(),
@@ -610,6 +620,7 @@ final class LibraryRefSerializationCluster extends SerializationCluster {
 
 final class LibrarySerializationCluster extends SerializationCluster {
   final List<ast.Library> _objects = [];
+  final List<ast.ListConstant> _dependencies = [];
 
   @override
   void trace(SnapshotSerializer serializer, Object object) {
@@ -624,6 +635,9 @@ final class LibrarySerializationCluster extends SerializationCluster {
     for (final cls in library.classes) {
       serializer.push(cls);
     }
+    final dependencies = getListConstant(library.dependencies);
+    _dependencies.add(dependencies);
+    serializer.push(dependencies);
     serializer.addPragmas(library, library);
   }
 
@@ -635,6 +649,111 @@ final class LibrarySerializationCluster extends SerializationCluster {
       serializer.assignRef(library);
       serializer.writeRefId(library.importUri.toString());
       serializer.writeRefId(library.name);
+    }
+  }
+
+  @override
+  void writeFill(SnapshotSerializer serializer) {
+    for (final dependencies in _dependencies) {
+      serializer.writeRefId(dependencies);
+    }
+  }
+}
+
+final class LibraryDependencyRefSerializationCluster
+    extends SerializationCluster {
+  final List<ast.LibraryDependency> _objects = [];
+
+  @override
+  void trace(SnapshotSerializer serializer, Object object) {
+    final dep = object as ast.LibraryDependency;
+    _objects.add(dep);
+    serializer.push(dep.enclosingLibrary);
+  }
+
+  @override
+  void writePreLoad(SnapshotSerializer serializer) {
+    serializer.writeUint(PredefinedClusters.libraryDependencyRefs.index);
+    serializer.writeUint(_objects.length);
+    for (final dep in _objects) {
+      serializer.assignRef(dep);
+      final library = dep.enclosingLibrary;
+      final index = library.dependencies.indexOf(dep);
+      assert(index >= 0);
+      serializer.writeRefId(library);
+      serializer.writeUint(index);
+    }
+  }
+}
+
+typedef _LibraryDependencyFields = ({
+  ast.ListConstant? showNames,
+  ast.ListConstant? hideNames,
+});
+
+final class LibraryDependencySerializationCluster extends SerializationCluster {
+  final List<ast.LibraryDependency> _objects = [];
+  final List<_LibraryDependencyFields> _fields = [];
+
+  @override
+  void trace(SnapshotSerializer serializer, Object object) {
+    final dep = object as ast.LibraryDependency;
+    _objects.add(dep);
+    final showNames = <String>[];
+    final hideNames = <String>[];
+    for (final combinator in dep.combinators) {
+      if (combinator.isShow) {
+        showNames.addAll(combinator.names);
+      } else {
+        hideNames.addAll(combinator.names);
+      }
+    }
+    final showNamesList = showNames.isNotEmpty
+        ? getListConstant(showNames)
+        : null;
+    final hideNamesList = hideNames.isNotEmpty
+        ? getListConstant(hideNames)
+        : null;
+    _fields.add((showNames: showNamesList, hideNames: hideNamesList));
+    serializer.push(dep.targetLibrary);
+    serializer.push(dep.name);
+    serializer.push(dep.enclosingLibrary);
+    serializer.push(showNamesList);
+    serializer.push(hideNamesList);
+  }
+
+  @override
+  void writePreLoad(SnapshotSerializer serializer) {
+    serializer.writeUint(PredefinedClusters.libraryDependencies.index);
+  }
+
+  @override
+  void writeAlloc(SnapshotSerializer serializer) {
+    serializer.writeUint(_objects.length);
+    for (final dep in _objects) {
+      serializer.assignRef(dep);
+    }
+  }
+
+  @override
+  void writeFill(SnapshotSerializer serializer) {
+    final vmOffsets = serializer.objectLayout.vmOffsets;
+    for (var i = 0; i < _objects.length; ++i) {
+      final dep = _objects[i];
+      final fields = _fields[i];
+      serializer.writeRefId(dep.targetLibrary);
+      serializer.writeRefId(dep.name);
+      serializer.writeRefId(dep.enclosingLibrary);
+      serializer.writeRefId(fields.showNames);
+      serializer.writeRefId(fields.hideNames);
+      final flags =
+          (dep.isExport
+              ? (1 << vmOffsets.LibraryDependency_kExportBitPos)
+              : 0) |
+          (dep.isDeferred
+              ? (1 << vmOffsets.LibraryDependency_kDeferredBitPos)
+              : 0);
+      serializer.writeUint(flags);
     }
   }
 }

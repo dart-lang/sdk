@@ -78,6 +78,8 @@ class ModuleSnapshot : public AllStatic {
     kTwoByteStrings,
     kLibraryRefs,
     kLibraries,
+    kLibraryDependencyRefs,
+    kLibraryDependencies,
     kPrivateNames,
     kQualifiedPrivateNames,
     kScripts,
@@ -462,6 +464,15 @@ class LibraryDeserializationCluster : public DeserializationCluster {
     stop_index_ = d->next_index();
   }
 
+  void ReadFill(Deserializer* d_) override {
+    Deserializer::Local d(d_);
+
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      LibraryPtr library = static_cast<LibraryPtr>(d.Ref(id));
+      library->untag()->dependencies_ = static_cast<ArrayPtr>(d.ReadRef());
+    }
+  }
+
   void PostLoad(Deserializer* d, const Array& refs) override {
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
       library_ ^= refs.At(id);
@@ -473,6 +484,66 @@ class LibraryDeserializationCluster : public DeserializationCluster {
   String& uri_;
   String& name_;
   Library& library_;
+};
+
+class LibraryDependencyRefDeserializationCluster
+    : public DeserializationCluster {
+ public:
+  explicit LibraryDependencyRefDeserializationCluster(Zone* zone)
+      : DeserializationCluster("LibraryDependencyRef"),
+        library_(Library::Handle(zone)),
+        dependencies_(Array::Handle(zone)),
+        dependency_(LibraryDependency::Handle(zone)) {}
+  ~LibraryDependencyRefDeserializationCluster() {}
+
+  void PreLoad(Deserializer* d) override {
+    const intptr_t count = d->ReadUnsigned();
+    for (intptr_t i = 0; i < count; i++) {
+      library_ = static_cast<LibraryPtr>(d->ReadRef());
+      const intptr_t index = d->ReadUnsigned();
+      dependencies_ = library_.dependencies();
+      if (dependencies_.IsNull() || index < 0 ||
+          index >= dependencies_.Length()) {
+        FATAL("Unable to find library dependency %" Pd " in %s", index,
+              library_.ToCString());
+      }
+      dependency_ ^= dependencies_.At(index);
+      ASSERT(!dependency_.IsNull());
+      d->AssignRefPreLoad(dependency_);
+    }
+  }
+
+ private:
+  Library& library_;
+  Array& dependencies_;
+  LibraryDependency& dependency_;
+};
+
+class LibraryDependencyDeserializationCluster : public DeserializationCluster {
+ public:
+  LibraryDependencyDeserializationCluster()
+      : DeserializationCluster("LibraryDependency") {}
+  ~LibraryDependencyDeserializationCluster() {}
+
+  void ReadAlloc(Deserializer* d) override {
+    ReadAllocFixedSize(d, LibraryDependency::InstanceSize());
+  }
+
+  void ReadFill(Deserializer* d_) override {
+    Deserializer::Local d(d_);
+
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      LibraryDependencyPtr dep = static_cast<LibraryDependencyPtr>(d.Ref(id));
+      Deserializer::InitializeHeader(dep, kLibraryDependencyCid,
+                                     LibraryDependency::InstanceSize());
+      dep->untag()->target_ = static_cast<LibraryPtr>(d.ReadRef());
+      dep->untag()->prefix_name_ = static_cast<StringPtr>(d.ReadRef());
+      dep->untag()->owner_ = static_cast<LibraryPtr>(d.ReadRef());
+      dep->untag()->show_names_ = static_cast<ArrayPtr>(d.ReadRef());
+      dep->untag()->hide_names_ = static_cast<ArrayPtr>(d.ReadRef());
+      dep->untag()->flags_ = static_cast<uint8_t>(d.ReadUnsigned());
+    }
+  }
 };
 
 class ScriptDeserializationCluster : public DeserializationCluster {
@@ -2129,7 +2200,7 @@ class ObjectPoolDeserializationCluster : public DeserializationCluster {
           continue;
         }
         obj = pool.ObjectAt(i);
-        if (obj.IsInstance() && !obj.IsSmi() &&
+        if (obj.IsInstance() && !obj.IsSmi() && !obj.IsLibraryDependency() &&
             (obj.ptr() != Object::uninitialized_index().ptr()) &&
             (obj.ptr() != Object::uninitialized_data().ptr())) {
           obj = Instance::Cast(obj).Canonicalize(d->thread());
@@ -2376,6 +2447,10 @@ DeserializationCluster* Deserializer::ReadCluster() {
       return new (Z) LibraryRefDeserializationCluster(Z);
     case ModuleSnapshot::kLibraries:
       return new (Z) LibraryDeserializationCluster(Z);
+    case ModuleSnapshot::kLibraryDependencyRefs:
+      return new (Z) LibraryDependencyRefDeserializationCluster(Z);
+    case ModuleSnapshot::kLibraryDependencies:
+      return new (Z) LibraryDependencyDeserializationCluster();
     case ModuleSnapshot::kPrivateNames:
       return new (Z) PrivateNameDeserializationCluster(Z);
     case ModuleSnapshot::kQualifiedPrivateNames:

@@ -157,6 +157,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -1082,6 +1086,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -2013,6 +2021,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -2937,6 +2949,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -3871,6 +3887,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -4801,6 +4821,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -5732,6 +5756,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -6658,6 +6686,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -7587,6 +7619,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -8504,6 +8540,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -9427,6 +9467,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -10343,6 +10387,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -11269,6 +11317,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -12191,6 +12243,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -13114,6 +13170,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -14032,6 +14092,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -14975,6 +15039,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -15998,6 +16066,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -17032,6 +17104,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -18062,6 +18138,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -19092,6 +19172,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -20124,6 +20208,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -21148,6 +21236,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -22174,6 +22266,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -23188,6 +23284,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -24213,6 +24313,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -25234,6 +25338,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -26255,6 +26363,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -27278,6 +27390,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -28293,6 +28409,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word

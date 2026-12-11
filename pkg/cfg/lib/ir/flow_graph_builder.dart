@@ -12,7 +12,7 @@ import 'package:cfg/ir/source_position.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart'
     as ast
-    show DartType, Name, TypeLiteralConstant, Variable;
+    show DartType, LibraryDependency, Name, TypeLiteralConstant, Variable;
 
 /// Helper class to create IR instructions and populate [FlowGraph].
 ///
@@ -878,6 +878,22 @@ class FlowGraphBuilder {
       type,
       operand,
       typeArguments: typeArguments,
+    );
+    push(instr);
+    appendInstruction(instr);
+    return instr;
+  }
+
+  /// Append [DeferredLibraryAction] to the graph.
+  DeferredLibraryAction addDeferredLibraryAction(
+    DeferredLibraryActionOpcode op,
+    ast.LibraryDependency dependency,
+  ) {
+    final instr = DeferredLibraryAction(
+      graph,
+      currentSourcePosition,
+      op,
+      dependency,
     );
     push(instr);
     appendInstruction(instr);

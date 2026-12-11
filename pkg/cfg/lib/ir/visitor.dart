@@ -53,6 +53,7 @@ abstract interface class InstructionVisitor<R> {
   R visitInstantiateClosure(InstantiateClosure instr);
   R visitEnterSuspendableFunction(EnterSuspendableFunction instr);
   R visitSuspend(Suspend instr);
+  R visitDeferredLibraryAction(DeferredLibraryAction instr);
   R visitBinaryIntOp(BinaryIntOp instr);
   R visitUnaryIntOp(UnaryIntOp instr);
   R visitBinaryDoubleOp(BinaryDoubleOp instr);
@@ -152,6 +153,8 @@ abstract mixin class DefaultInstructionVisitor<R>
   R visitEnterSuspendableFunction(EnterSuspendableFunction instr) =>
       defaultInstruction(instr);
   R visitSuspend(Suspend instr) => defaultInstruction(instr);
+  R visitDeferredLibraryAction(DeferredLibraryAction instr) =>
+      defaultInstruction(instr);
   R visitBinaryIntOp(BinaryIntOp instr) => defaultInstruction(instr);
   R visitUnaryIntOp(UnaryIntOp instr) => defaultInstruction(instr);
   R visitBinaryDoubleOp(BinaryDoubleOp instr) => defaultInstruction(instr);

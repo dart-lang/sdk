@@ -433,6 +433,10 @@ abstract base class CodeGenerator extends Pass
   @override
   void visitInstantiateClosure(InstantiateClosure instr) =>
       throw 'Unexpected InstantiateClosure (should be lowered)';
+
+  @override
+  void visitDeferredLibraryAction(DeferredLibraryAction instr) =>
+      throw 'Unexpected DeferredLibraryAction (should be lowered)';
 }
 
 class SlowPath(

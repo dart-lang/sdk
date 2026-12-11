@@ -143,6 +143,10 @@ final class IrToText extends VoidInstructionVisitor {
         if (instr.inputCount > 0) {
           _currentLine.write(', ');
         }
+      case DeferredLibraryAction():
+        _currentLine.write(instr.dependency.targetLibrary.importUri);
+        _currentLine.write(' as ');
+        _currentLine.write(instr.dependency.name);
       case _:
     }
     List<int>? inputCols;
@@ -240,6 +244,7 @@ final class IrToText extends VoidInstructionVisitor {
     ExternalCall() => 'ExternalCall ${instr.target}',
     AllocateObject() => 'AllocateObject ${instr.type}',
     Suspend() => 'Suspend ${instr.op.name}',
+    DeferredLibraryAction() => 'DeferredLibraryAction ${instr.op.name}',
     BinaryIntOp() => 'BinaryIntOp ${instr.op.token}',
     UnaryIntOp() => 'UnaryIntOp ${instr.op.token}',
     BinaryDoubleOp() => 'BinaryDoubleOp ${instr.op.token}',

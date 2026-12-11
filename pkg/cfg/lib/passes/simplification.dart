@@ -349,6 +349,9 @@ final class Simplification extends Pass
   Instruction visitSuspend(Suspend instr) => instr;
 
   @override
+  Instruction visitDeferredLibraryAction(DeferredLibraryAction instr) => instr;
+
+  @override
   Instruction visitAllocateArray(AllocateArray instr) => instr;
 
   @override

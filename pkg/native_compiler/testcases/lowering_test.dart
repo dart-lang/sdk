@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:math' deferred as math;
+
 bool test1(int a, int b) => (a & b) == 0;
 
 void test2(int a, int b) {
@@ -216,5 +218,10 @@ void interruptCheckInLoops(int n) {
 String interruptCheckInEntryBlock(Object o) => '$o';
 
 int noInterruptCheckWithoutCalls(int x) => x + 1;
+
+Future<double> deferredLibrary(double x) async {
+  await math.loadLibrary();
+  return math.sin(x);
+}
 
 void main() {}

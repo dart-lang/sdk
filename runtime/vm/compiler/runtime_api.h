@@ -1071,6 +1071,9 @@ class LibraryDependency : public AllStatic {
  public:
   static word InstanceSize();
   FINAL_CLASS();
+
+  static const word kExportBitPos;
+  static const word kDeferredBitPos;
 };
 
 class Capability : public AllStatic {
