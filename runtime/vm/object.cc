@@ -23480,8 +23480,12 @@ AbstractTypePtr TypeParameter::InstantiateFrom(
       } else {
         result = ptr();
       }
+      // Only a non-nullable type parameter bound can instantiate to Never
+      // (normalizing 'X extends Never' to 'Never'). Other bounds such as
+      // F-bounded types like 'R extends List<R>' cannot instantiate to Never,
+      // and instantiating them here would cause infinite recursion.
       AbstractType& upper_bound = AbstractType::Handle(zone, bound());
-      if (!upper_bound.IsInstantiated()) {
+      if (upper_bound.IsTypeParameter() && upper_bound.IsNonNullable()) {
         upper_bound = upper_bound.InstantiateFrom(
             instantiator_type_arguments, function_type_arguments,
             num_free_fun_type_params, space, function_type_mapping);

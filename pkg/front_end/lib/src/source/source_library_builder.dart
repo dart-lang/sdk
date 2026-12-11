@@ -206,7 +206,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
     Library? target,
     LibraryBuilder? nameOrigin,
     IndexedLibrary? indexedLibrary,
-    bool? referenceIsPartOwner,
     required bool conditionalImportSupported,
     required bool isAugmentation,
     required bool isPatch,
@@ -218,9 +217,7 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
               new Library(
                 importUri,
                 fileUri: fileUri,
-                reference: referenceIsPartOwner == true
-                    ? null
-                    : indexedLibrary?.library.reference,
+                reference: indexedLibrary?.library.reference,
               )
           ..setLanguageVersion(packageLanguageVersion.version);
     LibraryName libraryName = new LibraryName(library.reference);
@@ -502,10 +499,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
   Iterable<SourceCompilationUnit> get parts => _parts;
 
   @override
-  // Coverage-ignore(suite): Not run.
-  bool get isPart => compilationUnit.isPart;
-
-  @override
   List<Export> get exporters => compilationUnit.exporters;
 
   @override
@@ -563,6 +556,7 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
       ),
     );
     library.setLanguageVersion(_languageVersion.version);
+    library.isPart = compilationUnit.isPart;
     compilationUnit.buildOutlineNode(library);
     for (SourceCompilationUnit part in parts) {
       part.buildOutlineNode(library);

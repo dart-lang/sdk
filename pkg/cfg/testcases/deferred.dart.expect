@@ -1,0 +1,77 @@
+--- loadAndUse
+B0 = EntryBlock()
+  v2 = Constant(<double>)
+  v1 = Parameter(x)
+  EnterSuspendableFunction(v2)
+  v4 = DeferredLibraryAction loadLibrary(dart:math as math)
+  Suspend await(v4)
+  DeferredLibraryAction checkLibraryIsLoaded(dart:math as math)
+  v9 = UnaryDoubleOp sin(v1)
+  v13 = UnaryDoubleOp cos(v1)
+  v14 = BinaryDoubleOp +(v9, v13)
+  Return(v14)
+
+--- unusedLoadLibrary
+B0 = EntryBlock()
+  v2 = Constant(null)
+  DeferredLibraryAction loadLibrary(dart:math as math)
+  Return(v2)
+
+--- twoPrefixes
+B0 = EntryBlock()
+  v1 = Parameter(x)
+  DeferredLibraryAction checkLibraryIsLoaded(dart:math as math)
+  v5 = UnaryDoubleOp sin(v1)
+  DeferredLibraryAction checkLibraryIsLoaded(dart:math as math2)
+  v9 = UnaryDoubleOp cos(v1)
+  v10 = BinaryDoubleOp +(v5, v9)
+  v15 = BinaryDoubleOp +(v10, v9)
+  v20 = BinaryDoubleOp +(v15, v5)
+  Return(v20)
+
+--- conditionalAndCatch
+B0 = EntryBlock() dominates:(B5, B7, B4)
+  v37 = Constant(null)
+  v1 = Parameter(cond)
+  v2 = Parameter(x)
+  Branch(v1, true: B4, false: B5)
+B4 = TargetBlock() idom:B0
+  DeferredLibraryAction checkLibraryIsLoaded(dart:math as math)
+  v12 = UnaryDoubleOp sin(v2)
+  DirectCall print(v12)
+  Goto(B7)
+B5 = TargetBlock() idom:B0
+  Goto(B7)
+B7 = JoinBlock(B5, B4) idom:B0 dominates:(B16, B23, B15)
+  TryEntry(try-body: B15, catch-block: B16)
+B15 = TargetBlock() exception-handler:B16 idom:B7
+  DeferredLibraryAction checkLibraryIsLoaded(dart:math as math)
+  v21 = UnaryDoubleOp cos(v2)
+  DirectCall print(v21)
+  Goto(B23)
+B16 = CatchBlock() idom:B7
+  v25 = Parameter(#exception)
+  DirectCall print(v25)
+  Goto(B23)
+B23 = JoinBlock(B16, B15) idom:B7
+  DeferredLibraryAction checkLibraryIsLoaded(dart:math as math)
+  v35 = UnaryDoubleOp sin(v2)
+  DirectCall print(v35)
+  Return(v37)
+
+--- closurizedLoadLibrary
+B0 = EntryBlock()
+  v1 = Constant(StaticTearOffConstant(_#loadLibrary_math))
+  v4 = ClosureCall(v1)
+  Return(v4)
+
+--- main
+B0 = EntryBlock()
+  v1 = Constant(null)
+  Return(v1)
+
+--- _#loadLibrary_math
+B0 = EntryBlock()
+  v1 = DeferredLibraryAction loadLibrary(dart:math as math)
+  Return(v1)
+

@@ -8902,6 +8902,11 @@ class Instance : public Object {
 // optional prefix, show/hide combinators, and deferred flag.
 class LibraryDependency : public Instance {
  public:
+  static constexpr intptr_t kExportBitPos =
+      UntaggedLibraryDependency::ExportBit::shift();
+  static constexpr intptr_t kDeferredBitPos =
+      UntaggedLibraryDependency::DeferredBit::shift();
+
   LibraryPtr target() const { return untag()->target(); }
   StringPtr prefix_name() const { return untag()->prefix_name(); }
   LibraryPtr owner() const { return untag()->owner(); }

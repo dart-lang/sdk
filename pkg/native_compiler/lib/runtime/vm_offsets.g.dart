@@ -78,6 +78,8 @@ base class VMOffsets {
   int get Instructions_kPolymorphicEntryOffsetAOT => throw 'Unknown';
   int get Instructions_kBarePayloadAlignment => throw 'Unknown';
   int get Instructions_kNonBarePayloadAlignment => throw 'Unknown';
+  int get LibraryDependency_kExportBitPos => throw 'Unknown';
+  int get LibraryDependency_kDeferredBitPos => throw 'Unknown';
   int get NativeArguments_kArgcBitsPos => throw 'Unknown';
   int get NativeArguments_kArgcBitsSize => throw 'Unknown';
   int get NativeArguments_kGenericFunctionBitPos => throw 'Unknown';
@@ -845,6 +847,10 @@ final class Arm64VMOffsets extends VMOffsets {
   int get Instructions_kBarePayloadAlignment => 0x4;
   @override
   int get Instructions_kNonBarePayloadAlignment => 0x8;
+  @override
+  int get LibraryDependency_kExportBitPos => 0x0;
+  @override
+  int get LibraryDependency_kDeferredBitPos => 0x1;
   @override
   int get NativeArguments_kArgcBitsPos => 0x0;
   @override
@@ -2010,6 +2016,10 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   int get Instructions_kBarePayloadAlignment => 0x4;
   @override
   int get Instructions_kNonBarePayloadAlignment => 0x8;
+  @override
+  int get LibraryDependency_kExportBitPos => 0x0;
+  @override
+  int get LibraryDependency_kDeferredBitPos => 0x1;
   @override
   int get NativeArguments_kArgcBitsPos => 0x0;
   @override

@@ -26,14 +26,6 @@ library from "org-dartlang-test:///main.dart" as main {
 
 }
 library from "org-dartlang-test:///part.dart" as part {
-//
-// Problems in library:
-//
-// org-dartlang-test:///part.dart:1:1: Error: This part doesn't have a containing library.
-// Try removing the 'part of' declaration.
-// part of 'lib1.dart';
-// ^
-//
 
   static method partMethod() → dynamic {}
 }

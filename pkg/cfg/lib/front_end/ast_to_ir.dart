@@ -34,11 +34,8 @@ enum TypeParametersStyle {
 ///
 /// Not implemented yet:
 ///  - non-regular functions;
-///  - parameter type checks;
 ///  - tear-offs;
-///  - stack overflow/interrupt checks;
-///  - assert statements;
-///  - deferred libraries.
+///  - assert statements.
 ///
 class AstToIr extends ast.RecursiveVisitor {
   final CFunction function;
@@ -2450,6 +2447,16 @@ class AstToIr extends ast.RecursiveVisitor {
     assert(node.positional.length + node.named.length == type.numFields);
     if (_handleUnreachableExpression(type.numFields)) return;
     builder.addAllocateRecordLiteral(type);
+  }
+
+  @override
+  void visitLoadLibrary(ast.LoadLibrary node) {
+    builder.addDeferredLibraryAction(.loadLibrary, node.import);
+  }
+
+  @override
+  void visitCheckLibraryIsLoaded(ast.CheckLibraryIsLoaded node) {
+    builder.addDeferredLibraryAction(.checkLibraryIsLoaded, node.import);
   }
 }
 

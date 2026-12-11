@@ -2028,14 +2028,16 @@ class Intrinsifier {
       case StaticIntrinsic.wasmF32x4ConstructorFromDoubles:
         codeGen.translateExpression(
           node.arguments.positional[0],
-          w.NumType.f32,
+          w.NumType.f64,
         );
+        b.f32_demote_f64();
         b.f32x4_splat();
         for (int i = 1; i < 4; i++) {
           codeGen.translateExpression(
             node.arguments.positional[i],
-            w.NumType.f32,
+            w.NumType.f64,
           );
+          b.f32_demote_f64();
           b.f32x4_replace_lane(i);
         }
         return w.NumType.v128;

@@ -32,6 +32,7 @@ class Library extends NamedNode
   static const int SupportConditionalImportsFlag = 1 << 1;
   static const int AlwaysImportableFlag = 1 << 2;
   static const int ImportableWithFlagFlag = 1 << 3;
+  static const int PartFlag = 1 << 4;
 
   int flags = 0;
 
@@ -70,6 +71,13 @@ class Library extends NamedNode
     } else if (value == Importability.withFlag) {
       flags |= ImportableWithFlagFlag;
     }
+  }
+
+  /// Whether this library was created from a part file that was erroneously
+  /// used as a library.
+  bool get isPart => flags & PartFlag != 0;
+  void set isPart(bool value) {
+    flags = value ? (flags | PartFlag) : (flags & ~PartFlag);
   }
 
   String? name;

@@ -14,15 +14,7 @@ import "org-dartlang-testcase:///part_imported_and_part_with_subpart_ai_part1.da
 part part_imported_and_part_with_subpart_ai_part1.dart;
 part part_imported_and_part_with_subpart_ai_part2.dart;
 
-library;
-//
-// Problems in library:
-//
-// pkg/front_end/testcases/enhanced_parts/part_imported_and_part_with_subpart_ai_part1.dart:1:1: Error: This part doesn't have a containing library.
-// Try removing the 'part of' declaration.
-// // Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
-// ^
-//
+library /*part*/;
 import self as self2;
 
 part part_imported_and_part_with_subpart_ai_part2.dart /* not included */;

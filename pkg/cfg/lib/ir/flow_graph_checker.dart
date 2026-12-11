@@ -566,6 +566,9 @@ final class FlowGraphChecker extends Pass implements InstructionVisitor<void> {
   }
 
   @override
+  void visitDeferredLibraryAction(DeferredLibraryAction instr) {}
+
+  @override
   void visitComparison(Comparison instr) {
     if (instr.op.isIntComparison) {
       assert(instr.left.type is IntType);

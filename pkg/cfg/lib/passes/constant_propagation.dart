@@ -586,6 +586,11 @@ final class ConstantPropagation extends Pass
   }
 
   @override
+  void visitDeferredLibraryAction(DeferredLibraryAction instr) {
+    _setNonConstant(instr);
+  }
+
+  @override
   void visitComparison(Comparison instr) {
     switch (instr.op) {
       case ComparisonOpcode.equal:

@@ -65,6 +65,7 @@ class FunctionTypeDeserializationCluster;
 class ICDataDeserializationCluster;
 class IntDeserializationCluster;
 class InterfaceTypeDeserializationCluster;
+class LibraryDependencyDeserializationCluster;
 class LibraryDeserializationCluster;
 class LineStartsDeserializationCluster;
 class ListDeserializationCluster;
@@ -2981,6 +2982,8 @@ class UntaggedLibraryDependency : public UntaggedInstance {
 
   using ExportBit = BitField<decltype(flags_), bool>;
   using DeferredBit = BitField<decltype(flags_), bool, ExportBit::kNextBit>;
+
+  friend class module_snapshot::LibraryDependencyDeserializationCluster;
 };
 
 class UntaggedTypeArguments : public UntaggedInstance {

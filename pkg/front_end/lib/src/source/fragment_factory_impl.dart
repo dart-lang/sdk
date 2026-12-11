@@ -833,7 +833,6 @@ class FragmentFactoryImpl implements FragmentFactory {
       accessor: _compilationUnit,
       isPatch: _compilationUnit.isAugmenting,
       referencesFromIndex: _indexedLibrary,
-      referenceIsPartOwner: _indexedLibrary != null,
     );
 
     // TODO(ahe): [metadata] should be stored, evaluated, and added to [part].

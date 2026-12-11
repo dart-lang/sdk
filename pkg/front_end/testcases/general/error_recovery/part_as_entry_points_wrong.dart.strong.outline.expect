@@ -7,7 +7,7 @@ static method actualLibrary() → void
 static method /* from org-dartlang-testcase:///part_as_entry_points_wrong_lib2.dart */ correctPart() → dynamic
   ;
 
-library;
+library /*part*/;
 //
 // Problems in library:
 //

@@ -193,4 +193,9 @@ abstract base class Constraints(final Unboxing unboxing)
   @override
   InstructionConstraints? visitInstantiateClosure(InstantiateClosure instr) =>
       throw 'Unexpected InstantiateClosure (should be lowered)';
+
+  @override
+  InstructionConstraints? visitDeferredLibraryAction(
+    DeferredLibraryAction instr,
+  ) => throw 'Unexpected DeferredLibraryAction (should be lowered)';
 }

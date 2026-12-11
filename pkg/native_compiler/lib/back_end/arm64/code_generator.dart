@@ -1473,7 +1473,14 @@ final class Arm64CodeGenerator extends CodeGenerator {
             _asm.bind(ok);
           }
 
-          _asm.str(valueReg, _asm.fieldAddress(objectReg, fieldOffset));
+          _storeFieldWithWriteBarrier(
+            valueReg,
+            objectReg,
+            fieldOffset,
+            temporaryReg(instr, 0),
+            temporaryReg(instr, 1),
+            valueCanBeSmi: _canBeSmi(instr),
+          );
           _asm.b(done);
         } else {
           assert(stackFrame.maxArgumentsStackSlots >= 2);
@@ -1566,6 +1573,24 @@ final class Arm64CodeGenerator extends CodeGenerator {
     _asm.b(slowPath, .notEqual);
 
     _asm.bind(done);
+  }
+
+  void _storeFieldWithWriteBarrier(
+    Register valueReg,
+    Register objectReg,
+    int fieldOffset,
+    Register scratch1Reg,
+    Register scratch2Reg, {
+    required bool valueCanBeSmi,
+  }) {
+    _asm.str(valueReg, _asm.fieldAddress(objectReg, fieldOffset));
+    _writeBarrier(
+      objectReg,
+      valueReg,
+      scratch1Reg,
+      scratch2Reg,
+      valueCanBeSmi: valueCanBeSmi,
+    );
   }
 
   @override
@@ -3872,20 +3897,14 @@ final class Arm64CodeGenerator extends CodeGenerator {
         final scratch2Reg = temporaryReg(instr, 2);
         loadFunctionData(iteratorReg);
         // Set _SyncStarIterator._current or _yieldStarIterable.
-        _asm.str(
+        _storeFieldWithWriteBarrier(
           SuspendStub.argumentReg,
-          _asm.fieldAddress(
-            iteratorReg,
-            objectLayout.getFieldOffset(
-              instr.op == .syncYield
-                  ? _syncStarIteratorCurrent
-                  : _syncStarIteratorYieldStarIterable,
-            ),
-          ),
-        );
-        _writeBarrier(
           iteratorReg,
-          SuspendStub.argumentReg,
+          objectLayout.getFieldOffset(
+            instr.op == .syncYield
+                ? _syncStarIteratorCurrent
+                : _syncStarIteratorYieldStarIterable,
+          ),
           scratch1Reg,
           scratch2Reg,
           valueCanBeSmi: _canBeSmi(instr.operand),

@@ -1163,19 +1163,17 @@ class DwarfAssemblyStream : public DwarfWriteStream {
   void WritePrefixedLength(const char* prefix,
                            std::function<void()> body) override {
     ASSERT(prefix != nullptr);
-    const char* const length_prefix_symbol =
-        OS::SCreate(zone_, ".L%s_length_prefix", prefix);
     // Assignment to temp works around buggy Mac assembler.
-    stream_->Printf("L%s_size = .L%s_end - .L%s_start\n", prefix, prefix,
-                    prefix);
-    // We assume DWARF v2 currently, so all sizes are 32-bit.
-    stream_->Printf("%s: %s L%s_size\n", length_prefix_symbol,
-                    kSizeDirectives[kInt32SizeLog2], prefix);
+    stream_->Printf("%s%s_size = %s%s_end - %s%s_start\n", kLocalPrefix, prefix,
+                    kLocalPrefix, prefix, kLocalPrefix, prefix);
+    // 32-bit DWARF initial length.
+    stream_->Printf("%s %s%s_size\n", kSizeDirectives[kInt32SizeLog2],
+                    kLocalPrefix, prefix);
     // All sizes for DWARF sections measure the size of the section data _after_
     // the size value.
-    stream_->Printf(".L%s_start:\n", prefix);
+    stream_->Printf("%s%s_start:\n", kLocalPrefix, prefix);
     body();
-    stream_->Printf(".L%s_end:\n", prefix);
+    stream_->Printf("%s%s_end:\n", kLocalPrefix, prefix);
   }
   void OffsetFromSymbol(intptr_t label,
                         intptr_t offset,
@@ -1188,16 +1186,56 @@ class DwarfAssemblyStream : public DwarfWriteStream {
       PrintNamedAddressWithOffset(symbol, offset, size);
     }
   }
-
-  // No-op, we'll be using labels.
-  void InitializeAbstractOrigins(intptr_t size) override {}
-  void RegisterAbstractOrigin(intptr_t index) override {
-    // Label for DW_AT_abstract_origin references
-    stream_->Printf("Lfunc%" Pd " = .-%s\n", index, kDebugInfoLabel);
+  void SymbolDistance(intptr_t start_label,
+                      intptr_t start_offset,
+                      intptr_t end_label,
+                      intptr_t end_offset,
+                      size_t size = kAddressSize) override {
+    const char* start_symbol = label_to_name_.Lookup(start_label);
+    const char* end_symbol = label_to_name_.Lookup(end_label);
+    ASSERT(start_symbol != nullptr);
+    ASSERT(end_symbol != nullptr);
+    auto* const directive = kSizeDirectives[Utils::ShiftForPowerOfTwo(size)];
+    const intptr_t net_offset = end_offset - start_offset;
+    if (start_label == end_label) {
+      stream_->Printf("%s %" Pd "\n", directive, net_offset);
+      return;
+    }
+    const intptr_t id = temp_++;
+    if (net_offset == 0) {
+      stream_->Printf("%sdist%" Pd " = \"%s\" - \"%s\"\n", kLocalPrefix, id,
+                      end_symbol, start_symbol);
+    } else if (net_offset > 0) {
+      stream_->Printf("%sdist%" Pd " = (\"%s\" + %" Pd ") - \"%s\"\n",
+                      kLocalPrefix, id, end_symbol, net_offset, start_symbol);
+    } else {
+      stream_->Printf("%sdist%" Pd " = (\"%s\" - %" Pd ") - \"%s\"\n",
+                      kLocalPrefix, id, end_symbol, -net_offset, start_symbol);
+    }
+    stream_->Printf("%s %sdist%" Pd "\n", directive, kLocalPrefix, id);
   }
-  void AbstractOrigin(intptr_t index) override {
-    stream_->Printf("%s Lfunc%" Pd "\n", kSizeDirectives[kInt32SizeLog2],
-                    index);
+
+  Label BindLabel() override {
+    const intptr_t id = temp_++;
+    stream_->Printf("%sdwarf%" Pd ":\n", kLocalPrefix, id);
+    return {id};
+  }
+  void SectionOffset(Label section_start, Label target) override {
+    ASSERT(section_start.value >= 0 && target.value >= 0);
+#if defined(DART_TARGET_OS_MACOS) || defined(DART_TARGET_OS_MACOS_IOS)
+    const intptr_t id = temp_++;
+    stream_->Printf("%sdist%" Pd " = %sdwarf%" Pd " - %sdwarf%" Pd "\n",
+                    kLocalPrefix, id, kLocalPrefix, target.value, kLocalPrefix,
+                    section_start.value);
+    stream_->Printf("%s %sdist%" Pd "\n", kSizeDirectives[kInt32SizeLog2],
+                    kLocalPrefix, id);
+#else
+    // On ELF, non-SHF_ALLOC debug sections have base address (sh_addr) 0, so a
+    // 32-bit absolute relocation against a label inside a debug section
+    // resolves to its offset from the start of the merged output section.
+    stream_->Printf("%s %sdwarf%" Pd "\n", kSizeDirectives[kInt32SizeLog2],
+                    kLocalPrefix, target.value);
+#endif
   }
 
   // Methods for writing the assembly prologues for various DWARF sections.
@@ -1220,8 +1258,6 @@ class DwarfAssemblyStream : public DwarfWriteStream {
 #else
     UNIMPLEMENTED();
 #endif
-    // Used to calculate abstract origin values.
-    stream_->Printf("%s:\n", kDebugInfoLabel);
   }
   void LineNumberProgramPrologue() {
 #if defined(DART_TARGET_OS_MACOS) || defined(DART_TARGET_OS_MACOS_IOS)
@@ -1233,9 +1269,26 @@ class DwarfAssemblyStream : public DwarfWriteStream {
     UNIMPLEMENTED();
 #endif
   }
+  void AddressRangesPrologue() {
+#if defined(DART_TARGET_OS_MACOS) || defined(DART_TARGET_OS_MACOS_IOS)
+    stream_->WriteString(".section __DWARF,__debug_aranges,regular,debug\n");
+#elif defined(DART_TARGET_OS_LINUX) || defined(DART_TARGET_OS_ANDROID) ||      \
+    defined(DART_TARGET_OS_FUCHSIA)
+    stream_->WriteString(".section .debug_aranges,\"\"\n");
+#else
+    UNIMPLEMENTED();
+#endif
+  }
 
  private:
-  static constexpr const char* kDebugInfoLabel = ".Ldebug_info";
+  // Assembler-local temporary symbol prefix omitted from the object's symbol
+  // table: Mach-O assemblers treat L* as private, whereas ELF assemblers treat
+  // .L* as local.
+#if defined(DART_TARGET_OS_MACOS) || defined(DART_TARGET_OS_MACOS_IOS)
+  static constexpr const char* kLocalPrefix = "L";
+#else
+  static constexpr const char* kLocalPrefix = ".L";
+#endif
 
   void PrintNamedAddress(const char* name, size_t size) {
     auto* const directive = kSizeDirectives[Utils::ShiftForPowerOfTwo(size)];
@@ -1306,10 +1359,12 @@ void AssemblyImageWriter::Finalize() {
                                      label_to_symbol_name_);
     dwarf_stream.AbbreviationsPrologue();
     assembly_dwarf_->WriteAbbreviations(&dwarf_stream);
-    dwarf_stream.DebugInfoPrologue();
-    assembly_dwarf_->WriteDebugInfo(&dwarf_stream);
     dwarf_stream.LineNumberProgramPrologue();
     assembly_dwarf_->WriteLineNumberProgram(&dwarf_stream);
+    dwarf_stream.DebugInfoPrologue();
+    assembly_dwarf_->WriteDebugInfo(&dwarf_stream);
+    dwarf_stream.AddressRangesPrologue();
+    assembly_dwarf_->WriteAddressRanges(&dwarf_stream);
 #endif
   }
   if (debug_so_ != nullptr) {

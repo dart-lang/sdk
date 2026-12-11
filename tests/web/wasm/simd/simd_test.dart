@@ -917,6 +917,26 @@ void _testF32x4() {
   Expect.equals(vSqrt.extractLane(2).toDouble(), 2.0);
   Expect.equals(vSqrt.extractLane(3).toDouble(), 2.0);
 
+  // fromDoubles with constant arguments
+  var vFromConst = WasmF32x4.fromDoubles(1.5, 2.5, 0.1, 4.0);
+  Expect.equals(vFromConst.extractLane(0).toDouble(), 1.5);
+  Expect.equals(vFromConst.extractLane(1).toDouble(), 2.5);
+  Expect.equals(vFromConst.extractLane(2).toDouble(), 0.10000000149011612);
+  Expect.equals(vFromConst.extractLane(3).toDouble(), 4.0);
+
+  // fromDoubles with non-constant arguments
+  final doubles = <double>[int.parse('3') + 0.5, -0.25, 0.1, 1e40];
+  var vFromVars = WasmF32x4.fromDoubles(
+    doubles[0],
+    doubles[1],
+    doubles[2],
+    doubles[3],
+  );
+  Expect.equals(vFromVars.extractLane(0).toDouble(), 3.5);
+  Expect.equals(vFromVars.extractLane(1).toDouble(), -0.25);
+  Expect.equals(vFromVars.extractLane(2).toDouble(), 0.10000000149011612);
+  Expect.equals(vFromVars.extractLane(3).toDouble(), double.infinity);
+
   // promoteLowF64x2
   var vPromote = WasmF32x4.fromLaneValues(
     WasmF32.fromDouble(1.5),

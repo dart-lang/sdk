@@ -105,11 +105,13 @@ class ZLibInflateFilter : public Filter {
   ZLibInflateFilter(bool gzip,
                     int32_t window_bits,
                     Dictionary dictionary,
-                    bool raw)
+                    bool raw,
+                    bool preserve_history)
       : gzip_(gzip),
         window_bits_(window_bits),
         dictionary_(std::move(dictionary)),
         raw_(raw),
+        preserve_history_(preserve_history),
         current_buffer_(nullptr) {}
   virtual ~ZLibInflateFilter();
 
@@ -125,6 +127,7 @@ class ZLibInflateFilter : public Filter {
   const int32_t window_bits_;
   Dictionary dictionary_;
   const bool raw_;
+  const bool preserve_history_;
   uint8_t* current_buffer_;
   z_stream stream_;
 

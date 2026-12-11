@@ -99,6 +99,25 @@ sealed class CompilationUnit {
 
 abstract class DillCompilationUnit implements CompilationUnit {}
 
+/// Enum for the ways a compilation unit can be read.
+// TODO(johnniwinther): Expand this to handle patches.
+enum SourceCompilationUnitReadKind({
+  required final bool readAsEntryPoint,
+  required final bool readAsPart,
+}) {
+  /// The compilation unit is read as an entry point, either as the main library
+  /// for program compilation or as part of set of compilation units for a
+  /// module compilation.
+  entryPoint(readAsEntryPoint: true, readAsPart: false),
+
+  /// The compilation unit is read as a library from either an import or export
+  /// directive.
+  library(readAsEntryPoint: false, readAsPart: false),
+
+  /// The compilation unit is read as a part from a part directive.
+  part(readAsEntryPoint: false, readAsPart: true),
+}
+
 abstract class SourceCompilationUnit
     implements CompilationUnit, LibraryFragment {
   void buildOutline(Token tokens, {bool onlyDirectives = false});
@@ -139,6 +158,9 @@ abstract class SourceCompilationUnit
 
   // TODO(johnniwinther): Remove this.
   bool get forPatchLibrary;
+
+  /// How this unit was read.
+  SourceCompilationUnitReadKind get readKind;
 
   /// This unit was read as a part.
   bool get readAsPart;

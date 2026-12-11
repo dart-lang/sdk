@@ -1,0 +1,16 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_parts/import_part_as_library.dart:5:1: Error: Can't import 'pkg/front_end/testcases/enhanced_parts/import_part_as_library_part.dart', because it has a 'part of' declaration.
+// Try removing the 'part of' declaration, or using 'pkg/front_end/testcases/enhanced_parts/import_part_as_library_part.dart' as a part.
+// import 'import_part_as_library_part.dart';
+// ^
+//
+import self as self;
+
+import "org-dartlang-testcase:///import_part_as_library_part.dart";
+
+
+library /*part*/;
+import self as self2;

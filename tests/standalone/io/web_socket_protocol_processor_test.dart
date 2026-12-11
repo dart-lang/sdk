@@ -12,6 +12,7 @@ import "dart:_http"
         TestingClass$_WebSocketPerMessageDeflate,
         TestingClass$_WebSocketProtocolTransformer,
         Testing$_WebSocketProtocolTransformer;
+import "dart:io";
 import "dart:math";
 import "dart:typed_data";
 
@@ -515,6 +516,113 @@ void testInterleavedCloseFrameDoesNotCorruptCloseStatus() {
   controller.close();
 }
 
+const _heFinalBlock = [0xf3, 0x48, 0x05, 0x00];
+const _lloFinalBlock = [0xcb, 0xc9, 0xc9, 0x07, 0x00];
+
+Future<void> testFinalDeflateBlocksThroughProtocolTransformer() async {
+  // RFC 7692 permits DEFLATE blocks after BFINAL=1 and byte-boundary padding.
+  // https://dartbug.com/64736
+  const payload = [..._heFinalBlock, ..._lloFinalBlock, 0x00];
+  for (final firstFrameLength in [payload.length, _heFinalBlock.length]) {
+    final fragmented = firstFrameLength < payload.length;
+    final first = createFrame(
+      !fragmented,
+      FRAME_OPCODE_TEXT,
+      null,
+      payload,
+      0,
+      firstFrameLength,
+    );
+    first[0] |= 0x40; // RSV1 is set only on the first frame.
+    final frames = [
+      first,
+      if (fragmented)
+        createFrame(
+          true,
+          0,
+          null,
+          payload,
+          firstFrameLength,
+          payload.length - firstFrameLength,
+        ),
+    ];
+    final transformer = _WebSocketProtocolTransformer(
+      false,
+      _WebSocketPerMessageDeflate(),
+    );
+    final messages = await Stream<List<int>>.fromIterable(frames)
+        .transform(transformer)
+        .toList();
+    Expect.listEquals(['Hello'], messages, 'fragmented=$fragmented');
+  }
+}
+
+void testCompressedMessagesWithFinalBlocks() {
+  const hello = [0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00];
+  const empty = [0x03, 0x00];
+  // RFC 7692 section 7.2.3.2: "Hello" referencing the preceding window.
+  const helloWithContext = [0xf2, 0x00, 0x11, 0x00, 0x00];
+
+  for (final serverSide in [false, true]) {
+    // Use different settings for the two peers to exercise the receive direction.
+    for (final (clientNoContextTakeover, serverNoContextTakeover) in [
+      (false, true),
+      (true, false),
+    ]) {
+      final noContextTakeover = serverSide
+          ? clientNoContextTakeover
+          : serverNoContextTakeover;
+      final deflate = _WebSocketPerMessageDeflate(
+        serverSide: serverSide,
+        clientNoContextTakeover: clientNoContextTakeover,
+        serverNoContextTakeover: serverNoContextTakeover,
+      );
+      final messages = <(List<int>, String)>[
+        (
+          [...empty, ..._heFinalBlock, ...empty, ..._lloFinalBlock, 0x00],
+          'Hello',
+        ),
+        // Keep history within a message even when context takeover is off.
+        ([...hello, ...helloWithContext], 'HelloHello'),
+        // Also keep history between messages when context takeover is on.
+        (noContextTakeover ? [...hello, 0x00] : helloWithContext, 'Hello'),
+      ];
+      for (final (payload, expected) in messages) {
+        Expect.equals(
+          expected,
+          utf8.decode(deflate.processIncomingMessage(payload)),
+        );
+        Expect.equals(
+          noContextTakeover,
+          deflate.decoder == null,
+          'serverSide=$serverSide, clientNoContextTakeover=$clientNoContextTakeover, '
+          'serverNoContextTakeover=$serverNoContextTakeover',
+        );
+      }
+    }
+  }
+}
+
+void testLargeCompressedMessagesWithFinalBlocks() {
+  // Cover output ending exactly at, and spanning several native 64 KiB buffers.
+  final encoder = ZLibEncoder(raw: true);
+  final last = utf8.encode('Hello');
+  for (final length in [64 * 1024, 2 * 64 * 1024 + 17]) {
+    final first = List<int>.generate(length, (i) => 65 + i % 26);
+    final payload = [
+      ...encoder.convert(first),
+      ...encoder.convert([]),
+      ...encoder.convert(last),
+      0x00, // Empty stored block; the decoder appends 00 00 ff ff.
+    ];
+    final deflate = _WebSocketPerMessageDeflate();
+    Expect.listEquals([
+      ...first,
+      ...last,
+    ], deflate.processIncomingMessage(payload));
+  }
+}
+
 void main() {
   asyncStart();
   testFullMessages();
@@ -528,5 +636,8 @@ void main() {
   testControlFramePreservesCompressionState();
   testInterleavedControlFramesPreserveFragmentedPayload();
   testInterleavedCloseFrameDoesNotCorruptCloseStatus();
+  asyncTest(testFinalDeflateBlocksThroughProtocolTransformer);
+  testCompressedMessagesWithFinalBlocks();
+  testLargeCompressedMessagesWithFinalBlocks();
   asyncEnd();
 }

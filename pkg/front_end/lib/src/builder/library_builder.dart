@@ -42,8 +42,6 @@ abstract class LibraryBuilder implements Builder, ProblemReporting {
 
   bool get mayImplementRestrictedTypes;
 
-  bool get isPart;
-
   Loader get loader;
 
   /// Returns the [Library] built by this builder.
@@ -166,9 +164,6 @@ abstract class LibraryBuilderImpl extends BuilderImpl
   int get fileOffset => -1;
 
   @override
-  bool get isPart => false;
-
-  @override
   Loader get loader;
 
   @override
@@ -284,6 +279,6 @@ abstract class LibraryBuilderImpl extends BuilderImpl
 
   @override
   String toString() {
-    return '$runtimeType(${isPart ? fileUri : importUri})';
+    return '$runtimeType($importUri)';
   }
 }

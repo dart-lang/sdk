@@ -155,9 +155,13 @@ class Dwarf : public ZoneObject {
     return code_to_label_.LookupValue(&code);
   }
 
+  // Sections must be written in the order:
+  // WriteAbbreviations, WriteLineNumberProgram, WriteDebugInfo,
+  // WriteAddressRanges.
   void WriteAbbreviations(DwarfWriteStream* stream);
-  void WriteDebugInfo(DwarfWriteStream* stream);
   void WriteLineNumberProgram(DwarfWriteStream* stream);
+  void WriteDebugInfo(DwarfWriteStream* stream);
+  void WriteAddressRanges(DwarfWriteStream* stream);
 
 #if !defined(TARGET_ARCH_IA32)
   static constexpr uint8_t DW_EH_PE_udata4 = 0x03;
@@ -216,6 +220,7 @@ class Dwarf : public ZoneObject {
   static constexpr intptr_t DW_FORM_string = 0x08;
   static constexpr intptr_t DW_FORM_flag = 0x0c;
   static constexpr intptr_t DW_FORM_udata = 0x0f;
+  static constexpr intptr_t DW_FORM_ref_addr = 0x10;
   static constexpr intptr_t DW_FORM_ref4 = 0x13;
   static constexpr intptr_t DW_FORM_ref_udata = 0x15;
   static constexpr intptr_t DW_FORM_sec_offset = 0x17;
@@ -238,21 +243,77 @@ class Dwarf : public ZoneObject {
 
   enum {
     kCompilationUnit = 1,
+    kAbstractCompilationUnit,
     kAbstractFunction,
     kConcreteFunction,
     kInlinedFunction,
   };
 
+  struct AddrExpr {
+    intptr_t label = 0;
+    intptr_t offset = 0;
+  };
+
+  struct CompilationUnit : public ZoneObject {
+    CompilationUnit(Zone* zone, intptr_t start_code_index, AddrExpr low)
+        : start_code_index(start_code_index),
+          low(low),
+          scripts(zone, 16),
+          script_to_local_file(zone) {}
+
+    void AddScript(intptr_t script_index) {
+      ASSERT(script_index >= 1);
+      if (script_to_local_file.Lookup(script_index) == 0) {
+        scripts.Add(script_index - 1);
+        script_to_local_file.Insert(script_index, scripts.length());
+      }
+    }
+
+    intptr_t LocalFileIndex(intptr_t script_index) const {
+      const intptr_t local_file = script_to_local_file.Lookup(script_index);
+      ASSERT(local_file >= 1);
+      return local_file;
+    }
+
+    const intptr_t start_code_index;
+    intptr_t end_code_index = 0;
+    const AddrExpr low;
+    AddrExpr high;
+    // 0-based indices into Dwarf::scripts_ referenced by this CU.
+    GrowableArray<intptr_t> scripts;
+    // Maps 1-based script index to 1-based local file index.
+    IntMap<intptr_t> script_to_local_file;
+    DwarfWriteStream::Label line_program_label;
+    DwarfWriteStream::Label debug_info_label;
+  };
+
+  // Maximum number of concrete functions per compilation unit. Keeping CUs
+  // small bounds linear DIE scans inside tools like perf/libdw.
+  static constexpr intptr_t kMaxConcreteFunctionsPerCompilationUnit = 64;
+
+  void BuildCompilationUnits();
   void WriteAbstractFunctions(DwarfWriteStream* stream);
-  void WriteConcreteFunctions(DwarfWriteStream* stream);
+  void WriteConcreteFunctions(DwarfWriteStream* stream,
+                              const CompilationUnit& cu);
   InliningNode* ExpandInliningTree(const Code& code);
   void WriteInliningNode(DwarfWriteStream* stream,
+                         const CompilationUnit& cu,
                          InliningNode* node,
                          intptr_t root_label,
                          const Script& parent_script);
 
-  void WriteSyntheticLineNumberProgram(
-      DebugInfoLineNumberProgramWriter* writer);
+  bool WriteCodeCommentsFile();
+  void WriteSyntheticLineNumberProgram(DebugInfoLineNumberProgramWriter* writer,
+                                       const CompilationUnit& cu,
+                                       intptr_t comments_file_index,
+                                       intptr_t* current_line);
+
+  enum class WriteStage {
+    kNone,
+    kAbbreviations,
+    kLineNumberProgram,
+    kDebugInfo,
+  };
 
   Zone* const zone_;
   const char* const compilation_unit_name_;
@@ -263,6 +324,13 @@ class Dwarf : public ZoneObject {
   FunctionIndexMap function_to_index_;
   GrowableArray<const Script*> scripts_;
   ScriptIndexMap script_to_index_;
+  GrowableArray<CompilationUnit*> compilation_units_;
+  GrowableArray<DwarfWriteStream::Label> function_labels_;
+  DwarfWriteStream::Label debug_abbrev_start_;
+  DwarfWriteStream::Label debug_line_start_;
+  DwarfWriteStream::Label abstract_line_program_label_;
+  DwarfWriteStream::Label debug_info_start_;
+  WriteStage write_stage_ = WriteStage::kNone;
 };
 
 #endif  // DART_PRECOMPILER
