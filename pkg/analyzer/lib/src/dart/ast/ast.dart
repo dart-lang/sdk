@@ -23617,6 +23617,7 @@ abstract final class ForElement
   CollectionElement get body;
 
   @experimental
+  @override
   CollectionElement get body2;
 }
 
@@ -23857,7 +23858,11 @@ sealed class ForLoop<Body extends AstNode> implements AstNode {
   Token? get awaitKeyword;
 
   /// The body of the loop.
+  @V1Ast('The V2 counterpart is body2.')
   Body get body;
+
+  @experimental
+  Body get body2;
 
   /// The token representing the `for` keyword.
   Token get forKeyword;
@@ -23875,7 +23880,12 @@ sealed class ForLoop<Body extends AstNode> implements AstNode {
 sealed class ForLoopImpl<Body extends AstNode, BodyImpl extends Body>
     implements AstNodeImpl, ForLoop<Body> {
   @override
+  @V1Ast('The V2 counterpart is body2.')
   BodyImpl get body;
+
+  @experimental
+  @override
+  BodyImpl get body2;
 }
 
 /// The parts of a for or for-each loop that control the iteration.
@@ -25636,6 +25646,7 @@ abstract final class ForStatement implements Statement, ForLoop<Statement> {
   Statement get body;
 
   @experimental
+  @override
   Statement get body2;
 }
 

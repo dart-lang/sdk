@@ -2407,6 +2407,7 @@ package:analyzer/dart/ast/ast.dart:
   ForLoop (class<Body extends AstNode> extends Object implements AstNode, sealed (immediate subtypes: ForElement, ForStatement)):
     awaitKeyword (getter: Token?)
     body (getter: Body)
+    body2 (getter: Body, experimental)
     forKeyword (getter: Token)
     forLoopParts (getter: ForLoopParts)
     leftParenthesis (getter: Token)
