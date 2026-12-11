@@ -3,10 +3,14 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:analyzer/src/dart/analysis/experiments.dart';
+import 'package:dartdev/src/native_assets_bundling.dart'
+    show libOutputDirectoryUri;
 import 'package:dartdev/src/sdk.dart';
+import 'package:dartdev/src/utils.dart' show minimumSupportedMacOSVersion;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
@@ -414,6 +418,131 @@ void expectDartAppStdout(String stdout) {
     stdout,
     stringContainsInOrder(['add(5, 6) = 11', 'subtract(5, 6) = -1']),
   );
+}
+
+/// The id of the code asset of the `native_add` package.
+const nativeAddAssetId = 'package:native_add/src/native_add_bindings.g.dart';
+
+/// The `clang -arch` of the running VM.
+///
+/// Matched by name, because `Abi.macosArm64e` is newer than the SDK
+/// constraint of this package. An arm64e VM can only load arm64e dylibs.
+final clangArch = switch (Abi.current().toString()) {
+  'macos_arm64' => 'arm64',
+  'macos_arm64e' => 'arm64e',
+  'macos_x64' => 'x86_64',
+  final abi => throw UnsupportedError('Unexpected ABI: $abi'),
+};
+
+/// Marks the current test skipped and returns true if `install_name_tool`
+/// can apply [arguments] to a copy of [dylib].
+///
+/// For the tests that need a dylib without room in its header for a longer
+/// install name or dependency path. They link it without
+/// `-headerpad_max_install_names`, but how much room the linker leaves then
+/// differs between toolchains. On toolchains that leave room for the paths of
+/// the tests, such as Xcode 15.3 on the current bots, these tests skip, and
+/// `tools/test.py` reports a skipped test as a pass.
+Future<bool> skipIfHeaderHasRoom(String dylib, List<String> arguments) async {
+  final tempDirectory = await Directory.systemTemp.createTemp('header_room_');
+  try {
+    final copy = await File(
+      dylib,
+    ).copy('${tempDirectory.path}/${path.basename(dylib)}');
+    final result = await Process.run('install_name_tool', [
+      ...arguments,
+      copy.path,
+    ]);
+    if (result.exitCode != 0) {
+      return false;
+    }
+  } finally {
+    await tempDirectory.delete(recursive: true);
+  }
+  final ld = await Process.run('xcrun', ['ld', '-v']);
+  final ldVersion = '${ld.stderr}'.trim().split('\n').first.trim();
+  markTestSkipped(
+    'The header of ${path.basename(dylib)} has room for the paths of this '
+    'test, so the keep-install-name fallback is not exercised: the linker '
+    '(${ldVersion.isEmpty ? 'unknown version' : ldVersion}) leaves enough '
+    'room without -headerpad_max_install_names.',
+  );
+  return true;
+}
+
+/// Links the dylib of the `native_add` package at [packageUri] with plain
+/// `clang`, as prebuilt dylibs often are, and replaces the build hook of the
+/// package with one that bundles that dylib. (`CBuilder` links with
+/// `-encryptable`, which leaves room in the header.)
+///
+/// Returns true, and marks the current test skipped, if the header of the
+/// dylib has room for its path in the temporary directory of `dart run` and
+/// `dart test` (see [skipIfHeaderHasRoom]).
+Future<bool> linkNativeAddWithoutHeaderRoomOrSkip(Uri packageUri) async {
+  final dylib = packageUri.resolve('prebuilt/libnative_add.dylib');
+  await Directory.fromUri(packageUri.resolve('prebuilt/')).create();
+  final result = await Process.run('xcrun', [
+    'clang',
+    '-arch',
+    clangArch,
+    '-mmacos-version-min=$minimumSupportedMacOSVersion',
+    '-dynamiclib',
+    '-install_name',
+    '@rpath/m.dylib',
+    '-o',
+    dylib.toFilePath(),
+    packageUri.resolve('src/native_add.c').toFilePath(),
+  ]);
+  if (result.exitCode != 0) {
+    throw Exception('clang failed:\n${result.stdout}\n${result.stderr}');
+  }
+  // The path that `dart run` and `dart test` give the dylib, in a directory
+  // created the same way.
+  final rawTempDirectory = await Directory.systemTemp.createTemp(
+    'dart_native_assets_',
+  );
+  final bool skipped;
+  try {
+    final tempDirectory = Directory(
+      await rawTempDirectory.resolveSymbolicLinks(),
+    );
+    skipped = await skipIfHeaderHasRoom(dylib.toFilePath(), [
+      '-id',
+      tempDirectory.uri
+          .resolveUri(libOutputDirectoryUri)
+          .resolve(dylib.pathSegments.last)
+          .toFilePath(),
+    ]);
+  } finally {
+    await rawTempDirectory.delete(recursive: true);
+  }
+  if (skipped) {
+    return true;
+  }
+  await File.fromUri(packageUri.resolve('hook/build.dart')).writeAsString(r'''
+import 'package:code_assets/code_assets.dart';
+import 'package:hooks/hooks.dart';
+
+void main(List<String> arguments) async {
+  await build(arguments, (input, output) async {
+    if (!input.config.buildCodeAssets) {
+      return;
+    }
+    final packageName = input.packageName;
+    final library = input.packageRoot.resolve('prebuilt/lib$packageName.dylib');
+    output.assets.code.add(
+      CodeAsset(
+        package: packageName,
+        name: 'src/${packageName}_bindings.g.dart',
+        linkMode: DynamicLoadingBundled(),
+        file: library,
+      ),
+    );
+    output.dependencies.add(library);
+  });
+}
+''');
+  return false;
 }
 
 /// Logger that outputs the full trace when a test fails.
