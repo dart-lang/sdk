@@ -90,9 +90,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
 
   SourceLibraryBuilder? _libraryBuilder;
 
-  // TODO(johnniwinther): Can we avoid this?
-  final bool? _referenceIsPartOwner;
-
   // TODO(johnniwinther): Pass only the [Reference] instead.
   final LibraryBuilder? _nameOrigin;
 
@@ -199,7 +196,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     ExtensionScope? parentExtensionScope,
     required SourceCompilationUnit? augmentationRoot,
     required LibraryBuilder? resolveInLibrary,
-    required bool? referenceIsPartOwner,
     required bool forPatchLibrary,
     required SourceCompilationUnitReadKind readKind,
     required bool isAugmenting,
@@ -226,7 +222,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
       prefixNameSpace: prefixNameSpace,
       augmentationRoot: augmentationRoot,
       resolveInLibrary: resolveInLibrary,
-      referenceIsPartOwner: referenceIsPartOwner,
       forPatchLibrary: forPatchLibrary,
       readKind: readKind,
       isAugmenting: isAugmenting,
@@ -251,7 +246,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required ComputedMutableNameSpace prefixNameSpace,
     required SourceCompilationUnit? augmentationRoot,
     required LibraryBuilder? resolveInLibrary,
-    required bool? referenceIsPartOwner,
     required this.forPatchLibrary,
     required this.readKind,
     required this.isAugmenting,
@@ -267,7 +261,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
        _nameOrigin = resolveInLibrary,
        _parentScope = parentScope,
        _parentExtensionScope = parentExtensionScope,
-       _referenceIsPartOwner = referenceIsPartOwner,
        _problemReporting = new LibraryProblemReporting(loader, fileUri),
        _augmentationRoot = augmentationRoot {
     CompilationUnitImportScope importScope = _importScope =
@@ -663,7 +656,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
           nameOrigin: _nameOrigin,
           target: library,
           indexedLibrary: indexedLibrary,
-          referenceIsPartOwner: _referenceIsPartOwner,
           conditionalImportSupported: conditionalImportSupported,
           isAugmentation: isAugmenting,
           isPatch: forPatchLibrary,

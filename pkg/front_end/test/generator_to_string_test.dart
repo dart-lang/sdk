@@ -125,7 +125,6 @@ Future<void> main() async {
       indexedLibrary: null,
       augmentationRoot: null,
       resolveInLibrary: null,
-      referenceIsPartOwner: null,
       forPatchLibrary: false,
       readKind: .entryPoint,
       isAugmenting: false,

@@ -428,7 +428,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     required LanguageVersion packageLanguageVersion,
     SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
     bool isPatch = false,
     required SourceCompilationUnitReadKind readKind,
     required bool mayImplementRestrictedTypes,
@@ -444,7 +443,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       augmentationRoot: origin,
       resolveInLibrary: null,
       indexedLibrary: referencesFromIndex,
-      referenceIsPartOwner: referenceIsPartOwner,
       conditionalImportSupported:
           origin?.conditionalImportSupported ??
           isDartLib && target.uriTranslator.isLibrarySupported(importUri.path),
@@ -529,7 +527,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     required Uri? originImportUri,
     required SourceCompilationUnit? origin,
     required IndexedLibrary? referencesFromIndex,
-    required bool? referenceIsPartOwner,
     required bool isPatch,
     required SourceCompilationUnitReadKind readKind,
   }) {
@@ -622,7 +619,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       packageLanguageVersion: packageLanguageVersion,
       origin: origin,
       referencesFromIndex: referencesFromIndex,
-      referenceIsPartOwner: referenceIsPartOwner,
       isPatch: isPatch,
       readKind: readKind,
       mayImplementRestrictedTypes: target.backendTarget.mayDefineRestrictedType(
@@ -706,7 +702,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri? originImportUri,
     SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
     bool isPatch = false,
   }) {
     CompilationUnit compilationUnit = _read(
@@ -715,7 +710,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       originImportUri: originImportUri,
       origin: origin,
       referencesFromIndex: referencesFromIndex,
-      referenceIsPartOwner: referenceIsPartOwner,
       isPatch: isPatch,
       readKind: .library,
     );
@@ -742,7 +736,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri? originImportUri,
     SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
     bool isPatch = false,
   }) {
     String key = "${accessor.importUri} -> $uri";
@@ -754,7 +747,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
         originImportUri: originImportUri,
         origin: origin,
         referencesFromIndex: referencesFromIndex,
-        referenceIsPartOwner: referenceIsPartOwner,
         isPatch: isPatch,
         readKind: .part,
       );
@@ -1097,7 +1089,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri? originImportUri,
     SourceCompilationUnit? origin,
     required IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
     required bool isPatch,
     required SourceCompilationUnitReadKind readKind,
   }) {
@@ -1113,7 +1104,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
           originImportUri: originImportUri,
           origin: origin,
           referencesFromIndex: referencesFromIndex,
-          referenceIsPartOwner: referenceIsPartOwner,
           isPatch: isPatch,
           readKind: readKind,
         );

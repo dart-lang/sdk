@@ -206,7 +206,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
     Library? target,
     LibraryBuilder? nameOrigin,
     IndexedLibrary? indexedLibrary,
-    bool? referenceIsPartOwner,
     required bool conditionalImportSupported,
     required bool isAugmentation,
     required bool isPatch,
@@ -218,9 +217,7 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
               new Library(
                 importUri,
                 fileUri: fileUri,
-                reference: referenceIsPartOwner == true
-                    ? null
-                    : indexedLibrary?.library.reference,
+                reference: indexedLibrary?.library.reference,
               )
           ..setLanguageVersion(packageLanguageVersion.version);
     LibraryName libraryName = new LibraryName(library.reference);
