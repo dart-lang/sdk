@@ -30,6 +30,9 @@
   tests and catch clauses involving an extension type whose representation
   type contains JS interop types, e.g. `e is List<String>` or `on E` where
   `extension type E(List<JSString> _) {}`.
+- update `use_named_constants` to suggest the constant through the type name
+  as written, e.g. `p.A.zero` for `const p.A(0)`, or `.zero` for a dot
+  shorthand, so that the fix doesn't use a name that isn't in scope.
 
 # 3.13.0
 

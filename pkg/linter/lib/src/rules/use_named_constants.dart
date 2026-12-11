@@ -39,18 +39,29 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     DotShorthandConstructorInvocation node,
   ) {
     if (node.isConst) {
-      _reportWhenMatchingConstant(node);
+      _reportWhenMatchingConstant(node, typeName: '');
     }
   }
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     if (node.isConst) {
-      _reportWhenMatchingConstant(node);
+      var type = node.constructorName.type;
+      _reportWhenMatchingConstant(
+        node,
+        typeName: [?type.importPrefix?.name.lexeme, type.name.lexeme].join('.'),
+      );
     }
   }
 
-  void _reportWhenMatchingConstant(Expression node) {
+  /// Reports [node] if its value is the value of a static constant of its
+  /// class. The suggested constant is qualified with [typeName], the name of
+  /// the class as written, with its import prefix, or a type alias, or empty
+  /// for a dot shorthand, so that the suggestion can replace [node].
+  void _reportWhenMatchingConstant(
+    Expression node, {
+    required String typeName,
+  }) {
     var type = node.staticType;
     if (type is! InterfaceType) return;
     var element = type.element;
@@ -80,7 +91,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     for (var field in element.fields.where((e) => e.isStatic && e.isConst)) {
       if (field.isAccessibleIn(library) &&
           field.computeConstantValue() == value) {
-        rule.reportAtNode(node, arguments: ['${element.name}.${field.name}']);
+        rule.reportAtNode(node, arguments: ['$typeName.${field.name}']);
         return;
       }
     }
