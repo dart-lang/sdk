@@ -268,31 +268,6 @@ char* StringUtilsWin::ArgumentEscape(const char* argument) {
   return c_str_result;
 }
 
-bool ShellUtils::GetUtf8Argv(int argc, char** argv) {
-  wchar_t* command_line = GetCommandLineW();
-  int unicode_argc;
-  wchar_t** unicode_argv = CommandLineToArgvW(command_line, &unicode_argc);
-  if (unicode_argv == nullptr) {
-    return false;
-  }
-  // The argc passed to main should have the same argc as we get here.
-  ASSERT(argc == unicode_argc);
-  if (argc < unicode_argc) {
-    unicode_argc = argc;
-  }
-  for (int i = 0; i < unicode_argc; i++) {
-    wchar_t* arg = unicode_argv[i];
-    int arg_len =
-        WideCharToMultiByte(CP_UTF8, 0, arg, -1, nullptr, 0, nullptr, nullptr);
-    char* utf8_arg = reinterpret_cast<char*>(malloc(arg_len));
-    WideCharToMultiByte(CP_UTF8, 0, arg, -1, utf8_arg, arg_len, nullptr,
-                        nullptr);
-    argv[i] = utf8_arg;
-  }
-  LocalFree(unicode_argv);
-  return true;
-}
-
 static int64_t GetCurrentTimeMicros() {
   const int64_t kTimeScaler = 10;  // 100 ns to us.
 

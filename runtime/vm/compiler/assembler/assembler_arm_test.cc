@@ -3917,6 +3917,53 @@ ASSEMBLER_TEST_RUN(Vminqs, test) {
   }
 }
 
+ASSEMBLER_TEST_GENERATE(Vminqi32, assembler) {
+  if (TargetCPUFeatures::neon_supported()) {
+    __ LoadMultipleDFromOffset(D0, 2, R0, 0);
+    __ LoadMultipleDFromOffset(D2, 2, R0, 16);
+    __ vminqi(kFourBytes, Q2, Q0, Q1);
+    __ StoreMultipleDToOffset(D4, 2, R0, 32);
+  }
+  __ Ret();
+}
+
+ASSEMBLER_TEST_RUN(Vminqi32, test) {
+  if (TargetCPUFeatures::neon_supported()) {
+    typedef void (*Vminqi32Code)(intptr_t) DART_UNUSED;
+    struct {
+      int32_t left[4];
+      int32_t right[4];
+      int32_t result[4];
+    } buffer;
+    auto check = [&](const int32_t (&left)[4], const int32_t (&right)[4],
+                     const int32_t (&expected)[4]) {
+      for (intptr_t i = 0; i < 4; i++) {
+        buffer.left[i] = left[i];
+        buffer.right[i] = right[i];
+        buffer.result[i] = static_cast<int32_t>(0xAAAAAAAA);
+      }
+      EXECUTE_TEST_CODE_INTPTR_INTPTR(Vminqi32Code, test->entry(),
+                                      reinterpret_cast<intptr_t>(&buffer));
+      for (intptr_t i = 0; i < 4; i++) {
+        EXPECT_EQ(expected[i], buffer.result[i]);
+      }
+    };
+    check({5, -6, 7, kMinInt32}, {5, 0, 3, kMaxInt32}, {5, -6, 3, kMinInt32});
+    check({5, 0, 3, kMaxInt32}, {5, -6, 7, kMinInt32}, {5, -6, 3, kMinInt32});
+    check({0, -1, kMinInt32, 1}, {-1, 0, kMaxInt32, -1},
+          {-1, -1, kMinInt32, -1});
+    EXPECT_DISASSEMBLY(
+        "e1a0c000 mov tmp, r0\n"
+        "ec9c0b04 vldmdia tmp, {d0, d1}\n"
+        "e280c010 add tmp, r0, #16\n"
+        "ec9c2b04 vldmdia tmp, {d2, d3}\n"
+        "f2204652 vminqiw q2, q0, q1\n"
+        "e280c020 add tmp, r0, #32\n"
+        "ec8c4b04 vstmdia tmp, {d4, d5}\n"
+        "e12fff1e bx lr\n");
+  }
+}
+
 ASSEMBLER_TEST_GENERATE(Vmaxqs_zero, assembler) {
   if (TargetCPUFeatures::neon_supported()) {
     __ veorq(Q1, Q1, Q1);
@@ -3965,6 +4012,52 @@ ASSEMBLER_TEST_RUN(Vmaxqs, test) {
   if (TargetCPUFeatures::neon_supported()) {
     typedef int (*Tst)() DART_UNUSED;
     EXPECT_EQ(14, EXECUTE_TEST_CODE_INT32(Tst, test->entry()));
+  }
+}
+
+ASSEMBLER_TEST_GENERATE(Vmaxqi32, assembler) {
+  if (TargetCPUFeatures::neon_supported()) {
+    __ LoadMultipleDFromOffset(D0, 2, R0, 0);
+    __ LoadMultipleDFromOffset(D2, 2, R0, 16);
+    __ vmaxqi(kFourBytes, Q2, Q0, Q1);
+    __ StoreMultipleDToOffset(D4, 2, R0, 32);
+  }
+  __ Ret();
+}
+
+ASSEMBLER_TEST_RUN(Vmaxqi32, test) {
+  if (TargetCPUFeatures::neon_supported()) {
+    typedef void (*Vmaxqi32Code)(intptr_t) DART_UNUSED;
+    struct {
+      int32_t left[4];
+      int32_t right[4];
+      int32_t result[4];
+    } buffer;
+    auto check = [&](const int32_t (&left)[4], const int32_t (&right)[4],
+                     const int32_t (&expected)[4]) {
+      for (intptr_t i = 0; i < 4; i++) {
+        buffer.left[i] = left[i];
+        buffer.right[i] = right[i];
+        buffer.result[i] = static_cast<int32_t>(0xAAAAAAAA);
+      }
+      EXECUTE_TEST_CODE_INTPTR_INTPTR(Vmaxqi32Code, test->entry(),
+                                      reinterpret_cast<intptr_t>(&buffer));
+      for (intptr_t i = 0; i < 4; i++) {
+        EXPECT_EQ(expected[i], buffer.result[i]);
+      }
+    };
+    check({5, -6, 7, kMinInt32}, {5, 0, 3, kMaxInt32}, {5, 0, 7, kMaxInt32});
+    check({5, 0, 3, kMaxInt32}, {5, -6, 7, kMinInt32}, {5, 0, 7, kMaxInt32});
+    check({0, -1, kMinInt32, 1}, {-1, 0, kMaxInt32, -1}, {0, 0, kMaxInt32, 1});
+    EXPECT_DISASSEMBLY(
+        "e1a0c000 mov tmp, r0\n"
+        "ec9c0b04 vldmdia tmp, {d0, d1}\n"
+        "e280c010 add tmp, r0, #16\n"
+        "ec9c2b04 vldmdia tmp, {d2, d3}\n"
+        "f2204642 vmaxqiw q2, q0, q1\n"
+        "e280c020 add tmp, r0, #32\n"
+        "ec8c4b04 vstmdia tmp, {d4, d5}\n"
+        "e12fff1e bx lr\n");
   }
 }
 

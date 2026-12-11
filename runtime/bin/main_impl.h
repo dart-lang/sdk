@@ -9,6 +9,8 @@ namespace dart {
 
 namespace bin {
 
+// Entry point for the Dart standalone runtime. Expects argv to be UTF-8
+// encoded.
 void main(int argc, char** argv);
 
 }  // namespace bin

@@ -66,10 +66,6 @@ char* StringUtils::Utf8ToConsoleString(char* utf8,
   return nullptr;
 }
 
-bool ShellUtils::GetUtf8Argv(int argc, char** argv) {
-  return false;
-}
-
 void TimerUtils::InitOnce() {}
 
 int64_t TimerUtils::GetCurrentMonotonicMillis() {

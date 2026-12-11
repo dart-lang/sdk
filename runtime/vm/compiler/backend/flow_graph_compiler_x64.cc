@@ -68,6 +68,10 @@ bool FlowGraphCompiler::SupportsInt32x4Mul() {
   return TargetCPUFeatures::sse4_1_supported();
 }
 
+bool FlowGraphCompiler::SupportsInt32x4MinMax() {
+  return TargetCPUFeatures::sse4_1_supported();
+}
+
 bool FlowGraphCompiler::CanConvertInt64ToDouble() {
   return true;
 }

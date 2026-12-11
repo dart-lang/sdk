@@ -4709,6 +4709,12 @@ DEFINE_EMIT(Simd32x4BinaryOp,
     case SimdOpInstr::kInt32x4Equal:
       __ vceqqi(compiler::kFourBytes, result, left, right);
       break;
+    case SimdOpInstr::kInt32x4Min:
+      __ vminqi(compiler::kFourBytes, result, left, right);
+      break;
+    case SimdOpInstr::kInt32x4Max:
+      __ vmaxqi(compiler::kFourBytes, result, left, right);
+      break;
     case SimdOpInstr::kInt32x4NotEqual:
       __ vceqqi(compiler::kFourBytes, result, left, right);
       // Invert the result.
@@ -5275,6 +5281,8 @@ DEFINE_EMIT(Int32x4Shift,
   CASE(Int32x4Sub)                                                             \
   CASE(Int32x4Mul)                                                             \
   CASE(Int32x4Equal)                                                           \
+  CASE(Int32x4Min)                                                             \
+  CASE(Int32x4Max)                                                             \
   CASE(Int32x4NotEqual)                                                        \
   CASE(Int32x4AndNot)                                                          \
   CASE(Int32x4GreaterThan)                                                     \

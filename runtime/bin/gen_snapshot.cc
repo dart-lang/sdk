@@ -34,6 +34,7 @@
 #include "platform/growable_array.h"
 #include "platform/syslog.h"
 #include "platform/text_buffer.h"
+#include "platform/utils.h"
 
 namespace dart {
 namespace bin {
@@ -871,7 +872,8 @@ static int CreateIsolateAndSnapshot(const CommandLineOptions& inputs) {
   return 0;
 }
 
-int main(int argc, char** argv) {
+// Expects argv to be UTF-8 encoded.
+int RunMain(int argc, char** argv) {
 #if !defined(DART_HOST_OS_WINDOWS)
   // Very early so any crashes during startup can also be symbolized.
   EXEUtils::LoadDartProfilerSymbols(argv[0]);
@@ -979,6 +981,6 @@ int main(int argc, char** argv) {
 }  // namespace bin
 }  // namespace dart
 
-int main(int argc, char** argv) {
-  return dart::bin::main(argc, argv);
+DEFINE_MAIN() {
+  return dart::bin::RunMain(argc, argv);
 }

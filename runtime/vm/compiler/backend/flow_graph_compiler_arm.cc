@@ -69,6 +69,10 @@ bool FlowGraphCompiler::SupportsInt32x4Mul() {
   return true;
 }
 
+bool FlowGraphCompiler::SupportsInt32x4MinMax() {
+  return true;
+}
+
 bool FlowGraphCompiler::CanConvertInt64ToDouble() {
   // ARM does not have a short instruction sequence for converting int64 to
   // double.

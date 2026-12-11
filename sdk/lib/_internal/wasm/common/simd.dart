@@ -689,18 +689,14 @@ final class I32x4 extends WasmTypedDataBase implements Int32x4 {
   Int32x4 greaterThanOrEqual(Int32x4 other) =>
       I32x4.fromV128(WasmI32x4(_bits).geS(WasmI32x4((other as I32x4)._bits)));
 
-  Int32x4 min(Int32x4 other) => I32x4._truncated(
-    x < other.x ? x : other.x,
-    y < other.y ? y : other.y,
-    z < other.z ? z : other.z,
-    w < other.w ? w : other.w,
+  @pragma("wasm:prefer-inline")
+  Int32x4 min(Int32x4 other) => I32x4.fromV128(
+    WasmI32x4(_bits).minS(WasmI32x4((other as I32x4)._bits)).value,
   );
 
-  Int32x4 max(Int32x4 other) => I32x4._truncated(
-    x > other.x ? x : other.x,
-    y > other.y ? y : other.y,
-    z > other.z ? z : other.z,
-    w > other.w ? w : other.w,
+  @pragma("wasm:prefer-inline")
+  Int32x4 max(Int32x4 other) => I32x4.fromV128(
+    WasmI32x4(_bits).maxS(WasmI32x4((other as I32x4)._bits)).value,
   );
 
   @pragma("wasm:prefer-inline")

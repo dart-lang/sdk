@@ -713,7 +713,9 @@ class Assembler : public AssemblerBase {
   void vmlsd(DRegister dd, DRegister dn, DRegister dm, Condition cond = AL);
   void vdivs(SRegister sd, SRegister sn, SRegister sm, Condition cond = AL);
   void vdivd(DRegister dd, DRegister dn, DRegister dm, Condition cond = AL);
+  void vminqi(OperandSize sz, QRegister qd, QRegister qn, QRegister qm);
   void vminqs(QRegister qd, QRegister qn, QRegister qm);
+  void vmaxqi(OperandSize sz, QRegister qd, QRegister qn, QRegister qm);
   void vmaxqs(QRegister qd, QRegister qn, QRegister qm);
   void vrecpeqs(QRegister qd, QRegister qm);
   void vrecpsqs(QRegister qd, QRegister qn, QRegister qm);

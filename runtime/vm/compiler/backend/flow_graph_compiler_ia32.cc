@@ -49,6 +49,10 @@ bool FlowGraphCompiler::SupportsInt32x4Mul() {
   return false;
 }
 
+bool FlowGraphCompiler::SupportsInt32x4MinMax() {
+  return false;
+}
+
 bool FlowGraphCompiler::CanConvertInt64ToDouble() {
   return true;
 }

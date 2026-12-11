@@ -1348,10 +1348,6 @@ void main(int argc, char** argv) {
 
   SetupICU();
 
-  // On Windows, the argv strings are code page encoded and not
-  // utf8. We need to convert them to utf8.
-  bool argv_converted = ShellUtils::GetUtf8Argv(argc, argv);
-
 #if !defined(DART_PRECOMPILED_RUNTIME)
   // Processing of some command line flags directly manipulates dfe.
   Options::set_dfe(&dfe);
@@ -1675,13 +1671,6 @@ void main(int argc, char** argv) {
   asset_resolution_base.reset();
 
   DeleteTempDirOnShutdown();
-
-  // Free copied argument strings if converted.
-  if (argv_converted) {
-    for (int i = 0; i < argc; i++) {
-      free(argv[i]);
-    }
-  }
 
   // Free environment if any.
   Options::Cleanup();

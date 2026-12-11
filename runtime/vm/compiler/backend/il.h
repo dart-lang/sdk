@@ -11283,7 +11283,9 @@ class LoadThreadInstr : public TemplateDefinition<0, NoThrow, PureAndMovable> {
   SIMD_BINARY_OP(OP, T, Mul)                                                   \
   SIMD_BINARY_OP(OP, T, BitAnd)                                                \
   SIMD_BINARY_OP(OP, T, BitOr)                                                 \
-  SIMD_BINARY_OP(OP, T, BitXor)
+  SIMD_BINARY_OP(OP, T, BitXor)                                                \
+  SIMD_BINARY_OP(M, T, Min)                                                    \
+  SIMD_BINARY_OP(M, T, Max)
 
 // Given a signature of a given SIMD op construct its per component variations.
 #define SIMD_PER_COMPONENT_XYZW(M, Arity, Name, Inputs, Output)                \

@@ -17,6 +17,7 @@
 #include "bin/utils.h"
 #include "bin/vmservice_impl.h"
 #include "platform/assert.h"
+#include "platform/utils.h"
 #include "vm/benchmark_test.h"
 #include "vm/dart.h"
 #include "vm/unit_test.h"
@@ -531,6 +532,6 @@ static int Main(int argc, const char** argv) {
 
 }  // namespace dart
 
-int main(int argc, const char** argv) {
-  dart::bin::Platform::Exit(dart::Main(argc, argv));
+DEFINE_MAIN() {
+  dart::bin::Platform::Exit(dart::Main(argc, const_cast<const char**>(argv)));
 }

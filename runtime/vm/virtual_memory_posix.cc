@@ -41,7 +41,9 @@
 #include "vm/cpu.h"
 #endif
 
+#if defined(DART_HOST_OS_LINUX)
 #include <fstream>
+#endif
 
 #include "platform/assert.h"
 #include "platform/thread_sanitizer.h"
@@ -170,7 +172,7 @@ size_t VirtualMemory::QueryPageSize() {
   return page_size;
 }
 
-#if defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_ANDROID)
+#if defined(DART_HOST_OS_LINUX)
 static size_t CGroupLimit() {
   size_t limit = SIZE_MAX;
 
@@ -237,7 +239,12 @@ size_t VirtualMemory::QueryJobMemoryLimit() {
     }
   }
 
+#if defined(DART_HOST_OS_LINUX)
+  // On Android, cgroup v2 memory.max is dynamically updated across lifecycle
+  // states (and OEMs may set restrictive or zero values during background
+  // starts), so caching it once at VM init is invalid.
   limit = Utils::Minimum(limit, CGroupLimit());
+#endif
 
   return limit;
 #endif

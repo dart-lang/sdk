@@ -86,6 +86,44 @@ int Utils::Unlink(const char* path) {
   return _unlink(path);
 }
 
+int CallMainWithUtf8Argv(int argc,
+                         wchar_t* argv[],
+                         int (*main_impl)(int, char**)) {
+  char** utf8_argv =
+      reinterpret_cast<char**>(malloc((argc + 1) * sizeof(char*)));
+  if (utf8_argv == nullptr) {
+    FATAL("Out of memory allocating UTF-8 argv");
+  }
+  for (int i = 0; i < argc; i++) {
+    int arg_len = WideCharToMultiByte(CP_UTF8, 0, argv[i], -1, nullptr, 0,
+                                      nullptr, nullptr);
+    if (arg_len <= 0) {
+      FATAL("Failed to convert argv[%d] to UTF-8 (error %lu)", i,
+            GetLastError());
+    }
+    char* utf8_arg = reinterpret_cast<char*>(malloc(arg_len));
+    if (utf8_arg == nullptr) {
+      FATAL("Out of memory allocating UTF-8 argv[%d]", i);
+    }
+    int written = WideCharToMultiByte(CP_UTF8, 0, argv[i], -1, utf8_arg,
+                                      arg_len, nullptr, nullptr);
+    if (written <= 0) {
+      FATAL("Failed to convert argv[%d] to UTF-8 (error %lu)", i,
+            GetLastError());
+    }
+    utf8_argv[i] = utf8_arg;
+  }
+  utf8_argv[argc] = nullptr;
+
+  int result = main_impl(argc, utf8_argv);
+
+  for (int i = 0; i < argc; i++) {
+    free(utf8_argv[i]);
+  }
+  free(utf8_argv);
+  return result;
+}
+
 }  // namespace dart
 
 #endif  // defined(DART_HOST_OS_WINDOWS)

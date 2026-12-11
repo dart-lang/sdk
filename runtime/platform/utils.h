@@ -684,4 +684,28 @@ class Utils {
 #error Unknown target os.
 #endif
 
+#if defined(DART_HOST_OS_WINDOWS)
+namespace dart {
+
+// Converts wide argv from wmain() to UTF-8 and invokes main_impl().
+int CallMainWithUtf8Argv(int argc,
+                         wchar_t* argv[],
+                         int (*main_impl)(int, char**));
+
+}  // namespace dart
+
+// Defines the process entry point such that the body always receives argc and
+// UTF-8 encoded argv (using wmain on Windows and main on other platforms).
+#define DEFINE_MAIN()                                                          \
+  static int RunMain(int argc, char** argv);                                   \
+  int wmain(int argc, wchar_t* argv[]) {                                       \
+    return dart::CallMainWithUtf8Argv(argc, argv, &RunMain);                   \
+  }                                                                            \
+  static int RunMain(int argc, char** argv)
+#else
+// Defines the process entry point such that the body always receives argc and
+// UTF-8 encoded argv (using wmain on Windows and main on other platforms).
+#define DEFINE_MAIN() int main(int argc, char** argv)
+#endif
+
 #endif  // RUNTIME_PLATFORM_UTILS_H_

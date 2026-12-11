@@ -12,6 +12,7 @@
 
 #include "platform/assert.h"
 #include "platform/syslog.h"
+#include "platform/utils.h"
 
 namespace dart {
 namespace compiler {
@@ -110,6 +111,6 @@ static int Main(int argc, const char** argv) {
 }  // namespace compiler
 }  // namespace dart
 
-int main(int argc, const char** argv) {
-  return dart::compiler::ffi::Main(argc, argv);
+DEFINE_MAIN() {
+  return dart::compiler::ffi::Main(argc, const_cast<const char**>(argv));
 }

@@ -4,8 +4,9 @@
 
 #include "bin/main_impl.h"
 #include "platform/assert.h"
+#include "platform/utils.h"
 
-int main(int argc, char** argv) {
+DEFINE_MAIN() {
   dart::bin::main(argc, argv);
   UNREACHABLE();
 }

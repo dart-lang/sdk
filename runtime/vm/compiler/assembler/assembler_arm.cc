@@ -1431,8 +1431,24 @@ void Assembler::vpminu(OperandSize sz,
   EmitSIMDddd(B24 | B11 | B9 | B4, sz, dd, dn, dm);
 }
 
+void Assembler::vminqi(OperandSize sz,
+                       QRegister qd,
+                       QRegister qn,
+                       QRegister qm) {
+  ASSERT(sz == kFourBytes);
+  EmitSIMDqqq(B10 | B9 | B4, sz, qd, qn, qm);
+}
+
 void Assembler::vminqs(QRegister qd, QRegister qn, QRegister qm) {
   EmitSIMDqqq(B21 | B11 | B10 | B9 | B8, kSWord, qd, qn, qm);
+}
+
+void Assembler::vmaxqi(OperandSize sz,
+                       QRegister qd,
+                       QRegister qn,
+                       QRegister qm) {
+  ASSERT(sz == kFourBytes);
+  EmitSIMDqqq(B10 | B9, sz, qd, qn, qm);
 }
 
 void Assembler::vmaxqs(QRegister qd, QRegister qn, QRegister qm) {

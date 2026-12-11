@@ -2794,6 +2794,8 @@ class SimdLowering : public ValueObject {
       case MethodRecognizer::kInt32x4AndNot:
       case MethodRecognizer::kInt32x4Negate:
       case MethodRecognizer::kInt32x4Abs:
+      case MethodRecognizer::kInt32x4Min:
+      case MethodRecognizer::kInt32x4Max:
         // TODO(riscv)
         return false;
       default:
@@ -3571,6 +3573,14 @@ bool CallSpecializer::TryInlineRecognizedMethod(
 
     case MethodRecognizer::kInt32x4Mul:
       if (!FlowGraphCompiler::SupportsInt32x4Mul()) {
+        return false;
+      }
+      return InlineSimdOp(flow_graph, is_dynamic_call, call, receiver, kind,
+                          graph_entry, entry, last, result);
+
+    case MethodRecognizer::kInt32x4Min:
+    case MethodRecognizer::kInt32x4Max:
+      if (!FlowGraphCompiler::SupportsInt32x4MinMax()) {
         return false;
       }
       return InlineSimdOp(flow_graph, is_dynamic_call, call, receiver, kind,
