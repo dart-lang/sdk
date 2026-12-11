@@ -120,13 +120,9 @@ class _SameOriginUriPolicy implements UriPolicy {
 
   bool allowsUri(String uri) {
     _hiddenAnchor.href = uri;
-    // IE leaves an empty hostname for same-origin URIs.
-    return (_hiddenAnchor.hostname == _loc.hostname &&
-            _hiddenAnchor.port == _loc.port &&
-            _hiddenAnchor.protocol == _loc.protocol) ||
-        (_hiddenAnchor.hostname == '' &&
-            _hiddenAnchor.port == '' &&
-            (_hiddenAnchor.protocol == ':' || _hiddenAnchor.protocol == ''));
+    return _hiddenAnchor.hostname == _loc.hostname &&
+        _hiddenAnchor.port == _loc.port &&
+        _hiddenAnchor.protocol == _loc.protocol;
   }
 }
 
