@@ -75,6 +75,12 @@ class AddTypeAnnotation extends ResolvedCorrectionProducer {
     }
 
     for (var node in this.node.withAncestors) {
+      // An annotation is about something else than the type of the variable
+      // that it annotates. But a caret at its end can be at the keyword of
+      // the variable, as in `@A()^var x`.
+      if (node is Annotation && selectionOffset < node.end) {
+        return;
+      }
       if (node is VariableDeclarationList) {
         await _forVariableDeclaration(builder, node);
         return;

@@ -67,6 +67,134 @@ class AlwaysSpecifyTypesBulkTest extends BulkFixProcessorTest {
   @override
   String get lintCode => LintNames.always_specify_types;
 
+  Future<void> test_annotation_forEachVariable() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  for (@W(C()) final x in const <int>[]) {
+    print(x);
+  }
+}
+''');
+    await assertHasFix('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  for (@W(C()) final int x in const <int>[]) {
+    print(x);
+  }
+}
+''');
+  }
+
+  Future<void> test_annotation_forElement() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  print(<int>[for (@W(C()) final x in const <int>[]) x]);
+}
+''');
+    await assertHasFix('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  print(<int>[for (@W(C()) final int x in const <int>[]) x]);
+}
+''');
+  }
+
+  Future<void> test_annotation_forVariable() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  for (@W(C()) final i = 0; i < 1;) {
+    print(i);
+  }
+}
+''');
+    await assertHasFix('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  for (@W(C()) final int i = 0; i < 1;) {
+    print(i);
+  }
+}
+''');
+  }
+
+  Future<void> test_annotation_localVariable() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  @W(C())
+  final x = 0;
+  print(x);
+}
+''');
+    await assertHasFix('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  @W(C())
+  final int x = 0;
+  print(x);
+}
+''');
+  }
+
   Future<void> test_bulk() async {
     await resolveTestCode('''
 final a = 0;
@@ -113,6 +241,50 @@ class AlwaysSpecifyTypesLintTest extends FixProcessorForBuiltInLintRuleTest {
 
   @override
   String get lintCode => LintNames.always_specify_types;
+
+  Future<void> test_annotation_listLiteral() async {
+    await resolveTestCode('''
+class W {
+  const W(Object o);
+}
+
+void f() {
+  @W([0])
+  final int x = 0;
+  print(x);
+}
+''');
+    await assertHasFix('''
+class W {
+  const W(Object o);
+}
+
+void f() {
+  @W(<int>[0])
+  final int x = 0;
+  print(x);
+}
+''');
+  }
+
+  Future<void> test_annotation_localVariable() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+class W {
+  const W(Object o);
+}
+
+void f() {
+  @W(C())
+  final x = 0;
+  print(x);
+}
+''');
+    await assertNoFix(filter: (d) => d.offset == testCode.indexOf('C())'));
+  }
 
   Future<void> test_field() async {
     await resolveTestCode('''
