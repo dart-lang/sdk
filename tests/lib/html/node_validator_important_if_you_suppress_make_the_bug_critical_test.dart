@@ -278,6 +278,13 @@ main() {
     );
 
     testHtml(
+      'disallows unparseable URIs',
+      validator,
+      '<a href="http://[invalid">invalid</a>',
+      '<a>invalid</a>',
+    );
+
+    testHtml(
       'blocks other elements',
       validator,
       '<a href="#foo"><b>foo</b></a>',

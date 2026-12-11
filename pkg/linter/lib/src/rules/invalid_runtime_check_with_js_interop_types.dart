@@ -254,6 +254,10 @@ class InteropTypeChecker extends RecursiveTypeVisitor {
 
   /// Whether [type] is or contains a JS interop type.
   ///
+  /// Extension types are erased to their representation types, so an
+  /// extension type contains a JS interop type if its representation type does,
+  /// e.g. `extension type E(List<JSString> _) {}`.
+  ///
   /// If [includeSupertypes] is true, the declared supertypes of any interface
   /// type in [type] are also checked, e.g. `class D extends R<JSString> {}` is
   /// considered to contain a JS interop type.
@@ -269,15 +273,19 @@ class InteropTypeChecker extends RecursiveTypeVisitor {
   bool visitInterfaceType(InterfaceType type) {
     _hasInteropType |= _isJsInteropType(type, _InteropTypeKind.any);
     var element = type.element;
-    // Any JS interop type in a substituted (not declared) supertype either
-    // comes from the declared supertype or from the type arguments of `type`,
-    // which are visited below. Therefore, it's sufficient to visit the declared
-    // supertypes once per element and add to `_visitedTypes`.
-    if (_includeSupertypes &&
-        !_hasInteropType &&
-        _visitedTypes.add(element.thisType)) {
-      for (var supertype in element.allSupertypes) {
-        supertype.accept(this);
+    // Any JS interop type in a substituted (not declared) supertype or
+    // representation type either comes from the declared type or from the type
+    // arguments of `type`, which are visited below. Therefore, it's sufficient
+    // to visit the declared types once per element and add to `_visitedTypes`,
+    // which also avoids cycles e.g. `class C implements Comparable<C>`.
+    if (!_hasInteropType && _visitedTypes.add(element.thisType)) {
+      if (_includeSupertypes) {
+        for (var supertype in element.allSupertypes) {
+          supertype.accept(this);
+        }
+      }
+      if (element is ExtensionTypeElement) {
+        element.representation.type.accept(this);
       }
     }
     return super.visitInterfaceType(type);

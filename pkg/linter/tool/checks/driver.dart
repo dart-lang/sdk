@@ -9,13 +9,14 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/source/error_processor.dart';
 import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/src/lint/registry.dart';
 import 'package:cli_util/cli_logging.dart';
-import 'package:path/path.dart' as path;
 
 import '../../test/mocks.dart';
 import '../util/formatter.dart';
+import '../util/path_utils.dart';
 import 'rules/no_solo_tests.dart';
 import 'rules/no_trailing_spaces.dart';
 import 'rules/visit_registered_nodes.dart';
@@ -30,10 +31,11 @@ Future<void> main() async {
 var customChecks = [VisitRegisteredNodes(), NoSoloTests(), NoTrailingSpaces()];
 
 Future<List<Diagnostic>> runChecks() async {
-  var rules = path.normalize(
-    io.File(path.join('lib', 'src', 'rules')).absolute.path,
-  );
-  var tests = path.normalize(io.File(path.join('test')).absolute.path);
+  // Resolve from the package root, not the current directory: tests may run
+  // from the SDK root, where these relative paths match nothing, and the
+  // checks would pass without analyzing any file.
+  var rules = pathRelativeToPackageRoot(['lib', 'src', 'rules']);
+  var tests = pathRelativeToPackageRoot(['test']);
   var results = await Driver(customChecks).analyze([rules, tests]);
   return results;
 }
@@ -52,6 +54,12 @@ class Driver {
       return [];
     }
     ResourceProvider resourceProvider = PhysicalResourceProvider.INSTANCE;
+    // A missing source would be analyzed as empty, and its checks would pass.
+    for (var source in sources) {
+      if (!resourceProvider.getResource(source).exists) {
+        throw ArgumentError.value(source, 'sources', 'Does not exist.');
+      }
+    }
     var failedChecks = await _analyzeFiles(resourceProvider, sources);
     _print('Finished.');
     return failedChecks;
@@ -91,7 +99,19 @@ class Driver {
             try {
               var result = await context.currentSession.getErrors(filePath);
               if (result is ErrorsResult) {
-                diagnostics.addAll(result.diagnostics);
+                // `getErrors` does not apply `analyzer: errors:` from the
+                // analysis options, clients do. Drop what is configured as
+                // `ignore`, as `dart analyze` does.
+                var analysisOptions = result.analysisOptions;
+                diagnostics.addAll(
+                  result.diagnostics.where((diagnostic) {
+                    var processor = ErrorProcessor.getProcessor(
+                      analysisOptions,
+                      diagnostic,
+                    );
+                    return processor == null || processor.severity != null;
+                  }),
+                );
               }
             } on Exception catch (e) {
               _print('Exception caught analyzing: $filePath');

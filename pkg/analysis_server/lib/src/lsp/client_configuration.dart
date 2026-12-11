@@ -370,7 +370,7 @@ class LspResourceClientConfiguration {
   /// This has been set fairly high initially to avoid changing behaviour too
   /// much. The Dart-Code extension will override this default with its own
   /// to gather feedback and then this can be adjusted accordingly.
-  static const defaultMaxCompletions = 2000;
+  static const defaultMaxCompletions = 1000;
 
   final Map<String, Object?> _settings;
   final LspResourceClientConfiguration? _fallback;

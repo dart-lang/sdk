@@ -136,6 +136,24 @@ export 'dart:_js_annotations' show JS, staticInterop;
       ''');
   }
 
+  // Extension types are erased to their representation types, so this is
+  // equivalent to catching a `List<JSString>`.
+  test_catchClause_js_type_in_extension_type_representation() async {
+    await assertDiagnosticsFromMarkup(r'''
+        import 'dart:js_interop';
+
+        extension type E(List<JSString> _) implements Object {}
+        extension type F(List<String> _) implements Object {}
+
+        void test() {
+          try {
+          } on [!E!] catch (_) {
+          } on F catch (_) {
+          }
+        }
+      ''');
+  }
+
   // Make sure we don't check supertypes in catch clause.
   test_catchClause_js_type_in_supertype() async {
     await assertNoDiagnostics(r'''
@@ -751,6 +769,22 @@ export 'dart:_js_annotations' show JS, staticInterop;
     );
   }
 
+  test_genericTypesAs_js_type_in_extension_type_representation_as() async {
+    await _testCasts(
+      [
+        // `E` erases to `List<JSString>`.
+        _AsCast('E', 'List<String>'),
+        _AsCast('List<String>', 'E'),
+        _AsCast('E', 'List<JSString>', lint: false),
+        _AsCast('F', 'List<String>', lint: false),
+      ],
+      typeDeclarations: [
+        'extension type E(List<JSString> _) {}',
+        'extension type F(List<String> _) {}',
+      ],
+    );
+  }
+
   test_genericTypesAs_js_type_in_supertypes_as() async {
     await _testCasts(
       [
@@ -1014,14 +1048,19 @@ export 'dart:_js_annotations' show JS, staticInterop;
     );
   }
 
-  // TODO(srujzs): `E is List<String>` should lint, as `E` erases to
-  // `List<JSString>`. However, the check for whether a type test involves
-  // interop types doesn't visit the representation types of extension types
-  // that are not JS interop types, so no lint is reported.
   test_genericTypesIs_js_type_in_extension_type_representation_is() async {
     await _testChecks(
-      [_IsCheck('E', 'List<String>', lint: false)],
-      typeDeclarations: ['extension type E(List<JSString> _) {}'],
+      [
+        // `E` erases to `List<JSString>`.
+        _IsCheck('E', 'List<String>'),
+        _IsCheck('List<String>', 'E'),
+        _IsCheck('E', 'List<JSString>', lint: false),
+        _IsCheck('F', 'List<String>', lint: false),
+      ],
+      typeDeclarations: [
+        'extension type E(List<JSString> _) {}',
+        'extension type F(List<String> _) {}',
+      ],
     );
   }
 
