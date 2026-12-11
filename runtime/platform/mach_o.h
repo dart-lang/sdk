@@ -278,6 +278,7 @@ static constexpr char SEG_DWARF[] = "__DWARF";
 static constexpr char SECT_DEBUG_LINE[] = "__debug_line";
 static constexpr char SECT_DEBUG_INFO[] = "__debug_info";
 static constexpr char SECT_DEBUG_ABBREV[] = "__debug_abbrev";
+static constexpr char SECT_DEBUG_ARANGES[] = "__debug_aranges";
 
 // Segment name for the linkedit segment. Does not contain sections but rather
 // the non-header contents for other non-segment link commands like the symbol

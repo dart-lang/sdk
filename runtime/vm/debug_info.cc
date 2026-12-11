@@ -198,16 +198,6 @@ void DebugInfo::WriteLineNumberProgramForCode(
   }
 }
 
-void DebugInfo::WriteLineNumberProgramFromCodeSourceMaps(
-    Zone* zone,
-    const GrowableArray<const Code*>& codes,
-    DebugInfoLineNumberProgramWriter* writer) {
-  for (intptr_t i = 0; i < codes.length(); i++) {
-    const Code& code = *(codes[i]);
-    WriteLineNumberProgramForCode(zone, code, writer);
-  }
-}
-
 }  // namespace dart
 
 #endif  // DART_PRECOMPILER

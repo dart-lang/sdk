@@ -1399,6 +1399,13 @@ void ElfWriter::FinalizeDwarfSections() {
   {
     ZoneWriteStream stream(zone(), DebugInfoStream::kInitialBufferSize);
     DebugInfoStream dwarf_stream(zone_, &stream);
+    dwarf_->WriteLineNumberProgram(&dwarf_stream);
+    add_debug(".debug_line", dwarf_stream);
+  }
+
+  {
+    ZoneWriteStream stream(zone(), DebugInfoStream::kInitialBufferSize);
+    DebugInfoStream dwarf_stream(zone_, &stream);
     dwarf_->WriteDebugInfo(&dwarf_stream);
     add_debug(".debug_info", dwarf_stream);
   }
@@ -1406,8 +1413,8 @@ void ElfWriter::FinalizeDwarfSections() {
   {
     ZoneWriteStream stream(zone(), DebugInfoStream::kInitialBufferSize);
     DebugInfoStream dwarf_stream(zone_, &stream);
-    dwarf_->WriteLineNumberProgram(&dwarf_stream);
-    add_debug(".debug_line", dwarf_stream);
+    dwarf_->WriteAddressRanges(&dwarf_stream);
+    add_debug(".debug_aranges", dwarf_stream);
   }
 }
 

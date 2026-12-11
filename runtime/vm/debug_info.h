@@ -92,6 +92,15 @@ class DebugInfoWriteStream : public ValueObject {
   virtual void u8(uint64_t value) = 0;
   virtual void string(const char* cstr) = 0;  // NOLINT
 
+  void addr(uint64_t value) {
+#if defined(TARGET_ARCH_IS_32_BIT)
+    ASSERT(Utils::IsUint(32, value));
+    u4(static_cast<uint32_t>(value));
+#else
+    u8(value);
+#endif
+  }
+
   // Prefixes the content added by body with its length.
   //
   // symbol_prefix is used when a local symbol is created for the length.
@@ -106,9 +115,27 @@ class DebugInfoWriteStream : public ValueObject {
                                 intptr_t offset,
                                 size_t size = kAddressSize) = 0;
 
-  virtual void InitializeAbstractOrigins(intptr_t size) = 0;
-  virtual void RegisterAbstractOrigin(intptr_t index) = 0;
-  virtual void AbstractOrigin(intptr_t index) = 0;
+  // Generates the distance (end_label + end_offset) -
+  // (start_label + start_offset).
+  virtual void SymbolDistance(intptr_t start_label,
+                              intptr_t start_offset,
+                              intptr_t end_label,
+                              intptr_t end_offset,
+                              size_t size = kAddressSize) = 0;
+
+  // Represents a position bound inside a DWARF section stream.
+  struct Label {
+    intptr_t value = -1;
+  };
+
+  // Binds and returns a label at the current position in the stream.
+  virtual Label BindLabel() = 0;
+
+  // Emits the 32-bit offset of |target| from the start of its DWARF section
+  // (|section_start|). On ELF assembly this emits a section-relative
+  // relocation so the offset remains valid if the object is linked after
+  // another object with debug info.
+  virtual void SectionOffset(Label section_start, Label target) = 0;
 
  protected:
 #if defined(TARGET_ARCH_IS_32_BIT)
@@ -131,11 +158,6 @@ class DebugInfo : public AllStatic {
   static void WriteLineNumberProgramForCode(
       Zone* zone,
       const Code& code,
-      DebugInfoLineNumberProgramWriter* writer);
-
-  static void WriteLineNumberProgramFromCodeSourceMaps(
-      Zone* zone,
-      const GrowableArray<const Code*>& codes,
       DebugInfoLineNumberProgramWriter* writer);
 };
 

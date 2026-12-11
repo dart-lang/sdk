@@ -45,7 +45,7 @@ class DebugInfoStream : public DebugInfoWriteStream {
   void WritePrefixedLength(const char* unused,
                            std::function<void()> body) override {
     const intptr_t fixup = stream_->Position();
-    // DWARF v2 sizes and CodeView subsection sizes are both 32-bit here.
+    // 32-bit DWARF and CodeView both use 4-byte sizes here.
     u4(0);
     const intptr_t start = stream_->Position();
     body();
@@ -94,16 +94,24 @@ class DebugInfoStream : public DebugInfoWriteStream {
     const uint64_t placeholder = 0;  // Resolved later.
     stream_->WriteBytes(&placeholder, size);
   }
-  void InitializeAbstractOrigins(intptr_t size) override {
-    abstract_origins_size_ = size;
-    abstract_origins_ = zone_->Alloc<uint32_t>(abstract_origins_size_);
+  void SymbolDistance(intptr_t start_label,
+                      intptr_t start_offset,
+                      intptr_t end_label,
+                      intptr_t end_offset,
+                      size_t size = kAddressSize) override {
+    ASSERT(size > 0);
+    ASSERT(size <= static_cast<size_t>(kInt64Size));
+    relocations_->Add({size, stream_->Position(), start_label, start_offset,
+                       end_label, end_offset});
+    const uint64_t placeholder = 0;  // Resolved later.
+    stream_->WriteBytes(&placeholder, size);
   }
-  void RegisterAbstractOrigin(intptr_t index) override {
-    ASSERT(abstract_origins_ != nullptr);
-    ASSERT(index < abstract_origins_size_);
-    abstract_origins_[index] = stream_->Position();
+  Label BindLabel() override { return {stream_->Position()}; }
+  void SectionOffset(Label section_start, Label target) override {
+    ASSERT(section_start.value == 0 && target.value >= 0);
+    ASSERT(Utils::IsUint(32, target.value));
+    u4(static_cast<uint32_t>(target.value));
   }
-  void AbstractOrigin(intptr_t index) override { u4(abstract_origins_[index]); }
 
   // Generates the offset of the virtual address corresponding to the given
   // symbol label from the current position in the output. That is, if
@@ -135,8 +143,6 @@ class DebugInfoStream : public DebugInfoWriteStream {
   Zone* const zone_;
   NonStreamingWriteStream* const stream_;
   SharedObjectWriter::RelocationArray* const relocations_ = nullptr;
-  uint32_t* abstract_origins_ = nullptr;
-  intptr_t abstract_origins_size_ = -1;
 
  private:
   DISALLOW_COPY_AND_ASSIGN(DebugInfoStream);

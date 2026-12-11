@@ -26,6 +26,7 @@ dart/byte_array_optimized_test: Pass, Slow
 dart/byte_array_test: Pass, Slow # Uses --opt-counter-threshold=10
 dart/data_uri_import_test/none: SkipByDesign
 dart/disassemble_aot_test: Pass, Slow # Spawns several subprocesses
+dart/dwarf_aranges_test: Pass, Slow # Spawns several subprocesses
 dart/emit_aot_size_info_flag_test: Pass, Slow # Spawns several subprocesses
 dart/ffi_trampoline_overwritten_snapshot_linux_test: Pass, Slow # Spawns several subprocesses
 dart/gc/*: Pass, Slow # Tests that involve expensive heap verification steps
@@ -400,6 +401,7 @@ dart/snapshot_version_test: RuntimeError # Please triage.
 [ $compiler == dartk && ($hot_reload || $hot_reload_rollback) ]
 dart/awaiter_stacks/sync_async_start_pkg_test_test: SkipSlow
 dart/data_uri_spawn_test: SkipSlow
+dart/dwarf_aranges_test: SkipSlow
 dart/hash_map_probes_limit_test: SkipSlow
 dart/heap_snapshot_on_oom_test: SkipSlow
 dart/heap_snapshot_referrers_test: SkipSlow

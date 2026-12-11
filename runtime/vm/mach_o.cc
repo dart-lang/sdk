@@ -3104,7 +3104,7 @@ void MachOHeader::InitializeSymbolTables() {
 }
 
 // The number of sections in the DWARF segment.
-static constexpr intptr_t kNumDwarfSections = 3;
+static constexpr intptr_t kNumDwarfSections = 4;
 
 void MachOHeader::FinalizeDwarfSections() {
   if (dwarf_ == nullptr) {
@@ -3170,6 +3170,13 @@ void MachOHeader::FinalizeDwarfSections() {
   {
     ZoneWriteStream stream(zone(), DebugInfoStream::kInitialBufferSize);
     DebugInfoStream dwarf_stream(zone_, &stream);
+    dwarf_->WriteLineNumberProgram(&dwarf_stream);
+    add_debug(mach_o::SECT_DEBUG_LINE, dwarf_stream);
+  }
+
+  {
+    ZoneWriteStream stream(zone(), DebugInfoStream::kInitialBufferSize);
+    DebugInfoStream dwarf_stream(zone_, &stream);
     dwarf_->WriteDebugInfo(&dwarf_stream);
     add_debug(mach_o::SECT_DEBUG_INFO, dwarf_stream);
   }
@@ -3177,8 +3184,8 @@ void MachOHeader::FinalizeDwarfSections() {
   {
     ZoneWriteStream stream(zone(), DebugInfoStream::kInitialBufferSize);
     DebugInfoStream dwarf_stream(zone_, &stream);
-    dwarf_->WriteLineNumberProgram(&dwarf_stream);
-    add_debug(mach_o::SECT_DEBUG_LINE, dwarf_stream);
+    dwarf_->WriteAddressRanges(&dwarf_stream);
+    add_debug(mach_o::SECT_DEBUG_ARANGES, dwarf_stream);
   }
 
   ASSERT(type_ == SnapshotType::Object ||
