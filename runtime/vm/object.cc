@@ -2958,12 +2958,6 @@ void Class::set_is_isolate_unsendable(bool value) const {
   set_state_bits(IsIsolateUnsendableBit::update(value, state_bits()));
 }
 
-void Class::set_is_isolate_unsendable_due_to_pragma(bool value) const {
-  ASSERT(IsolateGroup::Current()->program_lock()->IsCurrentThreadWriter());
-  set_state_bits(
-      IsIsolateUnsendableDueToPragmaBit::update(value, state_bits()));
-}
-
 void Class::set_is_deeply_immutable(bool value) const {
   ASSERT(IsolateGroup::Current()->program_lock()->IsCurrentThreadWriter());
   set_state_bits(IsDeeplyImmutableBit::update(value, state_bits()));
@@ -3583,9 +3577,7 @@ UnboxedFieldBitmap Class::CalculateFieldOffsets() const {
     ASSERT(num_native_fields() == 0);
     const intptr_t num_native_fields = super.num_native_fields();
     set_num_native_fields(num_native_fields);
-    if (num_native_fields > 0 || is_isolate_unsendable_due_to_pragma()) {
-      set_is_isolate_unsendable(true);
-    }
+    ASSERT(num_native_fields == 0 || is_isolate_unsendable());
 
     host_bitmap = IsolateGroup::Current()->class_table()->GetUnboxedFieldsMapAt(
         super.id());

@@ -5255,6 +5255,7 @@ TEST_CASE(IsIsolateUnsendable) {
 
   const char* kScript = R"(
 import 'dart:ffi';
+import 'dart:nativewrappers';
 
 class AImpl implements A {}
 class ASub extends A {}
@@ -5265,6 +5266,8 @@ class A implements Finalizable {}
 class Z implements A {}
 class D implements C {}
 class X extends E {}
+base class NativeSub extends NativeFieldWrapperClass1 {}
+base class NativeSubSub extends NativeSub {}
 )";
   Dart_Handle h_lib = TestCase::LoadTestScript(kScript, nullptr);
   EXPECT_VALID(h_lib);
@@ -5274,16 +5277,25 @@ class X extends E {}
   EXPECT(!lib.IsNull());
 
   const auto& class_x = Class::Handle(zone, GetClass(lib, "X"));
-  class_x.EnsureIsFinalized(thread);
+  ClassFinalizer::FinalizeTypesInClass(class_x);
   EXPECT(class_x.is_isolate_unsendable());
 
   const auto& class_a_impl = Class::Handle(zone, GetClass(lib, "AImpl"));
-  class_a_impl.EnsureIsFinalized(thread);
+  ClassFinalizer::FinalizeTypesInClass(class_a_impl);
   EXPECT(class_a_impl.is_isolate_unsendable());
 
   const auto& class_a_sub = Class::Handle(zone, GetClass(lib, "ASub"));
-  class_a_sub.EnsureIsFinalized(thread);
+  ClassFinalizer::FinalizeTypesInClass(class_a_sub);
   EXPECT(class_a_sub.is_isolate_unsendable());
+
+  const auto& class_native_sub_sub =
+      Class::Handle(zone, GetClass(lib, "NativeSubSub"));
+  ClassFinalizer::FinalizeTypesInClass(class_native_sub_sub);
+  EXPECT(class_native_sub_sub.is_isolate_unsendable());
+
+  const auto& class_native_sub =
+      Class::Handle(zone, GetClass(lib, "NativeSub"));
+  EXPECT(class_native_sub.is_isolate_unsendable());
 }
 
 TEST_CASE(ImplementorCid) {

@@ -770,7 +770,7 @@ final class Arm64VMOffsets extends VMOffsets {
   @override
   int get Class_kIsIsolateUnsendableBitPos => 0x12;
   @override
-  int get Class_kIsDeeplyImmutableBitPos => 0x14;
+  int get Class_kIsDeeplyImmutableBitPos => 0x13;
   @override
   int get Field_kConstBitPos => 0x0;
   @override
@@ -1939,7 +1939,7 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   @override
   int get Class_kIsIsolateUnsendableBitPos => 0x12;
   @override
-  int get Class_kIsDeeplyImmutableBitPos => 0x14;
+  int get Class_kIsDeeplyImmutableBitPos => 0x13;
   @override
   int get Field_kConstBitPos => 0x0;
   @override

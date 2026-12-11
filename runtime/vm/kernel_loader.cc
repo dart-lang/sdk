@@ -1313,7 +1313,7 @@ void KernelLoader::LoadClass(const Library& library,
   uint32_t pragma_bits = 0;
   ReadVMAnnotations(library, annotation_count, &pragma_bits);
   if (IsolateUnsendablePragma::decode(pragma_bits)) {
-    out_class->set_is_isolate_unsendable_due_to_pragma(true);
+    out_class->set_is_isolate_unsendable(true);
   }
   if (DeeplyImmutablePragma::decode(pragma_bits)) {
     out_class->set_is_deeply_immutable(true);
