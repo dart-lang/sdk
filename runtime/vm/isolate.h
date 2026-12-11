@@ -479,6 +479,32 @@ class IsolateGroup : public IntrusiveDListEntry<IsolateGroup> {
                    kWordSize);
     return OFFSET_OF(IsolateGroup, cached_class_table_bases_ta_);
   }
+
+  classid_t** cached_class_table_interfaces() {
+    return cached_class_table_interfaces_.load();
+  }
+  void set_cached_class_table_interfaces(
+      classid_t** cached_class_table_interfaces) {
+    cached_class_table_interfaces_.store(cached_class_table_interfaces);
+  }
+  static intptr_t cached_class_table_interfaces_offset() {
+    COMPILE_ASSERT(sizeof(IsolateGroup::cached_class_table_interfaces_) ==
+                   kWordSize);
+    return OFFSET_OF(IsolateGroup, cached_class_table_interfaces_);
+  }
+
+  ArrayPtr* cached_class_table_interfaces_ta() {
+    return cached_class_table_interfaces_ta_.load();
+  }
+  void set_cached_class_table_interfaces_ta(
+      ArrayPtr* cached_class_table_interfaces_ta) {
+    cached_class_table_interfaces_ta_.store(cached_class_table_interfaces_ta);
+  }
+  static intptr_t cached_class_table_interfaces_ta_offset() {
+    COMPILE_ASSERT(sizeof(IsolateGroup::cached_class_table_interfaces_ta_) ==
+                   kWordSize);
+    return OFFSET_OF(IsolateGroup, cached_class_table_interfaces_ta_);
+  }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
   void set_object_store(ObjectStore* object_store);
@@ -937,6 +963,8 @@ class IsolateGroup : public IntrusiveDListEntry<IsolateGroup> {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   AcqRelAtomic<classid_t**> cached_class_table_bases_;
   AcqRelAtomic<ArrayPtr*> cached_class_table_bases_ta_;
+  AcqRelAtomic<classid_t**> cached_class_table_interfaces_;
+  AcqRelAtomic<ArrayPtr*> cached_class_table_interfaces_ta_;
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
   // End accessed from generated code.
 

@@ -33,10 +33,12 @@ ClassTable::~ClassTable() {
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
   classid_t** bases_table = bases();
+  classid_t** interfaces_table = interfaces();
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
   for (intptr_t i = 1; i < classes_.num_cids(); i++) {
 #if !defined(DART_PRECOMPILED_RUNTIME)
     free(bases_table[i]);
+    free(interfaces_table[i]);
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
     const char* name = UserVisibleNameFor(i);
@@ -77,6 +79,10 @@ void ClassTable::Register(const Class& cls) {
         classes_.GetColumn<kBasesIndex>());
     isolate_group->set_cached_class_table_bases_ta(
         classes_.GetColumn<kBasesTAIndex>());
+    isolate_group->set_cached_class_table_interfaces(
+        classes_.GetColumn<kInterfacesIndex>());
+    isolate_group->set_cached_class_table_interfaces_ta(
+        classes_.GetColumn<kInterfacesTAIndex>());
 #endif
     UpdateCachedAllocationTracingStateTablePointer();
   } else {
@@ -112,6 +118,8 @@ void ClassTable::AllocateIndex(intptr_t index) {
 #if !defined(DART_PRECOMPILED_RUNTIME)
     isolate_group->set_cached_class_table_bases(bases());
     isolate_group->set_cached_class_table_bases_ta(bases_ta());
+    isolate_group->set_cached_class_table_interfaces(interfaces());
+    isolate_group->set_cached_class_table_interfaces_ta(interfaces_ta());
 #endif
     UpdateCachedAllocationTracingStateTablePointer();
   }
@@ -136,6 +144,14 @@ void ClassTable::Remap(intptr_t* old_to_new_cid) {
         bases[j] = static_cast<classid_t>(old_to_new_cid[bases[j]]);
       }
     }
+    classid_t* interfaces = classes_.At<kInterfacesIndex>(i);
+    if (interfaces != nullptr) {
+      const intptr_t length = interfaces[kInterfacesLengthIndex];
+      for (intptr_t j = kInterfacesFirstElementIndex;
+           j < kInterfacesFirstElementIndex + length; j++) {
+        interfaces[j] = static_cast<classid_t>(old_to_new_cid[interfaces[j]]);
+      }
+    }
   }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 }
@@ -156,6 +172,7 @@ void ClassTable::VisitObjectPointers(ObjectPointerVisitor* visitor) {
   visit(classes_.GetColumn<kClassIndex>(), classes_.num_cids());
 #if !defined(DART_PRECOMPILED_RUNTIME)
   visit(classes_.GetColumn<kBasesTAIndex>(), classes_.num_cids());
+  visit(classes_.GetColumn<kInterfacesTAIndex>(), classes_.num_cids());
 #endif
   visit(top_level_classes_.GetColumn<kClassIndex>(),
         top_level_classes_.num_cids());
@@ -231,12 +248,57 @@ void ClassTable::SetBasesTA(intptr_t cid, const Array& bases_ta) {
   classes_.StoreAt<kBasesTAIndex>(cid, bases_ta.ptr());
 }
 
+classid_t* ClassTable::GetInterfaces(intptr_t cid) const {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  return classes_.LoadAt<kInterfacesIndex>(cid);
+}
+
+void ClassTable::SetInterfaces(intptr_t cid, classid_t* interfaces) {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  classid_t* old_interfaces =
+      classes_.LoadAt<kInterfacesIndex>(cid, std::memory_order_relaxed);
+  if (old_interfaces != interfaces) {
+    classes_.StoreAt<kInterfacesIndex>(cid, interfaces);
+    allocator_->Free(old_interfaces);
+  }
+}
+
+ArrayPtr ClassTable::GetInterfacesTA(intptr_t cid) const {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  ArrayPtr interfaces_ta = classes_.LoadAt<kInterfacesTAIndex>(cid);
+  return interfaces_ta == nullptr ? Array::null() : interfaces_ta;
+}
+
+void ClassTable::SetInterfacesTA(intptr_t cid, const Array& interfaces_ta) {
+  ASSERT(IsValidIndex(cid));
+  ASSERT(cid != kIllegalCid);
+  if (IsTopLevelCid(cid)) {
+    UNREACHABLE();
+  }
+  classes_.StoreAt<kInterfacesTAIndex>(cid, interfaces_ta.ptr());
+}
+
 void ClassTable::ClearSuperTables() {
   for (intptr_t i = 1; i < classes_.num_cids(); i++) {
     SetBases(i, nullptr);
     SetBasesTA(i, Object::null_array());
+    SetInterfaces(i, nullptr);
+    SetInterfacesTA(i, Object::null_array());
   }
 }
+
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 void ClassTable::Validate() {

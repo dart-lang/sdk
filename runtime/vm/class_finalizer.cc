@@ -13,6 +13,7 @@
 #include "vm/closure_functions_cache.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/flags.h"
+#include "vm/hash_map.h"
 #include "vm/hash_table.h"
 #include "vm/heap/heap.h"
 #include "vm/isolate.h"
@@ -782,6 +783,224 @@ void ClassFinalizer::FinalizeClass(const Class& cls) {
 }
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
+static TypeArgumentsPtr ExtractOwnTypeArguments(
+    Thread* thread,
+    Zone* zone,
+    const Class& cls,
+    const TypeArguments& flattened_ta) {
+  const intptr_t num_type_params = cls.NumTypeParameters(thread);
+  if (num_type_params == 0 || flattened_ta.IsNull()) {
+    return TypeArguments::null();
+  }
+  const intptr_t num_type_args = cls.NumTypeArguments();
+  const intptr_t offset = num_type_args - num_type_params;
+  ASSERT(flattened_ta.Length() >= num_type_args);
+  if (offset == 0 && flattened_ta.Length() == num_type_params) {
+    return flattened_ta.Canonicalize(thread);
+  }
+  HANDLESCOPE(thread);
+  TypeArguments& slice = TypeArguments::Handle(
+      zone, TypeArguments::New(num_type_params, Heap::kOld));
+  AbstractType& t = AbstractType::Handle(zone);
+  for (intptr_t j = 0; j < num_type_params; j++) {
+    t = flattened_ta.TypeAt(offset + j);
+    slice.SetTypeAt(j, t);
+  }
+  return slice.Canonicalize(thread);
+}
+
+static ArrayPtr InstantiateSuperInterfacesTA(Thread* thread,
+                                             Zone* zone,
+                                             const Array& super_interfaces_ta,
+                                             const TypeArguments& cls_ta) {
+  HANDLESCOPE(thread);
+  const intptr_t length = super_interfaces_ta.Length();
+  Array& result = Array::Handle(zone, super_interfaces_ta.ptr());
+  TypeArguments& entry = TypeArguments::Handle(zone);
+  TypeArguments& instantiated = TypeArguments::Handle(zone);
+  for (intptr_t i = 0; i < length; i++) {
+    entry ^= super_interfaces_ta.At(i);
+    if (!entry.IsNull() && !entry.IsInstantiated()) {
+      instantiated = entry.InstantiateFrom(
+          cls_ta, Object::null_type_arguments(), kNoneFree, Heap::kOld);
+      instantiated = instantiated.Canonicalize(thread);
+      if (instantiated.ptr() != entry.ptr()) {
+        if (result.ptr() == super_interfaces_ta.ptr()) {
+          result = Array::New(length, Heap::kOld);
+          for (intptr_t j = 0; j < i; j++) {
+            entry ^= super_interfaces_ta.At(j);
+            result.SetAt(j, entry);
+          }
+        }
+        result.SetAt(i, instantiated);
+        continue;
+      }
+    }
+    if (result.ptr() != super_interfaces_ta.ptr()) {
+      result.SetAt(i, entry);
+    }
+  }
+  return result.ptr();
+}
+
+class InterfaceAggregator : public ValueObject {
+ public:
+  InterfaceAggregator(Thread* thread, Zone* zone, ClassTable* class_table)
+      : thread_(thread),
+        zone_(zone),
+        class_table_(class_table),
+        visited_(zone),
+        interfaces_(zone, 0),
+        interfaces_ta_(zone, 0) {}
+
+  void Collect(const Class& root,
+               const TypeArguments& root_ta,
+               const classid_t* super_bases,
+               const classid_t* super_interfaces,
+               const Array& super_interfaces_ta) {
+    // Mark `root` and every superclass in `bases` as visited first so they are
+    // never added to `interfaces_`.
+    visited_.Insert(root.id(), true);
+    if (super_bases != nullptr) {
+      const intptr_t length = super_bases[ClassTable::kBasesLengthIndex];
+      for (intptr_t j = 0; j < length; j++) {
+        visited_.Insert(super_bases[ClassTable::kBasesFirstElementIndex + j],
+                        true);
+      }
+    }
+
+    // Seed inherited superinterfaces from `super` rather than re-walking
+    // `super_bases` and re-traversing its interface hierarchy.
+    if (super_interfaces != nullptr) {
+      HANDLESCOPE(thread_);
+      const intptr_t length =
+          super_interfaces[ClassTable::kInterfacesLengthIndex];
+      ASSERT(super_interfaces_ta.Length() == length);
+      TypeArguments& ta = TypeArguments::Handle(zone_);
+      for (intptr_t i = 0; i < length; i++) {
+        const classid_t cid =
+            super_interfaces[ClassTable::kInterfacesFirstElementIndex + i];
+        ta ^= super_interfaces_ta.At(i);
+        if (!ta.IsNull() && !ta.IsInstantiated()) {
+          ta = ta.InstantiateFrom(root_ta, Object::null_type_arguments(),
+                                  kNoneFree, Heap::kOld);
+          ta = ta.Canonicalize(thread_);
+        }
+        ASSERT(ta.IsNull() || ta.IsCanonical());
+        AddInterface(cid, ta);
+      }
+    }
+
+    // Visit `root`'s direct interfaces (and anything transitively reachable
+    // from them that is not already in `bases` or `super_interfaces`).
+    // `root`'s superclass is already in `visited_`, and `root`'s direct
+    // interface types are already finalized in `root_ta`'s coordinate space.
+    VisitSuperTypes(root, root_ta, /*instantiate=*/false);
+  }
+
+  classid_t* AllocateInterfaces() const {
+    const intptr_t length = interfaces_.length();
+    if (length == 0) {
+      return nullptr;
+    }
+    ASSERT(length <= kClassIdTagMax);
+    classid_t* interfaces = static_cast<classid_t*>(
+        malloc((ClassTable::kInterfacesFirstElementIndex + length) *
+               sizeof(classid_t)));
+    interfaces[ClassTable::kInterfacesLengthIndex] =
+        static_cast<classid_t>(length);
+    memmove(&interfaces[ClassTable::kInterfacesFirstElementIndex],
+            interfaces_.data(), length * sizeof(classid_t));
+    return interfaces;
+  }
+
+  ArrayPtr AllocateInterfacesTA() const {
+    const intptr_t length = interfaces_.length();
+    ASSERT(length == interfaces_ta_.length());
+    if (length == 0) {
+      return Object::empty_array().ptr();
+    }
+    const Array& result = Array::Handle(zone_, Array::New(length, Heap::kOld));
+    for (intptr_t i = 0; i < length; i++) {
+      result.SetAt(i, interfaces_ta_.At(i));
+    }
+    return result.ptr();
+  }
+
+ private:
+  void AddInterface(classid_t cid, const TypeArguments& own_ta) {
+    visited_.Insert(cid, true);
+    interfaces_.Add(cid);
+    interfaces_ta_.Add(own_ta);
+  }
+
+  void VisitSuperTypes(const Class& cls,
+                       const TypeArguments& cls_ta,
+                       bool instantiate = true) {
+    HANDLESCOPE(thread_);
+    const Class& super_cls = Class::Handle(zone_, cls.SuperClass(class_table_));
+    if (!super_cls.IsNull()) {
+      const classid_t super_cid = super_cls.id();
+      if (!visited_.HasKey(super_cid)) {
+        const TypeArguments& super_own_ta = TypeArguments::Handle(
+            zone_, ExtractOwnTypeArguments(thread_, zone_, super_cls, cls_ta));
+        AddInterface(super_cid, super_own_ta);
+        VisitSuperTypes(super_cls, cls_ta);
+      }
+    }
+
+    const Array& cls_interfaces = Array::Handle(zone_, cls.interfaces());
+    if (cls_interfaces.IsNull()) {
+      return;
+    }
+    const intptr_t interfaces_count = cls_interfaces.Length();
+    if (interfaces_count == 0) {
+      return;
+    }
+
+    Type& iface_type = Type::Handle(zone_);
+    Class& iface_cls = Class::Handle(zone_);
+    TypeArguments& iface_own_ta = TypeArguments::Handle(zone_);
+    TypeArguments& next_ta = TypeArguments::Handle(zone_);
+    for (intptr_t i = 0; i < interfaces_count; i++) {
+      iface_type ^= cls_interfaces.At(i);
+      const classid_t iface_cid = iface_type.type_class_id();
+      if (visited_.HasKey(iface_cid)) {
+        continue;
+      }
+      iface_cls = class_table_->At(iface_cid);
+      iface_own_ta = iface_type.arguments();
+      if (!iface_own_ta.IsNull()) {
+        if (instantiate && !iface_own_ta.IsInstantiated()) {
+          iface_own_ta = iface_own_ta.InstantiateFrom(
+              cls_ta, Object::null_type_arguments(), kNoneFree, Heap::kOld);
+        }
+        // TODO(aam): Fix module snapshot deserialization to canonicalize
+        // TypeArguments in `cls.interfaces()`, then move Canonicalize() into
+        // the `if` above.
+        iface_own_ta = iface_own_ta.Canonicalize(thread_);
+      }
+      ASSERT(iface_own_ta.IsNull() ||
+             (iface_own_ta.IsCanonical() &&
+              iface_own_ta.Length() == iface_cls.NumTypeParameters(thread_)));
+      AddInterface(iface_cid, iface_own_ta);
+
+      next_ta = iface_cls.GetInstanceTypeArguments(thread_, iface_own_ta,
+                                                   /*canonicalize=*/false);
+      VisitSuperTypes(iface_cls, next_ta);
+    }
+  }
+
+  Thread* thread_;
+  Zone* zone_;
+  ClassTable* class_table_;
+  IntMap<bool> visited_;
+  GrowableArray<classid_t> interfaces_;
+  GrowableHandlePtrArray<const TypeArguments> interfaces_ta_;
+
+  DISALLOW_COPY_AND_ASSIGN(InterfaceAggregator);
+};
+
 // Populate class hierarchy tables used by modular AOT type-testing stubs.
 void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
                                                    const Class& cls) {
@@ -793,7 +1012,6 @@ void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
     // finishes.
     return;
   }
-  Zone* zone = thread->zone();
   if (cls.IsTopLevel() || cls.id() == kIllegalCid) {
     // These tables are only needed for registered real classes. Top-level
     // classes have cids outside the regular cid range, and unregistered
@@ -807,62 +1025,93 @@ void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
     return;  // Already populated.
   }
 
-  const Class& super = Class::Handle(zone, cls.SuperClass());
+  Zone* zone = thread->zone();
+  HANDLESCOPE(thread);
+
+  const Class& super = Class::Handle(zone, cls.SuperClass(class_table));
+  const classid_t* super_bases = nullptr;
+  const classid_t* super_interfaces = nullptr;
   classid_t bases_length = 1;
   if (!super.IsNull()) {
     EnsureClassSuperTablesUpdated(thread, super);
-    const classid_t* super_bases = class_table->GetBases(super.id());
+    super_bases = class_table->GetBases(super.id());
     ASSERT(super_bases != nullptr);
     bases_length = super_bases[ClassTable::kBasesLengthIndex] + 1;
+    super_interfaces = class_table->GetInterfaces(super.id());
   }
 
-  // Allocate and populate bases_ta before allocating C-heap memory for bases,
-  // so a LongJump during Dart heap allocation cannot leak bases.
+  // Allocate and populate bases_ta and interfaces_ta before allocating any
+  // C-heap memory for bases or interfaces, so a LongJump during Dart heap
+  // allocation cannot leak memory or leave a class half-populated.
   const Array& bases_ta =
       Array::Handle(zone, Array::New(bases_length, Heap::kOld));
   TypeArguments& bases_ta_i = TypeArguments::Handle(zone);
-  AbstractType& t = AbstractType::Handle(zone);
   const TypeArguments& cls_ta =
       TypeArguments::Handle(zone, cls.GetDeclarationInstanceTypeArguments());
   // For each super class `cur_super` at index `i`:
   //   bases_ta[i] =
   //     cls_ta[(cur_super.NumTypeArguments() - cur_super.NumTypeParameters())..
   //            cur_super.NumTypeArguments()]
-  Class& cur_super = Class::Handle(zone, super.ptr());
-  for (intptr_t i = bases_length - 2; i >= 0;
-       i--, cur_super = cur_super.SuperClass()) {
-    ASSERT(!cur_super.IsNull());
-    const intptr_t num_type_params = cur_super.NumTypeParameters(thread);
-    if (num_type_params == 0 || cls_ta.IsNull()) {
-      bases_ta.SetAt(i, Object::null_object());
-    } else {
-      const intptr_t offset = cur_super.NumTypeArguments() - num_type_params;
-      ASSERT(cls_ta.Length() >= cur_super.NumTypeArguments());
-      if (offset == 0 && cls_ta.Length() == num_type_params) {
-        ASSERT(cls_ta.IsCanonical());
-        bases_ta.SetAt(i, cls_ta);
-      } else {
-        bases_ta_i = TypeArguments::New(num_type_params, Heap::kOld);
-        for (intptr_t j = 0; j < num_type_params; j++) {
-          t = cls_ta.TypeAt(offset + j);
-          bases_ta_i.SetTypeAt(j, t);
-        }
-        bases_ta_i = bases_ta_i.Canonicalize(thread);
-        bases_ta.SetAt(i, bases_ta_i);
-      }
+  if (super_bases != nullptr) {
+    Class& cur_super = Class::Handle(zone);
+    const intptr_t super_bases_length =
+        super_bases[ClassTable::kBasesLengthIndex];
+    for (intptr_t i = 0; i < super_bases_length; i++) {
+      cur_super =
+          class_table->At(super_bases[ClassTable::kBasesFirstElementIndex + i]);
+      bases_ta_i = ExtractOwnTypeArguments(thread, zone, cur_super, cls_ta);
+      bases_ta.SetAt(i, bases_ta_i);
     }
   }
-  ASSERT(cur_super.IsNull());
   bases_ta.SetAt(bases_length - 1, Object::sentinel());
+
+  const Array& cls_interfaces = Array::Handle(zone, cls.interfaces());
+  const bool has_direct_interfaces =
+      !cls_interfaces.IsNull() && (cls_interfaces.Length() > 0);
+  Array& interfaces_ta = Array::Handle(zone, Object::empty_array().ptr());
+  classid_t* interfaces = nullptr;
+  if (!has_direct_interfaces) {
+    // Fast path: no direct interfaces on `cls`, reuse `super`'s tables.
+    if (super_interfaces != nullptr) {
+      const Array& super_interfaces_ta =
+          Array::Handle(zone, class_table->GetInterfacesTA(super.id()));
+      interfaces_ta = InstantiateSuperInterfacesTA(thread, zone,
+                                                   super_interfaces_ta, cls_ta);
+      // All Dart heap allocations are complete; clone `super`'s interfaces.
+      ASSERT(super_interfaces == class_table->GetInterfaces(super.id()));
+      const intptr_t length =
+          super_interfaces[ClassTable::kInterfacesLengthIndex];
+      const intptr_t size =
+          (ClassTable::kInterfacesFirstElementIndex + length) *
+          sizeof(classid_t);
+      interfaces = static_cast<classid_t*>(malloc(size));
+      memmove(interfaces, super_interfaces, size);
+    }
+  } else {
+    // Reclaim per-class Zone allocations and ZoneHandles inside
+    // InterfaceAggregator immediately.
+    StackZone stack_zone(thread);
+    HANDLESCOPE(thread);
+    Zone* agg_zone = stack_zone.GetZone();
+    const Array& super_interfaces_ta =
+        Array::Handle(agg_zone, super_interfaces == nullptr
+                                    ? Object::empty_array().ptr()
+                                    : class_table->GetInterfacesTA(super.id()));
+    InterfaceAggregator aggregator(thread, agg_zone, class_table);
+    aggregator.Collect(cls, cls_ta, super_bases, super_interfaces,
+                       super_interfaces_ta);
+    interfaces_ta = aggregator.AllocateInterfacesTA();
+    // All Dart heap allocations are complete; allocate the C-heap cid array.
+    interfaces = aggregator.AllocateInterfaces();
+  }
 
   // Create our bases by appending our id to super bases.
   classid_t* bases = static_cast<classid_t*>(
       malloc((ClassTable::kBasesFirstElementIndex + bases_length) *
              sizeof(classid_t)));
   bases[ClassTable::kBasesLengthIndex] = bases_length;
-  if (!super.IsNull()) {
-    const classid_t* super_bases = class_table->GetBases(super.id());
-    ASSERT(super_bases != nullptr);
+  if (super_bases != nullptr) {
+    ASSERT(super_bases == class_table->GetBases(super.id()));
     const classid_t super_bases_length =
         super_bases[ClassTable::kBasesLengthIndex];
     ASSERT(super_bases_length + 1 == bases_length);
@@ -872,9 +1121,19 @@ void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
   }
   bases[ClassTable::kBasesFirstElementIndex + bases_length - 1] = cls.id();
 
+  if (interfaces == nullptr) {
+    ASSERT(interfaces_ta.Length() == 0);
+  } else {
+    ASSERT(interfaces[ClassTable::kInterfacesLengthIndex] ==
+           interfaces_ta.Length());
+  }
+
+  // Publish type-argument arrays before their paired cid arrays, and store
+  // `bases` last because `GetBases(cid) != nullptr` is the populated sentinel.
+  class_table->SetInterfacesTA(cls.id(), interfaces_ta);
+  class_table->SetInterfaces(cls.id(), interfaces);
   class_table->SetBasesTA(cls.id(), bases_ta);
   class_table->SetBases(cls.id(), bases);
-  // TODO(aam): Populate interfaces, interfaces type arguments.
 }
 
 void ClassFinalizer::EnsureAllClassSuperTablesUpdated(Thread* thread) {

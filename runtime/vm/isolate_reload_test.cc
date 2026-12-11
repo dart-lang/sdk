@@ -7113,6 +7113,212 @@ TEST_CASE(IsolateReload_SuperclassBaseTables) {
               {kInstanceCid, base_cid, a_cid, d_cid, e_cid});
 }
 
+TEST_CASE(IsolateReload_SuperclassInterfaceTables) {
+  Dart_SourceFile sourcefiles[] = {
+      {
+          "file:///test-app.dart",
+          "import 'test-sub.dart';\n"
+          "main() => useD();\n",
+      },
+      {
+          "file:///test-lib.dart",
+          "class I<T> {}\n"
+          "class A implements I<int> {}\n",
+      },
+      {
+          "file:///test-sub.dart",
+          "import 'test-lib.dart';\n"
+          "class D extends A {}\n"
+          "class E implements A {}\n"
+          "useD() => D().toString();\n",
+      },
+  };
+
+  Dart_Handle lib = TestCase::LoadTestScriptWithDFE(
+      sizeof(sourcefiles) / sizeof(Dart_SourceFile), sourcefiles,
+      /*resolver=*/nullptr, /*finalize=*/true, /*incrementally=*/true);
+  EXPECT_VALID(lib);
+  EXPECT_VALID(Dart_Invoke(lib, NewString("main"), 0, nullptr));
+
+  auto check_interfaces = [&](const char* uri, const char* cls_name,
+                              const std::vector<classid_t>& expected,
+                              const char* expected_last_ta) {
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& l = Library::Handle(
+        zone,
+        Library::LookupLibrary(thread, String::Handle(zone, String::New(uri))));
+    EXPECT(!l.IsNull());
+    const Class& cls = Class::Handle(
+        zone,
+        l.LookupClass(String::Handle(zone, Symbols::New(thread, cls_name))));
+    EXPECT(!cls.IsNull());
+    ClassTable* class_table = thread->isolate_group()->class_table();
+    classid_t* interfaces = class_table->GetInterfaces(cls.id());
+    const Array& interfaces_ta =
+        Array::Handle(zone, class_table->GetInterfacesTA(cls.id()));
+    EXPECT(!interfaces_ta.IsNull());
+    EXPECT(interfaces_ta.IsOld());
+    if (expected.empty()) {
+      EXPECT(interfaces == nullptr);
+      EXPECT(interfaces_ta.ptr() == Object::empty_array().ptr());
+      return;
+    }
+    EXPECT(interfaces != nullptr);
+    if (interfaces == nullptr) {
+      return;
+    }
+    const classid_t expected_size = static_cast<classid_t>(expected.size());
+    EXPECT_EQ(expected_size, interfaces[ClassTable::kInterfacesLengthIndex]);
+    EXPECT_EQ(static_cast<intptr_t>(expected.size()), interfaces_ta.Length());
+    if (interfaces[ClassTable::kInterfacesLengthIndex] != expected_size) {
+      return;
+    }
+    for (size_t i = 0; i < expected.size(); i++) {
+      EXPECT_EQ(expected[i],
+                interfaces[ClassTable::kInterfacesFirstElementIndex + i]);
+    }
+    const Object& elem =
+        Object::Handle(zone, interfaces_ta.At(expected.size() - 1));
+    if (expected_last_ta == nullptr) {
+      EXPECT(elem.IsNull());
+    } else {
+      EXPECT(elem.IsTypeArguments());
+      if (!elem.IsTypeArguments()) {
+        return;
+      }
+      const TypeArguments& ta = TypeArguments::Cast(elem);
+      EXPECT(ta.IsOld());
+      EXPECT(ta.IsCanonical());
+      EXPECT_STREQ(expected_last_ta,
+                   AbstractType::Handle(zone, ta.TypeAt(0)).ToCString());
+    }
+  };
+  auto get_cid = [&](const char* uri, const char* cls_name) -> classid_t {
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& l = Library::Handle(
+        zone,
+        Library::LookupLibrary(thread, String::Handle(zone, String::New(uri))));
+    EXPECT(!l.IsNull());
+    const Class& cls = Class::Handle(
+        zone,
+        l.LookupClass(String::Handle(zone, Symbols::New(thread, cls_name))));
+    EXPECT(!cls.IsNull());
+    return static_cast<classid_t>(cls.id());
+  };
+
+  const classid_t i_cid = get_cid("file:///test-lib.dart", "I");
+  const classid_t a_cid = get_cid("file:///test-lib.dart", "A");
+
+  check_interfaces("file:///test-lib.dart", "A", {i_cid}, "Type: int");
+  check_interfaces("file:///test-sub.dart", "D", {i_cid}, "Type: int");
+  check_interfaces("file:///test-sub.dart", "E", {a_cid, i_cid}, "Type: int");
+
+  // Reload ONLY test-lib.dart, dropping `implements I<int>` from A.
+  Dart_SourceFile updated_drop[] = {
+      {
+          "file:///test-lib.dart",
+          "class I<T> {}\n"
+          "class A {}\n",
+      },
+  };
+  {
+    const uint8_t* kernel_buffer = nullptr;
+    intptr_t kernel_buffer_size = 0;
+    char* error = TestCase::CompileTestScriptWithDFE(
+        "file:///test-app.dart", sizeof(updated_drop) / sizeof(Dart_SourceFile),
+        updated_drop, &kernel_buffer, &kernel_buffer_size,
+        /*incrementally=*/true);
+    EXPECT(error == nullptr);
+    EXPECT_NOTNULL(kernel_buffer);
+    lib = TestCase::ReloadTestKernel(kernel_buffer, kernel_buffer_size);
+    EXPECT_VALID(lib);
+  }
+
+  check_interfaces("file:///test-lib.dart", "A", {}, nullptr);
+  check_interfaces("file:///test-sub.dart", "D", {}, nullptr);
+  check_interfaces("file:///test-sub.dart", "E", {a_cid}, nullptr);
+
+  // Reload test-lib.dart adding `implements I<String>` to A.
+  Dart_SourceFile updated_add[] = {
+      {
+          "file:///test-lib.dart",
+          "class I<T> {}\n"
+          "class A implements I<String> {}\n",
+      },
+  };
+  {
+    const uint8_t* kernel_buffer = nullptr;
+    intptr_t kernel_buffer_size = 0;
+    char* error = TestCase::CompileTestScriptWithDFE(
+        "file:///test-app.dart", sizeof(updated_add) / sizeof(Dart_SourceFile),
+        updated_add, &kernel_buffer, &kernel_buffer_size,
+        /*incrementally=*/true);
+    EXPECT(error == nullptr);
+    EXPECT_NOTNULL(kernel_buffer);
+    lib = TestCase::ReloadTestKernel(kernel_buffer, kernel_buffer_size);
+    EXPECT_VALID(lib);
+  }
+
+  check_interfaces("file:///test-lib.dart", "A", {i_cid}, "Type: String");
+  check_interfaces("file:///test-sub.dart", "D", {i_cid}, "Type: String");
+  check_interfaces("file:///test-sub.dart", "E", {a_cid, i_cid},
+                   "Type: String");
+}
+
+TEST_CASE(
+    IsolateReload_SuperclassInterfaceTables_UnfinalizedRemovedImplementor) {
+  const char* kScript =
+      "class I<T> {}\n"
+      "class B implements I<int> {}\n";
+
+  Dart_Handle lib = TestCase::LoadTestScript(kScript, nullptr);
+  EXPECT_VALID(lib);
+
+  auto verify_rolled_back = [&]() {
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& root_lib = Library::Handle(
+        zone, thread->isolate_group()->object_store()->root_library());
+    const Class& cls_i = Class::Handle(
+        zone,
+        root_lib.LookupClass(String::Handle(zone, Symbols::New(thread, "I"))));
+    const Class& cls_b = Class::Handle(
+        zone,
+        root_lib.LookupClass(String::Handle(zone, Symbols::New(thread, "B"))));
+    ClassTable* class_table = thread->isolate_group()->class_table();
+    const classid_t* interfaces_b = class_table->GetInterfaces(cls_b.id());
+    EXPECT(interfaces_b != nullptr);
+    if (interfaces_b == nullptr) {
+      return;
+    }
+    EXPECT_EQ(1, interfaces_b[ClassTable::kInterfacesLengthIndex]);
+    EXPECT_EQ(cls_i.id(),
+              interfaces_b[ClassTable::kInterfacesFirstElementIndex]);
+    const Array& interfaces_ta =
+        Array::Handle(zone, class_table->GetInterfacesTA(cls_b.id()));
+    EXPECT(!interfaces_ta.IsNull());
+    EXPECT_EQ(1, interfaces_ta.Length());
+    const TypeArguments& ta = TypeArguments::Handle(
+        zone, TypeArguments::RawCast(interfaces_ta.At(0)));
+    EXPECT_EQ(1, ta.Length());
+    EXPECT_STREQ("Type: int",
+                 AbstractType::Handle(zone, ta.TypeAt(0)).ToCString());
+  };
+
+  // Neither I nor B is finalized, only type-finalized. Changing I's
+  // NumTypeParameters (growing or shrinking) while removing B must be rejected
+  // cleanly rather than crashing when rebuilding B's interface tables.
+  lib = TestCase::ReloadTestScript("class I<T, U> {}\n");
+  EXPECT_ERROR(lib, "type parameters have changed");
+  verify_rolled_back();
+
+  lib = TestCase::ReloadTestScript("class I {}\n");
+  EXPECT_ERROR(lib, "type parameters have changed");
+  verify_rolled_back();
+}
+
 TEST_CASE(IsolateReload_SuperclassBaseTables_GenericSuperTypeArgChange) {
   Dart_SourceFile sourcefiles[] = {
       {
