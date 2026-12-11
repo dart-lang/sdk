@@ -24,34 +24,36 @@ class VarianceBuilder {
     for (var builder in _linker.builders.values) {
       for (var linkingUnit in builder.units) {
         for (var node in linkingUnit.node.declarations2) {
-          if (node is FunctionTypeAlias2Impl) {
-            _pending.add(node);
-          } else if (node is GenericTypeAlias2Impl) {
-            _pending.add(node);
+          switch (node) {
+            case ClassDeclaration2Impl():
+              _typeParameters(node.namePart.typeParameters);
+            case ClassTypeAlias2Impl():
+              _typeParameters(node.typeParameters);
+            case EnumDeclaration2Impl():
+              _typeParameters(node.namePart.typeParameters);
+            case ExtensionTypeDeclaration2Impl():
+              _typeParameters(node.namePart.typeParameters);
+            case MixinDeclaration2Impl():
+              _typeParameters(node.typeParameters);
+            case FunctionTypeAlias2Impl():
+            case GenericTypeAlias2Impl():
+              _pending.add(node);
+            case ExtensionDeclaration2Impl():
+            case TopLevelFunctionDeclarationImpl():
+            case TopLevelGetterDeclarationImpl():
+            case TopLevelSetterDeclarationImpl():
+            case TopLevelVariablesDeclarationImpl():
+              break;
           }
         }
       }
     }
 
-    for (var builder in _linker.builders.values) {
-      for (var linkingUnit in builder.units) {
-        for (var node in linkingUnit.node.declarations2) {
-          if (node is ClassTypeAlias2Impl) {
-            _typeParameters(node.typeParameters);
-          } else if (node is ClassDeclaration2Impl) {
-            _typeParameters(node.namePart.typeParameters);
-          } else if (node is EnumDeclaration2Impl) {
-            _typeParameters(node.namePart.typeParameters);
-          } else if (node is ExtensionTypeDeclaration2Impl) {
-            _typeParameters(node.namePart.typeParameters);
-          } else if (node is FunctionTypeAlias2Impl) {
-            _functionTypeAlias(node);
-          } else if (node is GenericTypeAlias2Impl) {
-            _genericTypeAlias(node);
-          } else if (node is MixinDeclaration2Impl) {
-            _typeParameters(node.typeParameters);
-          }
-        }
+    for (var node in _pending.toList()) {
+      if (node is FunctionTypeAlias2Impl) {
+        _functionTypeAlias(node);
+      } else if (node is GenericTypeAlias2Impl) {
+        _genericTypeAlias(node);
       }
     }
   }

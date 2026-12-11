@@ -450,6 +450,59 @@ library
 ''');
   }
 
+  test_functionTypeAlias_typeParameters_variance_beforeClass() async {
+    var library = await buildLibrary(r'''
+// %before-language-feature: remove-old-function-syntax
+typedef void F<T>(C<T> x);
+class C<in T> {}
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class C (nameOffset:49) (firstTokenOffset:43) (offset:49)
+          element: <testLibrary>::@class::C
+          typeParameters
+            #F2 T (nameOffset:54) (firstTokenOffset:51) (offset:54)
+              element: #E0 T
+          constructors
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)
+              element: <testLibrary>::@class::C::@constructor::new
+              typeName: C
+      typeAliases
+        #F4 F (nameOffset:29) (firstTokenOffset:16) (offset:29)
+          element: <testLibrary>::@typeAlias::F
+          typeParameters
+            #F5 T (nameOffset:31) (firstTokenOffset:31) (offset:31)
+              element: #E1 T
+  classes
+    isSimplyBounded class C
+      reference: <testLibrary>::@class::C
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+          variance: contravariant
+      constructors
+        hasEnclosingTypeParameterReference isOriginImplicitDefault new
+          reference: <testLibrary>::@class::C::@constructor::new
+          firstFragment: #F3
+  typeAliases
+    isSimplyBounded F
+      reference: <testLibrary>::@typeAlias::F
+      firstFragment: #F4
+      typeParameters
+        #E1 T
+          firstFragment: #F5
+          variance: covariant
+      aliasedType: void Function(C<T>)
+''');
+  }
+
   test_functionTypeAlias_typeParameters_variance_contravariant() async {
     var library = await buildLibrary(r'''
 // %before-language-feature: remove-old-function-syntax
@@ -1103,6 +1156,536 @@ library
       reference: <testLibrary>::@typeAlias::F
       firstFragment: #F1
       aliasedType: void Function(T Function<T, U>(U))
+''');
+  }
+
+  test_typeAlias_typeParameters_variance_beforeClass_inout() async {
+    var library = await buildLibrary(r'''
+typedef Alias<T> = void Function(C<T>);
+class C<inout T> {}
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class C (nameOffset:46) (firstTokenOffset:40) (offset:46)
+          element: <testLibrary>::@class::C
+          typeParameters
+            #F2 T (nameOffset:54) (firstTokenOffset:48) (offset:54)
+              element: #E0 T
+          constructors
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:46)
+              element: <testLibrary>::@class::C::@constructor::new
+              typeName: C
+      typeAliases
+        #F4 Alias (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::Alias
+          typeParameters
+            #F5 T (nameOffset:14) (firstTokenOffset:14) (offset:14)
+              element: #E1 T
+  classes
+    isSimplyBounded class C
+      reference: <testLibrary>::@class::C
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+          variance: invariant
+      constructors
+        hasEnclosingTypeParameterReference isOriginImplicitDefault new
+          reference: <testLibrary>::@class::C::@constructor::new
+          firstFragment: #F3
+  typeAliases
+    isSimplyBounded Alias
+      reference: <testLibrary>::@typeAlias::Alias
+      firstFragment: #F4
+      typeParameters
+        #E1 T
+          firstFragment: #F5
+          variance: invariant
+      aliasedType: void Function(C<T>)
+''');
+  }
+
+  test_typeAlias_typeParameters_variance_beforeClassTypeAlias() async {
+    var library = await buildLibrary(r'''
+typedef Alias<T> = CTA<T>;
+mixin M {}
+class CTA<in T> = Object with M;
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 isMixinApplication class CTA (nameOffset:44) (firstTokenOffset:38) (offset:44)
+          element: <testLibrary>::@class::CTA
+          typeParameters
+            #F2 T (nameOffset:51) (firstTokenOffset:48) (offset:51)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginMixinApplication new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:44)
+              element: <testLibrary>::@class::CTA::@constructor::new
+              typeName: CTA
+      mixins
+        #F4 mixin M (nameOffset:33) (firstTokenOffset:27) (offset:33)
+          element: <testLibrary>::@mixin::M
+      typeAliases
+        #F5 Alias (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::Alias
+          typeParameters
+            #F6 T (nameOffset:14) (firstTokenOffset:14) (offset:14)
+              element: #E1 T
+  classes
+    isMixinApplication isSimplyBounded class CTA
+      reference: <testLibrary>::@class::CTA
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+          variance: contravariant
+      supertype: Object
+      mixins
+        M
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginMixinApplication new
+          reference: <testLibrary>::@class::CTA::@constructor::new
+          firstFragment: #F3
+          constantInitializers
+            SuperConstructorInvocation
+              superKeyword: super @0
+              argumentList: ArgumentList
+                leftParenthesis: ( @0
+                rightParenthesis: ) @0
+              element: dart:core::@class::Object::@constructor::new
+  mixins
+    isSimplyBounded mixin M
+      reference: <testLibrary>::@mixin::M
+      firstFragment: #F4
+      superclassConstraints
+        Object
+  typeAliases
+    isSimplyBounded Alias
+      reference: <testLibrary>::@typeAlias::Alias
+      firstFragment: #F5
+      typeParameters
+        #E1 T
+          firstFragment: #F6
+          variance: contravariant
+      aliasedType: CTA<T>
+''');
+  }
+
+  test_typeAlias_typeParameters_variance_beforeCrossLibraryClass() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'test.dart';
+typedef AliasA<T> = B<T>;
+''');
+    var library = await buildLibrary(r'''
+import 'a.dart';
+class B<in T> {}
+typedef Alias<T> = AliasA<T>;
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      libraryImports
+        package:test/a.dart
+      classes
+        #F1 class B (nameOffset:23) (firstTokenOffset:17) (offset:23)
+          element: <testLibrary>::@class::B
+          typeParameters
+            #F2 T (nameOffset:28) (firstTokenOffset:25) (offset:28)
+              element: #E0 T
+          constructors
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+              element: <testLibrary>::@class::B::@constructor::new
+              typeName: B
+      typeAliases
+        #F4 Alias (nameOffset:42) (firstTokenOffset:34) (offset:42)
+          element: <testLibrary>::@typeAlias::Alias
+          typeParameters
+            #F5 T (nameOffset:48) (firstTokenOffset:48) (offset:48)
+              element: #E1 T
+  classes
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+          variance: contravariant
+      constructors
+        hasEnclosingTypeParameterReference isOriginImplicitDefault new
+          reference: <testLibrary>::@class::B::@constructor::new
+          firstFragment: #F3
+  typeAliases
+    isSimplyBounded Alias
+      reference: <testLibrary>::@typeAlias::Alias
+      firstFragment: #F4
+      typeParameters
+        #E1 T
+          firstFragment: #F5
+          variance: contravariant
+      aliasedType: B<T>
+        alias: package:test/a.dart::@typeAlias::AliasA
+          typeArguments
+            T
+''');
+  }
+
+  test_typeAlias_typeParameters_variance_beforeDeclaration() async {
+    var library = await buildLibrary(r'''
+typedef AliasClass<T> = C<T>;
+typedef AliasEnum<T> = E<T>;
+typedef AliasExtensionType<T> = ET<T>;
+typedef AliasMixin<T> = M<T>;
+
+class C<in T> {}
+enum E<in T> { v }
+extension type ET<in T>(Object? it) {}
+mixin M<in T> {}
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class C (nameOffset:135) (firstTokenOffset:129) (offset:135)
+          element: <testLibrary>::@class::C
+          typeParameters
+            #F2 T (nameOffset:140) (firstTokenOffset:137) (offset:140)
+              element: #E0 T
+          constructors
+            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:135)
+              element: <testLibrary>::@class::C::@constructor::new
+              typeName: C
+      enums
+        #F4 enum E (nameOffset:151) (firstTokenOffset:146) (offset:151)
+          element: <testLibrary>::@enum::E
+          typeParameters
+            #F5 T (nameOffset:156) (firstTokenOffset:153) (offset:156)
+              element: #E1 T
+          fields
+            #F6 hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic v (nameOffset:161) (firstTokenOffset:161) (offset:161)
+              element: <testLibrary>::@enum::E::@field::v
+              constantInitializer2: expression_0
+                TypeQualifiedConstructorInvocation
+                  constructorReference: ConstructorReference2
+                    typeReference: ConstructorTypeReference
+                      name: E @-1
+                      element: <testLibrary>::@enum::E
+                      type: E<dynamic>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@enum::E::@constructor::new
+                      substitution: {T: dynamic}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @0
+                    rightParenthesis: ) @0
+                  staticType: E<dynamic>
+              constantInitializer: expression_1
+                InstanceCreationExpression
+                  constructorName: ConstructorName
+                    type: NamedType
+                      name: E @-1
+                      element: <testLibrary>::@enum::E
+                      type: E<dynamic>
+                    element: SubstitutedConstructorElementImpl
+                      baseElement: <testLibrary>::@enum::E::@constructor::new
+                      substitution: {T: dynamic}
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @0
+                    rightParenthesis: ) @0
+                  staticType: E<dynamic>
+              inducedGetter: #F7
+            #F8 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:151)
+              element: <testLibrary>::@enum::E::@field::values
+              constantInitializer2: expression_2
+                ListLiteral
+                  leftBracket: [ @0
+                  elements2
+                    UnqualifiedNameExpression
+                      name: v @-1
+                      resolution: GetterInvocationResolution
+                        element: <testLibrary>::@enum::E::@getter::v
+                        type: E<dynamic>
+                      staticType: E<dynamic>
+                  elements(v1)
+                    SimpleIdentifier
+                      token: v @-1
+                      element: <testLibrary>::@enum::E::@getter::v
+                      staticType: E<dynamic>
+                  rightBracket: ] @0
+                  staticType: List<E<dynamic>>
+              inducedGetter: #F9
+          constructors
+            #F10 isConst isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:151)
+              element: <testLibrary>::@enum::E::@constructor::new
+              typeName: E
+          getters
+            #F7 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:161)
+              element: <testLibrary>::@enum::E::@getter::v
+              inducingVariable: #F6
+            #F9 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:151)
+              element: <testLibrary>::@enum::E::@getter::values
+              inducingVariable: #F8
+      extensionTypes
+        #F11 extension type ET (nameOffset:180) (firstTokenOffset:165) (offset:180)
+          element: <testLibrary>::@extensionType::ET
+          typeParameters
+            #F12 T (nameOffset:186) (firstTokenOffset:183) (offset:186)
+              element: #E2 T
+          fields
+            #F13 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:180)
+              element: <testLibrary>::@extensionType::ET::@field::it
+              inducedGetter: #F14
+          constructors
+            #F15 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:180) (offset:180)
+              element: <testLibrary>::@extensionType::ET::@constructor::new
+              typeName: ET
+              typeNameOffset: 180
+              primaryHeaderCodeRange: 188 + 12
+              formalParameters
+                #F16 requiredPositional isDeclaring isFinal isOriginDeclaration this.it (nameOffset:197) (firstTokenOffset:189) (offset:197)
+                  element: <testLibrary>::@extensionType::ET::@constructor::new::@formalParameter::it
+          getters
+            #F14 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:180)
+              element: <testLibrary>::@extensionType::ET::@getter::it
+              inducingVariable: #F13
+      mixins
+        #F17 mixin M (nameOffset:210) (firstTokenOffset:204) (offset:210)
+          element: <testLibrary>::@mixin::M
+          typeParameters
+            #F18 T (nameOffset:215) (firstTokenOffset:212) (offset:215)
+              element: #E3 T
+      typeAliases
+        #F19 AliasClass (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::AliasClass
+          typeParameters
+            #F20 T (nameOffset:19) (firstTokenOffset:19) (offset:19)
+              element: #E4 T
+        #F21 AliasEnum (nameOffset:38) (firstTokenOffset:30) (offset:38)
+          element: <testLibrary>::@typeAlias::AliasEnum
+          typeParameters
+            #F22 T (nameOffset:48) (firstTokenOffset:48) (offset:48)
+              element: #E5 T
+        #F23 AliasExtensionType (nameOffset:67) (firstTokenOffset:59) (offset:67)
+          element: <testLibrary>::@typeAlias::AliasExtensionType
+          typeParameters
+            #F24 T (nameOffset:86) (firstTokenOffset:86) (offset:86)
+              element: #E6 T
+        #F25 AliasMixin (nameOffset:106) (firstTokenOffset:98) (offset:106)
+          element: <testLibrary>::@typeAlias::AliasMixin
+          typeParameters
+            #F26 T (nameOffset:117) (firstTokenOffset:117) (offset:117)
+              element: #E7 T
+  classes
+    isSimplyBounded class C
+      reference: <testLibrary>::@class::C
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+          variance: contravariant
+      constructors
+        hasEnclosingTypeParameterReference isOriginImplicitDefault new
+          reference: <testLibrary>::@class::C::@constructor::new
+          firstFragment: #F3
+  enums
+    isSimplyBounded enum E
+      reference: <testLibrary>::@enum::E
+      firstFragment: #F4
+      typeParameters
+        #E1 T
+          firstFragment: #F5
+          variance: contravariant
+      supertype: Enum
+      fields
+        hasImplicitType hasInitializer isConst isEnumConstant isOriginDeclaration isStatic isTypeInferredFromInitializer v
+          reference: <testLibrary>::@enum::E::@field::v
+          firstFragment: #F6
+          type: E<dynamic>
+          constantInitializer2: expression_0
+          constantInitializer: expression_1
+          getter: <testLibrary>::@enum::E::@getter::v
+        isConst isOriginEnumValues isStatic values
+          reference: <testLibrary>::@enum::E::@field::values
+          firstFragment: #F8
+          type: List<E<dynamic>>
+          constantInitializer2: expression_2
+          getter: <testLibrary>::@enum::E::@getter::values
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginImplicitDefault new
+          reference: <testLibrary>::@enum::E::@constructor::new
+          firstFragment: #F10
+          superConstructor: dart:core::@class::Enum::@constructor::new
+      getters
+        isOriginVariable isStatic v
+          reference: <testLibrary>::@enum::E::@getter::v
+          firstFragment: #F7
+          returnType: E<dynamic>
+          variable: <testLibrary>::@enum::E::@field::v
+        isOriginVariable isStatic values
+          reference: <testLibrary>::@enum::E::@getter::values
+          firstFragment: #F9
+          returnType: List<E<dynamic>>
+          variable: <testLibrary>::@enum::E::@field::values
+  extensionTypes
+    isSimplyBounded extension type ET
+      reference: <testLibrary>::@extensionType::ET
+      firstFragment: #F11
+      typeParameters
+        #E2 T
+          firstFragment: #F12
+          variance: contravariant
+      representation: <testLibrary>::@extensionType::ET::@field::it
+      primaryConstructor: <testLibrary>::@extensionType::ET::@constructor::new
+      typeErasure: Object?
+      fields
+        isFinal isOriginDeclaringFormalParameter it
+          reference: <testLibrary>::@extensionType::ET::@field::it
+          firstFragment: #F13
+          type: Object?
+          getter: <testLibrary>::@extensionType::ET::@getter::it
+          declaringFormalParameter: <testLibrary>::@extensionType::ET::@constructor::new::@formalParameter::it
+      constructors
+        hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isPrimary new
+          reference: <testLibrary>::@extensionType::ET::@constructor::new
+          firstFragment: #F15
+          formalParameters
+            #E8 requiredPositional isDeclaring isFinal this.it
+              firstFragment: #F16
+              type: Object?
+              field: <testLibrary>::@extensionType::ET::@field::it
+      getters
+        isExtensionTypeMember isOriginVariable it
+          reference: <testLibrary>::@extensionType::ET::@getter::it
+          firstFragment: #F14
+          returnType: Object?
+          variable: <testLibrary>::@extensionType::ET::@field::it
+  mixins
+    isSimplyBounded mixin M
+      reference: <testLibrary>::@mixin::M
+      firstFragment: #F17
+      typeParameters
+        #E3 T
+          firstFragment: #F18
+          variance: contravariant
+      superclassConstraints
+        Object
+  typeAliases
+    isSimplyBounded AliasClass
+      reference: <testLibrary>::@typeAlias::AliasClass
+      firstFragment: #F19
+      typeParameters
+        #E4 T
+          firstFragment: #F20
+          variance: contravariant
+      aliasedType: C<T>
+    isSimplyBounded AliasEnum
+      reference: <testLibrary>::@typeAlias::AliasEnum
+      firstFragment: #F21
+      typeParameters
+        #E5 T
+          firstFragment: #F22
+          variance: contravariant
+      aliasedType: E<T>
+    isSimplyBounded AliasExtensionType
+      reference: <testLibrary>::@typeAlias::AliasExtensionType
+      firstFragment: #F23
+      typeParameters
+        #E6 T
+          firstFragment: #F24
+          variance: contravariant
+      aliasedType: ET<T>
+    isSimplyBounded AliasMixin
+      reference: <testLibrary>::@typeAlias::AliasMixin
+      firstFragment: #F25
+      typeParameters
+        #E7 T
+          firstFragment: #F26
+          variance: contravariant
+      aliasedType: M<T>
+''');
+  }
+
+  test_typeAlias_typeParameters_variance_beforePartClass() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+class C<in T> {}
+''');
+    var library = await buildLibrary(r'''
+part 'a.dart';
+typedef Alias<T> = C<T>;
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      nextFragment: #F1
+      parts
+        part_0
+          uri: package:test/a.dart
+          partKeywordOffset: 0
+          unit: #F1
+      typeAliases
+        #F2 Alias (nameOffset:23) (firstTokenOffset:15) (offset:23)
+          element: <testLibrary>::@typeAlias::Alias
+          typeParameters
+            #F3 T (nameOffset:29) (firstTokenOffset:29) (offset:29)
+              element: #E0 T
+    #F1 package:test/a.dart
+      element: <testLibrary>
+      enclosingFragment: #F0
+      previousFragment: #F0
+      classes
+        #F4 class C (nameOffset:27) (firstTokenOffset:21) (offset:27)
+          element: <testLibrary>::@class::C
+          typeParameters
+            #F5 T (nameOffset:32) (firstTokenOffset:29) (offset:32)
+              element: #E1 T
+          constructors
+            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:27)
+              element: <testLibrary>::@class::C::@constructor::new
+              typeName: C
+  classes
+    isSimplyBounded class C
+      reference: <testLibrary>::@class::C
+      firstFragment: #F4
+      typeParameters
+        #E1 T
+          firstFragment: #F5
+          variance: contravariant
+      constructors
+        hasEnclosingTypeParameterReference isOriginImplicitDefault new
+          reference: <testLibrary>::@class::C::@constructor::new
+          firstFragment: #F6
+  typeAliases
+    isSimplyBounded Alias
+      reference: <testLibrary>::@typeAlias::Alias
+      firstFragment: #F2
+      typeParameters
+        #E0 T
+          firstFragment: #F3
+          variance: contravariant
+      aliasedType: C<T>
 ''');
   }
 
