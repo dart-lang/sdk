@@ -11,8 +11,6 @@ final List<MockLibraryUnit> units = [_testReflectiveLoaderUnit];
 final _testReflectiveLoaderUnit = MockLibraryUnit(
   'lib/test_reflective_loader.dart',
   r'''
-library test_reflective_loader;
-
 const Object reflectiveTest = _ReflectiveTest();
 
 const Object skippedTest = SkippedTest();
