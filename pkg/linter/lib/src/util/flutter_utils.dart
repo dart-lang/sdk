@@ -77,6 +77,8 @@ extension FlutterExpressionExtension on Expression {
 extension InterfaceElementExtension on InterfaceElement {
   bool get extendsWidget => _hasWidgetAsAscendant(this, {});
 
+  bool get isExactlySizedBox => _isExactly(_nameSizedBox, _uriBasic);
+
   bool get isExactlyWidget => _isExactly(_nameWidget, _uriFramework);
 
   bool get isState =>

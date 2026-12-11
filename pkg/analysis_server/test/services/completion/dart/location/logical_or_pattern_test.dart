@@ -25,9 +25,9 @@ void f(int i) {
 ''');
     assertResponse(r'''
 suggestions
-  false
-    kind: keyword
   null
+    kind: keyword
+  false
     kind: keyword
   true
     kind: keyword

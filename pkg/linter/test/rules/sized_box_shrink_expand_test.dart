@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -21,12 +22,101 @@ class SizedBoxShrinkExpandTest extends LintRuleTest {
   String get lintRule => LintNames.sized_box_shrink_expand;
 
   test_annotation() async {
-    // Known false negative: annotations are not visited.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
+    await assertDiagnostics(
+      r'''
 import 'package:flutter/widgets.dart';
 
 @SizedBox(width: 0, height: 0)
+void f() {}
+''',
+      [
+        lint(41, 8, messageContainsAll: ["'SizedBox.shrink'"]),
+      ],
+    );
+  }
+
+  test_annotation_expand() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+@SizedBox(width: double.infinity, height: double.infinity)
+void f() {}
+''',
+      [
+        lint(41, 8, messageContainsAll: ["'SizedBox.expand'"]),
+      ],
+    );
+  }
+
+  test_annotation_explicitNew() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+@[!SizedBox.new!](width: 0, height: 0)
+void f() {}
+''');
+  }
+
+  test_annotation_named() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/widgets.dart';
+
+@SizedBox.shrink()
+void f() {}
+''');
+  }
+
+  test_annotation_noArguments() async {
+    await assertDiagnostics(
+      r'''
+import 'package:flutter/widgets.dart';
+
+@SizedBox.shrink
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 40, 16)],
+    );
+  }
+
+  test_annotation_notConstructor() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/widgets.dart';
+
+const box = SizedBox(width: 1, height: 1);
+
+@box
+void f() {}
+''');
+  }
+
+  test_annotation_notSizedBox() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A({double? width, double? height});
+}
+
+@A(width: 0, height: 0)
+void f() {}
+''');
+  }
+
+  test_annotation_prefixed() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart' as w;
+
+@[!w.SizedBox!](width: 0, height: 0)
+void f() {}
+''');
+  }
+
+  test_annotation_typeAlias_typeArguments() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/widgets.dart';
+
+typedef B<T> = SizedBox;
+
+@[!B<int>!](width: 0, height: 0)
 void f() {}
 ''');
   }

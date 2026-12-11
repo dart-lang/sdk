@@ -126,11 +126,11 @@ suggestions
     kind: keyword
   this
     kind: keyword
+  void
+    kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -149,11 +149,11 @@ suggestions
     kind: keyword
   this
     kind: keyword
+  void
+    kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -172,11 +172,11 @@ suggestions
     kind: keyword
   this
     kind: keyword
+  void
+    kind: keyword
   covariant
     kind: keyword
   dynamic
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -315,9 +315,9 @@ replacement
 suggestions
   var
     kind: keyword
-  covariant
-    kind: keyword
   void
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -332,9 +332,9 @@ replacement
 suggestions
   var
     kind: keyword
-  covariant
-    kind: keyword
   void
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }

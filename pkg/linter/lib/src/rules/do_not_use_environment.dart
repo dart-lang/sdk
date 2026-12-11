@@ -12,6 +12,7 @@ import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
+import '../extensions.dart';
 
 const _desc = r'Do not use environment declared variables.';
 
@@ -27,23 +28,41 @@ class DoNotUseEnvironment extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addAnnotation(this, visitor);
     registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
+  bool isUsingEnvironment(String constructorName, DartType staticType) =>
+      ((staticType.isDartCoreBool ||
+              staticType.isDartCoreInt ||
+              staticType.isDartCoreString) &&
+          constructorName == 'fromEnvironment') ||
+      (staticType.isDartCoreBool && constructorName == 'hasEnvironment');
+
   void reportIfUsingEnvironment(
     AstNode node,
     String constructorName,
     DartType staticType,
   ) {
-    if (((staticType.isDartCoreBool ||
-                staticType.isDartCoreInt ||
-                staticType.isDartCoreString) &&
-            constructorName == 'fromEnvironment') ||
-        (staticType.isDartCoreBool && constructorName == 'hasEnvironment')) {
+    if (isUsingEnvironment(constructorName, staticType)) {
       rule.reportAtNode(node);
+    }
+  }
+
+  @override
+  void visitAnnotation(Annotation node) {
+    var constructor = node.invokedConstructor;
+    if (constructor == null) return;
+    if (!constructor.isFactory) return;
+
+    var constructorName = node.invokedConstructorName;
+    if (constructorName == null) return;
+
+    if (isUsingEnvironment(constructorName.name, constructor.returnType)) {
+      rule.reportAtSourceRange(node.invokedConstructorRange);
     }
   }
 

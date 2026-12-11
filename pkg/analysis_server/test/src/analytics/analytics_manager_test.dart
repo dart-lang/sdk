@@ -69,8 +69,7 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
     var collection = _createContexts();
     _defaultStartup();
     manager.createdAnalysisContexts(collection.contexts);
-    await manager.shutdown();
-    analytics.assertEvents([
+    var expectedEvents = [
       _ExpectedEvent.lintUsageCount(
         eventData: {'count': 2, 'name': 'avoid_dynamic_calls'},
       ),
@@ -83,6 +82,28 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
       _ExpectedEvent.lintUsageCount(
         eventData: {'count': 1, 'name': 'unawaited_futures'},
       ),
+    ];
+    // The events are sent immediately, not at shutdown.
+    analytics.assertEvents(expectedEvents);
+    await manager.shutdown();
+    analytics.assertEvents(expectedEvents);
+  }
+
+  Future<void> test_createAnalysisContexts_lints_rebuild() async {
+    _createAnalysisOptionsFile(lints: ['avoid_dynamic_calls']);
+    var collection = _createContexts();
+    _defaultStartup();
+    // Each time the contexts are rebuilt, the counts for the new contexts are
+    // sent, rather than being added to the counts from earlier builds.
+    manager.createdAnalysisContexts(collection.contexts);
+    manager.createdAnalysisContexts(collection.contexts);
+    analytics.assertEvents([
+      _ExpectedEvent.lintUsageCount(
+        eventData: {'count': 1, 'name': 'avoid_dynamic_calls'},
+      ),
+      _ExpectedEvent.lintUsageCount(
+        eventData: {'count': 1, 'name': 'avoid_dynamic_calls'},
+      ),
     ]);
   }
 
@@ -93,7 +114,6 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
     var collection = _createContexts();
     _defaultStartup();
     manager.createdAnalysisContexts(collection.contexts);
-    await manager.shutdown();
     analytics.assertEvents([
       _ExpectedEvent.severityAdjustment(
         eventData: {

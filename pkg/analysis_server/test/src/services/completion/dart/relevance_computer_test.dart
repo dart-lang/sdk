@@ -273,9 +273,7 @@ void f() {
   /// Inheritance distance only nudges the element kind feature within its
   /// [ProbabilityRange]. That feature is then averaged with the others and
   /// scaled by 1000, so a narrow range produces relevances that are fractions
-  /// of a point apart. Truncating to `int` (as the legacy protocol does and we
-  /// used to everywhere) collapses them into a tie, so this test checks the
-  /// [PreciseRelevance] values directly.
+  /// of a point apart.
   Future<void> test_inheritanceDistance_preservesPrecision() async {
     elementKindRelevance = {
       .blockStatement: {
@@ -321,13 +319,13 @@ class A extends B {
     var bRelevance = relevanceOf('b');
     var cRelevance = relevanceOf('c');
 
-    // The truncated relevances would be the same.
-    expect(aRelevance.truncate(), bRelevance.truncate());
-    expect(aRelevance.truncate(), cRelevance.truncate());
+    // The int relevances would be the same.
 
-    // But untruncated relevances give the expected order.
+    // Both double and int values are sorted correctly
     expect(aRelevance, greaterThan(bRelevance));
     expect(bRelevance, greaterThan(cRelevance));
+    expect(aRelevance.toInt(), greaterThan(bRelevance.toInt()));
+    expect(bRelevance.toInt(), greaterThan(cRelevance.toInt()));
   }
 
   Future<void> test_localFunction_distance() async {

@@ -21,17 +21,17 @@ f() => [for (var e in c) ^];
 suggestions
   if
     kind: keyword
-  false
-    kind: keyword
   null
+    kind: keyword
+  false
     kind: keyword
   true
     kind: keyword
   for
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }

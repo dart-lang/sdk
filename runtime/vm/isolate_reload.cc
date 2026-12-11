@@ -1407,7 +1407,9 @@ void ProgramReloadContext::RegisterClass(const Class& new_cls) {
   IG->class_table()->SetAt(old_cls.id(), new_cls.ptr());
   ASSERT(old_cls.IsTopLevel() ||
          ((IG->class_table()->GetBases(old_cls.id()) == nullptr) &&
-          (IG->class_table()->GetBasesTA(old_cls.id()) == Array::null())));
+          (IG->class_table()->GetBasesTA(old_cls.id()) == Array::null()) &&
+          (IG->class_table()->GetInterfaces(old_cls.id()) == nullptr) &&
+          (IG->class_table()->GetInterfacesTA(old_cls.id()) == Array::null())));
   new_cls.CopyCanonicalConstants(old_cls);
   new_cls.CopyDeclarationType(old_cls);
   AddBecomeMapping(old_cls, new_cls);

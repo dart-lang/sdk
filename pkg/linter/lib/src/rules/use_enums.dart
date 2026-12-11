@@ -66,6 +66,12 @@ class _EnumVisitor extends _BaseVisitor {
   new(super.classElement, this.variableDeclarations);
 
   @override
+  void visitAnnotation(Annotation node) {
+    _visitConstructorInvocation(node.invokedConstructor);
+    super.visitAnnotation(node);
+  }
+
+  @override
   void visitDotShorthandConstructorInvocation(
     DotShorthandConstructorInvocation node,
   ) {
@@ -111,6 +117,14 @@ class _NonEnumVisitor extends _BaseVisitor {
   /// Initialize a newly created visitor to visit everything except the class
   /// declaration corresponding to the given [classElement].
   new(super.classElement);
+
+  @override
+  void visitAnnotation(Annotation node) {
+    if (invokesGenerativeConstructor(node.invokedConstructor)) {
+      throw _InvalidEnumException();
+    }
+    super.visitAnnotation(node);
+  }
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {

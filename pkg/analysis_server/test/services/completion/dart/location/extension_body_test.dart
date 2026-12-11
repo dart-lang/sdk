@@ -27,17 +27,17 @@ suggestions
     kind: keyword
   static
     kind: keyword
+  get
+    kind: keyword
+  set
+    kind: keyword
   const
     kind: keyword
   dynamic
     kind: keyword
   final
     kind: keyword
-  get
-    kind: keyword
   operator
-    kind: keyword
-  set
     kind: keyword
   var
     kind: keyword
@@ -54,17 +54,17 @@ suggestions
     kind: keyword
   static
     kind: keyword
+  get
+    kind: keyword
+  set
+    kind: keyword
   const
     kind: keyword
   dynamic
     kind: keyword
   final
     kind: keyword
-  get
-    kind: keyword
   operator
-    kind: keyword
-  set
     kind: keyword
   var
     kind: keyword
@@ -81,17 +81,17 @@ suggestions
     kind: keyword
   static
     kind: keyword
+  get
+    kind: keyword
+  set
+    kind: keyword
   const
     kind: keyword
   dynamic
     kind: keyword
   final
     kind: keyword
-  get
-    kind: keyword
   operator
-    kind: keyword
-  set
     kind: keyword
   var
     kind: keyword
@@ -108,17 +108,17 @@ suggestions
     kind: keyword
   static
     kind: keyword
+  get
+    kind: keyword
+  set
+    kind: keyword
   const
     kind: keyword
   dynamic
     kind: keyword
   final
     kind: keyword
-  get
-    kind: keyword
   operator
-    kind: keyword
-  set
     kind: keyword
   var
     kind: keyword
@@ -193,11 +193,11 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  late
+    kind: keyword
   dynamic
     kind: keyword
   false
-    kind: keyword
-  late
     kind: keyword
 ''');
   }

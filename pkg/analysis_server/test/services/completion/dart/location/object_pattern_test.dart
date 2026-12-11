@@ -80,9 +80,9 @@ suggestions
     kind: field
   g01
     kind: getter
-  m01
-    kind: method
   m11
+    kind: method
+  m01
     kind: method
 ''');
   }
@@ -125,9 +125,9 @@ suggestions
     kind: field
   g01
     kind: getter
-  m01
-    kind: method
   m11
+    kind: method
+  m01
     kind: method
 ''');
   }
@@ -209,9 +209,9 @@ suggestions
     kind: field
   g01
     kind: getter
-  m01
-    kind: method
   m11
+    kind: method
+  m01
     kind: method
 ''');
   }
@@ -254,9 +254,9 @@ suggestions
     kind: field
   g01
     kind: getter
-  m01
-    kind: method
   m11
+    kind: method
+  m01
     kind: method
 ''');
   }
@@ -622,9 +622,9 @@ suggestions
     kind: field
   g01
     kind: getter
-  m01
-    kind: method
   m11
+    kind: method
+  m01
     kind: method
 ''');
   }

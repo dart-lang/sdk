@@ -432,7 +432,25 @@ class ClassTable : public MallocAllocated {
   // Returns Array::null() if not yet populated.
   ArrayPtr GetBasesTA(intptr_t cid) const;
   void SetBasesTA(intptr_t cid, const Array& bases_ta);
-  // Clears cached superclass displays and type argument arrays for all classes.
+  // Layout of each `interfaces` array:
+  //   interfaces[kInterfacesLengthIndex] holds the length (number of
+  //   superinterfaces), followed by the superinterface cids starting at
+  //   kInterfacesFirstElementIndex.
+  static constexpr intptr_t kInterfacesLengthIndex = 0;
+  static constexpr intptr_t kInterfacesFirstElementIndex = 1;
+
+  // List of superinterfaces for a given class (excluding classes in bases).
+  // Returns nullptr if not yet populated or if the class has no
+  // superinterfaces.
+  classid_t* GetInterfaces(intptr_t cid) const;
+  void SetInterfaces(intptr_t cid, classid_t* interfaces);
+  // List of superinterface type arguments for a given class, parallel to
+  // GetInterfaces(cid). Returns Array::null() if not yet populated, or
+  // Object::empty_array() if populated with no superinterfaces.
+  ArrayPtr GetInterfacesTA(intptr_t cid) const;
+  void SetInterfacesTA(intptr_t cid, const Array& interfaces_ta);
+
+  // Clears cached superclass and superinterface tables for all classes.
   void ClearSuperTables();
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
@@ -565,7 +583,8 @@ class ClassTable : public MallocAllocated {
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER) ||      \
     !defined(DART_PRECOMPILED_RUNTIME)
     // Copying classes_ doesn't perform a deep copy. Ensure we duplicate
-    // the class names and bases to avoid double free crashes at shutdown.
+    // the class names, bases, and interfaces to avoid double free crashes at
+    // shutdown.
     for (intptr_t cid = 1; cid < classes_.num_cids(); ++cid) {
       if (classes_.IsValidIndex(cid)) {
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
@@ -584,6 +603,17 @@ class ClassTable : public MallocAllocated {
               static_cast<classid_t*>(malloc(bases_size));
           memmove(classes_.At<kBasesIndex>(cid), bases, bases_size);
         }
+        classid_t* interfaces = classes_.At<kInterfacesIndex>(cid);
+        if (interfaces != nullptr) {
+          const intptr_t interfaces_size =
+              (kInterfacesFirstElementIndex +
+               interfaces[kInterfacesLengthIndex]) *
+              sizeof(classid_t);
+          classes_.At<kInterfacesIndex>(cid) =
+              static_cast<classid_t*>(malloc(interfaces_size));
+          memmove(classes_.At<kInterfacesIndex>(cid), interfaces,
+                  interfaces_size);
+        }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
       }
     }
@@ -600,6 +630,8 @@ class ClassTable : public MallocAllocated {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   classid_t** bases() { return classes_.GetColumn<kBasesIndex>(); }
   ArrayPtr* bases_ta() { return classes_.GetColumn<kBasesTAIndex>(); }
+  classid_t** interfaces() { return classes_.GetColumn<kInterfacesIndex>(); }
+  ArrayPtr* interfaces_ta() { return classes_.GetColumn<kInterfacesTAIndex>(); }
 #endif
 
   // Used to drop recently added classes.
@@ -623,6 +655,8 @@ class ClassTable : public MallocAllocated {
     // for modular-aot
     kBasesIndex,
     kBasesTAIndex,
+    kInterfacesIndex,
+    kInterfacesTAIndex,
 #endif
 #if !defined(PRODUCT)
     kAllocationTracingStateIndex,
@@ -640,6 +674,8 @@ class ClassTable : public MallocAllocated {
 #if !defined(DART_PRECOMPILED_RUNTIME)
                   classid_t*,
                   ArrayPtr,
+                  classid_t*,
+                  ArrayPtr,
 #endif
                   uint8_t,
                   const char*>
@@ -652,6 +688,8 @@ class ClassTable : public MallocAllocated {
 #if !defined(DART_PRECOMPILED_RUNTIME)
                   classid_t*,
                   ArrayPtr,
+                  classid_t*,
+                  ArrayPtr,
 #endif
                   const char*>
       classes_;
@@ -662,6 +700,8 @@ class ClassTable : public MallocAllocated {
                   UnboxedFieldBitmap
 #if !defined(DART_PRECOMPILED_RUNTIME)
                   ,
+                  classid_t*,
+                  ArrayPtr,
                   classid_t*,
                   ArrayPtr
 #endif

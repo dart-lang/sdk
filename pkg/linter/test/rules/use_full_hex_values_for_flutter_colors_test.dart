@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -18,16 +19,86 @@ class UseFullHexValuesForFlutterColorsTest extends LintRuleTest {
   String get lintRule => LintNames.use_full_hex_values_for_flutter_colors;
 
   test_annotation() async {
-    // Known false negative: annotations are not visited.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
+    await assertDiagnosticsFromMarkup(r'''
 library dart.ui;
 
-@Color(0xFF)
+@Color([!0xFF!])
 void f() {}
 
 class Color {
   const Color(int v);
+}
+''');
+  }
+
+  test_annotation_fullHex() async {
+    await assertNoDiagnostics(r'''
+library dart.ui;
+
+@Color(0xFF000000)
+void f() {}
+
+class Color {
+  const Color(int v);
+  const Color.named(int v);
+}
+''');
+  }
+
+  test_annotation_named() async {
+    await assertNoDiagnostics(r'''
+library dart.ui;
+
+@Color.named(0xFF)
+void f() {}
+
+class Color {
+  const Color(int v);
+  const Color.named(int v);
+}
+''');
+  }
+
+  test_annotation_noArguments() async {
+    await assertDiagnostics(
+      r'''
+library dart.ui;
+
+@Color.named
+void f() {}
+
+class Color {
+  const Color(int v);
+  const Color.named(int v);
+}
+''',
+      [error(diag.noAnnotationConstructorArguments, 18, 12)],
+    );
+  }
+
+  test_annotation_notColor() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A(int v);
+}
+
+@A(0xFF)
+void f() {}
+''');
+  }
+
+  test_annotation_notConstructor() async {
+    await assertNoDiagnostics(r'''
+library dart.ui;
+
+const c = Color(0xFF000000);
+
+@c
+void f() {}
+
+class Color {
+  const Color(int v);
+  const Color.named(int v);
 }
 ''');
   }

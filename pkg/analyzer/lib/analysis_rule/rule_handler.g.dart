@@ -57,6 +57,19 @@ abstract interface class AssertInitializerHandler implements RuleHandler {
   void handleAssertInitializer(AssertInitializer node);
 }
 
+/// The handler of every node kind that is a [Assertion]:
+/// - [AssertInitializer]
+/// - [AssertStatement]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class AssertionHandler implements RuleHandler {
+  void handleAssertion(Assertion node);
+}
+
 /// The handler of [AssertStatement] nodes.
 @experimental
 abstract interface class AssertStatementHandler implements RuleHandler {
@@ -242,6 +255,19 @@ abstract interface class ClassDeclaration2Handler implements RuleHandler {
 @experimental
 abstract interface class ClassTypeAlias2Handler implements RuleHandler {
   void handleClassTypeAlias2(ClassTypeAlias2 node);
+}
+
+/// The handler of every node kind that is a [Combinator]:
+/// - [HideCombinator]
+/// - [ShowCombinator]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class CombinatorHandler implements RuleHandler {
+  void handleCombinator(Combinator node);
 }
 
 /// The handler of [CombinatorName] nodes.
@@ -567,6 +593,19 @@ abstract interface class ForEachPartsWithPatternHandler implements RuleHandler {
 @experimental
 abstract interface class ForElementHandler implements RuleHandler {
   void handleForElement(ForElement node);
+}
+
+/// The handler of every node kind that is a [ForLoop]:
+/// - [ForElement]
+/// - [ForStatement]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class ForLoopHandler implements RuleHandler {
+  void handleForLoop(ForLoop node);
 }
 
 /// The handler of [FormalParameterDefaultClause] nodes.
@@ -1062,6 +1101,19 @@ abstract interface class NamedTypeHandler implements RuleHandler {
 @experimental
 abstract interface class NameExpressionHandler implements RuleHandler {
   void handleNameExpression(NameExpression node);
+}
+
+/// The handler of every node kind that is a [NamespaceDirective]:
+/// - [ExportDirective]
+/// - [ImportDirective]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class NamespaceDirectiveHandler implements RuleHandler {
+  void handleNamespaceDirective(NamespaceDirective node);
 }
 
 /// The handler of [NameWithTypeParameters] nodes.

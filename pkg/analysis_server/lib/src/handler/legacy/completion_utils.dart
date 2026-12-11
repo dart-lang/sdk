@@ -36,9 +36,9 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
     }
   }
 
-  // Legacy protocol uses int for relevance so we have to truncate the values
-  // here.
-  var relevance = candidate.relevanceScore.truncate();
+  // Convert relevance to an int (scaled up to preserve precision) for legacy
+  // protocol classes that can't support double.
+  var relevance = candidate.relevanceScore.toInt();
 
   switch (candidate) {
     case TypedSuggestion():
@@ -52,6 +52,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return switch (candidate) {
         ConstructorSuggestion() => _getConstructorSuggestion(
           candidate,
+          relevance,
           request,
           libraryUriStr,
           isNotImportedLibrary,
@@ -91,7 +92,10 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
           false /*isPotential*/,
           displayText: data?.displayText ?? candidate.displayText,
         ),
-        FunctionCall functionCall => _getFunctionCallSuggestion(functionCall),
+        FunctionCall functionCall => _getFunctionCallSuggestion(
+          functionCall,
+          relevance,
+        ),
         MethodSuggestion(kind: var suggestionKind) =>
           // TODO(brianwilkerson): Correctly set the kind of suggestion in cases
           //  where `isFunctionalArgument` would return `true` so we can stop
@@ -127,6 +131,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getInterfaceSuggestion(
         candidate,
         candidate.element,
+        relevance,
         request,
         libraryUriStr,
         isNotImportedLibrary,
@@ -158,6 +163,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getInterfaceSuggestion(
         candidate,
         candidate.element,
+        relevance,
         request,
         libraryUriStr,
         isNotImportedLibrary,
@@ -178,6 +184,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getInterfaceSuggestion(
         candidate,
         candidate.element,
+        relevance,
         request,
         libraryUriStr,
         isNotImportedLibrary,
@@ -282,13 +289,14 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
       return _getInterfaceSuggestion(
         candidate,
         candidate.element,
+        relevance,
         request,
         libraryUriStr,
         isNotImportedLibrary,
         requiredImports,
       );
     case NamedArgumentSuggestion():
-      return _getNamedArgumentSuggestion(candidate, request);
+      return _getNamedArgumentSuggestion(candidate, relevance, request);
     case NameSuggestion():
       var name = candidate.completion;
       return CompletionSuggestion(
@@ -301,7 +309,7 @@ Future<CompletionSuggestion?> candidateToCompletionSuggestion(
         false,
       );
     case OverrideSuggestion():
-      return await _getOverrideSuggestion(candidate, request);
+      return await _getOverrideSuggestion(candidate, relevance, request);
     case RecordLiteralNamedFieldSuggestion():
       var field = candidate.field;
       return CompletionSuggestion(
@@ -498,6 +506,7 @@ _ParameterData _createParameterData(e.Element element) {
 
 CompletionSuggestion? _getConstructorSuggestion(
   ConstructorSuggestion candidate,
+  int relevance,
   DartCompletionRequest request,
   String? libraryUriStr,
   bool? isNotImported,
@@ -520,7 +529,7 @@ CompletionSuggestion? _getConstructorSuggestion(
 
   var suggestion = DartCompletionSuggestion(
     candidate.kind,
-    candidate.relevanceScore.truncate(),
+    relevance,
     completion,
     completion.length /*selectionOffset*/,
     0 /*selectionLength*/,
@@ -615,12 +624,15 @@ Element _getElementForFunctionCall(
   );
 }
 
-DartCompletionSuggestion _getFunctionCallSuggestion(FunctionCall functionCall) {
-  var FunctionCall(:kind, :relevanceScore, :completion, :type) = functionCall;
+DartCompletionSuggestion _getFunctionCallSuggestion(
+  FunctionCall functionCall,
+  int relevance,
+) {
+  var FunctionCall(:kind, :completion, :type) = functionCall;
   var record = createParametersCompletionData(type.formalParameters);
   return DartCompletionSuggestion(
     kind,
-    relevanceScore.truncate(),
+    relevance,
     completion,
     completion.length,
     0,
@@ -644,6 +656,7 @@ DartCompletionSuggestion _getFunctionCallSuggestion(FunctionCall functionCall) {
 CompletionSuggestion _getInterfaceSuggestion(
   CandidateSuggestion candidate,
   e.Element interfaceElement,
+  int relevance,
   DartCompletionRequest request,
   String? libraryUriStr,
   bool? isNotImported,
@@ -653,7 +666,7 @@ CompletionSuggestion _getInterfaceSuggestion(
   var completion = candidate.completion;
   var suggestion = DartCompletionSuggestion(
     CompletionSuggestionKind.IDENTIFIER,
-    candidate.relevanceScore.truncate(),
+    relevance,
     completion,
     completion.length /*selectionOffset*/,
     0 /*selectionLength*/,
@@ -674,6 +687,7 @@ CompletionSuggestion _getInterfaceSuggestion(
 
 CompletionSuggestion _getNamedArgumentSuggestion(
   NamedArgumentSuggestion candidate,
+  int relevance,
   DartCompletionRequest request,
 ) {
   var parameter = candidate.parameter;
@@ -682,7 +696,7 @@ CompletionSuggestion _getNamedArgumentSuggestion(
 
   var suggestion = DartCompletionSuggestion(
     CompletionSuggestionKind.NAMED_ARGUMENT,
-    candidate.relevanceScore.truncate(),
+    relevance,
     candidate.completion,
     candidate.selectionOffset,
     0,
@@ -703,6 +717,7 @@ CompletionSuggestion _getNamedArgumentSuggestion(
 /// invocation of an overridden member.
 Future<CompletionSuggestion?> _getOverrideSuggestion(
   OverrideSuggestion candidate,
+  int relevance,
   DartCompletionRequest request,
 ) async {
   var displayTextBuffer = StringBuffer();
@@ -765,7 +780,7 @@ Future<CompletionSuggestion?> _getOverrideSuggestion(
 
   var suggestion = DartCompletionSuggestion(
     CompletionSuggestionKind.OVERRIDE,
-    candidate.relevanceScore.truncate(),
+    relevance,
     completion,
     selectionRange.offset - offsetDelta,
     selectionRange.length,

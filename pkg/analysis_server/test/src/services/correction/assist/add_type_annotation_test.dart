@@ -164,6 +164,46 @@ void f() {
 ''');
   }
 
+  Future<void> test_declaredIdentifier_annotation() async {
+    await resolveTestCode('''
+class A {
+  const A();
+}
+
+void f(List<String> items) {
+  for (@^A() var item in items) {
+    item;
+  }
+}
+''');
+    await assertNoAssist();
+  }
+
+  Future<void> test_declaredIdentifier_annotation_keyword() async {
+    await resolveTestCode('''
+class A {
+  const A();
+}
+
+void f(List<String> items) {
+  for (@A()^var item in items) {
+    item;
+  }
+}
+''');
+    await assertHasAssist('''
+class A {
+  const A();
+}
+
+void f(List<String> items) {
+  for (@A()String item in items) {
+    item;
+  }
+}
+''');
+  }
+
   Future<void> test_declaredIdentifier_final() async {
     await resolveTestCode('''
 void f(List<String> items) {
@@ -315,6 +355,44 @@ part 'test.dart';
         ],
       },
     );
+  }
+
+  Future<void> test_local_annotation() async {
+    await resolveTestCode('''
+class A {
+  const A();
+}
+
+void f() {
+  @^A()
+  var v = 0;
+  v;
+}
+''');
+    await assertNoAssist();
+  }
+
+  Future<void> test_local_annotation_keyword() async {
+    await resolveTestCode('''
+class A {
+  const A();
+}
+
+void f() {
+  @A()^var v = 0;
+  v;
+}
+''');
+    await assertHasAssist('''
+class A {
+  const A();
+}
+
+void f() {
+  @A()int v = 0;
+  v;
+}
+''');
   }
 
   Future<void> test_local_bottom() async {

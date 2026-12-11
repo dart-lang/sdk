@@ -38,6 +38,34 @@ class C {}
 ''');
   }
 
+  test_constantUsedInAnnotation() async {
+    await assertDiagnosticsFromMarkup(r'''
+class [!_E!] {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+}
+
+@_E.a
+void f() {}
+''');
+  }
+
+  test_constantUsedInAnnotation_insideClass() async {
+    await assertDiagnosticsFromMarkup(r'''
+class [!_E!] {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+
+  @a
+  void m() {}
+}
+''');
+  }
+
   test_constructor_private() async {
     await assertDiagnosticsFromMarkup(r'''
 class [!A!] {
@@ -50,9 +78,97 @@ class [!A!] {
   }
 
   test_constructorUsedInAnnotation() async {
-    // Known false positive: annotations are not visited, so `@_E()` is not
-    // seen as a use of the constructor outside of the class.
-    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertNoDiagnostics(r'''
+class _E {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+}
+
+@_E()
+void f() {}
+''');
+  }
+
+  test_constructorUsedInAnnotation_argument() async {
+    await assertNoDiagnostics(r'''
+class _E {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+}
+
+class W {
+  const W(Object o);
+}
+
+@W(_E())
+void f() {}
+''');
+  }
+
+  test_constructorUsedInAnnotation_argument_insideClass() async {
+    await assertNoDiagnostics(r'''
+class W {
+  const W(Object o);
+}
+
+class _E {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+
+  @W(_E())
+  void m() {}
+}
+''');
+  }
+
+  test_constructorUsedInAnnotation_insideClass() async {
+    await assertNoDiagnostics(r'''
+class _E {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+
+  @_E()
+  void m() {}
+}
+''');
+  }
+
+  test_constructorUsedInAnnotation_named() async {
+    await assertNoDiagnostics(r'''
+class _E {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+  const _E.named();
+}
+
+@_E.named()
+void f() {}
+''');
+  }
+
+  test_constructorUsedInAnnotation_onClass() async {
+    await assertNoDiagnostics(r'''
+@_E()
+class _E {
+  static const a = _E();
+  static const b = _E();
+
+  const _E();
+}
+''');
+  }
+
+  test_constructorUsedInAnnotation_otherClass() async {
     await assertDiagnosticsFromMarkup(r'''
 class [!_E!] {
   static const a = _E();
@@ -61,7 +177,11 @@ class [!_E!] {
   const _E();
 }
 
-@_E()
+class W {
+  const W();
+}
+
+@W()
 void f() {}
 ''');
   }

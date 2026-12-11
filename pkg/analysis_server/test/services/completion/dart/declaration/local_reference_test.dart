@@ -1018,10 +1018,10 @@ suggestions
     kind: constructorInvocation
   Z0
     kind: constructorInvocation
-  g0
-    kind: prefix
   g0.G0
     kind: constructorInvocation
+  g0
+    kind: prefix
   D1
     kind: functionInvocation
     deprecated: true
@@ -1435,23 +1435,23 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
+  i0
+    kind: field
+  m0
+    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
-  i0
-    kind: field
-  m0
-    kind: field
   e1
-    kind: methodInvocation
-  f3
     kind: methodInvocation
   i1
     kind: methodInvocation
   m1
+    kind: methodInvocation
+  f3
     kind: methodInvocation
 ''');
   }
@@ -1493,23 +1493,23 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
+  i0
+    kind: field
+  m0
+    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
-  i0
-    kind: field
-  m0
-    kind: field
   e1
-    kind: methodInvocation
-  f3
     kind: methodInvocation
   i1
     kind: methodInvocation
   m1
+    kind: methodInvocation
+  f3
     kind: methodInvocation
 ''');
   }
@@ -1549,23 +1549,23 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
+  i0
+    kind: field
+  m0
+    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
-  i0
-    kind: field
-  m0
-    kind: field
   e1
-    kind: methodInvocation
-  f3
     kind: methodInvocation
   i1
     kind: methodInvocation
   m1
+    kind: methodInvocation
+  f3
     kind: methodInvocation
 ''');
   }
@@ -1600,23 +1600,23 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
+  i0
+    kind: field
+  m0
+    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
-  i0
-    kind: field
-  m0
-    kind: field
   e1
-    kind: methodInvocation
-  f3
     kind: methodInvocation
   i1
     kind: methodInvocation
   m1
+    kind: methodInvocation
+  f3
     kind: methodInvocation
 ''');
   }
@@ -1651,23 +1651,23 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
+  i0
+    kind: field
+  m0
+    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
-  i0
-    kind: field
-  m0
-    kind: field
   e1
-    kind: methodInvocation
-  f3
     kind: methodInvocation
   i1
     kind: methodInvocation
   m1
+    kind: methodInvocation
+  f3
     kind: methodInvocation
 ''');
   }
@@ -1702,23 +1702,23 @@ class A extends E implements I with M {
 suggestions
   e0
     kind: field
+  i0
+    kind: field
+  m0
+    kind: field
   f0
     kind: field
   f1
     kind: getter
   f2
     kind: setter
-  i0
-    kind: field
-  m0
-    kind: field
   e1
-    kind: methodInvocation
-  f3
     kind: methodInvocation
   i1
     kind: methodInvocation
   m1
+    kind: methodInvocation
+  f3
     kind: methodInvocation
 ''');
   }
@@ -4175,16 +4175,16 @@ suggestions
     kind: topLevelVariable
   T1
     kind: topLevelVariable
-  A0
-    kind: constructorInvocation
-  C0
-    kind: constructorInvocation
+  f1
+    kind: methodInvocation
   F0
     kind: functionInvocation
   F1
     kind: functionInvocation
-  f1
-    kind: methodInvocation
+  A0
+    kind: constructorInvocation
+  C0
+    kind: constructorInvocation
 ''');
   }
 
@@ -4328,11 +4328,11 @@ class B extends A {
 replacement
   left: 1
 suggestions
-  f1
-    kind: field
   f2
     kind: field
   f3
+    kind: field
+  f1
     kind: field
 ''');
   }
@@ -4356,11 +4356,11 @@ class B extends A {
 replacement
   left: 1
 suggestions
-  m1
-    kind: methodInvocation
   m2
     kind: methodInvocation
   m3
+    kind: methodInvocation
+  m1
     kind: methodInvocation
 ''');
   }
@@ -5141,14 +5141,14 @@ suggestions
     kind: constructorInvocation
   C1
     kind: constructorInvocation
-  D0
-    kind: typeAlias
-  D1
-    kind: typeAlias
   F0
     kind: functionInvocation
   F1
     kind: functionInvocation
+  D0
+    kind: typeAlias
+  D1
+    kind: typeAlias
 ''');
   }
 
@@ -7398,8 +7398,6 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  F0
-    kind: typeAlias
   F0.empty
     kind: constructorInvocation
   F0.filled
@@ -7412,6 +7410,8 @@ suggestions
     kind: constructorInvocation
   F0.unmodifiable
     kind: constructorInvocation
+  F0
+    kind: typeAlias
 ''');
   }
 

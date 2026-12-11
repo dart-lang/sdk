@@ -30,6 +30,41 @@
   tests and catch clauses involving an extension type whose representation
   type contains JS interop types, e.g. `e is List<String>` or `on E` where
   `extension type E(List<JSString> _) {}`.
+- update `invalid_runtime_check_with_js_interop_types` to report invalid type
+  tests involving type parameters whose bounds contain JS interop types, e.g.
+  `t is List<JSObject>` or `t as List<JSArray>` where `T extends List<JSAny>`,
+  or `list is T` where list is typed as `List<JSObject>` and
+  `T extends List<JSObject>`.
+- update `use_named_constants` to suggest the constant through the type name
+  as written, e.g. `p.A.zero` for `const p.A(0)`, or `.zero` for a dot
+  shorthand, so that the fix doesn't use a name that isn't in scope.
+- update `always_specify_types`, `do_not_use_environment`,
+  `sized_box_shrink_expand`, `unnecessary_constructor_name`,
+  `use_full_hex_values_for_flutter_colors`, `use_named_constants`, and
+  `void_checks` to also report annotations that invoke a constructor, such as
+  `@C()`, like other constructor invocations.
+- update `deprecated_member_use_from_same_package` to report deprecated unnamed
+  constructors and deprecated formal parameters used in annotations, and to
+  report a deprecated named constructor in an annotation at its whole
+  reference, e.g. `C.named`, like in other constructor invocations.
+- update `sort_child_properties_last` to also check annotations that create a
+  widget.
+- update `use_named_constants` to no longer match values that aren't fully
+  known, e.g. `A(bool.fromEnvironment('dart.library.js_interop'))`, which is
+  equal to any other such value, or a list with an `if` element whose
+  condition isn't known, which is equal to an empty list, and to no longer
+  suggest a constant whose declared type isn't the type of the invocation,
+  e.g. `static const Object zero = A(0)` for `const A(0)`, which can't
+  replace it where an `A` is required.
+- update `use_enums` to no longer report classes whose constructor is invoked
+  in an annotation, such as `@C()`.
+- update `unnecessary_null_aware_operator_on_extension_on_nullable` to no
+  longer report the `..` of a later section of a null-aware cascade, or the
+  `?..` of a cascade with a section that doesn't use an extension on the
+  nullable type, e.g. `i?..foo()..abs()`, or a null-aware access in the value
+  assigned to an extension setter, e.g. `i.foo = s?.length`, and to report an
+  increment or decrement, e.g. `i?[0]++`, and a getter used as the value of an
+  assignment, e.g. `j = i?.foo`.
 
 # 3.13.0
 

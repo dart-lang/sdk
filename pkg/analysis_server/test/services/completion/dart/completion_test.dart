@@ -343,15 +343,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -359,13 +361,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -455,19 +455,19 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  base
-    kind: keyword
-  covariant
+  sealed
     kind: keyword
   dynamic
+    kind: keyword
+  base
+    kind: keyword
+  var
+    kind: keyword
+  covariant
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -873,9 +873,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -883,17 +891,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -957,11 +957,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
-  const
-    kind: keyword
   switch
     kind: keyword
+  const
+    kind: keyword
+  while
+    kind: keyword
   break
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -969,17 +977,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1227,13 +1227,13 @@ suggestions
     kind: keyword
   null
     kind: keyword
+  this
+    kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
-    kind: keyword
-  this
     kind: keyword
 ''');
   }
@@ -1331,9 +1331,17 @@ suggestions
     kind: keyword
   switch
     kind: keyword
+  continue
+    kind: keyword
+  while
+    kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1341,17 +1349,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1401,9 +1401,17 @@ suggestions
     kind: keyword
   switch
     kind: keyword
+  continue
+    kind: keyword
+  while
+    kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1411,17 +1419,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1502,9 +1502,17 @@ suggestions
     kind: keyword
   switch
     kind: keyword
+  continue
+    kind: keyword
+  while
+    kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1512,17 +1520,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1602,9 +1602,17 @@ suggestions
     kind: keyword
   switch
     kind: keyword
+  continue
+    kind: keyword
+  while
+    kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1612,17 +1620,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1670,11 +1670,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
-  const
-    kind: keyword
   switch
     kind: keyword
+  const
+    kind: keyword
+  while
+    kind: keyword
   break
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1682,17 +1690,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1804,23 +1804,23 @@ suggestions
     kind: keyword
   switch
     kind: keyword
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1916,6 +1916,10 @@ suggestions
     kind: keyword
   late
     kind: keyword
+  var
+    kind: keyword
+  void
+    kind: keyword
   abstract
     kind: keyword
   covariant
@@ -1925,10 +1929,6 @@ suggestions
   external
     kind: keyword
   static
-    kind: keyword
-  var
-    kind: keyword
-  void
     kind: keyword
 ''');
   }
@@ -1970,6 +1970,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -1979,10 +1983,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -2032,23 +2032,23 @@ suggestions
     kind: keyword
   switch
     kind: keyword
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -2156,9 +2156,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -2166,17 +2174,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -2297,23 +2297,23 @@ suggestions
     kind: keyword
   switch
     kind: keyword
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -2343,9 +2343,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  super
-    kind: keyword
   switch
+    kind: keyword
+  super
     kind: keyword
   this
     kind: keyword
@@ -2700,13 +2700,13 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  null
-    kind: keyword
-  super
-    kind: keyword
   switch
     kind: keyword
   this
+    kind: keyword
+  super
+    kind: keyword
+  null
     kind: keyword
 ''');
   }
@@ -2805,13 +2805,13 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  null
-    kind: keyword
-  super
-    kind: keyword
   switch
     kind: keyword
   this
+    kind: keyword
+  super
+    kind: keyword
+  null
     kind: keyword
 ''');
   }
@@ -2864,9 +2864,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  null
-    kind: keyword
   switch
+    kind: keyword
+  null
     kind: keyword
 ''');
   }
@@ -2965,9 +2965,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  null
-    kind: keyword
   switch
+    kind: keyword
+  null
     kind: keyword
 ''');
   }
@@ -3401,9 +3401,9 @@ suggestions
     kind: localVariable
   assert
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
   false
     kind: keyword
@@ -3476,9 +3476,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -3486,15 +3492,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -3541,29 +3541,29 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   Caster
     kind: constructorInvocation
+  void
+    kind: keyword
+  rethrow
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  rethrow
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -3965,9 +3965,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -3975,15 +3981,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -4145,6 +4145,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -4154,10 +4158,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -4185,6 +4185,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -4194,10 +4198,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -4231,9 +4231,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -4241,17 +4249,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -4329,9 +4329,9 @@ suggestions
     kind: class
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -4347,9 +4347,9 @@ suggestions
     kind: class
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -4397,11 +4397,11 @@ suggestions
     kind: keyword
   Arrays
     kind: constructorInvocation
+  late
+    kind: keyword
   dynamic
     kind: keyword
   false
-    kind: keyword
-  late
     kind: keyword
 ''');
   }
@@ -4610,6 +4610,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -4619,10 +4623,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -4672,19 +4672,19 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  base
-    kind: keyword
-  covariant
+  sealed
     kind: keyword
   dynamic
+    kind: keyword
+  base
+    kind: keyword
+  var
+    kind: keyword
+  covariant
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -4766,9 +4766,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -4776,17 +4784,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -4805,9 +4805,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  null
-    kind: keyword
   switch
+    kind: keyword
+  null
     kind: keyword
 ''');
   }
@@ -4823,9 +4823,9 @@ suggestions
     kind: class
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -4841,9 +4841,9 @@ suggestions
     kind: class
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -4977,9 +4977,9 @@ class q {m(Map q){var x;m(^)}n(){var x;n()}}
 suggestions
   x
     kind: localVariable
-  const
-    kind: keyword
   this
+    kind: keyword
+  const
     kind: keyword
   super
     kind: keyword
@@ -5015,11 +5015,11 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  super
-    kind: keyword
   switch
     kind: keyword
   this
+    kind: keyword
+  super
     kind: keyword
 ''');
   }
@@ -5160,13 +5160,13 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
   covariant
     kind: keyword
   get
     kind: keyword
   operator
-    kind: keyword
-  set
     kind: keyword
 ''');
   }
@@ -5290,6 +5290,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -5299,10 +5303,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -5540,29 +5540,29 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   List
     kind: constructorInvocation
   XXX.fisk
     kind: constructorInvocation
+  void
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -5995,9 +5995,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -6005,17 +6013,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -6049,9 +6049,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -6059,17 +6067,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -6103,9 +6103,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -6113,15 +6119,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -6153,9 +6153,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -6163,15 +6169,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -6775,9 +6775,9 @@ suggestions
     kind: keyword
   switch
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   false
     kind: keyword
@@ -6799,11 +6799,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -7146,9 +7146,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -7156,17 +7164,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -7268,29 +7268,29 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   Q
     kind: constructorInvocation
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -7347,29 +7347,29 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   Q
     kind: constructorInvocation
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -7426,29 +7426,29 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   Q
     kind: constructorInvocation
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -7505,29 +7505,29 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   Q
     kind: constructorInvocation
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -7580,29 +7580,29 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   Q
     kind: constructorInvocation
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -8688,13 +8688,13 @@ suggestions
     kind: field
   null
     kind: keyword
+  this
+    kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
-    kind: keyword
-  this
     kind: keyword
 ''');
   }
@@ -8714,13 +8714,13 @@ suggestions
     kind: field
   null
     kind: keyword
+  this
+    kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
-    kind: keyword
-  this
     kind: keyword
 ''');
   }
@@ -8806,11 +8806,11 @@ suggestions
     kind: keyword
   topValue
     kind: topLevelVariable
+  this
+    kind: keyword
   const
     kind: keyword
   switch
-    kind: keyword
-  this
     kind: keyword
 ''');
   }
@@ -8828,11 +8828,11 @@ suggestions
     kind: keyword
   topValue
     kind: topLevelVariable
+  this
+    kind: keyword
   const
     kind: keyword
   switch
-    kind: keyword
-  this
     kind: keyword
 ''');
   }
@@ -9228,9 +9228,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  switch
-    kind: keyword
   true
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -9257,9 +9257,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  switch
-    kind: keyword
   true
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -9708,6 +9708,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -9717,10 +9721,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -9776,6 +9776,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -9785,10 +9789,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -9870,9 +9870,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  switch
-    kind: keyword
   true
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -9896,9 +9896,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  switch
-    kind: keyword
   true
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -9918,11 +9918,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -9942,11 +9942,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -10447,9 +10447,9 @@ suggestions
     kind: field
   fa
     kind: field
-  ma
-    kind: methodInvocation
   mb
+    kind: methodInvocation
+  ma
     kind: methodInvocation
 ''');
   }
@@ -10514,9 +10514,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -10524,15 +10530,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
   cos
     kind: functionInvocation
@@ -10803,9 +10803,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -10813,15 +10819,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -11206,6 +11206,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -11215,10 +11219,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }

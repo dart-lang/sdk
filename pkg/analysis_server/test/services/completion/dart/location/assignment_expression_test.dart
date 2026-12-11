@@ -31,9 +31,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  null
-    kind: keyword
   switch
+    kind: keyword
+  null
     kind: keyword
 ''');
   }
@@ -65,9 +65,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  null
-    kind: keyword
   switch
+    kind: keyword
+  null
     kind: keyword
 ''');
   }

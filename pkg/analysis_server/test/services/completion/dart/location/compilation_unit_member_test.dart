@@ -162,15 +162,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -178,13 +180,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -246,15 +246,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -262,13 +264,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -302,15 +302,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -318,13 +320,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -457,19 +457,19 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  base
-    kind: keyword
-  covariant
+  sealed
     kind: keyword
   dynamic
+    kind: keyword
+  base
+    kind: keyword
+  var
+    kind: keyword
+  covariant
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -489,9 +489,9 @@ suggestions
     kind: keyword
   abstract
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
   interface
     kind: keyword
@@ -517,31 +517,31 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  abstract
-    kind: keyword
   enum
+    kind: keyword
+  abstract
     kind: keyword
   void
     kind: keyword
-  base
+  extension
     kind: keyword
-  covariant
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
+  late
+    kind: keyword
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
-  extension
+  covariant
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  late
-    kind: keyword
-  mixin
-    kind: keyword
-  sealed
-    kind: keyword
-  typedef
     kind: keyword
   var
     kind: keyword
@@ -563,9 +563,9 @@ suggestions
     kind: keyword
   abstract
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
   interface
     kind: keyword
@@ -746,31 +746,31 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  abstract
-    kind: keyword
   enum
+    kind: keyword
+  abstract
     kind: keyword
   void
     kind: keyword
-  base
+  extension
     kind: keyword
-  covariant
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
+  late
+    kind: keyword
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
-  extension
+  covariant
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  late
-    kind: keyword
-  mixin
-    kind: keyword
-  sealed
-    kind: keyword
-  typedef
     kind: keyword
   var
     kind: keyword
@@ -868,15 +868,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -884,13 +886,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -931,15 +931,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -947,13 +949,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -985,19 +985,19 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  base
-    kind: keyword
-  covariant
+  sealed
     kind: keyword
   dynamic
+    kind: keyword
+  base
+    kind: keyword
+  var
+    kind: keyword
+  covariant
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -1059,11 +1059,11 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
     kind: keyword
   interface
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -1084,9 +1084,9 @@ suggestions
     kind: keyword
   extension
     kind: keyword
-  base
-    kind: keyword
   sealed
+    kind: keyword
+  base
     kind: keyword
 ''');
   }
@@ -1159,15 +1159,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -1175,13 +1177,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -1239,11 +1239,11 @@ suggestions
     kind: keyword
   mixin
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
     kind: keyword
   interface
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -1276,15 +1276,17 @@ suggestions
     kind: keyword
   export '^';
     kind: keyword
-  library
-    kind: keyword
   typedef
+    kind: keyword
+  library
     kind: keyword
   mixin
     kind: keyword
-  base
+  late
     kind: keyword
-  covariant
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
@@ -1292,13 +1294,11 @@ suggestions
     kind: keyword
   interface
     kind: keyword
-  late
+  var
+    kind: keyword
+  covariant
     kind: keyword
   part '^';
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -1344,31 +1344,31 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  abstract
-    kind: keyword
   enum
+    kind: keyword
+  abstract
     kind: keyword
   void
     kind: keyword
-  base
+  extension
     kind: keyword
-  covariant
+  typedef
+    kind: keyword
+  mixin
+    kind: keyword
+  late
+    kind: keyword
+  sealed
+    kind: keyword
+  base
     kind: keyword
   dynamic
     kind: keyword
-  extension
+  covariant
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  late
-    kind: keyword
-  mixin
-    kind: keyword
-  sealed
-    kind: keyword
-  typedef
     kind: keyword
   var
     kind: keyword
@@ -1410,9 +1410,9 @@ suggestions
     kind: keyword
   extension
     kind: keyword
-  base
-    kind: keyword
   sealed
+    kind: keyword
+  base
     kind: keyword
 ''');
   }

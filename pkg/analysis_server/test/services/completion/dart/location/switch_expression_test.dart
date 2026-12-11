@@ -89,9 +89,9 @@ suggestions
     kind: localVariable
   p01
     kind: parameter
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -223,12 +223,12 @@ suggestions
     kind: topLevelVariable
   A03
     kind: topLevelVariable
+  false
+    kind: keyword
   A01
     kind: constructorInvocation
   A04
     kind: functionInvocation
-  false
-    kind: keyword
   final
     kind: keyword
   var
@@ -267,12 +267,12 @@ suggestions
     kind: topLevelVariable
   A03
     kind: topLevelVariable
+  false
+    kind: keyword
   A01
     kind: constructorInvocation
   A04
     kind: functionInvocation
-  false
-    kind: keyword
   final
     kind: keyword
   var
@@ -290,11 +290,11 @@ int f(Object p01) {
 suggestions
   p01
     kind: parameter
+  null
+    kind: keyword
   const
     kind: keyword
   false
-    kind: keyword
-  null
     kind: keyword
   switch
     kind: keyword

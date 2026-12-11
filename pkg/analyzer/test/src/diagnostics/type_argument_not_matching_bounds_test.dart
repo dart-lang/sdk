@@ -1153,6 +1153,18 @@ typedef X<T> = A;
 ''');
   }
 
+  test_nonFunctionTypeAlias_interfaceType_declaredBeforeClass_contravariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+typedef A<X extends num> = C<X>;
+class C<in T extends num> {}
+void f(A<Object?> a) {}
+//     ^^^^^^^^^^
+// [context 1] The inverted type 'A<Object?>' is also not regular-bounded, so the type is not well-bounded.
+//       ^^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'Object?' doesn't conform to the bound 'num' of the type parameter 'X'.
+''');
+  }
+
   test_nonFunctionTypeAlias_interfaceType_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

@@ -33,21 +33,21 @@ class A01 {}
 suggestions
   A01
     kind: class
-  A01
-    kind: constructorInvocation
   false
     kind: keyword
   true
     kind: keyword
+  A01
+    kind: constructorInvocation
   null
     kind: keyword
   final
     kind: keyword
   const
     kind: keyword
-  switch
-    kind: keyword
   var
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -180,13 +180,13 @@ suggestions
     kind: keyword
   const
     kind: keyword
+  var
+    kind: keyword
   super
     kind: keyword
   switch
     kind: keyword
   this
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -396,9 +396,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  switch
-    kind: keyword
   var
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -432,9 +432,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  switch
-    kind: keyword
   var
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -509,13 +509,21 @@ suggestions
     kind: class
   var
     kind: keyword
-  A01
-    kind: constructorInvocation
+  for
+    kind: keyword
+  switch
+    kind: keyword
+  try
+    kind: keyword
   assert
     kind: keyword
-  case
-    kind: keyword
+  A01
+    kind: constructorInvocation
   const
+    kind: keyword
+  void
+    kind: keyword
+  case
     kind: keyword
   default:
     kind: keyword
@@ -525,19 +533,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  for
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
   true
-    kind: keyword
-  try
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword

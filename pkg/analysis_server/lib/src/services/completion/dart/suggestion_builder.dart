@@ -519,7 +519,7 @@ class SuggestionBuilder {
     _addSuggestion(
       CompletionSuggestion(
         CompletionSuggestionKind.KEYWORD,
-        relevance.truncate(),
+        relevance.toInt(),
         keyword,
         offset ?? keyword.length,
         0,
@@ -736,7 +736,7 @@ class SuggestionBuilder {
 
     var suggestion = DartCompletionSuggestion(
       CompletionSuggestionKind.NAMED_ARGUMENT,
-      relevance.truncate(),
+      relevance.toInt(),
       completion,
       selectionOffset,
       0,
@@ -916,7 +916,7 @@ class SuggestionBuilder {
     _addSuggestion(
       DartCompletionSuggestion(
         CompletionSuggestionKind.IDENTIFIER,
-        relevance.truncate(),
+        relevance.toInt(),
         completion,
         completion.length,
         0,
@@ -942,7 +942,7 @@ class SuggestionBuilder {
     _addSuggestion(
       DartCompletionSuggestion(
         kind,
-        relevance.truncate(),
+        relevance.toInt(),
         completion,
         selectionOffset,
         0,
@@ -1289,7 +1289,7 @@ class SuggestionBuilder {
     _addSuggestion(
       CompletionSuggestion(
         CompletionSuggestionKind.IMPORT,
-        relevance.truncate(),
+        relevance.toInt(),
         uri,
         uri.length,
         0,
@@ -1429,7 +1429,7 @@ class SuggestionBuilder {
       suggestionBuilder: this,
       kind: kind,
       completion: completion,
-      relevance: relevance.truncate(),
+      relevance: relevance.toInt(),
       libraryUriStr: libraryUriStr,
       requiredImports: requiredImports,
       isNotImported: isNotImported,

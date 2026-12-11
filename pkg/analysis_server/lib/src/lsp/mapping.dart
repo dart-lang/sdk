@@ -42,10 +42,6 @@ import 'package:path/path.dart' as path;
 
 const languageSourceName = 'dart';
 
-/// The multiplier applied to [PreciseRelevance] scores before converting them
-/// to integer `sortText` strings, preserving 3 decimal places of precision.
-const _sortTextScale = 1000;
-
 /// A regex used for splitting the display text in a completion so that
 /// filterText only includes the symbol name and not any additional text (such
 /// as parens, ` => `). Match `=>` but not `==` (which may appear in overrides).
@@ -70,8 +66,7 @@ final diagnosticTagsForErrorCode = <String, List<lsp.DiagnosticTag>>{
 /// The value to subtract scaled relevance from to get the correct sortText for
 /// a completion item.
 final sortTextMaxValue = int.parse(
-  '9' *
-      PreciseRelevance.maximum.scaleAndRound(_sortTextScale).toString().length,
+  '9' * PreciseRelevance.maximum.toInt().toString().length,
 );
 
 /// Pattern for docComplete text on completion items that can be upgraded to
@@ -970,7 +965,7 @@ ChangeAnnotation? recordEditAnnotation(
 ///       1 -> 9999999 -    1000 -> 9998999
 ///       0 -> 9999999 -       0 -> 9999999
 String relevanceToSortText(PreciseRelevance relevance) =>
-    (sortTextMaxValue - relevance.scaleAndRound(_sortTextScale)).toString();
+    (sortTextMaxValue - relevance.toInt()).toString();
 
 /// Creates a [lsp.SnippetTextEdit] for a set of edits using Linked Edit
 /// Groups.

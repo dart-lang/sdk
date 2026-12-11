@@ -40,9 +40,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -50,15 +56,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }

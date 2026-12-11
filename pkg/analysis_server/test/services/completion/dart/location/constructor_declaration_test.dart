@@ -65,6 +65,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -74,10 +78,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -130,6 +130,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -139,10 +143,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }

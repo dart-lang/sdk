@@ -2152,22 +2152,35 @@ class MapMessageDeserializationCluster : public MessageDeserializationCluster {
   void ReadEdges(MessageDeserializer* d) {
     for (intptr_t id = start_index_; id < stop_index_; id++) {
       MapPtr map = static_cast<MapPtr>(d->Ref(id));
-      map->untag()->set_hash_mask(Smi::New(0));
       map->untag()->set_type_arguments(
           static_cast<TypeArgumentsPtr>(d->ReadRef()));
-      map->untag()->set_data(static_cast<ArrayPtr>(d->ReadRef()));
+      ArrayPtr data = static_cast<ArrayPtr>(d->ReadRef());
+      map->untag()->set_data(data);
       map->untag()->set_used_data(static_cast<SmiPtr>(d->ReadRef()));
       map->untag()->set_deleted_keys(Smi::New(0));
+      map->untag()->set_hash_mask(
+          cid_ == kConstMapCid
+              ? Smi::New(LinkedHashBase::ComputeHashMask(Array::LengthOf(data),
+                                                         /*is_map=*/true))
+              : Smi::New(0));
     }
   }
 
   ObjectPtr PostLoad(MessageDeserializer* d) {
-    if (!is_canonical()) {
-      ASSERT(cid_ == kMapCid);
+    if (cid_ == kMapCid) {
+      ASSERT(!is_canonical());
       return PostLoadLinkedHash(d);
     }
 
     ASSERT(cid_ == kConstMapCid);
+    if (!is_canonical()) {
+      // Non-canonical `_ConstMap` instances can be created at runtime via
+      // `createConstMapFromMapOfDeeplyImmutables` (e.g.,
+      // `HeaderValue.parameters`). Their hash mask was already initialized in
+      // `ReadEdges`, and their index is created lazily on first lookup.
+      return nullptr;
+    }
+
     SafepointMutexLocker ml(
         d->isolate_group()->constant_canonicalization_mutex());
     Map& instance = Map::Handle(d->zone());
@@ -2250,23 +2263,36 @@ class SetMessageDeserializationCluster : public MessageDeserializationCluster {
 
   void ReadEdges(MessageDeserializer* d) {
     for (intptr_t id = start_index_; id < stop_index_; id++) {
-      SetPtr map = static_cast<SetPtr>(d->Ref(id));
-      map->untag()->set_hash_mask(Smi::New(0));
-      map->untag()->set_type_arguments(
+      SetPtr set = static_cast<SetPtr>(d->Ref(id));
+      set->untag()->set_type_arguments(
           static_cast<TypeArgumentsPtr>(d->ReadRef()));
-      map->untag()->set_data(static_cast<ArrayPtr>(d->ReadRef()));
-      map->untag()->set_used_data(static_cast<SmiPtr>(d->ReadRef()));
-      map->untag()->set_deleted_keys(Smi::New(0));
+      ArrayPtr data = static_cast<ArrayPtr>(d->ReadRef());
+      set->untag()->set_data(data);
+      set->untag()->set_used_data(static_cast<SmiPtr>(d->ReadRef()));
+      set->untag()->set_deleted_keys(Smi::New(0));
+      set->untag()->set_hash_mask(
+          cid_ == kConstSetCid
+              ? Smi::New(LinkedHashBase::ComputeHashMask(Array::LengthOf(data),
+                                                         /*is_map=*/false))
+              : Smi::New(0));
     }
   }
 
   ObjectPtr PostLoad(MessageDeserializer* d) {
-    if (!is_canonical()) {
-      ASSERT(cid_ == kSetCid);
+    if (cid_ == kSetCid) {
+      ASSERT(!is_canonical());
       return PostLoadLinkedHash(d);
     }
 
     ASSERT(cid_ == kConstSetCid);
+    if (!is_canonical()) {
+      // `_ConstSet` instances are currently always canonical, but skip
+      // `PostLoadLinkedHash` defensively to match
+      // `MapMessageDeserializationCluster` and avoid mutating an immutable set
+      // if non-canonical `_ConstSet` instances are ever created at runtime.
+      return nullptr;
+    }
+
     SafepointMutexLocker ml(
         d->isolate_group()->constant_canonicalization_mutex());
     Set& instance = Set::Handle(d->zone());

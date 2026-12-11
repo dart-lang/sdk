@@ -136,19 +136,19 @@ void f() {foo(() ^}}
 suggestions
   const
     kind: keyword
+  false
+    kind: keyword
+  true
+    kind: keyword
+  null
+    kind: keyword
   async
     kind: keyword
   async*
     kind: keyword
-  false
-    kind: keyword
-  null
-    kind: keyword
   switch
     kind: keyword
   sync*
-    kind: keyword
-  true
     kind: keyword
 ''');
   }

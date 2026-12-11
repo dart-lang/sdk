@@ -9,11 +9,13 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
+import '../extensions.dart';
 import '../util/ascii_utils.dart';
 
 const _desc = r'Specify type annotations.';
@@ -42,7 +44,8 @@ class AlwaysSpecifyTypes extends MultiAnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    var visitor = _Visitor(this);
+    var visitor = _Visitor(this, context);
+    registry.addAnnotation(this, visitor);
     registry.addDeclaredIdentifier(this, visitor);
     registry.addListLiteral(this, visitor);
     registry.addSetOrMapLiteral(this, visitor);
@@ -53,7 +56,8 @@ class AlwaysSpecifyTypes extends MultiAnalysisRule {
   }
 }
 
-class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
+class _Visitor(final MultiAnalysisRule rule, final RuleContext context)
+    extends SimpleAstVisitor<void> {
   void checkLiteral(TypedLiteral literal) {
     if (literal.typeArguments == null) {
       rule.reportAtToken(
@@ -61,6 +65,41 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
         diagnosticCode: diag.alwaysSpecifyTypesAddType,
       );
     }
+  }
+
+  @override
+  void visitAnnotation(Annotation node) {
+    // The type as written, a class or a type alias of one, as in
+    // `visitNamedType`, also when the constructor isn't resolved.
+    var type = node.writtenType;
+    if (type == null) return;
+
+    // Type arguments of the type follow it, as in `@C<int>.named()`. In
+    // `@C.named<int>()` they follow the constructor name, which is an error,
+    // and the type has none.
+    var typeArguments = node.typeArguments;
+    if (typeArguments != null) {
+      if (typeArguments.beginToken.previous == type.endToken) return;
+    }
+
+    TypeParameterizedElement? element = switch (type.element) {
+      InterfaceElement element => element,
+      TypeAliasElement element
+          when _isInterfaceTypeAlias(
+            element,
+            isInvocation: node.arguments != null,
+          ) =>
+        element,
+      _ => null,
+    };
+    if (element == null) return;
+    if (element.typeParameters.isEmpty) return;
+    if (element.metadata.hasOptionalTypeArgs) return;
+
+    rule.reportAtSourceRange(
+      node.invokedTypeRange,
+      diagnosticCode: diag.alwaysSpecifyTypesAddType,
+    );
   }
 
   @override
@@ -245,5 +284,25 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
       }
     }
     return types;
+  }
+
+  /// Whether [element] is a type alias of an interface type, in an
+  /// annotation that is an invocation of a constructor through [element], or,
+  /// without arguments, a type literal of [element].
+  ///
+  /// A constructor is invoked through the aliased type as written, so not for
+  /// `@A()` with `typedef A<T extends int> = T`. But the type literal `@A` is
+  /// the type alias instantiated to bounds, `int`. And the type literal `@F`
+  /// with `typedef F<T> = List<F<T>>`, which refers to itself, is `dynamic`.
+  bool _isInterfaceTypeAlias(
+    TypeAliasElement element, {
+    required bool isInvocation,
+  }) {
+    if (isInvocation) return element.aliasedType is InterfaceType;
+    var type = context.typeSystem.instantiateTypeAliasToBounds(
+      element: element,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
+    return type is InterfaceType;
   }
 }

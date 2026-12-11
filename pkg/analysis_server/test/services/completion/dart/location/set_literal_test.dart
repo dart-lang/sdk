@@ -29,9 +29,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -52,9 +52,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -75,9 +75,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -98,9 +98,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword

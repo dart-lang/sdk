@@ -311,6 +311,8 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
 #if !defined(DART_PRECOMPILED_RUNTIME)
       cached_class_table_bases_(nullptr),
       cached_class_table_bases_ta_(nullptr),
+      cached_class_table_interfaces_(nullptr),
+      cached_class_table_interfaces_ta_(nullptr),
 #endif
       class_table_allocator_(),
       embedder_data_(embedder_data),
@@ -389,6 +391,8 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
 #if !defined(DART_PRECOMPILED_RUNTIME)
   cached_class_table_bases_.store(class_table_->bases());
   cached_class_table_bases_ta_.store(class_table_->bases_ta());
+  cached_class_table_interfaces_.store(class_table_->interfaces());
+  cached_class_table_interfaces_ta_.store(class_table_->interfaces_ta());
 #endif
   memset(&native_assets_api_, 0, sizeof(NativeAssetsApi));
 
@@ -3973,6 +3977,8 @@ void IsolateGroup::CloneClassTableForReload() {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   set_cached_class_table_bases(nullptr);
   set_cached_class_table_bases_ta(nullptr);
+  set_cached_class_table_interfaces(nullptr);
+  set_cached_class_table_interfaces_ta(nullptr);
 #endif
 }
 
@@ -3984,6 +3990,8 @@ void IsolateGroup::RestoreOriginalClassTable() {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   set_cached_class_table_bases(class_table_->bases());
   set_cached_class_table_bases_ta(class_table_->bases_ta());
+  set_cached_class_table_interfaces(class_table_->interfaces());
+  set_cached_class_table_interfaces_ta(class_table_->interfaces_ta());
 #endif
 }
 
@@ -3995,6 +4003,8 @@ void IsolateGroup::DropOriginalClassTable() {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   set_cached_class_table_bases(class_table_->bases());
   set_cached_class_table_bases_ta(class_table_->bases_ta());
+  set_cached_class_table_interfaces(class_table_->interfaces());
+  set_cached_class_table_interfaces_ta(class_table_->interfaces_ta());
 #endif
 }
 #endif

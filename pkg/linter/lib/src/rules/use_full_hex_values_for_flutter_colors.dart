@@ -34,6 +34,7 @@ class UseFullHexValuesForFlutterColors extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addAnnotation(this, visitor);
     registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
@@ -41,6 +42,14 @@ class UseFullHexValuesForFlutterColors extends AnalysisRule {
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   static final _underscoresPattern = RegExp('_+');
+
+  @override
+  void visitAnnotation(Annotation node) {
+    var arguments = node.arguments;
+    if (arguments == null) return;
+
+    _check(node.invokedConstructor, arguments);
+  }
 
   @override
   void visitDotShorthandConstructorInvocation(

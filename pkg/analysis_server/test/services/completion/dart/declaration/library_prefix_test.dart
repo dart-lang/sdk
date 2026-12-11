@@ -108,10 +108,10 @@ suggestions
     kind: topLevelVariable
   D2
     kind: functionInvocation
-  g0
-    kind: prefix
   g0.G
     kind: constructorInvocation
+  g0
+    kind: prefix
   D1
     kind: functionInvocation
     deprecated: true

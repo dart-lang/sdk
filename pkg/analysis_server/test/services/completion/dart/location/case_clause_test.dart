@@ -251,11 +251,19 @@ suggestions
     kind: keyword
   var
     kind: keyword
+  for
+    kind: keyword
+  switch
+    kind: keyword
+  try
+    kind: keyword
   assert
     kind: keyword
-  case
-    kind: keyword
   const
+    kind: keyword
+  void
+    kind: keyword
+  case
     kind: keyword
   default:
     kind: keyword
@@ -265,19 +273,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  for
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
   true
-    kind: keyword
-  try
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword
@@ -330,11 +330,19 @@ suggestions
     kind: keyword
   var
     kind: keyword
+  for
+    kind: keyword
+  switch
+    kind: keyword
+  try
+    kind: keyword
   assert
     kind: keyword
-  case
-    kind: keyword
   const
+    kind: keyword
+  void
+    kind: keyword
+  case
     kind: keyword
   default:
     kind: keyword
@@ -344,23 +352,15 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  for
-    kind: keyword
   late
     kind: keyword
   null
     kind: keyword
   super
     kind: keyword
-  switch
-    kind: keyword
   this
     kind: keyword
   true
-    kind: keyword
-  try
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword

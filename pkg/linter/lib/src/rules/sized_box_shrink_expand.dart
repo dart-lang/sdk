@@ -8,9 +8,11 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:analyzer/source/source_range.dart';
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
+import '../extensions.dart';
 import '../util/flutter_utils.dart';
 
 class SizedBoxShrinkExpand extends AnalysisRule {
@@ -30,6 +32,7 @@ class SizedBoxShrinkExpand extends AnalysisRule {
   ) {
     var visitor = _Visitor(this);
 
+    registry.addAnnotation(this, visitor);
     registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
   }
@@ -37,35 +40,56 @@ class SizedBoxShrinkExpand extends AnalysisRule {
 
 class _Visitor(final SizedBoxShrinkExpand rule) extends SimpleAstVisitor<void> {
   @override
+  void visitAnnotation(Annotation node) {
+    var constructor = node.invokedConstructor;
+    if (constructor == null) return;
+
+    var arguments = node.arguments;
+    if (arguments == null) return;
+
+    _check(
+      constructor.enclosingElement.isExactlySizedBox,
+      node.invokedConstructorName?.name ?? 'new',
+      arguments,
+      node.invokedConstructorRange,
+    );
+  }
+
+  @override
   void visitDotShorthandConstructorInvocation(
     DotShorthandConstructorInvocation node,
   ) {
     var constructorName = node.constructorName;
-    _check(node, constructorName.name, node.argumentList, constructorName);
+    _check(
+      node.isWidgetTypeSizedBox,
+      constructorName.name,
+      node.argumentList,
+      constructorName.sourceRange,
+    );
   }
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     var constructorName = node.constructorName;
     _check(
-      node,
+      node.isWidgetTypeSizedBox,
       constructorName.name?.name ?? 'new',
       node.argumentList,
-      constructorName,
+      constructorName.sourceRange,
     );
   }
 
-  /// Reports [constructorName] if [node] invokes the unnamed `SizedBox`
-  /// constructor, named [name], with arguments that `shrink` or `expand`
-  /// replace.
+  /// Reports [constructorRange] if [isSizedBox], the invoked constructor is
+  /// the unnamed one, named [name], and it has arguments that `shrink` or
+  /// `expand` replace.
   void _check(
-    Expression node,
+    bool isSizedBox,
     String name,
     ArgumentList argumentList,
-    AstNode constructorName,
+    SourceRange constructorRange,
   ) {
     // Only interested in the default constructor for the SizedBox widget
-    if (!node.isWidgetTypeSizedBox || name != 'new') {
+    if (!isSizedBox || name != 'new') {
       return;
     }
 
@@ -75,10 +99,10 @@ class _Visitor(final SizedBoxShrinkExpand rule) extends SimpleAstVisitor<void> {
     }
 
     if (data.width == 0 && data.height == 0) {
-      rule.reportAtNode(constructorName, arguments: ['shrink']);
+      rule.reportAtSourceRange(constructorRange, arguments: ['shrink']);
     } else if (data.width == double.infinity &&
         data.height == double.infinity) {
-      rule.reportAtNode(constructorName, arguments: ['expand']);
+      rule.reportAtSourceRange(constructorRange, arguments: ['expand']);
     }
   }
 

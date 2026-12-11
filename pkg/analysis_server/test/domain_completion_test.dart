@@ -436,15 +436,16 @@ void f(B b) {
     // The fact that `b.dart` is imported, and `a.dart` is not, does not affect
     // the order of suggestions added with an expression prefix. We are not
     // going to import anything, so this does not matter.
+    // foo02 comes first because it has a lower distance (it's in the subclass).
     assertResponseText(response, r'''
 replacement
   left: 4
 suggestions
-  foo01
+  foo02
     kind: methodInvocation
     isNotImported: null
     libraryUri: null
-  foo02
+  foo01
     kind: methodInvocation
     isNotImported: null
     libraryUri: null
@@ -2063,12 +2064,12 @@ suggestions
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 507
+    relevance: 507167
   fooAB
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 507
+    relevance: 507167
 ''');
   }
 
@@ -2096,12 +2097,12 @@ suggestions
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 557
+    relevance: 557806
   foo01
     kind: topLevelVariable
     isNotImported: null
     libraryUri: null
-    relevance: 509
+    relevance: 509472
 ''');
   }
 

@@ -2022,6 +2022,7 @@ final class AssertInitializerImpl extends ConstructorInitializerImpl
 
 /// An assertion, either in a block or in the initializer list of a constructor.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class Assertion implements AstNode {
   /// The token representing the `assert` keyword.
   Token get assertKeyword;
@@ -9306,6 +9307,7 @@ base mixin CollectionElementImpl on AstNodeImpl implements CollectionElement {
 ///         [HideCombinator]
 ///       | [ShowCombinator]
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class Combinator implements AstNode {
   /// The `hide` or `show` keyword specifying what kind of processing is to be
   /// done on the names.
@@ -23848,6 +23850,7 @@ final class ForElementImpl extends AstNodeImpl
 
 /// A for or for-each statement or collection element.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class ForLoop<Body extends AstNode> implements AstNode {
   /// The token representing the `await` keyword, or `null` if there's no
   /// `await` keyword.
@@ -42538,6 +42541,7 @@ sealed class NameExpressionImpl extends ExpressionImpl
 ///         [ExportDirective]
 ///       | [ImportDirective]
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class NamespaceDirective implements UriBasedDirective {
   /// The combinators used to control how names are imported or exported.
   NodeList<Combinator> get combinators;

@@ -13,6 +13,7 @@ import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
+import '../extensions.dart';
 
 const _desc = r"Don't assign to `void`.";
 
@@ -28,6 +29,7 @@ class VoidChecks extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addAnnotation(this, visitor);
     registry.addAssignedVariablePattern(this, visitor);
     registry.addAssignmentExpression(this, visitor);
     registry.addDotShorthandConstructorInvocation(this, visitor);
@@ -63,6 +65,15 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       return true;
     }
     return false;
+  }
+
+  @override
+  void visitAnnotation(Annotation node) {
+    var arguments = node.arguments;
+    var parameters = node.invokedConstructor?.formalParameters;
+    if (arguments != null && parameters != null) {
+      _checkArgs(arguments.arguments, parameters);
+    }
   }
 
   @override

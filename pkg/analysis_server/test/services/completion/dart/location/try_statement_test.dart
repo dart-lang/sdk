@@ -29,11 +29,11 @@ replacement
 suggestions
   catch
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   dynamic
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -48,11 +48,11 @@ replacement
 suggestions
   catch
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   dynamic
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -77,9 +77,15 @@ suggestions
     kind: keyword
   try
     kind: keyword
+  var
+    kind: keyword
   for
     kind: keyword
-  var
+  throw
+    kind: keyword
+  void
+    kind: keyword
+  switch
     kind: keyword
   assert
     kind: keyword
@@ -95,13 +101,7 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
-  throw
-    kind: keyword
   true
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword
@@ -130,9 +130,15 @@ suggestions
     kind: keyword
   try
     kind: keyword
+  var
+    kind: keyword
   for
     kind: keyword
-  var
+  throw
+    kind: keyword
+  void
+    kind: keyword
+  switch
     kind: keyword
   assert
     kind: keyword
@@ -148,13 +154,7 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
-  throw
-    kind: keyword
   true
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword
@@ -181,9 +181,15 @@ suggestions
     kind: keyword
   try
     kind: keyword
+  var
+    kind: keyword
   for
     kind: keyword
-  var
+  throw
+    kind: keyword
+  void
+    kind: keyword
+  switch
     kind: keyword
   assert
     kind: keyword
@@ -199,13 +205,7 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
-  throw
-    kind: keyword
   true
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword
@@ -232,9 +232,15 @@ suggestions
     kind: keyword
   try
     kind: keyword
+  var
+    kind: keyword
   for
     kind: keyword
-  var
+  throw
+    kind: keyword
+  void
+    kind: keyword
+  switch
     kind: keyword
   assert
     kind: keyword
@@ -250,13 +256,7 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
-  throw
-    kind: keyword
   true
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword
@@ -283,9 +283,15 @@ suggestions
     kind: keyword
   try
     kind: keyword
+  var
+    kind: keyword
   for
     kind: keyword
-  var
+  throw
+    kind: keyword
+  void
+    kind: keyword
+  switch
     kind: keyword
   assert
     kind: keyword
@@ -301,13 +307,7 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
-  throw
-    kind: keyword
   true
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword
@@ -335,9 +335,15 @@ suggestions
     kind: keyword
   try
     kind: keyword
+  var
+    kind: keyword
   for
     kind: keyword
-  var
+  throw
+    kind: keyword
+  void
+    kind: keyword
+  switch
     kind: keyword
   assert
     kind: keyword
@@ -353,13 +359,7 @@ suggestions
     kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
-  throw
-    kind: keyword
   true
-    kind: keyword
-  void
     kind: keyword
   while
     kind: keyword
@@ -551,9 +551,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -561,15 +567,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }

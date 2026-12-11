@@ -40,16 +40,16 @@ replacement
 suggestions
   v03
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v04
     kind: localVariable
-    relevance: 569
+    relevance: 569036
   v02
     kind: localVariable
-    relevance: 563
+    relevance: 563869
   v01
     kind: parameter
-    relevance: 545
+    relevance: 545801
 ''');
   }
 
@@ -66,10 +66,10 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 601
+    relevance: 601111
   v01
     kind: parameter
-    relevance: 574
+    relevance: 574961
 ''');
   }
 
@@ -86,13 +86,13 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 601
+    relevance: 601111
   v03
     kind: localVariable
-    relevance: 594
+    relevance: 594875
   v01
     kind: parameter
-    relevance: 569
+    relevance: 569926
 ''');
   }
 
@@ -116,13 +116,13 @@ replacement
 suggestions
   v02
     kind: parameter
-    relevance: 561
+    relevance: 561000
   v01
     kind: class
-    relevance: 509
+    relevance: 509833
   v01
     kind: constructorInvocation
-    relevance: 500
+    relevance: 500611
 ''');
   }
 
@@ -146,10 +146,10 @@ replacement
 suggestions
   v02
     kind: parameter
-    relevance: 561
+    relevance: 561000
   v01
     kind: functionInvocation
-    relevance: 506
+    relevance: 506000
 ''');
   }
 
@@ -169,10 +169,10 @@ replacement
 suggestions
   v02
     kind: parameter
-    relevance: 561
+    relevance: 561000
   v01
     kind: functionInvocation
-    relevance: 506
+    relevance: 506000
 ''');
   }
 
@@ -192,10 +192,10 @@ replacement
 suggestions
   v01
     kind: parameter
-    relevance: 561
+    relevance: 561000
   v02
     kind: parameter
-    relevance: 555
+    relevance: 555392
 ''');
   }
 
@@ -213,10 +213,10 @@ replacement
 suggestions
   v01
     kind: parameter
-    relevance: 561
+    relevance: 561000
   v02
     kind: parameter
-    relevance: 555
+    relevance: 555392
 ''');
   }
 
@@ -237,16 +237,16 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 563
+    relevance: 563869
   v03
     kind: parameter
-    relevance: 561
+    relevance: 561000
   v04
     kind: parameter
-    relevance: 555
+    relevance: 555392
   v01
     kind: parameter
-    relevance: 545
+    relevance: 545801
 ''');
   }
 
@@ -266,10 +266,10 @@ replacement
 suggestions
   v01
     kind: parameter
-    relevance: 561
+    relevance: 561000
   v02
     kind: parameter
-    relevance: 555
+    relevance: 555392
 ''');
   }
 
@@ -288,10 +288,10 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v01
     kind: parameter
-    relevance: 555
+    relevance: 555392
 ''');
   }
 
@@ -310,13 +310,13 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v03
     kind: localVariable
-    relevance: 569
+    relevance: 569036
   v01
     kind: parameter
-    relevance: 550
+    relevance: 550344
 ''');
   }
 
@@ -335,13 +335,13 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v03
     kind: localVariable
-    relevance: 569
+    relevance: 569036
   v01
     kind: parameter
-    relevance: 550
+    relevance: 550344
 ''');
   }
 
@@ -360,10 +360,10 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v01
     kind: parameter
-    relevance: 555
+    relevance: 555392
 ''');
   }
 
@@ -385,10 +385,10 @@ replacement
 suggestions
   f02
     kind: functionInvocation
-    relevance: 562
+    relevance: 562111
   f01
     kind: functionInvocation
-    relevance: 506
+    relevance: 506000
 ''');
   }
 
@@ -410,13 +410,13 @@ replacement
 suggestions
   f02
     kind: functionInvocation
-    relevance: 562
+    relevance: 562111
   f01
     kind: functionInvocation
-    relevance: 556
+    relevance: 556500
   f00
     kind: functionInvocation
-    relevance: 551
+    relevance: 551450
 ''');
   }
 
@@ -436,10 +436,10 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v01
     kind: parameter
-    relevance: 555
+    relevance: 555392
 ''');
   }
 
@@ -465,13 +465,13 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v01
     kind: class
-    relevance: 509
+    relevance: 509833
   v01
     kind: constructorInvocation
-    relevance: 500
+    relevance: 500611
 ''');
   }
 
@@ -497,10 +497,10 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 574
+    relevance: 574778
   v01
     kind: functionInvocation
-    relevance: 506
+    relevance: 506000
 ''');
   }
 
@@ -523,13 +523,13 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 601
+    relevance: 601111
   v01
     kind: localVariable
-    relevance: 595
+    relevance: 595075
   v00
     kind: localVariable
-    relevance: 589
+    relevance: 589642
 ''');
   }
 
@@ -549,10 +549,10 @@ replacement
 suggestions
   v02
     kind: localVariable
-    relevance: 586
+    relevance: 586500
   v01
     kind: parameter
-    relevance: 555
+    relevance: 555550
 ''');
   }
 }
