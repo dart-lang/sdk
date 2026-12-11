@@ -58,6 +58,13 @@
   replace it where an `A` is required.
 - update `use_enums` to no longer report classes whose constructor is invoked
   in an annotation, such as `@C()`.
+- update `unnecessary_null_aware_operator_on_extension_on_nullable` to no
+  longer report the `..` of a later section of a null-aware cascade, or the
+  `?..` of a cascade with a section that doesn't use an extension on the
+  nullable type, e.g. `i?..foo()..abs()`, or a null-aware access in the value
+  assigned to an extension setter, e.g. `i.foo = s?.length`, and to report an
+  increment or decrement, e.g. `i?[0]++`, and a getter used as the value of an
+  assignment, e.g. `j = i?.foo`.
 
 # 3.13.0
 
