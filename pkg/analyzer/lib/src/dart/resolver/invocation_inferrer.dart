@@ -484,49 +484,6 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
   }
 }
 
-/// Specialization of [InvocationInferrer] for performing type inference on AST
-/// nodes derived from [InvocationExpression].
-abstract class InvocationExpressionInferrer<
-  Node extends InvocationExpressionImpl
->
-    extends FullInvocationInferrer<Node> {
-  new _({
-    required super.typeAnalyzer,
-    required super.node,
-    required super.argumentList,
-    required super.contextType,
-    required super.whyNotPromotedArguments,
-    required super.target,
-  }) : super._();
-
-  @override
-  Expression get _errorEntity => node.function;
-
-  @override
-  TypeArgumentListImpl? get _typeArguments => node.typeArguments;
-
-  @override
-  void _reportInferenceFailure() {
-    if (node.parent2 is AsExpression) {
-      return;
-    }
-    reportExpressionInferenceFailure(
-      typeAnalyzer.diagnosticReporter,
-      node.function,
-    );
-  }
-
-  @override
-  List<FormalParameterElement>? _storeResult(
-    List<TypeImpl>? typeArgumentTypes,
-    FunctionTypeImpl? invokeType,
-  ) {
-    node.typeArgumentTypes = typeArgumentTypes;
-    node.staticInvokeType = invokeType ?? DynamicTypeImpl.instance;
-    return super._storeResult(typeArgumentTypes, invokeType);
-  }
-}
-
 /// Base class containing functionality for performing type inference on AST
 /// nodes that invoke a method, function, or constructor.
 ///

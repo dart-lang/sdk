@@ -67,9 +67,6 @@ class _InferredTypeArgumentsDataExtractor
     } else if (node is FunctionInvocation) {
       typeArguments = node.typeArguments;
       typeArgumentTypes = (node as FunctionInvocationImpl).typeArgumentTypes!;
-    } else if (node is InvocationExpression) {
-      typeArguments = node.typeArguments;
-      typeArgumentTypes = node.typeArgumentTypes!;
     } else if (node is TypedLiteral) {
       typeArguments = node.typeArguments;
       typeArgumentTypes = (node.staticType as InterfaceType).typeArguments;
