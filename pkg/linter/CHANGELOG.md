@@ -44,6 +44,13 @@
   reference, e.g. `C.named`, like in other constructor invocations.
 - update `sort_child_properties_last` to also check annotations that create a
   widget.
+- update `use_named_constants` to no longer match values that aren't fully
+  known, e.g. `A(bool.fromEnvironment('dart.library.js_interop'))`, which is
+  equal to any other such value, or a list with an `if` element whose
+  condition isn't known, which is equal to an empty list, and to no longer
+  suggest a constant whose declared type isn't the type of the invocation,
+  e.g. `static const Object zero = A(0)` for `const A(0)`, which can't
+  replace it where an `A` is required.
 
 # 3.13.0
 

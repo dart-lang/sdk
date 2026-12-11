@@ -10,6 +10,8 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dart/ast/ast.dart'; // ignore: implementation_imports
+import 'package:analyzer/src/dart/constant/has_invalid_type.dart'; // ignore: implementation_imports
+import 'package:analyzer/src/dart/constant/value.dart'; // ignore: implementation_imports
 import 'package:analyzer/src/dart/element/element.dart'; // ignore: implementation_imports
 import 'package:analyzer/src/dart/element/type.dart' // ignore: implementation_imports
     show InvalidTypeImpl, TypeParameterTypeImpl;
@@ -332,6 +334,51 @@ extension ConstructorElementExtension on ConstructorElement {
       library.name == uri &&
       enclosingElement.name == className &&
       name == constructorName;
+}
+
+extension DartObjectExtension on DartObject {
+  /// Whether the value of this object, and of every object that it contains,
+  /// is known.
+  ///
+  /// An object with an unknown value, such as
+  /// `bool.fromEnvironment('dart.library.js_interop')`, is equal to another
+  /// object with an unknown value of the same type. The value of an invalid
+  /// object isn't known either: the placeholder for an unresolved name, as in
+  /// `A(undefined)`, is equal to any other such placeholder, and to `null`,
+  /// and a type literal with an unresolved type, as in `A(List<Undefined>)`,
+  /// is equal to any other such type literal.
+  bool get hasFullyKnownValue {
+    // A worklist, because constants can be nested deeper than the stack, and
+    // each object is visited once, because constants can share objects, as
+    // in `[a, a]`. By identity, because an unknown value is equal to others.
+    var visited = Set<DartObject>.identity();
+    var pending = <DartObject>[this];
+    while (pending.isNotEmpty) {
+      var object = pending.removeLast();
+      if (!visited.add(object)) continue;
+      if (!object.hasKnownValue) return false;
+      if (object is DartObjectImpl && object.isInvalid) return false;
+      switch (object) {
+        case DartObjectImpl(state: TypeState(:var type?)):
+          if (hasInvalidType(type)) return false;
+        case DartObjectImpl(state: GenericState(:var fields)):
+          pending.addAll(fields.values);
+        case DartObjectImpl(state: ListState(:var elements)):
+          pending.addAll(elements);
+        case DartObjectImpl(state: MapState(:var entries)):
+          pending.addAll(entries.keys);
+          pending.addAll(entries.values);
+        case DartObjectImpl(
+          state: RecordState(:var positionalFields, :var namedFields),
+        ):
+          pending.addAll(positionalFields);
+          pending.addAll(namedFields.values);
+        case DartObjectImpl(state: SetState(:var elements)):
+          pending.addAll(elements);
+      }
+    }
+    return true;
+  }
 }
 
 extension DartTypeExtension on DartType? {
