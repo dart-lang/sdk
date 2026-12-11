@@ -136,6 +136,9 @@ FutureOr<Handler> defaultHandler({
     return devtoolsStaticAssetHandler(request);
   }
 
+  // TODO(nshahan): Also accept `DartRuntimeServiceOptions.allowedExternalUris`
+  // and `allowedOrigins`. The `api/*` check below only accepts loopback and
+  // these URIs, so requests that come through a reverse proxy get a 403.
   List<Uri> allowedUris() => <Uri>[?serviceUriGetter?.call(), ?serverUri];
 
   // Support DevTools client-server interface via SSE.

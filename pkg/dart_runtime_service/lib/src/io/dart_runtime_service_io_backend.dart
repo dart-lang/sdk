@@ -50,6 +50,13 @@ mixin DartRuntimeServiceIoBackend<IM extends IsolateManager>
     required DartRuntimeServiceOptions config,
     required Logger logger,
   }) async {
+    if (!config.disableOriginCheck) {
+      // Checked here, not in [_handlers]. An error thrown inside the
+      // [runZonedGuarded] call below never reaches the caller of
+      // [startServer].
+      _checkHttpOrigins(config.allowedExternalUris, 'allowedExternalUris');
+      _checkHttpOrigins(config.allowedOrigins, 'allowedOrigins');
+    }
     final hostStr = config.host ?? InternetAddress.loopbackIPv4.host;
     var parsedHost = InternetAddress.tryParse(hostStr);
     final boundByName = parsedHost == null;
@@ -161,10 +168,18 @@ mixin DartRuntimeServiceIoBackend<IM extends IsolateManager>
     if (!config.disableOriginCheck) {
       logger.info('Origin and Host checks are enabled.');
       pipeline = pipeline.addMiddleware(
-        hostCheckMiddleware(frontend: frontend, boundAddress: boundAddress),
+        hostCheckMiddleware(
+          frontend: frontend,
+          boundAddress: boundAddress,
+          allowedExternalUris: config.allowedExternalUris,
+        ),
       );
       pipeline = pipeline.addMiddleware(
-        originCheckMiddleware(frontend: frontend, boundAddress: boundAddress),
+        originCheckMiddleware(
+          frontend: frontend,
+          boundAddress: boundAddress,
+          allowedOrigins: config.allowedOrigins,
+        ),
       );
     }
 
@@ -180,7 +195,12 @@ mixin DartRuntimeServiceIoBackend<IM extends IsolateManager>
           clientManager: clientManager,
           originCheck: config.disableOriginCheck
               ? (_) => true
-              : (origin) => isAllowedOrigin(origin, frontend, boundAddress),
+              : (origin) => isAllowedOrigin(
+                  origin,
+                  frontend,
+                  boundAddress,
+                  allowedOrigins: config.allowedOrigins,
+                ),
           sseHandlerPath: config.sseHandlerPath!,
         ),
       );
@@ -198,5 +218,17 @@ mixin DartRuntimeServiceIoBackend<IM extends IsolateManager>
 
     logger.info('Shelf handlers generated.');
     return pipeline.addHandler(handlerCascade.handler);
+  }
+}
+
+/// Throws an [ArgumentError] if an entry of [uris] does not satisfy
+/// [DartRuntimeServiceOptions.isHttpOrigin].
+///
+/// [name] is the name of the option that holds [uris].
+void _checkHttpOrigins(Set<Uri> uris, String name) {
+  for (final uri in uris) {
+    if (!DartRuntimeServiceOptions.isHttpOrigin(uri)) {
+      throw ArgumentError.value(uri, name, 'Expected http(s)://host[:port]');
+    }
   }
 }
