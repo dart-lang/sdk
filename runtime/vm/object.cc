@@ -25715,21 +25715,19 @@ const char* Map::ToCString() const {
       Length());
 }
 
+intptr_t LinkedHashBase::ComputeHashMask(intptr_t data_length, bool is_map) {
+  const intptr_t rounded_length = Utils::RoundUpToPowerOfTwo(data_length);
+  const intptr_t index_size_mult = is_map ? 1 : 2;
+  const intptr_t index_size = Utils::Maximum(LinkedHashBase::kInitialIndexSize,
+                                             rounded_length * index_size_mult);
+  ASSERT(Utils::IsPowerOfTwo(index_size));
+  return IndexSizeToHashMask(index_size);
+}
+
 void LinkedHashBase::ComputeAndSetHashMask() const {
   ASSERT(IsImmutable());
   ASSERT_EQUAL(Smi::Value(deleted_keys()), 0);
-  Thread* const thread = Thread::Current();
-  Zone* const zone = thread->zone();
-
-  const auto& data_array = Array::Handle(zone, data());
-  const intptr_t data_length = Utils::RoundUpToPowerOfTwo(data_array.Length());
-  const intptr_t index_size_mult = IsMap() ? 1 : 2;
-  const intptr_t index_size = Utils::Maximum(LinkedHashBase::kInitialIndexSize,
-                                             data_length * index_size_mult);
-  ASSERT(Utils::IsPowerOfTwo(index_size));
-
-  const intptr_t hash_mask = IndexSizeToHashMask(index_size);
-  set_hash_mask(hash_mask);
+  set_hash_mask(ComputeHashMask(Array::LengthOf(data()), IsMap()));
 }
 
 bool LinkedHashBase::CanonicalizeEquals(const Instance& other) const {

@@ -487,6 +487,7 @@ dart/generated/*: SkipSlow
 [ $runtime == dart_precompiled || $runtime == vm && $simulator ]
 dart/data_uri_spawn_test: SkipByDesign # Isolate.spawnUri
 dart/finalizer/finalizer_isolate_groups_run_gc_test: SkipByDesign # uses spawnUri.
+dart/isolates/regress_65235_test: SkipByDesign # uses spawnUri
 dart/isolates/send_object_to_spawn_uri_isolate_test: SkipByDesign # uses spawnUri
 dart/issue32950_test: SkipByDesign # uses spawnUri.
 

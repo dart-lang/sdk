@@ -12604,6 +12604,7 @@ class LinkedHashBase : public Instance {
   // We do not compute the indices in the VM, but we do precompute the hash
   // mask to avoid a load acquire barrier on reading the combination of index
   // and hash mask.
+  static intptr_t ComputeHashMask(intptr_t data_length, bool is_map);
   void ComputeAndSetHashMask() const;
 
   virtual bool CanonicalizeEquals(const Instance& other) const;
