@@ -6267,9 +6267,23 @@ TEST_CASE(DartAPI_NegativeNativeFieldAccess) {
 
 TEST_CASE(DartAPI_GetStaticField_RunsInitializer) {
   const char* kScriptChars =
-      "class TestClass  {\n"
+      "int topInitCount = 0;\n"
+      "int classInitCount = 0;\n"
+      "class Box {\n"
+      "  final int value;\n"
+      "  const Box(this.value);\n"
+      "}\n"
+      "const Box topConst = Box(100);\n"
+      "int topLazy = () { topInitCount++; return 200; }();\n"
+      "int topThrows = () { throw 'top boom'; }();\n"
+      "late int topLateUninit;\n"
+      "class TestClass {\n"
       "  static const int fld1 = 7;\n"
       "  static int fld2 = 11;\n"
+      "  static const Box fldConst = Box(42);\n"
+      "  static int fldLazy = () { classInitCount++; return 99; }();\n"
+      "  static int fldThrows = () { throw 'class boom'; }();\n"
+      "  static late int fldLateUninit;\n"
       "  static void testMain() {\n"
       "  }\n"
       "}\n";
@@ -6285,7 +6299,7 @@ TEST_CASE(DartAPI_GetStaticField_RunsInitializer) {
   result = Dart_Invoke(type, NewString("testMain"), 0, nullptr);
   EXPECT_VALID(result);
 
-  // For uninitialized fields, the getter is returned
+  // For uninitialized fields, the getter initializes and returns the value.
   result = Dart_GetField(type, NewString("fld1"));
   EXPECT_VALID(result);
   int64_t value = 0;
@@ -6306,6 +6320,83 @@ TEST_CASE(DartAPI_GetStaticField_RunsInitializer) {
   EXPECT_VALID(result);
   result = Dart_IntegerToInt64(result, &value);
   EXPECT_EQ(13, value);
+
+  // Non-trivial static const field.
+  result = Dart_GetField(type, NewString("fldConst"));
+  EXPECT_VALID(result);
+  result = Dart_GetField(result, NewString("value"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(42, value);
+
+  // Static field with non-trivial lazy initializer runs only once.
+  result = Dart_GetField(type, NewString("fldLazy"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(99, value);
+  result = Dart_GetField(type, NewString("fldLazy"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(99, value);
+  result = Dart_GetField(lib, NewString("classInitCount"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(1, value);
+
+  // Static field whose initializer throws returns an unhandled exception.
+  result = Dart_GetField(type, NewString("fldThrows"));
+  EXPECT(Dart_IsUnhandledExceptionError(result));
+  EXPECT_SUBSTRING("class boom", Dart_GetError(result));
+
+  // Uninitialized static late field throws LateInitializationError until set.
+  result = Dart_GetField(type, NewString("fldLateUninit"));
+  EXPECT(Dart_IsUnhandledExceptionError(result));
+  EXPECT_SUBSTRING("LateInitializationError", Dart_GetError(result));
+  EXPECT_VALID(
+      Dart_SetField(type, NewString("fldLateUninit"), Dart_NewInteger(55)));
+  result = Dart_GetField(type, NewString("fldLateUninit"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(55, value);
+
+  // Non-trivial top-level const field.
+  result = Dart_GetField(lib, NewString("topConst"));
+  EXPECT_VALID(result);
+  result = Dart_GetField(result, NewString("value"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(100, value);
+
+  // Top-level field with non-trivial lazy initializer runs only once.
+  result = Dart_GetField(lib, NewString("topLazy"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(200, value);
+  result = Dart_GetField(lib, NewString("topLazy"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(200, value);
+  result = Dart_GetField(lib, NewString("topInitCount"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(1, value);
+
+  // Top-level field whose initializer throws returns an unhandled exception.
+  result = Dart_GetField(lib, NewString("topThrows"));
+  EXPECT(Dart_IsUnhandledExceptionError(result));
+  EXPECT_SUBSTRING("top boom", Dart_GetError(result));
+
+  // Uninitialized top-level late field throws LateInitializationError until
+  // set.
+  result = Dart_GetField(lib, NewString("topLateUninit"));
+  EXPECT(Dart_IsUnhandledExceptionError(result));
+  EXPECT_SUBSTRING("LateInitializationError", Dart_GetError(result));
+  EXPECT_VALID(
+      Dart_SetField(lib, NewString("topLateUninit"), Dart_NewInteger(66)));
+  result = Dart_GetField(lib, NewString("topLateUninit"));
+  EXPECT_VALID(result);
+  EXPECT_VALID(Dart_IntegerToInt64(result, &value));
+  EXPECT_EQ(66, value);
 }
 
 TEST_CASE(DartAPI_GetField_CheckIsolate) {

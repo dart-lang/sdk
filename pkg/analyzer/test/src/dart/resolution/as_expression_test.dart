@@ -153,4 +153,109 @@ AsExpression
   staticType: double
 ''');
   }
+
+  test_type_annotationInType() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+class A {
+  const A(int _);
+}
+
+void f(Object o) {
+  o as (@A(0) int,);
+}
+''');
+
+    var node = result.findNode.singleAsExpression;
+    assertResolvedNodeText(node, r'''
+AsExpression
+  expression2: UnqualifiedNameExpression
+    name: o
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::o
+      type: Object
+    staticType: Object
+  expression(v1): SimpleIdentifier
+    token: o
+    element: <testLibrary>::@function::f::@formalParameter::o
+    staticType: Object
+  asOperator: as
+  type: RecordTypeAnnotation
+    leftParenthesis: (
+    positionalFields
+      RecordTypeAnnotationPositionalField
+        metadata
+          Annotation
+            atSign: @
+            expression: TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                typeReference: ConstructorTypeReference
+                  name: A
+                  element: <testLibrary>::@class::A
+                  type: A
+                element: <testLibrary>::@class::A::@constructor::new
+              argumentList: ArgumentList
+                leftParenthesis: (
+                arguments2
+                  IntegerLiteral
+                    literal: 0
+                    correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                    staticType: int
+                rightParenthesis: )
+              staticType: A
+            name: SimpleIdentifier
+              token: A
+              element: <testLibrary>::@class::A
+              staticType: null
+            arguments: ArgumentList
+              leftParenthesis: (
+              arguments
+                IntegerLiteral
+                  literal: 0
+                  correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+                  staticType: int
+              rightParenthesis: )
+            element: <testLibrary>::@class::A::@constructor::new
+        type: NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+    rightParenthesis: )
+    type: (int,)
+  staticType: (int,)
+''');
+  }
+
+  test_type_annotationInType_writeInAnnotation() async {
+    // The annotation is invalid, but the write in it is still visited by flow
+    // analysis, after the expression, matching the flow analysis pre-pass.
+    var result = await resolveTestCodeWithDiagnostics('''
+class C {
+  const C(Object? _);
+}
+
+void f(Object o, int? x) {
+  x = 0;
+  o as (@C(x = null) int,);
+//         ^^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+  x;
+}
+''');
+
+    var node = result.findNode.expressionStatement('x;');
+    assertResolvedNodeText(node, r'''
+ExpressionStatement
+  expression2: UnqualifiedNameExpression
+    name: x
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::x
+      type: int?
+    staticType: int?
+  expression(v1): SimpleIdentifier
+    token: x
+    element: <testLibrary>::@function::f::@formalParameter::x
+    staticType: int?
+  semicolon: ;
+''');
+  }
 }

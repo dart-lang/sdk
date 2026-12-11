@@ -4790,38 +4790,12 @@ ObjectPtr Class::InvokeGetter(const String& getter_name,
 
   CHECK_ERROR(EnsureIsFinalized(thread));
 
-  // Note static fields do not have implicit getters.
   const Field& field = Field::Handle(zone, LookupStaticField(getter_name));
-
-  if (field.IsNull() || field.IsUninitialized()) {
-    const String& internal_getter_name =
-        String::Handle(zone, Field::GetterName(getter_name));
-    Function& getter =
-        Function::Handle(zone, LookupStaticFunction(internal_getter_name));
-
-    if (getter.IsNull() || (respect_reflectable && !getter.is_reflectable())) {
+  if (!field.IsNull()) {
+    if (respect_reflectable && !field.is_reflectable()) {
       if (for_invocation) {
-        // LookupStaticFunction(getter_name) has already failed in Invoke().
-        // Instead of throwing an NSM, indicate that no getter was found
-        // by returning a value that cannot be returned by a getter (here,
-        // the sentinel value).
         return Object::sentinel().ptr();
-      } else if (getter.IsNull()) {
-        getter = LookupStaticFunction(getter_name);
-        if (!getter.IsNull()) {
-          if (getter.SafeToClosurize()) {
-            if (check_is_entrypoint) {
-              CHECK_ERROR(
-                  getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
-            }
-            // Looking for a getter but found a regular method: closurize it.
-            const Function& closure_function =
-                Function::Handle(zone, getter.ImplicitClosureFunction());
-            return closure_function.ImplicitStaticClosure();
-          }
-        }
       }
-
       return ThrowNoSuchMethod(AbstractType::Handle(zone, RareType()),
                                getter_name, Object::null_array(),
                                Object::null_array(), InvocationMirror::kStatic,
@@ -4829,18 +4803,52 @@ ObjectPtr Class::InvokeGetter(const String& getter_name,
     }
 
     if (check_is_entrypoint) {
-      CHECK_ERROR(getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+      CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
     }
 
-    // Invoke the getter and return the result.
-    return DartEntry::InvokeFunction(getter, Object::empty_array());
+    CHECK_ERROR(field.InitializeStatic());
+    return field.StaticValue();
+  }
+
+  const String& internal_getter_name =
+      String::Handle(zone, Field::GetterName(getter_name));
+  Function& getter =
+      Function::Handle(zone, LookupStaticFunction(internal_getter_name));
+
+  if (getter.IsNull() || (respect_reflectable && !getter.is_reflectable())) {
+    if (for_invocation) {
+      // LookupStaticFunction(getter_name) has already failed in Invoke().
+      // Instead of throwing an NSM, indicate that no getter was found
+      // by returning a value that cannot be returned by a getter (here,
+      // the sentinel value).
+      return Object::sentinel().ptr();
+    } else if (getter.IsNull()) {
+      getter = LookupStaticFunction(getter_name);
+      if (!getter.IsNull()) {
+        if (getter.SafeToClosurize()) {
+          if (check_is_entrypoint) {
+            CHECK_ERROR(getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+          }
+          // Looking for a getter but found a regular method: closurize it.
+          const Function& closure_function =
+              Function::Handle(zone, getter.ImplicitClosureFunction());
+          return closure_function.ImplicitStaticClosure();
+        }
+      }
+    }
+
+    return ThrowNoSuchMethod(AbstractType::Handle(zone, RareType()),
+                             getter_name, Object::null_array(),
+                             Object::null_array(), InvocationMirror::kStatic,
+                             InvocationMirror::kGetter);
   }
 
   if (check_is_entrypoint) {
-    CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+    CHECK_ERROR(getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
   }
 
-  return field.StaticValue();
+  // Invoke the getter and return the result.
+  return DartEntry::InvokeFunction(getter, Object::empty_array());
 }
 
 ObjectPtr Class::InvokeSetter(const String& setter_name,
@@ -12701,10 +12709,7 @@ bool Field::IsConsistentWith(const Field& other) const {
 }
 
 bool Field::IsUninitialized() const {
-  Thread* thread = Thread::Current();
-  const FieldTable* field_table = thread->isolate()->field_table();
-  const ObjectPtr raw_value = field_table->At(field_id());
-  return raw_value == Object::sentinel().ptr();
+  return StaticValue() == Object::sentinel().ptr();
 }
 
 FunctionPtr Field::EnsureInitializerFunction() const {
@@ -12853,31 +12858,63 @@ ErrorPtr Field::InitializeInstance(const Instance& instance) const {
   return Error::null();
 }
 
+static ErrorPtr CreateLateFieldError(Exceptions::ExceptionType type,
+                                     const String& field_name) {
+  Thread* thread = Thread::Current();
+  Zone* zone = thread->zone();
+  const Array& args = Array::Handle(zone, Array::New(1));
+  args.SetAt(0, field_name);
+  const Object& exception =
+      Object::Handle(zone, Exceptions::Create(type, args));
+  if (exception.IsError()) {
+    return Error::Cast(exception).ptr();
+  }
+  return UnhandledException::New(Instance::Cast(exception),
+                                 StackTrace::Handle(zone));
+}
+
 ErrorPtr Field::InitializeStatic() const {
   ASSERT(IsOriginal());
   ASSERT(is_static());
-  if (StaticValue() == Object::sentinel().ptr()) {
-    ASSERT(is_late());
-    auto& value = Object::Handle();
+  if (StaticValue() != Object::sentinel().ptr()) {
+    return Error::null();
+  }
+  ASSERT(is_late());
+
+  auto initialize = [&]() -> ErrorPtr {
     if (!has_initializer()) {
-      Exceptions::ThrowLateFieldNotInitialized(String::Handle(name()));
-      UNREACHABLE();
+      return CreateLateFieldError(Exceptions::kLateFieldNotInitialized,
+                                  String::Handle(name()));
     }
-    value = EvaluateInitializer();
+    const auto& value = Object::Handle(EvaluateInitializer());
     if (value.IsError()) {
       return Error::Cast(value).ptr();
     }
     if (is_final() && (StaticValue() != Object::sentinel().ptr())) {
-      Exceptions::ThrowLateFieldAssignedDuringInitialization(
+      return CreateLateFieldError(
+          Exceptions::kLateFieldAssignedDuringInitialization,
           String::Handle(name()));
-      UNREACHABLE();
     }
     ASSERT(value.IsNull() || value.IsInstance());
     SetStaticValue(value.IsNull() ? Instance::null_instance()
                                   : Instance::Cast(value));
     return Error::null();
+  };
+
+  if (is_shared()) {
+    Thread* thread = Thread::Current();
+    // Running the initializer means running arbitrary Dart code that might
+    // yield to a reload safepoint or have its active mutator slot stolen. Make
+    // sure we likewise yield while waiting for the lock to avoid the holder of
+    // the lock being blocked on locker-waiters for reload or a mutator slot.
+    ReloadableStealableWriteRwLocker locker(
+        thread, thread->isolate_group()->shared_field_initializer_rwlock());
+    if (StaticValue() != Object::sentinel().ptr()) {
+      return Error::null();
+    }
+    return initialize();
   }
-  return Error::null();
+  return initialize();
 }
 
 ObjectPtr Field::StaticConstFieldValue() const {
@@ -14874,47 +14911,48 @@ ObjectPtr Library::InvokeGetter(const String& getter_name,
                                 bool for_invocation) const {
   EnsureTopLevelClassIsFinalized();
   Object& obj = Object::Handle(LookupLocalObject(getter_name));
-  Function& getter = Function::Handle();
   if (obj.IsField()) {
     const Field& field = Field::Cast(obj);
-    if (!field.IsUninitialized()) {
-      if (check_is_entrypoint) {
-        CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+    if (respect_reflectable && !field.is_reflectable()) {
+      if (for_invocation) {
+        return Object::sentinel().ptr();
       }
-      return field.StaticValue();
+      return ThrowNoSuchMethod(Object::null_string(), getter_name,
+                               Object::null_array(), Object::null_array(),
+                               InvocationMirror::kTopLevel,
+                               InvocationMirror::kGetter);
     }
-    // An uninitialized field was found.  Check for a getter in the field's
-    // owner class.
-    const Class& klass = Class::Handle(field.Owner());
-    const String& internal_getter_name =
-        String::Handle(Field::GetterName(getter_name));
-    getter = klass.LookupStaticFunction(internal_getter_name);
-  } else {
-    // No field found. Check for a getter in the lib.
-    const String& internal_getter_name =
-        String::Handle(Field::GetterName(getter_name));
-    obj = LookupLocalObject(internal_getter_name);
+    if (check_is_entrypoint) {
+      CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+    }
+    CHECK_ERROR(field.InitializeStatic());
+    return field.StaticValue();
+  }
+
+  // No field found. Check for a getter in the lib.
+  Function& getter = Function::Handle();
+  const String& internal_getter_name =
+      String::Handle(Field::GetterName(getter_name));
+  obj = LookupLocalObject(internal_getter_name);
+  if (obj.IsFunction()) {
+    getter = Function::Cast(obj).ptr();
+  } else if (!for_invocation) {
+    // No need to re-lookup the getter name if coming from Invoke(), since
+    // it already failed there.
+    obj = LookupLocalObject(getter_name);
     if (obj.IsFunction()) {
-      getter = Function::Cast(obj).ptr();
-    } else if (!for_invocation) {
-      // No need to re-lookup the getter name if coming from Invoke(), since
-      // it already failed there.
-      obj = LookupLocalObject(getter_name);
-      if (obj.IsFunction()) {
-        const auto& function = Function::Cast(obj);
-        if (function.SafeToClosurize()) {
-          // The main function of the root library always has a retained
-          // implicit static closure.
-          if (check_is_entrypoint &&
-              !IsLookupOfMainFunctionInRootLibrary(*this, getter_name)) {
-            CHECK_ERROR(
-                function.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
-          }
-          // Looking for a getter but found a regular method: closurize it.
-          const auto& closure_function =
-              Function::Handle(function.ImplicitClosureFunction());
-          return closure_function.ImplicitStaticClosure();
+      const auto& function = Function::Cast(obj);
+      if (function.SafeToClosurize()) {
+        // The main function of the root library always has a retained
+        // implicit static closure.
+        if (check_is_entrypoint &&
+            !IsLookupOfMainFunctionInRootLibrary(*this, getter_name)) {
+          CHECK_ERROR(function.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
         }
+        // Looking for a getter but found a regular method: closurize it.
+        const auto& closure_function =
+            Function::Handle(function.ImplicitClosureFunction());
+        return closure_function.ImplicitStaticClosure();
       }
     }
   }

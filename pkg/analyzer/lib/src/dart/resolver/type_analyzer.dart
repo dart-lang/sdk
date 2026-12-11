@@ -2655,12 +2655,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
           formalParameters,
           offset: enterOffset,
         );
-        flowAnalysis.executableDeclaration_enter(
-          node,
-          formalParameters,
-          isClosure: false,
-          offset: enterOffset,
-        );
 
         // Visit the formal parameters inside the flow analysis region, so that
         // any expressions in their default values are analyzed as part of this
@@ -3554,11 +3548,9 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       // Use the type parameters or formal parameters for the offset, because
       // they are visited before the body, and may contain expressions.
       var enterOffset = (node.typeParameters ?? node.formalParameters).offset;
-      flowAnalysis.flow!.functionExpression_begin(node, offset: enterOffset);
-      flowAnalysis.executableDeclaration_enter(
+      flowAnalysis.closure_enter(
         node,
         element.formalParameters,
-        isClosure: true,
         offset: enterOffset,
       );
 
@@ -3571,7 +3563,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         true,
         offset: exitOffset,
       );
-      flowAnalysis.flow!.functionExpression_end(offset: exitOffset);
       nullSafetyDeadCodeVerifier.flowEnd(node);
     });
 
@@ -4044,12 +4035,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         flowAnalysis.flowAnalysisRoot_enter(
           node,
           formalParameters,
-          offset: enterOffset,
-        );
-        flowAnalysis.executableDeclaration_enter(
-          node,
-          formalParameters,
-          isClosure: false,
           offset: enterOffset,
         );
 
@@ -4589,12 +4574,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         formalParameters,
         offset: enterOffset,
       );
-      flowAnalysis.executableDeclaration_enter(
-        node,
-        formalParameters,
-        isClosure: false,
-        offset: enterOffset,
-      );
 
       node.typeParameters?.accept2(this);
       node.formalParameters.accept2(this);
@@ -4633,12 +4612,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         formalParameters,
         offset: enterOffset,
       );
-      flowAnalysis.executableDeclaration_enter(
-        node,
-        formalParameters,
-        isClosure: false,
-        offset: enterOffset,
-      );
 
       node.body.resolve(this, returnType is DynamicType ? null : returnType);
 
@@ -4674,12 +4647,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       flowAnalysis.flowAnalysisRoot_enter(
         node,
         formalParameters,
-        offset: enterOffset,
-      );
-      flowAnalysis.executableDeclaration_enter(
-        node,
-        formalParameters,
-        isClosure: false,
         offset: enterOffset,
       );
 
@@ -4742,7 +4709,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
               as PromotableElementImpl?,
           catchClause.stackTraceParameter?.declaredFragment?.element
               as PromotableElementImpl?,
-          offset: catchClause.body.offset,
+          offset: catchClause.offset,
         );
         catchClause.accept2(this);
         flow.tryCatchStatement_catchEnd();
@@ -5420,12 +5387,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         flowAnalysis.flowAnalysisRoot_enter(
           node,
           formalParameters,
-          offset: enterOffset,
-        );
-        flowAnalysis.executableDeclaration_enter(
-          node,
-          formalParameters,
-          isClosure: false,
           offset: enterOffset,
         );
 

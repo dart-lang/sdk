@@ -32,10 +32,9 @@ class FunctionExpressionResolver {
       var enterOffset =
           (node.typeParameters ?? node.parameters ?? node.body).offset;
       var element = node.declaredFragment!.element;
-      _typeAnalyzer.flowAnalysis.executableDeclaration_enter(
+      _typeAnalyzer.flowAnalysis.closure_enter(
         node,
         element.formalParameters,
-        isClosure: true,
         offset: enterOffset,
       );
     }

@@ -405,6 +405,38 @@ class C {
 ''');
   }
 
+  test_thisPromotion_inAsExpressionType() async {
+    // The cast doesn't take effect until after the type, which can contain
+    // expressions (in annotations).
+    await assertThisTypes(r'''
+class A { const A(int _); }
+extension E on Object {
+  f() {
+    this /*this: Object*/ as /*this: Object*/ (/*this: Object*/ @A(0) int /*this: Object*/,) /*this: (int,)*/;
+  }
+}
+''');
+  }
+
+  test_thisPromotion_inCatchClauseHeader() async {
+    // The header of a catch clause (from `on` or `catch` to `{`) sees the
+    // state on entry to the catch clause, not the state at the end of the try
+    // block.
+    await assertThisTypes(r'''
+class C {
+  f() {
+    try {
+      this as D;
+      /*this: D*/
+    } /*this: D*/ catch /*this: C*/ (_) /*this: C*/ {
+      /*this: C*/
+    }
+  }
+}
+class D extends C {}
+''');
+  }
+
   test_thisPromotion_inConstructorInitializerList() async {
     // The flow analysis region for a constructor covers the initializer list as
     // well as the body, but `this` isn't bound until the body is reached.

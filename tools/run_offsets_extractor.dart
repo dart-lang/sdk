@@ -252,7 +252,6 @@ Future<List<T>> forAllConfigurationsMode<T>(
   final archs = [
     'simarm',
     'x64',
-    'ia32',
     'simarm64',
     'x64c',
     'simarm64c',

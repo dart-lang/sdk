@@ -44,15 +44,32 @@ const bool forceFlowAnalysisPrePassCheck = const bool.fromEnvironment(
 ///   loop can execute its contents again after `C` is created. (Variables
 ///   declared inside the loop are fresh in each iteration.)
 ///
-/// Variables written inside any closure are excluded from the comparison. Such
-/// variables are "write captured", so flow analysis never promotes them inside
-/// a closure; whether they're written after the closure doesn't matter.
+/// Variables written inside any closure are excluded from this comparison.
+/// Such variables are "write captured", so flow analysis never promotes them
+/// inside a closure; whether they're written after the closure doesn't matter.
 ///
-/// [Info] is the type of the opaque value that identifies each closure (see
-/// [closureBegin]). The checker never looks inside it; it only passes it back
-/// to the callback given to [check], and reports it in any mismatches. Flow
-/// analysis uses `FlowAnalysisPrePassNodeInfo`, so that the callback can look
-/// up the pre-traversal's results; unit tests can use something simpler.
+/// The checker also independently computes, for each node whose visit is
+/// reported to it (see [nodeBegin] and [closureBegin]), the sets of variables
+/// that the pre-traversal records for the node in
+/// `FlowAnalysisPrePassNodeInfo` (`read`, `written`, `readCaptured`, and
+/// `captured`), and the same sets for the code as a whole (see
+/// `FlowAnalysisPrePass.anywhere`), using the same rules as the pre-traversal,
+/// so that they can be compared with the pre-traversal's results (see
+/// [checkNodes]). (The checker also tracks the variables declared in each
+/// node, since they're removed from the node's other sets, but it doesn't
+/// compare them with the pre-traversal's `declared` sets; any difference that
+/// matters shows up in the other sets.) Unlike `writtenAfter`, these sets don't
+/// depend on the order in which the code is visited, only on which node each
+/// event is inside. So this comparison detects events that the pre-traversal
+/// records in the wrong node, or doesn't record at all, rather than ordering
+/// problems.
+///
+/// [Info] is the type of the opaque value that identifies each node (see
+/// [nodeEnd] and [closureBegin]). The checker never looks inside it; it only
+/// passes it back to the callbacks given to [check] and [checkNodes], and
+/// reports it in any mismatches. Flow analysis uses
+/// `FlowAnalysisPrePassNodeInfo`, so that the callbacks can look up the
+/// pre-traversal's results; unit tests can use something simpler.
 ///
 /// The checker is created by flow analysis when assertions are enabled, or
 /// when [forceFlowAnalysisPrePassCheck] is `true`. Flow analysis requires the
@@ -82,6 +99,18 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
 
   /// The arms of exclusive groups currently being visited, innermost last.
   final List<_Arm> _arms = [];
+
+  /// The sets of variables collected for the code as a whole (see
+  /// [checkNodes]).
+  final _VariableSets _anywhere = new _VariableSets();
+
+  /// Every node (including closures) whose visit has ended, in the order in
+  /// which their visits ended.
+  final List<_Node<Info>> _endedNodes = [];
+
+  /// The nodes (including closures) whose visit has begun but not yet ended,
+  /// innermost last.
+  final List<_Node<Info>> _openNodes = [];
 
   /// Records that flow analysis has begun visiting an arm of the innermost
   /// exclusive group.
@@ -163,25 +192,133 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
     return result;
   }
 
-  /// Records that flow analysis has begun visiting a closure.
+  /// For each node (including closures) whose visit has ended, and for the
+  /// code as a whole, compares the sets of variables collected by the checker
+  /// with the sets returned by [expected] (or given by [expectedAnywhere], for
+  /// the code as a whole), and returns a [PrePassMismatch] for each set that
+  /// differs.
+  ///
+  /// In practice, [expected] returns the sets recorded by the pre-traversal
+  /// in the `FlowAnalysisPrePassNodeInfo` passed to [nodeEnd] or
+  /// [closureBegin], and [expectedAnywhere] contains the sets in
+  /// `FlowAnalysisPrePass.anywhere`.
+  ///
+  /// Differences in both directions are reported (see
+  /// [PrePassMismatch.missing] and [PrePassMismatch.extra]); it's up to the
+  /// caller to decide which of them matter.
+  ///
+  /// Throws a [StateError] if the visit of any node was reported more than
+  /// once, since the results for the node would then be ambiguous.
+  List<PrePassMismatch<Info>> checkNodes(
+    NodeSets Function(Info) expected, {
+    required NodeSets expectedAnywhere,
+  }) {
+    assert(_openNodes.isEmpty, 'Unterminated node');
+    List<PrePassMismatch<Info>> result = [];
+    void compare(
+      _VariableSets actual,
+      NodeSets expected, {
+      required Info? info,
+      required Object? description,
+      required int offset,
+      required String prefix,
+    }) {
+      for (var (property, actualSet, expectedSet) in [
+        ('read', actual.read, expected.read),
+        ('written', actual.written, expected.written),
+        ('readCaptured', actual.readCaptured, expected.readCaptured),
+        ('captured', actual.captured, expected.captured),
+      ]) {
+        Map<PromotionKey, int> missing = {
+          for (var MapEntry(key: variable, value: offset) in actualSet.entries)
+            if (!expectedSet.contains(variable)) variable: offset,
+        };
+        Set<PromotionKey> extra = {
+          for (PromotionKey variable in expectedSet)
+            if (!actualSet.containsKey(variable)) variable,
+        };
+        if (missing.isNotEmpty || extra.isNotEmpty) {
+          result.add(
+            new PrePassMismatch._(
+              info: info,
+              description: description,
+              offset: offset,
+              property: '$prefix$property',
+              missing: missing,
+              extra: extra,
+            ),
+          );
+        }
+      }
+    }
+
+    Set<Info> seen = new Set<Info>.identity();
+    for (_Node<Info> node in _endedNodes) {
+      if (!seen.add(node.info)) {
+        throw new StateError(
+          'Node visited more than once: offset ${node.offset} '
+          '(${node.description})',
+        );
+      }
+      compare(
+        node,
+        expected(node.info),
+        info: node.info,
+        description: node.description,
+        offset: node.offset,
+        prefix: '',
+      );
+    }
+    compare(
+      _anywhere,
+      expectedAnywhere,
+      info: null,
+      description: null,
+      offset: 0,
+      prefix: 'anywhere.',
+    );
+    return result;
+  }
+
+  /// Records that flow analysis has begun visiting a closure (a function
+  /// expression, local function, or late variable initializer).
   ///
   /// [info] identifies the closure when the results are compared (see
-  /// [check]). [description] and [offset] are only used in error messages.
+  /// [check] and [checkNodes]). [description] and [offset] are only used in
+  /// error messages.
+  ///
+  /// A closure is also a node (see [nodeBegin]), but at the end of its visit,
+  /// the variables it reads and writes are also recorded as captured by the
+  /// enclosing node and the code as a whole (see [closureEnd]). Unlike other
+  /// nodes, a closure is identified when its visit begins, since the
+  /// `writtenAfter` check needs to know about it from then on.
   void closureBegin(Info info, {Object? description, int offset = 0}) {
     _openClosures.add(
       new _Closure(info: info, description: description, offset: offset),
+    );
+    _openNodes.add(
+      new _Node(isClosure: true)
+        ..identify(info: info, description: description, offset: offset),
     );
   }
 
   /// Records that flow analysis has finished visiting the innermost closure
   /// (which is the point at which it's considered to be created).
+  ///
+  /// In addition to what [nodeEnd] does for any node, the variables read by
+  /// the closure (except those declared in it) are added to the
+  /// `readCaptured` sets of the enclosing node and the code as a whole, and
+  /// the variables written by it (except those declared in it) are added to
+  /// their `captured` sets.
   void closureEnd() {
+    _endNode(isClosure: true);
     _closures.add(_openClosures.removeLast());
   }
 
   /// Records that flow analysis has visited the declaration of [variable].
   void declare(PromotionKey variable) {
     _potentialLoops.lastOrNull?.declared.add(variable);
+    _openNodes.lastOrNull?.declared.add(variable);
   }
 
   /// Records that flow analysis has begun visiting an exclusive group (see
@@ -197,6 +334,38 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
     for (_Closure<Info> closure in _groups.removeLast().pausedClosures) {
       closure.pauseCount--;
     }
+  }
+
+  /// Records that flow analysis has begun visiting a node other than a
+  /// closure (see [closureBegin]), for which the sets of variables recorded
+  /// by the pre-traversal should be checked (see [checkNodes]).
+  ///
+  /// The node is identified when its visit ends (see [nodeEnd]), since flow
+  /// analysis doesn't always have access to the node when it begins (e.g. the
+  /// body of a try statement).
+  ///
+  /// Each read, write, and declaration visited between this call and the
+  /// matching call to [nodeEnd] (including those in nested nodes, unless the
+  /// variable is declared in them) is collected in the node's sets.
+  void nodeBegin() {
+    _openNodes.add(new _Node(isClosure: false));
+  }
+
+  /// Records that flow analysis has finished visiting the innermost node,
+  /// which must have been begun by [nodeBegin].
+  ///
+  /// [info] identifies the node when the results are compared (see
+  /// [checkNodes]). [description] and [offset] are only used in error
+  /// messages.
+  ///
+  /// The variables declared in the node are removed from its sets, and the
+  /// remaining variables in its `read`, `written`, `readCaptured`, and
+  /// `captured` sets are added to the corresponding sets of the enclosing
+  /// node. (Declarations aren't passed along to the enclosing node, as in the
+  /// pre-traversal.)
+  void nodeEnd(Info info, {Object? description, int offset = 0}) {
+    _endNode(isClosure: false)
+        .identify(info: info, description: description, offset: offset);
   }
 
   /// Records that flow analysis has begun visiting a potential loop.
@@ -247,10 +416,18 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
     _potentialLoops.last.isLoop = true;
   }
 
+  /// Records that flow analysis has visited a read of [variable].
+  ///
+  /// [offset] is only used in error messages.
+  void read(PromotionKey variable, {int offset = 0}) {
+    _record((sets) => sets.read, variable, offset);
+  }
+
   /// Records that flow analysis has visited a write to [variable].
   ///
   /// [offset] is only used in error messages.
   void write(PromotionKey variable, {int offset = 0}) {
+    _record((sets) => sets.written, variable, offset);
     if (_openClosures.isNotEmpty) {
       _capturedWrites.add(variable);
       // A variable written inside a closure is ignored by [check], so there's
@@ -268,6 +445,149 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
         closure.writtenAfter.putIfAbsent(variable, () => offset);
       }
     }
+  }
+
+  /// Ends the innermost node (see [nodeEnd] and [closureEnd]), and returns
+  /// it.
+  _Node<Info> _endNode({required bool isClosure}) {
+    _Node<Info> node = _openNodes.removeLast();
+    assert(
+      node.isClosure == isClosure,
+      isClosure
+          ? 'closureEnd called for a node begun by nodeBegin'
+          : 'nodeEnd called for a node begun by closureBegin',
+    );
+    for (PromotionKey variable in node.declared) {
+      node.read.remove(variable);
+      node.written.remove(variable);
+      node.readCaptured.remove(variable);
+      node.captured.remove(variable);
+    }
+    if (_openNodes.lastOrNull case _Node<Info> enclosing) {
+      _addAll(enclosing.read, node.read);
+      _addAll(enclosing.written, node.written);
+      _addAll(enclosing.readCaptured, node.readCaptured);
+      _addAll(enclosing.captured, node.captured);
+      if (isClosure) {
+        _addAll(enclosing.readCaptured, node.read);
+        _addAll(enclosing.captured, node.written);
+      }
+    }
+    if (isClosure) {
+      _addAll(_anywhere.readCaptured, node.read);
+      _addAll(_anywhere.captured, node.written);
+    }
+    _endedNodes.add(node);
+    return node;
+  }
+
+  /// Adds [variable] to the set chosen by [select], in the innermost open
+  /// node (if any) and in the sets for the code as a whole.
+  ///
+  /// [offset] is kept (for error messages) if the variable isn't already in
+  /// the set.
+  void _record(
+    Map<PromotionKey, int> Function(_VariableSets) select,
+    PromotionKey variable,
+    int offset,
+  ) {
+    if (_openNodes.lastOrNull case _Node<Info> node) {
+      select(node).putIfAbsent(variable, () => offset);
+    }
+    select(_anywhere).putIfAbsent(variable, () => offset);
+  }
+
+  /// Adds the entries of [source] to [target], keeping the existing offsets
+  /// for variables that are already in [target].
+  static void _addAll(
+    Map<PromotionKey, int> target,
+    Map<PromotionKey, int> source,
+  ) {
+    for (var MapEntry(key: variable, value: offset) in source.entries) {
+      target.putIfAbsent(variable, () => offset);
+    }
+  }
+}
+
+/// The sets of variables that the pre-traversal records for a node (see
+/// `FlowAnalysisPrePassNodeInfo`) or for the code as a whole (see
+/// `FlowAnalysisPrePass.anywhere`), as compared by
+/// [FlowAnalysisPrePassChecker.checkNodes].
+typedef NodeSets = ({
+  Set<PromotionKey> read,
+  Set<PromotionKey> written,
+  Set<PromotionKey> readCaptured,
+  Set<PromotionKey> captured,
+});
+
+/// A set of variables for which [FlowAnalysisPrePassChecker.checkNodes] found
+/// a mismatch.
+class PrePassMismatch<Info extends Object> {
+  /// The value passed to [FlowAnalysisPrePassChecker.nodeEnd] or
+  /// [FlowAnalysisPrePassChecker.closureBegin] to identify the node, or `null`
+  /// if the mismatch is in one of the sets for the code as a whole.
+  final Info? info;
+
+  /// The description passed to [FlowAnalysisPrePassChecker.nodeEnd] or
+  /// [FlowAnalysisPrePassChecker.closureBegin].
+  final Object? description;
+
+  /// The offset passed to [FlowAnalysisPrePassChecker.nodeEnd] or
+  /// [FlowAnalysisPrePassChecker.closureBegin].
+  final int offset;
+
+  /// The set that differs: `read`, `written`, `readCaptured`, or `captured`
+  /// (see [NodeSets]), prefixed with `anywhere.` for the sets for the code as
+  /// a whole.
+  final String property;
+
+  /// Variables that the checker collected in the set, but that the
+  /// pre-traversal didn't record in it.
+  ///
+  /// Clients of the pre-traversal use these sets to decide where a variable
+  /// might be read, written, or captured (e.g. to decide which promotions to
+  /// discard), so a missing variable can cause an unsound result.
+  ///
+  /// Each variable is mapped to the offset of the first event that caused the
+  /// checker to collect it.
+  final Map<PromotionKey, int> missing;
+
+  /// Variables that the pre-traversal recorded in the set, but that the
+  /// checker didn't collect. This is a loss of precision.
+  final Set<PromotionKey> extra;
+
+  new _({
+    required this.info,
+    required this.description,
+    required this.offset,
+    required this.property,
+    required this.missing,
+    required this.extra,
+  });
+
+  /// Describes the mismatch in human-readable form, using [describeVariable]
+  /// to describe each variable.
+  String describe({required String Function(PromotionKey) describeVariable}) {
+    StringBuffer buffer = new StringBuffer(
+      info == null
+          ? '$property disagrees with flow analysis:'
+          : '$property disagrees with flow analysis for the node at offset '
+                '$offset ($description):',
+    );
+    if (missing.isNotEmpty) {
+      buffer.write('\n  missing (unsound): ');
+      buffer.write(
+        [
+          for (var MapEntry(key: variable, value: offset) in missing.entries)
+            '${describeVariable(variable)} (first visited at offset $offset)',
+        ].join(', '),
+      );
+    }
+    if (extra.isNotEmpty) {
+      buffer.write('\n  extra (imprecise): ');
+      buffer.write(extra.map(describeVariable).join(', '));
+    }
+    return buffer.toString();
   }
 }
 
@@ -366,6 +686,44 @@ class _Group<Info extends Object> {
   final List<_Closure<Info>> pausedClosures = [];
 }
 
+/// A node (see [FlowAnalysisPrePassChecker.nodeBegin] and
+/// [FlowAnalysisPrePassChecker.closureBegin]), as tracked by
+/// [FlowAnalysisPrePassChecker].
+class _Node<Info extends Object> extends _VariableSets {
+  /// Whether the node is a closure (begun by
+  /// [FlowAnalysisPrePassChecker.closureBegin]).
+  final bool isClosure;
+
+  /// The variables declared in the node, which are removed from its other
+  /// sets when the node ends. This set isn't compared with the pre-traversal's
+  /// results (see [FlowAnalysisPrePassChecker.checkNodes]).
+  final Set<PromotionKey> declared = {};
+
+  /// The value identifying the node (see [identify]).
+  late final Info info;
+
+  /// The description of the node, for error messages (see [identify]).
+  late final Object? description;
+
+  /// The offset of the node, for error messages (see [identify]).
+  late final int offset;
+
+  new({required this.isClosure});
+
+  /// Records the values identifying the node, which are passed to
+  /// [FlowAnalysisPrePassChecker.closureBegin] for a closure, or to
+  /// [FlowAnalysisPrePassChecker.nodeEnd] for any other node.
+  void identify({
+    required Info info,
+    required Object? description,
+    required int offset,
+  }) {
+    this.info = info;
+    this.description = description;
+    this.offset = offset;
+  }
+}
+
 /// A potential loop (see [FlowAnalysisPrePassChecker.potentialLoopBegin]), as
 /// tracked by [FlowAnalysisPrePassChecker].
 class _PotentialLoop {
@@ -385,4 +743,19 @@ class _PotentialLoop {
   bool isLoop;
 
   new({required this.firstClosureIndex, required this.isLoop});
+}
+
+/// The sets of variables collected by [FlowAnalysisPrePassChecker] for a node
+/// or for the code as a whole (see [NodeSets]).
+///
+/// Each variable is mapped to the offset of the first event that caused it to
+/// be collected (for error messages).
+class _VariableSets {
+  final Map<PromotionKey, int> read = {};
+
+  final Map<PromotionKey, int> written = {};
+
+  final Map<PromotionKey, int> readCaptured = {};
+
+  final Map<PromotionKey, int> captured = {};
 }
