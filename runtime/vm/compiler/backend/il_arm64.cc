@@ -3942,6 +3942,8 @@ Condition DoubleTestOpInstr::EmitConditionCode(FlowGraphCompiler* compiler,
   V(Int32x4AndNot, vbic)                                                       \
   V(Int32x4GreaterThan, vcgtw)                                                 \
   V(Int32x4GreaterThanOrEqual, vcgew)                                          \
+  V(Int32x4Min, vsminw)                                                        \
+  V(Int32x4Max, vsmaxw)                                                        \
   V(Float32x4Equal, vceqs)                                                     \
   V(Float32x4GreaterThan, vcgts)                                               \
   V(Float32x4GreaterThanOrEqual, vcges)

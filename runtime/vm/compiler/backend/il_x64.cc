@@ -4183,6 +4183,8 @@ Condition DoubleTestOpInstr::EmitConditionCode(FlowGraphCompiler* compiler,
   V(Int32x4BitXor, xorps)                                                      \
   V(Int32x4Equal, pcmpeqd)                                                     \
   V(Int32x4GreaterThan, pcmpgtd)                                               \
+  V(Int32x4Min, pminsd)                                                        \
+  V(Int32x4Max, pmaxsd)                                                        \
   V(Float32x4Equal, cmppseq)                                                   \
   V(Float32x4NotEqual, cmppsneq)                                               \
   V(Float32x4LessThan, cmppslt)                                                \

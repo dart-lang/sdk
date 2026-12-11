@@ -2231,6 +2231,7 @@ final class _Int32x4 implements Int32x4 {
     w >= other.w ? -1 : 0,
   );
 
+  @pragma("vm:recognized", "other")
   Int32x4 min(Int32x4 other) => Int32x4(
     x < other.x ? x : other.x,
     y < other.y ? y : other.y,
@@ -2238,6 +2239,7 @@ final class _Int32x4 implements Int32x4 {
     w < other.w ? w : other.w,
   );
 
+  @pragma("vm:recognized", "other")
   Int32x4 max(Int32x4 other) => Int32x4(
     x > other.x ? x : other.x,
     y > other.y ? y : other.y,

@@ -527,6 +527,8 @@ namespace dart {
   V(TypedDataLibrary, _Int32x4, unary-, Int32x4Negate, 0x5d3cea2e)             \
   V(TypedDataLibrary, _Int32x4, abs, Int32x4Abs, 0x4451c29c)                   \
   V(TypedDataLibrary, _Int32x4, equal, Int32x4Equal, 0xe12e0e16)               \
+  V(TypedDataLibrary, _Int32x4, min, Int32x4Min, 0x2bd81a7a)                   \
+  V(TypedDataLibrary, _Int32x4, max, Int32x4Max, 0x2ace7283)                   \
   V(TypedDataLibrary, _Int32x4, notEqual, Int32x4NotEqual, 0xafde9ab3)         \
   V(TypedDataLibrary, _Int32x4, <<, Int32x4Shl, 0xfc92031f)                    \
   V(TypedDataLibrary, _Int32x4, >>, Int32x4ShrS, 0xf0fc5fc4)                   \

@@ -448,6 +448,9 @@ class FlowGraphCompiler : public ValueObject {
   // Whether a lane-wise Int32x4 multiplication can be compiled without a call
   // to the Dart implementation.
   static bool SupportsInt32x4Mul();
+  // Whether lane-wise Int32x4 min and max can be compiled without a call to
+  // the Dart implementation.
+  static bool SupportsInt32x4MinMax();
   static bool CanConvertInt64ToDouble();
 
   // Accessors.
