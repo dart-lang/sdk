@@ -18,15 +18,70 @@ class UnnecessaryConstructorNameTest extends LintRuleTest {
   @override
   String get lintRule => LintNames.unnecessary_constructor_name;
 
-  test_annotation_new() async {
-    // Known false negative: annotations are not visited.
-    // See https://github.com/dart-lang/sdk/issues/65178.
+  test_annotation_named() async {
     await assertNoDiagnostics(r'''
+class A {
+  const A.named();
+}
+
+@A.named()
+var x = 0;
+''');
+  }
+
+  test_annotation_new() async {
+    await assertDiagnosticsFromMarkup(r'''
 class A {
   const A();
 }
 
-@A.new()
+@A.[!new!]()
+var x = 0;
+''');
+  }
+
+  test_annotation_new_noArguments() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  const A();
+}
+
+@A.new
+var x = 0;
+''',
+      [error(diag.noAnnotationConstructorArguments, 26, 6)],
+    );
+  }
+
+  test_annotation_new_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@p.A.[!new!]()
+var x = 0;
+''');
+  }
+
+  test_annotation_new_typeArguments() async {
+    await assertDiagnosticsFromMarkup(r'''
+class A<T> {
+  const A();
+}
+
+@A<int>.[!new!]()
+var x = 0;
+''');
+  }
+
+  test_annotation_notConstructor() async {
+    await assertNoDiagnostics(r'''
+@deprecated
 var x = 0;
 ''');
   }

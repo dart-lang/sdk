@@ -12,6 +12,7 @@ import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
+import '../extensions.dart';
 
 const _desc = r'Unnecessary `.new` constructor name.';
 
@@ -28,6 +29,7 @@ class UnnecessaryConstructorName extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addAnnotation(this, visitor);
     registry.addConstructorDeclaration(this, visitor);
     registry.addPrimaryConstructorDeclaration(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
@@ -35,6 +37,11 @@ class UnnecessaryConstructorName extends AnalysisRule {
 }
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
+  @override
+  void visitAnnotation(Annotation node) {
+    _check(node.invokedConstructorName?.token);
+  }
+
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
     var unnamedConstructors = node

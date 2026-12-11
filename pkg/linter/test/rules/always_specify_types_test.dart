@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -28,15 +29,180 @@ final Foo1 foo = Foo1();
 ''');
   }
 
-  test_annotation_implicitTypeArgument() async {
-    // Known false negative: annotations are not visited.
-    // See https://github.com/dart-lang/sdk/issues/65178.
+  test_annotation_explicitTypeArgument() async {
     await assertNoDiagnostics(r'''
 class C<T> {
   const C();
 }
 
+@C<int>()
+void f() {}
+''');
+  }
+
+  test_annotation_explicitTypeArgument_named() async {
+    await assertNoDiagnostics(r'''
+class C<T> {
+  const C.named();
+}
+
+@C<int>.named()
+void f() {}
+''');
+  }
+
+  test_annotation_implicitTypeArgument() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C<T> {
+  const C();
+}
+
+@[!C!]()
+void f() {}
+''');
+  }
+
+  test_annotation_implicitTypeArgument_named() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C<T> {
+  const C.named();
+}
+
+@[!C!].named()
+void f() {}
+''');
+  }
+
+  test_annotation_implicitTypeArgument_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {
+  const C();
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@[!p.C!]()
+void f() {}
+''');
+  }
+
+  test_annotation_implicitTypeArgument_prefixed_named() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {
+  const C.named();
+}
+''');
+    await assertDiagnosticsFromMarkup(r'''
+import 'a.dart' as p;
+
+@[!p.C!].named()
+void f() {}
+''');
+  }
+
+  test_annotation_noArguments() async {
+    await assertDiagnostics(
+      r'''
+class C<T> {
+  const C.named();
+}
+
+@C.named
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 35, 8)],
+    );
+  }
+
+  test_annotation_nonGeneric() async {
+    await assertNoDiagnostics(r'''
+class C {
+  const C();
+}
+
 @C()
+void f() {}
+''');
+  }
+
+  test_annotation_notConstructor() async {
+    await assertNoDiagnostics(r'''
+class C<T> {
+  const C();
+  static const C<int> c = C<int>();
+}
+
+@C.c
+void f() {}
+''');
+  }
+
+  test_annotation_optionalTypeArgs() async {
+    await assertNoDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@optionalTypeArgs
+class C<T> {
+  const C();
+}
+
+@C()
+void f() {}
+''');
+  }
+
+  test_annotation_typeAlias_generic() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C<T> {
+  const C();
+}
+
+typedef A<T> = C<T>;
+
+@[!A!]()
+void f() {}
+''');
+  }
+
+  test_annotation_typeAlias_genericOfNonGeneric() async {
+    await assertDiagnosticsFromMarkup(r'''
+class C {
+  const C();
+}
+
+typedef A<T> = C;
+
+@[!A!]()
+void f() {}
+''');
+  }
+
+  test_annotation_typeAlias_nonGeneric() async {
+    await assertNoDiagnostics(r'''
+class C<T> {
+  const C();
+}
+
+typedef A = C<int>;
+
+@A()
+void f() {}
+''');
+  }
+
+  test_annotation_typeAlias_optionalTypeArgs() async {
+    await assertNoDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C<T> {
+  const C();
+}
+
+@optionalTypeArgs
+typedef A<T> = C<T>;
+
+@A()
 void f() {}
 ''');
   }

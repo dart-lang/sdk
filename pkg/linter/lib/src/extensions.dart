@@ -8,6 +8,7 @@ import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/file_system/physical_file_system.dart';
+import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dart/ast/ast.dart'; // ignore: implementation_imports
 import 'package:analyzer/src/dart/element/element.dart'; // ignore: implementation_imports
 import 'package:analyzer/src/dart/element/type.dart' // ignore: implementation_imports
@@ -69,6 +70,66 @@ class _ReferenceCollector extends RecursiveAstVisitor<void> {
 
   void _registerIfMatch(AstNode node, Element? element) {
     if (element == target) references.add(node);
+  }
+}
+
+extension AnnotationExtension on Annotation {
+  /// The constructor that this annotation invokes, or `null` if it doesn't
+  /// invoke one, as in `@deprecated`.
+  ///
+  /// An annotation without arguments, as in `@A.new`, is invalid, and doesn't
+  /// invoke the constructor that it references.
+  ConstructorElement? get invokedConstructor {
+    if (arguments == null) return null;
+    var element = this.element;
+    return element is ConstructorElement ? element : null;
+  }
+
+  /// The name of the invoked constructor, such as `named` in `@C.named()` or
+  /// `@p.C.named()`, or `null` if the constructor is unnamed.
+  ///
+  /// In `@C.named()` the parser can't tell whether `C` is an import prefix, so
+  /// the whole `C.named` is the [name] of the annotation.
+  SimpleIdentifier? get invokedConstructorName {
+    if (invokedConstructor == null) return null;
+    if (constructorName case var constructorName?) return constructorName;
+    if (name case PrefixedIdentifier(:var identifier)
+        when identifier.element is ConstructorElement) {
+      return identifier;
+    }
+    return null;
+  }
+
+  /// The range of the reference to the invoked constructor, such as `C`,
+  /// `p.C`, `C<int>`, or `C.named`, the same as for an instance creation
+  /// expression.
+  SourceRange get invokedConstructorRange {
+    var end = (constructorName ?? typeArguments ?? name).end;
+    return SourceRange(name.offset, end - name.offset);
+  }
+
+  /// The element of the type of the invoked constructor, as written, such as
+  /// the class `C` in `@C.named()`, or the type alias `A` in `@A()`, or `null`
+  /// if this annotation doesn't invoke a constructor.
+  Element? get invokedTypeElement => _invokedType?.element;
+
+  /// The range of the type of the invoked constructor, such as `C` in
+  /// `@C.named()`, or `p.C` in `@p.C()`.
+  SourceRange get invokedTypeRange {
+    var end = (_invokedType ?? name).end;
+    return SourceRange(name.offset, end - name.offset);
+  }
+
+  /// The identifier of the type of the invoked constructor, such as `C` in
+  /// `@C.named()`, or `p.C` in `@p.C()`, or `null` if this annotation doesn't
+  /// invoke a constructor.
+  Identifier? get _invokedType {
+    if (invokedConstructorName case var constructorName?
+        when constructorName != this.constructorName) {
+      return (name as PrefixedIdentifier).prefix;
+    }
+    if (invokedConstructor == null) return null;
+    return name;
   }
 }
 

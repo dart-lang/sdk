@@ -110,15 +110,46 @@ missing_parameter_for_argument() {
   }
 
   test_functionArgument_annotation() async {
-    // Known false negative: annotations are not visited.
-    // See https://github.com/dart-lang/sdk/issues/65178.
-    await assertNoDiagnostics(r'''
+    await assertDiagnosticsFromMarkup(r'''
 class A {
   const A(void x);
+}
+@A([!1!])
+void f() {}
+''');
+  }
+
+  test_functionArgument_annotation_noArguments() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  const A.named(void x);
+}
+@A.named
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 37, 8)],
+    );
+  }
+
+  test_functionArgument_annotation_notVoid() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A(int x);
 }
 @A(1)
 void f() {}
 ''');
+  }
+
+  test_functionArgument_annotation_unresolved() async {
+    await assertDiagnostics(
+      r'''
+@A(1)
+void f() {}
+''',
+      [error(diag.constWithNonType, 1, 1)],
+    );
   }
 
   test_functionArgument_cascade() async {

@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../rule_test_support.dart';
@@ -18,10 +19,90 @@ class DoNotUseEnvironmentTest extends LintRuleTest {
   String get lintRule => LintNames.do_not_use_environment;
 
   test_annotation() async {
-    // Known false negative: annotations are not visited.
-    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+@[!bool.fromEnvironment!]('key')
+void f() {}
+''');
+  }
+
+  test_annotation_hasEnvironment() async {
+    await assertDiagnosticsFromMarkup(r'''
+@[!bool.hasEnvironment!]('key')
+void f() {}
+''');
+  }
+
+  test_annotation_intFromEnvironment() async {
+    await assertDiagnosticsFromMarkup(r'''
+@[!int.fromEnvironment!]('key')
+void f() {}
+''');
+  }
+
+  test_annotation_noArguments() async {
+    await assertDiagnostics(
+      r'''
+@bool.fromEnvironment
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 0, 21)],
+    );
+  }
+
+  test_annotation_notConstructor() async {
     await assertNoDiagnostics(r'''
-@bool.fromEnvironment('key')
+@deprecated
+void f() {}
+''');
+  }
+
+  test_annotation_notEnvironmentType() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const factory A.fromEnvironment(String name) = A._;
+  const A._(String name);
+}
+
+@A.fromEnvironment('key')
+void f() {}
+''');
+  }
+
+  test_annotation_notFactory() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A.fromEnvironment(String name);
+}
+
+@A.fromEnvironment('key')
+void f() {}
+''');
+  }
+
+  test_annotation_prefixed() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'dart:core' as core;
+
+@[!core.bool.fromEnvironment!]('key')
+void f() {}
+''');
+  }
+
+  test_annotation_stringFromEnvironment() async {
+    await assertDiagnosticsFromMarkup(r'''
+@[!String.fromEnvironment!]('key')
+void f() {}
+''');
+  }
+
+  test_annotation_unnamedFactory() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const factory A(String name) = A._;
+  const A._(String name);
+}
+
+@A('key')
 void f() {}
 ''');
   }

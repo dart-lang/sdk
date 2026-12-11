@@ -34,19 +34,102 @@ void f() {}
 ''');
   }
 
+  test_annotation_extensionType() async {
+    await assertDiagnosticsFromMarkup(r'''
+extension type const E(int it) {
+  static const zero = E(0);
+}
+
+@[!E(0)!]
+void f() {}
+''');
+  }
+
+  test_annotation_inaccessibleConstant() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+  static const _a = A();
+}
+''');
+    await assertNoDiagnostics(r'''
+import 'a.dart';
+
+@A()
+void f() {}
+''');
+  }
+
   test_annotation_matchingConstant() async {
-    // Known false negative: annotations are not visited, so `@A()` is not
-    // reported, although `@A.a` could be used instead.
-    // See https://github.com/dart-lang/sdk/issues/65178.
+    await assertDiagnosticsFromMarkup(r'''
+class A {
+  const A();
+  static const a = A();
+}
+
+@[!A()!]
+void f() {}
+''');
+  }
+
+  test_annotation_noArguments() async {
+    await assertDiagnostics(
+      r'''
+class A {
+  const A.named();
+  static const a = A.named();
+}
+
+@A.named
+void f() {}
+''',
+      [error(diag.noAnnotationConstructorArguments, 62, 8)],
+    );
+  }
+
+  test_annotation_notConstructor() async {
     await assertNoDiagnostics(r'''
 class A {
   const A();
   static const a = A();
 }
 
-@A()
+@A.a
 void f() {}
 ''');
+  }
+
+  test_annotation_notMatchingConstant() async {
+    await assertNoDiagnostics(r'''
+class A {
+  const A(this.x);
+  final int x;
+  static const zero = A(0);
+}
+
+@A(1)
+void f() {}
+''');
+  }
+
+  test_annotation_unknownValue() async {
+    await assertDiagnostics(
+      r'''
+int nonConst = 0;
+
+class A {
+  const A(int x);
+  static const int bad = nonConst;
+}
+
+@A(nonConst)
+void f() {}
+''',
+      [
+        error(diag.constInitializedWithNonConstantValue, 72, 8),
+        error(diag.constWithNonConstantArgument, 88, 8),
+      ],
+    );
   }
 
   /// https://github.com/dart-lang/linter/issues/4201
@@ -355,6 +438,27 @@ class A<T> {
 }
 ''',
       [lint(45, 9, correctionContains: "'B.zero'")],
+    );
+  }
+
+  test_unknownValue() async {
+    await assertDiagnostics(
+      r'''
+int nonConst = 0;
+
+class A {
+  const A(int x);
+  static const int bad = nonConst;
+}
+
+void f() {
+  const A(nonConst);
+}
+''',
+      [
+        error(diag.constInitializedWithNonConstantValue, 72, 8),
+        error(diag.constWithNonConstantArgument, 106, 8),
+      ],
     );
   }
 

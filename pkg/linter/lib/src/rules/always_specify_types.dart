@@ -14,6 +14,7 @@ import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
+import '../extensions.dart';
 import '../util/ascii_utils.dart';
 
 const _desc = r'Specify type annotations.';
@@ -43,6 +44,7 @@ class AlwaysSpecifyTypes extends MultiAnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addAnnotation(this, visitor);
     registry.addDeclaredIdentifier(this, visitor);
     registry.addListLiteral(this, visitor);
     registry.addSetOrMapLiteral(this, visitor);
@@ -61,6 +63,22 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
         diagnosticCode: diag.alwaysSpecifyTypesAddType,
       );
     }
+  }
+
+  @override
+  void visitAnnotation(Annotation node) {
+    if (node.typeArguments != null) return;
+
+    // The type as written, which can be a type alias, as in `visitNamedType`.
+    var element = node.invokedTypeElement;
+    if (element is! TypeParameterizedElement) return;
+    if (element.typeParameters.isEmpty) return;
+    if (element.metadata.hasOptionalTypeArgs) return;
+
+    rule.reportAtSourceRange(
+      node.invokedTypeRange,
+      diagnosticCode: diag.alwaysSpecifyTypesAddType,
+    );
   }
 
   @override

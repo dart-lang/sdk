@@ -10,9 +10,11 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:analyzer/source/source_range.dart';
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
+import '../extensions.dart';
 
 const _desc = r'Use predefined named constants.';
 
@@ -28,12 +30,42 @@ class UseNamedConstants extends AnalysisRule {
     RuleContext context,
   ) {
     var visitor = _Visitor(this);
+    registry.addAnnotation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
     registry.addDotShorthandConstructorInvocation(this, visitor);
   }
 }
 
 class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
+  @override
+  void visitAnnotation(Annotation node) {
+    var element = node.invokedConstructor?.enclosingElement;
+    if (element == null) return;
+    if (element is! ClassElement && element is! ExtensionTypeElement) {
+      return;
+    }
+
+    var library =
+        (node.root as CompilationUnit).declaredFragment?.element.library;
+    if (library == null) return;
+    // Keep this lazy so we only evaluate the annotation if there is an
+    // accessible static constant to compare it with.
+    late var value = node.elementAnnotation?.computeConstantValue();
+    for (var field in element.fields.where((e) => e.isStatic && e.isConst)) {
+      if (!field.isAccessibleIn(library)) continue;
+      // A value that can't be computed, as in invalid code, matches nothing.
+      if (value == null) return;
+      if (field.computeConstantValue() == value) {
+        var offset = node.name.offset;
+        rule.reportAtSourceRange(
+          SourceRange(offset, node.end - offset),
+          arguments: ['${element.name}.${field.name}'],
+        );
+        return;
+      }
+    }
+  }
+
   @override
   void visitDotShorthandConstructorInvocation(
     DotShorthandConstructorInvocation node,
@@ -89,8 +121,10 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     // https://github.com/dart-lang/sdk/issues/64970
     late var value = node.computeConstantValue()?.value;
     for (var field in element.fields.where((e) => e.isStatic && e.isConst)) {
-      if (field.isAccessibleIn(library) &&
-          field.computeConstantValue() == value) {
+      if (!field.isAccessibleIn(library)) continue;
+      // A value that can't be computed, as in invalid code, matches nothing.
+      if (value == null) return;
+      if (field.computeConstantValue() == value) {
         rule.reportAtNode(node, arguments: ['$typeName.${field.name}']);
         return;
       }
