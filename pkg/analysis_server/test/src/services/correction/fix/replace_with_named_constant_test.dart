@@ -44,6 +44,52 @@ class C {
 ''');
   }
 
+  Future<void> test_annotation() async {
+    await resolveTestCode('''
+@C(0)
+void f() {}
+
+class C {
+  static const C zero = C(0);
+  final int f;
+  const C(this.f);
+}
+''');
+
+    await assertHasFix('''
+@C.zero
+void f() {}
+
+class C {
+  static const C zero = C(0);
+  final int f;
+  const C(this.f);
+}
+''');
+  }
+
+  Future<void> test_annotation_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class C {
+  static const C zero = C(0);
+  final int f;
+  const C(this.f);
+}
+''');
+    await resolveTestCode('''
+import 'a.dart' as p;
+
+@p.C(0)
+void f() {}
+''');
+    await assertHasFix('''
+import 'a.dart' as p;
+
+@p.C.zero
+void f() {}
+''');
+  }
+
   Future<void> test_beforeIs() async {
     await resolveTestCode('''
 bool f() => const C(0)is C;

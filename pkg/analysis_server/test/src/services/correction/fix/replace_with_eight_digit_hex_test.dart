@@ -52,6 +52,29 @@ class ReplaceWithEightDigitHexTest extends FixProcessorForBuiltInLintRuleTest {
   @override
   String get lintCode => LintNames.use_full_hex_values_for_flutter_colors;
 
+  Future<void> test_annotation() async {
+    await resolveTestCode(r'''
+library dart.ui;
+
+@Color(0xFF)
+void f() {}
+
+class Color {
+  const Color(int value);
+}
+''');
+    await assertHasFix(r'''
+library dart.ui;
+
+@Color(0x000000ff)
+void f() {}
+
+class Color {
+  const Color(int value);
+}
+''');
+  }
+
   Future<void> test_decimal() async {
     await resolveTestCode('''
 library dart.ui;

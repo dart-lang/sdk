@@ -162,6 +162,31 @@ void f() {
 ''');
   }
 
+  Future<void> test_annotation_invocation_localVariable() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+void f() {
+  @C()
+  final x = 0;
+  print(x);
+}
+''');
+    await assertHasFix('''
+class C<T> {
+  const C();
+}
+
+void f() {
+  @C()
+  final int x = 0;
+  print(x);
+}
+''');
+  }
+
   Future<void> test_annotation_localVariable() async {
     await resolveTestCode('''
 class C<T> {
@@ -242,6 +267,21 @@ class AlwaysSpecifyTypesLintTest extends FixProcessorForBuiltInLintRuleTest {
   @override
   String get lintCode => LintNames.always_specify_types;
 
+  Future<void> test_annotation_invocation_localVariable() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+void f() {
+  @C()
+  final x = 0;
+  print(x);
+}
+''');
+    await assertNoFix(filter: (d) => d.offset == testCode.indexOf('@C()') + 1);
+  }
+
   Future<void> test_annotation_listLiteral() async {
     await resolveTestCode('''
 class W {
@@ -284,6 +324,21 @@ void f() {
 }
 ''');
     await assertNoFix(filter: (d) => d.offset == testCode.indexOf('C())'));
+  }
+
+  Future<void> test_annotation_typeLiteral_localVariable() async {
+    await resolveTestCode('''
+class C<T> {
+  const C();
+}
+
+void f() {
+  @C
+  final x = 0;
+  print(x);
+}
+''');
+    await assertNoFix(filter: (d) => d.offset == testCode.indexOf('@C\n') + 1);
   }
 
   Future<void> test_field() async {

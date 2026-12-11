@@ -77,6 +77,64 @@ class RemoveConstructorNameTest extends FixProcessorForBuiltInLintRuleTest {
   @override
   String get lintCode => LintNames.unnecessary_constructor_name;
 
+  Future<void> test_annotation() async {
+    await resolveTestCode(r'''
+class A {
+  const A();
+}
+
+@A.new()
+void f() {}
+''');
+    await assertHasFix(r'''
+class A {
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
+  Future<void> test_annotation_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+''');
+    await resolveTestCode(r'''
+import 'a.dart' as p;
+
+@p.A.new()
+void f() {}
+''');
+    await assertHasFix(r'''
+import 'a.dart' as p;
+
+@p.A()
+void f() {}
+''');
+  }
+
+  Future<void> test_annotation_typeArguments() async {
+    await resolveTestCode(r'''
+class A<T> {
+  const A();
+}
+
+@A<int>.new()
+void f() {}
+''');
+    await assertHasFix(r'''
+class A<T> {
+  const A();
+}
+
+@A<int>()
+void f() {}
+''');
+  }
+
   Future<void> test_declaration_inBody() async {
     await resolveTestCode(r'''
 class A {

@@ -22,21 +22,31 @@ class SizedBoxShrinkExpandTest extends LintRuleTest {
   String get lintRule => LintNames.sized_box_shrink_expand;
 
   test_annotation() async {
-    await assertDiagnosticsFromMarkup(r'''
+    await assertDiagnostics(
+      r'''
 import 'package:flutter/widgets.dart';
 
-@[!SizedBox!](width: 0, height: 0)
+@SizedBox(width: 0, height: 0)
 void f() {}
-''');
+''',
+      [
+        lint(41, 8, messageContainsAll: ["'SizedBox.shrink'"]),
+      ],
+    );
   }
 
   test_annotation_expand() async {
-    await assertDiagnosticsFromMarkup(r'''
+    await assertDiagnostics(
+      r'''
 import 'package:flutter/widgets.dart';
 
-@[!SizedBox!](width: double.infinity, height: double.infinity)
+@SizedBox(width: double.infinity, height: double.infinity)
 void f() {}
-''');
+''',
+      [
+        lint(41, 8, messageContainsAll: ["'SizedBox.expand'"]),
+      ],
+    );
   }
 
   test_annotation_explicitNew() async {
