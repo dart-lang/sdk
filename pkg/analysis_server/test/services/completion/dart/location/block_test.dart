@@ -170,9 +170,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  rethrow
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -180,17 +188,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  rethrow
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -247,13 +247,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -261,15 +267,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -298,13 +298,21 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -312,17 +320,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -351,13 +351,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -365,15 +371,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -418,13 +418,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -432,15 +438,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -485,13 +485,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -499,15 +505,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -536,13 +536,21 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -550,17 +558,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -589,9 +589,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -599,15 +605,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -634,9 +634,17 @@ suggestions
     kind: keyword
   throw
     kind: keyword
-  assert
+  switch
     kind: keyword
   const
+    kind: keyword
+  assert
+    kind: keyword
+  while
+    kind: keyword
+  late
+    kind: keyword
+  void
     kind: keyword
   do
     kind: keyword
@@ -644,17 +652,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -679,13 +679,13 @@ suggestions
     kind: keyword
   assert
     kind: keyword
-  false
+  while
     kind: keyword
   late
     kind: keyword
-  true
+  false
     kind: keyword
-  while
+  true
     kind: keyword
 ''');
   }
@@ -712,9 +712,17 @@ suggestions
     kind: keyword
   throw
     kind: keyword
-  assert
+  switch
     kind: keyword
   const
+    kind: keyword
+  assert
+    kind: keyword
+  while
+    kind: keyword
+  late
+    kind: keyword
+  void
     kind: keyword
   do
     kind: keyword
@@ -722,17 +730,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -872,9 +872,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -882,15 +888,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -942,9 +942,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -952,15 +958,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1110,9 +1110,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1120,15 +1126,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1159,9 +1159,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1169,15 +1175,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1210,9 +1210,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1220,15 +1226,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1261,9 +1261,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  yield
+    kind: keyword
+  yield*
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1271,19 +1281,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
-    kind: keyword
-  yield
-    kind: keyword
-  yield*
     kind: keyword
 ''');
   }
@@ -1307,9 +1307,9 @@ class B extends A {
 ''');
     assertResponse(r'''
 suggestions
-  a0
-    kind: methodInvocation
   b0
+    kind: methodInvocation
+  a0
     kind: methodInvocation
 ''');
   }
@@ -1353,9 +1353,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1363,17 +1371,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1419,9 +1419,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1429,17 +1437,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1511,9 +1511,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1521,17 +1529,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1579,9 +1579,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1589,17 +1597,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1634,9 +1634,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1644,17 +1652,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1691,9 +1691,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1701,17 +1709,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1750,9 +1750,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1760,17 +1768,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1810,9 +1810,21 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  yield
+    kind: keyword
+  yield*
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -1820,21 +1832,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
-    kind: keyword
-  yield
-    kind: keyword
-  yield*
     kind: keyword
 ''');
   }
@@ -1861,19 +1861,19 @@ suggestions
     kind: keyword
   e1
     kind: field
-  f1
-    kind: field
   i1
     kind: field
   m1
     kind: field
+  f1
+    kind: field
   e2
-    kind: methodInvocation
-  f2
     kind: methodInvocation
   i2
     kind: methodInvocation
   m2
+    kind: methodInvocation
+  f2
     kind: methodInvocation
   A0
     kind: class
@@ -1897,9 +1897,11 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
     kind: keyword
   A0
     kind: constructorInvocation
@@ -1911,23 +1913,21 @@ suggestions
     kind: constructorInvocation
   M0
     kind: constructorInvocation
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
+    kind: keyword
   do
     kind: keyword
   dynamic
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -1990,9 +1990,17 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -2000,17 +2008,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -2041,9 +2041,21 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  yield
+    kind: keyword
+  yield*
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -2051,21 +2063,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
-    kind: keyword
-  yield
-    kind: keyword
-  yield*
     kind: keyword
 ''');
   }
@@ -2117,13 +2117,19 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -2131,15 +2137,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -2168,13 +2168,21 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  continue
+    kind: keyword
+  while
     kind: keyword
   break
     kind: keyword
-  continue
+  void
+    kind: keyword
+  this
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -2182,17 +2190,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  this
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }

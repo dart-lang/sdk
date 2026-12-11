@@ -32,9 +32,9 @@ suggestions
     kind: parameter
   null
     kind: keyword
-  false
-    kind: keyword
   true
+    kind: keyword
+  false
     kind: keyword
   this
     kind: keyword

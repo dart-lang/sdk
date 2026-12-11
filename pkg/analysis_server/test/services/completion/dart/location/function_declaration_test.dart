@@ -63,23 +63,23 @@ suggestions
     kind: keyword
   late
     kind: keyword
+  sealed
+    kind: keyword
+  dynamic
+    kind: keyword
+  base
+    kind: keyword
+  var
+    kind: keyword
   async
     kind: keyword
   async*
     kind: keyword
-  base
-    kind: keyword
   covariant
-    kind: keyword
-  dynamic
     kind: keyword
   external
     kind: keyword
   interface
-    kind: keyword
-  sealed
-    kind: keyword
-  var
     kind: keyword
 ''');
   }

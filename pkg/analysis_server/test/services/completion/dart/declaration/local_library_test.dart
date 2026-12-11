@@ -271,12 +271,6 @@ suggestions
     kind: functionInvocation
   A0
     kind: constructorInvocation
-  t0
-    kind: typeAlias
-  t1
-    kind: typeAlias
-  t2
-    kind: typeAlias
   t2.empty
     kind: constructorInvocation
   t2.filled
@@ -289,6 +283,12 @@ suggestions
     kind: constructorInvocation
   t2.unmodifiable
     kind: constructorInvocation
+  t0
+    kind: typeAlias
+  t1
+    kind: typeAlias
+  t2
+    kind: typeAlias
 ''');
   }
 

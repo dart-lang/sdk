@@ -29,13 +29,13 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  super
-    kind: keyword
-  switch
-    kind: keyword
   this
     kind: keyword
   true
+    kind: keyword
+  super
+    kind: keyword
+  switch
     kind: keyword
 ''');
   }
@@ -50,15 +50,15 @@ suggestions
     kind: keyword
   const
     kind: keyword
+  true
+    kind: keyword
+  this
+    kind: keyword
   false
     kind: keyword
   super
     kind: keyword
   switch
-    kind: keyword
-  this
-    kind: keyword
-  true
     kind: keyword
 ''');
   }

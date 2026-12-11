@@ -83,12 +83,12 @@ suggestions
     kind: topLevelVariable
   A03
     kind: topLevelVariable
+  false
+    kind: keyword
   A01
     kind: constructorInvocation
   A04
     kind: functionInvocation
-  false
-    kind: keyword
   final
     kind: keyword
   var
@@ -103,6 +103,8 @@ void f() { if (true) {} else ^ }
     assertResponse(r'''
 suggestions
   if
+    kind: keyword
+  return
     kind: keyword
   assert
     kind: keyword
@@ -121,8 +123,6 @@ suggestions
   late
     kind: keyword
   null
-    kind: keyword
-  return
     kind: keyword
   switch
     kind: keyword
@@ -187,13 +187,13 @@ suggestions
     kind: keyword
   null
     kind: keyword
+  this
+    kind: keyword
   const
     kind: keyword
   super
     kind: keyword
   switch
-    kind: keyword
-  this
     kind: keyword
 ''');
   }
@@ -592,13 +592,13 @@ suggestions
     kind: keyword
   assert
     kind: keyword
-  false
+  while
     kind: keyword
   late
     kind: keyword
-  true
+  false
     kind: keyword
-  while
+  true
     kind: keyword
 ''');
   }
@@ -668,9 +668,15 @@ suggestions
     kind: keyword
   assert
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
-  switch
+  while
+    kind: keyword
+  void
+    kind: keyword
+  late
     kind: keyword
   do
     kind: keyword
@@ -678,15 +684,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -719,9 +719,17 @@ suggestions
     kind: keyword
   throw
     kind: keyword
-  assert
+  switch
     kind: keyword
   const
+    kind: keyword
+  assert
+    kind: keyword
+  while
+    kind: keyword
+  late
+    kind: keyword
+  void
     kind: keyword
   do
     kind: keyword
@@ -729,17 +737,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }
@@ -770,9 +770,17 @@ suggestions
     kind: keyword
   throw
     kind: keyword
-  assert
+  switch
     kind: keyword
   const
+    kind: keyword
+  assert
+    kind: keyword
+  while
+    kind: keyword
+  late
+    kind: keyword
+  void
     kind: keyword
   do
     kind: keyword
@@ -780,17 +788,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  late
-    kind: keyword
   null
     kind: keyword
-  switch
-    kind: keyword
   true
-    kind: keyword
-  void
-    kind: keyword
-  while
     kind: keyword
 ''');
   }

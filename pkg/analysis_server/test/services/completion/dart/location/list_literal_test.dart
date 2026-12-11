@@ -25,9 +25,9 @@ f() => [1, ^, 2];
 suggestions
   const
     kind: keyword
-  false
-    kind: keyword
   null
+    kind: keyword
+  false
     kind: keyword
   true
     kind: keyword
@@ -52,13 +52,13 @@ suggestions
     kind: keyword
   if
     kind: keyword
-  false
-    kind: keyword
-  for
-    kind: keyword
   null
     kind: keyword
+  false
+    kind: keyword
   true
+    kind: keyword
+  for
     kind: keyword
   switch
     kind: keyword
@@ -75,13 +75,13 @@ suggestions
     kind: keyword
   if
     kind: keyword
-  false
-    kind: keyword
-  for
-    kind: keyword
   null
     kind: keyword
+  false
+    kind: keyword
   true
+    kind: keyword
+  for
     kind: keyword
   switch
     kind: keyword
@@ -107,13 +107,13 @@ suggestions
     kind: keyword
   if
     kind: keyword
-  false
-    kind: keyword
-  for
-    kind: keyword
   null
     kind: keyword
+  false
+    kind: keyword
   true
+    kind: keyword
+  for
     kind: keyword
   switch
     kind: keyword
@@ -132,9 +132,9 @@ suggestions
     kind: keyword
   for
     kind: keyword
-  false
-    kind: keyword
   null
+    kind: keyword
+  false
     kind: keyword
   switch
     kind: keyword

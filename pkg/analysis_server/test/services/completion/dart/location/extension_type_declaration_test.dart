@@ -74,9 +74,9 @@ suggestions
     kind: class
   final
     kind: keyword
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -93,9 +93,9 @@ class C0 {}
 suggestions
   C0
     kind: class
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -117,9 +117,9 @@ void f() {
     assertResponse(r'''
 suggestions
   E0
-    kind: extensionType
-  E0
     kind: constructorInvocation
+  E0
+    kind: extensionType
 ''');
   }
 
@@ -136,9 +136,9 @@ void f() {
     assertResponse(r'''
 suggestions
   E0
-    kind: extensionType
-  E0
     kind: constructorInvocation
+  E0
+    kind: extensionType
 ''');
   }
 
@@ -308,9 +308,9 @@ suggestions
     kind: keyword
   required
     kind: keyword
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }

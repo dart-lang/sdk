@@ -36,6 +36,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -45,10 +49,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -78,15 +78,15 @@ suggestions
     kind: keyword
   switch
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   this
     kind: keyword
-  await
-    kind: keyword
   false
+    kind: keyword
+  await
     kind: keyword
   super
     kind: keyword
@@ -103,9 +103,9 @@ suggestions
     kind: keyword
   switch
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   this
     kind: keyword
@@ -126,15 +126,15 @@ suggestions
     kind: keyword
   switch
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   this
     kind: keyword
-  await
-    kind: keyword
   false
+    kind: keyword
+  await
     kind: keyword
   super
     kind: keyword
@@ -151,9 +151,9 @@ suggestions
     kind: keyword
   switch
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   this
     kind: keyword
@@ -174,15 +174,15 @@ suggestions
     kind: keyword
   switch
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   this
     kind: keyword
-  await
-    kind: keyword
   false
+    kind: keyword
+  await
     kind: keyword
   super
     kind: keyword
@@ -199,9 +199,9 @@ suggestions
     kind: keyword
   switch
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   this
     kind: keyword
@@ -232,6 +232,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   covariant
     kind: keyword
   dynamic
@@ -241,10 +245,6 @@ suggestions
   new
     kind: keyword
   operator
-    kind: keyword
-  set
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -308,6 +308,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   async
     kind: keyword
   async*
@@ -322,11 +326,7 @@ suggestions
     kind: keyword
   operator
     kind: keyword
-  set
-    kind: keyword
   sync*
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -346,6 +346,8 @@ suggestions
     kind: keyword
   late
     kind: keyword
+  var
+    kind: keyword
   abstract
     kind: keyword
   async
@@ -355,8 +357,6 @@ suggestions
   covariant
     kind: keyword
   external
-    kind: keyword
-  var
     kind: keyword
 ''');
   }
@@ -379,6 +379,10 @@ suggestions
     kind: keyword
   factory
     kind: keyword
+  set
+    kind: keyword
+  var
+    kind: keyword
   async
     kind: keyword
   async*
@@ -393,11 +397,7 @@ suggestions
     kind: keyword
   operator
     kind: keyword
-  set
-    kind: keyword
   sync*
-    kind: keyword
-  var
     kind: keyword
 ''');
   }

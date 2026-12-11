@@ -203,12 +203,12 @@ void f() {
 ''');
     assertResponse(r'''
 suggestions
-  named
-    kind: constructorInvocation
   o0
     kind: enumConstant
   t0
     kind: enumConstant
+  named
+    kind: constructorInvocation
 ''');
   }
 

@@ -272,13 +272,13 @@ suggestions
     kind: keyword
   if
     kind: keyword
-  false
-    kind: keyword
-  for
-    kind: keyword
   null
     kind: keyword
+  false
+    kind: keyword
   true
+    kind: keyword
+  for
     kind: keyword
   switch
     kind: keyword
@@ -547,9 +547,9 @@ var v = [ if (^) ];
 ''');
     assertResponse(r'''
 suggestions
-  false
-    kind: keyword
   true
+    kind: keyword
+  false
     kind: keyword
   null
     kind: keyword

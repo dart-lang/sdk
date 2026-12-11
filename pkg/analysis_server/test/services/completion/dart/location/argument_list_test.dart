@@ -161,11 +161,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -279,11 +279,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -296,9 +296,9 @@ void f(Object? o) => f(^);
 suggestions
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -667,11 +667,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -907,9 +907,9 @@ suggestions
     kind: keyword
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -956,9 +956,9 @@ suggestions
     kind: typeParameter
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }

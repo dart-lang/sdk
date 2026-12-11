@@ -23,13 +23,13 @@ f() => [?^, 0];
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -42,13 +42,13 @@ f() => [0, ?^];
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -61,13 +61,13 @@ f() => [0, ?^, 0];
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -80,13 +80,13 @@ f() => [?^];
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -105,9 +105,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -124,9 +124,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -143,9 +143,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -162,9 +162,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -175,13 +175,13 @@ f() => <String, int>{?^, "one": 1};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -194,13 +194,13 @@ f() => <String, int>{"one": 1, ?^};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -214,13 +214,13 @@ f() => <String, int>{"one": 1, ?^, "two": 2};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -233,13 +233,13 @@ f() => <String, int>{?^};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -258,13 +258,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -281,13 +281,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -304,13 +304,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -327,13 +327,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -350,9 +350,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -369,9 +369,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -389,9 +389,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -408,9 +408,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -427,9 +427,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -450,9 +450,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -473,9 +473,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -496,9 +496,9 @@ suggestions
     kind: keyword
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -519,13 +519,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -542,13 +542,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -565,13 +565,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -588,13 +588,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -611,13 +611,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -634,13 +634,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -657,13 +657,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -680,13 +680,13 @@ suggestions
     kind: keyword
   true
     kind: keyword
+  switch
+    kind: keyword
   const
     kind: keyword
   for
     kind: keyword
   if
-    kind: keyword
-  switch
     kind: keyword
 ''');
   }
@@ -697,13 +697,13 @@ f() => <Object?>{?^, 0};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -716,13 +716,13 @@ f() => <Object?>{0, ?^};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -735,13 +735,13 @@ f() => <Object?>{0, ?^, 1};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -754,13 +754,13 @@ f() => <Object?>{?^};
 ''');
     assertResponse(r'''
 suggestions
+  switch
+    kind: keyword
   const
     kind: keyword
   false
     kind: keyword
   null
-    kind: keyword
-  switch
     kind: keyword
   true
     kind: keyword
@@ -779,9 +779,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -798,9 +798,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -817,9 +817,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }
@@ -836,9 +836,9 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
-    kind: keyword
   switch
+    kind: keyword
+  const
     kind: keyword
 ''');
   }

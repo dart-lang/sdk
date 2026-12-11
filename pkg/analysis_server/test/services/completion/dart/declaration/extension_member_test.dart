@@ -199,9 +199,9 @@ extension E on B {
 ''');
     assertResponse(r'''
 suggestions
-  a0
-    kind: field
   b0
+    kind: field
+  a0
     kind: field
 ''');
   }
@@ -222,10 +222,10 @@ extension E on B {
 ''');
     assertResponse(r'''
 suggestions
-  a0
-    kind: getter
   b0
     kind: setter
+  a0
+    kind: getter
 ''');
   }
 
@@ -245,9 +245,9 @@ extension E on B {
 ''');
     assertResponse(r'''
 suggestions
-  a0
-    kind: methodInvocation
   b0
+    kind: methodInvocation
+  a0
     kind: methodInvocation
 ''');
   }

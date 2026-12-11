@@ -29,11 +29,11 @@ suggestions
     kind: keyword
   true
     kind: keyword
-  const
+  false
     kind: keyword
   dynamic
     kind: keyword
-  false
+  const
     kind: keyword
   switch
     kind: keyword

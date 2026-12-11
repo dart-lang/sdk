@@ -28,10 +28,10 @@ class PreciseRelevanceTest {
   }
 
   void test_constants() {
-    expect(PreciseRelevance.unset.truncate(), -1);
-    expect(PreciseRelevance.zero.truncate(), 0);
-    expect(PreciseRelevance.exactCaseInsensitiveMatch.truncate(), 999);
-    expect(PreciseRelevance.maximum.truncate(), 1000);
+    expect(PreciseRelevance.unset.toInt(), -1000);
+    expect(PreciseRelevance.zero.toInt(), 0);
+    expect(PreciseRelevance.exactCaseInsensitiveMatch.toInt(), 999000);
+    expect(PreciseRelevance.maximum.toInt(), 1000000);
     expect(
       PreciseRelevance.exactCaseInsensitiveMatch.compareTo(
         PreciseRelevance.maximum,
@@ -69,16 +69,13 @@ class PreciseRelevanceTest {
     expect(parsed.compareTo(value), 0);
   }
 
-  void test_scaleAndRound() {
-    expect(PreciseRelevance.zero.scaleAndRound(1000), 0);
-    expect(const PreciseRelevance(524.6114).scaleAndRound(1000), 524611);
-    expect(const PreciseRelevance(524.6116).scaleAndRound(1000), 524612);
-    expect(PreciseRelevance.maximum.scaleAndRound(1000), 1000000);
-  }
-
-  void test_truncate() {
-    expect(const PreciseRelevance(524.999).truncate(), 524);
-    expect(const PreciseRelevance(0.9).truncate(), 0);
-    expect(PreciseRelevance.maximum.truncate(), 1000);
+  void test_toInt() {
+    expect(PreciseRelevance.zero.toInt(), 0);
+    expect(const PreciseRelevance(524.6114).toInt(), 524611);
+    expect(const PreciseRelevance(524.6116).toInt(), 524612);
+    expect(PreciseRelevance.maximum.toInt(), 1000000);
+    expect(const PreciseRelevance(524.999).toInt(), 524999);
+    expect(const PreciseRelevance(0.9).toInt(), 900);
+    expect(PreciseRelevance.maximum.toInt(), 1000000);
   }
 }

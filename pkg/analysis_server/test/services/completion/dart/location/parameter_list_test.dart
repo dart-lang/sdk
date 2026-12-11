@@ -31,9 +31,9 @@ suggestions
     kind: keyword
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -50,9 +50,9 @@ suggestions
     kind: keyword
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -70,9 +70,9 @@ suggestions
     kind: keyword
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -107,9 +107,9 @@ suggestions
     kind: class
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -133,9 +133,9 @@ suggestions
     kind: keyword
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -194,9 +194,9 @@ suggestions
     kind: typeParameter
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -216,9 +216,9 @@ f(^
 suggestions
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -233,9 +233,9 @@ replacement
 suggestions
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -263,9 +263,9 @@ void f({required ^}) {}
 suggestions
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -344,9 +344,9 @@ class A { foo(^ Function(){}) {}}
 suggestions
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -359,9 +359,9 @@ class A { foo(^) {}}
 suggestions
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }

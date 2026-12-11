@@ -108,9 +108,9 @@ suggestions
     kind: class
   B01
     kind: class
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -131,9 +131,9 @@ suggestions
     kind: class
   B01
     kind: class
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -248,9 +248,9 @@ suggestions
     kind: class
   B01
     kind: class
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -271,9 +271,9 @@ suggestions
     kind: class
   B01
     kind: class
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }
@@ -296,9 +296,9 @@ suggestions
     kind: class
   B01
     kind: class
-  dynamic
-    kind: keyword
   void
+    kind: keyword
+  dynamic
     kind: keyword
 ''');
   }

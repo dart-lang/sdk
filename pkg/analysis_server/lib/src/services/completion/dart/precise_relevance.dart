@@ -11,8 +11,7 @@ import 'package:analyzer_plugin/utilities/completion/relevance.dart';
 ///
 /// Using an extension type keeps scaled relevance scores (`[0.0 .. 1000.0]`)
 /// statically distinct from unscaled feature/probability scores (`[0.0 .. 1.0]`,
-/// represented as `double`) and from legacy truncated relevances (`[0 .. 1000]`,
-/// represented as `int` and obtained via [truncate]).
+/// represented as `double`) and from legacy scaled int values from [toInt].
 extension type const PreciseRelevance(double _value) implements Object {
   /// The relevance score for an exact case-insensitive prefix match (`999.0`),
   /// ordered just below an exact case-sensitive match ([maximum]).
@@ -50,11 +49,9 @@ extension type const PreciseRelevance(double _value) implements Object {
   /// Compares this relevance to [other].
   int compareTo(PreciseRelevance other) => _value.compareTo(other._value);
 
-  /// Scales this relevance by [factor] and rounds to an integer, for use in
-  /// string-based sorting (such as LSP `sortText`).
-  int scaleAndRound(int factor) => (_value * factor).round();
-
-  /// Truncates this relevance to an `int` in `[0 .. 1000]` for the legacy
-  /// protocol.
-  int truncate() => _value.truncate();
+  /// Scales the value up by 1000 and rounds to an int.
+  ///
+  /// This preserves enough precision to sort according to weights but can be
+  /// used in legacy protocol and for conversion to LSP `sortText`.
+  int toInt() => (_value * 1000).round();
 }

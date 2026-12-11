@@ -140,12 +140,12 @@ suggestions
     docSummary: My documentation.\nShort description.
   C0
     kind: constructorInvocation
+  M0
+    kind: constructorInvocation
   E0
     kind: enum
     docComplete: My documentation.\nShort description.\n\nLonger description.
     docSummary: My documentation.\nShort description.
-  M0
-    kind: constructorInvocation
 ''');
   }
 }

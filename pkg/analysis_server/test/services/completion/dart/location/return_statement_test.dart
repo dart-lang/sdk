@@ -31,9 +31,9 @@ suggestions
     kind: keyword
   const
     kind: keyword
-  super
-    kind: keyword
   switch
+    kind: keyword
+  super
     kind: keyword
   this
     kind: keyword
