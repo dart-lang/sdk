@@ -56,6 +56,8 @@
   suggest a constant whose declared type isn't the type of the invocation,
   e.g. `static const Object zero = A(0)` for `const A(0)`, which can't
   replace it where an `A` is required.
+- update `use_enums` to no longer report classes whose constructor is invoked
+  in an annotation, such as `@C()`.
 
 # 3.13.0
 
