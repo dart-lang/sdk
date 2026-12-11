@@ -675,10 +675,8 @@ export 'dart:_js_annotations' show JS, staticInterop;
         // JS interop type. Users can avoid this by first checking that the
         // value `is! Future`, which promotes it to the JS interop type.
         _AsCast('FutureOr<JSAny>', 'JSAny'),
-        // TODO(srujzs): This shouldn't lint, as `T` is a `Future<JSAny>`, which
-        // can be cast to `Future<JSObject>`. However, type parameters have no
-        // nested type pairs, so the cast to `Future<JSObject>` doesn't make the
-        // type test valid.
+        // `T` may be instantiated with an incompatible `Future`, e.g.
+        // `Future<JSString>`, which is then cast to `Future<JSObject>`.
         _AsCast('T', 'FutureOr<JSObject>'),
         // F-bounded type parameters shouldn't loop indefinitely.
         _AsCast('(F, JSString)', '(FutureOr<G>, JSAny)', lint: false),
@@ -932,9 +930,8 @@ export 'dart:_js_annotations' show JS, staticInterop;
         _IsCheck('JSAny', 'FutureOr<FutureOr<JSObject>>'),
         _IsCheck('List<FutureOr<JSAny>>', 'List<FutureOr<JSObject>>'),
         _IsCheck('FutureOr<JSAny>', 'JSAny'),
-        // TODO(srujzs): This lints because `T` is compared with `JSObject`, but
-        // it should lint because `JSAny` is compared with `JSObject`. Type
-        // parameters have no nested type pairs.
+        // `T` may be instantiated with a type that's not a subtype of
+        // `Future<JSObject>`.
         _IsCheck('T', 'FutureOr<JSObject>'),
         // F-bounded type parameters shouldn't loop indefinitely.
         _IsCheck('(F, JSString)', '(FutureOr<G>, JSAny)', lint: false),
@@ -1395,6 +1392,65 @@ export 'dart:_js_annotations' show JS, staticInterop;
     );
   }
 
+  test_typeParametersAs_nested_js_type_bound_as() async {
+    await _testCasts(
+      [
+        // Type parameters may be instantiated with any subtype of their bound,
+        // e.g. `T` and `U` with `List<JSUint8List>`, so like `T as JSArray`
+        // where `T extends JSObject`, these may be side casts between JS
+        // interop types.
+        _AsCast('T', 'List<JSObject>'),
+        _AsCast('U', 'List<JSArray>'),
+        _AsCast('List<JSArray>', 'U'),
+        _AsCast('T', 'U'),
+        _AsCast('U', 'T'),
+        // Upcasts from and downcasts to a type parameter are valid for every
+        // instantiation.
+        _AsCast('U', 'List<JSAny>', lint: false),
+        _AsCast('List<JSObject>', 'U', lint: false),
+        _AsCast('List<JSAny>', 'U', lint: false),
+        _AsCast('V', 'U', lint: false),
+        _AsCast('List<U>', 'List<U>', lint: false, unnecessary: true),
+        // Casts between JS interop types and Dart types.
+        _AsCast('T', 'List<String>'),
+        _AsCast('List<String>', 'U'),
+        // `FutureOr` bounds are compared through their alternatives.
+        _AsCast('JSAny', 'W', lint: false),
+        _AsCast('X', 'JSObject'),
+        // `Y` is expanded using `W`'s expansion, so their relationship is kept
+        // and this is a downcast.
+        _AsCast('W', 'FutureOr<Y>', lint: false),
+        // The `Z` alternative is a downcast, which makes the cast valid even
+        // though the `Future<Z>` alternative isn't.
+        _AsCast('Future<JSString>', 'FutureOr<Z>', lint: false),
+        // Bounds are expanded as deeply as needed, including records and user
+        // JS interop types.
+        _AsCast('L', 'List<List<JSObject>>'),
+        _AsCast('R', '(JSObject,)'),
+        _AsCast('M', 'List<B>', lint: false),
+        // Bounds that don't align have no nested type tests.
+        _AsCast('T', 'S', lint: false),
+      ],
+      typeParameters: [
+        'T extends List<JSAny>',
+        'U extends List<JSObject>',
+        'V extends U',
+        'W extends FutureOr<JSObject>',
+        'X extends FutureOr<JSAny>',
+        'Y extends W',
+        'Z extends Future<JSString>',
+        'L extends List<List<JSAny>>',
+        'M extends List<A>',
+        'R extends (JSAny,)',
+        'S extends Set<JSObject>',
+      ],
+      typeDeclarations: [
+        'extension type A(JSObject _) {}',
+        'extension type B(JSObject _) {}',
+      ],
+    );
+  }
+
   test_typeParametersAs_nested_user_interop_type_parameter_as_user_interop_type() async {
     await _testCasts(
       [
@@ -1517,6 +1573,63 @@ export 'dart:_js_annotations' show JS, staticInterop;
         'T extends JSAny',
         'U extends JSArray',
         'V extends JSBoolean',
+      ],
+    );
+  }
+
+  test_typeParametersIs_nested_js_type_bound_is() async {
+    await _testChecks(
+      [
+        // Type parameters may be instantiated with any subtype of their bound,
+        // e.g. `T` and `U` with `List<JSUint8List>`, so like `JSObject is T`
+        // where `T extends JSObject`, these may be checks between unrelated JS
+        // interop types.
+        _IsCheck('T', 'List<JSObject>'),
+        _IsCheck('U', 'List<JSArray>'),
+        _IsCheck('List<JSArray>', 'U'),
+        _IsCheck('List<JSObject>', 'U'),
+        _IsCheck('List<JSAny>', 'U'),
+        _IsCheck('T', 'U'),
+        _IsCheck('U', 'T'),
+        // Upcasts from a type parameter are valid for every instantiation.
+        _IsCheck('U', 'List<JSAny>', lint: false, unnecessary: true),
+        _IsCheck('V', 'U', lint: false, unnecessary: true),
+        _IsCheck('List<U>', 'List<U>', lint: false, unnecessary: true),
+        // Checks between JS interop types and Dart types.
+        _IsCheck('T', 'List<String>'),
+        _IsCheck('List<String>', 'U'),
+        // `FutureOr` bounds are compared through their alternatives.
+        _IsCheck('JSAny', 'W'),
+        _IsCheck('X', 'JSObject'),
+        // `Y` and `Z` may be instantiated with a narrower type than `W` and
+        // `Future<JSString>`.
+        _IsCheck('W', 'FutureOr<Y>'),
+        _IsCheck('Future<JSString>', 'FutureOr<Z>'),
+        // Bounds are expanded as deeply as needed, including records and user
+        // JS interop types.
+        _IsCheck('L', 'List<List<JSObject>>'),
+        _IsCheck('R', '(JSObject,)'),
+        _IsCheck('M', 'List<B>'),
+        _IsCheck('M', 'List<A>', lint: false, unnecessary: true),
+        // Bounds that don't align have no nested type tests.
+        _IsCheck('T', 'S', lint: false),
+      ],
+      typeParameters: [
+        'T extends List<JSAny>',
+        'U extends List<JSObject>',
+        'V extends U',
+        'W extends FutureOr<JSObject>',
+        'X extends FutureOr<JSAny>',
+        'Y extends W',
+        'Z extends Future<JSString>',
+        'L extends List<List<JSAny>>',
+        'M extends List<A>',
+        'R extends (JSAny,)',
+        'S extends Set<JSObject>',
+      ],
+      typeDeclarations: [
+        'extension type A(JSObject _) {}',
+        'extension type B(JSObject _) {}',
       ],
     );
   }
@@ -1858,6 +1971,7 @@ export 'dart:_js_annotations' show JS, staticInterop;
     await _testCasts([
       _AsCast('JSString', 'Event', lint: false),
       _AsCast('JSString', 'Window', lint: false),
+      _AsCast('JSAny', 'FutureOr<Window>', lint: false),
     ]);
   }
 
@@ -1929,6 +2043,7 @@ export 'dart:_js_annotations' show JS, staticInterop;
     await _testChecks([
       _IsCheck('JSString', 'Event', lint: false),
       _IsCheck('JSString', 'Window', lint: false),
+      _IsCheck('JSAny', 'FutureOr<Window>', lint: false),
     ]);
   }
 
