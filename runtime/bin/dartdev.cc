@@ -487,7 +487,7 @@ class DartDev {
   }
 
   // Invoke the Dart VM directly bypassing dartdev.
-  static void InvokeDartVM(int argc, char** argv, bool argv_converted) {
+  static void InvokeDartVM(int argc, char** argv) {
     auto dartvm_path = DartDev::ResolvedDartVmPath();
     if (dartvm_path.get() == nullptr ||
         !CheckForInvalidPath(dartvm_path.get())) {
@@ -545,12 +545,6 @@ class DartDev {
     // Exec process done.
     if (ret != 0) {
       Syslog::PrintErr("%s\n", err_msg);
-    }
-    // Free copied argument strings if converted.
-    if (argv_converted) {
-      for (int i = 0; i < argc; i++) {
-        free(argv[i]);
-      }
     }
     for (int i = 0; i < argc; i++) {
       free(exec_argv[i]);
@@ -1066,16 +1060,8 @@ intptr_t DartDev::argc_ = 0;
 
 #undef CHECK_RESULT
 
-static void FreeConvertedArgs(int argc, char** argv, bool argv_converted) {
-  // Free copied argument strings if converted.
-  if (argv_converted) {
-    for (int i = 0; i < argc; i++) {
-      free(argv[i]);
-    }
-  }
-}
-
-void main(int argc, char** argv) {
+// Expects argv to be UTF-8 encoded.
+void RunMain(int argc, char** argv) {
 #if !defined(DART_HOST_OS_WINDOWS)
   // Very early so any crashes during startup can also be symbolized.
   EXEUtils::LoadDartProfilerSymbols(argv[0]);
@@ -1105,10 +1091,6 @@ void main(int argc, char** argv) {
   // Save the console state so we can restore it at shutdown.
   Console::SaveConfig();
 
-  // On Windows, the argv strings are code page encoded and not
-  // utf8. We need to convert them to utf8.
-  bool argv_converted = ShellUtils::GetUtf8Argv(argc, argv);
-
   // When running from the command line we assume that we are optimizing for
   // throughput, and therefore use a larger new gen semi space size and a faster
   // new gen growth factor unless others have been specified.
@@ -1124,7 +1106,6 @@ void main(int argc, char** argv) {
   bool success = Options::ParseDartDevArguments(
       argc, argv, &vm_options, &dart_vm_options, &dart_options, &skip_dartdev);
   if (!success) {
-    FreeConvertedArgs(argc, argv, argv_converted);
     if (Options::help_option()) {
       Options::PrintUsage();
       Platform::Exit(0);
@@ -1141,7 +1122,7 @@ void main(int argc, char** argv) {
     // been specified, in this case we directly exec the Dart JIT VM to
     // run the specified script and pass in the original command line
     // arguments.
-    DartDev::InvokeDartVM(argc, argv, argv_converted);
+    DartDev::InvokeDartVM(argc, argv);
   }
 
   if (Options::suppress_core_dump()) {
@@ -1153,7 +1134,6 @@ void main(int argc, char** argv) {
   auto [app_snapshot, script_name] =
       Snapshot::TryReadSDKSnapshot("dartdev_aot.dart.snapshot");
   if (app_snapshot == nullptr) {
-    FreeConvertedArgs(argc, argv, argv_converted);
     Platform::Exit(kErrorExitCode);
   }
   app_snapshot->SetBuffers(&app_snapshot_data, &app_snapshot_text);
@@ -1164,7 +1144,6 @@ void main(int argc, char** argv) {
   if (!dart::embedder::InitOnce(&error)) {
     Syslog::PrintErr("dartdev embedder initialization failed: %s\n", error);
     free(error);
-    FreeConvertedArgs(argc, argv, argv_converted);
     delete app_snapshot;
     Platform::Exit(kErrorExitCode);
   }
@@ -1176,7 +1155,6 @@ void main(int argc, char** argv) {
     }
     Syslog::PrintErr("Setting VM flags failed: %s\n", error);
     free(error);
-    FreeConvertedArgs(argc, argv, argv_converted);
     delete app_snapshot;
     Platform::Exit(kErrorExitCode);
   }
@@ -1202,7 +1180,6 @@ void main(int argc, char** argv) {
     dart::embedder::Cleanup();
     Syslog::PrintErr("VM initialization failed: %s\n", error);
     free(error);
-    FreeConvertedArgs(argc, argv, argv_converted);
     delete app_snapshot;
     Platform::Exit(kErrorExitCode);
   }
@@ -1233,20 +1210,13 @@ void main(int argc, char** argv) {
 
   delete app_snapshot;
 
-  // Free copied argument strings if converted.
-  if (argv_converted) {
-    for (int i = 0; i < argc; i++) {
-      free(argv[i]);
-    }
-  }
-
   // Free environment if any.
   Options::Cleanup();
 
   Platform::Exit(global_exit_code);
 }
 #else
-void main(int argc, char** argv) {
+void RunMain(int argc, char** argv) {
   Platform::Exit(kErrorExitCode);
 }
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
@@ -1254,7 +1224,7 @@ void main(int argc, char** argv) {
 }  // namespace bin
 }  // namespace dart
 
-int main(int argc, char** argv) {
-  dart::bin::main(argc, argv);
+DEFINE_MAIN() {
+  dart::bin::RunMain(argc, argv);
   UNREACHABLE();
 }

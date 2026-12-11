@@ -8,6 +8,7 @@
 
 #include "bin/options.h"
 #include "bin/platform.h"
+#include "platform/utils.h"
 
 #if defined(TARGET_ARCH_IS_64_BIT) && defined(DART_PRECOMPILED_RUNTIME)
 #define SUPPORT_ANALYZE_SNAPSHOT
@@ -133,6 +134,7 @@ static void WriteFile(const char* filename,
   }
 }
 
+// Expects argv to be UTF-8 encoded.
 int RunAnalyzer(int argc, char** argv) {
   // Constant mirrors gen_snapshot binary, subject to change.
   const int EXTRA_VM_ARGUMENTS = 7;
@@ -230,7 +232,7 @@ int RunAnalyzer(int argc, char** argv) {
 }  // namespace bin
 }  // namespace dart
 
-int main(int argc, char** argv) {
+DEFINE_MAIN() {
 #ifdef SUPPORT_ANALYZE_SNAPSHOT
   return dart::bin::RunAnalyzer(argc, argv);
 #else

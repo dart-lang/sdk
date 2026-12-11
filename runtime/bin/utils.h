@@ -87,20 +87,6 @@ class StringUtils {
   DISALLOW_IMPLICIT_CONSTRUCTORS(StringUtils);
 };
 
-class ShellUtils {
- public:
-  // Convert all the arguments to UTF8. On Windows, the arguments are
-  // encoded in the current code page and not UTF8.
-  //
-  // Returns true if the arguments are converted. In that case
-  // each of the arguments need to be deallocated using free.
-  static bool GetUtf8Argv(int argc, char** argv);
-
- private:
-  DISALLOW_ALLOCATION();
-  DISALLOW_IMPLICIT_CONSTRUCTORS(ShellUtils);
-};
-
 class TimerUtils {
  public:
   static void InitOnce();
