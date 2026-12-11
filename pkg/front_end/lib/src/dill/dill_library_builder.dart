@@ -72,7 +72,7 @@ class DillCompilationUnitImpl extends DillCompilationUnit {
   bool get isAugmenting => false;
 
   @override
-  bool get isPart => _dillLibraryBuilder.isPart;
+  bool get isPart => _dillLibraryBuilder.library.isPart;
 
   @override
   bool get isSynthetic => _dillLibraryBuilder.isSynthetic;

@@ -1537,7 +1537,6 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     originalNotReusedLibraries = new Set<DillLibraryBuilder>();
     Set<Uri> seenUris = new Set<Uri>();
     for (DillLibraryBuilder builder in reusedResult.notReusedLibraries) {
-      if (builder.isPart) continue;
       if (rebuildBodies!.contains(builder)) continue;
       if (!seenUris.add(builder.importUri)) continue;
       reusedResult.reusedLibraries.add(builder);
@@ -2227,7 +2226,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
                 libraryBuilder.conditionalImportSupported,
             importability: libraryBuilder.importability,
             forPatchLibrary: false,
-            readAsPart: false,
+            readKind: .entryPoint,
             referenceIsPartOwner: null,
             packageUri: null,
             augmentationRoot: null,
@@ -2285,7 +2284,7 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
         conditionalImportSupported: libraryBuilder.conditionalImportSupported,
         importability: libraryBuilder.importability,
         forPatchLibrary: false,
-        readAsPart: false,
+        readKind: .entryPoint,
         referenceIsPartOwner: null,
         packageUri: null,
         augmentationRoot: null,
@@ -2920,7 +2919,6 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     // Builders contain mappings from part uri to builder, meaning the same
     // builder can exist multiple times in the values list.
     for (DillLibraryBuilder builder in builders.values) {
-      if (builder.isPart) continue;
       if (!seenUris.add(builder.importUri)) continue;
       reusedLibraries.add(builder);
     }

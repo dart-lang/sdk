@@ -502,10 +502,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
   Iterable<SourceCompilationUnit> get parts => _parts;
 
   @override
-  // Coverage-ignore(suite): Not run.
-  bool get isPart => compilationUnit.isPart;
-
-  @override
   List<Export> get exporters => compilationUnit.exporters;
 
   @override
@@ -563,6 +559,7 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
       ),
     );
     library.setLanguageVersion(_languageVersion.version);
+    library.isPart = compilationUnit.isPart;
     compilationUnit.buildOutlineNode(library);
     for (SourceCompilationUnit part in parts) {
       part.buildOutlineNode(library);

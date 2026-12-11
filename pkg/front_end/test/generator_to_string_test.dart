@@ -127,7 +127,7 @@ Future<void> main() async {
       resolveInLibrary: null,
       referenceIsPartOwner: null,
       forPatchLibrary: false,
-      readAsPart: false,
+      readKind: .entryPoint,
       isAugmenting: false,
       conditionalImportSupported: true,
       loader: loader,

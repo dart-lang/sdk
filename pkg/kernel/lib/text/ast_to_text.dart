@@ -488,6 +488,9 @@ class Printer extends VisitorDefault<void> with VisitorVoidMixin {
         library.importUri.isScheme('dart')) {
       flags.add('!conditionalImportSupported');
     }
+    if (library.isPart) {
+      flags.add('part');
+    }
     if (flags.isNotEmpty) {
       writeWord('/*${flags.join(',')}*/');
     }

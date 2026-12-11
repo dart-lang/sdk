@@ -360,7 +360,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
   Iterable<Uri> get loadedLibraryImportUris => _loadedLibraryBuilders.keys;
 
   void registerLoadedDillLibraryBuilder(DillLibraryBuilder libraryBuilder) {
-    assert(!libraryBuilder.isPart, "Unexpected part $libraryBuilder.");
     Uri uri = libraryBuilder.importUri;
     _markDartLibraries(uri, libraryBuilder.mainCompilationUnit);
     _compilationUnits[uri] = libraryBuilder.mainCompilationUnit;
@@ -431,7 +430,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     IndexedLibrary? referencesFromIndex,
     bool? referenceIsPartOwner,
     bool isPatch = false,
-    required bool readAsPart,
+    required SourceCompilationUnitReadKind readKind,
     required bool mayImplementRestrictedTypes,
   }) {
     final bool isDartLib = importUri.isScheme('dart');
@@ -456,7 +455,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
               : Importability.always),
       isAugmenting: origin != null,
       forPatchLibrary: isPatch,
-      readAsPart: readAsPart,
+      readKind: readKind,
       mayImplementRestrictedTypes: mayImplementRestrictedTypes,
     );
   }
@@ -532,7 +531,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     required IndexedLibrary? referencesFromIndex,
     required bool? referenceIsPartOwner,
     required bool isPatch,
-    required bool readAsPart,
+    required SourceCompilationUnitReadKind readKind,
   }) {
     fileUri = _getFileUri(uri: uri, fileUri: fileUri);
     package_config.Package? packageForLanguageVersion;
@@ -625,7 +624,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       referencesFromIndex: referencesFromIndex,
       referenceIsPartOwner: referenceIsPartOwner,
       isPatch: isPatch,
-      readAsPart: readAsPart,
+      readKind: readKind,
       mayImplementRestrictedTypes: target.backendTarget.mayDefineRestrictedType(
         originImportUri,
       ),
@@ -639,7 +638,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       );
     }
 
-    if (!readAsPart) {
+    if (!readKind.readAsPart) {
       _checkForDartCore(uri, compilationUnit);
 
       if (uri.isScheme("dart") && originImportUri == uri) {
@@ -718,6 +717,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       referencesFromIndex: referencesFromIndex,
       referenceIsPartOwner: referenceIsPartOwner,
       isPatch: isPatch,
+      readKind: .library,
     );
     _postReadChecks(compilationUnit, accessor, charOffset, uri);
     return compilationUnit;
@@ -756,7 +756,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
         referencesFromIndex: referencesFromIndex,
         referenceIsPartOwner: referenceIsPartOwner,
         isPatch: isPatch,
-        readAsPart: true,
+        readKind: .part,
       );
       _partCompilationUnits[key] = compilationUnit;
       _seenPartCompilationUnits.add(uri);
@@ -878,6 +878,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       fileUri: fileUri,
       referencesFromIndex: referencesFromIndex,
       isPatch: false,
+      readKind: .entryPoint,
     );
     roots.add(uri);
     _readAsEntryPointChecks(libraryBuilder, uri);
@@ -956,6 +957,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       fileUri: null,
       referencesFromIndex: null,
       isPatch: false,
+      readKind: .entryPoint,
     );
     _readAsEntryPointChecks(unit, uri);
   }
@@ -1097,6 +1099,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     required IndexedLibrary? referencesFromIndex,
     bool? referenceIsPartOwner,
     required bool isPatch,
+    required SourceCompilationUnitReadKind readKind,
   }) {
     CompilationUnit? compilationUnit = _compilationUnits[uri];
     if (compilationUnit == null) {
@@ -1112,7 +1115,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
           referencesFromIndex: referencesFromIndex,
           referenceIsPartOwner: referenceIsPartOwner,
           isPatch: isPatch,
-          readAsPart: false,
+          readKind: readKind,
         );
       }
       _compilationUnits[uri] = compilationUnit;

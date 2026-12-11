@@ -164,7 +164,10 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
   final bool forPatchLibrary;
 
   @override
-  final bool readAsPart;
+  final SourceCompilationUnitReadKind readKind;
+
+  @override
+  bool get readAsPart => readKind.readAsPart;
 
   @override
   final bool isAugmenting;
@@ -198,7 +201,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required LibraryBuilder? resolveInLibrary,
     required bool? referenceIsPartOwner,
     required bool forPatchLibrary,
-    required bool readAsPart,
+    required SourceCompilationUnitReadKind readKind,
     required bool isAugmenting,
     required bool conditionalImportSupported,
     required Importability importability,
@@ -225,7 +228,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
       resolveInLibrary: resolveInLibrary,
       referenceIsPartOwner: referenceIsPartOwner,
       forPatchLibrary: forPatchLibrary,
-      readAsPart: readAsPart,
+      readKind: readKind,
       isAugmenting: isAugmenting,
       conditionalImportSupported: conditionalImportSupported,
       importability: importability,
@@ -250,7 +253,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     required LibraryBuilder? resolveInLibrary,
     required bool? referenceIsPartOwner,
     required this.forPatchLibrary,
-    required this.readAsPart,
+    required this.readKind,
     required this.isAugmenting,
     required this.conditionalImportSupported,
     required this.importability,
@@ -672,7 +675,9 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     _problemReporting.registerLibrary(libraryBuilder.library);
     if (isPart) {
       // This is a part with no enclosing library.
-      _problemReporting.addProblem(diag.partOrphan, 0, 1, fileUri);
+      if (readKind.readAsEntryPoint) {
+        _problemReporting.addProblem(diag.partOrphan, 0, 1, fileUri);
+      }
       _compilationUnitData.partDirectives.clear();
       _reportExporters();
     }
