@@ -8048,6 +8048,45 @@ ASSEMBLER_TEST_RUN(Vmaxd, test) {
       "ret\n");
 }
 
+ASSEMBLER_TEST_GENERATE(Vsmaxw, assembler) {
+  __ fldrq(V0, Address(R0, 0));
+  __ fldrq(V1, Address(R0, 16));
+  __ vsmaxw(V2, V0, V1);
+  __ fstrq(V2, Address(R0, 32));
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Vsmaxw, test) {
+  typedef void (*VsmaxwCode)(intptr_t) DART_UNUSED;
+  struct {
+    int32_t left[4];
+    int32_t right[4];
+    int32_t result[4];
+  } buffer;
+  auto check = [&](const int32_t (&left)[4], const int32_t (&right)[4],
+                   const int32_t (&expected)[4]) {
+    for (intptr_t i = 0; i < 4; i++) {
+      buffer.left[i] = left[i];
+      buffer.right[i] = right[i];
+      buffer.result[i] = static_cast<int32_t>(0xAAAAAAAA);
+    }
+    EXECUTE_TEST_CODE_INTPTR_INTPTR(VsmaxwCode, test->entry(),
+                                    reinterpret_cast<intptr_t>(&buffer));
+    for (intptr_t i = 0; i < 4; i++) {
+      EXPECT_EQ(expected[i], buffer.result[i]);
+    }
+  };
+  check({5, -6, 7, kMinInt32}, {5, 0, 3, kMaxInt32}, {5, 0, 7, kMaxInt32});
+  check({5, 0, 3, kMaxInt32}, {5, -6, 7, kMinInt32}, {5, 0, 7, kMaxInt32});
+  check({0, -1, kMinInt32, 1}, {-1, 0, kMaxInt32, -1}, {0, 0, kMaxInt32, 1});
+  EXPECT_DISASSEMBLY(
+      "fldrq v0, [r0]\n"
+      "fldrq v1, [r0, #16]\n"
+      "vsmaxw v2, v0, v1\n"
+      "fstrq v2, [r0, #32]\n"
+      "ret\n");
+}
+
 // Verify that vmins(-0.0, 0.0) = -0.0
 ASSEMBLER_TEST_GENERATE(Vmins_zero, assembler) {
   __ veor(V1, V1, V1);
@@ -8179,6 +8218,45 @@ ASSEMBLER_TEST_RUN(Vmind, test) {
       "vinsd v0[0], v4[0]\n"
       "vinsd v1[0], v4[1]\n"
       "faddd v0, v0, v1\n"
+      "ret\n");
+}
+
+ASSEMBLER_TEST_GENERATE(Vsminw, assembler) {
+  __ fldrq(V0, Address(R0, 0));
+  __ fldrq(V1, Address(R0, 16));
+  __ vsminw(V2, V0, V1);
+  __ fstrq(V2, Address(R0, 32));
+  __ ret();
+}
+
+ASSEMBLER_TEST_RUN(Vsminw, test) {
+  typedef void (*VsminwCode)(intptr_t) DART_UNUSED;
+  struct {
+    int32_t left[4];
+    int32_t right[4];
+    int32_t result[4];
+  } buffer;
+  auto check = [&](const int32_t (&left)[4], const int32_t (&right)[4],
+                   const int32_t (&expected)[4]) {
+    for (intptr_t i = 0; i < 4; i++) {
+      buffer.left[i] = left[i];
+      buffer.right[i] = right[i];
+      buffer.result[i] = static_cast<int32_t>(0xAAAAAAAA);
+    }
+    EXECUTE_TEST_CODE_INTPTR_INTPTR(VsminwCode, test->entry(),
+                                    reinterpret_cast<intptr_t>(&buffer));
+    for (intptr_t i = 0; i < 4; i++) {
+      EXPECT_EQ(expected[i], buffer.result[i]);
+    }
+  };
+  check({5, -6, 7, kMinInt32}, {5, 0, 3, kMaxInt32}, {5, -6, 3, kMinInt32});
+  check({5, 0, 3, kMaxInt32}, {5, -6, 7, kMinInt32}, {5, -6, 3, kMinInt32});
+  check({0, -1, kMinInt32, 1}, {-1, 0, kMaxInt32, -1}, {-1, -1, kMinInt32, -1});
+  EXPECT_DISASSEMBLY(
+      "fldrq v0, [r0]\n"
+      "fldrq v1, [r0, #16]\n"
+      "vsminw v2, v0, v1\n"
+      "fstrq v2, [r0, #32]\n"
       "ret\n");
 }
 

@@ -1505,11 +1505,17 @@ class Assembler : public AssemblerBase {
   void vmind(VRegister vd, VRegister vn, VRegister vm) {
     EmitSIMDThreeSameOp(VMIND, vd, vn, vm);
   }
+  void vsminw(VRegister vd, VRegister vn, VRegister vm) {
+    EmitSIMDThreeSameOp(VSMINW, vd, vn, vm);
+  }
   void vmaxs(VRegister vd, VRegister vn, VRegister vm) {
     EmitSIMDThreeSameOp(VMAXS, vd, vn, vm);
   }
   void vmaxd(VRegister vd, VRegister vn, VRegister vm) {
     EmitSIMDThreeSameOp(VMAXD, vd, vn, vm);
+  }
+  void vsmaxw(VRegister vd, VRegister vn, VRegister vm) {
+    EmitSIMDThreeSameOp(VSMAXW, vd, vn, vm);
   }
   void vrecpss(VRegister vd, VRegister vn, VRegister vm) {
     EmitSIMDThreeSameOp(VRECPSS, vd, vn, vm);

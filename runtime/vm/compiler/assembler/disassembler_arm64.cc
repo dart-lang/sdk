@@ -1505,6 +1505,10 @@ void ARM64Decoder::DecodeSIMDThreeSame(Instr* instr) {
     } else {
       Format(instr, "vcge'vsz 'vd, 'vn, 'vm");
     }
+  } else if ((U == 0) && (opcode == 0xc)) {
+    Format(instr, "vsmax'vsz 'vd, 'vn, 'vm");
+  } else if ((U == 0) && (opcode == 0xd)) {
+    Format(instr, "vsmin'vsz 'vd, 'vn, 'vm");
   } else if ((U == 0) && (opcode == 0x1e)) {
     if (instr->Bit(23) == 1) {
       Format(instr, "vmin'vsz 'vd, 'vn, 'vm");

@@ -3441,6 +3441,12 @@ void Simulator::DecodeSIMDThreeSame(Instr* instr) {
           // Format(instr, "vcge'vsz 'vd, 'vn, 'vm");
           res = (vn_flt >= vm_flt) ? 0xffffffff : 0;
         }
+      } else if ((U == 0) && (opcode == 0xc)) {
+        // Format(instr, "vsmax'vsz 'vd, 'vn, 'vm");
+        res = Utils::Maximum(vn_val, vm_val);
+      } else if ((U == 0) && (opcode == 0xd)) {
+        // Format(instr, "vsmin'vsz 'vd, 'vn, 'vm");
+        res = Utils::Minimum(vn_val, vm_val);
       } else if ((U == 0) && (opcode == 0x1e)) {
         if (instr->Bit(23) == 1) {
           // Format(instr, "vmin'vsz 'vd, 'vn, 'vm");
