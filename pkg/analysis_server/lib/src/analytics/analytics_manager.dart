@@ -91,15 +91,6 @@ class AnalyticsManager {
   /// that have been handled.
   final Map<String, NotificationData> _completedNotifications = {};
 
-  /// A map from the name of a lint to the number of options files in which the lint
-  /// was enabled.
-  final Map<String, int> _lintUsageCounts = {};
-
-  /// A map from the name of a diagnostic to a map whose values are the number
-  /// of times that the severity of the diagnostic was changed to the severity
-  /// represented by the key.
-  final Map<String, Map<String, int>> _severityAdjustments = {};
-
   /// The start time of the current window during which analysis was working,
   /// or `null` if analysis is currently idle.
   DateTime? _analysisWorkingStart;
@@ -219,20 +210,33 @@ class AnalyticsManager {
     requestData.addValue(removedKey, removed.length);
   }
 
-  /// Record that the [contexts] have been created.
+  /// Send the lint usage counts and severity adjustments for the analysis
+  /// options used by the [contexts].
+  ///
+  /// This is called each time the set of analysis contexts has been (re)built
+  /// and analyzed, at the same time as the context structure event, rather
+  /// than at shutdown, so that the data isn't lost if the server is terminated
+  /// before it can be sent.
   void createdAnalysisContexts(List<AnalysisContext> contexts) {
+    // A map from the name of a lint to the number of options files in which
+    // the lint is enabled.
+    var lintUsageCounts = <String, int>{};
+    // A map from the name of a diagnostic to a map whose values are the number
+    // of times that the severity of the diagnostic was changed to the severity
+    // represented by the key.
+    var severityAdjustments = <String, Map<String, int>>{};
     for (var context in contexts) {
       var allOptions =
           (context as DriverBasedAnalysisContext).allAnalysisOptions;
       for (var analysisOptions in allOptions) {
         for (var rule in analysisOptions.lintRules) {
           var name = rule.name;
-          _lintUsageCounts[name] = (_lintUsageCounts[name] ?? 0) + 1;
+          lintUsageCounts[name] = (lintUsageCounts[name] ?? 0) + 1;
         }
 
         for (var processor in analysisOptions.errorProcessors) {
           var severity = processor.severity?.name ?? 'ignore';
-          var severityCounts = _severityAdjustments.putIfAbsent(
+          var severityCounts = severityAdjustments.putIfAbsent(
             processor.code,
             () => {},
           );
@@ -240,6 +244,8 @@ class AnalyticsManager {
         }
       }
     }
+    _sendLintUsageCounts(lintUsageCounts);
+    _sendSeverityAdjustments(severityAdjustments);
   }
 
   /// Record that the given [command] was executed.
@@ -576,20 +582,6 @@ class AnalyticsManager {
       buffer.writeln('</ul>');
     }
 
-    if (_lintUsageCounts.isNotEmpty) {
-      h3('Lint usage counts');
-      buffer.writeln('<ul>');
-      li('usageCounts: ${json.encode(_lintUsageCounts)}');
-      buffer.writeln('</ul>');
-    }
-
-    if (_severityAdjustments.isNotEmpty) {
-      h3('Severity adjustments');
-      buffer.writeln('<ul>');
-      li('adjustmentCounts: ${json.encode(_severityAdjustments)}');
-      buffer.writeln('</ul>');
-    }
-
     return buffer.toString();
   }
 
@@ -674,17 +666,11 @@ class AnalyticsManager {
     _analysisWorkingDurations.clear();
   }
 
-  /// Send information about the number of times each lint is enabled in an
-  /// analysis options file.
-  Future<void> _sendLintUsageCounts() async {
-    if (_lintUsageCounts.isNotEmpty) {
-      var entries = _lintUsageCounts.entries.toList();
-      _lintUsageCounts.clear();
-      for (var entry in entries) {
-        analytics.send(
-          Event.lintUsageCount(count: entry.value, name: entry.key),
-        );
-      }
+  /// Send information about the number of options files in which each lint
+  /// is enabled, as recorded in [lintUsageCounts].
+  void _sendLintUsageCounts(Map<String, int> lintUsageCounts) {
+    for (var entry in lintUsageCounts.entries) {
+      analytics.send(Event.lintUsageCount(count: entry.value, name: entry.key));
     }
   }
 
@@ -737,8 +723,6 @@ class AnalyticsManager {
     await _sendServerResponseTimes();
     await _sendPluginResponseTimes();
     await _sendNotificationHandlingTimes();
-    await _sendLintUsageCounts();
-    await _sendSeverityAdjustments();
     await _sendAnalysisStatistics();
   }
 
@@ -860,19 +844,18 @@ class AnalyticsManager {
   }
 
   /// Send information about the number of times that the severity of a
-  /// diagnostic is changed in an analysis options file.
-  Future<void> _sendSeverityAdjustments() async {
-    if (_severityAdjustments.isNotEmpty) {
-      var entries = _severityAdjustments.entries.toList();
-      _severityAdjustments.clear();
-      for (var entry in entries) {
-        analytics.send(
-          Event.severityAdjustment(
-            adjustments: json.encode(entry.value),
-            diagnostic: entry.key,
-          ),
-        );
-      }
+  /// diagnostic is changed in an analysis options file, as recorded in
+  /// [severityAdjustments].
+  void _sendSeverityAdjustments(
+    Map<String, Map<String, int>> severityAdjustments,
+  ) {
+    for (var entry in severityAdjustments.entries) {
+      analytics.send(
+        Event.severityAdjustment(
+          adjustments: json.encode(entry.value),
+          diagnostic: entry.key,
+        ),
+      );
     }
   }
 }
