@@ -157,6 +157,51 @@ void f() {
 ''');
   }
 
+  test_constructor_result_annotation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
+  test_constructor_result_annotation_namedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A.named();
+}
+
+@A.named()
+void f() {}
+''');
+  }
+
+  test_constructor_result_annotation_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+@p.A()
+void f() {}
+''');
+  }
+
   test_constructor_result_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';

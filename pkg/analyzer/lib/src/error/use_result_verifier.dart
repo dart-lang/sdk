@@ -172,7 +172,8 @@ class UseResultVerifier {
       return parent.condition2 == node;
     }
 
-    return parent is ArgumentList ||
+    return parent is Annotation ||
+        parent is ArgumentList ||
         parent is AssertInitializer ||
         parent is AssertStatement ||
         // Node should always be RHS so no need to check for a property
