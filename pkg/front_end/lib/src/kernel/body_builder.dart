@@ -321,6 +321,14 @@ class BodyBuilderImpl extends StackListenerImpl
 
   int _parameterlessAnonymousMethodDepth = 0;
 
+  /// The number of annotations currently being built (see [beginMetadata]).
+  ///
+  /// Annotations inside a body aren't inferred until after the body's flow
+  /// analysis has finished (see `Resolver.buildFunctionBody`), so flow
+  /// analysis never sees reads of variables inside them (which are only valid
+  /// for constants), and they aren't recorded by the pre-pass.
+  int _metadataDepth = 0;
+
   Set<InternalVariable>? declaredInCurrentGuard;
 
   JumpTarget? breakTarget;
@@ -916,6 +924,7 @@ class BodyBuilderImpl extends StackListenerImpl
   @override
   void beginMetadata(Token token) {
     debugEvent("beginMetadata");
+    _metadataDepth++;
     super.push(constantContext);
     constantContext = ConstantContext.inferred;
     assert(checkState(token, [ValueKinds.ConstantContext]));
@@ -5014,6 +5023,10 @@ class BodyBuilderImpl extends StackListenerImpl
       }
       constantContext = savedConstantContext;
     }
+    // This is decremented only after the annotation has been converted to an
+    // expression, since that may be when variables are read (see
+    // [VariableUseGenerator.buildSimpleRead]).
+    _metadataDepth--;
     assert(checkState(beginToken, [ValueKinds.Expression]));
   }
 
@@ -10099,6 +10112,10 @@ class BodyBuilderImpl extends StackListenerImpl
 
   @override
   void registerVariableRead(InternalVariable variable) {
+    if (_metadataDepth > 0) {
+      // Flow analysis doesn't see reads in annotations (see [_metadataDepth]).
+      return;
+    }
     if (variable is! InternalLocalFunctionVariable && !variable.isWildcard) {
       flowAnalysisPrePass.read(variable);
     }
