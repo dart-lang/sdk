@@ -16,6 +16,8 @@ class DartRuntimeServiceOptions {
     this.serveDevTools = false,
     this.enableServicePortFallback = false,
     this.host,
+    this.allowedExternalUris = const <Uri>{},
+    this.allowedOrigins = const <Uri>{},
   });
 
   /// If true, enables log output for the service.
@@ -58,6 +60,35 @@ class DartRuntimeServiceOptions {
   /// If null, defaults to loopback IPv4 address.
   final String? host;
 
+  /// URIs that clients use to reach the service instead of its bind address,
+  /// for example the address of a reverse proxy in front of the service.
+  ///
+  /// The service accepts a request whose `Host` header is the host and port of
+  /// one of these URIs. Each entry must satisfy [isHttpOrigin]. Ignored if
+  /// [disableOriginCheck] is true.
+  final Set<Uri> allowedExternalUris;
+
+  /// Origins of web pages that may connect to the service, for example a
+  /// DevTools page served through a reverse proxy.
+  ///
+  /// The service accepts a request whose `Origin` header is one of these
+  /// origins. Each entry must satisfy [isHttpOrigin]. Ignored if
+  /// [disableOriginCheck] is true.
+  final Set<Uri> allowedOrigins;
+
+  /// Whether [uri] is `scheme://host` or `scheme://host:port` with an `http`
+  /// or `https` scheme.
+  ///
+  /// This is the form of each entry of [allowedExternalUris] and
+  /// [allowedOrigins]. Starting the server throws an [ArgumentError] if an
+  /// entry has another form.
+  static bool isHttpOrigin(Uri uri) =>
+      (uri.isScheme('http') || uri.isScheme('https')) &&
+      uri.host.isNotEmpty &&
+      // [Uri.origin] has no user info, path, query or fragment. If [uri]
+      // equals it, [uri] has none either.
+      '$uri' == uri.origin;
+
   DartRuntimeServiceOptions copyWith({
     bool? enableLogging,
     int? port,
@@ -68,6 +99,8 @@ class DartRuntimeServiceOptions {
     bool? serveDevTools,
     bool? enableServicePortFallback,
     String? host,
+    Set<Uri>? allowedExternalUris,
+    Set<Uri>? allowedOrigins,
   }) {
     return DartRuntimeServiceOptions(
       enableLogging: enableLogging ?? this.enableLogging,
@@ -80,6 +113,8 @@ class DartRuntimeServiceOptions {
       enableServicePortFallback:
           enableServicePortFallback ?? this.enableServicePortFallback,
       host: host ?? this.host,
+      allowedExternalUris: allowedExternalUris ?? this.allowedExternalUris,
+      allowedOrigins: allowedOrigins ?? this.allowedOrigins,
     );
   }
 }

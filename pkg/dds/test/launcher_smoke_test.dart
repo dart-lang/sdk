@@ -15,14 +15,15 @@ import 'common/test_helper.dart';
 void main() {
   group('DDS', () {
     late Process process;
-    late DartDevelopmentServiceLauncher dds;
+    DartDevelopmentServiceLauncher? dds;
 
     setUp(() async {
       process = await spawnDartProcess('smoke.dart');
     });
 
     tearDown(() async {
-      await dds.shutdown();
+      await dds?.shutdown();
+      dds = null;
       process.kill();
     });
 
@@ -30,19 +31,19 @@ void main() {
       test(
         'Launcher Smoke Test with ${useAuthCodes ? "" : "no"} authentication codes',
         () async {
-          dds = await DartDevelopmentServiceLauncher.start(
+          final launcher = dds = await DartDevelopmentServiceLauncher.start(
             remoteVmServiceUri: remoteVmServiceUri,
             enableAuthCodes: useAuthCodes,
           );
 
           // Ensure basic websocket requests are forwarded correctly to the VM service.
-          final service = await vmServiceConnectUri(dds.wsUri.toString());
+          final service = await vmServiceConnectUri(launcher.wsUri.toString());
           final version = await service.getVersion();
           expect(version.major! > 0, true);
           expect(version.minor! >= 0, true);
 
           expect(
-            dds.uri.pathSegments,
+            launcher.uri.pathSegments,
             useAuthCodes ? isNotEmpty : isEmpty,
           );
 
@@ -72,18 +73,20 @@ void main() {
       () async {
         final fakeDevToolsUri =
             Uri.parse('http://localhost:12345/my_devtools/');
-        dds = await DartDevelopmentServiceLauncher.start(
+        final launcher = dds = await DartDevelopmentServiceLauncher.start(
           remoteVmServiceUri: remoteVmServiceUri,
           serveDevTools: true,
           devToolsServerAddress: fakeDevToolsUri,
           appName: 'my-app',
         );
 
-        expect(dds.devToolsUri,
-            fakeDevToolsUri.replace(query: 'uri=${dds.wsUri.toString()}'));
+        expect(
+          launcher.devToolsUri,
+          fakeDevToolsUri.replace(query: 'uri=${launcher.wsUri.toString()}'),
+        );
 
-        expect(dds.appName, 'my-app');
-        final dtdUri = dds.dtdUri;
+        expect(launcher.appName, 'my-app');
+        final dtdUri = launcher.dtdUri;
         expect(dtdUri, isNotNull);
 
         final dtdClient = await DartToolingDaemon.connect(dtdUri!);
@@ -91,10 +94,127 @@ void main() {
           final response = await dtdClient.getVmServices();
           final vmServiceInfo = response.vmServicesInfos
               .firstWhere((info) => info.name == 'my-app');
-          expect(vmServiceInfo.uri, dds.wsUri.toString());
+          expect(vmServiceInfo.uri, launcher.wsUri.toString());
         } finally {
           await dtdClient.close();
         }
+      },
+    );
+
+    test(
+      'forwards allowedExternalUris and allowedOrigins to DDS',
+      () async {
+        final launcher = dds = await DartDevelopmentServiceLauncher.start(
+          remoteVmServiceUri: remoteVmServiceUri,
+          allowedExternalUris: <Uri>{
+            Uri.parse('https://proxy.example.com'),
+            Uri.parse('https://proxy-port.example.com:8443'),
+          },
+          allowedOrigins: <Uri>{
+            Uri.parse('https://devtools.example.com'),
+            Uri.parse('https://devtools-port.example.com:8443'),
+          },
+        );
+
+        final client = HttpClient();
+        addTearDown(client.close);
+
+        Future<int> statusFor({String? hostHeader, String? origin}) async {
+          final request = await client.getUrl(launcher.uri.resolve('devtools'));
+          if (hostHeader != null) {
+            request.headers.set(HttpHeaders.hostHeader, hostHeader);
+          }
+          if (origin != null) {
+            request.headers.set('Origin', origin);
+          }
+          final response = await request.close();
+          await response.drain<void>();
+          return response.statusCode;
+        }
+
+        // Allowed requests pass security checks and reach the DevTools route
+        // (404 because serveDevTools is false).
+        expect(
+          await statusFor(
+            hostHeader: 'proxy.example.com',
+            origin: 'https://devtools.example.com',
+          ),
+          HttpStatus.notFound,
+        );
+        expect(
+          await statusFor(
+            hostHeader: 'proxy-port.example.com:8443',
+            origin: 'https://devtools-port.example.com:8443',
+          ),
+          HttpStatus.notFound,
+        );
+
+        // Unlisted or cross-role hosts and origins remain forbidden.
+        expect(
+          await statusFor(hostHeader: 'evil.example.com'),
+          HttpStatus.forbidden,
+        );
+        expect(
+          await statusFor(origin: 'https://evil.example.com'),
+          HttpStatus.forbidden,
+        );
+        expect(
+          await statusFor(hostHeader: 'devtools.example.com'),
+          HttpStatus.forbidden,
+        );
+        expect(
+          await statusFor(origin: 'https://proxy.example.com'),
+          HttpStatus.forbidden,
+        );
+
+        // WebSocket upgrades honor the same allowlists.
+        final webSocket = await WebSocket.connect(
+          launcher.wsUri.toString(),
+          headers: <String, Object>{
+            HttpHeaders.hostHeader: 'proxy.example.com',
+            'Origin': 'https://devtools.example.com',
+          },
+        );
+        await webSocket.close();
+
+        await expectLater(
+          WebSocket.connect(
+            launcher.wsUri.toString(),
+            headers: <String, Object>{
+              HttpHeaders.hostHeader: 'evil.example.com',
+            },
+          ),
+          throwsA(isA<WebSocketException>()),
+        );
+        await expectLater(
+          WebSocket.connect(
+            launcher.wsUri.toString(),
+            headers: <String, Object>{
+              'Origin': 'https://evil.example.com',
+            },
+          ),
+          throwsA(isA<WebSocketException>()),
+        );
+      },
+    );
+
+    test(
+      'fails to start when allowedExternalUris or allowedOrigins is invalid',
+      () async {
+        await expectLater(
+          DartDevelopmentServiceLauncher.start(
+            remoteVmServiceUri: remoteVmServiceUri,
+            allowedExternalUris: <Uri>{Uri.parse('https://proxy.example.com/')},
+          ),
+          throwsA(isA<StateError>()),
+        );
+        await expectLater(
+          DartDevelopmentServiceLauncher.start(
+            remoteVmServiceUri: remoteVmServiceUri,
+            allowedOrigins: <Uri>{Uri.parse('ws://devtools.example.com')},
+          ),
+          throwsA(isA<StateError>()),
+        );
       },
     );
 

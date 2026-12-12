@@ -11,7 +11,7 @@ extension type const DebugItem._(int _value) {
 }
 
 /// An opaque handle representing the debug information at a specific position
-/// or instruction in a module.
+/// or instruction, scoped to its owning function or decoded module.
 extension type const DebugInfo._(int _value) implements DebugItem {
   static const DebugInfo none = DebugInfo._(0);
 }
@@ -23,6 +23,8 @@ extension type const Scope._(int _value) implements DebugItem {
 
 /// An opaque handle representing a variable in an original source file. Two
 /// variables with the same name in different scopes are different [Variable]s.
+///
+/// Reserved for future variable-binding APIs.
 extension type const Variable._(int _value) implements DebugItem {
   static const Variable none = Variable._(0);
 }

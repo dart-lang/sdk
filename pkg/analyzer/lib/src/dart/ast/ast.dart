@@ -35664,8 +35664,10 @@ final class InvalidWriteResolutionImpl extends WriteResolutionImpl
 
 /// The invocation of a function or method.
 ///
-/// This will either be a [FunctionInvocation], a [MethodInvocation],
-/// a [DotShorthandConstructorInvocation], or a [DotShorthandInvocation].
+/// This will either be a [FunctionExpressionInvocation], a
+/// [MethodInvocation], a [DotShorthandConstructorInvocation], or a
+/// [DotShorthandInvocation].
+@V1Ast('Use FunctionInvocation or ConstructorInvocation instead.')
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InvocationExpression implements Expression {
   /// The list of arguments to the method.
@@ -35705,6 +35707,7 @@ abstract final class InvocationExpression implements Expression {
   List<DartType>? get typeArgumentTypes;
 }
 
+@V1Ast('Use FunctionInvocationImpl or ConstructorInvocationImpl instead.')
 sealed class InvocationExpressionImpl extends ExpressionImpl
     implements InvocationExpression {
   ArgumentListImpl _argumentList;

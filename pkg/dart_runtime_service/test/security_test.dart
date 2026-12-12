@@ -160,6 +160,389 @@ void main() {
     );
   });
 
+  group('Host and Origin allowlists:', () {
+    late DartRuntimeService service;
+    late HttpClient client;
+
+    setUp(() async {
+      service = await createDartRuntimeServiceForTest(
+        config: DartRuntimeServiceOptions(
+          enableLogging: true,
+          disableAuthCodes: true,
+          allowedExternalUris: {
+            Uri.parse('https://proxy.example.com'),
+            Uri.parse('https://proxy-port.example.com:8443'),
+            Uri.parse('https://proxy-default-port.example.com:443'),
+            Uri.parse('http://proxy-http-default.example.com:80'),
+          },
+          allowedOrigins: {
+            Uri.parse('https://devtools.example.com'),
+            Uri.parse('https://devtools-port.example.com:8443'),
+            Uri.parse('https://devtools-default-port.example.com:443'),
+            Uri.parse('http://devtools-http-default.example.com:80'),
+          },
+        ),
+      );
+      client = HttpClient();
+    });
+
+    tearDown(() {
+      client.close();
+    });
+
+    /// Sends a request to [service] with the given headers and returns the
+    /// response status code.
+    Future<int> statusFor({
+      String? hostHeader,
+      String? origin,
+      String? webSocketOrigin,
+    }) async {
+      final request = await client.getUrl(service.httpUri);
+      if (hostHeader != null) {
+        request.headers.set(HttpHeaders.hostHeader, hostHeader);
+      }
+      if (origin != null) {
+        request.headers.set('Origin', origin);
+      }
+      if (webSocketOrigin != null) {
+        request.headers.set('Sec-WebSocket-Origin', webSocketOrigin);
+      }
+      final response = await request.close();
+      await response.drain<void>();
+      return response.statusCode;
+    }
+
+    test(
+      'allows Host header matching an entry in allowedExternalUris',
+      () async {
+        expect(
+          await statusFor(hostHeader: 'proxy.example.com'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+        expect(
+          await statusFor(hostHeader: 'proxy-port.example.com:8443'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+        expect(
+          await statusFor(hostHeader: 'proxy-default-port.example.com'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+        expect(
+          await statusFor(hostHeader: 'proxy-http-default.example.com'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+      },
+    );
+
+    test(
+      'allows Host header matching allowedExternalUris case-insensitively',
+      () async {
+        expect(
+          await statusFor(hostHeader: 'PROXY.EXAMPLE.COM'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+        expect(
+          await statusFor(hostHeader: 'Proxy-Port.Example.Com:8443'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+      },
+    );
+
+    test('forbids Host header not matching allowedExternalUris', () async {
+      for (final host in [
+        'evil.example.com',
+        'proxy.example.com:8443',
+        'proxy-port.example.com',
+        'proxy-port.example.com:9999',
+        'sub.proxy.example.com',
+      ]) {
+        expect(
+          await statusFor(hostHeader: host),
+          equals(HttpStatus.forbidden),
+          reason: 'Expected Host "$host" to be forbidden.',
+        );
+      }
+    });
+
+    test('allows Origin header matching an entry in allowedOrigins', () async {
+      expect(
+        await statusFor(origin: 'https://devtools.example.com'),
+        isNot(equals(HttpStatus.forbidden)),
+      );
+      expect(
+        await statusFor(origin: 'https://devtools-port.example.com:8443'),
+        isNot(equals(HttpStatus.forbidden)),
+      );
+      expect(
+        await statusFor(origin: 'https://devtools-default-port.example.com'),
+        isNot(equals(HttpStatus.forbidden)),
+      );
+      expect(
+        await statusFor(origin: 'http://devtools-http-default.example.com'),
+        isNot(equals(HttpStatus.forbidden)),
+      );
+    });
+
+    test(
+      'allows Origin header matching allowedOrigins case-insensitively',
+      () async {
+        expect(
+          await statusFor(origin: 'HTTPS://DEVTOOLS.EXAMPLE.COM'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+        expect(
+          await statusFor(origin: 'Https://DevTools-Port.Example.Com:8443'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+      },
+    );
+
+    test(
+      'allows Sec-WebSocket-Origin header matching allowedOrigins',
+      () async {
+        expect(
+          await statusFor(webSocketOrigin: 'https://devtools.example.com'),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+      },
+    );
+
+    test(
+      'allows comma-separated Origin header containing an allowed origin',
+      () async {
+        expect(
+          await statusFor(
+            origin: 'http://evil.example.com, https://devtools.example.com',
+          ),
+          isNot(equals(HttpStatus.forbidden)),
+        );
+      },
+    );
+
+    test('forbids Origin header not matching allowedOrigins', () async {
+      for (final origin in [
+        'https://evil.example.com',
+        'http://devtools.example.com',
+        'https://devtools.example.com:443',
+        'https://devtools.example.com/',
+        'https://devtools-port.example.com',
+        'https://devtools-port.example.com:9999',
+      ]) {
+        expect(
+          await statusFor(origin: origin),
+          equals(HttpStatus.forbidden),
+          reason: 'Expected Origin "$origin" to be forbidden.',
+        );
+      }
+    });
+
+    test('keeps allowedExternalUris and allowedOrigins independent', () async {
+      expect(
+        await statusFor(origin: 'https://proxy.example.com'),
+        equals(HttpStatus.forbidden),
+      );
+      expect(
+        await statusFor(hostHeader: 'devtools.example.com'),
+        equals(HttpStatus.forbidden),
+      );
+    });
+
+    test('allows requests with both an allowed Host and Origin', () async {
+      expect(
+        await statusFor(
+          hostHeader: 'proxy.example.com',
+          origin: 'https://devtools.example.com',
+        ),
+        isNot(equals(HttpStatus.forbidden)),
+      );
+    });
+
+    test('allows SSE GET request matching allowedExternalUris and '
+        'allowedOrigins', () async {
+      final sseService = await createDartRuntimeServiceForTest(
+        config: DartRuntimeServiceOptions(
+          enableLogging: true,
+          disableAuthCodes: true,
+          sseHandlerPath: _debugSseHandlerPath,
+          allowedExternalUris: {Uri.parse('https://proxy.example.com')},
+          allowedOrigins: {Uri.parse('https://devtools.example.com')},
+        ),
+      );
+      final sseUri = sseService.httpUri.replace(
+        path: '/$_debugSseHandlerPath',
+        queryParameters: <String, String>{_sseClientIdParam: _sseClientId},
+      );
+
+      final allowedRequest = await client.getUrl(sseUri);
+      allowedRequest.headers
+        ..set(HttpHeaders.acceptHeader, _eventStreamMimeType)
+        ..set(HttpHeaders.hostHeader, 'proxy.example.com')
+        ..set(_originHeader, 'https://devtools.example.com');
+      final allowedResponse = await allowedRequest.close();
+      expect(allowedResponse.statusCode, equals(HttpStatus.ok));
+      final socket = await allowedResponse.detachSocket();
+      socket.destroy();
+
+      final forbiddenRequest = await client.getUrl(sseUri);
+      forbiddenRequest.headers
+        ..set(HttpHeaders.acceptHeader, _eventStreamMimeType)
+        ..set(HttpHeaders.hostHeader, 'proxy.example.com')
+        ..set(_originHeader, _evilOrigin);
+      final forbiddenResponse = await forbiddenRequest.close();
+      expect(forbiddenResponse.statusCode, equals(HttpStatus.forbidden));
+      await forbiddenResponse.drain<void>();
+    });
+
+    test('still allows loopback Host and Origin', () async {
+      expect(
+        await statusFor(hostHeader: 'localhost', origin: 'http://localhost'),
+        isNot(equals(HttpStatus.forbidden)),
+      );
+    });
+
+    test('DartRuntimeServiceOptions.isHttpOrigin validates URIs', () {
+      for (final valid in [
+        'http://example.com',
+        'https://example.com',
+        'http://example.com:80',
+        'https://example.com:443',
+        'http://example.com:8080',
+        'https://EXAMPLE.COM',
+      ]) {
+        expect(
+          DartRuntimeServiceOptions.isHttpOrigin(Uri.parse(valid)),
+          isTrue,
+          reason: 'Expected "$valid" to be a valid HTTP origin.',
+        );
+      }
+
+      for (final invalid in [
+        'ws://example.com',
+        'ftp://example.com',
+        'example.com',
+        'https://',
+        'https://example.com/',
+        'https://example.com/path',
+        'https://example.com?query=1',
+        'https://example.com#fragment',
+        'https://user@example.com',
+      ]) {
+        expect(
+          DartRuntimeServiceOptions.isHttpOrigin(Uri.parse(invalid)),
+          isFalse,
+          reason: 'Expected "$invalid" to be rejected as an HTTP origin.',
+        );
+      }
+    });
+
+    test(
+      'throws ArgumentError on startup for invalid allowedExternalUris',
+      () async {
+        for (final invalid in [
+          'https://proxy.example.com/',
+          'ws://proxy.example.com',
+          'proxy.example.com',
+        ]) {
+          await expectLater(
+            createDartRuntimeServiceForTest(
+              config: DartRuntimeServiceOptions(
+                enableLogging: true,
+                disableAuthCodes: true,
+                allowedExternalUris: {Uri.parse(invalid)},
+              ),
+            ),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.name,
+                'name',
+                'allowedExternalUris',
+              ),
+            ),
+            reason: 'Expected "$invalid" to throw ArgumentError.',
+          );
+        }
+      },
+    );
+
+    test(
+      'throws ArgumentError on startup for invalid allowedOrigins',
+      () async {
+        for (final invalid in [
+          'https://devtools.example.com/path',
+          'ws://devtools.example.com',
+          'devtools.example.com',
+        ]) {
+          await expectLater(
+            createDartRuntimeServiceForTest(
+              config: DartRuntimeServiceOptions(
+                enableLogging: true,
+                disableAuthCodes: true,
+                allowedOrigins: {Uri.parse(invalid)},
+              ),
+            ),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.name,
+                'name',
+                'allowedOrigins',
+              ),
+            ),
+            reason: 'Expected "$invalid" to throw ArgumentError.',
+          );
+        }
+      },
+    );
+
+    test(
+      'ignores invalid allowlist entries when disableOriginCheck is true',
+      () async {
+        final noCheckService = await createDartRuntimeServiceForTest(
+          config: DartRuntimeServiceOptions(
+            enableLogging: true,
+            disableAuthCodes: true,
+            disableOriginCheck: true,
+            allowedExternalUris: {Uri.parse('https://proxy.example.com/path')},
+            allowedOrigins: {Uri.parse('ws://devtools.example.com')},
+          ),
+        );
+        expect(noCheckService.isServerRunning, isTrue);
+      },
+    );
+
+    test(
+      'DartRuntimeServiceOptions.copyWith preserves and updates allowlists',
+      () {
+        final original = DartRuntimeServiceOptions(
+          allowedExternalUris: {Uri.parse('https://proxy.example.com')},
+          allowedOrigins: {Uri.parse('https://devtools.example.com')},
+        );
+
+        final preserved = original.copyWith(port: 1234);
+        expect(
+          preserved.allowedExternalUris,
+          equals({Uri.parse('https://proxy.example.com')}),
+        );
+        expect(
+          preserved.allowedOrigins,
+          equals({Uri.parse('https://devtools.example.com')}),
+        );
+
+        final updated = original.copyWith(
+          allowedExternalUris: {Uri.parse('https://other.example.com:8080')},
+          allowedOrigins: {Uri.parse('https://other.example.com')},
+        );
+        expect(
+          updated.allowedExternalUris,
+          equals({Uri.parse('https://other.example.com:8080')}),
+        );
+        expect(
+          updated.allowedOrigins,
+          equals({Uri.parse('https://other.example.com')}),
+        );
+      },
+    );
+  });
+
   group('Host and Origin security when bound by hostname:', () {
     late HttpClient client;
     DartRuntimeService? service;

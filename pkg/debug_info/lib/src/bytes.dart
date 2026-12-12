@@ -49,9 +49,13 @@ class BytesWriter {
 
   bool get isEmpty => _built != null ? _built!.isEmpty : _length == 0;
 
-  int get nextOffset => _length;
+  int get nextOffset {
+    assert(_built == null, 'BytesWriter used after build');
+    return _length;
+  }
 
   void addByte(int byte) {
+    assert(_built == null, 'BytesWriter used after build');
     if (_length == _buffer.length) {
       if (_buffer.isEmpty) {
         _buffer = Uint8List(_initialCapacity);
@@ -76,6 +80,8 @@ class BytesWriter {
     writeVarint(encoded);
   }
 
+  /// Returns the written bytes, draining the internal buffer and caching the
+  /// result for subsequent calls.
   Uint8List build() {
     if (_built != null) {
       assert(_length == 0);

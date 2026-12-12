@@ -323,8 +323,6 @@ abstract class AstDataExtractor<T> extends UnifyingAstVisitor2<void>
       offset = node.argumentList.leftParenthesis.offset;
     } else if (node is FunctionInvocation) {
       offset = node.argumentList.leftParenthesis.offset;
-    } else if (node is InvocationExpression) {
-      offset = node.argumentList.leftParenthesis.offset;
     } else if (node is ReceiverPropertyExtraction) {
       offset = node.name.offset;
     } else if (node is SwitchExpressionCase) {

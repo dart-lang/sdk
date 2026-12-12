@@ -13,6 +13,8 @@ abstract class DartDevelopmentServiceOptions {
   static const bindPortOption = 'bind-port';
   static const disableServiceAuthCodesFlag = 'disable-service-auth-codes';
   static const disableServiceOriginCheckFlag = 'disable-service-origin-check';
+  static const allowedExternalUriOption = 'allowed-external-uri';
+  static const allowedOriginOption = 'allowed-origin';
   static const serveDevToolsFlag = 'serve-devtools';
   static const enableServicePortFallbackFlag = 'enable-service-port-fallback';
   static const cachedUserTagsOption = 'cached-user-tags';
@@ -63,6 +65,22 @@ abstract class DartDevelopmentServiceOptions {
       ..addFlag(
         disableServiceOriginCheckFlag,
         help: 'Disables the HTTP/WebSocket origin check.',
+      )
+      ..addMultiOption(
+        allowedExternalUriOption,
+        help: 'A URI that clients use to reach DDS instead of its bind '
+            'address, for example the address of a reverse proxy in front of '
+            'DDS. DDS accepts requests sent to this address. Can be specified '
+            'multiple times.',
+        valueHelp: 'http(s)://host[:port]',
+      )
+      ..addMultiOption(
+        allowedOriginOption,
+        help: 'The origin of a web page that may connect to DDS, for example '
+            'a DevTools page served through a reverse proxy. Pages served '
+            'from localhost are always allowed. Can be specified multiple '
+            'times.',
+        valueHelp: 'http(s)://host[:port]',
       )
       ..addFlag(
         serveDevToolsFlag,

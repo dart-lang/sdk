@@ -95,11 +95,8 @@ class UseResultVerifier {
   }
 
   bool _passesUsingParam(AstNode node, ElementAnnotation annotation) {
-    var argumentList = switch (node) {
-      FunctionInvocation(:var argumentList) => argumentList,
-      InvocationExpression(:var argumentList) => argumentList,
-      _ => null,
-    };
+    if (node is! FunctionInvocation) return false;
+    var argumentList = node.argumentList;
     if (argumentList is! ArgumentListImpl) return false;
 
     var unlessParam = annotation.useResultUnlessParameter;
