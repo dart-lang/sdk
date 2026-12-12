@@ -24,6 +24,7 @@ void main() {
   testUnmappedRegions();
   testDeltaAfterUnmapped();
   testDeduplicationAndOverwrite();
+  testLeadingUnmapped();
   testMoveUntil();
 }
 
@@ -303,6 +304,37 @@ void testDeduplicationAndOverwrite() {
   Expect.isTrue(reader.moveNext());
   expectAt(reader, 15, _handle(40));
 
+  Expect.isFalse(reader.moveNext());
+}
+
+void testLeadingUnmapped() {
+  // Leading clearInfo, DebugInfo.none, or a sole handle overwritten by
+  // clearInfo reports isEmpty and produces empty bytes.
+  final leadingClears = DebugInfoHandleWriter()
+    ..clearInfo(0)
+    ..clearInfo(5);
+  Expect.isTrue(leadingClears.isEmpty);
+  Expect.isEmpty(leadingClears.build());
+
+  final leadingNone = DebugInfoHandleWriter()..setInfo(0, DebugInfo.none);
+  Expect.isTrue(leadingNone.isEmpty);
+  Expect.isEmpty(leadingNone.build());
+
+  final overwrittenWithClear = DebugInfoHandleWriter()
+    ..setInfo(10, _handle(5))
+    ..clearInfo(10);
+  Expect.isTrue(overwrittenWithClear.isEmpty);
+  Expect.isEmpty(overwrittenWithClear.build());
+
+  // Leading unmapped entries before a real handle are omitted.
+  final reader =
+      (DebugInfoHandleWriter()
+            ..clearInfo(0)
+            ..clearInfo(4)
+            ..setInfo(10, _handle(7)))
+          .reader;
+  Expect.isTrue(reader.moveNext());
+  expectAt(reader, 10, _handle(7));
   Expect.isFalse(reader.moveNext());
 }
 

@@ -7,14 +7,17 @@ import 'dart:typed_data';
 import 'bytes.dart';
 import 'handles.dart';
 
-/// Mapping of instruction or byte offsets to [DebugInfo] handles.
-class DebugInfoHandleReader extends BytesReader {
+/// Reads a delta-encoded stream mapping monotonic offsets to [DebugInfo]
+/// handles.
+final class DebugInfoHandleReader {
+  final BytesReader _bytes;
+
   int _offset = 0;
   int _handleIndex = 0;
 
   DebugInfo _handle = DebugInfo.none;
 
-  DebugInfoHandleReader(super._bytes);
+  DebugInfoHandleReader(Uint8List bytes) : _bytes = BytesReader(bytes);
 
   int get offset => _offset;
 
@@ -26,14 +29,14 @@ class DebugInfoHandleReader extends BytesReader {
   bool moveUntil(int targetOffset) {
     bool moved = false;
     while (true) {
-      final savedByteOffset = byteOffset;
+      final savedByteOffset = _bytes.byteOffset;
       final offset = _offset;
       final handleIndex = _handleIndex;
       final handle = _handle;
 
       if (!moveNext()) return moved;
       if (_offset > targetOffset) {
-        byteOffset = savedByteOffset;
+        _bytes.byteOffset = savedByteOffset;
         _offset = offset;
         _handleIndex = handleIndex;
         _handle = handle;
@@ -45,9 +48,9 @@ class DebugInfoHandleReader extends BytesReader {
 
   /// Advances to the next handle. Returns `false` if there are no more handles.
   bool moveNext() {
-    if (isAtEnd) return false;
+    if (_bytes.isAtEnd) return false;
 
-    final op = readByte();
+    final op = _bytes.readByte();
 
     if (op < _HandleOpcode.moveShortMax) {
       _offset += (op >> 4) + _HandleSpecialOp.moveShortOffsetMin;
@@ -58,24 +61,24 @@ class DebugInfoHandleReader extends BytesReader {
 
     if (op < _HandleOpcode.moveByteMax) {
       _offset += op & 0x0F;
-      _handleIndex += readByte().toSigned(8);
+      _handleIndex += _bytes.readByte().toSigned(8);
       _handle = DebugItemInternalMethods.makeDebugInfoHandle(_handleIndex);
       return true;
     }
 
     switch (op) {
       case _HandleOpcode.move:
-        _offset += readVarint();
-        _handleIndex += readZigZag();
+        _offset += _bytes.readVarint();
+        _handleIndex += _bytes.readZigZag();
         _handle = DebugItemInternalMethods.makeDebugInfoHandle(_handleIndex);
         return true;
       case _HandleOpcode.setUnmapped:
-        _offset += readVarint();
+        _offset += _bytes.readVarint();
         _handle = DebugInfo.none;
         return true;
       case _HandleOpcode.setAll:
-        _offset += readVarint();
-        _handleIndex = readVarint();
+        _offset += _bytes.readVarint();
+        _handleIndex = _bytes.readVarint();
         _handle = DebugItemInternalMethods.makeDebugInfoHandle(_handleIndex);
         return true;
       default:
@@ -84,8 +87,14 @@ class DebugInfoHandleReader extends BytesReader {
   }
 }
 
-/// Mapping of instruction or byte offsets to [DebugInfo] handles.
-class DebugInfoHandleWriter extends BytesWriter {
+/// Writes a delta-encoded stream mapping monotonic offsets to [DebugInfo]
+/// handles.
+///
+/// Offsets passed to [setInfo] and [clearInfo] must be non-decreasing across
+/// calls; repeated calls at the same offset overwrite the pending entry.
+final class DebugInfoHandleWriter {
+  final BytesWriter _bytes = BytesWriter();
+
   // Last flushed entry used as the baseline for delta encoding.
   int _lastOffset = -1;
   int _lastHandleIndex = 0;
@@ -99,14 +108,9 @@ class DebugInfoHandleWriter extends BytesWriter {
 
   DebugInfoHandleWriter();
 
-  @override
-  bool get isEmpty => super.isEmpty && !_hasPending;
+  bool get isEmpty => _bytes.isEmpty && (!_hasPending || !_pendingHasHandle);
 
-  /// Sets the handle for the code at [offset].
-  ///
-  /// During IR construction, [offset] is the 0-based instruction index in the
-  /// instruction sequence. During serialization, [offset] is the byte offset
-  /// in the serializer / section / Wasm module.
+  /// Sets the handle for generated code at [offset].
   void setInfo(int offset, DebugInfo info) {
     if (info == DebugInfo.none) {
       clearInfo(offset);
@@ -129,11 +133,8 @@ class DebugInfoHandleWriter extends BytesWriter {
     _pendingHasHandle = true;
   }
 
-  /// Clears the debug handle for the code at [offset], marking it unmapped.
-  ///
-  /// During IR construction, [offset] is the 0-based instruction index in the
-  /// instruction sequence. During serialization, [offset] is the byte offset
-  /// in the serializer / section / Wasm module.
+  /// Clears the debug handle for generated code at [offset], marking it
+  /// unmapped.
   void clearInfo(int offset) {
     if (_hasPending) {
       if (offset == _pendingOffset) {
@@ -154,7 +155,9 @@ class DebugInfoHandleWriter extends BytesWriter {
     _hasPending = false;
 
     // Check if this pending entry is redundant compared to last flushed entry.
-    if (_lastOffset != -1) {
+    if (_lastOffset == -1) {
+      if (!_pendingHasHandle) return; // Leading unmapped entry is redundant.
+    } else {
       if (_lastHasHandle == _pendingHasHandle) {
         if (!_pendingHasHandle) return; // Both unmapped.
         if (_lastHandleIndex == _pendingHandleIndex) {
@@ -169,12 +172,12 @@ class DebugInfoHandleWriter extends BytesWriter {
     assert(deltaOffset >= 0);
 
     if (!_pendingHasHandle) {
-      addByte(_HandleOpcode.setUnmapped);
-      writeVarint(deltaOffset);
+      _bytes.addByte(_HandleOpcode.setUnmapped);
+      _bytes.writeVarint(deltaOffset);
     } else if (_lastOffset == -1) {
-      addByte(_HandleOpcode.setAll);
-      writeVarint(deltaOffset);
-      writeVarint(_pendingHandleIndex);
+      _bytes.addByte(_HandleOpcode.setAll);
+      _bytes.writeVarint(deltaOffset);
+      _bytes.writeVarint(_pendingHandleIndex);
     } else {
       final deltaHandle = _pendingHandleIndex - _lastHandleIndex;
 
@@ -182,19 +185,19 @@ class DebugInfoHandleWriter extends BytesWriter {
           deltaOffset <= _HandleSpecialOp.moveShortOffsetMax &&
           deltaHandle >= 0 &&
           deltaHandle <= _HandleSpecialOp.moveShortHandleMax) {
-        addByte(
+        _bytes.addByte(
           ((deltaOffset - _HandleSpecialOp.moveShortOffsetMin) << 4) |
               deltaHandle,
         );
       } else if (deltaOffset <= _HandleSpecialOp.moveByteOffsetMax &&
           deltaHandle >= _HandleSpecialOp.moveByteHandleMin &&
           deltaHandle <= _HandleSpecialOp.moveByteHandleMax) {
-        addByte(_HandleOpcode.moveByte | deltaOffset);
-        addByte(deltaHandle & 0xFF);
+        _bytes.addByte(_HandleOpcode.moveByte | deltaOffset);
+        _bytes.addByte(deltaHandle & 0xFF);
       } else {
-        addByte(_HandleOpcode.move);
-        writeVarint(deltaOffset);
-        writeZigZag(deltaHandle);
+        _bytes.addByte(_HandleOpcode.move);
+        _bytes.writeVarint(deltaOffset);
+        _bytes.writeZigZag(deltaHandle);
       }
     }
 
@@ -207,10 +210,9 @@ class DebugInfoHandleWriter extends BytesWriter {
     }
   }
 
-  @override
   Uint8List build() {
     _flushPending();
-    return super.build();
+    return _bytes.build();
   }
 
   DebugInfoHandleReader get reader => DebugInfoHandleReader(build());
