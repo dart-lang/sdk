@@ -5,19 +5,37 @@
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
+import 'package:dartdev/src/core.dart';
 import 'package:dartdev/src/native_assets_bundling.dart';
+import 'package:dartdev/src/progress.dart';
 
 final _rpathUri = Uri.file('@rpath/');
 
+/// A code asset and the dylib it was copied to.
+typedef CodeAssetDylib = ({String assetId, Uri dylib});
+
+/// Sets the install name of each dylib in [dylibs] to its new location, and
+/// changes the references to it in the other dylibs to match.
+///
+/// If [relocatable] is false (`dart run` and `dart test`), a dylib whose
+/// header has no room for the new load commands keeps its install name, its
+/// references to other code assets are still changed, and a warning is
+/// printed unless `dart run` is quiet. Keeping it is safe because the VM and
+/// the other code assets load the dylib by its absolute path, so they get the
+/// same image. The kept install name stays visible to dyld for the rest of
+/// the process, though: a later load of that name gets this image. This still
+/// fails if the changed references to other code assets do not fit either.
+/// If [relocatable] is true (`dart build cli`), this fails instead.
 Future<void> rewriteInstallNames(
-  List<Uri> dylibs, {
+  List<CodeAssetDylib> dylibs, {
   required bool relocatable,
 }) async {
   final oldToNewInstallNames = <String, String>{};
-  final dylibInfos = <(Uri, String)>[];
+  final dylibInfos = <_DylibInstallNames>[];
 
   await Future.wait(
-    dylibs.map((dylib) async {
+    dylibs.map((info) async {
+      final (:assetId, :dylib) = info;
       final newInstallName = relocatable
           ? _rpathUri
                 .resolveUri(libOutputDirectoryUri)
@@ -26,18 +44,44 @@ Future<void> rewriteInstallNames(
           : dylib.toFilePath();
       final oldInstallName = await _getInstallName(dylib);
       oldToNewInstallNames[oldInstallName] = newInstallName;
-      dylibInfos.add((dylib, newInstallName));
+      dylibInfos.add((
+        assetId: assetId,
+        dylib: dylib,
+        newInstallName: newInstallName,
+        oldInstallName: oldInstallName,
+      ));
     }),
   );
 
   await Future.wait(
     dylibInfos.map((info) async {
-      final (dylib, newInstallName) = info;
-      await _setInstallNames(dylib, newInstallName, oldToNewInstallNames);
+      final (:assetId, :dylib, :newInstallName, :oldInstallName) = info;
+      final installNameSet = await _setInstallNames(
+        dylib,
+        newInstallName,
+        oldToNewInstallNames,
+        keepInstallNameIfItDoesNotFit: !relocatable,
+      );
+      if (!installNameSet && dartdevLogger.output != ProgressOutput.none) {
+        log.stderr(
+          'Warning: Code asset "$assetId" keeps its install name '
+          '"$oldInstallName", because the header of '
+          '${dylib.pathSegments.last} has no room for its new install name '
+          'and dependency paths. The asset still loads. Linking the dylib '
+          'with -headerpad_max_install_names avoids this.',
+        );
+      }
       await _codeSignDylib(dylib);
     }),
   );
 }
+
+typedef _DylibInstallNames = ({
+  String assetId,
+  Uri dylib,
+  String newInstallName,
+  String oldInstallName,
+});
 
 Future<String> _getInstallName(Uri dylib) async {
   final otoolResult = await Process.run('otool', ['-D', dylib.toFilePath()]);
@@ -57,30 +101,80 @@ Future<String> _getInstallName(Uri dylib) async {
   return architectureSections.values.first.single;
 }
 
-Future<void> _setInstallNames(
+/// Sets the install name of [dylib] to [newInstallName], and changes its
+/// dependencies with [oldToNewInstallNames].
+///
+/// If [keepInstallNameIfItDoesNotFit] is true, the header of [dylib] has no
+/// room for the new load commands and [dylib] is in a directory without
+/// symlinks, only its dependencies are changed.
+///
+/// Returns whether the install name of [dylib] was set to [newInstallName].
+Future<bool> _setInstallNames(
   Uri dylib,
   String newInstallName,
-  Map<String, String> oldToNewInstallNames,
-) async {
-  final installNameToolResult = await Process.run('install_name_tool', [
-    '-id',
-    newInstallName,
-    for (final entry in oldToNewInstallNames.entries) ...[
-      '-change',
-      entry.key,
-      entry.value,
-    ],
-    dylib.toFilePath(),
-  ]);
-  if (installNameToolResult.exitCode != 0) {
-    throw Exception(
-      'Failed to set install names for dylib $dylib:\n'
-      'id -> $newInstallName\n'
-      'dependencies -> $oldToNewInstallNames\n'
-      '${installNameToolResult.stderr}',
-    );
+  Map<String, String> oldToNewInstallNames, {
+  required bool keepInstallNameIfItDoesNotFit,
+}) async {
+  final result = await _runInstallNameTool(
+    dylib,
+    oldToNewInstallNames,
+    newInstallName: newInstallName,
+  );
+  if (result.exitCode == 0) {
+    return true;
   }
+  final firstStderr = result.stderr as String;
+  ProcessResult? retryResult;
+  if (keepInstallNameIfItDoesNotFit &&
+      firstStderr.contains(_loadCommandsDoNotFit) &&
+      // Always true for dartdev's resolved temporary directory. Kept as a
+      // guard, as in flutter test, where a dylib replaced under a symlinked
+      // directory would load as a second copy.
+      await _isInDirectoryWithoutSymlinks(dylib)) {
+    retryResult = await _runInstallNameTool(dylib, oldToNewInstallNames);
+    if (retryResult.exitCode == 0) {
+      return false;
+    }
+  }
+  final keptOutput = retryResult == null
+      ? ''
+      : '\nAfter keeping the install name:\n${retryResult.stderr}';
+  throw Exception(
+    'Failed to set install names for dylib $dylib'
+    '${retryResult == null ? '' : ', also after keeping its install name'}:\n'
+    'id -> $newInstallName\n'
+    'dependencies -> $oldToNewInstallNames\n'
+    '${firstStderr.trimRight()}$keptOutput',
+  );
 }
+
+Future<bool> _isInDirectoryWithoutSymlinks(Uri dylib) async {
+  final directory = File.fromUri(dylib).parent;
+  return await directory.resolveSymbolicLinks() == directory.path;
+}
+
+/// Runs `install_name_tool` on [dylib] with a `-change` for each entry of
+/// [oldToNewInstallNames], and with `-id` if [newInstallName] is given.
+Future<ProcessResult> _runInstallNameTool(
+  Uri dylib,
+  Map<String, String> oldToNewInstallNames, {
+  String? newInstallName,
+}) => Process.run('install_name_tool', [
+  if (newInstallName != null) ...['-id', newInstallName],
+  for (final entry in oldToNewInstallNames.entries) ...[
+    '-change',
+    entry.key,
+    entry.value,
+  ],
+  dylib.toFilePath(),
+]);
+
+/// What `install_name_tool` prints when the header of a dylib has no room for
+/// the larger load commands.
+///
+/// If a later version words this differently, the fallback no longer applies
+/// and dartdev fails as before.
+const _loadCommandsDoNotFit = 'larger updated load commands do not fit';
 
 Future<void> _codeSignDylib(Uri dylib) async {
   final codesignResult = await Process.run('codesign', [

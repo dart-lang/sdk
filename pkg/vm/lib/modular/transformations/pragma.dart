@@ -22,6 +22,7 @@ const vmFfiNative = "vm:ffi:native";
 const vmFfiCallClosure = "vm:ffi:call-closure";
 const vmSharedPragmaName = "vm:shared";
 const vmDeeplyImmutablePragmaName = "vm:deeply-immutable";
+const vmIsolateUnsendablePragmaName = "vm:isolate-unsendable";
 const vmInvisiblePragmaName = "vm:invisible";
 const vmAwaiterLinkPragmaName = "vm:awaiter-link";
 const vmPreferInlinePragmaName = "vm:prefer-inline";
@@ -344,6 +345,10 @@ extension ClassPragmaHelpers on Class {
   /// Returns true if this class is annotated with 'vm:deeply-immutable' pragma.
   bool isDeeplyImmutable(CoreTypes coreTypes) =>
       hasPragma(vmDeeplyImmutablePragmaName, coreTypes);
+
+  /// Returns true if this class is annotated with 'vm:isolate-unsendable' pragma.
+  bool isIsolateUnsendable(CoreTypes coreTypes) =>
+      hasPragma(vmIsolateUnsendablePragmaName, coreTypes);
 }
 
 extension FieldPragmaHelpers on Field {

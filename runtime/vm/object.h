@@ -2128,17 +2128,12 @@ class Class : public Object {
   // Whether instances of the class cannot be sent across ports.
   //
   // Will be true iff
-  //    - class is marked with `@pragma('vm:isolate-unsendable')
+  //    - class is marked with `@pragma('vm:isolate-unsendable')`
   //    - super class / super interface classes are marked as unsendable.
   //    - class has native fields.
   using IsIsolateUnsendableBit = BitField<uint32_t, bool, FinalBit::kNextBit>;
   static constexpr intptr_t kIsIsolateUnsendableBitPos =
       IsIsolateUnsendableBit::shift();
-
-  // True if this class has `@pragma('vm:isolate-unsendable')` annotation or
-  // base class or implemented interfaces has this bit.
-  using IsIsolateUnsendableDueToPragmaBit =
-      BitField<uint32_t, bool, IsIsolateUnsendableBit::kNextBit>;
 
   // Will be set to 1 for the following classes:
   //
@@ -2150,7 +2145,7 @@ class Class : public Object {
   //
   // See also ImmutableBit in raw_object.h.
   using IsDeeplyImmutableBit =
-      BitField<uint32_t, bool, IsIsolateUnsendableDueToPragmaBit::kNextBit>;
+      BitField<uint32_t, bool, IsIsolateUnsendableBit::kNextBit>;
   static constexpr intptr_t kIsDeeplyImmutableBitPos =
       IsDeeplyImmutableBit::shift();
 
@@ -2212,13 +2207,8 @@ class Class : public Object {
 
   void set_is_isolate_unsendable(bool value) const;
   bool is_isolate_unsendable() const {
-    ASSERT(is_finalized());  // This bit is initialized in class finalizer.
+    ASSERT(is_type_finalized());  // This bit is initialized in class finalizer.
     return IsIsolateUnsendableBit::decode(state_bits());
-  }
-
-  void set_is_isolate_unsendable_due_to_pragma(bool value) const;
-  bool is_isolate_unsendable_due_to_pragma() const {
-    return IsIsolateUnsendableDueToPragmaBit::decode(state_bits());
   }
 
   void set_is_deeply_immutable(bool value) const;

@@ -12,6 +12,7 @@ import 'package:cfg/ir/global_context.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:cfg/utils/misc.dart';
 import 'package:kernel/ast.dart' as ast;
+import 'package:kernel/core_types.dart' show CoreTypes;
 import 'package:kernel/src/printer.dart' as ast_printer show AstPrinter;
 import 'package:kernel/external_name.dart' show getExternalName;
 import 'package:kernel/type_algebra.dart' as ast_type_algebra;
@@ -874,16 +875,21 @@ extension on ast.Class {
       : Name(name, name.startsWith('_') ? enclosingLibrary : null);
   bool get isTopLevel => name == topLevelClassName;
 
+  static const _nativeFieldWrapperClassPrefix = 'NativeFieldWrapperClass';
+
+  int _getOwnNumNativeFields(ast.Library nativewrappersLibrary) =>
+      (enclosingLibrary == nativewrappersLibrary &&
+          name.startsWith(_nativeFieldWrapperClassPrefix))
+      ? int.parse(name.substring(_nativeFieldWrapperClassPrefix.length))
+      : 0;
+
   /// Returns number of native fields in instances of [this].
   /// Native fields are inherited from
   /// `dart:nativewrappers::NativeFieldWrapperClassN` classes.
   int getNumNativeFields(ast.Library nativewrappersLibrary) {
-    const prefix = 'NativeFieldWrapperClass';
     for (ast.Class? c = this; c != null; c = c.superclass) {
-      if (c.enclosingLibrary == nativewrappersLibrary &&
-          c.name.startsWith(prefix)) {
-        return int.parse(c.name.substring(prefix.length));
-      }
+      final n = c._getOwnNumNativeFields(nativewrappersLibrary);
+      if (n != 0) return n;
     }
     return 0;
   }
@@ -932,6 +938,22 @@ final class ClassSerializationCluster extends SerializationCluster {
   int numRegularClasses = 0;
   int numTopLevelClasses = 0;
   final List<_ClassFields> _fields = [];
+  final Map<ast.Class, bool> _isIsolateUnsendableCache = {};
+
+  bool _isIsolateUnsendable(
+    ast.Class cls,
+    CoreTypes coreTypes,
+    ast.Library nativewrappersLibrary,
+  ) => _isIsolateUnsendableCache[cls] ??=
+      (cls.isIsolateUnsendable(coreTypes) ||
+      cls._getOwnNumNativeFields(nativewrappersLibrary) != 0 ||
+      cls.supers.any(
+        (supertype) => _isIsolateUnsendable(
+          supertype.classNode,
+          coreTypes,
+          nativewrappersLibrary,
+        ),
+      ));
 
   ast.Class getTopLevelClass(ast.Library library) =>
       _topLevelClasses[library] ??= ast.Class(
@@ -1019,6 +1041,7 @@ final class ClassSerializationCluster extends SerializationCluster {
     final objectLayout = serializer.objectLayout;
     final compressedWordSize = objectLayout.compressedWordSize;
     final vmOffsets = objectLayout.vmOffsets;
+    final coreTypes = GlobalContext.instance.coreTypes;
     final nativewrappersLibrary = GlobalContext.instance.coreLibraries
         .getLibrary('dart:nativewrappers');
 
@@ -1055,7 +1078,7 @@ final class ClassSerializationCluster extends SerializationCluster {
       serializer.writeInt(cls.getNumNativeFields(nativewrappersLibrary));
       serializer.writeUint(cls.fileOffset + 1);
       serializer.writeUint(cls.fileEndOffset + 1);
-      // TODO: ImplementedBit, IsIsolateUnsendableBit, IsDeeplyImmutableBit
+      // TODO: ImplementedBit, IsDeeplyImmutableBit
       final stateBits =
           (vmOffsets.UntaggedClass_kFinalized <<
               vmOffsets.Class_kClassFinalizedBitsPos) |
@@ -1073,7 +1096,10 @@ final class ClassSerializationCluster extends SerializationCluster {
           (cls.isMixinClass ? (1 << vmOffsets.Class_kMixinClassBitPos) : 0) |
           (cls.isBase ? (1 << vmOffsets.Class_kBaseClassBitPos) : 0) |
           (cls.isInterface ? (1 << vmOffsets.Class_kInterfaceClassBitPos) : 0) |
-          (cls.isFinal ? (1 << vmOffsets.Class_kFinalBitPos) : 0);
+          (cls.isFinal ? (1 << vmOffsets.Class_kFinalBitPos) : 0) |
+          (_isIsolateUnsendable(cls, coreTypes, nativewrappersLibrary)
+              ? (1 << vmOffsets.Class_kIsIsolateUnsendableBitPos)
+              : 0);
       serializer.writeUint(stateBits);
     }
   }

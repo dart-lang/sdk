@@ -2528,7 +2528,7 @@ void BytecodeReaderHelper::ReadClassDeclaration(const Class& cls) {
     if (Library::FindPragma(thread_, /*only_core=*/false, cls,
                             Symbols::vm_isolate_unsendable(),
                             /*multiple=*/false)) {
-      cls.set_is_isolate_unsendable_due_to_pragma(true);
+      cls.set_is_isolate_unsendable(true);
     }
   }
 

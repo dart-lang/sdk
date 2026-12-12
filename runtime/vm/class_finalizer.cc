@@ -554,8 +554,7 @@ void ClassFinalizer::FinalizeTypesInClass(const Class& cls) {
     THR_Print("Finalize types in %s\n", cls.ToCString());
   }
 
-  bool has_isolate_unsendable_pragma =
-      cls.is_isolate_unsendable_due_to_pragma();
+  bool is_isolate_unsendable = Class::IsIsolateUnsendable(cls.ptr());
   bool is_future_subtype = cls.IsFutureClass();
 
   // Finalize super class.
@@ -573,8 +572,7 @@ void ClassFinalizer::FinalizeTypesInClass(const Class& cls) {
   if (!super_type.IsNull()) {
     super_type ^= FinalizeType(super_type);
     cls.set_super_type(super_type);
-    has_isolate_unsendable_pragma |=
-        super_class.is_isolate_unsendable_due_to_pragma();
+    is_isolate_unsendable |= super_class.is_isolate_unsendable();
     is_future_subtype |= super_class.is_future_subtype();
   }
   // Finalize interface types (but not necessarily interface classes).
@@ -588,13 +586,12 @@ void ClassFinalizer::FinalizeTypesInClass(const Class& cls) {
     ASSERT(!interface_class.IsNull());
     FinalizeTypesInClass(interface_class);
     interface_types.SetAt(i, interface_type);
-    has_isolate_unsendable_pragma |=
-        interface_class.is_isolate_unsendable_due_to_pragma();
+    is_isolate_unsendable |= interface_class.is_isolate_unsendable();
     is_future_subtype |= interface_class.is_future_subtype();
   }
-  cls.set_is_type_finalized();
-  cls.set_is_isolate_unsendable_due_to_pragma(has_isolate_unsendable_pragma);
+  cls.set_is_isolate_unsendable(is_isolate_unsendable);
   cls.set_is_future_subtype(is_future_subtype);
+  cls.set_is_type_finalized();
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
   if (is_future_subtype && !cls.is_abstract()) {

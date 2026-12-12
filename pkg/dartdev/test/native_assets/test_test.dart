@@ -65,6 +65,35 @@ void main([List<String> args = const []]) async {
     }
   }
 
+  test('dart test with a code asset whose header has no room for its path',
+      timeout: longTimeout,
+      skip: Platform.isMacOS ? false : 'Only macOS rewrites install names.',
+      () async {
+    await nativeAssetsTest('native_add', (packageUri) async {
+      if (await linkNativeAddWithoutHeaderRoomOrSkip(packageUri)) {
+        return;
+      }
+      final result = await runDart(
+        arguments: ['test'],
+        workingDirectory: packageUri,
+        logger: logger,
+      );
+      expect(result.stdout, contains('+1: All tests passed!'));
+      expect(result.stdout, isNot(contains('keeps its install name')));
+      expect(
+        result.stderr,
+        contains(
+          'Warning: Code asset "$nativeAddAssetId" keeps its install name '
+          '"@rpath/m.dylib"',
+        ),
+      );
+      expect(
+        'keeps its install name'.allMatches(result.stderr),
+        hasLength(1),
+      );
+    });
+  });
+
   for (final compiler in ['kernel', 'cli']) {
     test('dart run test:test', timeout: longTimeout, () async {
       await nativeAssetsTest('native_add', (packageUri) async {
