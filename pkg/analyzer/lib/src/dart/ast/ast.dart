@@ -428,12 +428,14 @@ final class AnnotationImpl extends AstNodeImpl
   }
 
   @generated
+  @experimental
   @override
   ExpressionImpl get expression => _expression;
 
   @DoNotGenerate(
     reason: 'Wires a V2-only child in a node shared by both AST views',
   )
+  @experimental
   set expression(ExpressionImpl expression) {
     _expression = _becomeParentOf2(expression);
   }
@@ -1318,6 +1320,7 @@ base mixin ArgumentImpl on AstNodeImpl implements Argument {
   @override
   ExpressionImpl get argumentExpression;
 
+  @experimental
   @override
   ExpressionImpl get argumentExpression2;
 
@@ -5746,6 +5749,7 @@ final class CascadeExpressionImpl extends ExpressionImpl
   ExpressionImpl _target2;
 
   @generated
+  @experimental
   @override
   final NodeListImpl<CascadeSectionImpl> sections = NodeListImpl._();
 
@@ -9328,6 +9332,7 @@ sealed class CombinatorImpl extends AstNodeImpl implements Combinator {
   @override
   Token get beginToken => keyword;
 
+  @experimental
   @override
   NodeListImpl<CombinatorNameImpl> get names;
 }
@@ -9925,11 +9930,13 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
 final class CommentReferenceImpl extends AstNodeImpl
     implements CommentReference {
   @generated
+  @experimental
   @override
   final NodeListImpl<CommentReferenceComponentImpl> components =
       NodeListImpl._();
 
   @generated
+  @experimental
   @override
   final Token? question;
 
@@ -9961,6 +9968,7 @@ final class CommentReferenceImpl extends AstNodeImpl
     throw StateError('Expected at least one non-null');
   }
 
+  @experimental
   @override
   Element? get element => components.last.element;
 
@@ -10459,6 +10467,7 @@ final class CompilationUnitImpl extends AstNodeImpl
   @override
   NodeListImpl<CompilationUnitMemberImpl> get declarations => _declarations;
 
+  @experimental
   @override
   NodeListImpl<TopLevelDeclarationImpl> get declarations2 => _declarations2;
 
@@ -12495,6 +12504,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
   @override
   SourceRange get errorRange => _v1ProjectionOrigin.errorRange;
 
+  @experimental
   @override
   ConstructorReference2Impl? get factoryRedirectionTarget =>
       _v1ProjectionOrigin.factoryRedirectionTarget;
@@ -12552,6 +12562,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
     return result;
   }
 
+  @experimental
   @override
   Token? get typeName2 => _v1ProjectionOrigin.typeName;
 
@@ -12727,6 +12738,7 @@ final class ConstructorFieldInitializerImpl extends ConstructorInitializerImpl
   final Token? period;
 
   @generated
+  @experimental
   @override
   final Token fieldName2;
 
@@ -12788,9 +12800,11 @@ final class ConstructorFieldInitializerImpl extends ConstructorInitializerImpl
     _expression2 = _becomeParentOf2AndExisting1(expression2);
   }
 
+  @experimental
   @override
   InternalFieldElement? get fieldElement => _fieldElement;
 
+  @experimental
   set fieldElement(InternalFieldElement? value) {
     _fieldElement = value;
   }
@@ -13617,6 +13631,7 @@ final class ConstructorSelectorImpl extends AstNodeImpl
   final Token period;
 
   @generated
+  @experimental
   @override
   final Token name2;
 
@@ -14728,6 +14743,7 @@ abstract final class DeclaredVariable implements FragmentDeclaringNode {
   /// The name of the variable.
   Token get name;
 
+  @experimental
   @override
   VariablesDeclaration get parent2;
 }
@@ -19435,6 +19451,7 @@ sealed class ExpressionImpl extends InstanceReceiverImpl
   @override
   ExpressionImpl get argumentExpression => this;
 
+  @experimental
   @override
   ExpressionImpl get argumentExpression2 => this;
 
@@ -19493,6 +19510,7 @@ sealed class ExpressionImpl extends InstanceReceiverImpl
   @override
   ExpressionImpl get fieldExpression => this;
 
+  @experimental
   @override
   ExpressionImpl get fieldExpression2 => this;
 
@@ -21865,6 +21883,7 @@ abstract final class Field2 implements DeclaredVariable {
   @override
   FieldFragment? get declaredFragment;
 
+  @experimental
   @override
   FieldsDeclaration get parent2;
 }
@@ -21940,6 +21959,7 @@ final class Field2Impl extends AstNodeImpl
   @override
   ExpressionImpl? get initializer2 => initializer;
 
+  @experimental
   @override
   FieldsDeclarationImpl get parent2 => super.parent2 as FieldsDeclarationImpl;
 
@@ -23238,12 +23258,14 @@ final class ForEachPartsWithIdentifierImpl extends ForEachPartsImpl
       );
 
   @generated
+  @experimental
   @override
   UnqualifiedNameAssignmentTargetImpl get target => _target;
 
   @DoNotGenerate(
     reason: 'Wires a V2-only child in a node shared by both AST views',
   )
+  @experimental
   set target(UnqualifiedNameAssignmentTargetImpl target) {
     _target = _becomeParentOf2(target);
   }
@@ -24557,6 +24579,7 @@ final class FormalParameterListImpl extends AstNodeImpl
   final Token leftParenthesis;
 
   @generated
+  @experimental
   @override
   final NodeListImpl<FormalParameterImpl> requiredPositionalFormalParameters =
       NodeListImpl._();
@@ -24870,6 +24893,7 @@ sealed class ForPartsImpl extends ForLoopPartsImpl implements ForParts {
   @override
   ExpressionImpl? get condition2 => _condition2;
 
+  @experimental
   set condition2(ExpressionImpl? condition2) {
     _condition2 = _becomeParentOf2AndExisting1(condition2);
   }
@@ -30332,6 +30356,7 @@ sealed class IfElementOrStatementImpl<E extends AstNodeImpl>
   /// The expression used to either determine which of the statements is
   /// executed next or to compute the value matched against the pattern in the
   /// `case` clause.
+  @experimental
   ExpressionImpl get expression2;
 
   /// The node that is executed if the condition evaluates to `false`.
@@ -31975,6 +32000,7 @@ final class ImportDirectiveImpl extends NamespaceDirectiveImpl
   final Token? asKeyword;
 
   @generated
+  @experimental
   @override
   final Token? prefixName;
 
@@ -37418,6 +37444,7 @@ abstract final class LocalVariable implements DeclaredVariable {
   @override
   LocalVariableFragment? get declaredFragment;
 
+  @experimental
   @override
   LocalVariablesDeclaration get parent2;
 }
@@ -37494,6 +37521,7 @@ final class LocalVariableImpl extends AstNodeImpl
   @override
   Scope? get initializerScope => null;
 
+  @experimental
   @override
   LocalVariablesDeclarationImpl get parent2 =>
       super.parent2 as LocalVariablesDeclarationImpl;
@@ -50971,6 +50999,7 @@ base mixin RecordLiteralFieldImpl on AstNodeImpl implements RecordLiteralField {
   @override
   ExpressionImpl get fieldExpression;
 
+  @experimental
   @override
   ExpressionImpl get fieldExpression2;
 }
@@ -52398,10 +52427,12 @@ final class RedirectingConstructorInvocationImpl
       _becomeParentOf1(constructorSelector?.name);
 
   @DoNotGenerate(reason: 'Preserves V1 constructor-name topology')
+  @experimental
   @override
   ConstructorSelectorImpl? get constructorSelector => _constructorSelector;
 
   @DoNotGenerate(reason: 'The constructor selector is only in the V2 AST view')
+  @experimental
   set constructorSelector(ConstructorSelectorImpl? constructorSelector) {
     constructorSelector?._astNodeApiOverride = AstNodeApi.v2;
     _constructorSelector = _becomeParentOf2(constructorSelector);
@@ -55943,10 +55974,12 @@ final class SuperConstructorInvocationImpl extends ConstructorInitializerImpl
       _becomeParentOf1(constructorSelector?.name);
 
   @DoNotGenerate(reason: 'Preserves V1 constructor-name topology')
+  @experimental
   @override
   ConstructorSelectorImpl? get constructorSelector => _constructorSelector;
 
   @DoNotGenerate(reason: 'The constructor selector is only in the V2 AST view')
+  @experimental
   set constructorSelector(ConstructorSelectorImpl? constructorSelector) {
     constructorSelector?._astNodeApiOverride = AstNodeApi.v2;
     _constructorSelector = _becomeParentOf2(constructorSelector);
@@ -59455,6 +59488,7 @@ abstract final class TopLevelVariable2 implements DeclaredVariable {
   @override
   TopLevelVariableFragment? get declaredFragment;
 
+  @experimental
   @override
   TopLevelVariablesDeclaration get parent2;
 }
@@ -59530,6 +59564,7 @@ final class TopLevelVariable2Impl extends AstNodeImpl
   @override
   ExpressionImpl? get initializer2 => initializer;
 
+  @experimental
   @override
   TopLevelVariablesDeclarationImpl get parent2 =>
       super.parent2 as TopLevelVariablesDeclarationImpl;

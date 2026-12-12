@@ -2185,7 +2185,7 @@ package:analyzer/dart/ast/ast.dart:
     equals (getter: Token?)
     initializer (getter: Expression?)
     name (getter: Token)
-    parent2 (getter: VariablesDeclaration)
+    parent2 (getter: VariablesDeclaration, experimental)
   DeclaredVariablePattern (class extends Object implements VariablePattern, FragmentDeclaringNode, sealed (immediate subtypes: <non-public>)):
     declaredFragment (getter: BindPatternVariableFragment?)
     keyword (getter: Token?)
@@ -2369,7 +2369,7 @@ package:analyzer/dart/ast/ast.dart:
     typeKeyword (getter: Token)
   Field2 (class extends Object implements DeclaredVariable, abstract, final, experimental):
     declaredFragment (getter: FieldFragment?)
-    parent2 (getter: FieldsDeclaration)
+    parent2 (getter: FieldsDeclaration, experimental)
   FieldDeclaration (class extends Object implements ClassMember, abstract, final):
     abstractKeyword (getter: Token?)
     augmentKeyword (getter: Token?)
@@ -2798,7 +2798,7 @@ package:analyzer/dart/ast/ast.dart:
     typeParameters (getter: TypeParameterList?)
   LocalVariable (class extends Object implements DeclaredVariable, abstract, final, experimental):
     declaredFragment (getter: LocalVariableFragment?)
-    parent2 (getter: LocalVariablesDeclaration)
+    parent2 (getter: LocalVariablesDeclaration, experimental)
   LocalVariablesDeclaration (class extends Object implements VariablesDeclaration, abstract, final, experimental):
     variables (getter: NodeList<LocalVariable>)
   LocalVariablesDeclarationStatement (class extends Object implements Statement, abstract, final, experimental):
@@ -3339,7 +3339,7 @@ package:analyzer/dart/ast/ast.dart:
     setKeyword (getter: Token)
   TopLevelVariable2 (class extends Object implements DeclaredVariable, abstract, final, experimental):
     declaredFragment (getter: TopLevelVariableFragment?)
-    parent2 (getter: TopLevelVariablesDeclaration)
+    parent2 (getter: TopLevelVariablesDeclaration, experimental)
   TopLevelVariableDeclaration (class extends Object implements CompilationUnitMember, abstract, final):
     abstractKeyword (getter: Token?)
     augmentKeyword (getter: Token?)
