@@ -563,6 +563,7 @@ dispatched
 dispose
 disposed
 disposes
+disregards
 distinguished
 distribute
 distributing

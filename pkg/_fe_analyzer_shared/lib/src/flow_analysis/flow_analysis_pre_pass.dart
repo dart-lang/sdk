@@ -53,6 +53,9 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
     new FlowAnalysisPrePassNodeInfo(),
   ];
 
+  /// The variables declared with `isThisVariable: true` (see [declare]).
+  final Set<PromotionKey> _thisVariables = {};
+
   /// When assertions are enabled, the set of info objects that have been
   /// retrieved by [deferNode] but not yet sent to [storeInfo].
   final Set<FlowAnalysisPrePassNodeInfo> _deferredInfos =
@@ -90,6 +93,15 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
 
   /// Indicates whether [finish] has been called.
   bool get isFinished => _isFinished;
+
+  /// The variables representing `this` (those declared with
+  /// `isThisVariable: true`; see [declare]).
+  ///
+  /// Reads of these variables are still recorded (in the `read` and
+  /// `readCaptured` sets), since clients may need them, but flow analysis
+  /// doesn't visit them as reads of a variable, so the pre-pass checker
+  /// disregards them.
+  Set<PromotionKey> get thisVariables => _thisVariables;
 
   /// This method should be called during pre-traversal, to mark the start of
   /// an arm of the exclusive group begun by the most recent unmatched call to
@@ -193,13 +205,30 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   /// there are some situations where it is difficult for the client to avoid
   /// this, so the check can be disabled by passing `true` for
   /// [ignoreDuplicates].
-  void declare(Variable variable, {bool ignoreDuplicates = false}) {
+  ///
+  /// [isThisVariable] should be `true` if [variable] represents `this` (e.g.
+  /// the CFE's internal `this` variable, used by closure context lowering, or
+  /// the `this` parameter of an extension member). Flow analysis doesn't visit
+  /// reads of such variables as reads of a variable (it handles them through
+  /// `thisExpression`), so they're recorded in [thisVariables], which allows
+  /// the pre-pass checker to disregard them. Their reads are otherwise
+  /// recorded like those of any other variable, since clients may need them
+  /// (e.g. the CFE's closure context lowering uses the `readCaptured` sets
+  /// to determine whether a closure captures `this`).
+  void declare(
+    Variable variable, {
+    bool ignoreDuplicates = false,
+    bool isThisVariable = false,
+  }) {
     assert(!_isFinished);
     PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
     bool newlyDeclared = _stack.last.declared.add(variableKey);
     assert(ignoreDuplicates || newlyDeclared);
     newlyDeclared = anywhere.declared.add(variableKey);
     assert(ignoreDuplicates || newlyDeclared);
+    if (isThisVariable) {
+      _thisVariables.add(variableKey);
+    }
   }
 
   /// This method may be called during pre-traversal, to mark the end of a

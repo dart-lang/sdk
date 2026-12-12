@@ -1,0 +1,4 @@
+Errors: {
+}
+static method /* from org-dartlang-debug:synthetic_debug_expression */ debugExpr() → dynamic
+  return 1.{dart.core::num::+}(1){(dart.core::num) → dart.core::int};

@@ -5,6 +5,7 @@
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis_pre_pass.dart';
 import 'package:_fe_analyzer_shared/src/type_inference/promotion_key_store.dart';
 
+import '../api_prototype/lowering_predicates.dart' show isExtensionThis;
 import 'internal_ast.dart';
 
 class FlowAnalysisPrePassImpl
@@ -90,8 +91,27 @@ class FlowAnalysisPrePassImpl
   }
 
   @override
-  void declare(InternalVariable variable, {bool ignoreDuplicates = false}) {
-    _delegate.declare(variable, ignoreDuplicates: ignoreDuplicates);
+  void declare(
+    InternalVariable variable, {
+    bool ignoreDuplicates = false,
+    bool isThisVariable = false,
+  }) {
+    // Flow analysis treats reads of the internal `this` variable (used by
+    // closure context lowering) and of the `this` parameter of an extension
+    // member as `this` expressions, so they're declared as `this` variables.
+    // For the internal `this` variable, the pre-pass records reads via
+    // [BodyBuilder.readInternalThisVariable], and inference handles them in
+    // [InferenceVisitor.visitThisExpression]. For the extension `this`
+    // parameter, see [InferenceVisitorBase.inferVariableGet].
+    isThisVariable =
+        isThisVariable ||
+        variable is InternalThisVariable ||
+        isExtensionThis(variable.astVariable);
+    _delegate.declare(
+      variable,
+      ignoreDuplicates: ignoreDuplicates,
+      isThisVariable: isThisVariable,
+    );
     _insideAsserts?.declare(variable, ignoreDuplicates: ignoreDuplicates);
     _outsideAsserts?.declare(variable, ignoreDuplicates: ignoreDuplicates);
   }
@@ -255,6 +275,12 @@ class FlowAnalysisPrePassImpl
       node,
       _deferredOutsideAssertsByDeferredDelegate!.remove(info)!,
     );
+  }
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  Set<PromotionKey> get thisVariables {
+    return _delegate.thisVariables;
   }
 
   @override

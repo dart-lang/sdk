@@ -1,0 +1,24 @@
+# Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+# Evaluates an expression inside an extension type member without the debugger
+# supplying `#this`.
+
+sources: |
+  extension type Foo(int i) {
+    int foo() {
+      print(this);
+      return 42;
+    }
+  }
+definitions: []
+type_definitions: []
+type_bounds: []
+type_defaults: []
+method: "Foo.foo"
+static: true
+offset: 46 # at the start of the 'print(this);' line.
+scriptUri: main.dart
+expression: |
+  1 + 1
