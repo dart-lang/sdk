@@ -22,6 +22,110 @@ class UndefinedReferencedParameterTest extends PubPackageResolutionTest {
     writeTestPackageConfigWithMeta();
   }
 
+  test_constructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'undef')
+//                                    ^^^^^^^
+// [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'A.new'.
+  A([int? value]);
+}
+''');
+  }
+
+  test_constructor_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'undef')
+//                                    ^^^^^^^
+// [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'A.named'.
+  A.named([int? value]);
+}
+''');
+  }
+
+  test_constructor_newKeyword_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'undef')
+//                                    ^^^^^^^
+// [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'A.named'.
+  new named([int? value]);
+}
+''');
+  }
+
+  test_constructor_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A([int? value]);
+}
+''');
+  }
+
+  test_constructor_parameterDefined_privateNamed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  final int? _value;
+
+  @UseResult.unless(parameterDefined: 'value')
+  A({this._value});
+
+  int? get value => _value;
+}
+''');
+  }
+
+  test_constructor_primary() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A([int? value]) {
+  @UseResult.unless(parameterDefined: 'undef')
+//                                    ^^^^^^^
+// [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'A.new'.
+  this;
+}
+''');
+  }
+
+  test_constructor_primary_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A([int? value]) {
+  @UseResult.unless(parameterDefined: 'value')
+  this;
+}
+''');
+  }
+
+  test_localFunction() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+void f() {
+  @UseResult.unless(parameterDefined: 'undef')
+//                                    ^^^^^^^
+// [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'g'.
+  int g([int? value]) => value ?? 0;
+
+  print(g());
+}
+''');
+  }
+
   test_messageText_literalString() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -95,6 +199,18 @@ import 'package:meta/meta.dart';
 //                                  ^^^^^^^
 // [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'foo'.
 int foo([int? value]) => value ?? 0;
+''');
+  }
+
+  test_topLevelSetter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@UseResult.unless(parameterDefined: 'undef')
+// [diag.invalidAnnotationTarget][column 2][length 16] The annotation 'UseResult.unless' can only be used on constructors, fields, getters, methods, top-level functions, or top-level variables.
+//                                  ^^^^^^^
+// [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'foo'.
+set foo(int value) {}
 ''');
   }
 }

@@ -95,8 +95,11 @@ class UseResultVerifier {
   }
 
   bool _passesUsingParam(AstNode node, ElementAnnotation annotation) {
-    if (node is! FunctionInvocation) return false;
-    var argumentList = node.argumentList;
+    var argumentList = switch (node) {
+      ConstructorInvocation(:var argumentList) => argumentList,
+      FunctionInvocation(:var argumentList) => argumentList,
+      _ => null,
+    };
     if (argumentList is! ArgumentListImpl) return false;
 
     var unlessParam = annotation.useResultUnlessParameter;
@@ -169,7 +172,8 @@ class UseResultVerifier {
       return parent.condition2 == node;
     }
 
-    return parent is ArgumentList ||
+    return parent is Annotation ||
+        parent is ArgumentList ||
         parent is AssertInitializer ||
         parent is AssertStatement ||
         // Node should always be RHS so no need to check for a property

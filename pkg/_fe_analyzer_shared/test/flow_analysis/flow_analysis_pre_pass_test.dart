@@ -696,6 +696,65 @@ main() {
     expect(flowAnalysisPrePass.capturedInNode(enclosingNode), isEmpty);
   });
 
+  group('thisVariables:', () {
+    test('records variables declared with isThisVariable', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var thisVariable = _Variable('this');
+      var v = _Variable('v');
+      flowAnalysisPrePass.declare(thisVariable, isThisVariable: true);
+      flowAnalysisPrePass.declare(v);
+      flowAnalysisPrePass.read(thisVariable);
+      flowAnalysisPrePass.read(v);
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.thisVariables, {
+        flowAnalysisPrePass.keyForVariable(thisVariable),
+      });
+    });
+
+    test('records this variables that are never read', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var thisVariable = _Variable('this');
+      flowAnalysisPrePass.declare(thisVariable, isThisVariable: true);
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.thisVariables, {
+        flowAnalysisPrePass.keyForVariable(thisVariable),
+      });
+    });
+
+    test('is empty if no this variables are declared', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var v = _Variable('v');
+      flowAnalysisPrePass.declare(v);
+      flowAnalysisPrePass.read(v);
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.thisVariables, isEmpty);
+    });
+
+    test('reads of this variables are still recorded', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var thisVariable = _Variable('this');
+      flowAnalysisPrePass.declare(thisVariable, isThisVariable: true);
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.read(thisVariable);
+      var node = _Node();
+      flowAnalysisPrePass.endNode(
+        node,
+        isClosureOrLateVariableInitializer: true,
+      );
+      flowAnalysisPrePass.finish();
+      var key = flowAnalysisPrePass.keyForVariable(thisVariable);
+      expect(flowAnalysisPrePass.readInNode(node), {key});
+      expect(flowAnalysisPrePass.readCapturedInNode(node), isEmpty);
+      expect(flowAnalysisPrePass.readAnywhere, {key});
+      expect(flowAnalysisPrePass.readCapturedAnywhere, {key});
+      expect(flowAnalysisPrePass.declaredAtTopLevel, {key});
+    });
+  });
+
   group('writtenAfter:', () {
     late FlowAnalysisPrePassForTesting<_Node, _Variable> flowAnalysisPrePass;
     late _Variable v;
