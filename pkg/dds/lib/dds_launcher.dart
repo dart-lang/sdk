@@ -48,6 +48,17 @@ import 'src/dds_impl.dart';
 ///
 /// If provided, [appName] is a short user focused description of the
 /// application, used to help identify it.
+///
+/// Use [allowedExternalUris] and [allowedOrigins] when clients reach DDS
+/// through a reverse proxy:
+///
+/// - [allowedExternalUris]: the URIs clients use to reach DDS instead of its
+///   own address, for example the proxy's address for DDS.
+/// - [allowedOrigins]: the origin of each web page that connects to DDS, such
+///   as DevTools.
+///
+/// Each entry is `http(s)://host` or `http(s)://host:port`. DDS fails to start
+/// if an entry has another form.
 class DartDevelopmentServiceLauncher {
   static Future<DartDevelopmentServiceLauncher> start({
     required Uri remoteVmServiceUri,
@@ -60,6 +71,8 @@ class DartDevelopmentServiceLauncher {
     List<String> cachedUserTags = const <String>[],
     String? dartExecutable,
     String? google3WorkspaceRoot,
+    Set<Uri> allowedExternalUris = const <Uri>{},
+    Set<Uri> allowedOrigins = const <Uri>{},
   }) async {
     var args = <String>[
       '--${DartDevelopmentServiceOptions.vmServiceUriOption}=$remoteVmServiceUri',
@@ -69,6 +82,10 @@ class DartDevelopmentServiceLauncher {
       ],
       if (!enableAuthCodes)
         '--${DartDevelopmentServiceOptions.disableServiceAuthCodesFlag}',
+      for (final uri in allowedExternalUris)
+        '--${DartDevelopmentServiceOptions.allowedExternalUriOption}=$uri',
+      for (final origin in allowedOrigins)
+        '--${DartDevelopmentServiceOptions.allowedOriginOption}=$origin',
       if (serveDevTools) '--${DartDevelopmentServiceOptions.serveDevToolsFlag}',
       if (devToolsServerAddress != null)
         '--${DartDevelopmentServiceOptions.devToolsServerAddressOption}=$devToolsServerAddress',

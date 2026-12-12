@@ -1,3 +1,10 @@
+# 6.1.0-wip
+
+- Added `--allowed-external-uri` and `--allowed-origin` options to
+  `dart development-service`, and `allowedExternalUris` and `allowedOrigins`
+  parameters to `DartDevelopmentServiceLauncher.start` to allow additional
+  `Host` and `Origin` headers when DDS runs behind a reverse proxy.
+
 # 6.0.0
 
 - **Breaking change:** DDS now validates `Host` and `Origin` headers on all

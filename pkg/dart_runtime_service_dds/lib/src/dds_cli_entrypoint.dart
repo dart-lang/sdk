@@ -74,6 +74,23 @@ Future<void> runDartDevelopmentServiceFromCLI(
       help: 'Disables the HTTP/WebSocket origin check.',
       negatable: false,
     )
+    ..addMultiOption(
+      DartDevelopmentServiceOptions.allowedExternalUriOption,
+      help:
+          'A URI that clients use to reach DDS instead of its bind address, '
+          'for example the address of a reverse proxy in front of DDS. DDS '
+          'accepts requests sent to this address. Can be specified multiple '
+          'times.',
+      valueHelp: 'http(s)://host[:port]',
+    )
+    ..addMultiOption(
+      DartDevelopmentServiceOptions.allowedOriginOption,
+      help:
+          'The origin of a web page that may connect to DDS, for example a '
+          'DevTools page served through a reverse proxy. Pages served from '
+          'localhost are always allowed. Can be specified multiple times.',
+      valueHelp: 'http(s)://host[:port]',
+    )
     ..addFlag(
       _enableLoggingFlag,
       abbr: 'l',
@@ -167,6 +184,24 @@ ${parser.usage}''');
   final disableServiceOriginCheck =
       argResults[DartDevelopmentServiceOptions.disableServiceOriginCheckFlag]
           as bool;
+  final allowedExternalUris = _parseHttpOrigins(
+    argResults[DartDevelopmentServiceOptions.allowedExternalUriOption]
+        as List<String>,
+    'allowed external URI',
+  );
+  if (allowedExternalUris == null) {
+    exitCode = 1;
+    return;
+  }
+  final allowedOrigins = _parseHttpOrigins(
+    argResults[DartDevelopmentServiceOptions.allowedOriginOption]
+        as List<String>,
+    'allowed origin',
+  );
+  if (allowedOrigins == null) {
+    exitCode = 1;
+    return;
+  }
   final enableLogging = argResults[_enableLoggingFlag] as bool;
   final enableServicePortFallback =
       argResults[DartDevelopmentServiceOptions.enableServicePortFallbackFlag]
@@ -217,6 +252,8 @@ ${parser.usage}''');
             : uriConverter,
       ),
       config: DartRuntimeServiceOptions(
+        allowedExternalUris: allowedExternalUris,
+        allowedOrigins: allowedOrigins,
         disableAuthCodes: disableServiceAuthCodes,
         disableOriginCheck: disableServiceOriginCheck,
         enableLogging: enableLogging,
@@ -276,4 +313,24 @@ void _writeErrorResponse(Object error, [StackTrace? stackTrace]) {
         _ddsExceptionDetailsKey: error.toJson(),
     }),
   );
+}
+
+/// Parses each of [values] as a URI that satisfies
+/// [DartRuntimeServiceOptions.isHttpOrigin].
+///
+/// If a value has another form, writes an error response that calls the value
+/// [description] and returns null.
+Set<Uri>? _parseHttpOrigins(List<String> values, String description) {
+  final uris = <Uri>{};
+  for (final value in values) {
+    final uri = Uri.tryParse(value);
+    if (uri == null || !DartRuntimeServiceOptions.isHttpOrigin(uri)) {
+      _writeErrorResponse(
+        'Invalid $description: $value. Expected http(s)://host[:port].',
+      );
+      return null;
+    }
+    uris.add(uri);
+  }
+  return uris;
 }

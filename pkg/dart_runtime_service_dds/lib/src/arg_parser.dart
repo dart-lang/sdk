@@ -22,6 +22,16 @@ abstract final class DartDevelopmentServiceOptions {
   /// Disables the HTTP/WebSocket origin check.
   static const disableServiceOriginCheckFlag = 'disable-service-origin-check';
 
+  /// A URI clients use to reach DDS instead of its bind address.
+  ///
+  /// The value is `http(s)://host` or `http(s)://host:port`. May be repeated.
+  static const allowedExternalUriOption = 'allowed-external-uri';
+
+  /// The origin of a web page that may connect to DDS.
+  ///
+  /// The value is `http(s)://host` or `http(s)://host:port`. May be repeated.
+  static const allowedOriginOption = 'allowed-origin';
+
   /// Enables serving DevTools static assets.
   static const serveDevToolsFlag = 'serve-devtools';
 
@@ -88,6 +98,23 @@ abstract final class DartDevelopmentServiceOptions {
       ..addFlag(
         disableServiceOriginCheckFlag,
         help: 'Disables the HTTP/WebSocket origin check.',
+      )
+      ..addMultiOption(
+        allowedExternalUriOption,
+        help:
+            'A URI that clients use to reach DDS instead of its bind address, '
+            'for example the address of a reverse proxy in front of DDS. DDS '
+            'accepts requests sent to this address. Can be specified multiple '
+            'times.',
+        valueHelp: 'http(s)://host[:port]',
+      )
+      ..addMultiOption(
+        allowedOriginOption,
+        help:
+            'The origin of a web page that may connect to DDS, for example a '
+            'DevTools page served through a reverse proxy. Pages served from '
+            'localhost are always allowed. Can be specified multiple times.',
+        valueHelp: 'http(s)://host[:port]',
       )
       ..addFlag(
         serveDevToolsFlag,
