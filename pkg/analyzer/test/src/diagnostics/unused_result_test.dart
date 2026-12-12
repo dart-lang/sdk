@@ -190,6 +190,116 @@ void f() {
 ''');
   }
 
+  test_constructor_result_notUsed_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+
+void f() {
+  A(value: 0);
+}
+''');
+  }
+
+  test_constructor_result_notUsed_parameterDefined_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  const A({int? value});
+}
+
+void f() {
+  const A(value: 0);
+}
+''');
+  }
+
+  test_constructor_result_notUsed_parameterDefined_namedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A.named({int? value});
+}
+
+void f() {
+  A.named(value: 0);
+}
+''');
+  }
+
+  test_constructor_result_notUsed_parameterDefined_new() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+
+void f() {
+  new A(value: 0);
+}
+''');
+  }
+
+  test_constructor_result_notUsed_parameterDefined_positional() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A([int? value]);
+}
+
+void f() {
+  A(0);
+}
+''');
+  }
+
+  test_constructor_result_notUsed_parameterDefined_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A(value: 0);
+}
+''');
+  }
+
+  test_constructor_result_notUsed_parameterNotDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+
+void f() {
+  A();
+//^^^
+// [diag.unusedResult] The value of 'A.new' should be used.
+}
+''');
+  }
+
   test_dotShorthandCallableGetter_result_invoked() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
