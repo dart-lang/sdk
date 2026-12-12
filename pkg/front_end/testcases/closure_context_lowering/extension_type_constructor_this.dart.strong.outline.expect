@@ -1,0 +1,31 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+extension type ET(core::int representation) {
+  abstract extension-type-member representation-field get representation() → core::int;
+  constructor • = self::ET|constructor#;
+  constructor tearoff • = self::ET|constructor#_#new#tearOff;
+  constructor implicitProperty = self::ET|constructor#implicitProperty;
+  constructor tearoff implicitProperty = self::ET|constructor#_#implicitProperty#tearOff;
+  constructor explicitProperty = self::ET|constructor#explicitProperty;
+  constructor tearoff explicitProperty = self::ET|constructor#_#explicitProperty#tearOff;
+  constructor explicitThis = self::ET|constructor#explicitThis;
+  constructor tearoff explicitThis = self::ET|constructor#_#explicitThis#tearOff;
+}
+static extension-type-member method ET|constructor#(initializing-formal core::int representation) → self::ET% /* erasure=core::int, declared=! */
+  ;
+static extension-type-member synthetic method ET|constructor#_#new#tearOff(core::int representation) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#(representation);
+static extension-type-member method ET|constructor#implicitProperty(core::int x) → self::ET% /* erasure=core::int, declared=! */
+  ;
+static extension-type-member synthetic method ET|constructor#_#implicitProperty#tearOff(core::int x) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#implicitProperty(x);
+static extension-type-member method ET|constructor#explicitProperty(core::int x) → self::ET% /* erasure=core::int, declared=! */
+  ;
+static extension-type-member synthetic method ET|constructor#_#explicitProperty#tearOff(core::int x) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#explicitProperty(x);
+static extension-type-member method ET|constructor#explicitThis(core::int x) → self::ET% /* erasure=core::int, declared=! */
+  ;
+static extension-type-member synthetic method ET|constructor#_#explicitThis#tearOff(core::int x) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#explicitThis(x);

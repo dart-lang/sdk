@@ -1,0 +1,5 @@
+extension type ET(int representation) {
+  ET.explicitProperty(int x) : representation = x {}
+  ET.explicitThis(int x) : representation = x {}
+  ET.implicitProperty(int x) : representation = x {}
+}
