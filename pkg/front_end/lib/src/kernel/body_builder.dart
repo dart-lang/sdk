@@ -364,7 +364,14 @@ class BodyBuilderImpl extends StackListenerImpl
        _thisVariables = new LocalStack([?thisVariable]),
        _internalThisVariable = internalThisVariable {
     this.constantContext = constantContext;
-    if (formalParameterScope != null) {
+    if (context.isConstructor && context.formals != null) {
+      // For a constructor, [formalParameterScope] doesn't contain every
+      // parameter (e.g., it omits wildcards and initializing formals), but
+      // they can all be read, so they're declared from the formals instead.
+      for (FormalParameterBuilder formal in context.formals!) {
+        flowAnalysisPrePass.declare(formal.variable);
+      }
+    } else if (formalParameterScope != null) {
       for (VariableBuilder builder in formalParameterScope!.localVariables) {
         flowAnalysisPrePass.declare(builder.variable);
       }
@@ -1732,14 +1739,6 @@ class BodyBuilderImpl extends StackListenerImpl
       pop(); // Annotations.
     }
     checkEmpty(token.next!.charOffset);
-    List<FormalParameterBuilder>? formals = _context.formals;
-    if (formals != null) {
-      for (FormalParameterBuilder formal in formals) {
-        // We pass `ignoreDuplicates: true` because the variable might have been
-        // previously passed to `declare` in the `BodyBuilder` constructor.
-        flowAnalysisPrePass.declare(formal.variable, ignoreDuplicates: true);
-      }
-    }
     token = parser.parseInitializersOpt(token);
     token = parser.parseAsyncModifierOpt(token);
     AsyncModifier asyncModifier =
@@ -11539,6 +11538,9 @@ class BodyBuilderImpl extends StackListenerImpl
                 ),
               ];
             } else {
+              // The field initializer reads the parameter, even if it's a
+              // wildcard, so it's recorded unconditionally.
+              flowAnalysisPrePass.read(formal.variable);
               initializers = createFieldInitializer(
                 formal.name,
                 formal.fileOffset,

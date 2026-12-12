@@ -13,7 +13,7 @@
 class C {
   /*cfe.member: C.f:none*/
   final Object? f;
-  /*cfe.member: C.:declared={f}*/
+  /*cfe.member: C.:declared={f}, read={f}*/
   /*analyzer.member: C.new:declared={f}*/
   C(this.f);
 }
