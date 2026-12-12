@@ -1838,7 +1838,7 @@ CompilationUnit
               Field
                 name: y
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Foo
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1971,7 +1971,7 @@ CompilationUnit
               Field
                 name: y
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Foo
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2131,7 +2131,7 @@ CompilationUnit
               Field
                 name: y
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Foo
             formalParameters: FormalParameterList
               leftParenthesis: (

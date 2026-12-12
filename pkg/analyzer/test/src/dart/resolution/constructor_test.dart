@@ -238,9 +238,9 @@ class B {
 }
 ''');
 
-    var node = result.findNode.constructorDeclaration('B(');
+    var node = result.findNode.inBodyConstructorDeclaration('B(');
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: B
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -351,9 +351,9 @@ class C {
 }
 ''');
 
-    var node = result.findNode.singleConstructorDeclaration;
+    var node = result.findNode.singleInBodyConstructorDeclaration;
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -412,9 +412,9 @@ class C {
 }
 ''');
 
-    var node = result.findNode.singleConstructorDeclaration;
+    var node = result.findNode.singleInBodyConstructorDeclaration;
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -477,9 +477,9 @@ class B {
 }
 ''');
 
-    var node = result.findNode.constructorDeclaration('factory B');
+    var node = result.findNode.inBodyConstructorDeclaration('factory B');
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: B
   formalParameters: FormalParameterList
@@ -540,9 +540,9 @@ class B<U> {
 }
 ''');
 
-    var node = result.findNode.constructorDeclaration('factory B');
+    var node = result.findNode.inBodyConstructorDeclaration('factory B');
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: B
   formalParameters: FormalParameterList
@@ -627,9 +627,9 @@ class B {
 }
 ''');
 
-    var node = result.findNode.constructorDeclaration('factory B');
+    var node = result.findNode.inBodyConstructorDeclaration('factory B');
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: B
   formalParameters: FormalParameterList
@@ -690,9 +690,9 @@ class B {
 }
 ''');
 
-    var node = result.findNode.constructorDeclaration('factory B');
+    var node = result.findNode.inBodyConstructorDeclaration('factory B');
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: B
   period: .
@@ -749,9 +749,9 @@ class B<U> {
 }
 ''');
 
-    var node = result.findNode.constructorDeclaration('factory B');
+    var node = result.findNode.inBodyConstructorDeclaration('factory B');
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: B
   period: .
@@ -830,9 +830,9 @@ class B {
 }
 ''');
 
-    var node = result.findNode.constructorDeclaration('factory B');
+    var node = result.findNode.inBodyConstructorDeclaration('factory B');
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: B
   period: .

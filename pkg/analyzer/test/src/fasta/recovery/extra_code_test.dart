@@ -718,7 +718,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: A
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -749,7 +749,7 @@ CompilationUnit
                   token: b
             body: EmptyFunctionBody
               semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: A
             period: .
             name: a
@@ -760,7 +760,7 @@ CompilationUnit
               block: Block
                 leftBracket: {
                 rightBracket: }
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: A
             period: .
             name: b
@@ -1284,7 +1284,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Foo
             formalParameters: FormalParameterList
               leftParenthesis: (

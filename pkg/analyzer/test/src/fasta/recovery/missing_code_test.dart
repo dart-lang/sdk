@@ -2315,7 +2315,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Test
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2392,7 +2392,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Test
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2470,7 +2470,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Test
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4864,7 +4864,7 @@ CompilationUnit
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4933,7 +4933,7 @@ CompilationUnit
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5006,7 +5006,7 @@ CompilationUnit
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5079,7 +5079,7 @@ CompilationUnit
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (

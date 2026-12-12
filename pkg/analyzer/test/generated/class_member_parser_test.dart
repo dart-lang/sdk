@@ -813,7 +813,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: Foo
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1728,7 +1728,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   documentationComment: Comment
     tokens
       /// Doc
@@ -1760,7 +1760,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -3956,7 +3956,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   factoryKeyword: factory
   typeName: C
@@ -4006,7 +4006,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: C
   formalParameters: FormalParameterList
@@ -4044,7 +4044,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: C
   formalParameters: FormalParameterList
@@ -4080,7 +4080,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4162,7 +4162,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   externalKeyword: external
   constKeyword: const
   factoryKeyword: factory
@@ -4194,7 +4194,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: C
   period: .
@@ -4236,7 +4236,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4310,7 +4310,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4348,7 +4348,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   period: .
   name: foo
@@ -4396,7 +4396,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             constKeyword: const
             typeName: <empty> <synthetic>
             formalParameters: FormalParameterList
@@ -4482,7 +4482,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: /
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4536,7 +4536,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4580,7 +4580,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4620,7 +4620,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4646,7 +4646,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4695,8 +4695,11 @@ class C {
   C() : this.a = b;
 }
 ''');
-    var node =
-        parseResult.findNode.singleConstructorDeclaration.initializers.first;
+    var node = parseResult
+        .findNode
+        .singleInBodyConstructorDeclaration
+        .initializers
+        .first;
     assertParsedNodeText(node, r'''
 ConstructorFieldInitializer
   thisKeyword: this
@@ -4718,8 +4721,11 @@ class C {
   C() : a = b;
 }
 ''');
-    var node =
-        parseResult.findNode.singleConstructorDeclaration.initializers.first;
+    var node = parseResult
+        .findNode
+        .singleInBodyConstructorDeclaration
+        .initializers
+        .first;
     assertParsedNodeText(node, r'''
 ConstructorFieldInitializer
   fieldName2: a
