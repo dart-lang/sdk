@@ -1008,10 +1008,7 @@ class ThisPropertyAccessGenerator extends Generator {
   int get _nameOffset => fileOffset;
 
   InternalExpression get _thisExpression => thisVariable != null
-      ? intern.createVariableGet(
-          thisVariable!,
-          fileOffset: thisOffset ?? fileOffset,
-        )
+      ? _helper.createVariableGet(thisVariable!, thisOffset ?? fileOffset)
       : intern.createThisExpression(fileOffset: thisOffset ?? fileOffset);
 
   @override

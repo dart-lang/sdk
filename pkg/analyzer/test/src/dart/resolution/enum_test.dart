@@ -654,9 +654,9 @@ enum E {
 }
 ''');
 
-    var node = result.findNode.singleConstructorDeclaration;
+    var node = result.findNode.singleInBodyConstructorDeclaration;
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -687,9 +687,9 @@ enum E {
 }
 ''');
 
-    var node = result.findNode.singleConstructorDeclaration;
+    var node = result.findNode.singleInBodyConstructorDeclaration;
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   newKeyword: new
   formalParameters: FormalParameterList

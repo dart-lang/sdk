@@ -1596,7 +1596,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: A
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3978,7 +3978,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             period: .
             name: named
@@ -4033,7 +4033,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             period: .
             name: named
@@ -4096,7 +4096,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: ( <synthetic>
@@ -4147,7 +4147,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             period: .
             name: named
@@ -4204,7 +4204,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             period: .
             name: named

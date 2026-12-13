@@ -431,7 +431,7 @@ class A {
     var fragment = unitResult.findElement.constructor('named').firstFragment;
     var result = await getFragmentDeclaration2(fragment);
     assertParsedNodeText(result!.node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   period: .
   name: named

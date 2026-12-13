@@ -162,6 +162,14 @@ class AstNodeImplGenerator {
               ? type
               : lookupInterfaceGetter(v1Name).returnType as InterfaceType;
 
+          // A generated override is experimental if the interface getter
+          // that it overrides is, so that uses through the Impl type are
+          // reported like uses through the interface.
+          var isInterfaceExperimental =
+              withOverride &&
+              lookupInterfaceGetter(propertyName)
+                  .hasAnnotationNamed('experimental');
+
           var kind = _PropertyTypeKind.fromType(type);
           if (kind is _PropertyTypeKindNodeList) {
             kind.isWritable = !isNodeListFinal;
@@ -177,6 +185,7 @@ class AstNodeImplGenerator {
             isSuper: isSuper,
             withOverride: withOverride,
             withOverrideSuperNotNull: superNullAssertOverride,
+            isInterfaceExperimental: isInterfaceExperimental,
             type: type,
             v1Type: v1Type,
             typeKind: kind,
@@ -790,15 +799,19 @@ if ($propertyName.endToken case var result?) {
         case _PropertyTypeKindToken kind:
           var maybeOverride = property.withOverride ? '@override' : '';
           var finalKeyword = kind.isWritable ? '' : 'final ';
+          var v2ApiAnnotations = property.v2MigrationAnnotations;
           buffer.write('''
 \n@generated
+$v2ApiAnnotations
 $maybeOverride
 $finalKeyword ${property.typeCode} $propertyName;
 ''');
         case _PropertyTypeKindTokenList():
           var maybeOverride = property.withOverride ? '@override' : '';
+          var v2ApiAnnotations = property.v2MigrationAnnotations;
           buffer.write('''
 \n@generated
+$v2ApiAnnotations
 $maybeOverride
 final ${property.typeCode} $propertyName;
 ''');
@@ -834,8 +847,10 @@ late final ${property.v1TypeCode} $v1Name = _V1ProjectedNodeListImpl(
           }
         case _PropertyTypeKindOther():
           var maybeOverride = property.withOverride ? '@override' : '';
+          var v2ApiAnnotations = property.v2MigrationAnnotations;
           buffer.write('''
 \n@generated
+$v2ApiAnnotations
 $maybeOverride
 final ${property.typeCode} $propertyName;
 ''');
@@ -849,10 +864,12 @@ final ${property.typeCode} $propertyName;
       if (implClass.doNotGenerateLookupNames.contains(propertyName)) {
         continue;
       }
+      var v2ApiAnnotations = property.v2MigrationAnnotations;
       if (property.isSuper) {
         if (property.withOverrideSuperNotNull) {
           buffer.write('''
 \n@generated
+$v2ApiAnnotations
 @override
 ${property.typeCode} get ${property.name} => super.${property.name}!;
 ''');
@@ -861,7 +878,6 @@ ${property.typeCode} get ${property.name} => super.${property.name}!;
       }
       if (property.typeKind is _PropertyTypeKindNode) {
         var maybeOverride = property.withOverride ? '@override' : '';
-        var v2ApiAnnotations = property.v2MigrationAnnotations;
         buffer.write('''
 \n@generated
 $v2ApiAnnotations
@@ -869,14 +885,13 @@ $maybeOverride
 ${property.typeCode} get $propertyName => _$propertyName;
 ''');
         if (!implClass.doNotGenerateLookupNames.contains('$propertyName=')) {
-          var setterAnnotations = property.v2MigrationAnnotations;
           var setterBody = property.v1Name == null
               ? '_$propertyName = '
                     '${implClass.api.becomeParentMethod}($propertyName);'
               : '_$propertyName = _becomeParentOf2AndExisting1($propertyName);';
           buffer.write('''
 \n@generated
-$setterAnnotations
+$v2ApiAnnotations
 set $propertyName(${property.typeCode} $propertyName) {
   $setterBody
 }
@@ -1669,6 +1684,7 @@ class _Property {
   final bool isSuper;
   final bool withOverride;
   final bool withOverrideSuperNotNull;
+  final bool isInterfaceExperimental;
 
   new({
     required this.name,
@@ -1680,6 +1696,7 @@ class _Property {
     required this.isSuper,
     required this.withOverride,
     required this.withOverrideSuperNotNull,
+    required this.isInterfaceExperimental,
   }) {
     if (v1Name == null && v1Projection != _V1ProjectionKind.none) {
       throw StateError('$name: v1Projection requires a v1Name.');
@@ -1757,6 +1774,9 @@ class _Property {
   String get v1ViewName => v1Name ?? name;
 
   String get v2MigrationAnnotations {
+    if (isInterfaceExperimental) {
+      return '@experimental';
+    }
     if (v1Name == null || !_astVersionPolicy._v2ApiIsExperimental) {
       return '';
     }

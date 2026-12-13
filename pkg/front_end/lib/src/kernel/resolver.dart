@@ -1256,7 +1256,7 @@ class Resolver {
             new SuperNamedArgument(
               intern.createNamedExpression(
                 formal.name,
-                _createVariableGet(
+                _createSuperParameterGet(
                   flowAnalysisPrePass: flowAnalysisPrePass,
                   variable: formal.variable,
                   fileOffset: formal.fileOffset,
@@ -1270,7 +1270,7 @@ class Resolver {
           firstPositionalOffset ??= formal.fileOffset;
           (superParametersAsArguments ??= []).add(
             new SuperPositionalArgument(
-              _createVariableGet(
+              _createSuperParameterGet(
                 flowAnalysisPrePass: flowAnalysisPrePass,
                 variable: formal.variable,
                 fileOffset: formal.fileOffset,
@@ -1290,16 +1290,17 @@ class Resolver {
     );
   }
 
-  /// Helper method to create a [VariableGet] of the [variable] using
-  /// [fileOffset] as the file offset.
-  InternalExpression _createVariableGet({
+  /// Creates a [VariableGet] of the super parameter [variable], for passing it
+  /// to the super constructor, using [fileOffset] as the file offset.
+  ///
+  /// The read is recorded in [flowAnalysisPrePass] even if [variable] is a
+  /// wildcard, since it's still passed to the super constructor.
+  InternalExpression _createSuperParameterGet({
     required FlowAnalysisPrePassImpl flowAnalysisPrePass,
     required InternalVariable variable,
     required int fileOffset,
   }) {
-    if (variable is! InternalLocalFunctionVariable && !variable.isWildcard) {
-      flowAnalysisPrePass.read(variable);
-    }
+    flowAnalysisPrePass.read(variable);
     return intern.createVariableGet(variable, fileOffset: fileOffset);
   }
 

@@ -1,0 +1,24 @@
+class A {
+  int? nullableField;
+  int field = 0;
+  void method() {}
+}
+
+extension E on A {
+  capturedMethodCall() {}
+  capturedPropertyCompoundAssignment() {}
+  capturedPropertyGet() {}
+  capturedPropertyIfNullAssignment() {}
+  capturedPropertyPostfix() {}
+  capturedPropertySet() {}
+  notCapturedMethodCall() {}
+  notCapturedPropertyGet() {}
+  notCapturedPropertySet() {}
+}
+
+extension type ET(int representation) {
+  capturedMethodCall() {}
+  capturedRepresentationGet() {}
+  notCapturedMethodCall() {}
+  notCapturedRepresentationGet() {}
+}

@@ -1021,7 +1021,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             constKeyword: const
             typeName: A
             formalParameters: FormalParameterList

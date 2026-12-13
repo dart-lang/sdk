@@ -315,8 +315,6 @@ class FindNode2 extends _FindNodeBase {
 
   CompoundAssignment get singleCompoundAssignment => _single();
 
-  ConstructorDeclaration2 get singleConstructorDeclaration => _single();
-
   ConstructorTearOff get singleConstructorTearOff => _single();
 
   ConstructorTypeReference get singleConstructorTypeReference => _single();
@@ -357,6 +355,8 @@ class FindNode2 extends _FindNodeBase {
 
   ImportPrefixedNameExpression get singleImportPrefixedNameExpression =>
       _single();
+
+  ConstructorDeclaration2 get singleInBodyConstructorDeclaration => _single();
 
   InvalidExtensionOverrideExpression
   get singleInvalidExtensionOverrideExpression => _single();
@@ -440,10 +440,6 @@ class FindNode2 extends _FindNodeBase {
     return _node(search, (n) => n is ConstructorDeclaration2);
   }
 
-  ConstructorDeclaration2 constructorDeclaration(String search) {
-    return _node(search, (n) => n is ConstructorDeclaration2);
-  }
-
   TypeQualifiedConstructorInvocation constructorInvocation(String search) {
     return _node(search, (node) => node is TypeQualifiedConstructorInvocation);
   }
@@ -524,6 +520,10 @@ class FindNode2 extends _FindNodeBase {
 
   ImportPrefixedNameExpression importPrefixedNameExpression(String search) {
     return _node(search, (node) => node is ImportPrefixedNameExpression);
+  }
+
+  ConstructorDeclaration2 inBodyConstructorDeclaration(String search) {
+    return _node(search, (n) => n is ConstructorDeclaration2);
   }
 
   IncrementOrDecrementExpression incrementOrDecrement(String search) {

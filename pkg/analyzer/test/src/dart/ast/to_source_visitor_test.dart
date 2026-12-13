@@ -1395,7 +1395,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1406,7 +1406,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1417,7 +1417,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1428,7 +1428,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1439,7 +1439,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
 
     // ignore: analyzer_v1_ast_use
@@ -1454,7 +1454,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1465,7 +1465,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1476,7 +1476,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1487,7 +1487,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1499,7 +1499,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1511,7 +1511,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1522,7 +1522,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1533,7 +1533,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1544,7 +1544,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1556,7 +1556,7 @@ class A {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 
@@ -1567,7 +1567,7 @@ class C {
   $code
 }
 ''');
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     _assertSource(code, node);
   }
 

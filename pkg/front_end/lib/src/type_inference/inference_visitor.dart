@@ -1095,6 +1095,13 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
     Expression receiver = result.expression;
     node.variable.type = result.inferredType;
+    // The cascade sections read `node.variable`, so flow analysis needs to
+    // know that it's declared here.
+    flowAnalysis.declare(
+      node.variable,
+      new SharedTypeView(result.inferredType),
+      initialized: true,
+    );
     CachedExpression receiverCache = new CachedExpression(
       variable: node.variable.astVariable,
       value: receiver,

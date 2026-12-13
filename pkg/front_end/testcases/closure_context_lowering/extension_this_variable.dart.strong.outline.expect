@@ -1,0 +1,101 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class A extends core::Object {
+  field core::int field;
+  field core::int? nullableField;
+  synthetic constructor •() → self::A
+    ;
+  method method() → void
+    ;
+}
+extension E on self::A {
+  method notCapturedPropertyGet = self::E|notCapturedPropertyGet;
+  method tearoff notCapturedPropertyGet = self::E|get#notCapturedPropertyGet;
+  method notCapturedPropertySet = self::E|notCapturedPropertySet;
+  method tearoff notCapturedPropertySet = self::E|get#notCapturedPropertySet;
+  method notCapturedMethodCall = self::E|notCapturedMethodCall;
+  method tearoff notCapturedMethodCall = self::E|get#notCapturedMethodCall;
+  method capturedPropertyGet = self::E|capturedPropertyGet;
+  method tearoff capturedPropertyGet = self::E|get#capturedPropertyGet;
+  method capturedPropertySet = self::E|capturedPropertySet;
+  method tearoff capturedPropertySet = self::E|get#capturedPropertySet;
+  method capturedPropertyIfNullAssignment = self::E|capturedPropertyIfNullAssignment;
+  method tearoff capturedPropertyIfNullAssignment = self::E|get#capturedPropertyIfNullAssignment;
+  method capturedPropertyCompoundAssignment = self::E|capturedPropertyCompoundAssignment;
+  method tearoff capturedPropertyCompoundAssignment = self::E|get#capturedPropertyCompoundAssignment;
+  method capturedPropertyPostfix = self::E|capturedPropertyPostfix;
+  method tearoff capturedPropertyPostfix = self::E|get#capturedPropertyPostfix;
+  method capturedMethodCall = self::E|capturedMethodCall;
+  method tearoff capturedMethodCall = self::E|get#capturedMethodCall;
+}
+extension type ET(core::int representation) {
+  abstract extension-type-member representation-field get representation() → core::int;
+  method notCapturedRepresentationGet = self::ET|notCapturedRepresentationGet;
+  method tearoff notCapturedRepresentationGet = self::ET|get#notCapturedRepresentationGet;
+  method notCapturedMethodCall = self::ET|notCapturedMethodCall;
+  method tearoff notCapturedMethodCall = self::ET|get#notCapturedMethodCall;
+  method capturedRepresentationGet = self::ET|capturedRepresentationGet;
+  method tearoff capturedRepresentationGet = self::ET|get#capturedRepresentationGet;
+  method capturedMethodCall = self::ET|capturedMethodCall;
+  method tearoff capturedMethodCall = self::ET|get#capturedMethodCall;
+  constructor • = self::ET|constructor#;
+  constructor tearoff • = self::ET|constructor#_#new#tearOff;
+}
+static extension-member method E|get#notCapturedPropertyGet(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|notCapturedPropertyGet(#this);
+static extension-member method E|notCapturedPropertyGet(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#notCapturedPropertySet(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|notCapturedPropertySet(#this);
+static extension-member method E|notCapturedPropertySet(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#notCapturedMethodCall(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|notCapturedMethodCall(#this);
+static extension-member method E|notCapturedMethodCall(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|capturedPropertyGet(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#capturedPropertyGet(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|capturedPropertyGet(#this);
+static extension-member method E|capturedPropertySet(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#capturedPropertySet(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|capturedPropertySet(#this);
+static extension-member method E|capturedPropertyIfNullAssignment(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#capturedPropertyIfNullAssignment(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|capturedPropertyIfNullAssignment(#this);
+static extension-member method E|capturedPropertyCompoundAssignment(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#capturedPropertyCompoundAssignment(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|capturedPropertyCompoundAssignment(#this);
+static extension-member method E|capturedPropertyPostfix(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#capturedPropertyPostfix(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|capturedPropertyPostfix(#this);
+static extension-member method E|capturedMethodCall(lowered final self::A #this) → dynamic
+  ;
+static extension-member method E|get#capturedMethodCall(lowered final self::A #this) → () → dynamic
+  return () → dynamic => self::E|capturedMethodCall(#this);
+static extension-type-member method ET|constructor#(initializing-formal core::int representation) → self::ET% /* erasure=core::int, declared=! */
+  ;
+static extension-type-member synthetic method ET|constructor#_#new#tearOff(core::int representation) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#(representation);
+static extension-type-member method ET|get#notCapturedRepresentationGet(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → () → dynamic
+  return () → dynamic => self::ET|notCapturedRepresentationGet(#this);
+static extension-type-member method ET|notCapturedRepresentationGet(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → dynamic
+  ;
+static extension-type-member method ET|get#notCapturedMethodCall(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → () → dynamic
+  return () → dynamic => self::ET|notCapturedMethodCall(#this);
+static extension-type-member method ET|notCapturedMethodCall(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → dynamic
+  ;
+static extension-type-member method ET|capturedRepresentationGet(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → dynamic
+  ;
+static extension-type-member method ET|get#capturedRepresentationGet(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → () → dynamic
+  return () → dynamic => self::ET|capturedRepresentationGet(#this);
+static extension-type-member method ET|capturedMethodCall(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → dynamic
+  ;
+static extension-type-member method ET|get#capturedMethodCall(lowered final self::ET% /* erasure=core::int, declared=! */ #this) → () → dynamic
+  return () → dynamic => self::ET|capturedMethodCall(#this);

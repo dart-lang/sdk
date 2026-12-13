@@ -585,7 +585,7 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
 
   @override
   void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    _sink.writeln('ConstructorDeclaration2');
+    _sink.writeln('InBodyConstructorDeclaration');
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
       _writeDeclaredFragment(node.declaredFragment);

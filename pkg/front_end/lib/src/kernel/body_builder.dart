@@ -321,6 +321,14 @@ class BodyBuilderImpl extends StackListenerImpl
 
   int _parameterlessAnonymousMethodDepth = 0;
 
+  /// The number of annotations currently being built (see [beginMetadata]).
+  ///
+  /// Annotations inside a body aren't inferred until after the body's flow
+  /// analysis has finished (see `Resolver.buildFunctionBody`), so flow
+  /// analysis never sees reads of variables inside them (which are only valid
+  /// for constants), and they aren't recorded by the pre-pass.
+  int _metadataDepth = 0;
+
   Set<InternalVariable>? declaredInCurrentGuard;
 
   JumpTarget? breakTarget;
@@ -364,7 +372,14 @@ class BodyBuilderImpl extends StackListenerImpl
        _thisVariables = new LocalStack([?thisVariable]),
        _internalThisVariable = internalThisVariable {
     this.constantContext = constantContext;
-    if (formalParameterScope != null) {
+    if (context.isConstructor && context.formals != null) {
+      // For a constructor, [formalParameterScope] doesn't contain every
+      // parameter (e.g., it omits wildcards and initializing formals), but
+      // they can all be read, so they're declared from the formals instead.
+      for (FormalParameterBuilder formal in context.formals!) {
+        flowAnalysisPrePass.declare(formal.variable);
+      }
+    } else if (formalParameterScope != null) {
       for (VariableBuilder builder in formalParameterScope!.localVariables) {
         flowAnalysisPrePass.declare(builder.variable);
       }
@@ -909,6 +924,7 @@ class BodyBuilderImpl extends StackListenerImpl
   @override
   void beginMetadata(Token token) {
     debugEvent("beginMetadata");
+    _metadataDepth++;
     super.push(constantContext);
     constantContext = ConstantContext.inferred;
     assert(checkState(token, [ValueKinds.ConstantContext]));
@@ -1732,14 +1748,6 @@ class BodyBuilderImpl extends StackListenerImpl
       pop(); // Annotations.
     }
     checkEmpty(token.next!.charOffset);
-    List<FormalParameterBuilder>? formals = _context.formals;
-    if (formals != null) {
-      for (FormalParameterBuilder formal in formals) {
-        // We pass `ignoreDuplicates: true` because the variable might have been
-        // previously passed to `declare` in the `BodyBuilder` constructor.
-        flowAnalysisPrePass.declare(formal.variable, ignoreDuplicates: true);
-      }
-    }
     token = parser.parseInitializersOpt(token);
     token = parser.parseAsyncModifierOpt(token);
     AsyncModifier asyncModifier =
@@ -5015,6 +5023,10 @@ class BodyBuilderImpl extends StackListenerImpl
       }
       constantContext = savedConstantContext;
     }
+    // This is decremented only after the annotation has been converted to an
+    // expression, since that may be when variables are read (see
+    // [VariableUseGenerator.buildSimpleRead]).
+    _metadataDepth--;
     assert(checkState(beginToken, [ValueKinds.Expression]));
   }
 
@@ -10100,6 +10112,10 @@ class BodyBuilderImpl extends StackListenerImpl
 
   @override
   void registerVariableRead(InternalVariable variable) {
+    if (_metadataDepth > 0) {
+      // Flow analysis doesn't see reads in annotations (see [_metadataDepth]).
+      return;
+    }
     if (variable is! InternalLocalFunctionVariable && !variable.isWildcard) {
       flowAnalysisPrePass.read(variable);
     }
@@ -11539,6 +11555,9 @@ class BodyBuilderImpl extends StackListenerImpl
                 ),
               ];
             } else {
+              // The field initializer reads the parameter, even if it's a
+              // wildcard, so it's recorded unconditionally.
+              flowAnalysisPrePass.read(formal.variable);
               initializers = createFieldInitializer(
                 formal.name,
                 formal.fileOffset,
