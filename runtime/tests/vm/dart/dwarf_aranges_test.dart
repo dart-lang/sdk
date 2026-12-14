@@ -110,12 +110,16 @@ Future<void> main() async {
 void checkMainSymbolization(
   String filePath,
   DwarfContainer container,
-  Dwarf dwarf,
-) {
+  Dwarf dwarf, {
+  bool stripLeadingUnderscore = false,
+}) {
   final isolateStart = container.isolateStartAddress!;
   var foundProgramMain = false;
   for (final sym in container.staticSymbols) {
-    if (sym.name != 'main' && !sym.name.startsWith('main (')) continue;
+    final name = stripLeadingUnderscore && sym.name.startsWith('_')
+        ? sym.name.substring(1)
+        : sym.name;
+    if (name != 'main' && !name.startsWith('main (')) continue;
     final pcOffset = PCOffset(
       sym.value - isolateStart,
       InstructionsSection.isolate,
@@ -141,7 +145,9 @@ void checkDsymSymbolization(String filePath) {
   final macho = MachO.fromReader(reader);
   Expect.isNotNull(macho);
   final dwarf = Dwarf.fromFile(filePath)!;
-  checkMainSymbolization(filePath, macho!, dwarf);
+  // Darwin assembly symbols are prefixed with '_' unless they already start
+  // with one.
+  checkMainSymbolization(filePath, macho!, dwarf, stripLeadingUnderscore: true);
 }
 
 Future<void> checkElf(String filePath) async {
