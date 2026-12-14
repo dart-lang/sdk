@@ -795,6 +795,28 @@ class _SignatureUpdater {
 
     var utils = CorrectionUtils(unitResult);
 
+    /// Returns the text of [parameter] starting at [nameToken] through the end
+    /// of [parameter] (including [nameToken] and any `functionTypedSuffix`),
+    /// omitting `defaultClause` when [withoutDefaultClause] is `true`.
+    ///
+    /// Used when rewriting parameters to `super.<name>` (`withSuper: true`)
+    /// so legacy function-typed parameter suffixes (such as `()`) are preserved
+    /// and default values are stripped without losing the parameter name.
+    String afterName(
+      FormalParameter parameter,
+      Token nameToken, {
+      required bool withoutDefaultClause,
+    }) {
+      if (withoutDefaultClause) {
+        if (parameter.defaultClause case var defaultClause?) {
+          return utils
+              .getRangeText(range.startStart(nameToken, defaultClause))
+              .trimRight();
+        }
+      }
+      return utils.getRangeText(range.startEnd(nameToken, parameter));
+    }
+
     /// Returns the code without the `required` modifier.
     String withoutRequired(
       FormalParameter existing, {
@@ -825,10 +847,11 @@ class _SignatureUpdater {
           var before = utils.getRangeText(
             range.startStart(existing, nameToken),
           );
-          var after = utils.getRangeText(range.startEnd(nameToken, existing));
-          if (withoutDefaultClause && existing.defaultClause != null) {
-            after = '';
-          }
+          var after = afterName(
+            existing,
+            nameToken,
+            withoutDefaultClause: withoutDefaultClause,
+          );
           return '${before}super.$after';
         } else {
           return withoutDefaultClause
@@ -856,7 +879,12 @@ class _SignatureUpdater {
           var before = utils.getRangeText(
             range.startStart(requiredToken.next!, nameToken),
           );
-          return 'required ${before}super.${nameToken.lexeme}';
+          var after = afterName(
+            existing,
+            nameToken,
+            withoutDefaultClause: true,
+          );
+          return 'required ${before}super.$after';
         } else {
           return utils.getNodeText(existing);
         }
@@ -866,7 +894,12 @@ class _SignatureUpdater {
           var before = utils.getRangeText(
             range.startStart(existing, nameToken),
           );
-          return 'required ${before}super.${nameToken.lexeme}';
+          var after = afterName(
+            existing,
+            nameToken,
+            withoutDefaultClause: true,
+          );
+          return 'required ${before}super.$after';
         } else {
           var after = utils.getNodeText(existing);
           if (existing.defaultClause != null) {
