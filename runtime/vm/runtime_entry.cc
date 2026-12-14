@@ -1272,8 +1272,6 @@ DEFINE_RUNTIME_ENTRY(ResolveExternalCall, 2) {
 
 #if defined(DART_DYNAMIC_MODULES)
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
-
 struct FfiCallArguments {
   uword stack_area;
   uword stack_area_end;
@@ -1766,7 +1764,6 @@ static uword ResolveFfiNativeTarget(Thread* thread, const Instance& native) {
                                native_type.ToCString(), address);
   return address;
 }
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 #endif  // defined(DART_DYNAMIC_MODULES)
 
 // Resolve a native function from the interpreter.
@@ -1777,7 +1774,7 @@ static uword ResolveFfiNativeTarget(Thread* thread, const Instance& native) {
 // This method does not return anything, but instead caches the resolved
 // entry point in the object pool entry.
 DEFINE_RUNTIME_ENTRY(ResolveNativeFunction, 3) {
-#if defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_DYNAMIC_MODULES)
   const auto& instance = Instance::CheckedHandle(zone, arguments.ArgAt(0));
   const auto& function = Function::CheckedZoneHandle(zone, arguments.ArgAt(1));
   const intptr_t pool_index =
@@ -1793,14 +1790,14 @@ DEFINE_RUNTIME_ENTRY(ResolveNativeFunction, 3) {
   pool.SetRawValueAt(pool_index, target);
 #else
   UNREACHABLE();
-#endif  // defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // defined(DART_DYNAMIC_MODULES)
 }
 
 // Perform FFI call from the interpreter.
 // Arg0: function.
 // Arg1: constant pool index to store resolved target.
 DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
-#if defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_DYNAMIC_MODULES)
   const auto& function = Function::CheckedZoneHandle(zone, arguments.ArgAt(0));
   const intptr_t pool_index =
       Smi::CheckedHandle(zone, arguments.ArgAt(1)).Value();
@@ -1901,7 +1898,7 @@ DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
   arguments.SetReturn(result);
 #else
   UNREACHABLE();
-#endif  // defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // defined(DART_DYNAMIC_MODULES)
 }
 
 #if defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
