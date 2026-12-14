@@ -6,13 +6,21 @@ import 'package:kernel/ast.dart' as ast;
 
 /// Returns [member]'s label.
 ///
-/// Example: `package:foo/foo.dart::Foo.bar`
+/// Getters and setters are prefixed with `get:` and `set:`.
+///
+/// Example: `package:foo/foo.dart::Foo.bar`, or
+/// `package:foo/foo.dart::Foo.get:bar` for a getter.
 String memberLabel(ast.Member member) {
   final libraryUri = member.enclosingLibrary.importUri;
   final className = member.enclosingClass?.name;
-  final isUnnamedConstructor =
-      member is ast.Constructor && member.name.text.isEmpty;
-  final name = isUnnamedConstructor ? 'new' : member.name.text;
+  var name = member.name.text;
+  if (member is ast.Constructor && name.isEmpty) {
+    name = 'new';
+  } else if (member is ast.Procedure && member.isGetter) {
+    name = 'get:$name';
+  } else if (member is ast.Procedure && member.isSetter) {
+    name = 'set:$name';
+  }
   if (className != null) {
     return '$libraryUri::$className.$name';
   }
@@ -33,13 +41,33 @@ String instanceMemberName(ast.Member member) {
   return name.isPrivate ? '${name.text}@${name.library!.importUri}' : name.text;
 }
 
-/// Returns [function]'s shape label: its positional parameter count, then its
-/// named parameters' names (sorted).
+/// Returns the label of [cls]'s instance member [name] with [shape].
 ///
+/// Example: `package:foo/foo.dart::Foo#bar(1,a)`
+String instanceMemberLabel(ast.Class cls, String name, String shape) =>
+    '${classLabel(cls)}#$name($shape)';
+
+/// Returns the Wasm function name of [cls]'s forwarder to [target] for calls
+/// with [shape].
+///
+/// Example: `package:foo/foo.dart::Foo.bar(1,a)`
+///
+/// Note: This is a debug name only and not registered with the runtime.
+String forwarderFunctionName(ast.Class cls, ast.Member target, String shape) =>
+    '${classLabel(cls)}.${target.name.text}($shape)';
+
+/// Returns [function]'s shape label.
+///
+/// Consists of its positional parameter count and named parameters (sorted).
 /// Example: `1,a,b` for `foo(x, {b, a})`.
-String shapeLabel(ast.FunctionNode function) {
-  final names = [
-    for (final parameter in function.namedParameters) parameter.parameterName,
-  ]..sort();
-  return [function.positionalParameters.length, ...names].join(',');
-}
+String shapeLabel(ast.FunctionNode function) => [
+  function.positionalParameters.length,
+  ...sortedNamedParameterNames(function),
+].join(',');
+
+/// Returns the names of [function]'s named parameters (sorted).
+///
+/// Wasm functions take named parameters in this order.
+List<String> sortedNamedParameterNames(ast.FunctionNode function) =>
+    [for (final parameter in function.namedParameters) parameter.parameterName]
+      ..sort();

@@ -54,13 +54,41 @@ WasmVoid startInstanceMemberDefinitions(WasmI32 classId) {
 }
 
 @pragma('wasm:export', 'defineInstanceMember')
-WasmVoid defineInstanceMember(
+WasmI32 defineInstanceMember(
+  WasmI32 classId,
+  WasmI32 instanceMemberId,
+  WasmI32 shapeId,
+  WasmFuncRef function,
+) => WasmI32.fromInt(
+  rt.defineInstanceMember(
+    classId.toIntSigned(),
+    instanceMemberId.toIntSigned(),
+    shapeId.toIntSigned(),
+    function,
+  ),
+);
+
+@pragma('wasm:export', 'instanceMemberStaticId')
+WasmI32 instanceMemberStaticId(
+  WasmI32 classId,
+  WasmI32 instanceMemberId,
+  WasmI32 shapeId,
+) => WasmI32.fromInt(
+  rt.instanceMemberStaticId(
+    classId.toIntSigned(),
+    instanceMemberId.toIntSigned(),
+    shapeId.toIntSigned(),
+  ),
+);
+
+@pragma('wasm:export', 'defineForwarder')
+WasmVoid defineForwarder(
   WasmI32 classId,
   WasmI32 instanceMemberId,
   WasmI32 shapeId,
   WasmFuncRef function,
 ) {
-  rt.defineInstanceMember(
+  rt.defineForwarder(
     classId.toIntSigned(),
     instanceMemberId.toIntSigned(),
     shapeId.toIntSigned(),
