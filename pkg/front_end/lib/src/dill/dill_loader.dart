@@ -139,7 +139,7 @@ class DillLoader extends Loader {
         noLength,
         accessor.fileUri,
       );
-      if (!accessor.isAugmenting &&
+      if (!accessor.isPatch &&
           !accessor.isPart &&
           !target.backendTarget.allowPlatformPrivateLibraryAccess(
             accessor.importUri,

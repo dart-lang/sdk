@@ -207,8 +207,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
     LibraryBuilder? nameOrigin,
     IndexedLibrary? indexedLibrary,
     required bool conditionalImportSupported,
-    required bool isAugmentation,
-    required bool isPatch,
     required NameSpace importNameSpace,
     required LibraryNameSpaceBuilder libraryNameSpaceBuilder,
   }) {
@@ -239,8 +237,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
       nameOrigin: nameOrigin,
       indexedLibrary: indexedLibrary,
       conditionalImportSupported: conditionalImportSupported,
-      isAugmentation: isAugmentation,
-      isPatch: isPatch,
     );
   }
 
@@ -261,8 +257,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
     required LibraryBuilder? nameOrigin,
     required IndexedLibrary? indexedLibrary,
     required bool conditionalImportSupported,
-    required bool isAugmentation,
-    required bool isPatch,
   }) : _packageUri = packageUri,
        _nameOrigin = nameOrigin,
        _libraryNameSpaceBuilder = libraryNameSpaceBuilder,
@@ -332,14 +326,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
   @override
   bool get mayImplementRestrictedTypes =>
       compilationUnit.mayImplementRestrictedTypes;
-
-  // Coverage-ignore(suite): Not run.
-  /// `true` if this is an augmentation library.
-  bool get isAugmentationLibrary => compilationUnit.isAugmenting;
-
-  // Coverage-ignore(suite): Not run.
-  /// `true` if this is a patch library.
-  bool get isPatchLibrary => compilationUnit.forPatchLibrary;
 
   @override
   bool get conditionalImportSupported =>

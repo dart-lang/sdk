@@ -141,8 +141,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
 
   final LibraryNameSpaceBuilder _libraryNameSpaceBuilder;
 
-  final SourceCompilationUnit? _augmentationRoot;
-
   final ComputedMutableNameSpace _importNameSpace;
 
   final ExtensionsBuilder _importedExtensions = new ExtensionsBuilder();
@@ -158,16 +156,13 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
   LibraryFeatures? _libraryFeatures;
 
   @override
-  final bool forPatchLibrary;
+  bool get isPatch => readKind.isPatch;
 
   @override
   final SourceCompilationUnitReadKind readKind;
 
   @override
   bool get readAsPart => readKind.readAsPart;
-
-  @override
-  final bool isAugmenting;
 
   @override
   final bool conditionalImportSupported;
@@ -194,11 +189,8 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     Map<String, Builder>? omittedTypeDeclarationBuilders,
     LookupScope? parentScope,
     ExtensionScope? parentExtensionScope,
-    required SourceCompilationUnit? augmentationRoot,
     required LibraryBuilder? resolveInLibrary,
-    required bool forPatchLibrary,
     required SourceCompilationUnitReadKind readKind,
-    required bool isAugmenting,
     required bool conditionalImportSupported,
     required Importability importability,
     required SourceLoader loader,
@@ -220,11 +212,8 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
       parentExtensionScope: parentExtensionScope,
       importNameSpace: importNameSpace,
       prefixNameSpace: prefixNameSpace,
-      augmentationRoot: augmentationRoot,
       resolveInLibrary: resolveInLibrary,
-      forPatchLibrary: forPatchLibrary,
       readKind: readKind,
-      isAugmenting: isAugmenting,
       conditionalImportSupported: conditionalImportSupported,
       importability: importability,
       loader: loader,
@@ -244,11 +233,8 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     ExtensionScope? parentExtensionScope,
     required ComputedMutableNameSpace importNameSpace,
     required ComputedMutableNameSpace prefixNameSpace,
-    required SourceCompilationUnit? augmentationRoot,
     required LibraryBuilder? resolveInLibrary,
-    required this.forPatchLibrary,
     required this.readKind,
-    required this.isAugmenting,
     required this.conditionalImportSupported,
     required this.importability,
     required this.loader,
@@ -261,8 +247,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
        _nameOrigin = resolveInLibrary,
        _parentScope = parentScope,
        _parentExtensionScope = parentExtensionScope,
-       _problemReporting = new LibraryProblemReporting(loader, fileUri),
-       _augmentationRoot = augmentationRoot {
+       _problemReporting = new LibraryProblemReporting(loader, fileUri) {
     CompilationUnitImportScope importScope = _importScope =
         new CompilationUnitImportScope(this, _importNameSpace);
     ExtensionScope extensionScope = new CompilationUnitImportExtensionScope(
@@ -363,9 +348,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
   @override
   bool get isDartLibrary =>
       originImportUri.isScheme("dart") || fileUri.isScheme("org-dartlang-sdk");
-
-  @override
-  bool get isPatch => forPatchLibrary;
 
   /// Returns the map of objects created in the [OutlineBuilder].
   ///
@@ -603,7 +585,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     // TODO(johnniwinther): Create these in [createOutlineBuilder].
     FragmentFactory fragmentFactory = new FragmentFactoryImpl(
       compilationUnit: this,
-      augmentationRoot: _augmentationRoot ?? this,
       libraryNameSpaceBuilder: _libraryNameSpaceBuilder,
       problemReporting: _problemReporting,
       scope: _compilationUnitScope,
@@ -657,8 +638,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
           target: library,
           indexedLibrary: indexedLibrary,
           conditionalImportSupported: conditionalImportSupported,
-          isAugmentation: isAugmenting,
-          isPatch: forPatchLibrary,
           parentScope: _parentScope,
           parentExtensionScope: _parentExtensionScope,
           importNameSpace: _importNameSpace,
@@ -1249,7 +1228,6 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     CompilationUnit? compilationUnit = loader.read(
       importUri,
       -1,
-      origin: null,
       accessor: this,
       referencesFromIndex: indexedLibrary,
     );
@@ -1275,7 +1253,7 @@ class SourceCompilationUnitImpl implements SourceCompilationUnit {
     bool hasCoreImport =
         originImportUri == dartCore &&
         // Coverage-ignore(suite): Not run.
-        !forPatchLibrary;
+        !isPatch;
     for (Import import in _compilationUnitData.imports) {
       if (import.importedCompilationUnit?.isPart ?? false) {
         _problemReporting.addProblem(

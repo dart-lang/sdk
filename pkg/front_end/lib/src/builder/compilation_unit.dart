@@ -66,9 +66,11 @@ sealed class CompilationUnit {
   /// This is only valid after `SourceLoader.resolveParts` has be called.
   LibraryBuilder get libraryBuilder;
 
+  /// Whether this compilation unit is read as a part of a library.
   bool get isPart;
 
-  bool get isAugmenting;
+  /// Whether this compilation unit is read as a patch part of a dart: library.
+  bool get isPatch;
 
   LibraryBuilder? get partOfLibrary;
 
@@ -100,22 +102,25 @@ sealed class CompilationUnit {
 abstract class DillCompilationUnit implements CompilationUnit {}
 
 /// Enum for the ways a compilation unit can be read.
-// TODO(johnniwinther): Expand this to handle patches.
 enum SourceCompilationUnitReadKind({
   required final bool readAsEntryPoint,
   required final bool readAsPart,
+  required final bool isPatch,
 }) {
   /// The compilation unit is read as an entry point, either as the main library
   /// for program compilation or as part of set of compilation units for a
   /// module compilation.
-  entryPoint(readAsEntryPoint: true, readAsPart: false),
+  entryPoint(readAsEntryPoint: true, readAsPart: false, isPatch: false),
 
   /// The compilation unit is read as a library from either an import or export
   /// directive.
-  library(readAsEntryPoint: false, readAsPart: false),
+  library(readAsEntryPoint: false, readAsPart: false, isPatch: false),
 
   /// The compilation unit is read as a part from a part directive.
-  part(readAsEntryPoint: false, readAsPart: true),
+  part(readAsEntryPoint: false, readAsPart: true, isPatch: false),
+
+  /// The compilation unit is read as a patch part.
+  patch(readAsEntryPoint: false, readAsPart: true, isPatch: true),
 }
 
 abstract class SourceCompilationUnit
@@ -155,9 +160,6 @@ abstract class SourceCompilationUnit
     int offset = 0,
     int length = noLength,
   });
-
-  // TODO(johnniwinther): Remove this.
-  bool get forPatchLibrary;
 
   /// How this unit was read.
   SourceCompilationUnitReadKind get readKind;
