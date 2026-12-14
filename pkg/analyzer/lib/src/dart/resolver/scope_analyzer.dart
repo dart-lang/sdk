@@ -333,13 +333,6 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(
-    covariant ConstructorDeclaration2Impl node,
-  ) {
-    _scopeContext.visitConstructorDeclaration2(node, visitor: this);
-  }
-
-  @override
   void visitConstructorFieldInitializer(
     covariant ConstructorFieldInitializerImpl node,
   ) {
@@ -634,6 +627,13 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
       _setElementAnnotations(node.metadata, element.metadata.annotations);
     }
     node.visitChildren2(this);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    _scopeContext.visitInBodyConstructorDeclaration(node, visitor: this);
   }
 
   @override

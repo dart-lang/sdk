@@ -66,7 +66,7 @@ V1: InstanceCreationExpression
     rightParenthesis: )
   staticType: M
 invalidNodes
-  ConstructorDeclaration2Impl [12, 24)
+  InBodyConstructorDeclarationImpl [12, 24)
 ''');
   }
 

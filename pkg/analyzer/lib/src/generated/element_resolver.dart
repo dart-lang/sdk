@@ -92,24 +92,6 @@ class ElementResolver {
     _commentReferenceResolver.resolve(node);
   }
 
-  void visitConstructorDeclaration2(ConstructorDeclaration2Impl node) {
-    var element = node.declaredFragment!.element;
-    var redirectedNode = node.factoryRedirectionTarget;
-    if (redirectedNode != null) {
-      // set redirected factory constructor
-      var redirectedElement = redirectedNode.element;
-      element.redirectedConstructor = redirectedElement;
-    } else {
-      // set redirected generative constructor
-      for (ConstructorInitializer initializer in node.initializers) {
-        if (initializer is RedirectingConstructorInvocationImpl) {
-          var redirectedElement = initializer.element;
-          element.redirectedConstructor = redirectedElement;
-        }
-      }
-    }
-  }
-
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
     var type = node.typeReference.type;
     if (type is InterfaceTypeImpl) {
@@ -149,6 +131,26 @@ class ElementResolver {
       var library = importElement.importedLibrary;
       if (library != null) {
         _resolveCombinators(library, node.combinators);
+      }
+    }
+  }
+
+  void visitInBodyConstructorDeclaration(
+    InBodyConstructorDeclarationImpl node,
+  ) {
+    var element = node.declaredFragment!.element;
+    var redirectedNode = node.factoryRedirectionTarget;
+    if (redirectedNode != null) {
+      // set redirected factory constructor
+      var redirectedElement = redirectedNode.element;
+      element.redirectedConstructor = redirectedElement;
+    } else {
+      // set redirected generative constructor
+      for (ConstructorInitializer initializer in node.initializers) {
+        if (initializer is RedirectingConstructorInvocationImpl) {
+          var redirectedElement = initializer.element;
+          element.redirectedConstructor = redirectedElement;
+        }
       }
     }
   }
@@ -245,7 +247,7 @@ class ElementResolver {
       element,
       enclosingConstructorFormalParameterList:
           node.parent2
-              .tryCast<ConstructorDeclaration2Impl>()
+              .tryCast<InBodyConstructorDeclarationImpl>()
               ?.formalParameters ??
           node.parent2
               .tryCast<PrimaryConstructorBody2Impl>()

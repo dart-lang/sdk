@@ -56,11 +56,11 @@ class RemoveConstructor extends ResolvedCorrectionProducer {
     });
   }
 
-  ConstructorDeclaration2Impl? _findConstructor() {
+  InBodyConstructorDeclarationImpl? _findConstructor() {
     if (diagnosticOffset case var diagnosticOffset?) {
       var invalidNodes = (unit as CompilationUnitImpl).invalidNodes;
       for (var constructor in invalidNodes) {
-        if (constructor is ConstructorDeclaration2Impl) {
+        if (constructor is InBodyConstructorDeclarationImpl) {
           if (range.node(constructor).contains(diagnosticOffset)) {
             return constructor;
           }

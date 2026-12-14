@@ -168,12 +168,6 @@ abstract class AstDataExtractor<T> extends UnifyingAstVisitor2<void>
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    computeForMember(node, createMemberId(node));
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
   void visitField2(Field2 node) {
     computeForMember(node, createMemberId(node));
     super.visitField2(node);
@@ -203,6 +197,12 @@ abstract class AstDataExtractor<T> extends UnifyingAstVisitor2<void>
   void visitIfElement(IfElement node) {
     computeForNode(node, computeDefaultNodeId(node));
     super.visitIfElement(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    computeForMember(node, createMemberId(node));
+    super.visitInBodyConstructorDeclaration(node);
   }
 
   @override

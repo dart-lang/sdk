@@ -58,7 +58,7 @@ class A {
     var unit = parseTestCodeWithDiagnostics(source).unit;
     // TODO(dantup): Update these tests to use markers.
     var node = _assertLocate(unit, source.indexOf('() {}'));
-    expect(node, isA<ConstructorDeclaration2>());
+    expect(node, isA<InBodyConstructorDeclaration>());
   }
 
   void test_searchWithin_function_afterName_beforeParameters() {
@@ -109,7 +109,7 @@ class A {
 ''';
     var unit = parseTestCodeWithDiagnostics(source).unit;
     var node = _assertLocate(unit, source.indexOf('() {}'));
-    expect(node, isA<ConstructorDeclaration2>());
+    expect(node, isA<InBodyConstructorDeclaration>());
   }
 
   void test_searchWithin_setter_afterName_beforeParameters() {

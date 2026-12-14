@@ -633,12 +633,6 @@ abstract class RuleVisitorRegistry2 {
 
   void addConstantPattern(AbstractAnalysisRule rule, AstVisitor2 visitor);
 
-  @experimental
-  void addConstructorDeclaration2(
-    AbstractAnalysisRule rule,
-    AstVisitor2 visitor,
-  );
-
   void addConstructorFieldInitializer(
     AbstractAnalysisRule rule,
     AstVisitor2 visitor,
@@ -853,6 +847,12 @@ abstract class RuleVisitorRegistry2 {
   );
 
   void addImportPrefixReference(AbstractAnalysisRule rule, AstVisitor2 visitor);
+
+  @experimental
+  void addInBodyConstructorDeclaration(
+    AbstractAnalysisRule rule,
+    AstVisitor2 visitor,
+  );
 
   @experimental
   void addIncrementOrDecrementExpression(

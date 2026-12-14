@@ -11848,7 +11848,7 @@ final class ConstantPatternImpl extends DartPatternImpl
 ///
 ///     initializerList ::=
 ///         ':' [ConstructorInitializer] (',' [ConstructorInitializer])*
-@V1Ast('The V2 counterpart is ConstructorDeclaration2.')
+@V1Ast('The V2 counterpart is InBodyConstructorDeclaration.')
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ConstructorDeclaration implements ClassMember {
   /// The `augment` keyword, or `null` if the keyword was absent.
@@ -11930,475 +11930,6 @@ abstract final class ConstructorDeclaration implements ClassMember {
   Token? get typeName2;
 }
 
-/// A constructor declaration.
-///
-///     constructorDeclaration ::=
-///         constructorSignature [FunctionBody]?
-///       | constructorName formalParameterList ':' 'this'
-///         ('.' [SimpleIdentifier])? arguments
-///
-///     constructorSignature ::=
-///         'external'? constructorName formalParameterList initializerList?
-///       | 'external'? 'factory' factoryName formalParameterList
-///         initializerList?
-///       | 'external'? 'const' constructorName formalParameterList
-///         initializerList?
-///
-///     constructorName ::=
-///         [SimpleIdentifier] ('.' name)?
-///
-///     factoryName ::=
-///         [Identifier] ('.' [SimpleIdentifier])?
-///
-///     initializerList ::=
-///         ':' [ConstructorInitializer] (',' [ConstructorInitializer])*
-@experimental
-@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class ConstructorDeclaration2
-    implements MemberDeclaration, FragmentDeclaringNode {
-  /// The body of the constructor.
-  FunctionBody get body;
-
-  /// The `const` keyword, or `null` if the constructor isn't a const
-  /// constructor.
-  Token? get constKeyword;
-
-  @override
-  ConstructorFragment? get declaredFragment;
-
-  /// The offset and length to use as an error range for this constructor
-  /// declaration, accounting for named and unnamed constructors.
-  SourceRange get errorRange;
-
-  /// The `external` keyword, or `null` if the keyword was absent.
-  Token? get externalKeyword;
-
-  /// The `factory` keyword, or `null` if the constructor isn't a factory
-  /// constructor.
-  Token? get factoryKeyword;
-
-  /// The constructor to which this factory redirects, or `null` if this isn't
-  /// a redirecting factory constructor.
-  ConstructorReference2? get factoryRedirectionTarget;
-
-  /// The formal parameters of the constructor.
-  FormalParameterList get formalParameters;
-
-  /// The initializers associated with the constructor.
-  NodeList<ConstructorInitializer> get initializers;
-
-  /// Whether this constructor declaration is complete for augmentation
-  /// purposes.
-  ///
-  /// A constructor declaration is complete if it is external, has a body, has a
-  /// redirection or initializer list, or has a field or super formal parameter.
-  bool get isComplete;
-
-  /// The name of the constructor, or `null` if the constructor being declared
-  /// is unnamed.
-  Token? get name;
-
-  /// The `new` keyword, or `null` if the keyword is absent, so either
-  /// [factoryKeyword] is not `null`, or the syntax with [typeName] is used.
-  Token? get newKeyword;
-
-  /// The period before the constructor name, or `null` if the constructor
-  /// being declared is unnamed.
-  Token? get period;
-
-  /// The separator (colon or equals) before the initializer list or
-  /// redirection, or `null` if there are neither initializers nor a
-  /// redirection.
-  Token? get separator;
-
-  /// The name of the enclosing type, e.g. `C` in `C() {}` or `C.named() {}`.
-  ///
-  /// Or `null` if the declaration uses [newKeyword] or [factoryKeyword]
-  /// without it.
-  Token? get typeName;
-}
-
-@GenerateNodeImpl(
-  api: AstNodeApi.v2,
-  childEntitiesOrder: [
-    GenerateNodeProperty('augmentKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('externalKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('constKeyword', tokenGroupId: 0, isTokenFinal: false),
-    GenerateNodeProperty('factoryKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('newKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('typeName'),
-    GenerateNodeProperty('period'),
-    GenerateNodeProperty('name'),
-    GenerateNodeProperty('formalParameters'),
-    GenerateNodeProperty('separator'),
-    GenerateNodeProperty('initializers'),
-    GenerateNodeProperty('factoryRedirectionTarget'),
-    GenerateNodeProperty('body'),
-  ],
-)
-final class ConstructorDeclaration2Impl extends MemberDeclarationImpl
-    with FlowAnalysisRootImpl
-    implements ConstructorDeclaration2 {
-  @generated
-  @override
-  final Token? augmentKeyword;
-
-  @generated
-  @override
-  final Token? externalKeyword;
-
-  @generated
-  @override
-  Token? constKeyword;
-
-  @generated
-  @override
-  final Token? factoryKeyword;
-
-  @generated
-  @override
-  final Token? newKeyword;
-
-  @generated
-  @override
-  final Token? typeName;
-
-  @generated
-  @override
-  final Token? period;
-
-  @generated
-  @override
-  final Token? name;
-
-  @generated
-  FormalParameterListImpl _formalParameters;
-
-  @generated
-  @override
-  final Token? separator;
-
-  @generated
-  @override
-  final NodeListImpl<ConstructorInitializerImpl> initializers =
-      NodeListImpl._();
-
-  @generated
-  ConstructorReference2Impl? _factoryRedirectionTarget;
-
-  @generated
-  FunctionBodyImpl _body;
-
-  @override
-  ConstructorFragmentImpl? declaredFragment;
-
-  Scope? formalParameterInitializerScope;
-
-  /// The fields that are not initialized by the constructor.
-  List<FieldElement>? notInitializedFields;
-
-  @V1Ast()
-  ConstructorDeclarationImpl? _v1Projection;
-
-  @generated
-  new({
-    required super.comment,
-    required super.metadata,
-    required this.augmentKeyword,
-    required this.externalKeyword,
-    required this.constKeyword,
-    required this.factoryKeyword,
-    required this.newKeyword,
-    required this.typeName,
-    required this.period,
-    required this.name,
-    required FormalParameterListImpl formalParameters,
-    required this.separator,
-    required List<ConstructorInitializerImpl> initializers,
-    required ConstructorReference2Impl? factoryRedirectionTarget,
-    required FunctionBodyImpl body,
-  }) : _formalParameters = formalParameters,
-       _factoryRedirectionTarget = factoryRedirectionTarget,
-       _body = body {
-    _becomeParentOf2(formalParameters);
-    this.initializers._initialize(this, initializers);
-    _becomeParentOf2(factoryRedirectionTarget);
-    _becomeParentOf2(body);
-  }
-
-  @generated
-  @override
-  FunctionBodyImpl get body => _body;
-
-  @generated
-  set body(FunctionBodyImpl body) {
-    _body = _becomeParentOf2(body);
-  }
-
-  @generated
-  @override
-  Token get endToken {
-    return body.endToken;
-  }
-
-  @override
-  SourceRange get errorRange {
-    var startEntity = typeName ?? (newKeyword ?? factoryKeyword)!;
-    var endEntity = name ?? startEntity;
-    return SourceRange(startEntity.offset, endEntity.end - startEntity.offset);
-  }
-
-  @generated
-  @override
-  ConstructorReference2Impl? get factoryRedirectionTarget =>
-      _factoryRedirectionTarget;
-
-  @generated
-  set factoryRedirectionTarget(
-    ConstructorReference2Impl? factoryRedirectionTarget,
-  ) {
-    _factoryRedirectionTarget = _becomeParentOf2(factoryRedirectionTarget);
-  }
-
-  @generated
-  @override
-  Token get firstTokenAfterCommentAndMetadata {
-    if (AstNodeImpl._lexicallyFirst(
-          augmentKeyword,
-          externalKeyword,
-          constKeyword,
-          factoryKeyword,
-          newKeyword,
-        )
-        case var result?) {
-      return result;
-    }
-    if (typeName case var typeName?) {
-      return typeName;
-    }
-    if (period case var period?) {
-      return period;
-    }
-    if (name case var name?) {
-      return name;
-    }
-    return formalParameters.beginToken;
-  }
-
-  @generated
-  @override
-  FormalParameterListImpl get formalParameters => _formalParameters;
-
-  @generated
-  set formalParameters(FormalParameterListImpl formalParameters) {
-    _formalParameters = _becomeParentOf2(formalParameters);
-  }
-
-  @override
-  bool get isComplete {
-    if (externalKeyword != null) return true;
-    if (body is! EmptyFunctionBody) return true;
-    if (factoryRedirectionTarget != null || initializers.isNotEmpty) {
-      return true;
-    }
-    return formalParameters.allFormalParameters.any((parameter) {
-      return parameter is FieldFormalParameterImpl ||
-          parameter is SuperFormalParameterImpl;
-    });
-  }
-
-  bool get isGenerative {
-    return factoryKeyword == null;
-  }
-
-  /// Whether this is a trivial constructor.
-  ///
-  /// A trivial constructor is a generative constructor that isn't a redirecting
-  /// constructor, declares no parameters, has no initializer list, has no body,
-  /// and isn't external.
-  bool get isTrivial =>
-      factoryRedirectionTarget == null &&
-      formalParameters.allFormalParameters.isEmpty &&
-      initializers.isEmpty &&
-      body is EmptyFunctionBody &&
-      externalKeyword == null;
-
-  @V1Ast()
-  ConstructorDeclarationImpl get v1Projection =>
-      _v1Projection ??= ConstructorDeclarationImpl.v1Projection(this);
-
-  @generated
-  @override
-  AstNodeApi get _astNodeApi => AstNodeApi.v2;
-
-  @DoNotGenerate(reason: 'This node is not in the V1 AST view')
-  @V1Ast('The V2 counterpart is _childEntities2.')
-  @override
-  ChildEntities get _childEntities => super._childEntities;
-
-  @generated
-  @override
-  ChildEntities get _childEntities2 => super._childEntities2
-    ..addToken('augmentKeyword', augmentKeyword)
-    ..addToken('externalKeyword', externalKeyword)
-    ..addToken('constKeyword', constKeyword)
-    ..addToken('factoryKeyword', factoryKeyword)
-    ..addToken('newKeyword', newKeyword)
-    ..addToken('typeName', typeName)
-    ..addToken('period', period)
-    ..addToken('name', name)
-    ..addNode('formalParameters', formalParameters)
-    ..addToken('separator', separator)
-    ..addNodeList('initializers', initializers)
-    ..addNode('factoryRedirectionTarget', factoryRedirectionTarget)
-    ..addNode('body', body);
-
-  @generated
-  @V1Ast('The V2 counterpart is accept2.')
-  @override
-  E? accept<E>(AstVisitor<E> visitor) {
-    throw StateError('ConstructorDeclaration2 is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  E? accept2<E>(AstVisitor2<E> visitor) =>
-      visitor.visitConstructorDeclaration2(this);
-
-  @generated
-  @override
-  void removeChild(AstNodeImpl oldNode) {
-    if (identical(formalParameters, oldNode)) {
-      throw UnsupportedError(
-        "Cannot remove required child 'formalParameters'.",
-      );
-    }
-    if (initializers.containsChild(oldNode)) {
-      throw UnsupportedError(
-        "Cannot remove child 'initializers' because NodeList cannot be resized.",
-      );
-    }
-    if (identical(factoryRedirectionTarget, oldNode)) {
-      factoryRedirectionTarget = null;
-      return;
-    }
-    if (identical(body, oldNode)) {
-      throw UnsupportedError("Cannot remove required child 'body'.");
-    }
-    super.removeChild(oldNode);
-  }
-
-  @generated
-  @override
-  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
-    if (identical(formalParameters, oldNode)) {
-      formalParameters = newNode as FormalParameterListImpl;
-      return;
-    }
-    if (initializers.replaceChild(oldNode, newNode)) {
-      return;
-    }
-    if (identical(factoryRedirectionTarget, oldNode)) {
-      factoryRedirectionTarget = newNode as ConstructorReference2Impl?;
-      return;
-    }
-    if (identical(body, oldNode)) {
-      body = newNode as FunctionBodyImpl;
-      return;
-    }
-    super.replaceChild(oldNode, newNode);
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is visitChildren2.')
-  @override
-  void visitChildren(AstVisitor visitor) {
-    throw StateError('ConstructorDeclaration2 is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  void visitChildren2(AstVisitor2 visitor) {
-    _visitCommentAndAnnotations2(visitor);
-    formalParameters.accept2(visitor);
-    initializers.accept2(visitor);
-    factoryRedirectionTarget?.accept2(visitor);
-    body.accept2(visitor);
-  }
-
-  /// Visits the children of this node.
-  ///
-  /// If a specific hook is provided for a child, it is called instead of
-  /// dispatching the [visitor] to the child. It is the responsibility of the
-  /// hook to visit the child.
-  @generated
-  @experimental
-  void visitChildrenWithHooks(
-    AstVisitor2 visitor, {
-    void Function(FormalParameterListImpl)? visitFormalParameters,
-    void Function(NodeListImpl<ConstructorInitializerImpl>)? visitInitializers,
-    void Function(ConstructorReference2Impl)? visitFactoryRedirectionTarget,
-    void Function(FunctionBodyImpl)? visitBody,
-  }) {
-    _visitCommentAndAnnotations2(visitor);
-    if (visitFormalParameters != null) {
-      visitFormalParameters(formalParameters);
-    } else {
-      formalParameters.accept2(visitor);
-    }
-    if (visitInitializers != null) {
-      visitInitializers(initializers);
-    } else {
-      initializers.accept2(visitor);
-    }
-    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
-      if (visitFactoryRedirectionTarget != null) {
-        visitFactoryRedirectionTarget(factoryRedirectionTarget);
-      } else {
-        factoryRedirectionTarget.accept2(visitor);
-      }
-    }
-    if (visitBody != null) {
-      visitBody(body);
-    } else {
-      body.accept2(visitor);
-    }
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is _childContainingRange2.')
-  @override
-  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
-    throw StateError('ConstructorDeclaration2 is not in the V1 AST view.');
-  }
-
-  @generated
-  @override
-  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
-    if (super._childContainingRange2(rangeOffset, rangeEnd) case var result?) {
-      return result;
-    }
-    if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
-      return formalParameters;
-    }
-    if (initializers._elementContainingRange(rangeOffset, rangeEnd)
-        case var result?) {
-      return result;
-    }
-    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
-      if (factoryRedirectionTarget._containsOffset(rangeOffset, rangeEnd)) {
-        return factoryRedirectionTarget;
-      }
-    }
-    if (body._containsOffset(rangeOffset, rangeEnd)) {
-      return body;
-    }
-    return null;
-  }
-}
-
 @GenerateNodeImpl(
   api: AstNodeApi.v1,
   generateConstructor: false,
@@ -12418,7 +11949,7 @@ final class ConstructorDeclaration2Impl extends MemberDeclarationImpl
     GenerateNodeProperty('body'),
   ],
 )
-@V1Ast('The V2 counterpart is ConstructorDeclaration2.')
+@V1Ast('The V2 counterpart is InBodyConstructorDeclaration.')
 final class ConstructorDeclarationImpl extends ClassMemberImpl
     implements ConstructorDeclaration {
   @generated
@@ -12455,7 +11986,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
       NodeListImpl._();
 
   @override
-  final ConstructorDeclaration2Impl _v1ProjectionOrigin;
+  final InBodyConstructorDeclarationImpl _v1ProjectionOrigin;
 
   late final SimpleIdentifierImpl? _v1TypeName = switch (typeName2) {
     var typeName? => _becomeParentOf1(
@@ -12464,7 +11995,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
     _ => null,
   };
 
-  new v1Projection(ConstructorDeclaration2Impl origin)
+  new v1Projection(InBodyConstructorDeclarationImpl origin)
     : augmentKeyword = origin.augmentKeyword,
       externalKeyword = origin.externalKeyword,
       factoryKeyword = origin.factoryKeyword,
@@ -12567,7 +12098,8 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
   Token? get typeName2 => _v1ProjectionOrigin.typeName;
 
   /// The canonical V2 declaration of this projection.
-  ConstructorDeclaration2Impl get v1ProjectionOrigin => _v1ProjectionOrigin;
+  InBodyConstructorDeclarationImpl get v1ProjectionOrigin =>
+      _v1ProjectionOrigin;
 
   @generated
   @override
@@ -32928,6 +32460,479 @@ final class ImportPrefixReferenceImpl extends AstNodeImpl
   @generated
   @override
   AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
+    return null;
+  }
+}
+
+/// A constructor declaration in the body of a type declaration, as opposed to
+/// a [PrimaryConstructorDeclaration] in its header.
+///
+/// This includes factory constructors, and constructors of declarations without
+/// a primary constructor.
+///
+///     constructorDeclaration ::=
+///         constructorSignature [FunctionBody]?
+///       | constructorName formalParameterList ':' 'this'
+///         ('.' [SimpleIdentifier])? arguments
+///
+///     constructorSignature ::=
+///         'external'? constructorName formalParameterList initializerList?
+///       | 'external'? 'factory' factoryName formalParameterList
+///         initializerList?
+///       | 'external'? 'const' constructorName formalParameterList
+///         initializerList?
+///
+///     constructorName ::=
+///         [SimpleIdentifier] ('.' name)?
+///
+///     factoryName ::=
+///         [Identifier] ('.' [SimpleIdentifier])?
+///
+///     initializerList ::=
+///         ':' [ConstructorInitializer] (',' [ConstructorInitializer])*
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+abstract final class InBodyConstructorDeclaration
+    implements MemberDeclaration, FragmentDeclaringNode {
+  /// The body of the constructor.
+  FunctionBody get body;
+
+  /// The `const` keyword, or `null` if the constructor isn't a const
+  /// constructor.
+  Token? get constKeyword;
+
+  @override
+  ConstructorFragment? get declaredFragment;
+
+  /// The offset and length to use as an error range for this constructor
+  /// declaration, accounting for named and unnamed constructors.
+  SourceRange get errorRange;
+
+  /// The `external` keyword, or `null` if the keyword was absent.
+  Token? get externalKeyword;
+
+  /// The `factory` keyword, or `null` if the constructor isn't a factory
+  /// constructor.
+  Token? get factoryKeyword;
+
+  /// The constructor to which this factory redirects, or `null` if this isn't
+  /// a redirecting factory constructor.
+  ConstructorReference2? get factoryRedirectionTarget;
+
+  /// The formal parameters of the constructor.
+  FormalParameterList get formalParameters;
+
+  /// The initializers associated with the constructor.
+  NodeList<ConstructorInitializer> get initializers;
+
+  /// Whether this constructor declaration is complete for augmentation
+  /// purposes.
+  ///
+  /// A constructor declaration is complete if it is external, has a body, has a
+  /// redirection or initializer list, or has a field or super formal parameter.
+  bool get isComplete;
+
+  /// The name of the constructor, or `null` if the constructor being declared
+  /// is unnamed.
+  Token? get name;
+
+  /// The `new` keyword, or `null` if the keyword is absent, so either
+  /// [factoryKeyword] is not `null`, or the syntax with [typeName] is used.
+  Token? get newKeyword;
+
+  /// The period before the constructor name, or `null` if the constructor
+  /// being declared is unnamed.
+  Token? get period;
+
+  /// The separator (colon or equals) before the initializer list or
+  /// redirection, or `null` if there are neither initializers nor a
+  /// redirection.
+  Token? get separator;
+
+  /// The name of the enclosing type, e.g. `C` in `C() {}` or `C.named() {}`.
+  ///
+  /// Or `null` if the declaration uses [newKeyword] or [factoryKeyword]
+  /// without it.
+  Token? get typeName;
+}
+
+@GenerateNodeImpl(
+  api: AstNodeApi.v2,
+  childEntitiesOrder: [
+    GenerateNodeProperty('augmentKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('externalKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('constKeyword', tokenGroupId: 0, isTokenFinal: false),
+    GenerateNodeProperty('factoryKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('newKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('typeName'),
+    GenerateNodeProperty('period'),
+    GenerateNodeProperty('name'),
+    GenerateNodeProperty('formalParameters'),
+    GenerateNodeProperty('separator'),
+    GenerateNodeProperty('initializers'),
+    GenerateNodeProperty('factoryRedirectionTarget'),
+    GenerateNodeProperty('body'),
+  ],
+)
+final class InBodyConstructorDeclarationImpl extends MemberDeclarationImpl
+    with FlowAnalysisRootImpl
+    implements InBodyConstructorDeclaration {
+  @generated
+  @override
+  final Token? augmentKeyword;
+
+  @generated
+  @override
+  final Token? externalKeyword;
+
+  @generated
+  @override
+  Token? constKeyword;
+
+  @generated
+  @override
+  final Token? factoryKeyword;
+
+  @generated
+  @override
+  final Token? newKeyword;
+
+  @generated
+  @override
+  final Token? typeName;
+
+  @generated
+  @override
+  final Token? period;
+
+  @generated
+  @override
+  final Token? name;
+
+  @generated
+  FormalParameterListImpl _formalParameters;
+
+  @generated
+  @override
+  final Token? separator;
+
+  @generated
+  @override
+  final NodeListImpl<ConstructorInitializerImpl> initializers =
+      NodeListImpl._();
+
+  @generated
+  ConstructorReference2Impl? _factoryRedirectionTarget;
+
+  @generated
+  FunctionBodyImpl _body;
+
+  @override
+  ConstructorFragmentImpl? declaredFragment;
+
+  Scope? formalParameterInitializerScope;
+
+  /// The fields that are not initialized by the constructor.
+  List<FieldElement>? notInitializedFields;
+
+  @V1Ast()
+  ConstructorDeclarationImpl? _v1Projection;
+
+  @generated
+  new({
+    required super.comment,
+    required super.metadata,
+    required this.augmentKeyword,
+    required this.externalKeyword,
+    required this.constKeyword,
+    required this.factoryKeyword,
+    required this.newKeyword,
+    required this.typeName,
+    required this.period,
+    required this.name,
+    required FormalParameterListImpl formalParameters,
+    required this.separator,
+    required List<ConstructorInitializerImpl> initializers,
+    required ConstructorReference2Impl? factoryRedirectionTarget,
+    required FunctionBodyImpl body,
+  }) : _formalParameters = formalParameters,
+       _factoryRedirectionTarget = factoryRedirectionTarget,
+       _body = body {
+    _becomeParentOf2(formalParameters);
+    this.initializers._initialize(this, initializers);
+    _becomeParentOf2(factoryRedirectionTarget);
+    _becomeParentOf2(body);
+  }
+
+  @generated
+  @override
+  FunctionBodyImpl get body => _body;
+
+  @generated
+  set body(FunctionBodyImpl body) {
+    _body = _becomeParentOf2(body);
+  }
+
+  @generated
+  @override
+  Token get endToken {
+    return body.endToken;
+  }
+
+  @override
+  SourceRange get errorRange {
+    var startEntity = typeName ?? (newKeyword ?? factoryKeyword)!;
+    var endEntity = name ?? startEntity;
+    return SourceRange(startEntity.offset, endEntity.end - startEntity.offset);
+  }
+
+  @generated
+  @override
+  ConstructorReference2Impl? get factoryRedirectionTarget =>
+      _factoryRedirectionTarget;
+
+  @generated
+  set factoryRedirectionTarget(
+    ConstructorReference2Impl? factoryRedirectionTarget,
+  ) {
+    _factoryRedirectionTarget = _becomeParentOf2(factoryRedirectionTarget);
+  }
+
+  @generated
+  @override
+  Token get firstTokenAfterCommentAndMetadata {
+    if (AstNodeImpl._lexicallyFirst(
+          augmentKeyword,
+          externalKeyword,
+          constKeyword,
+          factoryKeyword,
+          newKeyword,
+        )
+        case var result?) {
+      return result;
+    }
+    if (typeName case var typeName?) {
+      return typeName;
+    }
+    if (period case var period?) {
+      return period;
+    }
+    if (name case var name?) {
+      return name;
+    }
+    return formalParameters.beginToken;
+  }
+
+  @generated
+  @override
+  FormalParameterListImpl get formalParameters => _formalParameters;
+
+  @generated
+  set formalParameters(FormalParameterListImpl formalParameters) {
+    _formalParameters = _becomeParentOf2(formalParameters);
+  }
+
+  @override
+  bool get isComplete {
+    if (externalKeyword != null) return true;
+    if (body is! EmptyFunctionBody) return true;
+    if (factoryRedirectionTarget != null || initializers.isNotEmpty) {
+      return true;
+    }
+    return formalParameters.allFormalParameters.any((parameter) {
+      return parameter is FieldFormalParameterImpl ||
+          parameter is SuperFormalParameterImpl;
+    });
+  }
+
+  bool get isGenerative {
+    return factoryKeyword == null;
+  }
+
+  /// Whether this is a trivial constructor.
+  ///
+  /// A trivial constructor is a generative constructor that isn't a redirecting
+  /// constructor, declares no parameters, has no initializer list, has no body,
+  /// and isn't external.
+  bool get isTrivial =>
+      factoryRedirectionTarget == null &&
+      formalParameters.allFormalParameters.isEmpty &&
+      initializers.isEmpty &&
+      body is EmptyFunctionBody &&
+      externalKeyword == null;
+
+  @V1Ast()
+  ConstructorDeclarationImpl get v1Projection =>
+      _v1Projection ??= ConstructorDeclarationImpl.v1Projection(this);
+
+  @generated
+  @override
+  AstNodeApi get _astNodeApi => AstNodeApi.v2;
+
+  @DoNotGenerate(reason: 'This node is not in the V1 AST view')
+  @V1Ast('The V2 counterpart is _childEntities2.')
+  @override
+  ChildEntities get _childEntities => super._childEntities;
+
+  @generated
+  @override
+  ChildEntities get _childEntities2 => super._childEntities2
+    ..addToken('augmentKeyword', augmentKeyword)
+    ..addToken('externalKeyword', externalKeyword)
+    ..addToken('constKeyword', constKeyword)
+    ..addToken('factoryKeyword', factoryKeyword)
+    ..addToken('newKeyword', newKeyword)
+    ..addToken('typeName', typeName)
+    ..addToken('period', period)
+    ..addToken('name', name)
+    ..addNode('formalParameters', formalParameters)
+    ..addToken('separator', separator)
+    ..addNodeList('initializers', initializers)
+    ..addNode('factoryRedirectionTarget', factoryRedirectionTarget)
+    ..addNode('body', body);
+
+  @generated
+  @V1Ast('The V2 counterpart is accept2.')
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    throw StateError('InBodyConstructorDeclaration is not in the V1 AST view.');
+  }
+
+  @generated
+  @experimental
+  @override
+  E? accept2<E>(AstVisitor2<E> visitor) =>
+      visitor.visitInBodyConstructorDeclaration(this);
+
+  @generated
+  @override
+  void removeChild(AstNodeImpl oldNode) {
+    if (identical(formalParameters, oldNode)) {
+      throw UnsupportedError(
+        "Cannot remove required child 'formalParameters'.",
+      );
+    }
+    if (initializers.containsChild(oldNode)) {
+      throw UnsupportedError(
+        "Cannot remove child 'initializers' because NodeList cannot be resized.",
+      );
+    }
+    if (identical(factoryRedirectionTarget, oldNode)) {
+      factoryRedirectionTarget = null;
+      return;
+    }
+    if (identical(body, oldNode)) {
+      throw UnsupportedError("Cannot remove required child 'body'.");
+    }
+    super.removeChild(oldNode);
+  }
+
+  @generated
+  @override
+  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = newNode as FormalParameterListImpl;
+      return;
+    }
+    if (initializers.replaceChild(oldNode, newNode)) {
+      return;
+    }
+    if (identical(factoryRedirectionTarget, oldNode)) {
+      factoryRedirectionTarget = newNode as ConstructorReference2Impl?;
+      return;
+    }
+    if (identical(body, oldNode)) {
+      body = newNode as FunctionBodyImpl;
+      return;
+    }
+    super.replaceChild(oldNode, newNode);
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is visitChildren2.')
+  @override
+  void visitChildren(AstVisitor visitor) {
+    throw StateError('InBodyConstructorDeclaration is not in the V1 AST view.');
+  }
+
+  @generated
+  @experimental
+  @override
+  void visitChildren2(AstVisitor2 visitor) {
+    _visitCommentAndAnnotations2(visitor);
+    formalParameters.accept2(visitor);
+    initializers.accept2(visitor);
+    factoryRedirectionTarget?.accept2(visitor);
+    body.accept2(visitor);
+  }
+
+  /// Visits the children of this node.
+  ///
+  /// If a specific hook is provided for a child, it is called instead of
+  /// dispatching the [visitor] to the child. It is the responsibility of the
+  /// hook to visit the child.
+  @generated
+  @experimental
+  void visitChildrenWithHooks(
+    AstVisitor2 visitor, {
+    void Function(FormalParameterListImpl)? visitFormalParameters,
+    void Function(NodeListImpl<ConstructorInitializerImpl>)? visitInitializers,
+    void Function(ConstructorReference2Impl)? visitFactoryRedirectionTarget,
+    void Function(FunctionBodyImpl)? visitBody,
+  }) {
+    _visitCommentAndAnnotations2(visitor);
+    if (visitFormalParameters != null) {
+      visitFormalParameters(formalParameters);
+    } else {
+      formalParameters.accept2(visitor);
+    }
+    if (visitInitializers != null) {
+      visitInitializers(initializers);
+    } else {
+      initializers.accept2(visitor);
+    }
+    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
+      if (visitFactoryRedirectionTarget != null) {
+        visitFactoryRedirectionTarget(factoryRedirectionTarget);
+      } else {
+        factoryRedirectionTarget.accept2(visitor);
+      }
+    }
+    if (visitBody != null) {
+      visitBody(body);
+    } else {
+      body.accept2(visitor);
+    }
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is _childContainingRange2.')
+  @override
+  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
+    throw StateError('InBodyConstructorDeclaration is not in the V1 AST view.');
+  }
+
+  @generated
+  @override
+  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
+    if (super._childContainingRange2(rangeOffset, rangeEnd) case var result?) {
+      return result;
+    }
+    if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
+      return formalParameters;
+    }
+    if (initializers._elementContainingRange(rangeOffset, rangeEnd)
+        case var result?) {
+      return result;
+    }
+    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
+      if (factoryRedirectionTarget._containsOffset(rangeOffset, rangeEnd)) {
+        return factoryRedirectionTarget;
+      }
+    }
+    if (body._containsOffset(rangeOffset, rangeEnd)) {
+      return body;
+    }
     return null;
   }
 }
@@ -62371,7 +62376,7 @@ enum V1Projection {
   @V1Ast()
   static ClassMemberImpl toV1ClassMember(MemberDeclarationImpl node) {
     return switch (node) {
-      ConstructorDeclaration2Impl() => node.v1Projection,
+      InBodyConstructorDeclarationImpl() => node.v1Projection,
       PrimaryConstructorBody2Impl() => node.v1Projection,
       FieldsDeclarationImpl() => node.v1Projection,
       MethodDeclarationV1OriginImpl() => node.v1Projection,
@@ -62467,7 +62472,7 @@ enum V1Projection {
     LocalVariablesDeclarationImpl() => node._v1VariableList,
     LocalVariablesDeclarationStatementImpl() => node._v1StatementProjection,
     FunctionDeclarationV1OriginImpl() => node._v1Projection,
-    ConstructorDeclaration2Impl() => node._v1Projection,
+    InBodyConstructorDeclarationImpl() => node._v1Projection,
     EnumConstantDeclaration2Impl() => node._v1Projection,
     PrimaryConstructorBody2Impl() => node._v1Projection,
     FieldsDeclarationImpl() => node._v1Projection,
@@ -62530,7 +62535,7 @@ enum V1Projection {
       LocalVariablesDeclarationImpl() => root.v1VariableList,
       LocalVariablesDeclarationStatementImpl() => root.v1StatementProjection,
       FunctionDeclarationV1OriginImpl() => root.v1Projection,
-      ConstructorDeclaration2Impl() => root.v1Projection,
+      InBodyConstructorDeclarationImpl() => root.v1Projection,
       EnumConstantDeclaration2Impl() => root.v1Projection,
       PrimaryConstructorBody2Impl() => root.v1Projection,
       FieldsDeclarationImpl() => root.v1Projection,

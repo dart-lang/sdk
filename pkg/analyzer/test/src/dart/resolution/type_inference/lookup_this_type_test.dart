@@ -64,7 +64,7 @@ class C {
   C(int x);
 }
 ''',
-      ['ConstructorDeclaration2Impl'],
+      ['InBodyConstructorDeclarationImpl'],
     );
   }
 
@@ -75,7 +75,7 @@ class C {
   C([int x = 0]);
 }
 ''',
-      ['ConstructorDeclaration2Impl'],
+      ['InBodyConstructorDeclarationImpl'],
     );
   }
 

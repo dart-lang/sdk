@@ -116,16 +116,16 @@ class _FlowAnalysisPrePassDataExtractor extends AstDataExtractor<_Data> {
   }
 
   @override
-  visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    _handlePossibleTopLevelDeclaration(
-      node,
-      () => super.visitConstructorDeclaration2(node),
-    );
+  void visitField2(Field2 node) {
+    _handlePossibleTopLevelDeclaration(node, () => super.visitField2(node));
   }
 
   @override
-  void visitField2(Field2 node) {
-    _handlePossibleTopLevelDeclaration(node, () => super.visitField2(node));
+  visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    _handlePossibleTopLevelDeclaration(
+      node,
+      () => super.visitInBodyConstructorDeclaration(node),
+    );
   }
 
   @override

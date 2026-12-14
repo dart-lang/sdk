@@ -176,7 +176,7 @@ class AstResolver {
     _flowAnalysis.flowAnalysisRoot_exit();
   }
 
-  void resolveConstructorDeclaration(ConstructorDeclaration2Impl node) {
+  void resolveConstructorDeclaration(InBodyConstructorDeclarationImpl node) {
     var fragment = node.declaredFragment!;
 
     var bindingVisitor = ElementBindingVisitor(_libraryFragment);

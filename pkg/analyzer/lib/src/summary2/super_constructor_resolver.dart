@@ -58,7 +58,7 @@ class SuperConstructorResolver {
 
     for (var fragment in element.fragments) {
       var node = _linker.getLinkingNode(fragment);
-      if (node is ConstructorDeclaration2) {
+      if (node is InBodyConstructorDeclaration) {
         handleInitializers(node.initializers);
       } else if (node is PrimaryConstructorDeclaration) {
         if (node.body2 case var body?) {

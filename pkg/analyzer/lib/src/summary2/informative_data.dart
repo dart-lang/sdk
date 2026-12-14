@@ -773,7 +773,9 @@ class _InfoBuilder {
     return collector.offsets.takeAndReset();
   }
 
-  _InfoConstructorDeclaration _buildConstructor(ConstructorDeclaration2 node) {
+  _InfoConstructorDeclaration _buildConstructor(
+    InBodyConstructorDeclaration node,
+  ) {
     return _InfoConstructorDeclaration(
       firstTokenOffset: node.offset,
       codeOffset: node.offset,
@@ -1026,7 +1028,9 @@ class _InfoBuilder {
             primaryConstructor,
             body: primaryConstructorBody,
           ),
-        ...members.whereType<ConstructorDeclaration2>().map(_buildConstructor),
+        ...members.whereType<InBodyConstructorDeclaration>().map(
+          _buildConstructor,
+        ),
       ],
     );
   }

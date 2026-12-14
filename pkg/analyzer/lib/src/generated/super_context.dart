@@ -56,7 +56,7 @@ class SuperContext {
         return inDefaultValue ? SuperContext.static : SuperContext.valid;
       } else if (node is CompilationUnit) {
         return SuperContext.static;
-      } else if (node is ConstructorDeclaration2) {
+      } else if (node is InBodyConstructorDeclaration) {
         if (node.factoryKeyword != null) {
           return SuperContext.static;
         }

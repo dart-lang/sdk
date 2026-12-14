@@ -31,7 +31,7 @@ class DeprecatedFunctionalityVerifier {
     _checkForDeprecatedMixin(node.withClause);
   }
 
-  void constructorDeclaration(ConstructorDeclaration2 node) {
+  void constructorDeclaration(InBodyConstructorDeclaration node) {
     _checkForDeprecatedOptionalSuperParameters(
       parameters: node.formalParameters,
       initializers: node.initializers,
@@ -224,7 +224,7 @@ class DeprecatedFunctionalityVerifier {
   }
 
   void _checkForDeprecatedOptionalRedirectedParameters(
-    ConstructorDeclaration2 node,
+    InBodyConstructorDeclaration node,
   ) {
     if (node.factoryRedirectionTarget?.element
         case var redirectedConstructor?) {

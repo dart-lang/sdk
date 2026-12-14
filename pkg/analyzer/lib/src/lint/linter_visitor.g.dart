@@ -2454,31 +2454,6 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
     node.visitChildren2(this);
   }
 
-  @experimental
-  @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    _runSubscriptions(node, _registry._forConstructorDeclaration2);
-    var constructorDeclaration2Entries =
-        _registry._forConstructorDeclaration2Handler;
-    // Not `for-in`: it allocates an iterator for every node.
-    for (var i = 0; i < constructorDeclaration2Entries.length; i++) {
-      var entry = constructorDeclaration2Entries[i];
-      var timer = entry.timer;
-      timer?.start();
-      try {
-        entry.handler.handleConstructorDeclaration2(node);
-      } catch (exception, stackTrace) {
-        _logException(node, entry.rule, exception, stackTrace);
-        if (_shouldPropagateExceptions) {
-          rethrow;
-        }
-      } finally {
-        timer?.stop();
-      }
-    }
-    node.visitChildren2(this);
-  }
-
   @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     _runSubscriptions(node, _registry._forConstructorFieldInitializer);
@@ -4323,6 +4298,31 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleImportPrefixReference(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    node.visitChildren2(this);
+  }
+
+  @experimental
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    _runSubscriptions(node, _registry._forInBodyConstructorDeclaration);
+    var inBodyConstructorDeclarationEntries =
+        _registry._forInBodyConstructorDeclarationHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < inBodyConstructorDeclarationEntries.length; i++) {
+      var entry = inBodyConstructorDeclarationEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleInBodyConstructorDeclaration(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -9783,9 +9783,6 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
 
   final List<_Subscription2<ConstantPattern>> _forConstantPattern = [];
 
-  final List<_Subscription2<ConstructorDeclaration2>>
-  _forConstructorDeclaration2 = [];
-
   final List<_Subscription2<ConstructorFieldInitializer>>
   _forConstructorFieldInitializer = [];
 
@@ -9938,6 +9935,9 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
 
   final List<_Subscription2<ImportPrefixReference>> _forImportPrefixReference =
       [];
+
+  final List<_Subscription2<InBodyConstructorDeclaration>>
+  _forInBodyConstructorDeclaration = [];
 
   final List<_Subscription2<IncrementOrDecrementExpression>>
   _forIncrementOrDecrementExpression = [];
@@ -10352,9 +10352,6 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   final List<_HandlerEntry<ConstantPatternHandler>> _forConstantPatternHandler =
       [];
 
-  final List<_HandlerEntry<ConstructorDeclaration2Handler>>
-  _forConstructorDeclaration2Handler = [];
-
   final List<_HandlerEntry<ConstructorFieldInitializerHandler>>
   _forConstructorFieldInitializerHandler = [];
 
@@ -10533,6 +10530,9 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
 
   final List<_HandlerEntry<ImportPrefixReferenceHandler>>
   _forImportPrefixReferenceHandler = [];
+
+  final List<_HandlerEntry<InBodyConstructorDeclarationHandler>>
+  _forInBodyConstructorDeclarationHandler = [];
 
   final List<_HandlerEntry<IncrementOrDecrementExpressionHandler>>
   _forIncrementOrDecrementExpressionHandler = [];
@@ -11242,17 +11242,6 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   }
 
   @override
-  void addConstructorDeclaration2(
-    AbstractAnalysisRule rule,
-    AstVisitor2 visitor,
-  ) {
-    _hasNodeProcessors = true;
-    _forConstructorDeclaration2.add(
-      _Subscription2(rule, visitor, _getTimer(rule)),
-    );
-  }
-
-  @override
   void addConstructorFieldInitializer(
     AbstractAnalysisRule rule,
     AstVisitor2 visitor,
@@ -11932,15 +11921,6 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
           );
         case 42:
           _hasNodeProcessors = true;
-          _forConstructorDeclaration2Handler.add(
-            _HandlerEntry(
-              rule,
-              timer,
-              handler as ConstructorDeclaration2Handler,
-            ),
-          );
-        case 43:
-          _hasNodeProcessors = true;
           _forConstructorFieldInitializerHandler.add(
             _HandlerEntry(
               rule,
@@ -11948,22 +11928,22 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ConstructorFieldInitializerHandler,
             ),
           );
-        case 44:
+        case 43:
           _hasNodeProcessors = true;
           _forConstructorReference2Handler.add(
             _HandlerEntry(rule, timer, handler as ConstructorReference2Handler),
           );
-        case 45:
+        case 44:
           _hasNodeProcessors = true;
           _forConstructorSelectorHandler.add(
             _HandlerEntry(rule, timer, handler as ConstructorSelectorHandler),
           );
-        case 46:
+        case 45:
           _hasNodeProcessors = true;
           _forConstructorTearOffHandler.add(
             _HandlerEntry(rule, timer, handler as ConstructorTearOffHandler),
           );
-        case 47:
+        case 46:
           _hasNodeProcessors = true;
           _forConstructorTypeReferenceHandler.add(
             _HandlerEntry(
@@ -11972,17 +11952,17 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ConstructorTypeReferenceHandler,
             ),
           );
-        case 48:
+        case 47:
           _hasNodeProcessors = true;
           _forContinueStatementHandler.add(
             _HandlerEntry(rule, timer, handler as ContinueStatementHandler),
           );
-        case 49:
+        case 48:
           _hasNodeProcessors = true;
           _forDeclaredIdentifierHandler.add(
             _HandlerEntry(rule, timer, handler as DeclaredIdentifierHandler),
           );
-        case 50:
+        case 49:
           _hasNodeProcessors = true;
           _forDeclaredVariablePatternHandler.add(
             _HandlerEntry(
@@ -11991,7 +11971,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as DeclaredVariablePatternHandler,
             ),
           );
-        case 51:
+        case 50:
           _hasNodeProcessors = true;
           _forDelimitedFormalParametersHandler.add(
             _HandlerEntry(
@@ -12000,17 +11980,17 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as DelimitedFormalParametersHandler,
             ),
           );
-        case 52:
+        case 51:
           _hasNodeProcessors = true;
           _forDirectAssignmentHandler.add(
             _HandlerEntry(rule, timer, handler as DirectAssignmentHandler),
           );
-        case 53:
+        case 52:
           _hasNodeProcessors = true;
           _forDoStatementHandler.add(
             _HandlerEntry(rule, timer, handler as DoStatementHandler),
           );
-        case 54:
+        case 53:
           _hasNodeProcessors = true;
           _forDotShorthandConstructorInvocation2Handler.add(
             _HandlerEntry(
@@ -12019,7 +11999,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as DotShorthandConstructorInvocation2Handler,
             ),
           );
-        case 55:
+        case 54:
           _hasNodeProcessors = true;
           _forDotShorthandMethodInvocationHandler.add(
             _HandlerEntry(
@@ -12028,7 +12008,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as DotShorthandMethodInvocationHandler,
             ),
           );
-        case 56:
+        case 55:
           _hasNodeProcessors = true;
           _forDotShorthandNameExpressionHandler.add(
             _HandlerEntry(
@@ -12037,32 +12017,32 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as DotShorthandNameExpressionHandler,
             ),
           );
-        case 57:
+        case 56:
           _hasNodeProcessors = true;
           _forDottedNameHandler.add(
             _HandlerEntry(rule, timer, handler as DottedNameHandler),
           );
-        case 58:
+        case 57:
           _hasNodeProcessors = true;
           _forDoubleLiteralHandler.add(
             _HandlerEntry(rule, timer, handler as DoubleLiteralHandler),
           );
-        case 59:
+        case 58:
           _hasNodeProcessors = true;
           _forEmptyFunctionBodyHandler.add(
             _HandlerEntry(rule, timer, handler as EmptyFunctionBodyHandler),
           );
-        case 60:
+        case 59:
           _hasNodeProcessors = true;
           _forEmptyStatementHandler.add(
             _HandlerEntry(rule, timer, handler as EmptyStatementHandler),
           );
-        case 61:
+        case 60:
           _hasNodeProcessors = true;
           _forEnumConstantArgumentsHandler.add(
             _HandlerEntry(rule, timer, handler as EnumConstantArgumentsHandler),
           );
-        case 62:
+        case 61:
           _hasNodeProcessors = true;
           _forEnumConstantDeclaration2Handler.add(
             _HandlerEntry(
@@ -12071,17 +12051,17 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as EnumConstantDeclaration2Handler,
             ),
           );
-        case 63:
+        case 62:
           _hasNodeProcessors = true;
           _forEnumDeclaration2Handler.add(
             _HandlerEntry(rule, timer, handler as EnumDeclaration2Handler),
           );
-        case 64:
+        case 63:
           _hasNodeProcessors = true;
           _forExportDirectiveHandler.add(
             _HandlerEntry(rule, timer, handler as ExportDirectiveHandler),
           );
-        case 65:
+        case 64:
           _hasNodeProcessors = true;
           _forExpressionFunctionBodyHandler.add(
             _HandlerEntry(
@@ -12090,32 +12070,32 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ExpressionFunctionBodyHandler,
             ),
           );
-        case 66:
+        case 65:
           _hasNodeProcessors = true;
           _forExpressionStatementHandler.add(
             _HandlerEntry(rule, timer, handler as ExpressionStatementHandler),
           );
-        case 67:
+        case 66:
           _hasNodeProcessors = true;
           _forExtendsClauseHandler.add(
             _HandlerEntry(rule, timer, handler as ExtendsClauseHandler),
           );
-        case 68:
+        case 67:
           _hasNodeProcessors = true;
           _forExtensionDeclaration2Handler.add(
             _HandlerEntry(rule, timer, handler as ExtensionDeclaration2Handler),
           );
-        case 69:
+        case 68:
           _hasNodeProcessors = true;
           _forExtensionOnClauseHandler.add(
             _HandlerEntry(rule, timer, handler as ExtensionOnClauseHandler),
           );
-        case 70:
+        case 69:
           _hasNodeProcessors = true;
           _forExtensionOverride2Handler.add(
             _HandlerEntry(rule, timer, handler as ExtensionOverride2Handler),
           );
-        case 71:
+        case 70:
           _hasNodeProcessors = true;
           _forExtensionTypeDeclaration2Handler.add(
             _HandlerEntry(
@@ -12124,22 +12104,22 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ExtensionTypeDeclaration2Handler,
             ),
           );
-        case 72:
+        case 71:
           _hasNodeProcessors = true;
           _forField2Handler.add(
             _HandlerEntry(rule, timer, handler as Field2Handler),
           );
-        case 73:
+        case 72:
           _hasNodeProcessors = true;
           _forFieldFormalParameterHandler.add(
             _HandlerEntry(rule, timer, handler as FieldFormalParameterHandler),
           );
-        case 74:
+        case 73:
           _hasNodeProcessors = true;
           _forFieldsDeclarationHandler.add(
             _HandlerEntry(rule, timer, handler as FieldsDeclarationHandler),
           );
-        case 75:
+        case 74:
           _hasNodeProcessors = true;
           _forForEachPartsWithDeclarationHandler.add(
             _HandlerEntry(
@@ -12148,7 +12128,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ForEachPartsWithDeclarationHandler,
             ),
           );
-        case 76:
+        case 75:
           _hasNodeProcessors = true;
           _forForEachPartsWithIdentifierHandler.add(
             _HandlerEntry(
@@ -12157,7 +12137,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ForEachPartsWithIdentifierHandler,
             ),
           );
-        case 77:
+        case 76:
           _hasNodeProcessors = true;
           _forForEachPartsWithPatternHandler.add(
             _HandlerEntry(
@@ -12166,12 +12146,12 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ForEachPartsWithPatternHandler,
             ),
           );
-        case 78:
+        case 77:
           _hasNodeProcessors = true;
           _forForElementHandler.add(
             _HandlerEntry(rule, timer, handler as ForElementHandler),
           );
-        case 79:
+        case 78:
           _hasNodeProcessors = true;
           _forFormalParameterDefaultClauseHandler.add(
             _HandlerEntry(
@@ -12180,12 +12160,12 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as FormalParameterDefaultClauseHandler,
             ),
           );
-        case 80:
+        case 79:
           _hasNodeProcessors = true;
           _forFormalParameterListHandler.add(
             _HandlerEntry(rule, timer, handler as FormalParameterListHandler),
           );
-        case 81:
+        case 80:
           _hasNodeProcessors = true;
           _forForPartsWithDeclarationsHandler.add(
             _HandlerEntry(
@@ -12194,7 +12174,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ForPartsWithDeclarationsHandler,
             ),
           );
-        case 82:
+        case 81:
           _hasNodeProcessors = true;
           _forForPartsWithExpressionHandler.add(
             _HandlerEntry(
@@ -12203,32 +12183,32 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ForPartsWithExpressionHandler,
             ),
           );
-        case 83:
+        case 82:
           _hasNodeProcessors = true;
           _forForPartsWithPatternHandler.add(
             _HandlerEntry(rule, timer, handler as ForPartsWithPatternHandler),
           );
-        case 84:
+        case 83:
           _hasNodeProcessors = true;
           _forForStatementHandler.add(
             _HandlerEntry(rule, timer, handler as ForStatementHandler),
           );
-        case 85:
+        case 84:
           _hasNodeProcessors = true;
           _forFunctionExpressionHandler.add(
             _HandlerEntry(rule, timer, handler as FunctionExpressionHandler),
           );
-        case 86:
+        case 85:
           _hasNodeProcessors = true;
           _forFunctionInstantiationHandler.add(
             _HandlerEntry(rule, timer, handler as FunctionInstantiationHandler),
           );
-        case 87:
+        case 86:
           _hasNodeProcessors = true;
           _forFunctionTypeAlias2Handler.add(
             _HandlerEntry(rule, timer, handler as FunctionTypeAlias2Handler),
           );
-        case 88:
+        case 87:
           _hasNodeProcessors = true;
           _forFunctionTypedFormalParameterSuffixHandler.add(
             _HandlerEntry(
@@ -12237,62 +12217,62 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as FunctionTypedFormalParameterSuffixHandler,
             ),
           );
-        case 89:
+        case 88:
           _hasNodeProcessors = true;
           _forGenericFunctionTypeHandler.add(
             _HandlerEntry(rule, timer, handler as GenericFunctionTypeHandler),
           );
-        case 90:
+        case 89:
           _hasNodeProcessors = true;
           _forGenericTypeAlias2Handler.add(
             _HandlerEntry(rule, timer, handler as GenericTypeAlias2Handler),
           );
-        case 91:
+        case 90:
           _hasNodeProcessors = true;
           _forGetterDeclarationHandler.add(
             _HandlerEntry(rule, timer, handler as GetterDeclarationHandler),
           );
-        case 92:
+        case 91:
           _hasNodeProcessors = true;
           _forGuardedPatternHandler.add(
             _HandlerEntry(rule, timer, handler as GuardedPatternHandler),
           );
-        case 93:
+        case 92:
           _hasNodeProcessors = true;
           _forHideCombinatorHandler.add(
             _HandlerEntry(rule, timer, handler as HideCombinatorHandler),
           );
-        case 94:
+        case 93:
           _hasNodeProcessors = true;
           _forIfElementHandler.add(
             _HandlerEntry(rule, timer, handler as IfElementHandler),
           );
-        case 95:
+        case 94:
           _hasNodeProcessors = true;
           _forIfNullAssignmentHandler.add(
             _HandlerEntry(rule, timer, handler as IfNullAssignmentHandler),
           );
-        case 96:
+        case 95:
           _hasNodeProcessors = true;
           _forIfNullHandler.add(
             _HandlerEntry(rule, timer, handler as IfNullHandler),
           );
-        case 97:
+        case 96:
           _hasNodeProcessors = true;
           _forIfStatementHandler.add(
             _HandlerEntry(rule, timer, handler as IfStatementHandler),
           );
-        case 98:
+        case 97:
           _hasNodeProcessors = true;
           _forImplementsClauseHandler.add(
             _HandlerEntry(rule, timer, handler as ImplementsClauseHandler),
           );
-        case 99:
+        case 98:
           _hasNodeProcessors = true;
           _forImplicitCallTearOffHandler.add(
             _HandlerEntry(rule, timer, handler as ImplicitCallTearOffHandler),
           );
-        case 100:
+        case 99:
           _hasNodeProcessors = true;
           _forImplicitFunctionInstantiationHandler.add(
             _HandlerEntry(
@@ -12301,12 +12281,12 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ImplicitFunctionInstantiationHandler,
             ),
           );
-        case 101:
+        case 100:
           _hasNodeProcessors = true;
           _forImportDirectiveHandler.add(
             _HandlerEntry(rule, timer, handler as ImportDirectiveHandler),
           );
-        case 102:
+        case 101:
           _hasNodeProcessors = true;
           _forImportPrefixedAssignmentTargetHandler.add(
             _HandlerEntry(
@@ -12315,7 +12295,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ImportPrefixedAssignmentTargetHandler,
             ),
           );
-        case 103:
+        case 102:
           _hasNodeProcessors = true;
           _forImportPrefixedFunctionInvocationHandler.add(
             _HandlerEntry(
@@ -12324,7 +12304,7 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ImportPrefixedFunctionInvocationHandler,
             ),
           );
-        case 104:
+        case 103:
           _hasNodeProcessors = true;
           _forImportPrefixedNameExpressionHandler.add(
             _HandlerEntry(
@@ -12333,10 +12313,19 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
               handler as ImportPrefixedNameExpressionHandler,
             ),
           );
-        case 105:
+        case 104:
           _hasNodeProcessors = true;
           _forImportPrefixReferenceHandler.add(
             _HandlerEntry(rule, timer, handler as ImportPrefixReferenceHandler),
+          );
+        case 105:
+          _hasNodeProcessors = true;
+          _forInBodyConstructorDeclarationHandler.add(
+            _HandlerEntry(
+              rule,
+              timer,
+              handler as InBodyConstructorDeclarationHandler,
+            ),
           );
         case 106:
           _hasNodeProcessors = true;
@@ -13357,6 +13346,17 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   ) {
     _hasNodeProcessors = true;
     _forImportPrefixReference.add(
+      _Subscription2(rule, visitor, _getTimer(rule)),
+    );
+  }
+
+  @override
+  void addInBodyConstructorDeclaration(
+    AbstractAnalysisRule rule,
+    AstVisitor2 visitor,
+  ) {
+    _hasNodeProcessors = true;
+    _forInBodyConstructorDeclaration.add(
       _Subscription2(rule, visitor, _getTimer(rule)),
     );
   }
@@ -14397,70 +14397,70 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
     if (handler is ConditionalExpressionHandler) 39,
     if (handler is ConfigurationHandler) 40,
     if (handler is ConstantPatternHandler) 41,
-    if (handler is ConstructorDeclaration2Handler) 42,
-    if (handler is ConstructorFieldInitializerHandler) 43,
-    if (handler is ConstructorReference2Handler) 44,
-    if (handler is ConstructorSelectorHandler) 45,
-    if (handler is ConstructorTearOffHandler) 46,
-    if (handler is ConstructorTypeReferenceHandler) 47,
-    if (handler is ContinueStatementHandler) 48,
-    if (handler is DeclaredIdentifierHandler) 49,
-    if (handler is DeclaredVariablePatternHandler) 50,
-    if (handler is DelimitedFormalParametersHandler) 51,
-    if (handler is DirectAssignmentHandler) 52,
-    if (handler is DoStatementHandler) 53,
-    if (handler is DotShorthandConstructorInvocation2Handler) 54,
-    if (handler is DotShorthandMethodInvocationHandler) 55,
-    if (handler is DotShorthandNameExpressionHandler) 56,
-    if (handler is DottedNameHandler) 57,
-    if (handler is DoubleLiteralHandler) 58,
-    if (handler is EmptyFunctionBodyHandler) 59,
-    if (handler is EmptyStatementHandler) 60,
-    if (handler is EnumConstantArgumentsHandler) 61,
-    if (handler is EnumConstantDeclaration2Handler) 62,
-    if (handler is EnumDeclaration2Handler) 63,
-    if (handler is ExportDirectiveHandler) 64,
-    if (handler is ExpressionFunctionBodyHandler) 65,
-    if (handler is ExpressionStatementHandler) 66,
-    if (handler is ExtendsClauseHandler) 67,
-    if (handler is ExtensionDeclaration2Handler) 68,
-    if (handler is ExtensionOnClauseHandler) 69,
-    if (handler is ExtensionOverride2Handler) 70,
-    if (handler is ExtensionTypeDeclaration2Handler) 71,
-    if (handler is Field2Handler) 72,
-    if (handler is FieldFormalParameterHandler) 73,
-    if (handler is FieldsDeclarationHandler) 74,
-    if (handler is ForEachPartsWithDeclarationHandler) 75,
-    if (handler is ForEachPartsWithIdentifierHandler) 76,
-    if (handler is ForEachPartsWithPatternHandler) 77,
-    if (handler is ForElementHandler) 78,
-    if (handler is FormalParameterDefaultClauseHandler) 79,
-    if (handler is FormalParameterListHandler) 80,
-    if (handler is ForPartsWithDeclarationsHandler) 81,
-    if (handler is ForPartsWithExpressionHandler) 82,
-    if (handler is ForPartsWithPatternHandler) 83,
-    if (handler is ForStatementHandler) 84,
-    if (handler is FunctionExpressionHandler) 85,
-    if (handler is FunctionInstantiationHandler) 86,
-    if (handler is FunctionTypeAlias2Handler) 87,
-    if (handler is FunctionTypedFormalParameterSuffixHandler) 88,
-    if (handler is GenericFunctionTypeHandler) 89,
-    if (handler is GenericTypeAlias2Handler) 90,
-    if (handler is GetterDeclarationHandler) 91,
-    if (handler is GuardedPatternHandler) 92,
-    if (handler is HideCombinatorHandler) 93,
-    if (handler is IfElementHandler) 94,
-    if (handler is IfNullAssignmentHandler) 95,
-    if (handler is IfNullHandler) 96,
-    if (handler is IfStatementHandler) 97,
-    if (handler is ImplementsClauseHandler) 98,
-    if (handler is ImplicitCallTearOffHandler) 99,
-    if (handler is ImplicitFunctionInstantiationHandler) 100,
-    if (handler is ImportDirectiveHandler) 101,
-    if (handler is ImportPrefixedAssignmentTargetHandler) 102,
-    if (handler is ImportPrefixedFunctionInvocationHandler) 103,
-    if (handler is ImportPrefixedNameExpressionHandler) 104,
-    if (handler is ImportPrefixReferenceHandler) 105,
+    if (handler is ConstructorFieldInitializerHandler) 42,
+    if (handler is ConstructorReference2Handler) 43,
+    if (handler is ConstructorSelectorHandler) 44,
+    if (handler is ConstructorTearOffHandler) 45,
+    if (handler is ConstructorTypeReferenceHandler) 46,
+    if (handler is ContinueStatementHandler) 47,
+    if (handler is DeclaredIdentifierHandler) 48,
+    if (handler is DeclaredVariablePatternHandler) 49,
+    if (handler is DelimitedFormalParametersHandler) 50,
+    if (handler is DirectAssignmentHandler) 51,
+    if (handler is DoStatementHandler) 52,
+    if (handler is DotShorthandConstructorInvocation2Handler) 53,
+    if (handler is DotShorthandMethodInvocationHandler) 54,
+    if (handler is DotShorthandNameExpressionHandler) 55,
+    if (handler is DottedNameHandler) 56,
+    if (handler is DoubleLiteralHandler) 57,
+    if (handler is EmptyFunctionBodyHandler) 58,
+    if (handler is EmptyStatementHandler) 59,
+    if (handler is EnumConstantArgumentsHandler) 60,
+    if (handler is EnumConstantDeclaration2Handler) 61,
+    if (handler is EnumDeclaration2Handler) 62,
+    if (handler is ExportDirectiveHandler) 63,
+    if (handler is ExpressionFunctionBodyHandler) 64,
+    if (handler is ExpressionStatementHandler) 65,
+    if (handler is ExtendsClauseHandler) 66,
+    if (handler is ExtensionDeclaration2Handler) 67,
+    if (handler is ExtensionOnClauseHandler) 68,
+    if (handler is ExtensionOverride2Handler) 69,
+    if (handler is ExtensionTypeDeclaration2Handler) 70,
+    if (handler is Field2Handler) 71,
+    if (handler is FieldFormalParameterHandler) 72,
+    if (handler is FieldsDeclarationHandler) 73,
+    if (handler is ForEachPartsWithDeclarationHandler) 74,
+    if (handler is ForEachPartsWithIdentifierHandler) 75,
+    if (handler is ForEachPartsWithPatternHandler) 76,
+    if (handler is ForElementHandler) 77,
+    if (handler is FormalParameterDefaultClauseHandler) 78,
+    if (handler is FormalParameterListHandler) 79,
+    if (handler is ForPartsWithDeclarationsHandler) 80,
+    if (handler is ForPartsWithExpressionHandler) 81,
+    if (handler is ForPartsWithPatternHandler) 82,
+    if (handler is ForStatementHandler) 83,
+    if (handler is FunctionExpressionHandler) 84,
+    if (handler is FunctionInstantiationHandler) 85,
+    if (handler is FunctionTypeAlias2Handler) 86,
+    if (handler is FunctionTypedFormalParameterSuffixHandler) 87,
+    if (handler is GenericFunctionTypeHandler) 88,
+    if (handler is GenericTypeAlias2Handler) 89,
+    if (handler is GetterDeclarationHandler) 90,
+    if (handler is GuardedPatternHandler) 91,
+    if (handler is HideCombinatorHandler) 92,
+    if (handler is IfElementHandler) 93,
+    if (handler is IfNullAssignmentHandler) 94,
+    if (handler is IfNullHandler) 95,
+    if (handler is IfStatementHandler) 96,
+    if (handler is ImplementsClauseHandler) 97,
+    if (handler is ImplicitCallTearOffHandler) 98,
+    if (handler is ImplicitFunctionInstantiationHandler) 99,
+    if (handler is ImportDirectiveHandler) 100,
+    if (handler is ImportPrefixedAssignmentTargetHandler) 101,
+    if (handler is ImportPrefixedFunctionInvocationHandler) 102,
+    if (handler is ImportPrefixedNameExpressionHandler) 103,
+    if (handler is ImportPrefixReferenceHandler) 104,
+    if (handler is InBodyConstructorDeclarationHandler) 105,
     if (handler is IncrementOrDecrementExpressionHandler) 106,
     if (handler is IntegerLiteralHandler) 107,
     if (handler is InterpolationExpressionHandler) 108,

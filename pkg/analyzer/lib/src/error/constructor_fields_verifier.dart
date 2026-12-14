@@ -30,7 +30,7 @@ class ConstructorFieldsVerifier {
         primaryConstructor: primaryConstructor,
       );
     }
-    var constructors = members.whereType<ConstructorDeclaration2Impl>();
+    var constructors = members.whereType<InBodyConstructorDeclarationImpl>();
     for (var constructor in constructors) {
       _addConstructor(
         diagnosticReporter: diagnosticReporter,
@@ -51,7 +51,7 @@ class ConstructorFieldsVerifier {
   void _addConstructor({
     required DiagnosticReporter diagnosticReporter,
     required _Interface interfaceFields,
-    required ConstructorDeclaration2Impl node,
+    required InBodyConstructorDeclarationImpl node,
   }) {
     var fragment = node.declaredFragment!;
     if (node.factoryKeyword != null ||
@@ -150,7 +150,7 @@ class _Constructor {
   final Set<String> duplicateFieldNames;
   final bool isPrimary;
   final List<PrimaryConstructorDeclarationImpl> primaryConstructors = [];
-  final List<ConstructorDeclaration2Impl> secondaryConstructors = [];
+  final List<InBodyConstructorDeclarationImpl> secondaryConstructors = [];
 
   /// Set to `true` if the constructor redirects.
   bool hasRedirectingConstructorInvocation = false;

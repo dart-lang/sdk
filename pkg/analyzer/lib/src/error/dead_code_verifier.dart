@@ -236,11 +236,11 @@ class NullSafetyDeadCodeVerifier {
       // Don't report "dead code" for the message part of an assert statement,
       // because this causes nuisance warnings for redundant `!= null`
       // asserts.
-    } else if (parent is ConstructorDeclaration2 &&
+    } else if (parent is InBodyConstructorDeclaration &&
         firstDeadNode is EmptyFunctionBody) {
       // Don't report "dead code" for an unreachable, but syntacically required,
       // semicolon that follows one or more constructor initializers.
-    } else if (parent is ConstructorDeclaration2 &&
+    } else if (parent is InBodyConstructorDeclaration &&
         firstDeadNode is BlockFunctionBody &&
         firstDeadNode.block.statements2.isEmpty) {
       // Don't report "dead code" for an unreachable, but empty block body that

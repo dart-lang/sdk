@@ -200,8 +200,6 @@ package:analyzer/analysis_rule/rule_handler.dart:
     handleConfiguration (method: void Function(Configuration))
   ConstantPatternHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleConstantPattern (method: void Function(ConstantPattern))
-  ConstructorDeclaration2Handler (class extends Object implements RuleHandler, abstract, interface, experimental):
-    handleConstructorDeclaration2 (method: void Function(ConstructorDeclaration2))
   ConstructorFieldInitializerHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleConstructorFieldInitializer (method: void Function(ConstructorFieldInitializer))
   ConstructorInvocationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
@@ -338,6 +336,8 @@ package:analyzer/analysis_rule/rule_handler.dart:
     handleImportPrefixedFunctionInvocation (method: void Function(ImportPrefixedFunctionInvocation))
   ImportPrefixedNameExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleImportPrefixedNameExpression (method: void Function(ImportPrefixedNameExpression))
+  InBodyConstructorDeclarationHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
+    handleInBodyConstructorDeclaration (method: void Function(InBodyConstructorDeclaration))
   IncrementOrDecrementExpressionHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleIncrementOrDecrementExpression (method: void Function(IncrementOrDecrementExpression))
   IndexAssignmentTargetHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
@@ -520,7 +520,7 @@ package:analyzer/analysis_rule/rule_handler.dart:
     handleRethrowExpression (method: void Function(RethrowExpression))
   ReturnStatementHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleReturnStatement (method: void Function(ReturnStatement))
-  RuleHandler (class extends Object, sealed (immediate subtypes: AdjacentStringsHandler, AnnotationHandler, AnonymousBlockBodyHandler, AnonymousExpressionBodyHandler, AnonymousMethodInvocationHandler, ArgumentListHandler, AsExpressionHandler, AssertInitializerHandler, AssertStatementHandler, AssertionHandler, AssignedVariablePatternHandler, AssignmentExpression2Handler, AssignmentTargetHandler, AwaitExpressionHandler, BinaryOperatorInvocationHandler, BlockEnumDeclarationBodyHandler, BlockFunctionBodyHandler, BlockHandler, BlockInstanceDeclarationBodyHandler, BooleanLiteralHandler, BreakStatementHandler, CallInvocationHandler, CascadeExpressionHandler, CascadeIndexAssignmentTargetHandler, CascadeIndexExpressionHandler, CascadeMethodInvocationHandler, CascadePropertyAssignmentTargetHandler, CascadePropertyExtractionHandler, CascadeSectionHandler, CaseClauseHandler, CastPatternHandler, CatchClauseHandler, CatchClauseParameterHandler, ClassDeclaration2Handler, ClassTypeAlias2Handler, CombinatorHandler, CombinatorNameHandler, CommentHandler, CommentReferenceComponentHandler, CommentReferenceHandler, CommentReferenceTypeArgumentListHandler, CompilationUnitHandler, CompoundAssignmentHandler, ConditionalExpressionHandler, ConfigurationHandler, ConstantPatternHandler, ConstructorDeclaration2Handler, ConstructorFieldInitializerHandler, ConstructorInvocationHandler, ConstructorReference2Handler, ConstructorSelectorHandler, ConstructorTearOffHandler, ConstructorTypeReferenceHandler, ContinueStatementHandler, DeclaredIdentifierHandler, DeclaredVariableHandler, DeclaredVariablePatternHandler, DelimitedFormalParametersHandler, DirectAssignmentHandler, DoStatementHandler, DotShorthandConstructorInvocation2Handler, DotShorthandMethodInvocationHandler, DotShorthandNameExpressionHandler, DottedNameHandler, DoubleLiteralHandler, EmptyFunctionBodyHandler, EmptyStatementHandler, EnumConstantArgumentsHandler, EnumConstantDeclaration2Handler, EnumDeclaration2Handler, ExportDirectiveHandler, ExpressionFunctionBodyHandler, ExpressionStatementHandler, ExtendsClauseHandler, ExtensionDeclaration2Handler, ExtensionOnClauseHandler, ExtensionOverride2Handler, ExtensionTypeDeclaration2Handler, Field2Handler, FieldFormalParameterHandler, FieldsDeclarationHandler, ForEachPartsWithDeclarationHandler, ForEachPartsWithIdentifierHandler, ForEachPartsWithPatternHandler, ForElementHandler, ForLoopHandler, ForPartsWithDeclarationsHandler, ForPartsWithExpressionHandler, ForPartsWithPatternHandler, ForStatementHandler, FormalParameterDefaultClauseHandler, FormalParameterHandler, FormalParameterListHandler, FunctionExpressionHandler, FunctionInstantiationHandler, FunctionInvocationHandler, FunctionTypeAlias2Handler, FunctionTypedFormalParameterSuffixHandler, GenericFunctionTypeHandler, GenericTypeAlias2Handler, GetterDeclarationHandler, GuardedPatternHandler, HideCombinatorHandler, IfElementHandler, IfNullAssignmentHandler, IfNullHandler, IfStatementHandler, ImplementsClauseHandler, ImplicitCallTearOffHandler, ImplicitFunctionInstantiationHandler, ImportDirectiveHandler, ImportPrefixReferenceHandler, ImportPrefixedAssignmentTargetHandler, ImportPrefixedFunctionInvocationHandler, ImportPrefixedNameExpressionHandler, IncrementOrDecrementExpressionHandler, IndexAssignmentTargetHandler, IndexExpression2Handler, IntegerLiteralHandler, InterpolationExpressionHandler, InterpolationStringHandler, InvalidExpressionAssignmentTargetHandler, InvalidExtensionOverrideAssignmentTargetHandler, InvalidExtensionOverrideExpressionHandler, InvalidSuperAssignmentTargetHandler, InvalidSuperExpressionHandler, IsExpressionHandler, LabelHandler, LabelReferenceHandler, LabeledStatementHandler, LibraryDirectiveHandler, LibraryEndHandler, ListLiteralHandler, ListPatternHandler, LocalFunctionDeclarationHandler, LocalVariableHandler, LocalVariablesDeclarationHandler, LocalVariablesDeclarationStatementHandler, LogicalAndHandler, LogicalAndPatternHandler, LogicalNotHandler, LogicalOrHandler, LogicalOrPatternHandler, MapLiteralEntryHandler, MapPatternEntryHandler, MapPatternHandler, MethodDeclaration2Handler, MixinDeclaration2Handler, MixinOnClauseHandler, NameExpressionHandler, NameWithTypeParametersHandler, NamedArgumentHandler, NamedAssignmentTargetHandler, NamedFunctionInvocationHandler, NamedTypeHandler, NamespaceDirectiveHandler, NativeClauseHandler, NativeFunctionBodyHandler, NonLocalVariablesDeclarationHandler, NullAssertPatternHandler, NullAssertionExpressionHandler, NullAwareElementHandler, NullCheckPatternHandler, NullLiteralHandler, ObjectPatternHandler, OperatorDeclarationHandler, ParenthesizedExpressionHandler, ParenthesizedPatternHandler, ParsedCascadeNameHandler, ParsedDotShorthandExpressionHandler, ParsedDotShorthandNameHandler, ParsedNameAccessAssignmentTargetHandler, ParsedNameAccessHandler, ParsedTypeArgumentsHandler, ParsedUnqualifiedNameHandler, ParsedValueArgumentsHandler, PartDirectiveHandler, PartOfDirectiveHandler, PatternAssignmentHandler, PatternFieldHandler, PatternFieldNameHandler, PatternVariableDeclarationHandler, PatternVariableDeclarationStatementHandler, PrimaryConstructorBody2Handler, PrimaryConstructorDeclarationHandler, PrimaryConstructorNameHandler, PropertyAssignmentTargetHandler, PropertyExtractionHandler, ReceiverIndexAssignmentTargetHandler, ReceiverIndexExpressionHandler, ReceiverMethodInvocationHandler, ReceiverPropertyAssignmentTargetHandler, ReceiverPropertyExtractionHandler, RecordLiteralHandler, RecordLiteralNamedFieldHandler, RecordPatternHandler, RecordTypeAnnotationHandler, RecordTypeAnnotationNamedFieldHandler, RecordTypeAnnotationNamedFieldsHandler, RecordTypeAnnotationPositionalFieldHandler, RedirectingConstructorInvocationHandler, RegularFormalParameterHandler, RelationalPatternHandler, RestPatternElementHandler, RethrowExpressionHandler, ReturnStatementHandler, ScriptTagHandler, SemicolonEnumDeclarationBodyHandler, SemicolonInstanceDeclarationBodyHandler, SetOrMapLiteralHandler, SetterDeclarationHandler, ShowCombinatorHandler, SimpleStringLiteralHandler, SingleStringLiteralHandler, SpreadElementHandler, StaticQualifierHandler, StringInterpolationHandler, SuperConstructorInvocationHandler, SuperFormalParameterHandler, SuperReferenceHandler, SwitchCaseHandler, SwitchDefaultHandler, SwitchExpressionCaseHandler, SwitchExpressionHandler, SwitchPatternCaseHandler, SwitchStatementHandler, SymbolLiteralHandler, ThisExpressionHandler, ThrowExpressionHandler, TopLevelFunctionDeclarationHandler, TopLevelGetterDeclarationHandler, TopLevelSetterDeclarationHandler, TopLevelVariable2Handler, TopLevelVariablesDeclarationHandler, TryStatementHandler, TypeArgumentListHandler, TypeLiteralHandler, TypeParameterHandler, TypeParameterListHandler, TypeQualifiedConstructorInvocationHandler, TypedLiteralHandler, UnaryOperatorInvocationHandler, UnqualifiedFunctionInvocationHandler, UnqualifiedNameAssignmentTargetHandler, UnqualifiedNameExpressionHandler, VariablesDeclarationHandler, WhenClauseHandler, WhileStatementHandler, WildcardPatternHandler, WithClauseHandler, YieldStatementHandler), experimental)
+  RuleHandler (class extends Object, sealed (immediate subtypes: AdjacentStringsHandler, AnnotationHandler, AnonymousBlockBodyHandler, AnonymousExpressionBodyHandler, AnonymousMethodInvocationHandler, ArgumentListHandler, AsExpressionHandler, AssertInitializerHandler, AssertStatementHandler, AssertionHandler, AssignedVariablePatternHandler, AssignmentExpression2Handler, AssignmentTargetHandler, AwaitExpressionHandler, BinaryOperatorInvocationHandler, BlockEnumDeclarationBodyHandler, BlockFunctionBodyHandler, BlockHandler, BlockInstanceDeclarationBodyHandler, BooleanLiteralHandler, BreakStatementHandler, CallInvocationHandler, CascadeExpressionHandler, CascadeIndexAssignmentTargetHandler, CascadeIndexExpressionHandler, CascadeMethodInvocationHandler, CascadePropertyAssignmentTargetHandler, CascadePropertyExtractionHandler, CascadeSectionHandler, CaseClauseHandler, CastPatternHandler, CatchClauseHandler, CatchClauseParameterHandler, ClassDeclaration2Handler, ClassTypeAlias2Handler, CombinatorHandler, CombinatorNameHandler, CommentHandler, CommentReferenceComponentHandler, CommentReferenceHandler, CommentReferenceTypeArgumentListHandler, CompilationUnitHandler, CompoundAssignmentHandler, ConditionalExpressionHandler, ConfigurationHandler, ConstantPatternHandler, ConstructorFieldInitializerHandler, ConstructorInvocationHandler, ConstructorReference2Handler, ConstructorSelectorHandler, ConstructorTearOffHandler, ConstructorTypeReferenceHandler, ContinueStatementHandler, DeclaredIdentifierHandler, DeclaredVariableHandler, DeclaredVariablePatternHandler, DelimitedFormalParametersHandler, DirectAssignmentHandler, DoStatementHandler, DotShorthandConstructorInvocation2Handler, DotShorthandMethodInvocationHandler, DotShorthandNameExpressionHandler, DottedNameHandler, DoubleLiteralHandler, EmptyFunctionBodyHandler, EmptyStatementHandler, EnumConstantArgumentsHandler, EnumConstantDeclaration2Handler, EnumDeclaration2Handler, ExportDirectiveHandler, ExpressionFunctionBodyHandler, ExpressionStatementHandler, ExtendsClauseHandler, ExtensionDeclaration2Handler, ExtensionOnClauseHandler, ExtensionOverride2Handler, ExtensionTypeDeclaration2Handler, Field2Handler, FieldFormalParameterHandler, FieldsDeclarationHandler, ForEachPartsWithDeclarationHandler, ForEachPartsWithIdentifierHandler, ForEachPartsWithPatternHandler, ForElementHandler, ForLoopHandler, ForPartsWithDeclarationsHandler, ForPartsWithExpressionHandler, ForPartsWithPatternHandler, ForStatementHandler, FormalParameterDefaultClauseHandler, FormalParameterHandler, FormalParameterListHandler, FunctionExpressionHandler, FunctionInstantiationHandler, FunctionInvocationHandler, FunctionTypeAlias2Handler, FunctionTypedFormalParameterSuffixHandler, GenericFunctionTypeHandler, GenericTypeAlias2Handler, GetterDeclarationHandler, GuardedPatternHandler, HideCombinatorHandler, IfElementHandler, IfNullAssignmentHandler, IfNullHandler, IfStatementHandler, ImplementsClauseHandler, ImplicitCallTearOffHandler, ImplicitFunctionInstantiationHandler, ImportDirectiveHandler, ImportPrefixReferenceHandler, ImportPrefixedAssignmentTargetHandler, ImportPrefixedFunctionInvocationHandler, ImportPrefixedNameExpressionHandler, InBodyConstructorDeclarationHandler, IncrementOrDecrementExpressionHandler, IndexAssignmentTargetHandler, IndexExpression2Handler, IntegerLiteralHandler, InterpolationExpressionHandler, InterpolationStringHandler, InvalidExpressionAssignmentTargetHandler, InvalidExtensionOverrideAssignmentTargetHandler, InvalidExtensionOverrideExpressionHandler, InvalidSuperAssignmentTargetHandler, InvalidSuperExpressionHandler, IsExpressionHandler, LabelHandler, LabelReferenceHandler, LabeledStatementHandler, LibraryDirectiveHandler, LibraryEndHandler, ListLiteralHandler, ListPatternHandler, LocalFunctionDeclarationHandler, LocalVariableHandler, LocalVariablesDeclarationHandler, LocalVariablesDeclarationStatementHandler, LogicalAndHandler, LogicalAndPatternHandler, LogicalNotHandler, LogicalOrHandler, LogicalOrPatternHandler, MapLiteralEntryHandler, MapPatternEntryHandler, MapPatternHandler, MethodDeclaration2Handler, MixinDeclaration2Handler, MixinOnClauseHandler, NameExpressionHandler, NameWithTypeParametersHandler, NamedArgumentHandler, NamedAssignmentTargetHandler, NamedFunctionInvocationHandler, NamedTypeHandler, NamespaceDirectiveHandler, NativeClauseHandler, NativeFunctionBodyHandler, NonLocalVariablesDeclarationHandler, NullAssertPatternHandler, NullAssertionExpressionHandler, NullAwareElementHandler, NullCheckPatternHandler, NullLiteralHandler, ObjectPatternHandler, OperatorDeclarationHandler, ParenthesizedExpressionHandler, ParenthesizedPatternHandler, ParsedCascadeNameHandler, ParsedDotShorthandExpressionHandler, ParsedDotShorthandNameHandler, ParsedNameAccessAssignmentTargetHandler, ParsedNameAccessHandler, ParsedTypeArgumentsHandler, ParsedUnqualifiedNameHandler, ParsedValueArgumentsHandler, PartDirectiveHandler, PartOfDirectiveHandler, PatternAssignmentHandler, PatternFieldHandler, PatternFieldNameHandler, PatternVariableDeclarationHandler, PatternVariableDeclarationStatementHandler, PrimaryConstructorBody2Handler, PrimaryConstructorDeclarationHandler, PrimaryConstructorNameHandler, PropertyAssignmentTargetHandler, PropertyExtractionHandler, ReceiverIndexAssignmentTargetHandler, ReceiverIndexExpressionHandler, ReceiverMethodInvocationHandler, ReceiverPropertyAssignmentTargetHandler, ReceiverPropertyExtractionHandler, RecordLiteralHandler, RecordLiteralNamedFieldHandler, RecordPatternHandler, RecordTypeAnnotationHandler, RecordTypeAnnotationNamedFieldHandler, RecordTypeAnnotationNamedFieldsHandler, RecordTypeAnnotationPositionalFieldHandler, RedirectingConstructorInvocationHandler, RegularFormalParameterHandler, RelationalPatternHandler, RestPatternElementHandler, RethrowExpressionHandler, ReturnStatementHandler, ScriptTagHandler, SemicolonEnumDeclarationBodyHandler, SemicolonInstanceDeclarationBodyHandler, SetOrMapLiteralHandler, SetterDeclarationHandler, ShowCombinatorHandler, SimpleStringLiteralHandler, SingleStringLiteralHandler, SpreadElementHandler, StaticQualifierHandler, StringInterpolationHandler, SuperConstructorInvocationHandler, SuperFormalParameterHandler, SuperReferenceHandler, SwitchCaseHandler, SwitchDefaultHandler, SwitchExpressionCaseHandler, SwitchExpressionHandler, SwitchPatternCaseHandler, SwitchStatementHandler, SymbolLiteralHandler, ThisExpressionHandler, ThrowExpressionHandler, TopLevelFunctionDeclarationHandler, TopLevelGetterDeclarationHandler, TopLevelSetterDeclarationHandler, TopLevelVariable2Handler, TopLevelVariablesDeclarationHandler, TryStatementHandler, TypeArgumentListHandler, TypeLiteralHandler, TypeParameterHandler, TypeParameterListHandler, TypeQualifiedConstructorInvocationHandler, TypedLiteralHandler, UnaryOperatorInvocationHandler, UnqualifiedFunctionInvocationHandler, UnqualifiedNameAssignmentTargetHandler, UnqualifiedNameExpressionHandler, VariablesDeclarationHandler, WhenClauseHandler, WhileStatementHandler, WildcardPatternHandler, WithClauseHandler, YieldStatementHandler), experimental)
   ScriptTagHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
     handleScriptTag (method: void Function(ScriptTag))
   SemicolonEnumDeclarationBodyHandler (class extends Object implements RuleHandler, abstract, interface, experimental):
@@ -861,7 +861,6 @@ package:analyzer/analysis_rule/rule_visitor_registry.dart:
     addConditionalExpression (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>))
     addConfiguration (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>))
     addConstantPattern (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>))
-    addConstructorDeclaration2 (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>), experimental)
     addConstructorFieldInitializer (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>))
     addConstructorReference2 (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>), experimental)
     addConstructorSelector (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>))
@@ -925,6 +924,7 @@ package:analyzer/analysis_rule/rule_visitor_registry.dart:
     addImportPrefixedAssignmentTarget (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>), experimental)
     addImportPrefixedFunctionInvocation (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>), experimental)
     addImportPrefixedNameExpression (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>), experimental)
+    addInBodyConstructorDeclaration (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>), experimental)
     addIncrementOrDecrementExpression (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>), experimental)
     addIntegerLiteral (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>))
     addInterpolationExpression (method: void Function(AbstractAnalysisRule, AstVisitor2<dynamic>))
@@ -1653,7 +1653,6 @@ package:analyzer/dart/ast/ast.dart:
     visitConditionalExpression (method: R? Function(ConditionalExpression))
     visitConfiguration (method: R? Function(Configuration))
     visitConstantPattern (method: R? Function(ConstantPattern))
-    visitConstructorDeclaration2 (method: R? Function(ConstructorDeclaration2), experimental)
     visitConstructorFieldInitializer (method: R? Function(ConstructorFieldInitializer))
     visitConstructorReference2 (method: R? Function(ConstructorReference2), experimental)
     visitConstructorSelector (method: R? Function(ConstructorSelector))
@@ -1717,6 +1716,7 @@ package:analyzer/dart/ast/ast.dart:
     visitImportPrefixedAssignmentTarget (method: R? Function(ImportPrefixedAssignmentTarget), experimental)
     visitImportPrefixedFunctionInvocation (method: R? Function(ImportPrefixedFunctionInvocation), experimental)
     visitImportPrefixedNameExpression (method: R? Function(ImportPrefixedNameExpression), experimental)
+    visitInBodyConstructorDeclaration (method: R? Function(InBodyConstructorDeclaration), experimental)
     visitIncrementOrDecrementExpression (method: R? Function(IncrementOrDecrementExpression), experimental)
     visitIntegerLiteral (method: R? Function(IntegerLiteral))
     visitInterpolationExpression (method: R? Function(InterpolationExpression))
@@ -2107,22 +2107,6 @@ package:analyzer/dart/ast/ast.dart:
     separator (getter: Token?)
     typeName (getter: SimpleIdentifier?)
     typeName2 (getter: Token?, experimental)
-  ConstructorDeclaration2 (class extends Object implements MemberDeclaration, FragmentDeclaringNode, abstract, final, experimental):
-    body (getter: FunctionBody)
-    constKeyword (getter: Token?)
-    declaredFragment (getter: ConstructorFragment?)
-    errorRange (getter: SourceRange)
-    externalKeyword (getter: Token?)
-    factoryKeyword (getter: Token?)
-    factoryRedirectionTarget (getter: ConstructorReference2?)
-    formalParameters (getter: FormalParameterList)
-    initializers (getter: NodeList<ConstructorInitializer>)
-    isComplete (getter: bool)
-    name (getter: Token?)
-    newKeyword (getter: Token?)
-    period (getter: Token?)
-    separator (getter: Token?)
-    typeName (getter: Token?)
   ConstructorFieldInitializer (class extends Object implements ConstructorInitializer, abstract, final):
     equals (getter: Token)
     expression (getter: Expression)
@@ -2643,6 +2627,22 @@ package:analyzer/dart/ast/ast.dart:
     importPrefix (getter: ImportPrefixReference)
   ImportPrefixedNameExpression (class extends Object implements NameExpression, abstract, final, experimental):
     importPrefix (getter: ImportPrefixReference)
+  InBodyConstructorDeclaration (class extends Object implements MemberDeclaration, FragmentDeclaringNode, abstract, final, experimental):
+    body (getter: FunctionBody)
+    constKeyword (getter: Token?)
+    declaredFragment (getter: ConstructorFragment?)
+    errorRange (getter: SourceRange)
+    externalKeyword (getter: Token?)
+    factoryKeyword (getter: Token?)
+    factoryRedirectionTarget (getter: ConstructorReference2?)
+    formalParameters (getter: FormalParameterList)
+    initializers (getter: NodeList<ConstructorInitializer>)
+    isComplete (getter: bool)
+    name (getter: Token?)
+    newKeyword (getter: Token?)
+    period (getter: Token?)
+    separator (getter: Token?)
+    typeName (getter: Token?)
   IncrementOrDecrementExpression (class extends Object implements Expression, abstract, final, experimental):
     element (getter: MethodElement?)
     operation (getter: IncrementOrDecrementOperation)
@@ -2843,7 +2843,7 @@ package:analyzer/dart/ast/ast.dart:
     key2 (getter: Expression, experimental)
     separator (getter: Token)
     value (getter: DartPattern)
-  MemberDeclaration (class extends Object implements AnnotatedNode, sealed (immediate subtypes: ConstructorDeclaration2, FieldsDeclaration, GetterDeclaration, MethodDeclaration2, OperatorDeclaration, PrimaryConstructorBody2, SetterDeclaration), experimental):
+  MemberDeclaration (class extends Object implements AnnotatedNode, sealed (immediate subtypes: FieldsDeclaration, GetterDeclaration, InBodyConstructorDeclaration, MethodDeclaration2, OperatorDeclaration, PrimaryConstructorBody2, SetterDeclaration), experimental):
     augmentKeyword (getter: Token?)
   MethodDeclaration (class extends Object implements ClassMember, abstract, final):
     augmentKeyword (getter: Token?)
@@ -4317,7 +4317,6 @@ package:analyzer/dart/ast/visitor.dart:
     visitConditionalExpression (method: R? Function(ConditionalExpression))
     visitConfiguration (method: R? Function(Configuration))
     visitConstantPattern (method: R? Function(ConstantPattern))
-    visitConstructorDeclaration2 (method: R? Function(ConstructorDeclaration2), experimental)
     visitConstructorFieldInitializer (method: R? Function(ConstructorFieldInitializer))
     visitConstructorReference2 (method: R? Function(ConstructorReference2), experimental)
     visitConstructorSelector (method: R? Function(ConstructorSelector))
@@ -4381,6 +4380,7 @@ package:analyzer/dart/ast/visitor.dart:
     visitImportPrefixedAssignmentTarget (method: R? Function(ImportPrefixedAssignmentTarget), experimental)
     visitImportPrefixedFunctionInvocation (method: R? Function(ImportPrefixedFunctionInvocation), experimental)
     visitImportPrefixedNameExpression (method: R? Function(ImportPrefixedNameExpression), experimental)
+    visitInBodyConstructorDeclaration (method: R? Function(InBodyConstructorDeclaration), experimental)
     visitIncrementOrDecrementExpression (method: R? Function(IncrementOrDecrementExpression), experimental)
     visitIntegerLiteral (method: R? Function(IntegerLiteral))
     visitInterpolationExpression (method: R? Function(InterpolationExpression))
@@ -4733,7 +4733,6 @@ package:analyzer/dart/ast/visitor.dart:
     visitConditionalExpression (method: R? Function(ConditionalExpression))
     visitConfiguration (method: R? Function(Configuration))
     visitConstantPattern (method: R? Function(ConstantPattern))
-    visitConstructorDeclaration2 (method: R? Function(ConstructorDeclaration2), experimental)
     visitConstructorFieldInitializer (method: R? Function(ConstructorFieldInitializer))
     visitConstructorReference2 (method: R? Function(ConstructorReference2), experimental)
     visitConstructorSelector (method: R? Function(ConstructorSelector))
@@ -4797,6 +4796,7 @@ package:analyzer/dart/ast/visitor.dart:
     visitImportPrefixedAssignmentTarget (method: R? Function(ImportPrefixedAssignmentTarget), experimental)
     visitImportPrefixedFunctionInvocation (method: R? Function(ImportPrefixedFunctionInvocation), experimental)
     visitImportPrefixedNameExpression (method: R? Function(ImportPrefixedNameExpression), experimental)
+    visitInBodyConstructorDeclaration (method: R? Function(InBodyConstructorDeclaration), experimental)
     visitIncrementOrDecrementExpression (method: R? Function(IncrementOrDecrementExpression), experimental)
     visitIntegerLiteral (method: R? Function(IntegerLiteral))
     visitInterpolationExpression (method: R? Function(InterpolationExpression))
@@ -5149,7 +5149,6 @@ package:analyzer/dart/ast/visitor.dart:
     visitConditionalExpression (method: R? Function(ConditionalExpression))
     visitConfiguration (method: R? Function(Configuration))
     visitConstantPattern (method: R? Function(ConstantPattern))
-    visitConstructorDeclaration2 (method: R? Function(ConstructorDeclaration2), experimental)
     visitConstructorFieldInitializer (method: R? Function(ConstructorFieldInitializer))
     visitConstructorReference2 (method: R? Function(ConstructorReference2), experimental)
     visitConstructorSelector (method: R? Function(ConstructorSelector))
@@ -5213,6 +5212,7 @@ package:analyzer/dart/ast/visitor.dart:
     visitImportPrefixedAssignmentTarget (method: R? Function(ImportPrefixedAssignmentTarget), experimental)
     visitImportPrefixedFunctionInvocation (method: R? Function(ImportPrefixedFunctionInvocation), experimental)
     visitImportPrefixedNameExpression (method: R? Function(ImportPrefixedNameExpression), experimental)
+    visitInBodyConstructorDeclaration (method: R? Function(InBodyConstructorDeclaration), experimental)
     visitIncrementOrDecrementExpression (method: R? Function(IncrementOrDecrementExpression), experimental)
     visitIntegerLiteral (method: R? Function(IntegerLiteral))
     visitInterpolationExpression (method: R? Function(InterpolationExpression))
@@ -5567,7 +5567,6 @@ package:analyzer/dart/ast/visitor.dart:
     visitConditionalExpression (method: T? Function(ConditionalExpression))
     visitConfiguration (method: T? Function(Configuration))
     visitConstantPattern (method: T? Function(ConstantPattern))
-    visitConstructorDeclaration2 (method: T? Function(ConstructorDeclaration2), experimental)
     visitConstructorFieldInitializer (method: T? Function(ConstructorFieldInitializer))
     visitConstructorReference2 (method: T? Function(ConstructorReference2), experimental)
     visitConstructorSelector (method: T? Function(ConstructorSelector))
@@ -5631,6 +5630,7 @@ package:analyzer/dart/ast/visitor.dart:
     visitImportPrefixedAssignmentTarget (method: T? Function(ImportPrefixedAssignmentTarget), experimental)
     visitImportPrefixedFunctionInvocation (method: T? Function(ImportPrefixedFunctionInvocation), experimental)
     visitImportPrefixedNameExpression (method: T? Function(ImportPrefixedNameExpression), experimental)
+    visitInBodyConstructorDeclaration (method: T? Function(InBodyConstructorDeclaration), experimental)
     visitIncrementOrDecrementExpression (method: T? Function(IncrementOrDecrementExpression), experimental)
     visitIntegerLiteral (method: T? Function(IntegerLiteral))
     visitInterpolationExpression (method: T? Function(InterpolationExpression))
@@ -5984,7 +5984,6 @@ package:analyzer/dart/ast/visitor.dart:
     visitConditionalExpression (method: R? Function(ConditionalExpression))
     visitConfiguration (method: R? Function(Configuration))
     visitConstantPattern (method: R? Function(ConstantPattern))
-    visitConstructorDeclaration2 (method: R? Function(ConstructorDeclaration2), experimental)
     visitConstructorFieldInitializer (method: R? Function(ConstructorFieldInitializer))
     visitConstructorReference2 (method: R? Function(ConstructorReference2), experimental)
     visitConstructorSelector (method: R? Function(ConstructorSelector))
@@ -6048,6 +6047,7 @@ package:analyzer/dart/ast/visitor.dart:
     visitImportPrefixedAssignmentTarget (method: R? Function(ImportPrefixedAssignmentTarget), experimental)
     visitImportPrefixedFunctionInvocation (method: R? Function(ImportPrefixedFunctionInvocation), experimental)
     visitImportPrefixedNameExpression (method: R? Function(ImportPrefixedNameExpression), experimental)
+    visitInBodyConstructorDeclaration (method: R? Function(InBodyConstructorDeclaration), experimental)
     visitIncrementOrDecrementExpression (method: R? Function(IncrementOrDecrementExpression), experimental)
     visitIntegerLiteral (method: R? Function(IntegerLiteral))
     visitInterpolationExpression (method: R? Function(InterpolationExpression))

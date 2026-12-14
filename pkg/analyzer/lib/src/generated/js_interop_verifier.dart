@@ -52,7 +52,7 @@ class JsInteropVerifier {
     }
 
     for (var member in declaration.body.members) {
-      if (member is ConstructorDeclaration2) {
+      if (member is InBodyConstructorDeclaration) {
         // Precondition 2: `_isJSInteropMember` returns `false` for any member
         // that is not `external`, so the CFE never reports a non-external
         // constructor.

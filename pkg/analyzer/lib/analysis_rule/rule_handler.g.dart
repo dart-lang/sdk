@@ -334,12 +334,6 @@ abstract interface class ConstantPatternHandler implements RuleHandler {
   void handleConstantPattern(ConstantPattern node);
 }
 
-/// The handler of [ConstructorDeclaration2] nodes.
-@experimental
-abstract interface class ConstructorDeclaration2Handler implements RuleHandler {
-  void handleConstructorDeclaration2(ConstructorDeclaration2 node);
-}
-
 /// The handler of [ConstructorFieldInitializer] nodes.
 @experimental
 abstract interface class ConstructorFieldInitializerHandler
@@ -812,6 +806,13 @@ abstract interface class ImportPrefixedNameExpressionHandler
 @experimental
 abstract interface class ImportPrefixReferenceHandler implements RuleHandler {
   void handleImportPrefixReference(ImportPrefixReference node);
+}
+
+/// The handler of [InBodyConstructorDeclaration] nodes.
+@experimental
+abstract interface class InBodyConstructorDeclarationHandler
+    implements RuleHandler {
+  void handleInBodyConstructorDeclaration(InBodyConstructorDeclaration node);
 }
 
 /// The handler of [IncrementOrDecrementExpression] nodes.

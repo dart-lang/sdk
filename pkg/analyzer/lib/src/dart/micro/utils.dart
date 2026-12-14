@@ -33,7 +33,7 @@ Element? getElementOfNode(AstNode? node) {
       return MockLibraryImportElement(node.libraryImport!);
     case ImportPrefixReference():
       element = node.element;
-    case ConstructorDeclaration2():
+    case InBodyConstructorDeclaration():
       return node.declaredFragment?.element;
     case PrimaryConstructorDeclaration():
       return node.declaredFragment?.element;
@@ -391,31 +391,6 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  visitConstructorDeclaration2(covariant ConstructorDeclaration2Impl node) {
-    var constructorElement = node.declaredFragment?.element;
-    if (node.typeName case var typeName?) {
-      if (constructorElement?.enclosingElement == element &&
-          typeName.lexeme == element.name) {
-        references.add(
-          MatchInfo(typeName.offset, typeName.length, MatchKind.REFERENCE),
-        );
-      }
-    }
-
-    if (constructorElement == element) {
-      if (node.name case var name?) {
-        var offset = node.period?.offset ?? name.offset;
-        var length = name.end - offset;
-        references.add(MatchInfo(offset, length, MatchKind.DECLARATION));
-      } else {
-        var end = (node.typeName ?? node.newKeyword)!.end;
-        references.add(MatchInfo(end, 0, MatchKind.DECLARATION));
-      }
-    }
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     var e = node.element?.baseElement;
     e = _getActualConstructorElement(e);
@@ -562,6 +537,33 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    var constructorElement = node.declaredFragment?.element;
+    if (node.typeName case var typeName?) {
+      if (constructorElement?.enclosingElement == element &&
+          typeName.lexeme == element.name) {
+        references.add(
+          MatchInfo(typeName.offset, typeName.length, MatchKind.REFERENCE),
+        );
+      }
+    }
+
+    if (constructorElement == element) {
+      if (node.name case var name?) {
+        var offset = node.period?.offset ?? name.offset;
+        var length = name.end - offset;
+        references.add(MatchInfo(offset, length, MatchKind.DECLARATION));
+      } else {
+        var end = (node.typeName ?? node.newKeyword)!.end;
+        references.add(MatchInfo(end, 0, MatchKind.DECLARATION));
+      }
+    }
+    super.visitInBodyConstructorDeclaration(node);
+  }
+
+  @override
   void visitNamedType(NamedType node) {
     if (node.element == element) {
       references.add(
@@ -664,7 +666,7 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   MatchKind _constructorReferenceKind(ConstructorReference2 node) {
     return switch (node.parent2) {
       TypeQualifiedConstructorInvocation() => MatchKind.INVOCATION,
-      ConstructorDeclaration2() => MatchKind.REFERENCE,
+      InBodyConstructorDeclaration() => MatchKind.REFERENCE,
       _ => throw StateError(
         'Unexpected ConstructorReference2 parent: ${node.parent2.runtimeType}',
       ),

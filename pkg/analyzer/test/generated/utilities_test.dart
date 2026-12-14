@@ -483,7 +483,7 @@ class B {
   B.named(int b);
 }
 ''');
-    _assertReplacementForChildren<ConstructorDeclaration2>(
+    _assertReplacementForChildren<InBodyConstructorDeclaration>(
       destination: parseResult.findNode.constructor('A.named'),
       source: parseResult.findNode.constructor('B.named'),
       childAccessors: [(node) => node.body, (node) => node.formalParameters],
@@ -501,7 +501,7 @@ class B {
   factory B() = R;
 }
 ''');
-    _assertReplacementForChildren<ConstructorDeclaration2>(
+    _assertReplacementForChildren<InBodyConstructorDeclaration>(
       destination: parseResult.findNode.constructor('factory A'),
       source: parseResult.findNode.constructor('factory B'),
       childAccessors: [(node) => node.factoryRedirectionTarget!],

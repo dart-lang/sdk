@@ -106,32 +106,6 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    var element = node.declaredFragment!.element;
-    if (node.typeName case var typeName?) {
-      if (typeName.lexeme == element.enclosingElement.name) {
-        _useIdentifierElement(element.enclosingElement);
-      }
-    }
-
-    var factoryRedirectionTarget = node.factoryRedirectionTarget;
-    if (factoryRedirectionTarget != null) {
-      var redirectedElement = factoryRedirectionTarget.element;
-      if (redirectedElement != null) {
-        // TODO(scheglov): Only if not _isPubliclyAccessible
-        _matchParameters(
-          element.formalParameters,
-          redirectedElement.formalParameters,
-          (first, second) {
-            usedElements.addElement(second);
-          },
-        );
-      }
-    }
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _useIdentifierElement(node.typeReference.element);
     _useIdentifierElement(node.element);
@@ -223,6 +197,32 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
   ) {
     _recordNamedFunctionInvocation(node);
     super.visitImportPrefixedFunctionInvocation(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    var element = node.declaredFragment!.element;
+    if (node.typeName case var typeName?) {
+      if (typeName.lexeme == element.enclosingElement.name) {
+        _useIdentifierElement(element.enclosingElement);
+      }
+    }
+
+    var factoryRedirectionTarget = node.factoryRedirectionTarget;
+    if (factoryRedirectionTarget != null) {
+      var redirectedElement = factoryRedirectionTarget.element;
+      if (redirectedElement != null) {
+        // TODO(scheglov): Only if not _isPubliclyAccessible
+        _matchParameters(
+          element.formalParameters,
+          redirectedElement.formalParameters,
+          (first, second) {
+            usedElements.addElement(second);
+          },
+        );
+      }
+    }
+    super.visitInBodyConstructorDeclaration(node);
   }
 
   @override
@@ -742,16 +742,6 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    if (node.name != null) {
-      var declaredElement = node.declaredFragment!.element;
-      _visitConstructorElement(declaredElement);
-    }
-
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
   void visitDeclaredIdentifier(DeclaredIdentifier node) {
     _visitLocalVariableElement(node.declaredFragment!.element);
     super.visitDeclaredIdentifier(node);
@@ -840,6 +830,16 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
   @override
   void visitGetterDeclaration(covariant GetterDeclarationImpl node) {
     _visitMethodDeclaration(node, () => super.visitGetterDeclaration(node));
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    if (node.name != null) {
+      var declaredElement = node.declaredFragment!.element;
+      _visitConstructorElement(declaredElement);
+    }
+
+    super.visitInBodyConstructorDeclaration(node);
   }
 
   @override

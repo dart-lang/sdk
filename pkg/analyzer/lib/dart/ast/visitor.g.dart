@@ -2209,13 +2209,6 @@ class RecursiveAstVisitor2<R> implements AstVisitor2<R> {
     return null;
   }
 
-  @experimental
-  @override
-  R? visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    node.visitChildren2(this);
-    return null;
-  }
-
   @override
   R? visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     node.visitChildren2(this);
@@ -2622,6 +2615,13 @@ class RecursiveAstVisitor2<R> implements AstVisitor2<R> {
 
   @override
   R? visitImportPrefixReference(ImportPrefixReference node) {
+    node.visitChildren2(this);
+    return null;
+  }
+
+  @experimental
+  @override
+  R? visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
     node.visitChildren2(this);
     return null;
   }
@@ -4181,10 +4181,6 @@ class SimpleAstVisitor2<R> implements AstVisitor2<R> {
   @override
   R? visitConstantPattern(ConstantPattern node) => null;
 
-  @experimental
-  @override
-  R? visitConstructorDeclaration2(ConstructorDeclaration2 node) => null;
-
   @override
   R? visitConstructorFieldInitializer(ConstructorFieldInitializer node) => null;
 
@@ -4410,6 +4406,11 @@ class SimpleAstVisitor2<R> implements AstVisitor2<R> {
 
   @override
   R? visitImportPrefixReference(ImportPrefixReference node) => null;
+
+  @experimental
+  @override
+  R? visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) =>
+      null;
 
   @experimental
   @override
@@ -5632,10 +5633,6 @@ class ThrowingAstVisitor2<R> implements AstVisitor2<R> {
   @override
   R? visitConstantPattern(ConstantPattern node) => _throw(node);
 
-  @experimental
-  @override
-  R? visitConstructorDeclaration2(ConstructorDeclaration2 node) => _throw(node);
-
   @override
   R? visitConstructorFieldInitializer(ConstructorFieldInitializer node) =>
       _throw(node);
@@ -5870,6 +5867,11 @@ class ThrowingAstVisitor2<R> implements AstVisitor2<R> {
 
   @override
   R? visitImportPrefixReference(ImportPrefixReference node) => _throw(node);
+
+  @experimental
+  @override
+  R? visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) =>
+      _throw(node);
 
   @experimental
   @override
@@ -8209,15 +8211,6 @@ class TimedAstVisitor2<T> implements AstVisitor2<T> {
     return result;
   }
 
-  @experimental
-  @override
-  T? visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    stopwatch.start();
-    T? result = _baseVisitor.visitConstructorDeclaration2(node);
-    stopwatch.stop();
-    return result;
-  }
-
   @override
   T? visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     stopwatch.start();
@@ -8750,6 +8743,15 @@ class TimedAstVisitor2<T> implements AstVisitor2<T> {
   T? visitImportPrefixReference(ImportPrefixReference node) {
     stopwatch.start();
     T? result = _baseVisitor.visitImportPrefixReference(node);
+    stopwatch.stop();
+    return result;
+  }
+
+  @experimental
+  @override
+  T? visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    stopwatch.start();
+    T? result = _baseVisitor.visitInBodyConstructorDeclaration(node);
     stopwatch.stop();
     return result;
   }
@@ -10609,11 +10611,6 @@ class UnifyingAstVisitor2<R> implements AstVisitor2<R> {
   @override
   R? visitConstantPattern(ConstantPattern node) => visitNode(node);
 
-  @experimental
-  @override
-  R? visitConstructorDeclaration2(ConstructorDeclaration2 node) =>
-      visitNode(node);
-
   @override
   R? visitConstructorFieldInitializer(ConstructorFieldInitializer node) =>
       visitNode(node);
@@ -10852,6 +10849,11 @@ class UnifyingAstVisitor2<R> implements AstVisitor2<R> {
 
   @override
   R? visitImportPrefixReference(ImportPrefixReference node) => visitNode(node);
+
+  @experimental
+  @override
+  R? visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) =>
+      visitNode(node);
 
   @experimental
   @override

@@ -1419,47 +1419,6 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(
-    covariant ConstructorDeclaration2Impl node,
-  ) {
-    var fragmentName = _getFragmentName(node.name) ?? 'new';
-    var fragment = ConstructorFragmentImpl(name: fragmentName);
-    fragment.isOriginDeclaration = true;
-    fragment.isAugmentation = node.augmentKeyword != null;
-    fragment.isConst = node.constKeyword != null;
-    fragment.isExternal = node.externalKeyword != null;
-    fragment.isFactory = node.factoryKeyword != null;
-    fragment.isRedirecting =
-        node.factoryRedirectionTarget != null ||
-        node.initializers.any((e) => e is RedirectingConstructorInvocation);
-    fragment.isComplete = node.isComplete;
-    fragment.metadata = _buildMetadata(node.metadata);
-    fragment.typeName = node.typeName?.lexeme;
-
-    if (_enclosingContext.fragment is EnumFragmentImpl &&
-        fragment.isGenerative &&
-        _libraryBuilder.element.featureSet.isEnabled(
-          Feature.primary_constructors,
-        )) {
-      fragment.isConst = true;
-    }
-
-    if (fragment.isConst || fragment.isFactory) {
-      fragment.constantInitializers = node.initializers;
-    }
-
-    node.declaredFragment = fragment;
-    _linker.setFragmentNode(fragment, node);
-
-    _addChildFragment(fragment);
-
-    _buildExecutableElementChildren(
-      fragment: fragment,
-      formalParameters: node.formalParameters,
-    );
-  }
-
-  @override
   void visitEnumDeclaration2(covariant EnumDeclaration2Impl node) {
     var nameToken = node.namePart.typeName;
     var fragmentName = _getFragmentName(nameToken);
@@ -1871,6 +1830,47 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
     var importElement = _libraryFragment.libraryImports[index];
     importElement.metadata = _buildMetadata(node.metadata);
     node.libraryImport = importElement;
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    var fragmentName = _getFragmentName(node.name) ?? 'new';
+    var fragment = ConstructorFragmentImpl(name: fragmentName);
+    fragment.isOriginDeclaration = true;
+    fragment.isAugmentation = node.augmentKeyword != null;
+    fragment.isConst = node.constKeyword != null;
+    fragment.isExternal = node.externalKeyword != null;
+    fragment.isFactory = node.factoryKeyword != null;
+    fragment.isRedirecting =
+        node.factoryRedirectionTarget != null ||
+        node.initializers.any((e) => e is RedirectingConstructorInvocation);
+    fragment.isComplete = node.isComplete;
+    fragment.metadata = _buildMetadata(node.metadata);
+    fragment.typeName = node.typeName?.lexeme;
+
+    if (_enclosingContext.fragment is EnumFragmentImpl &&
+        fragment.isGenerative &&
+        _libraryBuilder.element.featureSet.isEnabled(
+          Feature.primary_constructors,
+        )) {
+      fragment.isConst = true;
+    }
+
+    if (fragment.isConst || fragment.isFactory) {
+      fragment.constantInitializers = node.initializers;
+    }
+
+    node.declaredFragment = fragment;
+    _linker.setFragmentNode(fragment, node);
+
+    _addChildFragment(fragment);
+
+    _buildExecutableElementChildren(
+      fragment: fragment,
+      formalParameters: node.formalParameters,
+    );
   }
 
   @override

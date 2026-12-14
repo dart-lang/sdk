@@ -705,7 +705,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       }
       diagnosticReporter.report(
         locatableDiagnostic.atSourceRange(switch (errorNode) {
-          ConstructorDeclaration2() => errorNode.errorRange,
+          InBodyConstructorDeclaration() => errorNode.errorRange,
           BlockFunctionBody() => errorNode.block.leftBracket.sourceRange,
           _ => errorNode.sourceRange,
         }),
@@ -2632,72 +2632,6 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   }
 
   @override
-  void visitConstructorDeclaration2(
-    covariant ConstructorDeclaration2Impl node,
-  ) {
-    var fragment = node.declaredFragment!;
-    var element = fragment.element;
-    var formalParameters = fragment.declaredFormalParameterElements;
-    var returnType = element.type.returnType;
-
-    _withEnclosingExecutableElement(element, () {
-      _withUnpromotedThisType(enclosingInstanceElement?.thisType, () {
-        checkUnreachableNode(node);
-        node.documentationComment?.accept2(this);
-        node.metadata.accept2(this);
-
-        // Enter flow analysis at the formal parameter list, because the
-        // parameters are visited before the initializers and the body, and
-        // their default values may contain expressions.
-        var enterOffset = node.formalParameters.offset;
-        flowAnalysis.flowAnalysisRoot_enter(
-          node,
-          formalParameters,
-          offset: enterOffset,
-        );
-
-        // Visit the formal parameters inside the flow analysis region, so that
-        // any expressions in their default values are analyzed as part of this
-        // declaration's flow analysis. (Otherwise `visitFormalParameterList`
-        // would have to establish a flow analysis region of its own.)
-        node.formalParameters.accept2(this);
-
-        node.initializers.accept2(this);
-        node.factoryRedirectionTarget?.accept2(this);
-        if (!element.isFactory) {
-          flow.thisBinding_begin(
-            null,
-            thisType: SharedTypeView(returnType),
-            offset: node.body.offset,
-          );
-        }
-        withThisAccessibility(
-          !element.isFactory,
-          () => node.body.resolve(
-            this,
-            returnType is DynamicType ? null : returnType,
-          ),
-        );
-        elementResolver.visitConstructorDeclaration2(node);
-
-        if (node.factoryKeyword != null) {
-          checkForBodyMayCompleteNormally(body: node.body, errorNode: node);
-        }
-        flowAnalysis.executableDeclaration_exit(
-          node.body,
-          false,
-          offset: node.body.flowEndOffset,
-        );
-        if (!element.isFactory) {
-          flow.thisBinding_end(offset: node.body.flowEndOffset);
-        }
-        flowAnalysis.flowAnalysisRoot_exit();
-        nullSafetyDeadCodeVerifier.flowEnd(node);
-      });
-    });
-  }
-
-  @override
   void visitConstructorFieldInitializer(
     covariant ConstructorFieldInitializerImpl node,
   ) {
@@ -3409,6 +3343,72 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     );
     _insertImplicitCallTearOff(replacement, contextType: contextType);
     inferenceLogWriter?.exitExpression(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    var fragment = node.declaredFragment!;
+    var element = fragment.element;
+    var formalParameters = fragment.declaredFormalParameterElements;
+    var returnType = element.type.returnType;
+
+    _withEnclosingExecutableElement(element, () {
+      _withUnpromotedThisType(enclosingInstanceElement?.thisType, () {
+        checkUnreachableNode(node);
+        node.documentationComment?.accept2(this);
+        node.metadata.accept2(this);
+
+        // Enter flow analysis at the formal parameter list, because the
+        // parameters are visited before the initializers and the body, and
+        // their default values may contain expressions.
+        var enterOffset = node.formalParameters.offset;
+        flowAnalysis.flowAnalysisRoot_enter(
+          node,
+          formalParameters,
+          offset: enterOffset,
+        );
+
+        // Visit the formal parameters inside the flow analysis region, so that
+        // any expressions in their default values are analyzed as part of this
+        // declaration's flow analysis. (Otherwise `visitFormalParameterList`
+        // would have to establish a flow analysis region of its own.)
+        node.formalParameters.accept2(this);
+
+        node.initializers.accept2(this);
+        node.factoryRedirectionTarget?.accept2(this);
+        if (!element.isFactory) {
+          flow.thisBinding_begin(
+            null,
+            thisType: SharedTypeView(returnType),
+            offset: node.body.offset,
+          );
+        }
+        withThisAccessibility(
+          !element.isFactory,
+          () => node.body.resolve(
+            this,
+            returnType is DynamicType ? null : returnType,
+          ),
+        );
+        elementResolver.visitInBodyConstructorDeclaration(node);
+
+        if (node.factoryKeyword != null) {
+          checkForBodyMayCompleteNormally(body: node.body, errorNode: node);
+        }
+        flowAnalysis.executableDeclaration_exit(
+          node.body,
+          false,
+          offset: node.body.flowEndOffset,
+        );
+        if (!element.isFactory) {
+          flow.thisBinding_end(offset: node.body.flowEndOffset);
+        }
+        flowAnalysis.flowAnalysisRoot_exit();
+        nullSafetyDeadCodeVerifier.flowEnd(node);
+      });
+    });
   }
 
   @override
