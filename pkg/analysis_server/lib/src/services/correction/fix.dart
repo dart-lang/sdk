@@ -1310,6 +1310,13 @@ abstract final class DartFixKind {
     "Merge combinators into single 'show'",
   );
 
+  /// Used to merge multiple combinators into a single `show` across a file.
+  static const mergeCombinatorsShowShowMulti = FixKind(
+    'dart.fix.mergeCombinatorsShow.show.multi',
+    DartFixKindPriority.inFile,
+    "Merge combinators into single 'show' in file",
+  );
+
   /// Used when the user has only `hide` combinators to suggest merging using
   /// `show`.
   static const mergeCombinatorsShowHide = FixKind(
@@ -1326,12 +1333,27 @@ abstract final class DartFixKind {
     "Merge combinators into single 'hide'",
   );
 
+  /// Used to merge multiple `hide` combinators into a single `hide` across a
+  /// file.
+  static const mergeCombinatorsHideHideMulti = FixKind(
+    'dart.fix.mergeCombinatorsHide.hide.multi',
+    DartFixKindPriority.inFile,
+    "Merge combinators into single 'hide' in file",
+  );
+
   /// Used when the user has at least one `show` combinator to suggest merging
   /// using `hide`.
   static const mergeCombinatorsHideShow = FixKind(
     'dart.fix.mergeCombinatorsHide.show',
     DartFixKindPriority.standard,
     "Merge combinators into single 'hide'",
+  );
+
+  /// Used to merge multiple combinators into a single `hide` across a file.
+  static const mergeCombinatorsHideShowMulti = FixKind(
+    'dart.fix.mergeCombinatorsHide.show.multi',
+    DartFixKindPriority.inFile,
+    "Merge combinators into single 'hide' in file",
   );
   static const moveAnnotationToLibraryDirective = FixKind(
     'dart.fix.moveAnnotationToLibraryDirective',
