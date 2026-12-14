@@ -1430,6 +1430,8 @@ enum ThrowKind {
   lateLocalAlreadyInitialized,
   // Throw LateError when local variable has been assigned during initialization.
   lateLocalAssignedDuringInitialization,
+  // Throw AssertionError when assert statement fails.
+  assertionError,
 }
 
 /// Throw exception, either using provided exception object or
@@ -1453,6 +1455,8 @@ final class Throw extends Instruction
             .lateLocalNotInitialized ||
             .lateLocalAlreadyInitialized ||
             .lateLocalAssignedDuringInitialization => 1, // Variable name.
+            .assertionError =>
+              5, // Condition source, source URI, line, column, message.
           },
     );
   }

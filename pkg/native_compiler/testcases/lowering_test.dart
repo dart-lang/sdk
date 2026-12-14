@@ -224,4 +224,9 @@ Future<double> deferredLibrary(double x) async {
   return math.sin(x);
 }
 
+void assertStatement(bool c1, bool c2, Object? message) {
+  assert(c1);
+  assert(c2, message);
+}
+
 void main() {}

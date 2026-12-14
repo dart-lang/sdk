@@ -1374,6 +1374,36 @@ B0 = EntryBlock()
   ParallelMove input(vloc:R0 -> R0)
   Return(v16)   # RA: (R0)
 
+--- assertStatement
+B0 = EntryBlock() dominates:(B6, B5)
+  v8 = Constant("c1")
+  v9 = Constant("DART_SDK/pkg/native_compiler/testcases/lowering_test.dart")
+  v10 = Constant(228)
+  v11 = Constant(10)
+  v12 = Constant(null)
+  v19 = Constant("c2")
+  v20 = Constant(229)
+  v1 = Parameter(c1)   # RA: param[0] <- ()
+  v2 = Parameter(c2)   # RA: param[1] <- ()
+  v3 = Parameter(message)   # RA: param[2] <- ()
+  ParallelMove output(param[2] -> vloc:R0, param[1] -> vloc:param[1], param[0] -> vloc:param[0])
+  InterruptCheck()   # RA: () temps: [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  ParallelMove input(param[0] -> R0)
+  Branch(v1, true: B5, false: B6)   # RA: (R0)
+B5 = TargetBlock() idom:B0 dominates:(B16, B15)
+  ParallelMove input(param[1] -> R0)
+  Branch(v2, true: B15, false: B16)   # RA: (R0)
+B15 = TargetBlock() idom:B5
+  ParallelMove input(NullConstant(null) -> R0)
+  Return(v12)   # RA: (R0)
+B16 = TargetBlock() idom:B5
+  ParallelMove input(param[2] -> R0)
+  DirectCall _AssertionError._throwNewSource(v19, v9, v20, v11, v3)   # RA: R0 <- (-, -, -, -, R0) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  Unreachable(message: "_AssertionError._throwNewSource should not return")
+B6 = TargetBlock() idom:B0
+  DirectCall _AssertionError._throwNewSource(v8, v9, v10, v11, v12)   # RA: R0 <- (-, -, -, -, -) clobbers: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R19, R20, R23, R25, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30] SAFEPT{live: [], objects: []}
+  Unreachable(message: "_AssertionError._throwNewSource should not return")
+
 --- main
 B0 = EntryBlock()
   v1 = Constant(null)

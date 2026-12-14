@@ -2136,6 +2136,7 @@ final class Arm64CodeGenerator extends CodeGenerator {
       case .lateLocalNotInitialized:
       case .lateLocalAlreadyInitialized:
       case .lateLocalAssignedDuringInitialization:
+      case .assertionError:
         throw 'Unexpected Throw ${instr.kind} - should be lowered.';
     }
   }
