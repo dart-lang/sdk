@@ -17,6 +17,36 @@ main() {
 
 @reflectiveTest
 class EnumDeclarationResolutionTest extends PubPackageResolutionTest {
+  test_constant_argumentList_functionExpression_breakStatement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v(() {
+// [diag.constWithNonConstantArgument][column 5][length 19] Arguments of a constant creation must be constant expressions.
+    break;
+//  ^^^^^
+// [diag.breakOutsideOfLoop] A break statement can't be used outside of a loop or switch statement.
+  });
+
+  const E(Object f);
+}
+''');
+  }
+
+  test_constant_argumentList_functionExpression_continueStatement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v(() {
+// [diag.constWithNonConstantArgument][column 5][length 22] Arguments of a constant creation must be constant expressions.
+    continue;
+//  ^^^^^^^^
+// [diag.continueOutsideOfLoop] A continue statement can't be used outside of a loop or switch statement.
+  });
+
+  const E(Object f);
+}
+''');
+  }
+
   test_constant_argumentList_functionExpression_flowAnalysis() async {
     await resolveTestCodeWithDiagnostics(r'''
 enum E {

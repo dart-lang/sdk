@@ -8542,6 +8542,10 @@ sealed class ClassMemberImpl extends DeclarationImpl implements ClassMember {
 /// The name of a class, enum, or extension type declaration.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 sealed class ClassNamePart implements AstNode {
+  @experimental
+  @override
+  InstanceDeclaration get parent2;
+
   /// The name of the type being declared.
   Token get typeName;
 
@@ -8550,6 +8554,11 @@ sealed class ClassNamePart implements AstNode {
 }
 
 sealed class ClassNamePartImpl extends AstNodeImpl implements ClassNamePart {
+  @experimental
+  @override
+  InstanceDeclarationImpl get parent2 =>
+      super.parent2 as InstanceDeclarationImpl;
+
   @override
   TypeParameterListImpl? get typeParameters;
 }
@@ -34201,12 +34210,21 @@ sealed class InstanceDeclarationBody implements AstNode {
   ///
   /// This list excludes enum constants.
   NodeList<MemberDeclaration> get members;
+
+  @experimental
+  @override
+  InstanceDeclaration get parent2;
 }
 
 sealed class InstanceDeclarationBodyImpl extends AstNodeImpl
     implements InstanceDeclarationBody {
   @override
   NodeListImpl<MemberDeclarationImpl> get members;
+
+  @experimental
+  @override
+  InstanceDeclarationImpl get parent2 =>
+      super.parent2 as InstanceDeclarationImpl;
 }
 
 sealed class InstanceDeclarationImpl extends TopLevelDeclarationImpl
@@ -39895,11 +39913,25 @@ sealed class MemberDeclaration implements AnnotatedNode {
   /// The parser records the keyword on every member declaration, including the
   /// ones that the specification doesn't allow to be augmented.
   Token? get augmentKeyword;
+
+  /// The body that contains this member.
+  ///
+  /// Is `null` for a member that is not in a body, such as a synthetic member
+  /// built during linking, or a constructor that the parser dropped from a
+  /// mixin or an extension.
+  @experimental
+  @override
+  InstanceDeclarationBody? get parent2;
 }
 
 sealed class MemberDeclarationImpl extends AnnotatedNodeImpl
     implements MemberDeclaration {
   new({required super.comment, required super.metadata});
+
+  @experimental
+  @override
+  InstanceDeclarationBodyImpl? get parent2 =>
+      super.parent2 as InstanceDeclarationBodyImpl?;
 
   @V1Ast('The V2 counterpart is _childEntities2.')
   @override

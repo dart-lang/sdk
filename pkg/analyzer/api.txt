@@ -1979,6 +1979,7 @@ package:analyzer/dart/ast/ast.dart:
     withClause (getter: WithClause?)
   ClassMember (class extends Object implements Declaration, sealed (immediate subtypes: ConstructorDeclaration, FieldDeclaration, MethodDeclaration, PrimaryConstructorBody))
   ClassNamePart (class extends Object implements AstNode, sealed (immediate subtypes: NameWithTypeParameters, PrimaryConstructorDeclaration)):
+    parent2 (getter: InstanceDeclaration, experimental)
     typeName (getter: Token)
     typeParameters (getter: TypeParameterList?)
   ClassTypeAlias (class extends Object implements TypeAlias, abstract, final):
@@ -2707,6 +2708,7 @@ package:analyzer/dart/ast/ast.dart:
     typeParameters (getter: TypeParameterList?)
   InstanceDeclarationBody (class extends Object implements AstNode, sealed (immediate subtypes: BlockInstanceDeclarationBody, EnumDeclarationBody, SemicolonInstanceDeclarationBody), experimental):
     members (getter: NodeList<MemberDeclaration>)
+    parent2 (getter: InstanceDeclaration, experimental)
   InstanceReceiver (class extends Object implements NamedReceiver, abstract, final, experimental)
   IntegerLiteral (class extends Object implements Literal, abstract, final):
     literal (getter: Token)
@@ -2852,6 +2854,7 @@ package:analyzer/dart/ast/ast.dart:
     value (getter: DartPattern)
   MemberDeclaration (class extends Object implements AnnotatedNode, sealed (immediate subtypes: FieldsDeclaration, GetterDeclaration, InBodyConstructorDeclaration, MethodDeclaration2, OperatorDeclaration, PrimaryConstructorBody2, SetterDeclaration), experimental):
     augmentKeyword (getter: Token?)
+    parent2 (getter: InstanceDeclarationBody?, experimental)
   MethodDeclaration (class extends Object implements ClassMember, abstract, final):
     augmentKeyword (getter: Token?)
     body (getter: FunctionBody)
