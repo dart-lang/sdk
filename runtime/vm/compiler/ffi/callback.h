@@ -20,11 +20,6 @@ namespace compiler {
 
 namespace ffi {
 
-FunctionPtr NativeCallbackFunction(const FunctionType& c_signature,
-                                   const Function& dart_target,
-                                   const Instance& exceptional_return,
-                                   FfiCallbackKind kind);
-
 // Builds a mapping from `callback-id` to code object / ...
 //
 // This mapping is used when a ffi trampoline function is invoked in order to

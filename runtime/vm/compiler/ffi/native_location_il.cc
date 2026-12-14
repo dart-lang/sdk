@@ -12,6 +12,14 @@ namespace compiler {
 
 namespace ffi {
 
+using dart::ffi::kDouble;
+using dart::ffi::kFloat;
+using dart::ffi::NativeFpuRegistersLocation;
+using dart::ffi::NativeLocation;
+using dart::ffi::NativeRegistersLocation;
+using dart::ffi::NativeStackLocation;
+using dart::ffi::NativeType;
+
 bool LocationCanBeExpressed(Location loc, Representation rep) {
   switch (loc.kind()) {
     case Location::Kind::kRegister:

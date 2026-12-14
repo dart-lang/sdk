@@ -13,6 +13,10 @@ namespace compiler {
 
 namespace ffi {
 
+using dart::ffi::BaseMarshaller;
+using dart::ffi::CallMarshaller;
+using dart::ffi::NativeLocation;
+using dart::ffi::NativeStackLocation;
 using DefinitionKind = BaseMarshaller::DefinitionKind;
 
 static Representation SelectRepresentationInIL(Zone* zone,

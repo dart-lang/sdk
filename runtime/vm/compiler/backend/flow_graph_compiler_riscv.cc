@@ -16,6 +16,7 @@
 #include "vm/dart_entry.h"
 #include "vm/deopt_instructions.h"
 #include "vm/dispatch_table.h"
+#include "vm/ffi/native_location.h"
 #include "vm/instructions.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
@@ -845,8 +846,8 @@ static compiler::OperandSize BytesToOperandSize(intptr_t bytes) {
 }
 
 void FlowGraphCompiler::EmitNativeMoveArchitecture(
-    const compiler::ffi::NativeLocation& destination,
-    const compiler::ffi::NativeLocation& source) {
+    const ffi::NativeLocation& destination,
+    const ffi::NativeLocation& source) {
   const auto& src_type = source.payload_type();
   const auto& dst_type = destination.payload_type();
 
@@ -883,18 +884,18 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
         switch (src_type.AsPrimitive().representation()) {
           // Calling convention: scalars are extended according to the sign of
           // their type to 32-bits, then sign-extended to XLEN bits.
-          case compiler::ffi::kInt8:
+          case ffi::kInt8:
             __ slli(dst_reg, src_reg, XLEN - 8);
             __ srai(dst_reg, dst_reg, XLEN - 8);
             return;
-          case compiler::ffi::kInt16:
+          case ffi::kInt16:
             __ slli(dst_reg, src_reg, XLEN - 16);
             __ srai(dst_reg, dst_reg, XLEN - 16);
             return;
-          case compiler::ffi::kUint8:
+          case ffi::kUint8:
             __ andi(dst_reg, src_reg, 0xFF);
             return;
-          case compiler::ffi::kUint16:
+          case ffi::kUint16:
             __ slli(dst_reg, src_reg, 16);
 #if XLEN == 32
             __ srli(dst_reg, dst_reg, 16);
@@ -903,26 +904,26 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
 #endif
             return;
 #if XLEN >= 64
-          case compiler::ffi::kUint32:
-          case compiler::ffi::kInt32:
+          case ffi::kUint32:
+          case ffi::kInt32:
             // Note even uint32 is sign-extended to XLEN.
             __ addiw(dst_reg, src_reg, 0);
             return;
 #endif
-          case compiler::ffi::kInt24:
+          case ffi::kInt24:
 #if XLEN >= 64
-          case compiler::ffi::kInt40:
-          case compiler::ffi::kInt48:
-          case compiler::ffi::kInt56:
+          case ffi::kInt40:
+          case ffi::kInt48:
+          case ffi::kInt56:
 #endif
             __ slli(dst_reg, src_reg, XLEN - src_size * kBitsPerByte);
             __ srai(dst_reg, dst_reg, XLEN - src_size * kBitsPerByte);
             return;
-          case compiler::ffi::kUint24:
+          case ffi::kUint24:
 #if XLEN >= 64
-          case compiler::ffi::kUint40:
-          case compiler::ffi::kUint48:
-          case compiler::ffi::kUint56:
+          case ffi::kUint40:
+          case ffi::kUint48:
+          case ffi::kUint56:
 #endif
             __ slli(dst_reg, src_reg, XLEN - src_size * kBitsPerByte);
             __ srli(dst_reg, dst_reg, XLEN - src_size * kBitsPerByte);
@@ -1041,31 +1042,31 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
 void FlowGraphCompiler::EmitNativeLoad(Register dst,
                                        Register base,
                                        intptr_t offset,
-                                       compiler::ffi::PrimitiveType type) {
+                                       ffi::PrimitiveType type) {
   switch (type) {
-    case compiler::ffi::kInt8:
+    case ffi::kInt8:
       __ lb(dst, compiler::Address(base, offset));
       return;
-    case compiler::ffi::kUint8:
+    case ffi::kUint8:
       __ lbu(dst, compiler::Address(base, offset));
       return;
-    case compiler::ffi::kInt16:
+    case ffi::kInt16:
       __ lh(dst, compiler::Address(base, offset));
       return;
-    case compiler::ffi::kUint16:
+    case ffi::kUint16:
       __ lhu(dst, compiler::Address(base, offset));
       return;
-    case compiler::ffi::kInt32:
+    case ffi::kInt32:
       __ lw(dst, compiler::Address(base, offset));
       return;
-    case compiler::ffi::kUint32:
-    case compiler::ffi::kFloat:
+    case ffi::kUint32:
+    case ffi::kFloat:
       __ lwu(dst, compiler::Address(base, offset));
       return;
 #if XLEN >= 64
-    case compiler::ffi::kInt64:
-    case compiler::ffi::kUint64:
-    case compiler::ffi::kDouble:
+    case ffi::kInt64:
+    case ffi::kUint64:
+    case ffi::kDouble:
       __ ld(dst, compiler::Address(base, offset));
       return;
 #endif
@@ -1082,44 +1083,44 @@ void FlowGraphCompiler::EmitNativeLoad(Register dst,
   __ PushRegister(tmp);
 
   switch (type) {
-    case compiler::ffi::kInt24:
+    case ffi::kInt24:
       __ lhu(dst, compiler::Address(base, offset));
       __ lb(tmp, compiler::Address(base, offset + 2));
       __ slli(tmp, tmp, 16);
       __ or_(dst, dst, tmp);
       break;
-    case compiler::ffi::kUint24:
+    case ffi::kUint24:
       __ lhu(dst, compiler::Address(base, offset));
       __ lbu(tmp, compiler::Address(base, offset + 2));
       __ slli(tmp, tmp, 16);
       __ or_(dst, dst, tmp);
       break;
 #if XLEN >= 64
-    case compiler::ffi::kInt40:
+    case ffi::kInt40:
       __ lwu(dst, compiler::Address(base, offset));
       __ lb(tmp, compiler::Address(base, offset + 4));
       __ slli(tmp, tmp, 32);
       __ or_(dst, dst, tmp);
       break;
-    case compiler::ffi::kUint40:
+    case ffi::kUint40:
       __ lwu(dst, compiler::Address(base, offset));
       __ lbu(tmp, compiler::Address(base, offset + 4));
       __ slli(tmp, tmp, 32);
       __ or_(dst, dst, tmp);
       break;
-    case compiler::ffi::kInt48:
+    case ffi::kInt48:
       __ lwu(dst, compiler::Address(base, offset));
       __ lh(tmp, compiler::Address(base, offset + 4));
       __ slli(tmp, tmp, 32);
       __ or_(dst, dst, tmp);
       break;
-    case compiler::ffi::kUint48:
+    case ffi::kUint48:
       __ lwu(dst, compiler::Address(base, offset));
       __ lhu(tmp, compiler::Address(base, offset + 4));
       __ slli(tmp, tmp, 32);
       __ or_(dst, dst, tmp);
       break;
-    case compiler::ffi::kInt56:
+    case ffi::kInt56:
       __ lwu(dst, compiler::Address(base, offset));
       __ lhu(tmp, compiler::Address(base, offset + 4));
       __ slli(tmp, tmp, 32);
@@ -1128,7 +1129,7 @@ void FlowGraphCompiler::EmitNativeLoad(Register dst,
       __ slli(tmp, tmp, 48);
       __ or_(dst, dst, tmp);
       break;
-    case compiler::ffi::kUint56:
+    case ffi::kUint56:
       __ lwu(dst, compiler::Address(base, offset));
       __ lhu(tmp, compiler::Address(base, offset + 4));
       __ slli(tmp, tmp, 32);

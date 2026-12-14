@@ -10,7 +10,7 @@
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
 
 #include "vm/compiler/backend/locations.h"
-#include "vm/compiler/ffi/native_type.h"
+#include "vm/ffi/native_type.h"
 
 namespace dart {
 
@@ -21,19 +21,21 @@ namespace ffi {
 // Conversions between native types and the unboxed representations of IL.
 
 // Whether the native type is available as an unboxed representation.
-bool IsExpressibleAsRepresentation(const NativeType& type);
+bool IsExpressibleAsRepresentation(const dart::ffi::NativeType& type);
 
 // The unboxed representation of the native type, which must exist.
-Representation AsRepresentation(const NativeType& type);
+Representation AsRepresentation(const dart::ffi::NativeType& type);
 
 // The unboxed representation of the native type, over approximating 8 and
 // 16 bit integers and integers with sizes that aren't powers of two.
-Representation AsRepresentationOverApprox(Zone* zone, const NativeType& type);
+Representation AsRepresentationOverApprox(Zone* zone,
+                                          const dart::ffi::NativeType& type);
 
-NativePrimitiveType& NativeTypeFromRepresentation(Zone* zone,
-                                                  Representation rep);
+dart::ffi::NativePrimitiveType& NativeTypeFromRepresentation(
+    Zone* zone,
+    Representation rep);
 
-const NativeFunctionType* NativeFunctionTypeFromRepresentations(
+const dart::ffi::NativeFunctionType* NativeFunctionTypeFromRepresentations(
     Zone* zone,
     Representation return_representation,
     const ZoneGrowableArray<Representation>& argument_representations);

@@ -870,7 +870,7 @@ ISOLATE_UNIT_TEST_CASE(IRTest_CachableIdempotentCall) {
 
 // Helper to set up an inlined FfiCall by replacing a StaticCall.
 FlowGraph* SetupFfiFlowgraph(TestPipeline* pipeline,
-                             const compiler::ffi::CallMarshaller& marshaller,
+                             const ffi::CallMarshaller& marshaller,
                              uword native_entry,
                              bool is_leaf) {
   FlowGraph* flow_graph = pipeline->RunPasses({CompilerPass::kComputeSSA});
@@ -1039,7 +1039,7 @@ ISOLATE_UNIT_TEST_CASE(IRTest_FfiCallInstrLeafDoesntSpill) {
   auto* const zone = thread->zone();
   const auto& c_signature =
       FunctionType::ZoneHandle(zone, ffi_trampoline.FfiCSignature());
-  const auto marshaller_ptr = compiler::ffi::CallMarshaller::FromFunction(
+  const auto marshaller_ptr = ffi::CallMarshaller::FromFunction(
       zone, ffi_trampoline, /*function_params_start_at=*/1, c_signature,
       &error);
   RELEASE_ASSERT(error == nullptr);

@@ -2,11 +2,11 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/frame_rebase.h"
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
+
+#include "vm/ffi/frame_rebase.h"
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -22,6 +22,6 @@ const NativeLocation& FrameRebase::Rebase(const NativeLocation& loc) const {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
+
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)

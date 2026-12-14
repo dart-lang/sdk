@@ -5,19 +5,19 @@
 // A slimmed down version of runtime/vm/unit_test.h that only runs C++
 // non-DartVM unit tests.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_UNIT_TEST_H_
-#define RUNTIME_VM_COMPILER_FFI_UNIT_TEST_H_
+#ifndef RUNTIME_VM_FFI_UNIT_TEST_H_
+#define RUNTIME_VM_FFI_UNIT_TEST_H_
 
 // Don't use the DartVM zone, so include this first.
-#include "vm/compiler/ffi/unit_test_custom_zone.h"
+#include "vm/ffi/unit_test_custom_zone.h"
 
 #include "platform/globals.h"
 
 // The UNIT_TEST_CASE macro is used for tests.
 #define UNIT_TEST_CASE_WITH_EXPECTATION(name, expectation)                     \
   void Dart_Test##name();                                                      \
-  static const dart::compiler::ffi::RawTestCase kRegister##name(               \
-      Dart_Test##name, #name, expectation);                                    \
+  static const dart::ffi::RawTestCase kRegister##name(Dart_Test##name, #name,  \
+                                                      expectation);            \
   void Dart_Test##name()
 
 #define UNIT_TEST_CASE(name) UNIT_TEST_CASE_WITH_EXPECTATION(name, "Pass")
@@ -36,7 +36,6 @@
   UNIT_TEST_CASE_WITH_ZONE_WITH_EXPECTATION(name, "Pass")
 
 namespace dart {
-namespace compiler {
 namespace ffi {
 
 extern const char* kArch;
@@ -86,7 +85,6 @@ class RawTestCase : TestCaseBase {
 };
 
 }  // namespace ffi
-}  // namespace compiler
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_UNIT_TEST_H_
+#endif  // RUNTIME_VM_FFI_UNIT_TEST_H_

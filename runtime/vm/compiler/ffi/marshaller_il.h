@@ -10,7 +10,7 @@
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
 
 #include "vm/compiler/backend/locations.h"
-#include "vm/compiler/ffi/marshaller.h"
+#include "vm/ffi/marshaller.h"
 
 namespace dart {
 
@@ -20,18 +20,19 @@ namespace ffi {
 
 // Unboxed representation on how the value is passed or received from regular
 // Dart code.
-Representation RepInDart(const BaseMarshaller& marshaller, intptr_t arg_index);
+Representation RepInDart(const dart::ffi::BaseMarshaller& marshaller,
+                         intptr_t arg_index);
 
 // Representation on how the value is passed to or received from the FfiCall
 // instruction or StaticCall, NativeParameter, and NativeReturn instructions.
-Representation RepInFfiCall(const BaseMarshaller& marshaller,
+Representation RepInFfiCall(const dart::ffi::BaseMarshaller& marshaller,
                             intptr_t def_index_global);
-void RepsInFfiCall(const BaseMarshaller& marshaller,
+void RepsInFfiCall(const dart::ffi::BaseMarshaller& marshaller,
                    intptr_t arg_index,
                    GrowableArray<Representation>* out);
 
 // The location of the inputs to the IL FfiCall instruction.
-Location LocInFfiCall(const CallMarshaller& marshaller,
+Location LocInFfiCall(const dart::ffi::CallMarshaller& marshaller,
                       intptr_t def_index_global);
 
 }  // namespace ffi

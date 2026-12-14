@@ -5,8 +5,8 @@
 #include "vm/canonical_tables.h"
 #include "vm/closure_functions_cache.h"
 #include "vm/compiler/assembler/disassembler.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/debugger.h"
+#include "vm/ffi/native_type.h"
 #include "vm/object.h"
 #include "vm/object_graph.h"
 #include "vm/object_store.h"
@@ -89,8 +89,7 @@ void Object::PrintImplementationFields(JSONStream* stream) const {
   }
 }
 
-static const char* FfiTypeDisplayName(Zone* zone,
-                                      const compiler::ffi::NativeType& type) {
+static const char* FfiTypeDisplayName(Zone* zone, const ffi::NativeType& type) {
   if (type.IsCompound()) {
     const char* name = type.AsCompound().name();
     if (name != nullptr) {
@@ -100,11 +99,10 @@ static const char* FfiTypeDisplayName(Zone* zone,
   return type.ToCString(zone, /*multi_line=*/false, /*verbose=*/false);
 }
 
-static void PrintFfiCompoundLayout(
-    Zone* zone,
-    JSONObject* layout,
-    const compiler::ffi::NativeCompoundType& compound,
-    intptr_t base_offset) {
+static void PrintFfiCompoundLayout(Zone* zone,
+                                   JSONObject* layout,
+                                   const ffi::NativeCompoundType& compound,
+                                   intptr_t base_offset) {
   // Only structs have a member offset table, the members of a union all start
   // at the union's own offset.
   const bool is_struct = compound.IsStruct();
@@ -114,7 +112,7 @@ static void PrintFfiCompoundLayout(
   {
     JSONArray fields_arr(layout, "fields");
     for (intptr_t i = 0; i < members.length(); ++i) {
-      const compiler::ffi::NativeType& field_nt = members[i].type();
+      const ffi::NativeType& field_nt = members[i].type();
       const intptr_t offset =
           base_offset +
           (is_struct ? compound.AsStruct().member_offsets()[i] : 0);
@@ -179,8 +177,8 @@ static void PrintFfiLayout(JSONObject* jsobj, const Class& cls) {
 
   const Type& cls_type = Type::Handle(zone, cls.DeclarationType());
   const char* error = nullptr;
-  const compiler::ffi::NativeType* nt =
-      compiler::ffi::NativeType::FromAbstractType(zone, cls_type, &error);
+  const ffi::NativeType* nt =
+      ffi::NativeType::FromAbstractType(zone, cls_type, &error);
   if (nt == nullptr || !nt->IsCompound()) {
     return;
   }

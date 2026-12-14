@@ -16,12 +16,7 @@
 #include "vm/compiler/backend/il_printer.h"
 #include "vm/compiler/backend/locations.h"
 #include "vm/compiler/backend/range_analysis.h"
-#include "vm/compiler/ffi/abi.h"
-#include "vm/compiler/ffi/marshaller.h"
 #include "vm/compiler/ffi/marshaller_il.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
-#include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/compiler/ffi/native_type_il.h"
 #include "vm/compiler/ffi/recognized_method.h"
 #include "vm/compiler/frontend/kernel_binary_flowgraph.h"
@@ -29,6 +24,11 @@
 #include "vm/compiler/frontend/prologue_builder.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/compiler/runtime_api.h"
+#include "vm/ffi/abi.h"
+#include "vm/ffi/marshaller.h"
+#include "vm/ffi/native_calling_convention.h"
+#include "vm/ffi/native_location.h"
+#include "vm/ffi/native_type.h"
 #include "vm/kernel_isolate.h"
 #include "vm/kernel_loader.h"
 #include "vm/log.h"
@@ -422,9 +422,8 @@ Fragment FlowGraphBuilder::InstanceCall(
   return instructions;
 }
 
-Fragment FlowGraphBuilder::FfiCall(
-    const compiler::ffi::CallMarshaller& marshaller,
-    bool is_leaf) {
+Fragment FlowGraphBuilder::FfiCall(const ffi::CallMarshaller& marshaller,
+                                   bool is_leaf) {
   Fragment body;
 
   const intptr_t num_arguments =
@@ -1567,7 +1566,7 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfRecognizedMethod(
     } break;
     case MethodRecognizer::kFfiAbi:
       ASSERT_EQUAL(function.NumParameters(), 0);
-      body += IntConstant(static_cast<int64_t>(compiler::ffi::TargetAbi()));
+      body += IntConstant(static_cast<int64_t>(ffi::TargetAbi()));
       break;
     case MethodRecognizer::kFfiLoadInt8:
     case MethodRecognizer::kFfiLoadInt16:
@@ -4840,7 +4839,7 @@ Fragment FlowGraphBuilder::IntRelationalOp(TokenPosition position,
 }
 
 Fragment FlowGraphBuilder::NativeReturn(
-    const compiler::ffi::CallbackMarshaller& marshaller) {
+    const ffi::CallbackMarshaller& marshaller) {
   const intptr_t num_return_defs = marshaller.NumReturnDefinitions();
   if (num_return_defs == 1) {
     auto* instr = new (Z) NativeReturnInstr(Pop(), marshaller);
@@ -5051,7 +5050,7 @@ Fragment FlowGraphBuilder::LoadTail(LocalVariable* variable,
 
 Fragment FlowGraphBuilder::FfiCallConvertCompoundArgumentToNative(
     LocalVariable* variable,
-    const compiler::ffi::BaseMarshaller& marshaller,
+    const ffi::BaseMarshaller& marshaller,
     intptr_t arg_index) {
   Fragment body;
   const auto& native_loc = marshaller.Location(arg_index);
@@ -5104,7 +5103,7 @@ Fragment FlowGraphBuilder::FfiCallConvertCompoundArgumentToNative(
 }
 
 Fragment FlowGraphBuilder::FfiCallConvertCompoundReturnToDart(
-    const compiler::ffi::BaseMarshaller& marshaller,
+    const ffi::BaseMarshaller& marshaller,
     intptr_t arg_index) {
   Fragment body;
   // The typed data is allocated before the FFI call, and is populated in
@@ -5116,7 +5115,7 @@ Fragment FlowGraphBuilder::FfiCallConvertCompoundReturnToDart(
 }
 
 Fragment FlowGraphBuilder::FfiCallbackConvertCompoundArgumentToDart(
-    const compiler::ffi::BaseMarshaller& marshaller,
+    const ffi::BaseMarshaller& marshaller,
     intptr_t arg_index,
     ZoneGrowableArray<LocalVariable*>* definitions) {
   const intptr_t length_in_bytes =
@@ -5204,7 +5203,7 @@ Fragment FlowGraphBuilder::FfiCallbackConvertCompoundArgumentToDart(
 }
 
 Fragment FlowGraphBuilder::FfiCallbackConvertCompoundReturnToNative(
-    const compiler::ffi::CallbackMarshaller& marshaller,
+    const ffi::CallbackMarshaller& marshaller,
     intptr_t arg_index) {
   Fragment body;
   const auto& native_loc = marshaller.Location(arg_index);
@@ -5235,7 +5234,7 @@ Fragment FlowGraphBuilder::FfiCallbackConvertCompoundReturnToNative(
     LocalVariable* offset = MakeTemporary("offset");
 
     auto* pointer_to_return =
-        new (Z) NativeParameterInstr(marshaller, compiler::ffi::kResultIndex);
+        new (Z) NativeParameterInstr(marshaller, ffi::kResultIndex);
     Push(pointer_to_return);  // Address where return value should be stored.
     body <<= pointer_to_return;
     LocalVariable* unboxed_address = MakeTemporary("unboxed_address");
@@ -5271,7 +5270,7 @@ Fragment FlowGraphBuilder::FfiCallbackConvertCompoundReturnToNative(
 }
 
 Fragment FlowGraphBuilder::FfiConvertPrimitiveToDart(
-    const compiler::ffi::BaseMarshaller& marshaller,
+    const ffi::BaseMarshaller& marshaller,
     intptr_t arg_index) {
   ASSERT(!marshaller.IsCompoundCType(arg_index));
 
@@ -5313,7 +5312,7 @@ Fragment FlowGraphBuilder::FfiConvertPrimitiveToDart(
     body += LoadNativeField(Slot::LocalHandle_ptr());
   } else if (marshaller.IsVoid(arg_index)) {
     // Ignore whatever value was being returned and return null.
-    ASSERT_EQUAL(arg_index, compiler::ffi::kResultIndex);
+    ASSERT_EQUAL(arg_index, ffi::kResultIndex);
     body += Drop();
     body += NullConstant();
   } else {
@@ -5334,7 +5333,7 @@ Fragment FlowGraphBuilder::FfiConvertPrimitiveToDart(
 }
 
 Fragment FlowGraphBuilder::FfiConvertPrimitiveToNative(
-    const compiler::ffi::BaseMarshaller& marshaller,
+    const ffi::BaseMarshaller& marshaller,
     intptr_t arg_index,
     LocalVariable* variable) {
   ASSERT(!marshaller.IsCompoundCType(arg_index));
@@ -5356,7 +5355,7 @@ Fragment FlowGraphBuilder::FfiConvertPrimitiveToNative(
     // FfiCallInstr specifies all handle locations as Stack, and will pass a
     // pointer to the stack slot as the native handle argument. Therefore the
     // only handles that need wrapping are function results.
-    ASSERT_EQUAL(arg_index, compiler::ffi::kResultIndex);
+    ASSERT_EQUAL(arg_index, ffi::kResultIndex);
     LocalVariable* object = MakeTemporary("object");
 
     auto* const arg_reps =
@@ -5381,7 +5380,7 @@ Fragment FlowGraphBuilder::FfiConvertPrimitiveToNative(
 
     body += DropTempsPreserveTop(1);  // Drop object.
   } else if (marshaller.IsVoid(arg_index)) {
-    ASSERT_EQUAL(arg_index, compiler::ffi::kResultIndex);
+    ASSERT_EQUAL(arg_index, ffi::kResultIndex);
     // Ignore whatever value was being returned and return nullptr.
     body += Drop();
     body += UnboxedIntConstant(0, kUnboxedIntPtr);
@@ -5507,7 +5506,7 @@ Fragment FlowGraphBuilder::FfiNativeFunctionBody(const Function& function) {
 #if defined(SIMULATOR_FFI)
   if (FLAG_use_simulator) {
     const char* error = nullptr;
-    const auto marshaller_ptr = compiler::ffi::CallMarshaller::FromFunction(
+    const auto marshaller_ptr = ffi::CallMarshaller::FromFunction(
         Z, function, /*function_params_start_at=*/0, c_signature, &error);
     RELEASE_ASSERT(error == nullptr);
     RELEASE_ASSERT(marshaller_ptr != nullptr);
@@ -5538,7 +5537,7 @@ Fragment FlowGraphBuilder::FfiCallFunctionBody(
   Fragment body;
 
   const char* error = nullptr;
-  const auto marshaller_ptr = compiler::ffi::CallMarshaller::FromFunction(
+  const auto marshaller_ptr = ffi::CallMarshaller::FromFunction(
       Z, function, first_argument_parameter_offset, c_signature, &error);
   // AbiSpecific integers can be incomplete causing us to not know the calling
   // convention. However, this is caught in asFunction in both JIT/AOT.
@@ -5657,11 +5656,10 @@ Fragment FlowGraphBuilder::FfiCallFunctionBody(
     body += DropTemporary(&def);
   }
 
-  if (marshaller.IsCompoundCType(compiler::ffi::kResultIndex)) {
-    body += FfiCallConvertCompoundReturnToDart(marshaller,
-                                               compiler::ffi::kResultIndex);
+  if (marshaller.IsCompoundCType(ffi::kResultIndex)) {
+    body += FfiCallConvertCompoundReturnToDart(marshaller, ffi::kResultIndex);
   } else {
-    body += FfiConvertPrimitiveToDart(marshaller, compiler::ffi::kResultIndex);
+    body += FfiConvertPrimitiveToDart(marshaller, ffi::kResultIndex);
   }
 
   auto exit_handle_scope = [&]() -> Fragment {
@@ -5713,7 +5711,7 @@ Fragment FlowGraphBuilder::FfiCallFunctionBody(
 }
 
 Fragment FlowGraphBuilder::LoadNativeArg(
-    const compiler::ffi::CallbackMarshaller& marshaller,
+    const ffi::CallbackMarshaller& marshaller,
     intptr_t arg_index) {
   const intptr_t num_defs = marshaller.NumDefinitions(arg_index);
   auto defs = new (Z) ZoneGrowableArray<LocalVariable*>(Z, num_defs);
@@ -5741,7 +5739,7 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfSyncFfiCallback(
     const Function& function) {
   const char* error = nullptr;
   const auto marshaller_ptr =
-      compiler::ffi::CallbackMarshaller::FromFunction(Z, function, &error);
+      ffi::CallbackMarshaller::FromFunction(Z, function, &error);
   // AbiSpecific integers can be incomplete causing us to not know the calling
   // convention. However, this is caught fromFunction in both JIT/AOT.
   RELEASE_ASSERT(error == nullptr);
@@ -5811,19 +5809,18 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfSyncFfiCallback(
                        ICData::kNoRebind);
   }
 
-  if (!marshaller.IsVoid(compiler::ffi::kResultIndex) &&
-      !marshaller.IsHandleCType(compiler::ffi::kResultIndex)) {
+  if (!marshaller.IsVoid(ffi::kResultIndex) &&
+      !marshaller.IsHandleCType(ffi::kResultIndex)) {
     body += CheckNullOptimized(
         String::ZoneHandle(Z, Symbols::New(H.thread(), "return_value")),
         CheckNullInstr::kArgumentError);
   }
 
-  if (marshaller.IsCompoundCType(compiler::ffi::kResultIndex)) {
-    body += FfiCallbackConvertCompoundReturnToNative(
-        marshaller, compiler::ffi::kResultIndex);
-  } else {
+  if (marshaller.IsCompoundCType(ffi::kResultIndex)) {
     body +=
-        FfiConvertPrimitiveToNative(marshaller, compiler::ffi::kResultIndex);
+        FfiCallbackConvertCompoundReturnToNative(marshaller, ffi::kResultIndex);
+  } else {
+    body += FfiConvertPrimitiveToNative(marshaller, ffi::kResultIndex);
   }
 
   body += NativeReturn(marshaller);
@@ -5837,40 +5834,36 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfSyncFfiCallback(
                       /*needs_stacktrace=*/false, /*is_synthesized=*/true);
 
   // Return the "exceptional return" value given in 'fromFunction'.
-  if (marshaller.IsVoid(compiler::ffi::kResultIndex)) {
+  if (marshaller.IsVoid(ffi::kResultIndex)) {
     // The exceptional return is always null -- return nullptr instead.
     ASSERT(function.FfiCallbackExceptionalReturn() == Object::null());
     catch_body += UnboxedIntConstant(0, kUnboxedIntPtr);
-  } else if (marshaller.IsPointerPointer(compiler::ffi::kResultIndex)) {
+  } else if (marshaller.IsPointerPointer(ffi::kResultIndex)) {
     // The exceptional return is always null -- return nullptr instead.
     ASSERT(function.FfiCallbackExceptionalReturn() == Object::null());
     catch_body += UnboxedIntConstant(0, kUnboxedAddress);
     catch_body += ConvertUnboxedToUntagged();
-  } else if (marshaller.IsHandleCType(compiler::ffi::kResultIndex)) {
+  } else if (marshaller.IsHandleCType(ffi::kResultIndex)) {
     catch_body += UnhandledException();
-    catch_body +=
-        FfiConvertPrimitiveToNative(marshaller, compiler::ffi::kResultIndex);
-  } else if (marshaller.IsCompoundCType(compiler::ffi::kResultIndex)) {
+    catch_body += FfiConvertPrimitiveToNative(marshaller, ffi::kResultIndex);
+  } else if (marshaller.IsCompoundCType(ffi::kResultIndex)) {
     ASSERT(function.FfiCallbackExceptionalReturn() == Object::null());
     // Manufacture empty result.
-    const intptr_t size =
-        Utils::RoundUp(marshaller.Location(compiler::ffi::kResultIndex)
-                           .payload_type()
-                           .SizeInBytes(),
-                       compiler::target::kWordSize);
+    const intptr_t size = Utils::RoundUp(
+        marshaller.Location(ffi::kResultIndex).payload_type().SizeInBytes(),
+        compiler::target::kWordSize);
     catch_body += IntConstant(size);
     catch_body +=
         AllocateTypedData(TokenPosition::kNoSource, kTypedDataUint8ArrayCid);
     catch_body += WrapTypedDataBaseInCompound(
-        AbstractType::Handle(Z, marshaller.CType(compiler::ffi::kResultIndex)));
-    catch_body += FfiCallbackConvertCompoundReturnToNative(
-        marshaller, compiler::ffi::kResultIndex);
+        AbstractType::Handle(Z, marshaller.CType(ffi::kResultIndex)));
+    catch_body +=
+        FfiCallbackConvertCompoundReturnToNative(marshaller, ffi::kResultIndex);
 
   } else {
     catch_body += Constant(
         Instance::ZoneHandle(Z, function.FfiCallbackExceptionalReturn()));
-    catch_body +=
-        FfiConvertPrimitiveToNative(marshaller, compiler::ffi::kResultIndex);
+    catch_body += FfiConvertPrimitiveToNative(marshaller, ffi::kResultIndex);
   }
 
   catch_body += NativeReturn(marshaller);
@@ -5886,7 +5879,7 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfAsyncFfiCallback(
     const Function& function) {
   const char* error = nullptr;
   const auto marshaller_ptr =
-      compiler::ffi::CallbackMarshaller::FromFunction(Z, function, &error);
+      ffi::CallbackMarshaller::FromFunction(Z, function, &error);
   // AbiSpecific integers can be incomplete causing us to not know the calling
   // convention. However, this is caught fromFunction in both JIT/AOT.
   RELEASE_ASSERT(error == nullptr);
@@ -5895,7 +5888,7 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfAsyncFfiCallback(
 
   // Currently all async FFI callbacks return void. This is enforced by the
   // frontend.
-  ASSERT(marshaller.IsVoid(compiler::ffi::kResultIndex));
+  ASSERT(marshaller.IsVoid(ffi::kResultIndex));
 
   graph_entry_ =
       new (Z) GraphEntryInstr(*parsed_function_, Compiler::kNoOSRDeoptId);
@@ -5931,7 +5924,7 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfAsyncFfiCallback(
   body += Call1ArgStub(TokenPosition::kNoSource,
                        Call1ArgStubInstr::StubId::kFfiAsyncCallbackSend);
 
-  body += FfiConvertPrimitiveToNative(marshaller, compiler::ffi::kResultIndex);
+  body += FfiConvertPrimitiveToNative(marshaller, ffi::kResultIndex);
   ASSERT_EQUAL(marshaller.NumReturnDefinitions(), 1);
   body += NativeReturn(marshaller);
 
@@ -5946,8 +5939,7 @@ FlowGraph* FlowGraphBuilder::BuildGraphOfAsyncFfiCallback(
   // This catch indicates there's been some sort of error, but async callbacks
   // are fire-and-forget, and we don't guarantee delivery.
   catch_body += NullConstant();
-  catch_body +=
-      FfiConvertPrimitiveToNative(marshaller, compiler::ffi::kResultIndex);
+  catch_body += FfiConvertPrimitiveToNative(marshaller, ffi::kResultIndex);
   ASSERT_EQUAL(marshaller.NumReturnDefinitions(), 1);
   catch_body += NativeReturn(marshaller);
   --catch_depth_;

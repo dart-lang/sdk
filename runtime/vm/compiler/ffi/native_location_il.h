@@ -11,7 +11,7 @@
 
 #include "vm/compiler/assembler/assembler.h"
 #include "vm/compiler/backend/locations.h"
-#include "vm/compiler/ffi/native_location.h"
+#include "vm/ffi/native_location.h"
 
 namespace dart {
 
@@ -23,21 +23,22 @@ namespace ffi {
 
 bool LocationCanBeExpressed(Location loc, Representation rep);
 
-NativeLocation& NativeLocationFromLocation(Zone* zone,
-                                           Location loc,
-                                           Representation rep);
+dart::ffi::NativeLocation& NativeLocationFromLocation(Zone* zone,
+                                                      Location loc,
+                                                      Representation rep);
 
-NativeLocation& NativeLocationFromPairLocation(Zone* zone,
-                                               Location pair_loc,
-                                               Representation pair_rep,
-                                               intptr_t index);
+dart::ffi::NativeLocation& NativeLocationFromPairLocation(
+    Zone* zone,
+    Location pair_loc,
+    Representation pair_rep,
+    intptr_t index);
 
 // The location of IL for a native location that is expressible as one.
-Location AsLocation(const NativeLocation& loc);
+Location AsLocation(const dart::ffi::NativeLocation& loc);
 
 // Return a memory operand for stack slot locations.
 compiler::Address NativeLocationToStackSlotAddress(
-    const NativeStackLocation& loc);
+    const dart::ffi::NativeStackLocation& loc);
 
 }  // namespace ffi
 

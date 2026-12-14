@@ -2,12 +2,11 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/unit_test.h"
+#include "vm/ffi/unit_test.h"
 
-#include "vm/compiler/ffi/native_location.h"
+#include "vm/ffi/native_location.h"
 
 namespace dart {
-namespace compiler {
 namespace ffi {
 
 UNIT_TEST_CASE_WITH_ZONE(NativeStackLocation) {
@@ -81,5 +80,4 @@ UNIT_TEST_CASE_WITH_ZONE(NativeStackLocation_Equals) {
 }
 
 }  // namespace ffi
-}  // namespace compiler
 }  // namespace dart

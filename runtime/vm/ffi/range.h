@@ -2,16 +2,14 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_RANGE_H_
-#define RUNTIME_VM_COMPILER_FFI_RANGE_H_
+#ifndef RUNTIME_VM_FFI_RANGE_H_
+#define RUNTIME_VM_FFI_RANGE_H_
 
 #include "platform/assert.h"
 #include "platform/utils.h"
 #include "vm/allocation.h"
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -90,8 +88,6 @@ class Range {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_RANGE_H_
+#endif  // RUNTIME_VM_FFI_RANGE_H_

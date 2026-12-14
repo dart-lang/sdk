@@ -2,16 +2,16 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/unit_test_custom_zone.h"
+#include "vm/ffi/unit_test_custom_zone.h"
 
 #include "vm/compiler/runtime_api.h"
 
 // Directly compile cc files into the custom zone, so that we do not get linker
 // errors from object files compiled against the DartVM Zone.
-#include "vm/compiler/ffi/native_calling_convention.cc"  // NOLINT
-#include "vm/compiler/ffi/native_location.cc"            // NOLINT
-#include "vm/compiler/ffi/native_type.cc"                // NOLINT
-#include "vm/zone_text_buffer.cc"                        // NOLINT
+#include "vm/ffi/native_calling_convention.cc"  // NOLINT
+#include "vm/ffi/native_location.cc"            // NOLINT
+#include "vm/ffi/native_type.cc"                // NOLINT
+#include "vm/zone_text_buffer.cc"               // NOLINT
 
 namespace dart {
 

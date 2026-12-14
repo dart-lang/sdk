@@ -2,14 +2,14 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/native_type.h"
+#include "vm/ffi/native_type.h"
 
 #include "platform/assert.h"
 #include "platform/globals.h"
 #include "vm/class_id.h"
-#include "vm/compiler/ffi/abi.h"
 #include "vm/compiler/runtime_api.h"
 #include "vm/constants.h"
+#include "vm/ffi/abi.h"
 #include "vm/zone_text_buffer.h"
 
 #if !defined(FFI_UNIT_TESTS)
@@ -17,8 +17,6 @@
 #endif
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -824,7 +822,7 @@ intptr_t NativeCompoundType::PrimitivePairMembers(
   return offset_in_members;
 }
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 bool NativePrimitiveType::ContainsOnlyFloats(Range range) const {
   const auto this_range = Range::StartAndEnd(0, SizeInBytes());
   ASSERT(this_range.Contains(range));
@@ -940,7 +938,7 @@ intptr_t NativeCompoundType::NumberOfWordSizeChunksNotOnlyFloat() const {
       compiler::target::kWordSize;
   return total_chunks - NumberOfWordSizeChunksOnlyFloat();
 }
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
 bool NativePrimitiveType::ContainsUnalignedMembers(intptr_t offset) const {
   return offset % AlignmentInBytesField() != 0;
@@ -1039,7 +1037,5 @@ const NativeType& NativeType::WidenTo8Bytes(Zone* zone) const {
 }
 
 }  // namespace ffi
-
-}  // namespace compiler
 
 }  // namespace dart

@@ -2,24 +2,18 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_NATIVE_LOCATION_H_
-#define RUNTIME_VM_COMPILER_FFI_NATIVE_LOCATION_H_
-
-#if defined(DART_PRECOMPILED_RUNTIME)
-#error "AOT runtime should not use compiler sources (including header files)"
-#endif  // defined(DART_PRECOMPILED_RUNTIME)
+#ifndef RUNTIME_VM_FFI_NATIVE_LOCATION_H_
+#define RUNTIME_VM_FFI_NATIVE_LOCATION_H_
 
 #include "platform/assert.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/compiler/runtime_api.h"
 #include "vm/constants.h"
+#include "vm/ffi/native_type.h"
 #include "vm/growable_array.h"
 
 namespace dart {
 
 class BaseTextBuffer;
-
-namespace compiler {
 
 namespace ffi {
 
@@ -460,8 +454,6 @@ class BothNativeLocations : public NativeLocation {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_NATIVE_LOCATION_H_
+#endif  // RUNTIME_VM_FFI_NATIVE_LOCATION_H_

@@ -11,13 +11,13 @@
 #include "vm/compiler/backend/il_printer.h"
 #include "vm/compiler/backend/locations.h"
 #include "vm/compiler/backend/parallel_move_resolver.h"
-#include "vm/compiler/ffi/native_location.h"
 #include "vm/compiler/ffi/native_location_il.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/cpu.h"
 #include "vm/dart_entry.h"
 #include "vm/deopt_instructions.h"
 #include "vm/dispatch_table.h"
+#include "vm/ffi/native_location.h"
 #include "vm/instructions.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
@@ -811,8 +811,8 @@ void FlowGraphCompiler::EmitMove(Location destination,
 }
 
 void FlowGraphCompiler::EmitNativeMoveArchitecture(
-    const compiler::ffi::NativeLocation& destination,
-    const compiler::ffi::NativeLocation& source) {
+    const ffi::NativeLocation& destination,
+    const ffi::NativeLocation& source) {
   const auto& src_type = source.payload_type();
   const auto& dst_type = destination.payload_type();
   ASSERT(src_type.IsSigned() == dst_type.IsSigned());
@@ -837,36 +837,36 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
         return;
       } else {
         switch (src_type.AsPrimitive().representation()) {
-          case compiler::ffi::kInt8:  // Sign extend operand.
+          case ffi::kInt8:  // Sign extend operand.
             __ movsxb(dst_reg, src_reg);
             return;
-          case compiler::ffi::kInt16:
+          case ffi::kInt16:
             __ movsxw(dst_reg, src_reg);
             return;
-          case compiler::ffi::kInt32:
+          case ffi::kInt32:
             __ movsxd(dst_reg, src_reg);
             return;
-          case compiler::ffi::kInt24:
-          case compiler::ffi::kInt48:
-          case compiler::ffi::kInt40:
-          case compiler::ffi::kInt56:
+          case ffi::kInt24:
+          case ffi::kInt48:
+          case ffi::kInt40:
+          case ffi::kInt56:
             __ MoveRegister(dst_reg, src_reg);
             __ shlq(dst_reg, compiler::Immediate(64 - src_size * kBitsPerByte));
             __ sarq(dst_reg, compiler::Immediate(64 - src_size * kBitsPerByte));
             return;
-          case compiler::ffi::kUint8:  // Zero extend operand.
+          case ffi::kUint8:  // Zero extend operand.
             __ movzxb(dst_reg, src_reg);
             return;
-          case compiler::ffi::kUint16:
+          case ffi::kUint16:
             __ movzxw(dst_reg, src_reg);
             return;
-          case compiler::ffi::kUint32:
+          case ffi::kUint32:
             __ movl(dst_reg, src_reg);
             return;
-          case compiler::ffi::kUint24:
-          case compiler::ffi::kUint40:
-          case compiler::ffi::kUint48:
-          case compiler::ffi::kUint56:
+          case ffi::kUint24:
+          case ffi::kUint40:
+          case ffi::kUint48:
+          case ffi::kUint56:
             __ MoveRegister(dst_reg, src_reg);
             __ shlq(dst_reg, compiler::Immediate(64 - src_size * kBitsPerByte));
             __ shrq(dst_reg, compiler::Immediate(64 - src_size * kBitsPerByte));
@@ -994,70 +994,70 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
 void FlowGraphCompiler::EmitNativeLoad(Register dst,
                                        Register base,
                                        intptr_t offset,
-                                       compiler::ffi::PrimitiveType type) {
+                                       ffi::PrimitiveType type) {
   switch (type) {
-    case compiler::ffi::kInt8:
+    case ffi::kInt8:
       __ LoadFromOffset(dst, base, offset, compiler::kByte);
       break;
-    case compiler::ffi::kUint8:
+    case ffi::kUint8:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedByte);
       break;
-    case compiler::ffi::kInt16:
+    case ffi::kInt16:
       __ LoadFromOffset(dst, base, offset, compiler::kTwoBytes);
       break;
-    case compiler::ffi::kUint16:
+    case ffi::kUint16:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedTwoBytes);
       break;
-    case compiler::ffi::kInt32:
+    case ffi::kInt32:
       __ LoadFromOffset(dst, base, offset, compiler::kFourBytes);
       break;
-    case compiler::ffi::kUint32:
-    case compiler::ffi::kFloat:
+    case ffi::kUint32:
+    case ffi::kFloat:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       break;
-    case compiler::ffi::kInt64:
-    case compiler::ffi::kUint64:
-    case compiler::ffi::kDouble:
+    case ffi::kInt64:
+    case ffi::kUint64:
+    case ffi::kDouble:
       __ LoadFromOffset(dst, base, offset, compiler::kEightBytes);
       break;
 
-    case compiler::ffi::kInt24:
+    case ffi::kInt24:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedTwoBytes);
       __ LoadFromOffset(TMP, base, offset + 2, compiler::kByte);
       __ shlq(TMP, compiler::Immediate(16));
       __ orq(dst, TMP);
       break;
-    case compiler::ffi::kUint24:
+    case ffi::kUint24:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedTwoBytes);
       __ LoadFromOffset(TMP, base, offset + 2, compiler::kUnsignedByte);
       __ shlq(TMP, compiler::Immediate(16));
       __ orq(dst, TMP);
       break;
-    case compiler::ffi::kInt40:
+    case ffi::kInt40:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       __ LoadFromOffset(TMP, base, offset + 4, compiler::kByte);
       __ shlq(TMP, compiler::Immediate(32));
       __ orq(dst, TMP);
       break;
-    case compiler::ffi::kUint40:
+    case ffi::kUint40:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       __ LoadFromOffset(TMP, base, offset + 4, compiler::kUnsignedByte);
       __ shlq(TMP, compiler::Immediate(32));
       __ orq(dst, TMP);
       break;
-    case compiler::ffi::kInt48:
+    case ffi::kInt48:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       __ LoadFromOffset(TMP, base, offset + 4, compiler::kTwoBytes);
       __ shlq(TMP, compiler::Immediate(32));
       __ orq(dst, TMP);
       break;
-    case compiler::ffi::kUint48:
+    case ffi::kUint48:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       __ LoadFromOffset(TMP, base, offset + 4, compiler::kUnsignedTwoBytes);
       __ shlq(TMP, compiler::Immediate(32));
       __ orq(dst, TMP);
       break;
-    case compiler::ffi::kInt56:
+    case ffi::kInt56:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       __ LoadFromOffset(TMP, base, offset + 4, compiler::kUnsignedTwoBytes);
       __ shlq(TMP, compiler::Immediate(32));
@@ -1066,7 +1066,7 @@ void FlowGraphCompiler::EmitNativeLoad(Register dst,
       __ shlq(TMP, compiler::Immediate(48));
       __ orq(dst, TMP);
       break;
-    case compiler::ffi::kUint56:
+    case ffi::kUint56:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       __ LoadFromOffset(TMP, base, offset + 4, compiler::kUnsignedTwoBytes);
       __ shlq(TMP, compiler::Immediate(32));

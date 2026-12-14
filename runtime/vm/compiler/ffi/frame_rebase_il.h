@@ -10,7 +10,7 @@
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
 
 #include "vm/compiler/backend/locations.h"
-#include "vm/compiler/ffi/frame_rebase.h"
+#include "vm/ffi/frame_rebase.h"
 
 namespace dart {
 
@@ -19,7 +19,7 @@ namespace compiler {
 namespace ffi {
 
 // Rebases a location of IL across the frame change described by [rebase].
-Location RebaseLocation(const FrameRebase& rebase, Location loc);
+Location RebaseLocation(const dart::ffi::FrameRebase& rebase, Location loc);
 
 }  // namespace ffi
 

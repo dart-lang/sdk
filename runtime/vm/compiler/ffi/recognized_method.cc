@@ -12,6 +12,8 @@ namespace compiler {
 
 namespace ffi {
 
+using dart::ffi::NativeType;
+
 classid_t ElementTypedDataCid(classid_t class_id) {
   switch (class_id) {
     case kFfiInt8Cid:
@@ -119,7 +121,7 @@ MethodRecognizer::Kind FfiLoad(const NativeType& native_type) {
   if (native_type.IsPrimitive()) {
     switch (native_type.AsPrimitive().representation()) {
 #define CASE(type)                                                             \
-  case k##type:                                                                \
+  case dart::ffi::k##type:                                                     \
     return MethodRecognizer::kFfiLoad##type;
       CLASS_LIST_FFI_NUMERIC_FIXED_SIZE(CASE)
 #undef CASE
@@ -134,7 +136,7 @@ MethodRecognizer::Kind FfiStore(const NativeType& native_type) {
   if (native_type.IsPrimitive()) {
     switch (native_type.AsPrimitive().representation()) {
 #define CASE(type)                                                             \
-  case k##type:                                                                \
+  case dart::ffi::k##type:                                                     \
     return MethodRecognizer::kFfiStore##type;
       CLASS_LIST_FFI_NUMERIC_FIXED_SIZE(CASE)
 #undef CASE

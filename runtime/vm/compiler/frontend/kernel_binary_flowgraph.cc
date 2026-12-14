@@ -5,12 +5,12 @@
 #include "vm/compiler/frontend/kernel_binary_flowgraph.h"
 
 #include "vm/closure_functions_cache.h"
-#include "vm/compiler/ffi/callback.h"
-#include "vm/compiler/ffi/marshaller.h"
 #include "vm/compiler/ffi/recognized_method.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"  // For dart::FlowGraphBuilder::SimpleInstanceOfType.
 #include "vm/compiler/frontend/prologue_builder.h"
 #include "vm/compiler/jit/compiler.h"
+#include "vm/ffi/callback.h"
+#include "vm/ffi/marshaller.h"
 #include "vm/kernel_binary.h"
 #include "vm/kernel_loader.h"
 #include "vm/object_store.h"
@@ -6073,7 +6073,7 @@ Fragment StreamingFlowGraphBuilder::BuildLoadStoreAbiSpecificInt(
   // AbiSpecificTypes can have an incomplete mapping.
   const char* error = nullptr;
   const auto* native_type =
-      compiler::ffi::NativeType::FromAbstractType(zone_, type_argument, &error);
+      ffi::NativeType::FromAbstractType(zone_, type_argument, &error);
   ReportIfNotNull(error);
 
   Fragment code;
@@ -6143,7 +6143,7 @@ Fragment StreamingFlowGraphBuilder::BuildFfiCall() {
 
   // AbiSpecificTypes can have an incomplete mapping.
   const char* error = nullptr;
-  compiler::ffi::NativeFunctionTypeFromFunctionType(Z, native_type, &error);
+  ffi::NativeFunctionTypeFromFunctionType(Z, native_type, &error);
   if (error != nullptr) {
     const auto& language_error = Error::Handle(
         LanguageError::New(String::Handle(String::New(error, Heap::kOld)),
@@ -6299,16 +6299,16 @@ Fragment StreamingFlowGraphBuilder::BuildFfiNativeCallbackFunction(
 
   // AbiSpecificTypes can have an incomplete mapping.
   const char* error = nullptr;
-  compiler::ffi::NativeFunctionTypeFromFunctionType(zone_, native_sig, &error);
+  ffi::NativeFunctionTypeFromFunctionType(zone_, native_sig, &error);
   ReportIfNotNull(error);
 
   const Function& result = Function::ZoneHandle(
-      Z, compiler::ffi::NativeCallbackFunction(native_sig, target,
-                                               exceptional_return, kind));
+      Z, ffi::NativeCallbackFunction(native_sig, target, exceptional_return,
+                                     kind));
 #if defined(SIMULATOR_FFI)
   if (FLAG_use_simulator && kind != FfiCallbackKind::kAsyncCallback) {
     const auto marshaller_ptr =
-        compiler::ffi::CallbackMarshaller::FromFunction(Z, result, &error);
+        ffi::CallbackMarshaller::FromFunction(Z, result, &error);
     if (error != nullptr || marshaller_ptr == nullptr ||
         !marshaller_ptr->IsSupportedOnSimulator()) {
       code += B->ThrowUnsupportedError(

@@ -2,19 +2,13 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_FRAME_REBASE_H_
-#define RUNTIME_VM_COMPILER_FFI_FRAME_REBASE_H_
+#ifndef RUNTIME_VM_FFI_FRAME_REBASE_H_
+#define RUNTIME_VM_FFI_FRAME_REBASE_H_
 
-#if defined(DART_PRECOMPILED_RUNTIME)
-#error "AOT runtime should not use compiler sources (including header files)"
-#endif  // defined(DART_PRECOMPILED_RUNTIME)
-
-#include "vm/compiler/ffi/native_location.h"
 #include "vm/compiler/runtime_api.h"
+#include "vm/ffi/native_location.h"
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -25,8 +19,8 @@ namespace ffi {
 // If the stack offset register matches 'old_base', it is changed to 'new_base'
 // and 'stack_delta_in_bytes' (# of bytes) is applied.
 //
-// This class can be used to rebase NativeLocations, and the free function
-// RebaseLocation in frame_rebase_il.h rebases Locations.
+// This class can be used to rebase NativeLocations. The compiler rebases its
+// Locations with RebaseLocation in vm/compiler/ffi/frame_rebase_il.h.
 class FrameRebase : public ValueObject {
  public:
   FrameRebase(Zone* zone,
@@ -53,8 +47,6 @@ class FrameRebase : public ValueObject {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_FRAME_REBASE_H_
+#endif  // RUNTIME_VM_FFI_FRAME_REBASE_H_

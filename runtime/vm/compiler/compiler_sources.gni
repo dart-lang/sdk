@@ -102,18 +102,10 @@ compiler_sources = [
   "compiler_timings.h",
   "ffi/callback.cc",
   "ffi/callback.h",
-  "ffi/frame_rebase.cc",
-  "ffi/frame_rebase.h",
   "ffi/frame_rebase_il.cc",
   "ffi/frame_rebase_il.h",
-  "ffi/marshaller.cc",
-  "ffi/marshaller.h",
   "ffi/marshaller_il.cc",
   "ffi/marshaller_il.h",
-  "ffi/native_calling_convention.cc",
-  "ffi/native_calling_convention.h",
-  "ffi/native_location.cc",
-  "ffi/native_location.h",
   "ffi/native_location_il.cc",
   "ffi/native_location_il.h",
   "ffi/native_type_il.cc",
@@ -191,7 +183,6 @@ compiler_sources_tests = [
   "backend/yield_position_test.cc",
   "cha_test.cc",
   "relocation_test.cc",
-  "ffi/native_type_vm_test.cc",
   "frontend/kernel_binary_flowgraph_test.cc",
   "write_barrier_elimination_test.cc",
 ]
@@ -216,12 +207,4 @@ disassembler_sources = [
   "assembler/disassembler_kbc.h",
   "assembler/disassembler_riscv.cc",
   "assembler/disassembler_x86.cc",
-]
-
-ffi_sources_tests = [
-  "ffi/native_calling_convention_test.cc",
-  "ffi/native_location_test.cc",
-  "ffi/native_type_test.cc",
-  "ffi/unit_test_custom_zone.cc",
-  "ffi/unit_test.cc",
 ]

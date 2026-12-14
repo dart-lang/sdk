@@ -16,6 +16,7 @@
 #include "vm/dart_entry.h"
 #include "vm/deopt_instructions.h"
 #include "vm/dispatch_table.h"
+#include "vm/ffi/native_location.h"
 #include "vm/instructions.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
@@ -874,8 +875,8 @@ static compiler::OperandSize BytesToOperandSize(intptr_t bytes) {
 }
 
 void FlowGraphCompiler::EmitNativeMoveArchitecture(
-    const compiler::ffi::NativeLocation& destination,
-    const compiler::ffi::NativeLocation& source) {
+    const ffi::NativeLocation& destination,
+    const ffi::NativeLocation& source) {
   const auto& src_payload_type = source.payload_type();
   const auto& dst_payload_type = destination.payload_type();
   const auto& src_container_type = source.container_type();
@@ -1008,35 +1009,35 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
 void FlowGraphCompiler::EmitNativeLoad(Register dst,
                                        Register base,
                                        intptr_t offset,
-                                       compiler::ffi::PrimitiveType type) {
+                                       ffi::PrimitiveType type) {
   switch (type) {
-    case compiler::ffi::kInt8:
+    case ffi::kInt8:
       __ LoadFromOffset(dst, base, offset, compiler::kByte);
       break;
-    case compiler::ffi::kUint8:
+    case ffi::kUint8:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedByte);
       break;
-    case compiler::ffi::kInt16:
+    case ffi::kInt16:
       __ LoadFromOffset(dst, base, offset, compiler::kTwoBytes);
       break;
-    case compiler::ffi::kUint16:
+    case ffi::kUint16:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedTwoBytes);
       break;
-    case compiler::ffi::kInt32:
+    case ffi::kInt32:
       __ LoadFromOffset(dst, base, offset, compiler::kFourBytes);
       break;
-    case compiler::ffi::kUint32:
-    case compiler::ffi::kFloat:
-    case compiler::ffi::kHalfDouble:
+    case ffi::kUint32:
+    case ffi::kFloat:
+    case ffi::kHalfDouble:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedFourBytes);
       break;
 
-    case compiler::ffi::kInt24:
+    case ffi::kInt24:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedTwoBytes);
       __ LoadFromOffset(TMP, base, offset + 2, compiler::kByte);
       __ orr(dst, dst, compiler::Operand(TMP, LSL, 16));
       break;
-    case compiler::ffi::kUint24:
+    case ffi::kUint24:
       __ LoadFromOffset(dst, base, offset, compiler::kUnsignedTwoBytes);
       __ LoadFromOffset(TMP, base, offset + 2, compiler::kUnsignedByte);
       __ orr(dst, dst, compiler::Operand(TMP, LSL, 16));

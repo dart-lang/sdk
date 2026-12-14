@@ -21,10 +21,10 @@
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
 #include "vm/compiler/assembler/assembler.h"
-#include "vm/compiler/ffi/callback.h"
-#include "vm/compiler/ffi/marshaller.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/compiler/jit/compiler.h"
+#include "vm/ffi/callback.h"
+#include "vm/ffi/marshaller.h"
+#include "vm/ffi/native_type.h"
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 namespace dart {
@@ -49,7 +49,7 @@ static FunctionPtr CreateFfiCallback(Zone* zone,
 
   // AbiSpecificTypes can have an incomplete mapping.
   const char* error = nullptr;
-  compiler::ffi::NativeFunctionTypeFromFunctionType(zone, native_sig, &error);
+  ffi::NativeFunctionTypeFromFunctionType(zone, native_sig, &error);
   if (error != nullptr) {
     const auto& language_error = Error::Handle(
         LanguageError::New(String::Handle(String::New(error, Heap::kOld)),
@@ -57,8 +57,8 @@ static FunctionPtr CreateFfiCallback(Zone* zone,
     Exceptions::PropagateError(language_error);
   }
 
-  return compiler::ffi::NativeCallbackFunction(native_sig, target,
-                                               exceptional_return, kind);
+  return ffi::NativeCallbackFunction(native_sig, target, exceptional_return,
+                                     kind);
 #else
   Exceptions::ThrowUnsupportedError(
       "This function should be handled on call site.");
@@ -166,8 +166,8 @@ DEFINE_NATIVE_ENTRY(Ffi_createNativeCallableIsolateLocal, 1, 3) {
 #if defined(SIMULATOR_FFI) && !defined(DART_PRECOMPILED_RUNTIME)
   if (FLAG_use_simulator) {
     const char* error = nullptr;
-    const auto marshaller_ptr = compiler::ffi::CallbackMarshaller::FromFunction(
-        zone, trampoline, &error);
+    const auto marshaller_ptr =
+        ffi::CallbackMarshaller::FromFunction(zone, trampoline, &error);
     if (error != nullptr || marshaller_ptr == nullptr ||
         !marshaller_ptr->IsSupportedOnSimulator()) {
       Exceptions::ThrowUnsupportedError("Not supported on this simulator.");
@@ -193,8 +193,8 @@ DEFINE_NATIVE_ENTRY(Ffi_createNativeCallableIsolateGroupBound, 1, 2) {
 #if defined(SIMULATOR_FFI) && !defined(DART_PRECOMPILED_RUNTIME)
   if (FLAG_use_simulator) {
     const char* error = nullptr;
-    const auto marshaller_ptr = compiler::ffi::CallbackMarshaller::FromFunction(
-        zone, trampoline, &error);
+    const auto marshaller_ptr =
+        ffi::CallbackMarshaller::FromFunction(zone, trampoline, &error);
     if (error != nullptr || marshaller_ptr == nullptr ||
         !marshaller_ptr->IsSupportedOnSimulator()) {
       Exceptions::ThrowUnsupportedError("Not supported on this simulator.");
@@ -243,7 +243,7 @@ static ObjectPtr LoadStoreAbiSpecificInt(Zone* zone,
   // AbiSpecificTypes can have an incomplete mapping.
   const char* error = nullptr;
   const auto* native_type =
-      compiler::ffi::NativeType::FromAbstractType(zone, type_argument, &error);
+      ffi::NativeType::FromAbstractType(zone, type_argument, &error);
   if (error != nullptr) {
     const auto& language_error = LanguageError::Handle(
         LanguageError::New(String::Handle(String::New(error, Heap::kOld)),
@@ -277,28 +277,28 @@ static ObjectPtr LoadStoreAbiSpecificInt(Zone* zone,
     if (is_load) {
       ASSERT(native_type->IsPrimitive());
       switch (native_type->AsPrimitive().representation()) {
-        case compiler::ffi::kInt8:
+        case ffi::kInt8:
           value = *reinterpret_cast<int8_t*>(addr);
           break;
-        case compiler::ffi::kInt16:
+        case ffi::kInt16:
           value = *reinterpret_cast<int16_t*>(addr);
           break;
-        case compiler::ffi::kInt32:
+        case ffi::kInt32:
           value = *reinterpret_cast<int32_t*>(addr);
           break;
-        case compiler::ffi::kInt64:
+        case ffi::kInt64:
           value = *reinterpret_cast<int64_t*>(addr);
           break;
-        case compiler::ffi::kUint8:
+        case ffi::kUint8:
           value = *reinterpret_cast<uint8_t*>(addr);
           break;
-        case compiler::ffi::kUint16:
+        case ffi::kUint16:
           value = *reinterpret_cast<uint16_t*>(addr);
           break;
-        case compiler::ffi::kUint32:
+        case ffi::kUint32:
           value = *reinterpret_cast<uint32_t*>(addr);
           break;
-        case compiler::ffi::kUint64:
+        case ffi::kUint64:
           value = *reinterpret_cast<uint64_t*>(addr);
           break;
         default:
@@ -307,28 +307,28 @@ static ObjectPtr LoadStoreAbiSpecificInt(Zone* zone,
     } else {
       ASSERT(native_type->IsPrimitive());
       switch (native_type->AsPrimitive().representation()) {
-        case compiler::ffi::kInt8:
+        case ffi::kInt8:
           *reinterpret_cast<int8_t*>(addr) = static_cast<int8_t>(value);
           break;
-        case compiler::ffi::kInt16:
+        case ffi::kInt16:
           *reinterpret_cast<int16_t*>(addr) = static_cast<int16_t>(value);
           break;
-        case compiler::ffi::kInt32:
+        case ffi::kInt32:
           *reinterpret_cast<int32_t*>(addr) = static_cast<int32_t>(value);
           break;
-        case compiler::ffi::kInt64:
+        case ffi::kInt64:
           *reinterpret_cast<int64_t*>(addr) = value;
           break;
-        case compiler::ffi::kUint8:
+        case ffi::kUint8:
           *reinterpret_cast<uint8_t*>(addr) = static_cast<uint8_t>(value);
           break;
-        case compiler::ffi::kUint16:
+        case ffi::kUint16:
           *reinterpret_cast<uint16_t*>(addr) = static_cast<uint16_t>(value);
           break;
-        case compiler::ffi::kUint32:
+        case ffi::kUint32:
           *reinterpret_cast<uint32_t*>(addr) = static_cast<uint32_t>(value);
           break;
-        case compiler::ffi::kUint64:
+        case ffi::kUint64:
           *reinterpret_cast<uint64_t*>(addr) = static_cast<uint64_t>(value);
           break;
         default:

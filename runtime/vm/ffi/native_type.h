@@ -2,8 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_NATIVE_TYPE_H_
-#define RUNTIME_VM_COMPILER_FFI_NATIVE_TYPE_H_
+#ifndef RUNTIME_VM_FFI_NATIVE_TYPE_H_
+#define RUNTIME_VM_FFI_NATIVE_TYPE_H_
 
 #include "platform/assert.h"
 #include "platform/globals.h"
@@ -11,8 +11,8 @@
 #include "vm/constants_base.h"
 #include "vm/growable_array.h"
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
-#include "vm/compiler/ffi/range.h"
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
+#include "vm/ffi/range.h"
 #endif
 #if !defined(FFI_UNIT_TESTS)
 #include "vm/object.h"
@@ -28,8 +28,6 @@
 namespace dart {
 
 class BaseTextBuffer;
-
-namespace compiler {
 
 namespace ffi {
 
@@ -95,12 +93,12 @@ class NativeType : public ZoneObject {
   // The alignment in bytes of this representation as member of a composite.
   virtual intptr_t AlignmentInBytesField() const = 0;
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
   // Returns true iff a range within this type contains only floats.
   //
   // Useful for determining whether struct is passed in FP registers on x64.
   virtual bool ContainsOnlyFloats(Range range) const = 0;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
   // True iff any members are misaligned recursively due to packing.
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const = 0;
@@ -217,9 +215,9 @@ class NativePrimitiveType : public NativeType {
   virtual intptr_t AlignmentInBytesStack(bool is_vararg = false) const;
   virtual intptr_t AlignmentInBytesField() const;
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
   virtual bool ContainsOnlyFloats(Range range) const;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const;
 
@@ -266,9 +264,9 @@ class NativeArrayType : public NativeType {
     return element_type_.AlignmentInBytesStack();
   }
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
   virtual bool ContainsOnlyFloats(Range range) const;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const;
 
@@ -330,7 +328,7 @@ class NativeCompoundType : public NativeType {
                        bool multi_line = false,
                        bool verbose = true) const;
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
   virtual bool ContainsOnlyFloats(Range range) const = 0;
 
   // Returns how many word-sized chunks _only_ contain floats.
@@ -342,7 +340,7 @@ class NativeCompoundType : public NativeType {
   //
   // Useful for determining whether struct is passed in FP registers on x64.
   intptr_t NumberOfWordSizeChunksNotOnlyFloat() const;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const = 0;
 
@@ -407,9 +405,9 @@ class NativeStructType : public NativeCompoundType {
     return alignment_stack_;
   }
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
   virtual bool ContainsOnlyFloats(Range range) const;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const;
 
@@ -451,9 +449,9 @@ class NativeUnionType : public NativeCompoundType {
       const NativeCompoundMembers& members,
       const char* name = nullptr);
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
   virtual bool ContainsOnlyFloats(Range range) const;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const;
 
@@ -507,8 +505,6 @@ class NativeFunctionType : public ZoneObject {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_NATIVE_TYPE_H_
+#endif  // RUNTIME_VM_FFI_NATIVE_TYPE_H_

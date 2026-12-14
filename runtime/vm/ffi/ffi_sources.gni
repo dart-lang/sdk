@@ -9,10 +9,31 @@ ffi_sources = [
   "native_assets.h",
 ]
 
-# FFI sources shared between JIT and AOT builds.
+# FFI sources shared between JIT and AOT builds. Apart from abi and
+# native_type, the AOT runtime only compiles them with dynamic modules.
 ffi_shared_sources = [
-  "../compiler/ffi/abi.cc",
-  "../compiler/ffi/abi.h",
-  "../compiler/ffi/native_type.cc",
-  "../compiler/ffi/native_type.h",
+  "abi.cc",
+  "abi.h",
+  "callback.cc",
+  "callback.h",
+  "frame_rebase.cc",
+  "frame_rebase.h",
+  "marshaller.cc",
+  "marshaller.h",
+  "native_calling_convention.cc",
+  "native_calling_convention.h",
+  "native_location.cc",
+  "native_location.h",
+  "native_type.cc",
+  "native_type.h",
+  "range.h",
+]
+
+# Sources of the FFI unit tests, which run without the rest of the VM.
+ffi_sources_tests = [
+  "native_calling_convention_test.cc",
+  "native_location_test.cc",
+  "native_type_test.cc",
+  "unit_test_custom_zone.cc",
+  "unit_test.cc",
 ]

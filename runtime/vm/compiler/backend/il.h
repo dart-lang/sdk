@@ -22,13 +22,13 @@
 #include "vm/compiler/backend/slot.h"
 #include "vm/compiler/compiler_pass.h"
 #include "vm/compiler/compiler_state.h"
-#include "vm/compiler/ffi/marshaller.h"
 #include "vm/compiler/ffi/marshaller_il.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
-#include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/compiler/method_recognizer.h"
 #include "vm/dart_entry.h"
+#include "vm/ffi/marshaller.h"
+#include "vm/ffi/native_calling_convention.h"
+#include "vm/ffi/native_location.h"
+#include "vm/ffi/native_type.h"
 #include "vm/flags.h"
 #include "vm/growable_array.h"
 #include "vm/native_entry.h"
@@ -2304,7 +2304,7 @@ class NativeEntryInstr : public FunctionEntryInstr {
   static constexpr intptr_t kVMTagOffsetFromFp =
       5 * compiler::target::kWordSize;
 
-  NativeEntryInstr(const compiler::ffi::CallbackMarshaller& marshaller,
+  NativeEntryInstr(const ffi::CallbackMarshaller& marshaller,
                    GraphEntryInstr* graph_entry,
                    intptr_t block_id,
                    intptr_t try_index,
@@ -2316,7 +2316,7 @@ class NativeEntryInstr : public FunctionEntryInstr {
 
   PRINT_BLOCK_HEADER_TO_SUPPORT
 
-#define FIELD_LIST(F) F(const compiler::ffi::CallbackMarshaller&, marshaller_)
+#define FIELD_LIST(F) F(const ffi::CallbackMarshaller&, marshaller_)
 
   DECLARE_INSTRUCTION_SERIALIZABLE_FIELDS(NativeEntryInstr,
                                           FunctionEntryInstr,
@@ -2326,7 +2326,7 @@ class NativeEntryInstr : public FunctionEntryInstr {
  private:
   void SaveArguments(FlowGraphCompiler* compiler) const;
   void SaveArgument(FlowGraphCompiler* compiler,
-                    const compiler::ffi::NativeLocation& loc) const;
+                    const ffi::NativeLocation& loc) const;
 };
 
 // Represents an OSR entrypoint to a function.
@@ -3117,7 +3117,7 @@ class ParameterInstr : public TemplateDefinition<0, NoThrow> {
 // TOOD(33549): Unify with ParameterInstr.
 class NativeParameterInstr : public TemplateDefinition<0, NoThrow> {
  public:
-  NativeParameterInstr(const compiler::ffi::CallbackMarshaller& marshaller,
+  NativeParameterInstr(const ffi::CallbackMarshaller& marshaller,
                        intptr_t def_index)
       : marshaller_(marshaller), def_index_(def_index) {}
 
@@ -3140,7 +3140,7 @@ class NativeParameterInstr : public TemplateDefinition<0, NoThrow> {
   PRINT_OPERANDS_TO_SUPPORT
 
 #define FIELD_LIST(F)                                                          \
-  F(const compiler::ffi::CallbackMarshaller&, marshaller_)                     \
+  F(const ffi::CallbackMarshaller&, marshaller_)                               \
   F(const intptr_t, def_index_)
 
   DECLARE_INSTRUCTION_SERIALIZABLE_FIELDS(NativeParameterInstr,
@@ -3649,8 +3649,7 @@ class DartReturnInstr : public ReturnBaseInstr {
 // Represents a return from a Dart function into native code.
 class NativeReturnInstr : public ReturnBaseInstr {
  public:
-  NativeReturnInstr(Value* value,
-                    const compiler::ffi::CallbackMarshaller& marshaller)
+  NativeReturnInstr(Value* value, const ffi::CallbackMarshaller& marshaller)
       : ReturnBaseInstr(), marshaller_(marshaller) {
     SetInputAt(0, value);
     inputs_[1] = nullptr;
@@ -3658,7 +3657,7 @@ class NativeReturnInstr : public ReturnBaseInstr {
 
   NativeReturnInstr(Value* typed_data_base,
                     Value* offset,
-                    const compiler::ffi::CallbackMarshaller& marshaller)
+                    const ffi::CallbackMarshaller& marshaller)
       : ReturnBaseInstr(), marshaller_(marshaller) {
     SetInputAt(0, typed_data_base);
     SetInputAt(1, offset);
@@ -3670,8 +3669,7 @@ class NativeReturnInstr : public ReturnBaseInstr {
 
   virtual Representation RequiredInputRepresentation(intptr_t idx) const {
     if (idx == 0) {
-      return compiler::ffi::RepInFfiCall(marshaller_,
-                                         compiler::ffi::kResultIndex);
+      return compiler::ffi::RepInFfiCall(marshaller_, ffi::kResultIndex);
     } else {
       ASSERT_EQUAL(idx, 1);
       ASSERT_EQUAL(InputCount(), 2);
@@ -3697,7 +3695,7 @@ class NativeReturnInstr : public ReturnBaseInstr {
 
   virtual Value* InputAt(intptr_t i) const { return inputs_[i]; }
 
-#define FIELD_LIST(F) F(const compiler::ffi::CallbackMarshaller&, marshaller_)
+#define FIELD_LIST(F) F(const ffi::CallbackMarshaller&, marshaller_)
 
   DECLARE_INSTRUCTION_SERIALIZABLE_FIELDS(NativeReturnInstr,
                                           ReturnBaseInstr,
@@ -6142,7 +6140,7 @@ class NativeCallInstr : public TemplateDartCall<0> {
 class FfiCallInstr : public VariadicDefinition {
  public:
   FfiCallInstr(intptr_t deopt_id,
-               const compiler::ffi::CallMarshaller& marshaller,
+               const ffi::CallMarshaller& marshaller,
                bool is_leaf,
                InputsArray&& inputs)
       : VariadicDefinition(std::move(inputs), deopt_id),
@@ -6208,7 +6206,7 @@ class FfiCallInstr : public VariadicDefinition {
   }
 
   static intptr_t InputCountForMarshaller(
-      const compiler::ffi::CallMarshaller& marshaller) {
+      const ffi::CallMarshaller& marshaller) {
     return marshaller.NumArgumentDefinitions() + 1 +
            (marshaller.ReturnsCompound() ? 1 : 0);
   }
@@ -6216,7 +6214,7 @@ class FfiCallInstr : public VariadicDefinition {
   PRINT_OPERANDS_TO_SUPPORT
 
 #define FIELD_LIST(F)                                                          \
-  F(const compiler::ffi::CallMarshaller&, marshaller_)                         \
+  F(const ffi::CallMarshaller&, marshaller_)                                   \
   F(bool, is_leaf_)
 
   DECLARE_INSTRUCTION_SERIALIZABLE_FIELDS(FfiCallInstr,
@@ -6316,14 +6314,14 @@ class LeafRuntimeCallInstr : public VariadicDefinition {
   LeafRuntimeCallInstr(
       Representation return_representation,
       const ZoneGrowableArray<Representation>& argument_representations,
-      const compiler::ffi::NativeCallingConvention& native_calling_convention,
+      const ffi::NativeCallingConvention& native_calling_convention,
       InputsArray&& inputs);
 
   // Serialized in the custom serializer.
   const Representation return_representation_;
   const ZoneGrowableArray<Representation>& argument_representations_;
   // Not serialized.
-  const compiler::ffi::NativeCallingConvention& native_calling_convention_;
+  const ffi::NativeCallingConvention& native_calling_convention_;
   DISALLOW_COPY_AND_ASSIGN(LeafRuntimeCallInstr);
 };
 

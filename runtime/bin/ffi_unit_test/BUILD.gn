@@ -3,7 +3,7 @@
 # BSD-style license that can be found in the LICENSE file.
 
 import("../../platform/platform_sources.gni")
-import("../../vm/compiler/compiler_sources.gni")
+import("../../vm/ffi/ffi_sources.gni")
 import("../../vm/vm_sources.gni")
 
 template("build_run_ffi_unit_tests") {
@@ -26,7 +26,7 @@ template("build_run_ffi_unit_tests") {
     ]
 
     constants = rebase_path(constants_sources, ".", "../../vm")
-    ffi_tests = rebase_path(ffi_sources_tests, ".", "../../vm/compiler")
+    ffi_tests = rebase_path(ffi_sources_tests, ".", "../../vm/ffi")
     platform = rebase_path(platform_sources, ".", "../../platform")
 
     sources = [ "run_ffi_unit_tests.cc" ] + constants + ffi_tests + platform

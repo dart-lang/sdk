@@ -2,14 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_ABI_H_
-#define RUNTIME_VM_COMPILER_FFI_ABI_H_
+#ifndef RUNTIME_VM_FFI_ABI_H_
+#define RUNTIME_VM_FFI_ABI_H_
 
 #include <platform/globals.h>
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -47,7 +45,7 @@ enum class Abi {
 const int64_t num_abis = static_cast<int64_t>(Abi::kWindowsX64) + 1;
 
 // We use the integer values of this enum in
-// - runtime/vm/compiler/ffi/native_type.cc
+// - runtime/vm/ffi/native_type.cc
 // - runtime/vm/compiler/frontend/kernel_to_il.cc
 static_assert(static_cast<int64_t>(Abi::kAndroidArm) == 0,
               "Enum value unexpected.");
@@ -62,8 +60,6 @@ extern const char* target_abi_name;
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_ABI_H_
+#endif  // RUNTIME_VM_FFI_ABI_H_

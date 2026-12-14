@@ -205,7 +205,8 @@ In order to be able to work on the VM implementation of Dart FFI, you first need
 
 ## Implementation files
 
-- `runtime/vm/compiler/ffi/`: relatively self-contained files for the FFI. For example the logic for which registers of the CPU arguments must be passed in calls to C.
+- `runtime/vm/ffi/`: relatively self-contained files for the FFI, also used by the runtime. For example the logic for which registers of the CPU arguments must be passed in calls to C.
+- `runtime/vm/compiler/ffi/`: the parts of the FFI specific to the compiler, such as the conversions to the IL types `Representation` and `Location`.
 - `runtime/vm/compiler/frontend/kernel_to_il.cc`: Contains most of the IL generation.
 - `runtime/vm/compiler/backend/il(.*).cc`: Contains most of the machine code generation.
 
@@ -214,7 +215,7 @@ In order to be able to work on the VM implementation of Dart FFI, you first need
 
 Unit tests
 
-- `runtime/bin/ffi_unit_test/run_ffi_unit_tests.cc` and `runtime/vm/compiler/ffi/(.*)_test.cc` contains unit tests for some parts of the FFI. Run (and update) with `$ tools/build.py -mrelease run_ffi_unit_tests && tools/test.py -mrelease --vm-options=--update ffi_unit`.
+- `runtime/bin/ffi_unit_test/run_ffi_unit_tests.cc` and `runtime/vm/ffi/(.*)_test.cc` contains unit tests for some parts of the FFI. Run (and update) with `$ tools/build.py -mrelease run_ffi_unit_tests && tools/test.py -mrelease --vm-options=--update ffi_unit`.
 
 Integration tests
 

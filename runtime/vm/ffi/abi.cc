@@ -2,14 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/abi.h"
+#include "vm/ffi/abi.h"
 
 #include "platform/globals.h"
 #include "vm/constants.h"
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -95,7 +93,5 @@ const char* target_abi_name =
     kTargetOperatingSystemName "_" kTargetArchitectureName;
 
 }  // namespace ffi
-
-}  // namespace compiler
 
 }  // namespace dart

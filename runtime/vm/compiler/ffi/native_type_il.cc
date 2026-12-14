@@ -12,6 +12,13 @@ namespace compiler {
 
 namespace ffi {
 
+using enum dart::ffi::PrimitiveType;
+using dart::ffi::kAddress;
+using dart::ffi::NativeFunctionType;
+using dart::ffi::NativePrimitiveType;
+using dart::ffi::NativeType;
+using dart::ffi::PrimitiveType;
+
 bool IsExpressibleAsRepresentation(const NativeType& type) {
   if (!type.IsPrimitive()) return false;
   switch (type.AsPrimitive().representation()) {

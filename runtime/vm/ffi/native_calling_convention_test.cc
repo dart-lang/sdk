@@ -2,13 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/unit_test.h"
+#include "vm/ffi/unit_test.h"
 
 #include "platform/syslog.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
+#include "vm/ffi/native_calling_convention.h"
 
 namespace dart {
-namespace compiler {
 namespace ffi {
 
 const NativeCallingConvention& RunSignatureTest(
@@ -24,7 +23,7 @@ const NativeCallingConvention& RunSignatureTest(
   const int kFilePathLength = 100;
   char expectation_file_path[kFilePathLength];
   Utils::SNPrint(expectation_file_path, kFilePathLength,
-                 "runtime/vm/compiler/ffi/unit_tests/%s/%s_%s.expect", name,
+                 "runtime/vm/ffi/unit_tests/%s/%s_%s.expect", name,
                  kTargetArchitectureName, kOs);
 
   if (TestCaseBase::update_expectations) {
@@ -1047,5 +1046,4 @@ UNIT_TEST_CASE_WITH_ZONE(
 }
 
 }  // namespace ffi
-}  // namespace compiler
 }  // namespace dart

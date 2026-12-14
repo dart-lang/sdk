@@ -12,7 +12,7 @@
 #include "vm/compiler/backend/linearscan.h"
 #include "vm/compiler/backend/loops.h"
 #include "vm/compiler/backend/range_analysis.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
+#include "vm/ffi/native_calling_convention.h"
 #include "vm/globals.h"
 #include "vm/os.h"
 #include "vm/parser.h"
@@ -1514,7 +1514,7 @@ void NativeReturnInstr::PrintOperandsTo(BaseTextBuffer* f) const {
   }
 
   f->AddString(" (@");
-  marshaller_.Location(compiler::ffi::kResultIndex).PrintTo(f);
+  marshaller_.Location(ffi::kResultIndex).PrintTo(f);
   f->AddString(")");
 }
 

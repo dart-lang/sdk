@@ -1516,7 +1516,7 @@ void KernelLoader::FinishClassLoading(const Class& klass,
         Library::Handle(Z, super_class.library()).url() ==
             Symbols::DartFfi().ptr()) {
       const char* error = nullptr;
-      compiler::ffi::NativeType::FromAbstractType(
+      ffi::NativeType::FromAbstractType(
           Z, AbstractType::Handle(Z, klass.DeclarationType()), &error);
       if (error != nullptr) {
         H.ReportError("%s", error);

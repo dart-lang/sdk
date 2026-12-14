@@ -2,16 +2,18 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/marshaller.h"
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
+
+#include "vm/ffi/marshaller.h"
 
 #include "platform/assert.h"
 #include "platform/globals.h"
 #include "vm/class_id.h"
-#include "vm/compiler/ffi/frame_rebase.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
-#include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/exceptions.h"
+#include "vm/ffi/frame_rebase.h"
+#include "vm/ffi/native_calling_convention.h"
+#include "vm/ffi/native_location.h"
+#include "vm/ffi/native_type.h"
 #include "vm/ffi_callback_metadata.h"
 #include "vm/log.h"
 #include "vm/object_store.h"
@@ -21,8 +23,6 @@
 #include "vm/tagged_pointer.h"
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -548,13 +548,13 @@ BaseMarshaller::DefinitionKind CallbackMarshaller::KindOfDefinition(
 }
 
 bool CallMarshaller::ReturnsCompound() const {
-  return IsCompoundCType(compiler::ffi::kResultIndex);
+  return IsCompoundCType(ffi::kResultIndex);
 }
 
 intptr_t CallMarshaller::CompoundReturnSizeInBytes() const {
   ASSERT(ReturnsCompound());
   return Utils::RoundUp(
-      Location(compiler::ffi::kResultIndex).payload_type().SizeInBytes(),
+      Location(ffi::kResultIndex).payload_type().SizeInBytes(),
       compiler::target::kWordSize);
 }
 
@@ -585,7 +585,7 @@ intptr_t CallMarshaller::PassByPointerStackOffset(intptr_t arg_index) const {
   }
 
   // Then save space for the result.
-  const auto& result_location = Location(compiler::ffi::kResultIndex);
+  const auto& result_location = Location(ffi::kResultIndex);
   if (result_location.IsPointerToMemory()) {
     stack_offset += result_location.payload_type().SizeInBytes();
     stack_offset = Utils::RoundUp(stack_offset, compiler::target::kWordSize);
@@ -631,7 +631,8 @@ bool CallMarshaller::IsSupportedOnSimulator() const {
   }
   const auto& return_type = Location(kResultIndex).payload_type();
   if (!return_type.IsVoid() &&
-      (!return_type.IsInt() || return_type.SizeInBytes() > target::kWordSize)) {
+      (!return_type.IsInt() ||
+       return_type.SizeInBytes() > compiler::target::kWordSize)) {
     return false;
   }
   if (num_args() > 12) {
@@ -642,7 +643,8 @@ bool CallMarshaller::IsSupportedOnSimulator() const {
       return false;
     }
     const auto& arg_type = Location(i).payload_type();
-    if (!arg_type.IsInt() || arg_type.SizeInBytes() > target::kWordSize) {
+    if (!arg_type.IsInt() ||
+        arg_type.SizeInBytes() > compiler::target::kWordSize) {
       return false;
     }
   }
@@ -700,7 +702,7 @@ class CallbackArgumentTranslator : public ValueObject {
     if (arg.IsRegisters()) {
       argument_slots_required_ += arg.AsRegisters().num_regs();
     } else if (arg.IsFpuRegisters()) {
-      argument_slots_required_ += 8 / target::kWordSize;
+      argument_slots_required_ += 8 / compiler::target::kWordSize;
     } else if (arg.IsPointerToMemory()) {
       if (arg.AsPointerToMemory().pointer_location().IsRegisters()) {
         argument_slots_required_ += 1;
@@ -751,7 +753,7 @@ class CallbackArgumentTranslator : public ValueObject {
       const auto& result = *new (zone) NativeStackLocation(
           arg.payload_type(), arg.container_type(), SPREG,
           argument_slots_used_ * compiler::target::kWordSize);
-      argument_slots_used_ += 8 / target::kWordSize;
+      argument_slots_used_ += 8 / compiler::target::kWordSize;
       return result;
     }
 
@@ -863,7 +865,8 @@ bool CallbackMarshaller::IsSupportedOnSimulator() const {
   }
   const auto& return_type = Location(kResultIndex).payload_type();
   if (!return_type.IsVoid() &&
-      (!return_type.IsInt() || return_type.SizeInBytes() > target::kWordSize)) {
+      (!return_type.IsInt() ||
+       return_type.SizeInBytes() > compiler::target::kWordSize)) {
     return false;
   }
   if (num_args() > 8) {
@@ -874,7 +877,8 @@ bool CallbackMarshaller::IsSupportedOnSimulator() const {
       return false;
     }
     const auto& arg_type = Location(i).payload_type();
-    if (!arg_type.IsInt() || arg_type.SizeInBytes() > target::kWordSize) {
+    if (!arg_type.IsInt() ||
+        arg_type.SizeInBytes() > compiler::target::kWordSize) {
       return false;
     }
   }
@@ -886,6 +890,6 @@ bool CallbackMarshaller::IsSupportedOnSimulator() const {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
+
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)

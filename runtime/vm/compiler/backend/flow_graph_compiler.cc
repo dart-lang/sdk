@@ -3260,10 +3260,9 @@ void FieldAccessErrorSlowPath::PushArgumentsForRuntimeCall(
   __ PushObject(Field::ZoneHandle(OriginalField()));
 }
 
-void FlowGraphCompiler::EmitNativeMove(
-    const compiler::ffi::NativeLocation& destination,
-    const compiler::ffi::NativeLocation& source,
-    TemporaryRegisterAllocator* temp) {
+void FlowGraphCompiler::EmitNativeMove(const ffi::NativeLocation& destination,
+                                       const ffi::NativeLocation& source,
+                                       TemporaryRegisterAllocator* temp) {
   if (destination.IsBoth()) {
     // Copy to both.
     const auto& both = destination.AsBoth();
@@ -3365,9 +3364,8 @@ void FlowGraphCompiler::EmitNativeMove(
     ASSERT(scratch != TMP);   // TMP is an argument register.
     ASSERT(scratch != TMP2);  // TMP2 is an argument register.
 #endif
-    const auto& intermediate =
-        *new (zone_) compiler::ffi::NativeRegistersLocation(
-            zone_, dst_payload_type, dst_container_type, scratch);
+    const auto& intermediate = *new (zone_) ffi::NativeRegistersLocation(
+        zone_, dst_payload_type, dst_container_type, scratch);
     EmitNativeMove(intermediate, source, temp);
     EmitNativeMove(destination, intermediate, temp);
     temp->ReleaseTemporary();
@@ -3390,11 +3388,10 @@ void FlowGraphCompiler::EmitNativeMove(
   EmitNativeMoveArchitecture(destination, source);
 }
 
-void FlowGraphCompiler::EmitMoveToNative(
-    const compiler::ffi::NativeLocation& dst,
-    Location src_loc,
-    Representation src_type,
-    TemporaryRegisterAllocator* temp) {
+void FlowGraphCompiler::EmitMoveToNative(const ffi::NativeLocation& dst,
+                                         Location src_loc,
+                                         Representation src_type,
+                                         TemporaryRegisterAllocator* temp) {
   if (src_loc.IsPairLocation()) {
     for (intptr_t i : {0, 1}) {
       const auto& src_split = compiler::ffi::NativeLocationFromPairLocation(
@@ -3406,8 +3403,7 @@ void FlowGraphCompiler::EmitMoveToNative(
         compiler::ffi::NativeLocationFromLocation(zone_, src_loc, src_type);
     // Deal with sign mismatch caused by lack of kUnboxedUint64 representation.
     if (src_type == kUnboxedInt64 &&
-        dst.container_type().AsPrimitive().representation() ==
-            compiler::ffi::kUint64) {
+        dst.container_type().AsPrimitive().representation() == ffi::kUint64) {
       EmitNativeMove(dst,
                      src.WithOtherNativeType(zone_, dst.container_type(),
                                              dst.container_type()),
@@ -3418,11 +3414,10 @@ void FlowGraphCompiler::EmitMoveToNative(
   }
 }
 
-void FlowGraphCompiler::EmitMoveFromNative(
-    Location dst_loc,
-    Representation dst_type,
-    const compiler::ffi::NativeLocation& src,
-    TemporaryRegisterAllocator* temp) {
+void FlowGraphCompiler::EmitMoveFromNative(Location dst_loc,
+                                           Representation dst_type,
+                                           const ffi::NativeLocation& src,
+                                           TemporaryRegisterAllocator* temp) {
   if (dst_loc.IsPairLocation()) {
     for (intptr_t i : {0, 1}) {
       const auto& dest_split = compiler::ffi::NativeLocationFromPairLocation(
@@ -3434,8 +3429,7 @@ void FlowGraphCompiler::EmitMoveFromNative(
         compiler::ffi::NativeLocationFromLocation(zone_, dst_loc, dst_type);
     // Deal with sign mismatch caused by lack of kUnboxedUint64 representation.
     if (dst_type == kUnboxedInt64 &&
-        src.container_type().AsPrimitive().representation() ==
-            compiler::ffi::kUint64) {
+        src.container_type().AsPrimitive().representation() == ffi::kUint64) {
       EmitNativeMove(dst.WithOtherNativeType(zone_, src.container_type(),
                                              src.container_type()),
                      src, temp);
@@ -3445,7 +3439,7 @@ void FlowGraphCompiler::EmitMoveFromNative(
   }
 }
 
-void FlowGraphCompiler::EmitMoveConst(const compiler::ffi::NativeLocation& dst,
+void FlowGraphCompiler::EmitMoveConst(const ffi::NativeLocation& dst,
                                       Location src,
                                       Representation src_type,
                                       TemporaryRegisterAllocator* temp) {

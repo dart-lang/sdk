@@ -10,7 +10,7 @@ namespace compiler {
 
 namespace ffi {
 
-Location RebaseLocation(const FrameRebase& rebase, Location loc) {
+Location RebaseLocation(const dart::ffi::FrameRebase& rebase, Location loc) {
   if (loc.IsPairLocation()) {
     return Location::Pair(RebaseLocation(rebase, loc.Component(0)),
                           RebaseLocation(rebase, loc.Component(1)));
