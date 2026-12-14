@@ -7850,7 +7850,7 @@ abstract final class ClassDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ClassDeclaration2Impl extends TopLevelDeclarationImpl
+final class ClassDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements ClassDeclaration2 {
   @generated
@@ -8691,7 +8691,7 @@ abstract final class ClassTypeAlias2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ClassTypeAlias2Impl extends TopLevelDeclarationImpl
+final class ClassTypeAlias2Impl extends InstanceDeclarationImpl
     implements ClassTypeAlias2 {
   @generated
   @override
@@ -17933,7 +17933,7 @@ abstract final class EnumDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class EnumDeclaration2Impl extends TopLevelDeclarationImpl
+final class EnumDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements EnumDeclaration2 {
   @generated
@@ -19820,7 +19820,7 @@ abstract final class ExtensionDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ExtensionDeclaration2Impl extends TopLevelDeclarationImpl
+final class ExtensionDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements ExtensionDeclaration2 {
   @generated
@@ -20999,7 +20999,7 @@ abstract final class ExtensionTypeDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ExtensionTypeDeclaration2Impl extends TopLevelDeclarationImpl
+final class ExtensionTypeDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements ExtensionTypeDeclaration2 {
   @generated
@@ -34209,6 +34209,20 @@ sealed class InstanceDeclarationBodyImpl extends AstNodeImpl
   NodeListImpl<MemberDeclarationImpl> get members;
 }
 
+sealed class InstanceDeclarationImpl extends TopLevelDeclarationImpl
+    implements InstanceDeclaration {
+  new({required super.comment, required super.metadata});
+
+  @override
+  InstanceDeclarationBodyImpl get body;
+
+  @override
+  InstanceFragmentImpl? get declaredFragment;
+
+  @override
+  TypeParameterListImpl? get typeParameters;
+}
+
 /// An expression or non-value form that can receive an instance operation.
 ///
 /// An ordinary expression supplies its value as the receiver. Non-value forms
@@ -41278,7 +41292,7 @@ abstract final class MixinDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class MixinDeclaration2Impl extends TopLevelDeclarationImpl
+final class MixinDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements MixinDeclaration2 {
   @generated

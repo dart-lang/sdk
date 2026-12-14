@@ -422,6 +422,10 @@ class GeneralizingAstVisitor<R> implements AstVisitor<R> {
       visitExpression(node);
 
   @experimental
+  R? visitInstanceDeclaration(InstanceDeclaration node) =>
+      visitTopLevelDeclaration(node);
+
+  @experimental
   R? visitInstanceDeclarationBody(InstanceDeclarationBody node) =>
       visitNode(node);
 

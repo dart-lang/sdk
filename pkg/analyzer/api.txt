@@ -3982,6 +3982,7 @@ package:analyzer/dart/ast/visitor.dart:
     visitIndexExpression (method: R? Function(IndexExpression))
     visitIndexExpression2 (method: R? Function(IndexExpression2), experimental)
     visitInstanceCreationExpression (method: R? Function(InstanceCreationExpression))
+    visitInstanceDeclaration (method: R? Function(InstanceDeclaration), experimental)
     visitInstanceDeclarationBody (method: R? Function(InstanceDeclarationBody), experimental)
     visitInstanceReceiver (method: R? Function(InstanceReceiver), experimental)
     visitIntegerLiteral (method: R? Function(IntegerLiteral))
