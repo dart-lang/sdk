@@ -740,6 +740,20 @@ class ObjectLayout {
     '_Float64x2': vmOffsets.Float64x2_InstanceSize,
     '_TypedListView': vmOffsets.TypedDataView_InstanceSize,
     '_ByteDataView': vmOffsets.TypedDataView_InstanceSize,
+    '_ExternalInt8Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalUint8Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalUint8ClampedArray': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalInt16Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalUint16Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalInt32Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalUint32Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalInt64Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalUint64Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalFloat32Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalFloat64Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalFloat32x4Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalInt32x4Array': vmOffsets.ExternalTypedData_InstanceSize,
+    '_ExternalFloat64x2Array': vmOffsets.ExternalTypedData_InstanceSize,
     // TODO: add other built-in classes from dart:typed_data
   };
 
