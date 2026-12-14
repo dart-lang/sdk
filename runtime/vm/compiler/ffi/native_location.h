@@ -15,10 +15,6 @@
 #include "vm/constants.h"
 #include "vm/growable_array.h"
 
-#if !defined(FFI_UNIT_TESTS)
-#include "vm/compiler/backend/locations.h"
-#endif
-
 namespace dart {
 
 class BaseTextBuffer;
@@ -62,17 +58,6 @@ class BothNativeLocations;
 // inequality cannot be used to determine disjointness.
 class NativeLocation : public ZoneObject {
  public:
-#if !defined(FFI_UNIT_TESTS)
-  static bool LocationCanBeExpressed(Location loc, Representation rep);
-  static NativeLocation& FromLocation(Zone* zone,
-                                      Location loc,
-                                      Representation rep);
-  static NativeLocation& FromPairLocation(Zone* zone,
-                                          Location loc,
-                                          Representation rep,
-                                          intptr_t index);
-#endif
-
   // The type of the data at this location.
   const NativeType& payload_type() const { return payload_type_; }
 
@@ -104,12 +89,6 @@ class NativeLocation : public ZoneObject {
   virtual bool IsBoth() const { return false; }
 
   virtual bool IsExpressibleAsLocation() const { return false; }
-#if !defined(FFI_UNIT_TESTS)
-  virtual Location AsLocation() const {
-    ASSERT(IsExpressibleAsLocation());
-    UNREACHABLE_THIS();
-  }
-#endif
 
   virtual void PrintTo(BaseTextBuffer* f) const;
   const char* ToCString(Zone* zone) const;
@@ -194,9 +173,6 @@ class NativeRegistersLocation : public NativeLocation {
   virtual bool IsExpressibleAsLocation() const {
     return num_regs() == 1 || num_regs() == 2;
   }
-#if !defined(FFI_UNIT_TESTS)
-  virtual Location AsLocation() const;
-#endif
   intptr_t num_regs() const { return regs_->length(); }
   Register reg_at(intptr_t index) const { return regs_->At(index); }
 
@@ -265,12 +241,6 @@ class NativeFpuRegistersLocation : public NativeLocation {
   virtual bool IsExpressibleAsLocation() const {
     return fpu_reg_kind_ == kQuadFpuReg;
   }
-#if !defined(FFI_UNIT_TESTS)
-  virtual Location AsLocation() const {
-    ASSERT(IsExpressibleAsLocation());
-    return Location::FpuRegisterLocation(fpu_reg());
-  }
-#endif
   FpuRegisterKind fpu_reg_kind() const { return fpu_reg_kind_; }
   FpuRegister fpu_reg() const {
     ASSERT(fpu_reg_kind_ == kQuadFpuReg);
@@ -329,18 +299,6 @@ class NativeStackLocation : public NativeLocation {
            (size_slots == 1 || size_slots == 2);
   }
 
-#if !defined(FFI_UNIT_TESTS)
-  virtual Location AsLocation() const;
-
-  // ConstantInstr expects DoubleStackSlot for doubles, even on 64-bit systems.
-  //
-  // So this return a wrong-sized Location on purpose.
-  Location AsDoubleStackSlotLocation() const {
-    ASSERT(compiler::target::kWordSize == 8);
-    return Location::DoubleStackSlot(offset_in_words(), base_register_);
-  }
-#endif
-
   virtual NativeStackLocation& Split(Zone* zone,
                                      intptr_t num_parts,
                                      intptr_t index) const;
@@ -356,12 +314,12 @@ class NativeStackLocation : public NativeLocation {
   Register base_register() const { return base_register_; }
   intptr_t offset_in_bytes() const { return offset_in_bytes_; }
 
- private:
   intptr_t offset_in_words() const {
     ASSERT(offset_in_bytes_ % compiler::target::kWordSize == 0);
     return offset_in_bytes_ / compiler::target::kWordSize;
   }
 
+ private:
   Register base_register_;
   intptr_t offset_in_bytes_;
 
@@ -499,12 +457,6 @@ class BothNativeLocations : public NativeLocation {
   const NativeLocation& location1_;
   DISALLOW_COPY_AND_ASSIGN(BothNativeLocations);
 };
-
-#if !defined(FFI_UNIT_TESTS)
-// Return a memory operand for stack slot locations.
-compiler::Address NativeLocationToStackSlotAddress(
-    const NativeStackLocation& loc);
-#endif
 
 }  // namespace ffi
 

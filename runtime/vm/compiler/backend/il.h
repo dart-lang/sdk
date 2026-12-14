@@ -23,6 +23,7 @@
 #include "vm/compiler/compiler_pass.h"
 #include "vm/compiler/compiler_state.h"
 #include "vm/compiler/ffi/marshaller.h"
+#include "vm/compiler/ffi/marshaller_il.h"
 #include "vm/compiler/ffi/native_calling_convention.h"
 #include "vm/compiler/ffi/native_location.h"
 #include "vm/compiler/ffi/native_type.h"
@@ -3123,7 +3124,7 @@ class NativeParameterInstr : public TemplateDefinition<0, NoThrow> {
   DECLARE_INSTRUCTION(NativeParameter)
 
   virtual Representation representation() const {
-    return marshaller_.RepInFfiCall(def_index_);
+    return compiler::ffi::RepInFfiCall(marshaller_, def_index_);
   }
 
   virtual bool MayCreateUnsafeUntaggedPointer() const {
@@ -3669,7 +3670,8 @@ class NativeReturnInstr : public ReturnBaseInstr {
 
   virtual Representation RequiredInputRepresentation(intptr_t idx) const {
     if (idx == 0) {
-      return marshaller_.RepInFfiCall(compiler::ffi::kResultIndex);
+      return compiler::ffi::RepInFfiCall(marshaller_,
+                                         compiler::ffi::kResultIndex);
     } else {
       ASSERT_EQUAL(idx, 1);
       ASSERT_EQUAL(InputCount(), 2);

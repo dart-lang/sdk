@@ -14,6 +14,8 @@
 #include "vm/compiler/backend/locations.h"
 #include "vm/compiler/backend/loops.h"
 #include "vm/compiler/cha.h"
+#include "vm/compiler/ffi/native_location_il.h"
+#include "vm/compiler/ffi/native_type_il.h"
 #include "vm/compiler/intrinsifier.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/dart_entry.h"
@@ -3395,13 +3397,13 @@ void FlowGraphCompiler::EmitMoveToNative(
     TemporaryRegisterAllocator* temp) {
   if (src_loc.IsPairLocation()) {
     for (intptr_t i : {0, 1}) {
-      const auto& src_split = compiler::ffi::NativeLocation::FromPairLocation(
+      const auto& src_split = compiler::ffi::NativeLocationFromPairLocation(
           zone_, src_loc, src_type, i);
       EmitNativeMove(dst.Split(zone_, 2, i), src_split, temp);
     }
   } else {
     const auto& src =
-        compiler::ffi::NativeLocation::FromLocation(zone_, src_loc, src_type);
+        compiler::ffi::NativeLocationFromLocation(zone_, src_loc, src_type);
     // Deal with sign mismatch caused by lack of kUnboxedUint64 representation.
     if (src_type == kUnboxedInt64 &&
         dst.container_type().AsPrimitive().representation() ==
@@ -3423,13 +3425,13 @@ void FlowGraphCompiler::EmitMoveFromNative(
     TemporaryRegisterAllocator* temp) {
   if (dst_loc.IsPairLocation()) {
     for (intptr_t i : {0, 1}) {
-      const auto& dest_split = compiler::ffi::NativeLocation::FromPairLocation(
+      const auto& dest_split = compiler::ffi::NativeLocationFromPairLocation(
           zone_, dst_loc, dst_type, i);
       EmitNativeMove(dest_split, src.Split(zone_, 2, i), temp);
     }
   } else {
     const auto& dst =
-        compiler::ffi::NativeLocation::FromLocation(zone_, dst_loc, dst_type);
+        compiler::ffi::NativeLocationFromLocation(zone_, dst_loc, dst_type);
     // Deal with sign mismatch caused by lack of kUnboxedUint64 representation.
     if (dst_type == kUnboxedInt64 &&
         src.container_type().AsPrimitive().representation() ==
@@ -3451,10 +3453,10 @@ void FlowGraphCompiler::EmitMoveConst(const compiler::ffi::NativeLocation& dst,
   const auto& dst_type = dst.payload_type();
   Register scratch = kNoRegister;
   if (dst.IsExpressibleAsLocation() &&
-      dst_type.IsExpressibleAsRepresentation() &&
-      dst_type.AsRepresentationOverApprox(zone_) == src_type) {
+      compiler::ffi::IsExpressibleAsRepresentation(dst_type) &&
+      compiler::ffi::AsRepresentationOverApprox(zone_, dst_type) == src_type) {
     // We can directly emit the const in the right place and representation.
-    const Location dst_loc = dst.AsLocation();
+    const Location dst_loc = compiler::ffi::AsLocation(dst);
     assembler()->Comment("dst.IsExpressibleAsLocation() %s",
                          dst_loc.ToCString());
     EmitMove(dst_loc, src, temp);
@@ -3477,20 +3479,19 @@ void FlowGraphCompiler::EmitMoveConst(const compiler::ffi::NativeLocation& dst,
 
     if (src.IsPairLocation()) {
       for (intptr_t i : {0, 1}) {
-        const Representation src_type_split =
-            compiler::ffi::NativeType::FromRepresentation(zone_, src_type)
-                .Split(zone_, i)
-                .AsRepresentation();
+        const Representation src_type_split = compiler::ffi::AsRepresentation(
+            compiler::ffi::NativeTypeFromRepresentation(zone_, src_type)
+                .Split(zone_, i));
         const auto& intermediate_native =
-            compiler::ffi::NativeLocation::FromLocation(zone_, intermediate,
-                                                        src_type_split);
+            compiler::ffi::NativeLocationFromLocation(zone_, intermediate,
+                                                      src_type_split);
         EmitMove(intermediate, src.AsPairLocation()->At(i), temp);
         EmitNativeMove(dst.Split(zone_, 2, i), intermediate_native, temp);
       }
     } else {
       const auto& intermediate_native =
-          compiler::ffi::NativeLocation::FromLocation(zone_, intermediate,
-                                                      src_type);
+          compiler::ffi::NativeLocationFromLocation(zone_, intermediate,
+                                                    src_type);
       EmitMove(intermediate, src, temp);
       EmitNativeMove(dst, intermediate_native, temp);
     }

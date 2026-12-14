@@ -12,6 +12,7 @@
 #include "vm/compiler/backend/il_printer.h"
 #include "vm/compiler/backend/locations.h"
 #include "vm/compiler/backend/parallel_move_resolver.h"
+#include "vm/compiler/ffi/native_location_il.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/cpu.h"
@@ -894,7 +895,8 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
       ASSERT(destination.IsStack());
       ASSERT(!sign_or_zero_extend);
       const auto& dst = destination.AsStack();
-      const auto dst_addr = NativeLocationToStackSlotAddress(dst);
+      const auto dst_addr =
+          compiler::ffi::NativeLocationToStackSlotAddress(dst);
       switch (destination.container_type().SizeInBytes()) {
         case 4:
           __ movl(dst_addr, src_reg);
@@ -929,7 +931,8 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
       ASSERT(destination.IsStack());
       ASSERT(src_type.IsFloat());
       const auto& dst = destination.AsStack();
-      const auto dst_addr = NativeLocationToStackSlotAddress(dst);
+      const auto dst_addr =
+          compiler::ffi::NativeLocationToStackSlotAddress(dst);
       switch (dst_size) {
         case 8:
           __ movsd(dst_addr, src.fpu_reg());
@@ -945,7 +948,7 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
   } else {
     ASSERT(source.IsStack());
     const auto& src = source.AsStack();
-    const auto src_addr = NativeLocationToStackSlotAddress(src);
+    const auto src_addr = compiler::ffi::NativeLocationToStackSlotAddress(src);
     if (destination.IsRegisters()) {
       const auto& dst = destination.AsRegisters();
       ASSERT(dst.num_regs() == 1);

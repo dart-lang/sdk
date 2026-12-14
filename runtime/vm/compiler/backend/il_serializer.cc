@@ -12,6 +12,8 @@
 #include "vm/compiler/backend/flow_graph.h"
 #include "vm/compiler/backend/il.h"
 #include "vm/compiler/backend/range_analysis.h"
+#include "vm/compiler/ffi/callback.h"
+#include "vm/compiler/ffi/native_type_il.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
@@ -2275,7 +2277,7 @@ LeafRuntimeCallInstr::LeafRuntimeCallInstr(FlowGraphDeserializer* d)
       native_calling_convention_(
           compiler::ffi::NativeCallingConvention::FromSignature(
               d->zone(),
-              *compiler::ffi::NativeFunctionType::FromRepresentations(
+              *compiler::ffi::NativeFunctionTypeFromRepresentations(
                   d->zone(),
                   return_representation_,
                   argument_representations_))) {}

@@ -18,9 +18,11 @@
 #include "vm/compiler/backend/range_analysis.h"
 #include "vm/compiler/ffi/abi.h"
 #include "vm/compiler/ffi/marshaller.h"
+#include "vm/compiler/ffi/marshaller_il.h"
 #include "vm/compiler/ffi/native_calling_convention.h"
 #include "vm/compiler/ffi/native_location.h"
 #include "vm/compiler/ffi/native_type.h"
+#include "vm/compiler/ffi/native_type_il.h"
 #include "vm/compiler/ffi/recognized_method.h"
 #include "vm/compiler/frontend/kernel_binary_flowgraph.h"
 #include "vm/compiler/frontend/kernel_translation_helper.h"
@@ -5062,11 +5064,13 @@ Fragment FlowGraphBuilder::FfiCallConvertCompoundArgumentToNative(
       if (loc.container_type().IsInt() && loc.payload_type().IsFloat()) {
         // IL can only pass integers to integer Locations, so pass as integer if
         // the Location requires it to be an integer.
-        representation = loc.container_type().AsRepresentationOverApprox(Z);
+        representation =
+            compiler::ffi::AsRepresentationOverApprox(Z, loc.container_type());
       } else {
         // Representations do not support 8 or 16 bit ints, over approximate to
         // 32 bits.
-        representation = loc.payload_type().AsRepresentationOverApprox(Z);
+        representation =
+            compiler::ffi::AsRepresentationOverApprox(Z, loc.payload_type());
       }
       intptr_t size = loc.payload_type().SizeInBytes();
       body += LoadTail(variable, size, offset_in_bytes, representation);
@@ -5134,11 +5138,13 @@ Fragment FlowGraphBuilder::FfiCallbackConvertCompoundArgumentToDart(
       if (loc.container_type().IsInt() && loc.payload_type().IsFloat()) {
         // IL can only pass integers to integer Locations, so pass as integer if
         // the Location requires it to be an integer.
-        representation = loc.container_type().AsRepresentationOverApprox(Z);
+        representation =
+            compiler::ffi::AsRepresentationOverApprox(Z, loc.container_type());
       } else {
         // Representations do not support 8 or 16 bit ints, over approximate to
         // 32 bits.
-        representation = loc.payload_type().AsRepresentationOverApprox(Z);
+        representation =
+            compiler::ffi::AsRepresentationOverApprox(Z, loc.payload_type());
       }
       body += LoadLocal(uint8_list);
       body += IntConstant(offset_in_bytes);
@@ -5155,7 +5161,7 @@ Fragment FlowGraphBuilder::FfiCallbackConvertCompoundArgumentToDart(
     body +=
         AllocateTypedData(TokenPosition::kNoSource, kTypedDataUint8ArrayCid);
     GrowableArray<Representation> representations;
-    marshaller.RepsInFfiCall(arg_index, &representations);
+    compiler::ffi::RepsInFfiCall(marshaller, arg_index, &representations);
     body += PopFromStackToTypedDataBase(definitions, representations);
   } else {
     ASSERT(marshaller.Location(arg_index).IsPointerToMemory());
@@ -5312,12 +5318,13 @@ Fragment FlowGraphBuilder::FfiConvertPrimitiveToDart(
     body += NullConstant();
   } else {
     if (marshaller.RequiresBitCast(arg_index)) {
-      body += BitCast(
-          marshaller.RepInFfiCall(marshaller.FirstDefinitionIndex(arg_index)),
-          marshaller.RepInDart(arg_index));
+      body +=
+          BitCast(compiler::ffi::RepInFfiCall(
+                      marshaller, marshaller.FirstDefinitionIndex(arg_index)),
+                  compiler::ffi::RepInDart(marshaller, arg_index));
     }
 
-    body += Box(marshaller.RepInDart(arg_index));
+    body += Box(compiler::ffi::RepInDart(marshaller, arg_index));
 
     if (marshaller.IsBool(arg_index)) {
       body += IntToBool();
@@ -5383,13 +5390,14 @@ Fragment FlowGraphBuilder::FfiConvertPrimitiveToNative(
       body += BoolToInt();
     }
 
-    body += UnboxTruncate(marshaller.RepInDart(arg_index));
+    body += UnboxTruncate(compiler::ffi::RepInDart(marshaller, arg_index));
   }
 
   if (marshaller.RequiresBitCast(arg_index)) {
-    body += BitCast(
-        marshaller.RepInDart(arg_index),
-        marshaller.RepInFfiCall(marshaller.FirstDefinitionIndex(arg_index)));
+    body +=
+        BitCast(compiler::ffi::RepInDart(marshaller, arg_index),
+                compiler::ffi::RepInFfiCall(
+                    marshaller, marshaller.FirstDefinitionIndex(arg_index)));
   }
 
   return body;

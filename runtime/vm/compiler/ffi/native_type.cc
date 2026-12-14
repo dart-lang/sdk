@@ -12,10 +12,6 @@
 #include "vm/constants.h"
 #include "vm/zone_text_buffer.h"
 
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-#include "vm/compiler/backend/locations.h"
-#endif  // !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-
 #if !defined(FFI_UNIT_TESTS)
 #include "vm/symbols.h"
 #endif
@@ -308,66 +304,6 @@ NativeUnionType& NativeUnionType::FromNativeMembers(
       NativeUnionType(members, name, size, alignment_field, alignment_stack);
 }
 
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-bool NativePrimitiveType::IsExpressibleAsRepresentation() const {
-  switch (representation_) {
-    case kInt24:
-    case kUint24:
-    case kInt40:
-    case kUint40:
-    case kInt48:
-    case kUint48:
-    case kInt56:
-    case kUint56:
-    case kHalfDouble:
-      return false;
-    case kInt8:
-    case kUint8:
-    case kInt16:
-    case kUint16:
-    case kInt32:
-    case kUint32:
-    case kInt64:
-    case kUint64:  // We don't actually have a kUnboxedUint64.
-    case kFloat:
-    case kDouble:
-    case kVoid:
-      return true;
-    default:
-      UNREACHABLE_THIS();  // Make MSVC happy.
-  }
-}
-
-Representation NativePrimitiveType::AsRepresentation() const {
-  ASSERT(IsExpressibleAsRepresentation());
-  switch (representation_) {
-    case kInt8:
-      return kUnboxedInt8;
-    case kUint8:
-      return kUnboxedUint8;
-    case kInt16:
-      return kUnboxedInt16;
-    case kUint16:
-      return kUnboxedUint16;
-    case kInt32:
-      return kUnboxedInt32;
-    case kUint32:
-      return kUnboxedUint32;
-    case kInt64:
-    case kUint64:
-      return kUnboxedInt64;
-    case kFloat:
-      return kUnboxedFloat;
-    case kDouble:
-      return kUnboxedDouble;
-    case kVoid:
-      return kUnboxedIntPtr;
-    default:
-      UNREACHABLE_THIS();
-  }
-}
-#endif  // !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-
 bool NativePrimitiveType::Equals(const NativeType& other) const {
   if (!other.IsPrimitive()) {
     return false;
@@ -649,50 +585,6 @@ const NativeType* NativeType::FromAbstractType(Zone* zone,
   return AbiSpecificFromPragma(zone, pragma, cls, error);
 }
 #endif
-
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-static PrimitiveType fundamental_rep(Representation rep) {
-  switch (rep) {
-    case kUnboxedDouble:
-      return kDouble;
-    case kUnboxedFloat:
-      return kFloat;
-    case kUnboxedInt32:
-      return kInt32;
-    case kUnboxedUint32:
-      return kUint32;
-    case kUnboxedInt64:
-      return kInt64;
-    case kUntagged:
-    case kTagged:
-      return TypeRepresentation(kPointerCid);
-    default:
-      break;
-  }
-  FATAL("Unhandled representation %u", rep);
-}
-
-NativePrimitiveType& NativeType::FromRepresentation(Zone* zone,
-                                                    Representation rep) {
-  return *new (zone) NativePrimitiveType(fundamental_rep(rep));
-}
-
-const NativeFunctionType* NativeFunctionType::FromRepresentations(
-    Zone* zone,
-    Representation return_representation,
-    const ZoneGrowableArray<Representation>& argument_representations) {
-  const auto& return_type =
-      NativePrimitiveType::FromRepresentation(zone, return_representation);
-  auto& argument_types =
-      *new (zone) ZoneGrowableArray<const compiler::ffi::NativeType*>(
-          zone, argument_representations.length());
-  for (intptr_t i = 0; i < argument_representations.length(); i++) {
-    argument_types.Add(&NativePrimitiveType::FromRepresentation(
-        zone, argument_representations.At(i)));
-  }
-  return new (zone) NativeFunctionType(argument_types, return_type);
-}
-#endif  // !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
 
 const char* NativeType::ToCString(Zone* zone,
                                   bool multi_line,
@@ -1123,30 +1015,6 @@ static bool ContainsHomogeneousFloatsInternal(
 bool NativeCompoundType::ContainsHomogeneousFloats() const {
   return ContainsHomogeneousFloatsInternal(this->members());
 }
-
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-Representation NativeType::AsRepresentationOverApprox(Zone* zone_) const {
-  if (IsPrimitive()) {
-    switch (AsPrimitive().representation()) {
-      case kInt24:
-        return kUnboxedInt32;
-      case kUint24:
-        return kUnboxedUint32;
-      case kInt40:
-      case kUint40:
-      case kInt48:
-      case kUint48:
-      case kInt56:
-      case kUint56:
-        return kUnboxedInt64;
-      default:
-        break;
-    }
-  }
-  const auto& widened = WidenTo4Bytes(zone_);
-  return widened.AsRepresentation();
-}
-#endif  // !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
 
 const NativeType& NativeType::WidenTo4Bytes(Zone* zone) const {
   if (IsInt() && SizeInBytes() <= 2) {

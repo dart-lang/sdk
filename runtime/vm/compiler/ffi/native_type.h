@@ -14,9 +14,6 @@
 #if !defined(DART_PRECOMPILED_RUNTIME)
 #include "vm/compiler/ffi/range.h"
 #endif
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-#include "vm/compiler/backend/locations.h"
-#endif
 #if !defined(FFI_UNIT_TESTS)
 #include "vm/object.h"
 #endif
@@ -72,11 +69,6 @@ class NativeType : public ZoneObject {
 #endif
   static const NativeType& FromTypedDataClassId(Zone* zone, classid_t class_id);
 
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-  static NativePrimitiveType& FromRepresentation(Zone* zone,
-                                                 Representation rep);
-#endif  // !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-
   virtual bool IsPrimitive() const { return false; }
   const NativePrimitiveType& AsPrimitive() const;
   virtual bool IsArray() const { return false; }
@@ -112,17 +104,6 @@ class NativeType : public ZoneObject {
 
   // True iff any members are misaligned recursively due to packing.
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const = 0;
-
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-  // NativeTypes which are available as unboxed Representations.
-  virtual bool IsExpressibleAsRepresentation() const { return false; }
-
-  // Unboxed Representation if it exists.
-  virtual Representation AsRepresentation() const { UNREACHABLE_THIS(); }
-
-  // Unboxed Representation, over approximates if needed.
-  Representation AsRepresentationOverApprox(Zone* zone_) const;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
 
   virtual bool Equals(const NativeType& other) const { UNREACHABLE_THIS(); }
 
@@ -241,11 +222,6 @@ class NativePrimitiveType : public NativeType {
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
   virtual bool ContainsUnalignedMembers(intptr_t offset = 0) const;
-
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-  virtual bool IsExpressibleAsRepresentation() const;
-  virtual Representation AsRepresentation() const;
-#endif  // !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
 
   virtual bool Equals(const NativeType& other) const;
   virtual NativePrimitiveType& Split(Zone* zone, intptr_t part) const;
@@ -507,13 +483,6 @@ class NativeFunctionType : public ZoneObject {
       : argument_types_(argument_types),
         return_type_(return_type),
         variadic_arguments_index_(variadic_arguments_index) {}
-
-#if !defined(DART_PRECOMPILED_RUNTIME) && !defined(FFI_UNIT_TESTS)
-  static const NativeFunctionType* FromRepresentations(
-      Zone* zone,
-      Representation return_representation,
-      const ZoneGrowableArray<Representation>& argument_representations);
-#endif
 
   const NativeTypes& argument_types() const { return argument_types_; }
   const NativeType& return_type() const { return return_type_; }

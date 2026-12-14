@@ -9,11 +9,8 @@
 #error "AOT runtime should not use compiler sources (including header files)"
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
 
-#include "vm/compiler/backend/locations.h"
 #include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/compiler/runtime_api.h"
-#include "vm/thread.h"
 
 namespace dart {
 
@@ -28,7 +25,8 @@ namespace ffi {
 // If the stack offset register matches 'old_base', it is changed to 'new_base'
 // and 'stack_delta_in_bytes' (# of bytes) is applied.
 //
-// This class can be used to rebase both Locations and NativeLocations.
+// This class can be used to rebase NativeLocations, and the free function
+// RebaseLocation in frame_rebase_il.h rebases Locations.
 class FrameRebase : public ValueObject {
  public:
   FrameRebase(Zone* zone,
@@ -42,7 +40,9 @@ class FrameRebase : public ValueObject {
 
   const NativeLocation& Rebase(const NativeLocation& loc) const;
 
-  Location Rebase(const Location loc) const;
+  Register old_base() const { return old_base_; }
+  Register new_base() const { return new_base_; }
+  intptr_t stack_delta_in_bytes() const { return stack_delta_in_bytes_; }
 
  private:
   Zone* zone_;

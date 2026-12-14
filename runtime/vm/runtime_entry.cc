@@ -1396,14 +1396,13 @@ static ObjectPtr FfiConvertPrimitiveToDart(
   } else if (marshaller.IsVoid(arg_index)) {
     return Object::null();
   } else {
-    auto const rep = marshaller.RepInDart(arg_index);
-    if (RepresentationUtils::IsUnboxedInteger(rep)) {
-      value = TruncateFfiInt(
-          value, loc.payload_type().AsPrimitive().representation(), is_return);
+    const auto& payload_type = loc.payload_type().AsPrimitive();
+    if (payload_type.IsInt()) {
+      value = TruncateFfiInt(value, payload_type.representation(), is_return);
       return Integer::New(value);
-    } else if (rep == kUnboxedDouble) {
+    } else if (payload_type.representation() == compiler::ffi::kDouble) {
       return Double::New(bit_cast<double, uword>(value));
-    } else if (rep == kUnboxedFloat) {
+    } else if (payload_type.representation() == compiler::ffi::kFloat) {
       float f = bit_cast<float, uint32_t>(static_cast<uint32_t>(value));
       return Double::New(static_cast<double>(f));
     } else {
@@ -1475,16 +1474,15 @@ static uword FfiConvertPrimitiveToNative(
   } else if (marshaller.IsBool(arg_index)) {
     return static_cast<uword>(Bool::Cast(obj).value());
   } else {
-    const auto rep = marshaller.RepInDart(arg_index);
-    if (RepresentationUtils::IsUnboxedInteger(rep)) {
-      const auto& loc = marshaller.Location(arg_index);
+    const auto& loc = marshaller.Location(arg_index);
+    const auto& payload_type = loc.payload_type().AsPrimitive();
+    if (payload_type.IsInt()) {
       const bool is_return = marshaller.ArgumentIndexIsReturn(arg_index);
       return TruncateFfiInt(Integer::Cast(obj).Value(),
-                            loc.payload_type().AsPrimitive().representation(),
-                            is_return);
-    } else if (rep == kUnboxedDouble) {
+                            payload_type.representation(), is_return);
+    } else if (payload_type.representation() == compiler::ffi::kDouble) {
       return bit_cast<uint64_t, double>(Double::Cast(obj).value());
-    } else if (rep == kUnboxedFloat) {
+    } else if (payload_type.representation() == compiler::ffi::kFloat) {
       return bit_cast<uint32_t, float>(
           static_cast<float>(Double::Cast(obj).value()));
     } else {

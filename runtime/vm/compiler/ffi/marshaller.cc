@@ -431,30 +431,9 @@ intptr_t BaseMarshaller::StackTopInBytes() const {
   return native_calling_convention_.StackTopInBytes();
 }
 
-static Representation SelectRepresentationInIL(Zone* zone,
-                                               const NativeLocation& location) {
-  if (location.container_type().IsInt() && location.payload_type().IsFloat()) {
-    // IL can only pass integers to integer Locations, so pass as integer if
-    // the Location requires it to be an integer.
-    return location.container_type().AsRepresentationOverApprox(zone);
-  }
-  // Representations do not support 8 or 16 bit ints, over approximate to 32
-  // bits.
-  return location.payload_type().AsRepresentationOverApprox(zone);
-}
-
-Representation BaseMarshaller::RepInDart(intptr_t arg_index) const {
-  // This should never be called on Pointers or Handles, which are specially
-  // handled during marshalling/unmarshalling.
-  ASSERT(!IsHandleCType(arg_index));
-  ASSERT(!IsPointerPointer(arg_index));
-  return Location(arg_index).payload_type().AsRepresentationOverApprox(zone_);
-}
-
-// Implemented partially in BaseMarshaller because most Representations are
-// the same in Calls and Callbacks.
-Representation BaseMarshaller::RepInFfiCall(intptr_t def_index_global) const {
-  intptr_t arg_index = ArgumentIndex(def_index_global);
+BaseMarshaller::DefinitionKind BaseMarshaller::KindOfDefinition(
+    intptr_t def_index_global) const {
+  const intptr_t arg_index = ArgumentIndex(def_index_global);
 
   // Handled appropriately in the subclasses.
   ASSERT(!IsHandleCType(arg_index));
@@ -462,35 +441,42 @@ Representation BaseMarshaller::RepInFfiCall(intptr_t def_index_global) const {
   // The IL extracts the address stored in the Pointer object as an untagged
   // pointer before passing it to C, and creates a new Pointer object to store
   // the received untagged pointer when receiving a pointer from C.
-  if (IsPointerPointer(arg_index)) return kUntagged;
+  if (IsPointerPointer(arg_index)) return DefinitionKind::kAddress;
 
   const auto& location = Location(arg_index);
   if (location.container_type().IsPrimitive()) {
-    return SelectRepresentationInIL(zone_, location);
+    return DefinitionKind::kNative;
   }
   ASSERT(location.container_type().IsCompound());
 
   if (location.IsStack()) {
     // Split the struct in architecture size chunks.
-    return kUnboxedWord;
+    return DefinitionKind::kStackWord;
   }
 
   if (location.IsMultiple()) {
-    const intptr_t def_index_in_arg =
-        DefinitionInArgument(def_index_global, arg_index);
-    const auto& def_loc =
-        *(location.AsMultiple().locations()[def_index_in_arg]);
-    return SelectRepresentationInIL(zone_, def_loc);
+    return DefinitionKind::kNative;
   }
 
   UNREACHABLE();  // Implemented in subclasses.
 }
 
-static const intptr_t kTypedDataBaseIndex = 0;
-static const intptr_t kOffsetInBytesIndex = 1;
+const NativeLocation& BaseMarshaller::NativeLocationOfDefinition(
+    intptr_t def_index_global) const {
+  ASSERT(KindOfDefinition(def_index_global) == DefinitionKind::kNative);
+  const intptr_t arg_index = ArgumentIndex(def_index_global);
+  const auto& location = Location(arg_index);
+  if (location.IsMultiple()) {
+    const intptr_t def_index_in_arg =
+        DefinitionInArgument(def_index_global, arg_index);
+    return *(location.AsMultiple().locations()[def_index_in_arg]);
+  }
+  return location;
+}
 
-Representation CallMarshaller::RepInFfiCall(intptr_t def_index_global) const {
-  intptr_t arg_index = ArgumentIndex(def_index_global);
+BaseMarshaller::DefinitionKind CallMarshaller::KindOfDefinition(
+    intptr_t def_index_global) const {
+  const intptr_t arg_index = ArgumentIndex(def_index_global);
   if (IsHandleCType(arg_index)) {
     // For FfiCall arguments, the FfiCall instruction takes a tagged pointer
     // from the IL. (It then creates a handle on the stack and passes a
@@ -499,14 +485,15 @@ Representation CallMarshaller::RepInFfiCall(intptr_t def_index_global) const {
     // For FfiCall returns, FfiCall returns the untagged pointer to the handle
     // to the IL, which then extracts the ptr field of the handle to retrieve
     // the tagged pointer.
-    return ArgumentIndexIsReturn(arg_index) ? kUntagged : kTagged;
+    return ArgumentIndexIsReturn(arg_index) ? DefinitionKind::kAddress
+                                            : DefinitionKind::kObject;
   }
   if (ArgumentIndexIsReturn(arg_index) && ReturnsCompound()) {
     // The IL creates a TypedData object which is stored on the stack, and the
     // FfiCall copies the compound value, however it is returned into that
     // TypedData object. In order to make the return value of the definition
     // defined, the same TypedData object is returned from the FfiCall.
-    return kTagged;
+    return DefinitionKind::kObject;
   }
   const auto& location = Location(arg_index);
   if (location.IsPointerToMemory() || IsCompoundPointer(arg_index) ||
@@ -522,24 +509,24 @@ Representation CallMarshaller::RepInFfiCall(intptr_t def_index_global) const {
       // The TypedDataBase object is managed by the GC, so the payload address
       // cannot be eagerly extracted in the IL, as that would create an
       // unsafe untagged address as an input to a GC-triggering instruction.
-      return kTagged;
+      return DefinitionKind::kObject;
     } else {
       ASSERT_EQUAL(def_index_in_arg, kOffsetInBytesIndex);
       ASSERT(!IsTypedDataPointer(arg_index));
-      return kUnboxedUword;
+      return DefinitionKind::kOffsetInBytes;
     }
   }
-  return BaseMarshaller::RepInFfiCall(def_index_global);
+  return BaseMarshaller::KindOfDefinition(def_index_global);
 }
 
-Representation CallbackMarshaller::RepInFfiCall(
+BaseMarshaller::DefinitionKind CallbackMarshaller::KindOfDefinition(
     intptr_t def_index_global) const {
-  intptr_t arg_index = ArgumentIndex(def_index_global);
+  const intptr_t arg_index = ArgumentIndex(def_index_global);
   if (IsHandleCType(arg_index)) {
     // Dart objects are passed to C as untagged pointers to newly created
     // handles in the IL, and the ptr field of untagged pointers to handles are
     // extracted when the IL receives handles from C code.
-    return kUntagged;
+    return DefinitionKind::kAddress;
   }
   const auto& location = Location(arg_index);
   if (location.IsPointerToMemory()) {
@@ -548,145 +535,16 @@ Representation CallbackMarshaller::RepInFfiCall(
     // representation of the compound object from the pointed at memory.
     // For returns, the IL copies the data from the compound object into
     // the memory being pointed at before returning to C.
-    return kUntagged;
+    return DefinitionKind::kAddress;
   }
   if (ArgumentIndexIsReturn(arg_index) && location.IsMultiple()) {
     // To return a compound object broken up over multiple native locations,
     // the IL loads the compound object into a single TypedData object and
     // passes that TypedData object to NativeReturn, which handles extracting
     // the data to the appropriate native locations.
-    return kTagged;
+    return DefinitionKind::kObject;
   }
-  return BaseMarshaller::RepInFfiCall(def_index_global);
-}
-
-void BaseMarshaller::RepsInFfiCall(intptr_t arg_index,
-                                   GrowableArray<Representation>* out) const {
-  const intptr_t num_definitions = NumDefinitions(arg_index);
-  const intptr_t first_def = FirstDefinitionIndex(arg_index);
-  for (int i = 0; i < num_definitions; i++) {
-    out->Add(RepInFfiCall(first_def + i));
-  }
-}
-
-// Helper method for `LocInFfiCall` to turn a stack location into either any
-// location or a pair of two any locations.
-static Location ConvertToAnyLocation(const NativeStackLocation& loc,
-                                     Representation rep_in_ffi_call) {
-  // Floating point values are never split: they are either in a single "FPU"
-  // register or a contiguous 64-bit slot on the stack. Unboxed 64-bit integer
-  // values, in contrast, can be split between any two registers on a 32-bit
-  // system.
-  //
-  // There is an exception for iOS and Android 32-bit ARM, where
-  // floating-point values are treated as integers as far as the calling
-  // convention is concerned. However, the representation of these arguments
-  // are set to kUnboxedInt32 or kUnboxedInt64 already, so we don't have to
-  // account for that here.
-  const bool is_atomic =
-      rep_in_ffi_call == kUnboxedDouble || rep_in_ffi_call == kUnboxedFloat;
-
-  if (loc.payload_type().IsPrimitive() &&
-      loc.payload_type().SizeInBytes() == 2 * compiler::target::kWordSize &&
-      !is_atomic) {
-    return Location::Pair(Location::Any(), Location::Any());
-  }
-  return Location::Any();
-}
-
-static Location SelectFpuLocationInIL(Zone* zone,
-                                      const NativeLocation& location) {
-  ASSERT((location.IsFpuRegisters()));
-#if defined(TARGET_ARCH_ARM)
-  // Only pin FPU register if it is the lowest bits.
-  const auto& fpu_loc = location.AsFpuRegisters();
-  if (fpu_loc.IsLowestBits()) {
-    return fpu_loc.WidenToQFpuRegister(zone).AsLocation();
-  }
-  return Location::Any();
-#endif  // defined(TARGET_ARCH_ARM)
-
-  return location.AsLocation();
-}
-
-Location CallMarshaller::LocInFfiCall(intptr_t def_index_global) const {
-  const intptr_t arg_index = ArgumentIndex(def_index_global);
-  const NativeLocation& loc = this->Location(arg_index);
-
-  if (ArgumentIndexIsReturn(arg_index)) {
-    if (loc.IsRegisters() || loc.IsFpuRegisters()) {
-      return loc.AsLocation();
-    }
-    ASSERT(ReturnsCompound());
-    // No location at all, because we store into TypedData passed to the
-    // FfiCall instruction. But we have to supply a location.
-    return Location::RegisterLocation(CallingConventions::kReturnReg);
-  }
-
-  // Force all handles to be Stack locations.
-  if (IsHandleCType(arg_index)) {
-    return Location::RequiresStack();
-  }
-
-  if (loc.IsMultiple()) {
-    const intptr_t def_index_in_arg =
-        def_index_global - FirstDefinitionIndex(arg_index);
-    const auto& def_loc = *(loc.AsMultiple().locations()[def_index_in_arg]);
-    if (def_loc.IsStack()) {
-      // Don't pin stack locations, they need to be moved anyway.
-      return ConvertToAnyLocation(def_loc.AsStack(),
-                                  RepInFfiCall(def_index_global));
-    }
-
-    if (def_loc.IsFpuRegisters()) {
-      return SelectFpuLocationInIL(zone_, def_loc);
-    }
-
-    return def_loc.AsLocation();
-  }
-
-  if (loc.IsPointerToMemory()) {
-    const intptr_t def_index_in_arg =
-        def_index_global - FirstDefinitionIndex(arg_index);
-    if (def_index_in_arg == kTypedDataBaseIndex) {
-      const auto& pointer_location = loc.AsPointerToMemory().pointer_location();
-      if (pointer_location.IsStack()) {
-        // Don't pin stack locations, they need to be moved anyway.
-        return ConvertToAnyLocation(pointer_location.AsStack(),
-                                    RepInFfiCall(def_index_global));
-      }
-      return pointer_location.AsLocation();
-    } else {
-      ASSERT_EQUAL(def_index_in_arg, kOffsetInBytesIndex);
-      return Location::Any();
-    }
-  }
-
-  if (IsCompoundPointer(arg_index)) {
-    const intptr_t def_index_in_arg =
-        def_index_global - FirstDefinitionIndex(arg_index);
-    if (def_index_in_arg == kOffsetInBytesIndex) {
-      // The typed data is passed in the location from the calling convention.
-      // The offset in bytes can be passed in any location.
-      return Location::Any();
-    }
-  }
-
-  if (loc.IsStack()) {
-    return ConvertToAnyLocation(loc.AsStack(), RepInFfiCall(def_index_global));
-  }
-
-  if (loc.IsFpuRegisters()) {
-    return SelectFpuLocationInIL(zone_, loc);
-  }
-
-  if (loc.IsBoth()) {
-    const auto& fpu_reg_loc = loc.AsBoth().location(0).AsFpuRegisters();
-    return SelectFpuLocationInIL(zone_, fpu_reg_loc);
-  }
-
-  ASSERT(loc.IsRegisters());
-  return loc.AsLocation();
+  return BaseMarshaller::KindOfDefinition(def_index_global);
 }
 
 bool CallMarshaller::ReturnsCompound() const {
