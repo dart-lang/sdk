@@ -211,6 +211,11 @@ void DeferredPp::Materialize(DeoptContext* deopt_context) {
   }
 }
 
+bool DeferredObject::IsExternalTypedData() const {
+  const Class& cls = Class::Handle(Class::RawCast(GetClass()));
+  return IsExternalTypedDataClassId(cls.id());
+}
+
 ObjectPtr DeferredObject::object() {
   if (object_ == nullptr) {
     Create();
@@ -280,7 +285,14 @@ void DeferredObject::Create() {
         }
         object_ =
             &TypedData::ZoneHandle(TypedData::New(cls.id(), num_elements));
-
+      } else if (IsExternalTypedDataClassId(cls.id())) {
+        if (FLAG_trace_deoptimization_verbose) {
+          OS::PrintErr("materializing external typed data cid %" Pd " (%" Px
+                       ", %" Pd " fields)\n",
+                       cls.id(), reinterpret_cast<uword>(args_), field_count_);
+        }
+        object_ = &ExternalTypedData::ZoneHandle(
+            ExternalTypedData::New(cls.id(), /*data=*/nullptr, /*len=*/0));
       } else {
         if (FLAG_trace_deoptimization_verbose) {
           OS::PrintErr(
@@ -510,6 +522,34 @@ void DeferredObject::Fill() {
           if (FLAG_trace_deoptimization_verbose) {
             OS::PrintErr("    typed_data (offset %" Pd ") <- %s\n",
                          element_offset, value.ToCString());
+          }
+        }
+      } else if (IsExternalTypedDataClassId(cls.id())) {
+        const auto& typed_data = ExternalTypedData::Cast(*object_);
+
+        Smi& offset = Smi::Handle();
+        Object& value = Object::Handle();
+
+        for (intptr_t i = 0; i < field_count_; i++) {
+          offset ^= GetFieldOffset(i);
+          value = GetValue(i);
+          if (offset.Value() == PointerBase::data_offset()) {
+            auto* const data = reinterpret_cast<uint8_t*>(
+                static_cast<uword>(Integer::Cast(value).Value()));
+            typed_data.SetData(data);
+            if (FLAG_trace_deoptimization_verbose) {
+              OS::PrintErr("    external_typed_data@data <- 0x%" Px "\n",
+                           reinterpret_cast<uword>(data));
+            }
+          } else if (offset.Value() == TypedDataBase::length_offset()) {
+            const intptr_t length = Smi::Cast(value).Value();
+            typed_data.SetLength(length);
+            if (FLAG_trace_deoptimization_verbose) {
+              OS::PrintErr("    external_typed_data@length <- %" Pd "\n",
+                           length);
+            }
+          } else {
+            UNREACHABLE();
           }
         }
       } else {

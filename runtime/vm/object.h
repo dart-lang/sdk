@@ -12323,6 +12323,7 @@ class ExternalTypedData : public TypedDataBase {
  private:
   FINAL_HEAP_OBJECT_IMPLEMENTATION(ExternalTypedData, TypedDataBase);
   friend class Class;
+  friend class DeferredObject;
 };
 
 class TypedDataView : public TypedDataBase {

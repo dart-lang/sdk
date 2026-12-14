@@ -195,6 +195,8 @@ class DeferredObject {
 
   ObjectPtr object();
 
+  bool IsExternalTypedData() const;
+
   // Fill object with actual field values.
   void Fill();
 
