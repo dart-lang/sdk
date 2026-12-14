@@ -103,12 +103,10 @@ class NewName {} // existing
     );
   }
 
-  Future<void>
-  test_checkFinalConditions_hasTopLevel_FunctionTypeAliasElement() async {
+  Future<void> test_checkFinalConditions_hasTopLevel_TypeAliasElement() async {
     await indexTestUnit('''
-// @dart = 3.14
 class Test {}
-typedef NewName(); // existing
+typedef NewName = void Function(); // existing
 ''');
     createRenameRefactoringAtString('Test {}');
     // check status
@@ -119,7 +117,7 @@ typedef NewName(); // existing
       RefactoringProblemSeverity.ERROR,
       expectedMessage:
           "Library already declares type alias with name 'NewName'.",
-      expectedContextSearch: 'NewName(); // existing',
+      expectedContextSearch: 'NewName = void Function(); // existing',
     );
   }
 
@@ -790,9 +788,8 @@ void f() {
 
   Future<void> test_createChange_ClassElement_parameterTypeNested() async {
     await indexTestUnit('''
-// @dart = 3.14
 class Test {}
-void f(g(Test p)) {}
+void f(void Function(Test p) g) {}
 ''');
     // configure refactoring
     createRenameRefactoringAtString('Test {');
@@ -801,9 +798,8 @@ void f(g(Test p)) {}
     refactoring.newName = 'NewName';
     // validate change
     return assertSuccessfulRefactoring('''
-// @dart = 3.14
 class NewName {}
-void f(g(NewName p)) {}
+void f(void Function(NewName p) g) {}
 ''');
   }
 

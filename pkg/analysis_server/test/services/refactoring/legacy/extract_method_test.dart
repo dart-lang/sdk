@@ -748,11 +748,10 @@ void f() {
 
   Future<void> test_canExtractGetter_false_closure() async {
     await _createRefactoring('''
-// @dart = 3.14
 void f() {
   useFunction([!(_) => true!]);
 }
-useFunction(filter(String p)) {}
+useFunction(dynamic Function(String p) filter) {}
 ''');
     // apply refactoring
     await assertRefactoringConditionsOK();
@@ -891,16 +890,14 @@ void f() {
 
   Future<void> test_closure_asFunction_singleExpression() async {
     await _createRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 void f() {
   process([!(x) => x * 2!]);
 }
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 void f() {
   process(res);
 }
@@ -911,8 +908,7 @@ res(x) => x * 2;
 
   Future<void> test_closure_asFunction_statements() async {
     await _createRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 void f() {
   process([!(x) {
     print(x);
@@ -922,8 +918,7 @@ void f() {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 void f() {
   process(res);
 }
@@ -937,8 +932,7 @@ res(x) {
 
   Future<void> test_closure_asMethod_statements() async {
     await _createRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 class A {
   int k = 2;
   void f() {
@@ -951,8 +945,7 @@ class A {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 class A {
   int k = 2;
   void f() {
@@ -969,8 +962,7 @@ class A {
 
   Future<void> test_closure_atArgumentName() async {
     await _createRefactoring('''
-// @dart = 3.14
-void process({int fff(int x)?}) {}
+void process({int Function(int x)? fff}) {}
 class C {
   void f() {
     process(f^ff: (int x) => x * 2);
@@ -979,8 +971,7 @@ class C {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
-// @dart = 3.14
-void process({int fff(int x)?}) {}
+void process({int Function(int x)? fff}) {}
 class C {
   void f() {
     process(fff: res);
@@ -993,8 +984,7 @@ class C {
 
   Future<void> test_closure_atParameters() async {
     await _createRefactoring('''
-// @dart = 3.14
-void process(num f(int x)) {}
+void process(num Function(int x) f) {}
 class C {
   void f() {
     process((int ^x) => x * 2);
@@ -1003,8 +993,7 @@ class C {
 ''');
     // apply refactoring
     return _assertSuccessfulRefactoring('''
-// @dart = 3.14
-void process(num f(int x)) {}
+void process(num Function(int x) f) {}
 class C {
   void f() {
     process(res);
@@ -1017,8 +1006,7 @@ class C {
 
   Future<void> test_closure_bad_referencesLocalVariable() async {
     await _createRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 void f() {
   int k = 2;
   int a = 3;
@@ -1038,8 +1026,7 @@ void f() {
 
   Future<void> test_closure_bad_referencesParameter() async {
     await _createRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 void f(int k) {
   process([!(x) => x * k!]);
 }
@@ -1326,8 +1313,7 @@ A res(A a) => a;
 
   Future<void> test_returnType_closure() async {
     await _createRefactoring('''
-// @dart = 3.14
-process(f(x)) {}
+process(dynamic Function(dynamic x) f) {}
 void f() {
   process([!(x) => x * 2!]);
 }
@@ -1709,6 +1695,25 @@ class A {
   }
 
   Future<void> test_singleExpression_parameter_functionTypeAlias() async {
+    await _createRefactoring('''
+typedef Foo<S, R> = R Function(S s);
+void f(Foo<String, int> foo, String s) {
+  int a = [!foo(s)!];
+}
+''');
+    // apply refactoring
+    return _assertSuccessfulRefactoring('''
+typedef Foo<S, R> = R Function(S s);
+void f(Foo<String, int> foo, String s) {
+  int a = res(foo, s);
+}
+
+int res(Foo<String, int> foo, String s) => foo(s);
+''');
+  }
+
+  Future<void>
+  test_singleExpression_parameter_functionTypeAlias_legacy() async {
     await _createRefactoring('''
 // @dart = 3.14
 typedef R Foo<S, R>(S s);
