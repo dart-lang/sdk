@@ -1463,6 +1463,33 @@ class A {
 ''', (result) => result.findNode.unqualifiedNameExpression('m; // ref'));
   }
 
+  test_simpleIdentifier_parameterOfConstInBodyConstructor_inBody() async {
+    await _assertNotConst(
+      r'''
+class C {
+  const C(int a) {
+    var x = a + 1;
+  }
+}
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.unqualifiedNameExpression('a +')],
+    );
+  }
+
+  test_simpleIdentifier_parameterOfConstInBodyConstructor_inInitializer() async {
+    await _assertConst(
+      r'''
+class C {
+  final int f;
+  const C(int a) : f = a + 1;
+}
+''',
+      (result) =>
+          result.findNode.constructorFieldInitializer('f =').expression2,
+    );
+  }
+
   test_simpleIdentifier_parameterOfConstPrimaryConstructor_inFieldInitializer_instance_late() async {
     await _assertNotConst(
       r'''
@@ -1508,30 +1535,17 @@ class const C(int a) {
     );
   }
 
-  test_simpleIdentifier_parameterOfConstSecondaryConstructor_inBody() async {
+  test_simpleIdentifier_parameterOfNotConstInBodyConstructor() async {
     await _assertNotConst(
       r'''
 class C {
-  const C(int a) {
-    var x = a + 1;
-  }
-}
-''',
-      (result) => _xInitializer(result),
-      (result) => [result.findNode.unqualifiedNameExpression('a +')],
-    );
-  }
-
-  test_simpleIdentifier_parameterOfConstSecondaryConstructor_inInitializer() async {
-    await _assertConst(
-      r'''
-class C {
   final int f;
-  const C(int a) : f = a + 1;
+  C(int a) : f = a + 1;
 }
 ''',
       (result) =>
           result.findNode.constructorFieldInitializer('f =').expression2,
+      (result) => [result.findNode.unqualifiedNameExpression('a +')],
     );
   }
 
@@ -1557,20 +1571,6 @@ class C(int a) {
 }
 ''',
       (result) => result.findNode.field('f =').initializer!,
-      (result) => [result.findNode.unqualifiedNameExpression('a +')],
-    );
-  }
-
-  test_simpleIdentifier_parameterOfNotConstSecondaryConstructor() async {
-    await _assertNotConst(
-      r'''
-class C {
-  final int f;
-  C(int a) : f = a + 1;
-}
-''',
-      (result) =>
-          result.findNode.constructorFieldInitializer('f =').expression2,
       (result) => [result.findNode.unqualifiedNameExpression('a +')],
     );
   }

@@ -123,6 +123,12 @@ enum ObjectPoolEntryKind {
   nativeFunction,
 }
 
+/// Stages of post-load processing in module snapshots.
+///
+/// This enum should match DeserializationCluster::PostLoadStage
+/// enum declared in runtime/vm/module_snapshot.cc.
+enum PostLoadStage { finalize, canonicalize }
+
 abstract base class SerializationCluster {
   /// Add [object] to the cluster and push its outgoing references.
   void trace(SnapshotSerializer serializer, Object object);
@@ -139,7 +145,7 @@ abstract base class SerializationCluster {
 
   /// Write information needed to post-process
   /// allocated objects (e.g. perform canonicalization).
-  void writePostLoad(SnapshotSerializer serializer) {}
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {}
 }
 
 class SnapshotSerializer {
@@ -236,8 +242,10 @@ class SnapshotSerializer {
     for (final cluster in clusters) {
       cluster.writeFill(this);
     }
-    for (final cluster in clusters) {
-      cluster.writePostLoad(this);
+    for (final stage in PostLoadStage.values) {
+      for (final cluster in clusters) {
+        cluster.writePostLoad(this, stage);
+      }
     }
     writeRoots();
 
@@ -1259,7 +1267,8 @@ final class FieldSerializationCluster extends SerializationCluster {
   }
 
   @override
-  void writePostLoad(SnapshotSerializer serializer) {
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {
+    if (stage != .canonicalize) return;
     for (var i = 0; i < _objects.length; i++) {
       final field = _objects[i];
       final fields = _fields[i];
@@ -1905,7 +1914,8 @@ final class FunctionSerializationCluster extends SerializationCluster {
   }
 
   @override
-  void writePostLoad(SnapshotSerializer serializer) {
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {
+    if (stage != .finalize) return;
     for (final function in _objects) {
       if (function is LocalFunction) {
         final localFunctionId = function.localFunction.id.toInt();
@@ -2398,7 +2408,8 @@ final class AnnotationsSerializationCluster extends SerializationCluster {
   }
 
   @override
-  void writePostLoad(SnapshotSerializer serializer) {
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {
+    if (stage != .canonicalize) return;
     serializer.writeUint(_entries.length);
     for (final e in _entries) {
       serializer.writeRefId(e.declaration);

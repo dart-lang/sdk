@@ -2790,7 +2790,7 @@ A'''),
   Future<void> test_writeType_typedef_typeArguments() async {
     await _assertwriteType2(
       'F<int, String>',
-      declarations: 'typedef void F<T, U>(T t, U u);',
+      declarations: 'typedef F<T, U> = void Function(T t, U u);',
     );
   }
 
@@ -5814,7 +5814,7 @@ class B extends A {
   Future<void> test_method_functionTypeAlias_abstract() async {
     await _assertWriteOverride(
       content: '''
-typedef int F(int left, int right);
+typedef F = int Function(int left, int right);
 abstract class A {
   void perform(F f);
 }
@@ -5835,7 +5835,7 @@ class B extends A {
   Future<void> test_method_functionTypeAlias_concrete() async {
     await _assertWriteOverride(
       content: '''
-typedef int F(int left, int right);
+typedef F = int Function(int left, int right);
 class A {
   void perform(F f) {}
 }
@@ -5852,7 +5852,7 @@ class B extends A {
   }
 ''',
       displayText: 'perform(F f) { … }',
-      selection: SourceRange(158, 17),
+      selection: SourceRange(169, 17),
     );
   }
 
@@ -5860,7 +5860,7 @@ class B extends A {
     await _assertWriteOverride(
       content: '''
 abstract class A {
-  forEach(int f(double p1, String p2));
+  forEach(int Function(double p1, String p2) f);
 }
 class B extends A {
 }
@@ -5874,7 +5874,7 @@ class B extends A {
   }
 ''',
       displayText: 'forEach(int Function(double p1, String p2) f) { … }',
-      selection: SourceRange(176, 27),
+      selection: SourceRange(185, 27),
     );
   }
 
@@ -5882,7 +5882,7 @@ class B extends A {
     await _assertWriteOverride(
       content: '''
 class A {
-  forEach(int f(double p1, String p2)) {}
+  forEach(int Function(double p1, String p2) f) {}
 }
 class B extends A {
 }
@@ -5897,7 +5897,7 @@ class B extends A {
   }
 ''',
       displayText: 'forEach(int Function(double p1, String p2) f) { … }',
-      selection: SourceRange(169, 24),
+      selection: SourceRange(178, 24),
     );
   }
 

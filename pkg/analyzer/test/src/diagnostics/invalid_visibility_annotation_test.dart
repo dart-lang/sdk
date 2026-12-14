@@ -58,6 +58,28 @@ class C {
 ''');
   }
 
+  test_inBodyConstructor_private() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class C {
+  @visibleForTesting
+// ^^^^^^^^^^^^^^^^^
+// [diag.invalidVisibilityAnnotation] The member '_' is annotated with 'visibleForTesting', but this annotation is only meaningful on declarations of public members.
+  C._() {}
+}
+''');
+  }
+
+  test_inBodyConstructor_public() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class C {
+  @visibleForTesting
+  C.named() {}
+}
+''');
+  }
+
   test_primaryConstructor_private() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -192,28 +214,6 @@ import 'package:meta/meta.dart';
 // [diag.invalidVisibilityAnnotation][column 2][length 17] The member '_T' is annotated with 'visibleForTesting', but this annotation is only meaningful on declarations of public members.
 //                         ^^
 // [diag.unusedElement] The declaration '_T' isn't referenced.
-''');
-  }
-
-  test_secondaryConstructor_private() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-class C {
-  @visibleForTesting
-// ^^^^^^^^^^^^^^^^^
-// [diag.invalidVisibilityAnnotation] The member '_' is annotated with 'visibleForTesting', but this annotation is only meaningful on declarations of public members.
-  C._() {}
-}
-''');
-  }
-
-  test_secondaryConstructor_public() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-class C {
-  @visibleForTesting
-  C.named() {}
-}
 ''');
   }
 

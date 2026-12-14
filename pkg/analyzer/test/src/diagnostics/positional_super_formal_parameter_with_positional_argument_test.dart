@@ -19,6 +19,32 @@ main() {
 @reflectiveTest
 class PositionalSuperFormalParameterWithPositionalArgumentTest
     extends PubPackageResolutionTest {
+  test_inBodyConstructor_notReported() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A(int a);
+}
+
+class B extends A {
+  B(super.a) : super();
+}
+''');
+  }
+
+  test_inBodyConstructor_reported() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A(int a, int b);
+}
+
+class B extends A {
+  B(super.b) : super(0);
+//        ^
+// [diag.positionalSuperFormalParameterWithPositionalArgument] Positional super parameters can't be used when the super constructor invocation has a positional argument.
+}
+''');
+  }
+
   test_primaryConstructor_notReported() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -41,32 +67,6 @@ class B(super.a) extends A {
 //            ^
 // [diag.positionalSuperFormalParameterWithPositionalArgument] Positional super parameters can't be used when the super constructor invocation has a positional argument.
   this : super(0);
-}
-''');
-  }
-
-  test_secondaryConstructor_notReported() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A(int a);
-}
-
-class B extends A {
-  B(super.a) : super();
-}
-''');
-  }
-
-  test_secondaryConstructor_reported() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A(int a, int b);
-}
-
-class B extends A {
-  B(super.b) : super(0);
-//        ^
-// [diag.positionalSuperFormalParameterWithPositionalArgument] Positional super parameters can't be used when the super constructor invocation has a positional argument.
 }
 ''');
   }

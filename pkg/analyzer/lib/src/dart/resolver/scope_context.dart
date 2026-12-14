@@ -93,33 +93,6 @@ class ScopeContext {
     });
   }
 
-  void visitConstructorDeclaration2(
-    ConstructorDeclaration2Impl node, {
-    required AstVisitor2 visitor,
-    void Function(NodeList<ConstructorInitializer>)? visitInitializers,
-    void Function(ConstructorReference2Impl)? visitFactoryRedirectionTarget,
-  }) {
-    var fragment = node.declaredFragment!;
-
-    node.metadata.accept2(visitor);
-    node.formalParameters.accept2(visitor);
-
-    withScope(_constructorInitializerScope(fragment), () {
-      node.formalParameterInitializerScope = nameScope;
-      node.initializers.visitWithOverride(visitor, visitInitializers);
-      node.documentationComment?.accept2(visitor);
-    });
-
-    node.factoryRedirectionTarget?.visitWithOverride(
-      visitor,
-      visitFactoryRedirectionTarget,
-    );
-
-    withFormalParameterScope(fragment, () {
-      node.body.accept2(visitor);
-    });
-  }
-
   void visitDocumentationComment(CommentImpl node, AstVisitor2 visitor) {
     var commentScope = switch (_docImportScope) {
       var docImportScope? => DocumentationCommentScope(
@@ -348,6 +321,33 @@ class ScopeContext {
       } else {
         node.documentationComment?.accept2(visitor);
       }
+    });
+  }
+
+  void visitInBodyConstructorDeclaration(
+    InBodyConstructorDeclarationImpl node, {
+    required AstVisitor2 visitor,
+    void Function(NodeList<ConstructorInitializer>)? visitInitializers,
+    void Function(ConstructorReference2Impl)? visitFactoryRedirectionTarget,
+  }) {
+    var fragment = node.declaredFragment!;
+
+    node.metadata.accept2(visitor);
+    node.formalParameters.accept2(visitor);
+
+    withScope(_constructorInitializerScope(fragment), () {
+      node.formalParameterInitializerScope = nameScope;
+      node.initializers.visitWithOverride(visitor, visitInitializers);
+      node.documentationComment?.accept2(visitor);
+    });
+
+    node.factoryRedirectionTarget?.visitWithOverride(
+      visitor,
+      visitFactoryRedirectionTarget,
+    );
+
+    withFormalParameterScope(fragment, () {
+      node.body.accept2(visitor);
     });
   }
 

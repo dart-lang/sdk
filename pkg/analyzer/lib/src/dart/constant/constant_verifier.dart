@@ -165,38 +165,6 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(
-    covariant ConstructorDeclaration2Impl node,
-  ) {
-    var constKeyword = node.constKeyword;
-    if (constKeyword != null) {
-      // Check and report cycles.
-      // Factory cycles are reported in elsewhere in
-      // [ErrorVerifier._checkForRecursiveFactoryRedirect].
-      var element = node.declaredFragment!.element;
-      if (!element.isCycleFree &&
-          element.isGenerative &&
-          !element.isInRedirectingConstructorCycle) {
-        _diagnosticReporter.report(
-          diag.recursiveConstantConstructor.atSourceRange(node.errorRange),
-        );
-      }
-
-      _validateConstructorInitializers(node.initializers);
-      if (node.factoryKeyword == null &&
-          element.enclosingElement.primaryConstructor == null) {
-        _validateFieldInitializers(
-          node.parent2.classMembers2,
-          constKeyword,
-          isEnumDeclaration: element.enclosingElement is EnumElementImpl,
-        );
-      }
-    }
-    _validateDefaultValues(node.formalParameters);
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
   void visitConstructorTearOff(ConstructorTearOff node) {
     super.visitConstructorTearOff(node);
     if (node.inConstantContext || node.inConstantExpression) {
@@ -286,6 +254,38 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   @override
   void visitGetterDeclaration(covariant GetterDeclarationImpl node) {
     _visitMethodDeclaration(node, () => super.visitGetterDeclaration(node));
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    var constKeyword = node.constKeyword;
+    if (constKeyword != null) {
+      // Check and report cycles.
+      // Factory cycles are reported in elsewhere in
+      // [ErrorVerifier._checkForRecursiveFactoryRedirect].
+      var element = node.declaredFragment!.element;
+      if (!element.isCycleFree &&
+          element.isGenerative &&
+          !element.isInRedirectingConstructorCycle) {
+        _diagnosticReporter.report(
+          diag.recursiveConstantConstructor.atSourceRange(node.errorRange),
+        );
+      }
+
+      _validateConstructorInitializers(node.initializers);
+      if (node.factoryKeyword == null &&
+          element.enclosingElement.primaryConstructor == null) {
+        _validateFieldInitializers(
+          node.parent2.classMembers2,
+          constKeyword,
+          isEnumDeclaration: element.enclosingElement is EnumElementImpl,
+        );
+      }
+    }
+    _validateDefaultValues(node.formalParameters);
+    super.visitInBodyConstructorDeclaration(node);
   }
 
   @override

@@ -961,20 +961,17 @@ class InterfaceAggregator : public ValueObject {
     TypeArguments& next_ta = TypeArguments::Handle(zone_);
     for (intptr_t i = 0; i < interfaces_count; i++) {
       iface_type ^= cls_interfaces.At(i);
+      ASSERT(iface_type.IsCanonical());
       const classid_t iface_cid = iface_type.type_class_id();
       if (visited_.HasKey(iface_cid)) {
         continue;
       }
       iface_cls = class_table_->At(iface_cid);
       iface_own_ta = iface_type.arguments();
-      if (!iface_own_ta.IsNull()) {
-        if (instantiate && !iface_own_ta.IsInstantiated()) {
-          iface_own_ta = iface_own_ta.InstantiateFrom(
-              cls_ta, Object::null_type_arguments(), kNoneFree, Heap::kOld);
-        }
-        // TODO(aam): Fix module snapshot deserialization to canonicalize
-        // TypeArguments in `cls.interfaces()`, then move Canonicalize() into
-        // the `if` above.
+      if (instantiate && !iface_own_ta.IsNull() &&
+          !iface_own_ta.IsInstantiated()) {
+        iface_own_ta = iface_own_ta.InstantiateFrom(
+            cls_ta, Object::null_type_arguments(), kNoneFree, Heap::kOld);
         iface_own_ta = iface_own_ta.Canonicalize(thread_);
       }
       ASSERT(iface_own_ta.IsNull() ||

@@ -49,16 +49,13 @@ void main() {
     String? workingDirectory,
   }) async {
     final childEnv = <String, String>{...env, 'DASH__IDE_NAME': ?ideName};
-    final (process, uri, secret) = await startDtdSubprocess(
+    final dtd = await startDtdSubprocess(
       dtdScriptPath: dtdScriptPath,
       env: childEnv,
       workingDirectory: workingDirectory,
     );
-    addTearDown(() async {
-      process.kill();
-      await process.exitCode;
-    });
-    return (process, uri, secret);
+    addTearDown(() => stopDtdSubprocess(dtd));
+    return (dtd.process, dtd.uri, dtd.secret);
   }
 
   setUpAll(() async {

@@ -7,6 +7,7 @@ import 'package:analysis_server/protocol/protocol_generated.dart'
 import 'package:analysis_server/src/lsp/error_or.dart';
 import 'package:analysis_server/src/lsp/source_edits.dart';
 import 'package:analysis_server/src/services/correction/dart/data_driven.dart';
+import 'package:analysis_server/src/services/correction/dart/merge_combinators.dart';
 import 'package:analysis_server/src/services/correction/dart/organize_imports.dart';
 import 'package:analysis_server/src/services/correction/dart/remove_unused_import.dart';
 import 'package:analysis_server/src/services/correction/fix/pubspec/pubspec_fix_processor.dart';
@@ -142,6 +143,8 @@ class BulkFixProcessor {
     diag.deprecatedMemberUse: [DataDriven.new],
     diag.deprecatedMemberUseWithMessage: [DataDriven.new],
     diag.deprecatedExportUse: [DataDriven.new],
+    diag.multipleCombinators: [MergeCombinators.new],
+    diag.multipleCombinatorsDeprecated: [MergeCombinators.new],
     diag.overrideOnNonOverridingMethod: [DataDriven.new],
   };
 
@@ -423,6 +426,30 @@ class BulkFixProcessor {
         await _generateFix(context, producer, codeName);
         if (isCancelled) {
           return;
+        }
+      }
+    }
+  }
+
+  Future<void> _bulkApplyMulti(
+    List<MultiProducerGenerator>? generators,
+    String codeName,
+    CorrectionProducerContext context,
+  ) async {
+    if (generators == null) return;
+    for (var multiGenerator in generators) {
+      var multiProducer = multiGenerator(context: context);
+      for (var producer in await multiProducer.producers) {
+        // Only apply multi-producers that support bulk fixes. This mirrors
+        // the check in [_bulkApply] for single producers. Without this guard,
+        // producers such as [ImportLibrary] or secondary [MergeCombinators]
+        // options would be applied all at once, corrupting the file.
+        var shouldFix = (context.dartFixContext?.autoTriggered ?? false)
+            ? producer.canBeAppliedAutomatically
+            : producer.canBeAppliedAcrossFiles;
+        if (shouldFix) {
+          await _generateFix(context, producer, codeName);
+          if (isCancelled) return;
         }
       }
     }
@@ -778,53 +805,26 @@ class BulkFixProcessor {
     var codeName = diagnosticCode.lowerCaseName;
     try {
       if (diagnosticCode is LintCode) {
-        var generators =
-            registeredFixGenerators.lintProducers[diagnosticCode] ?? [];
-        await _bulkApply(generators, codeName, context);
-        if (isCancelled) {
-          return;
+        if (registeredFixGenerators.lintProducers[diagnosticCode]
+            case var generators?) {
+          await _bulkApply(generators, codeName, context);
+          if (isCancelled) return;
         }
-        var multiGenerators =
-            registeredFixGenerators.lintMultiProducers[diagnosticCode];
-        if (multiGenerators != null) {
-          for (var multiGenerator in multiGenerators) {
-            var multiProducer = multiGenerator(context: context);
-            for (var producer in await multiProducer.producers) {
-              // Only apply multi-producers that support bulk fixes. This
-              // mirrors the check in [_bulkApply] for single producers.
-              // Without this guard, producers such as [ImportLibrary] (used
-              // by `comment_references`) would be applied for every candidate
-              // library at once, corrupting the file.
-              var shouldFix = (context.dartFixContext?.autoTriggered ?? false)
-                  ? producer.canBeAppliedAutomatically
-                  : producer.canBeAppliedAcrossFiles;
-              if (shouldFix) {
-                await _generateFix(context, producer, codeName);
-              }
-            }
-            if (isCancelled) {
-              return;
-            }
-          }
+
+        if (registeredFixGenerators.lintMultiProducers[diagnosticCode]
+            case var producerGenerators?) {
+          await _bulkApplyMulti(producerGenerators, codeName, context);
         }
       } else {
-        var generators =
-            registeredFixGenerators.warningProducers[diagnosticCode] ?? [];
-        await _bulkApply(generators, codeName, context);
-        if (isCancelled) {
-          return;
+        if (registeredFixGenerators.warningProducers[diagnosticCode]
+            case var generators?) {
+          await _bulkApply(generators, codeName, context);
+          if (isCancelled) return;
         }
-        var multiGenerators = nonLintMultiProducerMap[diagnosticCode];
-        if (multiGenerators != null) {
-          for (var multiGenerator in multiGenerators) {
-            var multiProducer = multiGenerator(context: context);
-            for (var producer in await multiProducer.producers) {
-              await _generateFix(context, producer, codeName);
-              if (isCancelled) {
-                return;
-              }
-            }
-          }
+
+        if (nonLintMultiProducerMap[diagnosticCode]
+            case var producerGenerators?) {
+          await _bulkApplyMulti(producerGenerators, codeName, context);
         }
       }
     } catch (e, s) {

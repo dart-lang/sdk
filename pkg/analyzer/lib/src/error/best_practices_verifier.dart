@@ -322,26 +322,6 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(covariant ConstructorDeclaration2 node) {
-    _checkStrictInferenceInParameters(
-      node.formalParameters,
-      body: node.body,
-      initializers: node.initializers,
-    );
-    var element = node.declaredFragment!.element;
-    _elementUsageFrontierDetector.pushElement(element);
-    _elementUsageFrontierDetector.constructorDeclaration(node);
-
-    _deprecatedFunctionalityVerifier.constructorDeclaration(node);
-
-    try {
-      super.visitConstructorDeclaration2(node);
-    } finally {
-      _elementUsageFrontierDetector.popElement();
-    }
-  }
-
-  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _elementUsageFrontierDetector.constructorReference2(node);
     _deprecatedFunctionalityVerifier.constructorReference2(node);
@@ -582,6 +562,28 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     _deprecatedFunctionalityVerifier.namedFunctionInvocation(node);
     _invalidAccessVerifier.verifyNamedFunctionInvocation(node);
     super.visitImportPrefixedFunctionInvocation(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclaration node,
+  ) {
+    _checkStrictInferenceInParameters(
+      node.formalParameters,
+      body: node.body,
+      initializers: node.initializers,
+    );
+    var element = node.declaredFragment!.element;
+    _elementUsageFrontierDetector.pushElement(element);
+    _elementUsageFrontierDetector.constructorDeclaration(node);
+
+    _deprecatedFunctionalityVerifier.constructorDeclaration(node);
+
+    try {
+      super.visitInBodyConstructorDeclaration(node);
+    } finally {
+      _elementUsageFrontierDetector.popElement();
+    }
   }
 
   @override

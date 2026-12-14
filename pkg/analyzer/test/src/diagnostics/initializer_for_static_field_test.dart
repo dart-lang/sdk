@@ -14,17 +14,7 @@ main() {
 
 @reflectiveTest
 class InitializerForStaticFieldTest extends PubPackageResolutionTest {
-  test_class_primaryConstructor_fieldFormalParameter() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A(this.x) {
-//      ^^^^
-// [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
-  static int? x;
-}
-''');
-  }
-
-  test_class_secondaryConstructor_fieldFormalParameter() async {
+  test_class_inBodyConstructor_fieldFormalParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
   static int? x;
@@ -35,12 +25,46 @@ class A {
 ''');
   }
 
-  test_class_secondaryConstructor_initializerList() async {
+  test_class_inBodyConstructor_initializerList() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
   static int x = 1;
   A() : x = 0 {}
 //      ^^^^^
+// [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
+}
+''');
+  }
+
+  test_class_primaryConstructor_fieldFormalParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A(this.x) {
+//      ^^^^
+// [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
+  static int? x;
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_fieldFormalParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v(0);
+  static int x = 0;
+  const E(this.x);
+//        ^^^^
+// [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_initializerList() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v;
+  static int x = 1;
+  const E() : x = 0;
+//            ^^^^^
 // [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
 }
 ''');
@@ -58,24 +82,22 @@ enum E(this.x) {
 ''');
   }
 
-  test_enum_secondaryConstructor_fieldFormalParameter() async {
+  test_extensionType_inBodyConstructor_fieldFormalParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v(0);
+extension type E(int it) {
   static int x = 0;
-  const E(this.x);
+  E.named(this.x) : this.it = 0;
 //        ^^^^
 // [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
 }
 ''');
   }
 
-  test_enum_secondaryConstructor_initializerList() async {
+  test_extensionType_inBodyConstructor_initializerList() async {
     await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v;
+extension type E(int it) {
   static int x = 1;
-  const E() : x = 0;
+  E.named() : x = 0, this.it = 0;
 //            ^^^^^
 // [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
 }
@@ -88,28 +110,6 @@ extension type E(this.x) {
 //               ^^^^
 // [diag.expectedRepresentationField] Expected a representation field.
   static int? x;
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_fieldFormalParameter() async {
-    await resolveTestCodeWithDiagnostics(r'''
-extension type E(int it) {
-  static int x = 0;
-  E.named(this.x) : this.it = 0;
-//        ^^^^
-// [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_initializerList() async {
-    await resolveTestCodeWithDiagnostics(r'''
-extension type E(int it) {
-  static int x = 1;
-  E.named() : x = 0, this.it = 0;
-//            ^^^^^
-// [diag.initializerForStaticField] 'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static.
 }
 ''');
   }

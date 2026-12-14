@@ -1097,6 +1097,253 @@ V1: ExtensionTypeDeclaration
 ''');
   }
 
+  test_inBodyConstructor_fieldFormalParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(int it) {
+  A.named(this.it);
+}
+''');
+
+    var node = result.findNode.singleExtensionTypeDeclaration;
+    assertResolvedNodeText(node, r'''
+ExtensionTypeDeclaration2
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      requiredPositionalFormalParameters
+        RegularFormalParameter
+          type: NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+          name: it
+          declaredFragment: <testLibraryFragment> it@21
+            element: isFinal isPublic
+              type: int
+              field: <testLibrary>::@extensionType::A::@field::it
+      rightParenthesis: )
+    declaredFragment: <testLibraryFragment> new@null
+      element: <testLibrary>::@extensionType::A::@constructor::new
+        type: A Function(int)
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          requiredPositionalFormalParameters
+            FieldFormalParameter
+              thisKeyword: this
+              period: .
+              name: it
+              declaredFragment: <testLibraryFragment> it@42
+                element: hasImplicitType isFinal isPublic
+                  type: int
+                  field: <testLibrary>::@extensionType::A::@field::it
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+        declaredFragment: <testLibraryFragment> named@31
+          element: <testLibrary>::@extensionType::A::@constructor::named
+            type: A Function(int)
+    rightBracket: }
+  declaredFragment: <testLibraryFragment> A@15
+V1: ExtensionTypeDeclaration
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      parameter: RegularFormalParameter
+        type: NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+        name: it
+        declaredFragment: <testLibraryFragment> it@21
+          element: isFinal isPublic
+            type: int
+            field: <testLibrary>::@extensionType::A::@field::it
+      rightParenthesis: )
+    declaredFragment: <testLibraryFragment> new@null
+      element: <testLibrary>::@extensionType::A::@constructor::new
+        type: A Function(int)
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        typeName: SimpleIdentifier
+          token: A
+          element: <testLibrary>::@extensionType::A
+          staticType: null
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          parameter: FieldFormalParameter
+            thisKeyword: this
+            period: .
+            name: it
+            declaredFragment: <testLibraryFragment> it@42
+              element: hasImplicitType isFinal isPublic
+                type: int
+                field: <testLibrary>::@extensionType::A::@field::it
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+        declaredFragment: <testLibraryFragment> named@31
+          element: <testLibrary>::@extensionType::A::@constructor::named
+            type: A Function(int)
+    rightBracket: }
+  declaredFragment: <testLibraryFragment> A@15
+''');
+  }
+
+  test_inBodyConstructor_fieldInitializer() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(num it) {
+  const A.named(int a) : it = a;
+}
+''');
+
+    var node = result.findNode.singleExtensionTypeDeclaration;
+    assertResolvedNodeText(node, r'''
+ExtensionTypeDeclaration2
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      requiredPositionalFormalParameters
+        RegularFormalParameter
+          type: NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          name: it
+          declaredFragment: <testLibraryFragment> it@21
+            element: isFinal isPublic
+              type: num
+              field: <testLibrary>::@extensionType::A::@field::it
+      rightParenthesis: )
+    declaredFragment: <testLibraryFragment> new@null
+      element: <testLibrary>::@extensionType::A::@constructor::new
+        type: A Function(num)
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          requiredPositionalFormalParameters
+            RegularFormalParameter
+              type: NamedType
+                name: int
+                element: dart:core::@class::int
+                type: int
+              name: a
+              declaredFragment: <testLibraryFragment> a@47
+                element: isPublic
+                  type: int
+          rightParenthesis: )
+        separator: :
+        initializers
+          ConstructorFieldInitializer
+            fieldName2: it
+            equals: =
+            expression2: UnqualifiedNameExpression
+              name: a
+              resolution: VariableReadResolution
+                element: <testLibrary>::@extensionType::A::@constructor::named::@formalParameter::a
+                type: int
+              staticType: int
+            fieldElement: <testLibrary>::@extensionType::A::@field::it
+        body: EmptyFunctionBody
+          semicolon: ;
+        declaredFragment: <testLibraryFragment> named@37
+          element: <testLibrary>::@extensionType::A::@constructor::named
+            type: A Function(int)
+    rightBracket: }
+  declaredFragment: <testLibraryFragment> A@15
+V1: ExtensionTypeDeclaration
+  extensionKeyword: extension
+  typeKeyword: type
+  namePart: PrimaryConstructorDeclaration
+    typeName: A
+    formalParameters: FormalParameterList
+      leftParenthesis: (
+      parameter: RegularFormalParameter
+        type: NamedType
+          name: num
+          element: dart:core::@class::num
+          type: num
+        name: it
+        declaredFragment: <testLibraryFragment> it@21
+          element: isFinal isPublic
+            type: num
+            field: <testLibrary>::@extensionType::A::@field::it
+      rightParenthesis: )
+    declaredFragment: <testLibraryFragment> new@null
+      element: <testLibrary>::@extensionType::A::@constructor::new
+        type: A Function(num)
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        typeName: SimpleIdentifier
+          token: A
+          element: <testLibrary>::@extensionType::A
+          staticType: null
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          parameter: RegularFormalParameter
+            type: NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+            name: a
+            declaredFragment: <testLibraryFragment> a@47
+              element: isPublic
+                type: int
+          rightParenthesis: )
+        separator: :
+        initializers
+          ConstructorFieldInitializer
+            fieldName: SimpleIdentifier
+              token: it
+              element: <testLibrary>::@extensionType::A::@field::it
+              staticType: null
+            equals: =
+            expression: SimpleIdentifier
+              token: a
+              element: <testLibrary>::@extensionType::A::@constructor::named::@formalParameter::a
+              staticType: int
+            fieldElement: <testLibrary>::@extensionType::A::@field::it
+        body: EmptyFunctionBody
+          semicolon: ;
+        declaredFragment: <testLibraryFragment> named@37
+          element: <testLibrary>::@extensionType::A::@constructor::named
+            type: A Function(int)
+    rightBracket: }
+  declaredFragment: <testLibraryFragment> A@15
+''');
+  }
+
   test_method_generic() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension type A<T>(int it) {
@@ -5729,253 +5976,6 @@ V1: PrimaryConstructorBody
             staticType: void Function()
           semicolon: ;
       rightBracket: }
-''');
-  }
-
-  test_secondaryConstructor_fieldFormalParameter() async {
-    var result = await resolveTestCodeWithDiagnostics(r'''
-extension type A(int it) {
-  A.named(this.it);
-}
-''');
-
-    var node = result.findNode.singleExtensionTypeDeclaration;
-    assertResolvedNodeText(node, r'''
-ExtensionTypeDeclaration2
-  extensionKeyword: extension
-  typeKeyword: type
-  namePart: PrimaryConstructorDeclaration
-    typeName: A
-    formalParameters: FormalParameterList
-      leftParenthesis: (
-      requiredPositionalFormalParameters
-        RegularFormalParameter
-          type: NamedType
-            name: int
-            element: dart:core::@class::int
-            type: int
-          name: it
-          declaredFragment: <testLibraryFragment> it@21
-            element: isFinal isPublic
-              type: int
-              field: <testLibrary>::@extensionType::A::@field::it
-      rightParenthesis: )
-    declaredFragment: <testLibraryFragment> new@null
-      element: <testLibrary>::@extensionType::A::@constructor::new
-        type: A Function(int)
-  body: BlockInstanceDeclarationBody
-    leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        typeName: A
-        period: .
-        name: named
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          requiredPositionalFormalParameters
-            FieldFormalParameter
-              thisKeyword: this
-              period: .
-              name: it
-              declaredFragment: <testLibraryFragment> it@42
-                element: hasImplicitType isFinal isPublic
-                  type: int
-                  field: <testLibrary>::@extensionType::A::@field::it
-          rightParenthesis: )
-        body: EmptyFunctionBody
-          semicolon: ;
-        declaredFragment: <testLibraryFragment> named@31
-          element: <testLibrary>::@extensionType::A::@constructor::named
-            type: A Function(int)
-    rightBracket: }
-  declaredFragment: <testLibraryFragment> A@15
-V1: ExtensionTypeDeclaration
-  extensionKeyword: extension
-  typeKeyword: type
-  namePart: PrimaryConstructorDeclaration
-    typeName: A
-    formalParameters: FormalParameterList
-      leftParenthesis: (
-      parameter: RegularFormalParameter
-        type: NamedType
-          name: int
-          element: dart:core::@class::int
-          type: int
-        name: it
-        declaredFragment: <testLibraryFragment> it@21
-          element: isFinal isPublic
-            type: int
-            field: <testLibrary>::@extensionType::A::@field::it
-      rightParenthesis: )
-    declaredFragment: <testLibraryFragment> new@null
-      element: <testLibrary>::@extensionType::A::@constructor::new
-        type: A Function(int)
-  body: BlockClassBody
-    leftBracket: {
-    members
-      ConstructorDeclaration
-        typeName: SimpleIdentifier
-          token: A
-          element: <testLibrary>::@extensionType::A
-          staticType: null
-        period: .
-        name: named
-        parameters: FormalParameterList
-          leftParenthesis: (
-          parameter: FieldFormalParameter
-            thisKeyword: this
-            period: .
-            name: it
-            declaredFragment: <testLibraryFragment> it@42
-              element: hasImplicitType isFinal isPublic
-                type: int
-                field: <testLibrary>::@extensionType::A::@field::it
-          rightParenthesis: )
-        body: EmptyFunctionBody
-          semicolon: ;
-        declaredFragment: <testLibraryFragment> named@31
-          element: <testLibrary>::@extensionType::A::@constructor::named
-            type: A Function(int)
-    rightBracket: }
-  declaredFragment: <testLibraryFragment> A@15
-''');
-  }
-
-  test_secondaryConstructor_fieldInitializer() async {
-    var result = await resolveTestCodeWithDiagnostics(r'''
-extension type A(num it) {
-  const A.named(int a) : it = a;
-}
-''');
-
-    var node = result.findNode.singleExtensionTypeDeclaration;
-    assertResolvedNodeText(node, r'''
-ExtensionTypeDeclaration2
-  extensionKeyword: extension
-  typeKeyword: type
-  namePart: PrimaryConstructorDeclaration
-    typeName: A
-    formalParameters: FormalParameterList
-      leftParenthesis: (
-      requiredPositionalFormalParameters
-        RegularFormalParameter
-          type: NamedType
-            name: num
-            element: dart:core::@class::num
-            type: num
-          name: it
-          declaredFragment: <testLibraryFragment> it@21
-            element: isFinal isPublic
-              type: num
-              field: <testLibrary>::@extensionType::A::@field::it
-      rightParenthesis: )
-    declaredFragment: <testLibraryFragment> new@null
-      element: <testLibrary>::@extensionType::A::@constructor::new
-        type: A Function(num)
-  body: BlockInstanceDeclarationBody
-    leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        constKeyword: const
-        typeName: A
-        period: .
-        name: named
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          requiredPositionalFormalParameters
-            RegularFormalParameter
-              type: NamedType
-                name: int
-                element: dart:core::@class::int
-                type: int
-              name: a
-              declaredFragment: <testLibraryFragment> a@47
-                element: isPublic
-                  type: int
-          rightParenthesis: )
-        separator: :
-        initializers
-          ConstructorFieldInitializer
-            fieldName2: it
-            equals: =
-            expression2: UnqualifiedNameExpression
-              name: a
-              resolution: VariableReadResolution
-                element: <testLibrary>::@extensionType::A::@constructor::named::@formalParameter::a
-                type: int
-              staticType: int
-            fieldElement: <testLibrary>::@extensionType::A::@field::it
-        body: EmptyFunctionBody
-          semicolon: ;
-        declaredFragment: <testLibraryFragment> named@37
-          element: <testLibrary>::@extensionType::A::@constructor::named
-            type: A Function(int)
-    rightBracket: }
-  declaredFragment: <testLibraryFragment> A@15
-V1: ExtensionTypeDeclaration
-  extensionKeyword: extension
-  typeKeyword: type
-  namePart: PrimaryConstructorDeclaration
-    typeName: A
-    formalParameters: FormalParameterList
-      leftParenthesis: (
-      parameter: RegularFormalParameter
-        type: NamedType
-          name: num
-          element: dart:core::@class::num
-          type: num
-        name: it
-        declaredFragment: <testLibraryFragment> it@21
-          element: isFinal isPublic
-            type: num
-            field: <testLibrary>::@extensionType::A::@field::it
-      rightParenthesis: )
-    declaredFragment: <testLibraryFragment> new@null
-      element: <testLibrary>::@extensionType::A::@constructor::new
-        type: A Function(num)
-  body: BlockClassBody
-    leftBracket: {
-    members
-      ConstructorDeclaration
-        constKeyword: const
-        typeName: SimpleIdentifier
-          token: A
-          element: <testLibrary>::@extensionType::A
-          staticType: null
-        period: .
-        name: named
-        parameters: FormalParameterList
-          leftParenthesis: (
-          parameter: RegularFormalParameter
-            type: NamedType
-              name: int
-              element: dart:core::@class::int
-              type: int
-            name: a
-            declaredFragment: <testLibraryFragment> a@47
-              element: isPublic
-                type: int
-          rightParenthesis: )
-        separator: :
-        initializers
-          ConstructorFieldInitializer
-            fieldName: SimpleIdentifier
-              token: it
-              element: <testLibrary>::@extensionType::A::@field::it
-              staticType: null
-            equals: =
-            expression: SimpleIdentifier
-              token: a
-              element: <testLibrary>::@extensionType::A::@constructor::named::@formalParameter::a
-              staticType: int
-            fieldElement: <testLibrary>::@extensionType::A::@field::it
-        body: EmptyFunctionBody
-          semicolon: ;
-        declaredFragment: <testLibraryFragment> named@37
-          element: <testLibrary>::@extensionType::A::@constructor::named
-            type: A Function(int)
-    rightBracket: }
-  declaredFragment: <testLibraryFragment> A@15
 ''');
   }
 

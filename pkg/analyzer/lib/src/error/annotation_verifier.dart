@@ -235,7 +235,7 @@ class AnnotationVerifier {
       // result, and the parser has already reported it.
       var isValidFunction =
           parameterList.parent2 is MethodDeclarationV1OriginImpl ||
-          parameterList.parent2 is ConstructorDeclaration2 ||
+          parameterList.parent2 is InBodyConstructorDeclaration ||
           parameterList.parent2 is TopLevelFunctionDeclaration ||
           parameterList.parent2 is TopLevelGetterDeclaration ||
           parameterList.parent2 is TopLevelSetterDeclaration;
@@ -348,7 +348,7 @@ class AnnotationVerifier {
           );
         }
       }
-    } else if (parent is ConstructorDeclaration2) {
+    } else if (parent is InBodyConstructorDeclaration) {
       var element = parent.declaredFragment!.element;
       if (element.isPrivate || element.enclosingElement.isPrivate) {
         _diagnosticReporter.report(
@@ -406,7 +406,7 @@ class AnnotationVerifier {
   /// `@literal` annotation.
   void _checkLiteral(Annotation node) {
     var parent = node.parent2;
-    if (parent is ConstructorDeclaration2) {
+    if (parent is InBodyConstructorDeclaration) {
       if (parent.constKeyword == null) {
         _diagnosticReporter.report(
           diag.invalidLiteralAnnotation.at(node.nameEntity),
@@ -626,7 +626,7 @@ class AnnotationVerifier {
 
     AstNode? containedDeclaration;
     switch (node.parent2) {
-      case ConstructorDeclaration2 constructorDeclaration:
+      case InBodyConstructorDeclaration constructorDeclaration:
         containedDeclaration = constructorDeclaration;
       case EnumConstantDeclaration2 enumConstant:
         containedDeclaration = enumConstant;
@@ -799,7 +799,7 @@ class AnnotationVerifier {
   /// is on, or `null` if it is not on a declaration with formal parameters.
   static _UseResultTarget? _useResultTarget(AstNode parent) {
     switch (parent) {
-      case ConstructorDeclaration2Impl():
+      case InBodyConstructorDeclarationImpl():
         return _UseResultTarget(
           name: parent.declaredFragment!.element.displayName,
           formalParameters: parent.formalParameters,

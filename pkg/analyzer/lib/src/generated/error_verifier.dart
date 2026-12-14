@@ -730,116 +730,6 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   @override
-  void visitConstructorDeclaration2(
-    covariant ConstructorDeclaration2Impl node,
-  ) {
-    var declaredFragment = node.declaredFragment!;
-    var element = declaredFragment.element;
-    var typeName = node.typeName;
-
-    if (node.factoryKeyword != null &&
-        typeName != null &&
-        typeName.lexeme != element.enclosingElement.name) {
-      diagnosticReporter.report(diag.invalidFactoryNameNotAClass.at(typeName));
-    }
-
-    _checkAugmentationWithoutDeclaration(declaredFragment, node.augmentKeyword);
-    _checkForConstructorAugmentationModifierMismatch(node, declaredFragment);
-    _checkForAugmentationFormalParameters(
-      executableFragment: declaredFragment,
-      formalParameterList: node.formalParameters,
-    );
-
-    if (declaredFragment.isAugmentation && declaredFragment.isComplete) {
-      var precedingComplete = declaredFragment.nearestPrecedingCompleteFragment;
-      if (precedingComplete != null) {
-        diagnosticReporter.report(
-          diag.constructorAlreadyComplete
-              .withContextMessages([
-                ?precedingComplete.contextMessageAt(
-                  "The complete declaration is here.",
-                ),
-              ])
-              .at(node.augmentKeyword!),
-        );
-      }
-    }
-
-    _checkForFactoryBodyCompleteness(node);
-
-    _withEnclosingExecutable(
-      element,
-      () {
-        _checkForNonConstGenerativeEnumConstructor(node);
-
-        // Check for modifiers in the body only for non-factory constructors.
-        // For factory constructors Parser already emits 'factoryNotSync' which then converted to 'nonSyncFactory'.
-        if (node.factoryKeyword == null) {
-          _checkForInvalidModifierOnBody(node.body);
-        }
-
-        if (!_checkForConstConstructorWithNonConstSuper(
-          element: element,
-          factoryKeyword: node.factoryKeyword,
-          initializers: node.initializers,
-          implicitErrorRange: node.errorRange,
-        )) {
-          _checkForConstConstructorWithNonFinalField(
-            constructorElement: element,
-            errorRange: node.errorRange,
-          );
-          _validateConstructorBodyAllowed(
-            element: element,
-            constKeyword: node.constKeyword,
-            externalKeyword: node.externalKeyword,
-            isRedirecting: element.isRedirecting,
-            body: node.body,
-          );
-        }
-        _checkForRedirectingConstructorErrorCodes(node);
-        _checkForConflictingInitializerErrorCodes(
-          element.enclosingElement,
-          node,
-        );
-        _checkForRecursiveConstructorRedirect(node, element);
-        if (!_checkForRecursiveFactoryRedirect(node, element)) {
-          _checkForAllRedirectConstructorErrorCodes(node);
-        }
-        _checkForUndefinedConstructorInInitializerImplicitConstructor(
-          element.enclosingElement,
-          node,
-        );
-        _checkForReturnInGenerativeConstructor(node);
-        _checkForNonRedirectingGenerativeConstructorWithPrimary(
-          element.enclosingElement,
-          node,
-        );
-
-        node.visitChildrenWithHooks(
-          this,
-          visitInitializers: (initializers) {
-            _withThisContext(ThisContext.constructorInitializers, () {
-              initializers.accept2(this);
-            });
-          },
-          visitBody: (body) {
-            _withThisContext(
-              node.factoryKeyword != null
-                  ? ThisContext.factoryConstructorBody
-                  : ThisContext.generativeConstructorBody,
-              () {
-                body.accept2(this);
-              },
-            );
-          },
-        );
-      },
-      isAsynchronous: declaredFragment.isAsynchronous,
-      isGenerator: declaredFragment.isGenerator,
-    );
-  }
-
-  @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     var element = node.fieldElement;
     _checkForInvalidField(element, node, node.fieldName2);
@@ -1537,6 +1427,116 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   @override
+  void visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    var declaredFragment = node.declaredFragment!;
+    var element = declaredFragment.element;
+    var typeName = node.typeName;
+
+    if (node.factoryKeyword != null &&
+        typeName != null &&
+        typeName.lexeme != element.enclosingElement.name) {
+      diagnosticReporter.report(diag.invalidFactoryNameNotAClass.at(typeName));
+    }
+
+    _checkAugmentationWithoutDeclaration(declaredFragment, node.augmentKeyword);
+    _checkForConstructorAugmentationModifierMismatch(node, declaredFragment);
+    _checkForAugmentationFormalParameters(
+      executableFragment: declaredFragment,
+      formalParameterList: node.formalParameters,
+    );
+
+    if (declaredFragment.isAugmentation && declaredFragment.isComplete) {
+      var precedingComplete = declaredFragment.nearestPrecedingCompleteFragment;
+      if (precedingComplete != null) {
+        diagnosticReporter.report(
+          diag.constructorAlreadyComplete
+              .withContextMessages([
+                ?precedingComplete.contextMessageAt(
+                  "The complete declaration is here.",
+                ),
+              ])
+              .at(node.augmentKeyword!),
+        );
+      }
+    }
+
+    _checkForFactoryBodyCompleteness(node);
+
+    _withEnclosingExecutable(
+      element,
+      () {
+        _checkForNonConstGenerativeEnumConstructor(node);
+
+        // Check for modifiers in the body only for non-factory constructors.
+        // For factory constructors Parser already emits 'factoryNotSync' which then converted to 'nonSyncFactory'.
+        if (node.factoryKeyword == null) {
+          _checkForInvalidModifierOnBody(node.body);
+        }
+
+        if (!_checkForConstConstructorWithNonConstSuper(
+          element: element,
+          factoryKeyword: node.factoryKeyword,
+          initializers: node.initializers,
+          implicitErrorRange: node.errorRange,
+        )) {
+          _checkForConstConstructorWithNonFinalField(
+            constructorElement: element,
+            errorRange: node.errorRange,
+          );
+          _validateConstructorBodyAllowed(
+            element: element,
+            constKeyword: node.constKeyword,
+            externalKeyword: node.externalKeyword,
+            isRedirecting: element.isRedirecting,
+            body: node.body,
+          );
+        }
+        _checkForRedirectingConstructorErrorCodes(node);
+        _checkForConflictingInitializerErrorCodes(
+          element.enclosingElement,
+          node,
+        );
+        _checkForRecursiveConstructorRedirect(node, element);
+        if (!_checkForRecursiveFactoryRedirect(node, element)) {
+          _checkForAllRedirectConstructorErrorCodes(node);
+        }
+        _checkForUndefinedConstructorInInitializerImplicitConstructor(
+          element.enclosingElement,
+          node,
+        );
+        _checkForReturnInGenerativeConstructor(node);
+        _checkForNonRedirectingGenerativeConstructorWithPrimary(
+          element.enclosingElement,
+          node,
+        );
+
+        node.visitChildrenWithHooks(
+          this,
+          visitInitializers: (initializers) {
+            _withThisContext(ThisContext.constructorInitializers, () {
+              initializers.accept2(this);
+            });
+          },
+          visitBody: (body) {
+            _withThisContext(
+              node.factoryKeyword != null
+                  ? ThisContext.factoryConstructorBody
+                  : ThisContext.generativeConstructorBody,
+              () {
+                body.accept2(this);
+              },
+            );
+          },
+        );
+      },
+      isAsynchronous: declaredFragment.isAsynchronous,
+      isGenerator: declaredFragment.isGenerator,
+    );
+  }
+
+  @override
   void visitIncrementOrDecrementExpression(
     covariant IncrementOrDecrementExpressionImpl node,
   ) {
@@ -2121,7 +2121,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
 
     var constructor = node.parentFormalParameterList2.parent2;
-    if (constructor is ConstructorDeclaration2Impl &&
+    if (constructor is InBodyConstructorDeclarationImpl &&
         constructor.isNonRedirectingGenerative) {
       var constructorElement = constructor.declaredFragment!.element;
       if (constructorElement.superConstructor == null) {
@@ -2943,7 +2943,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
   /// Check for errors related to the redirected constructors.
   void _checkForAllRedirectConstructorErrorCodes(
-    ConstructorDeclaration2Impl declaration,
+    InBodyConstructorDeclarationImpl declaration,
   ) {
     var element = declaration.declaredFragment!.element;
 
@@ -4257,7 +4257,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// field initializers, and assert initializers.
   void _checkForConflictingInitializerErrorCodes(
     InterfaceElementImpl enclosingElement,
-    ConstructorDeclaration2 declaration,
+    InBodyConstructorDeclaration declaration,
   ) {
     var element = declaration.declaredFragment!.element;
 
@@ -4583,7 +4583,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForConstructorAugmentationModifierMismatch(
-    ConstructorDeclaration2Impl node,
+    InBodyConstructorDeclarationImpl node,
     ConstructorFragmentImpl declaredFragment,
   ) {
     var element = declaredFragment.element;
@@ -5519,7 +5519,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     return false;
   }
 
-  void _checkForFactoryBodyCompleteness(ConstructorDeclaration2Impl node) {
+  void _checkForFactoryBodyCompleteness(InBodyConstructorDeclarationImpl node) {
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
 
@@ -5560,14 +5560,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   void _checkForFieldInitializingFormalRedirectingConstructor(
     FieldFormalParameter parameter,
   ) {
-    // prepare the node that should be a ConstructorDeclaration2
+    // prepare the node that should be a InBodyConstructorDeclaration
     var formalParameterList = parameter.parent2;
     if (formalParameterList is! FormalParameterList) {
       formalParameterList = formalParameterList?.parent2;
     }
     var constructor = formalParameterList?.parent2;
-    // now check whether the node is actually a ConstructorDeclaration2
-    if (constructor is ConstructorDeclaration2) {
+    // now check whether the node is actually a InBodyConstructorDeclaration
+    if (constructor is InBodyConstructorDeclaration) {
       // constructor cannot be a factory
       if (constructor.factoryKeyword != null) {
         diagnosticReporter.report(
@@ -6351,7 +6351,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
       // Check that the class does not have a constructor.
       for (var member in members) {
-        if (member case ConstructorDeclaration2Impl constructor) {
+        if (member case InBodyConstructorDeclarationImpl constructor) {
           if (!constructor.isSynthetic && constructor.isGenerative) {
             if (!constructor.isTrivial) {
               diagnosticReporter.report(
@@ -6851,7 +6851,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForNonConstGenerativeEnumConstructor(
-    ConstructorDeclaration2 node,
+    InBodyConstructorDeclaration node,
   ) {
     var element = node.declaredFragment!.element;
 
@@ -6940,7 +6940,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
   void _checkForNonRedirectingGenerativeConstructorWithPrimary(
     InterfaceElementImpl enclosingElement,
-    ConstructorDeclaration2Impl node,
+    InBodyConstructorDeclarationImpl node,
   ) {
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
@@ -7212,7 +7212,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ///
   /// See [diag.recursiveConstructorRedirect].
   void _checkForRecursiveConstructorRedirect(
-    ConstructorDeclaration2 declaration,
+    InBodyConstructorDeclaration declaration,
     ConstructorElementImpl constructorElement,
   ) {
     // we check generative constructor here
@@ -7238,7 +7238,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ///
   /// See [diag.recursiveFactoryRedirect].
   bool _checkForRecursiveFactoryRedirect(
-    ConstructorDeclaration2 declaration,
+    InBodyConstructorDeclaration declaration,
     ConstructorElementImpl element,
   ) {
     // prepare redirected constructor
@@ -7260,7 +7260,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// Check that the given constructor [declaration] has a valid redirected
   /// constructor.
   void _checkForRedirectingConstructorErrorCodes(
-    ConstructorDeclaration2 declaration,
+    InBodyConstructorDeclaration declaration,
   ) {
     var element = declaration.declaredFragment!.element;
 
@@ -7373,7 +7373,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ///
   /// See [diag.returnInGenerativeConstructor].
   void _checkForReturnInGenerativeConstructor(
-    ConstructorDeclaration2 declaration,
+    InBodyConstructorDeclaration declaration,
   ) {
     // ignore factory
     if (declaration.factoryKeyword != null) {
@@ -7615,7 +7615,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// [diag.noDefaultSuperConstructorExplicit].
   void _checkForUndefinedConstructorInInitializerImplicitConstructor(
     InterfaceElementImpl enclosingElement,
-    ConstructorDeclaration2 constructor,
+    InBodyConstructorDeclaration constructor,
   ) {
     // Ignore if the constructor is not generative.
     if (constructor.factoryKeyword != null) {
@@ -7767,7 +7767,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         constructor.parent2 is ExtensionTypeDeclaration2) {
       return;
     }
-    if (constructor is! ConstructorDeclaration2 &&
+    if (constructor is! InBodyConstructorDeclaration &&
         constructor is! PrimaryConstructorDeclaration) {
       return;
     }
@@ -8360,7 +8360,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   void _checkUseOfDefaultValuesInParameters(FormalParameterList node) {
     var defaultValuesAreExpected = () {
       var parent = node.parent2;
-      if (parent is ConstructorDeclaration2Impl) {
+      if (parent is InBodyConstructorDeclarationImpl) {
         var declaredFragment = parent.declaredFragment!;
         var element = declaredFragment.element;
 

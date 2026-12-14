@@ -42,7 +42,7 @@ V1: MixinDeclaration
     rightBracket: }
   declaredFragment: <testLibraryFragment> M@6
 invalidNodes
-  ConstructorDeclaration2Impl [12, 41)
+  InBodyConstructorDeclarationImpl [12, 41)
 ''');
   }
 
@@ -72,7 +72,7 @@ V1: MixinDeclaration
     rightBracket: }
   declaredFragment: <testLibraryFragment> M@6
 invalidNodes
-  ConstructorDeclaration2Impl [12, 35)
+  InBodyConstructorDeclarationImpl [12, 35)
 ''');
   }
 
@@ -102,7 +102,7 @@ V1: MixinDeclaration
     rightBracket: }
   declaredFragment: <testLibraryFragment> M@6
 invalidNodes
-  ConstructorDeclaration2Impl [12, 22)
+  InBodyConstructorDeclarationImpl [12, 22)
 ''');
   }
 
@@ -132,7 +132,7 @@ V1: MixinDeclaration
     rightBracket: }
   declaredFragment: <testLibraryFragment> M@6
 invalidNodes
-  ConstructorDeclaration2Impl [12, 16)
+  InBodyConstructorDeclarationImpl [12, 16)
 ''');
   }
 }

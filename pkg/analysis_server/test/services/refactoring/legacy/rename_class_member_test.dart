@@ -1319,8 +1319,7 @@ class A {
 
   Future<void> test_createChange_FieldElement_invocation() async {
     await indexTestUnit('''
-// @dart = 3.14
-typedef F(a);
+typedef F = dynamic Function(dynamic a);
 class A {
   final F test;
   A(this.test);
@@ -1339,8 +1338,7 @@ void f(A a) {
     refactoring.newName = 'newName';
     // validate change
     return assertSuccessfulRefactoring('''
-// @dart = 3.14
-typedef F(a);
+typedef F = dynamic Function(dynamic a);
 class A {
   final F newName;
   A(this.newName);

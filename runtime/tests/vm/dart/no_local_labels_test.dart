@@ -3,7 +3,8 @@
 // BSD-style license that can be found in the LICENSE file.
 
 // This test verifies that assembly snapshot does not contain local labels.
-// (labels starting with 'L').
+// (labels starting with 'L') outside of the DWARF debug section.
+// 'L*' assembler-local temporary labels are expected in DWARF debug section.
 
 import 'dart:io';
 
@@ -69,10 +70,30 @@ void main(List<String> args) {
       scriptDill,
     ]);
 
-    final localLabelRe = RegExp(r'^L[a-zA-Z0-9_\.$]*:$', multiLine: true);
-    final match = localLabelRe.firstMatch(await File(assembly).readAsString());
-    if (match != null) {
-      Expect.isTrue(false, 'unexpected local label found ${match[0]!}');
+    // Assembler-local temporary labels (L* on Mach-O) are expected inside
+    // DWARF debug sections so they do not leak into the symbol table, so skip
+    // debug sections when checking for unexpected local labels.
+    final localLabelRe = RegExp(r'^"?L[a-zA-Z0-9_\.$]*"?:$');
+    var inDwarfSection = false;
+    for (final line in await File(assembly).readAsLines()) {
+      final trimmed = line.trim();
+      if (trimmed.startsWith('.section ')) {
+        inDwarfSection =
+            trimmed.startsWith('.section __DWARF,') ||
+            trimmed.startsWith('.section .debug_');
+        continue;
+      }
+      if (trimmed == '.text' ||
+          trimmed.startsWith('.text ') ||
+          trimmed == '.const' ||
+          trimmed == '.bss' ||
+          trimmed == '.data') {
+        inDwarfSection = false;
+        continue;
+      }
+      if (!inDwarfSection && localLabelRe.hasMatch(line)) {
+        Expect.isTrue(false, 'unexpected local label found $line');
+      }
     }
   });
 }

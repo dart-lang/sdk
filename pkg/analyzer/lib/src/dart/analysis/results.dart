@@ -60,7 +60,7 @@ AstNode _toV1Declaration(AstNode declaration) {
     // ignore: analyzer_v1_ast_use
     return declaration.v1Projection;
   }
-  if (declaration is ConstructorDeclaration2Impl) {
+  if (declaration is InBodyConstructorDeclarationImpl) {
     // ignore: analyzer_v1_ast_use
     return declaration.v1Projection;
   }
@@ -125,7 +125,7 @@ class DeclarationByElementLocator extends UnifyingAstVisitor2<void> {
       }
     } else if (fragment is ConstructorFragment) {
       var token = switch (node) {
-        ConstructorDeclaration2() =>
+        InBodyConstructorDeclaration() =>
           node.name ?? node.typeName ?? node.newKeyword ?? node.factoryKeyword,
         PrimaryConstructorDeclaration() =>
           node.constructorName?.name ?? node.typeName,

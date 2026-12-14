@@ -12,6 +12,7 @@
 #include "platform/assert.h"
 #include "vm/bootstrap.h"
 #include "vm/canonical_tables.h"
+#include "vm/class_finalizer.h"
 #include "vm/class_id.h"
 #include "vm/closure_functions_cache.h"
 #include "vm/code_observers.h"
@@ -162,6 +163,16 @@ class Deserializer;
 
 class DeserializationCluster : public ZoneObject {
  public:
+  // Stages of post-load processing in module snapshots.
+  // Should match PostLoadStage enum declared in
+  // pkg/native_compiler/lib/snapshot/snapshot.dart.
+  enum PostLoadStage {
+    kFinalize,
+    kCanonicalize,
+
+    kLastStage = kCanonicalize,
+  };
+
   explicit DeserializationCluster(const char* name,
                                   bool is_deeply_immutable = false)
       : name_(name),
@@ -181,8 +192,10 @@ class DeserializationCluster : public ZoneObject {
   virtual void ReadFill(Deserializer* deserializer) {}
 
   // Complete any action that requires the full graph to be deserialized, such
-  // as rehashing.
-  virtual void PostLoad(Deserializer* deserializer, const Array& refs) {}
+  // as finalizing types, rehashing, and canonicalizing types and constants.
+  virtual void PostLoad(Deserializer* deserializer,
+                        const Array& refs,
+                        PostLoadStage stage) {}
 
   const char* name() const { return name_; }
   bool is_deeply_immutable() const { return is_deeply_immutable_; }
@@ -473,7 +486,10 @@ class LibraryDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
       library_ ^= refs.At(id);
       library_.SetLoaded();
@@ -768,39 +784,76 @@ class ClassDeserializationCluster : public DeserializationCluster {
     ASSERT(table->NumTopLevelCids() == toplevel_cid);
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
-    auto& cls = Class::Handle(d->zone());
-    auto& library = Library::Handle(d->zone());
-    auto& array = Array::Handle(d->zone());
-    auto& function = Function::Handle(d->zone());
-    auto& field = Field::Handle(d->zone());
-    auto& name = String::Handle(d->zone());
-    d->set_classes_range(start_index_, stop_index_);
-    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
-      cls ^= refs.At(id);
-      array = cls.functions();
-      cls.BuildFunctionsHashTable(array);
-      library = cls.library();
-      if (cls.IsTopLevel()) {
-        library.set_toplevel_class(cls);
-        array = cls.functions();
-        for (intptr_t i = 0, n = array.Length(); i < n; ++i) {
-          function ^= array.At(i);
-          name = function.name();
-          library.AddObject(function, name);
-        }
-        array = cls.fields();
-        for (intptr_t i = 0, n = array.Length(); i < n; ++i) {
-          field ^= array.At(i);
-          name = field.name();
-          library.AddObject(field, name);
-        }
-      } else {
-        library.AddClass(cls);
-      }
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    switch (stage) {
+      case kFinalize: {
+        auto& cls = Class::Handle(d->zone());
+        auto& library = Library::Handle(d->zone());
+        auto& array = Array::Handle(d->zone());
+        auto& function = Function::Handle(d->zone());
+        auto& field = Field::Handle(d->zone());
+        auto& name = String::Handle(d->zone());
+        d->set_classes_range(start_index_, stop_index_);
+        for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+          cls ^= refs.At(id);
+          array = cls.functions();
+          cls.BuildFunctionsHashTable(array);
+          library = cls.library();
+          if (cls.IsTopLevel()) {
+            library.set_toplevel_class(cls);
+            array = cls.functions();
+            for (intptr_t i = 0, n = array.Length(); i < n; ++i) {
+              function ^= array.At(i);
+              name = function.name();
+              library.AddObject(function, name);
+            }
+            array = cls.fields();
+            for (intptr_t i = 0, n = array.Length(); i < n; ++i) {
+              field ^= array.At(i);
+              name = field.name();
+              library.AddObject(field, name);
+            }
+          } else {
+            library.AddClass(cls);
+          }
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
-      cls.SetUserVisibleNameInClassTable();
+          cls.SetUserVisibleNameInClassTable();
 #endif
+        }
+        break;
+      }
+      case kCanonicalize: {
+        Thread* thread = d->thread();
+        Zone* zone = d->zone();
+        auto& cls = Class::Handle(zone);
+        auto& super_type = Type::Handle(zone);
+        auto& interfaces = Array::Handle(zone);
+        auto& interface_type = AbstractType::Handle(zone);
+        for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+          cls ^= refs.At(id);
+          if (cls.IsTopLevel()) {
+            continue;
+          }
+          super_type = cls.super_type();
+          if (!super_type.IsNull() && !super_type.IsCanonical()) {
+            super_type ^= super_type.Canonicalize(thread);
+            cls.set_super_type(super_type);
+          }
+          interfaces = cls.interfaces();
+          if (!interfaces.IsNull()) {
+            for (intptr_t i = 0, len = interfaces.Length(); i < len; i++) {
+              interface_type ^= interfaces.At(i);
+              if (!interface_type.IsNull() && !interface_type.IsCanonical()) {
+                interface_type = interface_type.Canonicalize(thread);
+                interfaces.SetAt(i, interface_type);
+              }
+            }
+          }
+        }
+        break;
+      }
     }
   }
 };
@@ -937,15 +990,26 @@ class FieldDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
-    auto& field = Field::Handle(d->zone());
-    auto& value = Object::Handle(d->zone());
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kCanonicalize) return;
+    Thread* thread = d->thread();
+    Zone* zone = d->zone();
+    auto& field = Field::Handle(zone);
+    auto& type = AbstractType::Handle(zone);
+    auto& value = Object::Handle(zone);
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
       field ^= refs.At(id);
+      type = field.type();
+      if (!type.IsNull() && !type.IsCanonical()) {
+        type = type.Canonicalize(thread);
+        field.SetFieldType(type);
+      }
       if (field.is_static()) {
         value = d->ReadRef();
-        if (value.IsInstance() && !value.IsSmi()) {
-          value = Instance::Cast(value).Canonicalize(d->thread());
+        if (value.IsInstance() && !value.IsSmi() && !value.IsCanonical()) {
+          value = Instance::Cast(value).Canonicalize(thread);
         }
         const intptr_t field_id = field.field_id();
         d->isolate_group()->RegisterStaticField(field, value);
@@ -1125,6 +1189,26 @@ class ClosureDeserializationCluster : public DeserializationCluster {
       }
     }
   }
+
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kCanonicalize) return;
+    Thread* thread = d->thread();
+    Zone* zone = d->zone();
+    auto& closure = Closure::Handle(zone);
+    auto& type_args = TypeArguments::Handle(zone);
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      closure ^= refs.At(id);
+      if (closure.has_delayed_type_arguments()) {
+        type_args = closure.delayed_type_arguments();
+        if (!type_args.IsNull() && !type_args.IsCanonical()) {
+          type_args = type_args.Canonicalize(thread);
+          closure.set_delayed_type_arguments(type_args);
+        }
+      }
+    }
+  }
 };
 
 class ArgumentsDescriptorRefDeserializationCluster
@@ -1298,7 +1382,10 @@ class FunctionDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     Function& func = Function::Handle(d->zone());
     FunctionType& signature = FunctionType::Handle(d->zone());
     TypeArguments& type_args = TypeArguments::Handle(d->zone());
@@ -1432,7 +1519,10 @@ class ListDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     Array& array = Array::Handle(d->zone());
     TypeArguments& type_args = TypeArguments::Handle(d->zone());
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
@@ -1475,7 +1565,10 @@ class MapDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     Map& map = Map::Handle(d->zone());
     TypeArguments& type_args = TypeArguments::Handle(d->zone());
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
@@ -1519,7 +1612,10 @@ class SetDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     Set& set = Set::Handle(d->zone());
     TypeArguments& type_args = TypeArguments::Handle(d->zone());
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
@@ -1620,7 +1716,10 @@ class InstanceDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     if (class_.host_type_arguments_field_offset() == Class::kNoTypeArguments) {
       return;
     }
@@ -1647,7 +1746,10 @@ class AnnotationsDeserializationCluster : public DeserializationCluster {
   AnnotationsDeserializationCluster() : DeserializationCluster("Annotations") {}
   ~AnnotationsDeserializationCluster() {}
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kCanonicalize) return;
     Zone* zone = d->zone();
     auto& declaration = Object::Handle(zone);
     auto& metadata = Array::Handle(zone);
@@ -1697,6 +1799,29 @@ class TypeParametersDeserializationCluster : public DeserializationCluster {
       tps->untag()->flags_ = static_cast<ArrayPtr>(d.null());
       tps->untag()->bounds_ = static_cast<TypeArgumentsPtr>(d.ReadRef());
       tps->untag()->defaults_ = static_cast<TypeArgumentsPtr>(d.ReadRef());
+    }
+  }
+
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kCanonicalize) return;
+    Thread* thread = d->thread();
+    Zone* zone = d->zone();
+    auto& type_params = TypeParameters::Handle(zone);
+    auto& type_args = TypeArguments::Handle(zone);
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      type_params ^= refs.At(id);
+      type_args = type_params.ptr()->untag()->bounds();
+      if (!type_args.IsNull() && !type_args.IsCanonical()) {
+        type_args = type_args.Canonicalize(thread);
+        type_params.ptr()->untag()->set_bounds(type_args.ptr());
+      }
+      type_args = type_params.ptr()->untag()->defaults();
+      if (!type_args.IsNull() && !type_args.IsCanonical()) {
+        type_args = type_args.Canonicalize(thread);
+        type_params.ptr()->untag()->set_defaults(type_args.ptr());
+      }
     }
   }
 };
@@ -1783,7 +1908,10 @@ class FunctionTypeDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     FunctionType& type = FunctionType::Handle(d->zone());
     Code& stub = Code::Handle(d->zone());
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
@@ -1832,7 +1960,10 @@ class RecordTypeDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     RecordType& type = RecordType::Handle(d->zone());
     Code& stub = Code::Handle(d->zone());
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
@@ -1881,7 +2012,10 @@ class InterfaceTypeDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     Type& type = Type::Handle(d->zone());
     Code& stub = Code::Handle(d->zone());
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
@@ -1937,7 +2071,10 @@ class TypeParameterTypeDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     TypeParameter& type = TypeParameter::Handle(d->zone());
     Code& stub = Code::Handle(d->zone());
     for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
@@ -2004,7 +2141,10 @@ class CodeDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kFinalize) return;
     Code& code = Code::Handle(d->zone());
     Object& owner = Object::Handle(d->zone());
 
@@ -2188,7 +2328,10 @@ class ObjectPoolDeserializationCluster : public DeserializationCluster {
     }
   }
 
-  void PostLoad(Deserializer* d, const Array& refs) override {
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kCanonicalize) return;
     ObjectPool& pool = ObjectPool::Handle(d->zone());
     Object& obj = Object::Handle(d->zone());
 
@@ -2200,7 +2343,8 @@ class ObjectPoolDeserializationCluster : public DeserializationCluster {
           continue;
         }
         obj = pool.ObjectAt(i);
-        if (obj.IsInstance() && !obj.IsSmi() && !obj.IsLibraryDependency() &&
+        if (obj.IsInstance() && !obj.IsSmi() && !obj.IsCanonical() &&
+            !obj.IsLibraryDependency() &&
             (obj.ptr() != Object::uninitialized_index().ptr()) &&
             (obj.ptr() != Object::uninitialized_data().ptr())) {
           obj = Instance::Cast(obj).Canonicalize(d->thread());
@@ -2253,6 +2397,32 @@ class ExceptionHandlersDeserializationCluster : public DeserializationCluster {
         info.needs_stacktrace = static_cast<int8_t>(d.ReadUnsigned());
         info.has_catch_all = static_cast<int8_t>(d.ReadUnsigned());
         info.is_generated = static_cast<int8_t>(d.ReadUnsigned());
+      }
+    }
+  }
+
+  void PostLoad(Deserializer* d,
+                const Array& refs,
+                PostLoadStage stage) override {
+    if (stage != kCanonicalize) return;
+    Thread* thread = d->thread();
+    Zone* zone = d->zone();
+    auto& handlers = ExceptionHandlers::Handle(zone);
+    auto& handled_types = Array::Handle(zone);
+    auto& type = AbstractType::Handle(zone);
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      handlers ^= refs.At(id);
+      for (intptr_t i = 0, len = handlers.num_entries(); i < len; i++) {
+        handled_types = handlers.GetHandledTypes(i);
+        if (!handled_types.IsNull()) {
+          for (intptr_t j = 0, tlen = handled_types.Length(); j < tlen; j++) {
+            type ^= handled_types.At(j);
+            if (!type.IsNull() && !type.IsCanonical()) {
+              type = type.Canonicalize(thread);
+              handled_types.SetAt(j, type);
+            }
+          }
+        }
       }
     }
   }
@@ -2673,8 +2843,13 @@ void Deserializer::Deserialize() {
 
   {
     TIMELINE_DURATION(thread(), Isolate, "PostLoad");
-    for (intptr_t i = 0; i < num_clusters_; i++) {
-      clusters_[i]->PostLoad(this, refs_array_);
+    for (intptr_t stage = 0; stage <= DeserializationCluster::kLastStage;
+         ++stage) {
+      for (intptr_t i = 0; i < num_clusters_; i++) {
+        clusters_[i]->PostLoad(
+            this, refs_array_,
+            static_cast<DeserializationCluster::PostLoadStage>(stage));
+      }
     }
   }
 

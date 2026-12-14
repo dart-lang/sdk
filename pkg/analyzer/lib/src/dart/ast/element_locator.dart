@@ -484,7 +484,7 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
 
   @override
   Element? visitNameWithTypeParameters(NameWithTypeParameters node) {
-    return node.parent2!.accept2(this);
+    return node.parent2.accept2(this);
   }
 
   @override
@@ -532,10 +532,7 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
   Element? visitPrimaryConstructorDeclaration(
     PrimaryConstructorDeclaration node,
   ) {
-    if (node.parent2 case FragmentDeclaringNode declaration) {
-      return declaration.declaredFragment?.element;
-    }
-    return null;
+    return node.parent2.declaredFragment?.element;
   }
 
   @override

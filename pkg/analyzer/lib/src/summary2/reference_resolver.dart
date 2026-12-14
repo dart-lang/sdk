@@ -92,18 +92,6 @@ class ReferenceResolver extends ThrowingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(
-    covariant ConstructorDeclaration2Impl node,
-  ) {
-    _scopeContext.visitConstructorDeclaration2(
-      node,
-      visitor: this,
-      visitInitializers: (_) {},
-      visitFactoryRedirectionTarget: (_) {},
-    );
-  }
-
-  @override
   void visitEmptyFunctionBody(EmptyFunctionBody node) {}
 
   @override
@@ -211,6 +199,18 @@ class ReferenceResolver extends ThrowingAstVisitor2<void> {
   @override
   void visitImplementsClause(ImplementsClause node) {
     node.interfaces.accept2(this);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    _scopeContext.visitInBodyConstructorDeclaration(
+      node,
+      visitor: this,
+      visitInitializers: (_) {},
+      visitFactoryRedirectionTarget: (_) {},
+    );
   }
 
   @override

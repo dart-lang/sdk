@@ -563,7 +563,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
   }
 
   void _bindConstructorDeclaration(
-    ConstructorDeclaration2Impl node,
+    InBodyConstructorDeclarationImpl node,
     ConstructorFragmentImpl fragment,
   ) {
     node.declaredFragment = fragment;
@@ -795,7 +795,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
   ) {
     for (var member in members) {
       switch (member) {
-        case ConstructorDeclaration2Impl():
+        case InBodyConstructorDeclarationImpl():
           _bindConstructorDeclaration(member, fragments.nextConstructor());
         case GetterDeclarationImpl():
           var fragment = fragments.nextGetter();

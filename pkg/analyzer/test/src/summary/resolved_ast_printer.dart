@@ -584,15 +584,6 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    _sink.writeln('InBodyConstructorDeclaration');
-    _sink.withIndent(() {
-      _writeNamedChildEntities(node);
-      _writeDeclaredFragment(node.declaredFragment);
-    });
-  }
-
-  @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     _sink.writeln('ConstructorFieldInitializer');
     _sink.withIndent(() {
@@ -1448,6 +1439,15 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
       _writeElement('element', node.element);
+    });
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    _sink.writeln('InBodyConstructorDeclaration');
+    _sink.withIndent(() {
+      _writeNamedChildEntities(node);
+      _writeDeclaredFragment(node.declaredFragment);
     });
   }
 
@@ -3804,7 +3804,7 @@ Expected previous: ${_describeEntity(token)}
     FormalParameter node,
   ) {
     var parametersParent = node.parentFormalParameterList2.parent2;
-    if (parametersParent is ConstructorDeclaration2) {
+    if (parametersParent is InBodyConstructorDeclaration) {
       var declaredFragment = parametersParent.declaredFragment!;
       return declaredFragment.formalParameters;
     } else if (parametersParent is FormalParameter) {

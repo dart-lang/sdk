@@ -761,6 +761,30 @@ void buildFfiLoadStoreAbiSpecificInt(
   }
 }
 
+/// Build IR for dart:ffi::_asExternalTypedData*.
+void buildFfiAsExternalTypedData(
+  FlowGraphBuilder builder,
+  ObjectLayout objectLayout,
+  ast.Class cls,
+) {
+  final length = builder.pop();
+  final ptr = builder.pop();
+  final type = StaticType(
+    GlobalContext.instance.coreTypes.nonNullableRawType(cls),
+  );
+
+  final obj = builder.addAllocateObject(type);
+
+  builder.push(obj);
+  builder.push(length);
+  builder.addStoreInstanceField(objectLayout.TypedListBase_length);
+
+  builder.push(obj);
+  builder.push(ptr);
+  builder.addLoadInstanceField(objectLayout.PointerBase_data);
+  builder.addStoreInstanceField(objectLayout.PointerBase_data);
+}
+
 /// Build IR for dart:ffi::Native._addressOf.
 ///
 /// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/use_sites.dart)
@@ -2684,6 +2708,28 @@ final class VmRecognizedMethods(
     ): (FlowGraphBuilder builder) {
       buildFfiStorePointer(builder, objectLayout);
     },
+    for (final (name, className) in const [
+      ('Int8', '_ExternalInt8Array'),
+      ('Int16', '_ExternalInt16Array'),
+      ('Int32', '_ExternalInt32Array'),
+      ('Int64', '_ExternalInt64Array'),
+      ('Uint8', '_ExternalUint8Array'),
+      ('Uint16', '_ExternalUint16Array'),
+      ('Uint32', '_ExternalUint32Array'),
+      ('Uint64', '_ExternalUint64Array'),
+      ('Float', '_ExternalFloat32Array'),
+      ('Double', '_ExternalFloat64Array'),
+    ])
+      index.getTopLevelProcedure(
+        'dart:ffi',
+        '_asExternalTypedData$name',
+      ): (FlowGraphBuilder builder) {
+        buildFfiAsExternalTypedData(
+          builder,
+          objectLayout,
+          index.getClass('dart:typed_data', className),
+        );
+      },
 
     // dart:_vm
     index.getProcedure(

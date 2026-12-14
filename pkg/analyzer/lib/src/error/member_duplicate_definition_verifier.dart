@@ -95,7 +95,7 @@ class MemberDuplicateDefinitionVerifier {
 
     for (var member in members) {
       switch (member) {
-        case ConstructorDeclaration2Impl():
+        case InBodyConstructorDeclarationImpl():
           // Augmentations are not declarations, can have multiple.
           if (member.augmentKeyword != null) {
             continue;

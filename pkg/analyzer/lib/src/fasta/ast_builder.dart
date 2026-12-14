@@ -6079,7 +6079,7 @@ class AstBuilder extends StackListener {
     push(modifiers);
   }
 
-  ConstructorDeclaration2Impl _buildConstructorDeclaration({
+  InBodyConstructorDeclarationImpl _buildConstructorDeclaration({
     required Token beginToken,
     required Token endToken,
   }) {
@@ -6167,7 +6167,7 @@ class AstBuilder extends StackListener {
       }
     }
 
-    var constructor = ConstructorDeclaration2Impl(
+    var constructor = InBodyConstructorDeclarationImpl(
       comment: comment,
       metadata: metadata,
       augmentKeyword: modifiers?.augmentKeyword,
@@ -6187,7 +6187,7 @@ class AstBuilder extends StackListener {
     return constructor;
   }
 
-  ConstructorDeclaration2Impl _buildFactoryConstructorDeclaration({
+  InBodyConstructorDeclarationImpl _buildFactoryConstructorDeclaration({
     required Token beginToken,
     required Token factoryKeyword,
     required Token endToken,
@@ -6260,7 +6260,7 @@ class AstBuilder extends StackListener {
         throw StateError('Unexpected constructor name: $preliminaryName');
     }
 
-    var constructor = ConstructorDeclaration2Impl(
+    var constructor = InBodyConstructorDeclarationImpl(
       comment: comment,
       metadata: metadata,
       augmentKeyword: modifiers?.augmentKeyword,

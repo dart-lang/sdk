@@ -325,7 +325,7 @@ class A {
           .constructor('A.named(); // 1')
           .declaredFragment!;
       var result = await getFragmentDeclaration2(element);
-      var node = result!.node as ConstructorDeclaration2;
+      var node = result!.node as InBodyConstructorDeclaration;
       expect(node.name!.lexeme, 'named');
       expect(node.name!.offset, unitResult.content.indexOf('named(); // 1'));
     }
@@ -335,7 +335,7 @@ class A {
           .constructor('A.named(); // 2')
           .declaredFragment!;
       var result = await getFragmentDeclaration2(element);
-      var node = result!.node as ConstructorDeclaration2;
+      var node = result!.node as InBodyConstructorDeclaration;
       expect(node.name!.lexeme, 'named');
       expect(node.name!.offset, unitResult.content.indexOf('named(); // 2'));
     }
@@ -382,7 +382,7 @@ class A {
           .constructor('A(); // 1')
           .declaredFragment!;
       var result = await getFragmentDeclaration2(element);
-      var node = result!.node as ConstructorDeclaration2;
+      var node = result!.node as InBodyConstructorDeclaration;
       expect(node.name, isNull);
       expect(node.typeName!.offset, unitResult.content.indexOf('A(); // 1'));
     }
@@ -392,7 +392,7 @@ class A {
           .constructor('A(); // 2')
           .declaredFragment!;
       var result = await getFragmentDeclaration2(element);
-      var node = result!.node as ConstructorDeclaration2;
+      var node = result!.node as InBodyConstructorDeclaration;
       expect(node.name, isNull);
       expect(node.typeName!.offset, unitResult.content.indexOf('A(); // 2'));
     }

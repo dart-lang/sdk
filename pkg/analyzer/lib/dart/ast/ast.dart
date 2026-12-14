@@ -223,6 +223,7 @@ export 'package:analyzer/src/dart/ast/ast.dart'
         ImportPrefixedAssignmentTarget,
         ImportPrefixedFunctionInvocation,
         ImportPrefixedNameExpression,
+        InBodyConstructorDeclaration,
         IncrementOrDecrementExpression,
         IncrementOrDecrementOperation,
         IncrementOrDecrementPosition,

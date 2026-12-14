@@ -1396,6 +1396,138 @@ void f() {
 ''');
   }
 
+  Future<void>
+  test_classConstructor_superConstructorInvocation_functionTypeParameter() async {
+    await _analyzeValidSelection(r'''
+class A {
+  ^A(int Function() a);
+}
+
+class B extends A {
+  B(int Function() a) : super(a);
+}
+''');
+
+    var signatureUpdate = MethodSignatureUpdate(
+      formalParameters: [
+        FormalParameterUpdate(id: 0, kind: FormalParameterKind.requiredNamed),
+      ],
+      formalParametersTrailingComma: TrailingComma.ifPresent,
+      argumentsTrailingComma: ArgumentsTrailingComma.ifPresent,
+    );
+
+    await _assertUpdate(signatureUpdate, r'''
+>>>>>>> /home/test/lib/test.dart
+class A {
+  A({required int Function() a});
+}
+
+class B extends A {
+  B({required int Function() super.a}) : super();
+}
+''');
+  }
+
+  Future<void>
+  test_classConstructor_superConstructorInvocation_functionTypeParameter_legacy() async {
+    await _analyzeValidSelection(r'''
+// @dart = 3.14
+class A {
+  ^A(int a());
+}
+
+class B extends A {
+  B(int a()) : super(a);
+}
+''');
+
+    var signatureUpdate = MethodSignatureUpdate(
+      formalParameters: [
+        FormalParameterUpdate(id: 0, kind: FormalParameterKind.requiredNamed),
+      ],
+      formalParametersTrailingComma: TrailingComma.ifPresent,
+      argumentsTrailingComma: ArgumentsTrailingComma.ifPresent,
+    );
+
+    await _assertUpdate(signatureUpdate, r'''
+>>>>>>> /home/test/lib/test.dart
+// @dart = 3.14
+class A {
+  A({required int a()});
+}
+
+class B extends A {
+  B({required int super.a()}) : super();
+}
+''');
+  }
+
+  Future<void>
+  test_classConstructor_superConstructorInvocation_functionTypeParameter_withDefault() async {
+    await _analyzeValidSelection(r'''
+class A {
+  ^A(int Function()? a);
+}
+
+class B extends A {
+  B([int Function()? a = null]) : super(a);
+}
+''');
+
+    var signatureUpdate = MethodSignatureUpdate(
+      formalParameters: [
+        FormalParameterUpdate(id: 0, kind: FormalParameterKind.requiredNamed),
+      ],
+      formalParametersTrailingComma: TrailingComma.ifPresent,
+      argumentsTrailingComma: ArgumentsTrailingComma.ifPresent,
+    );
+
+    await _assertUpdate(signatureUpdate, r'''
+>>>>>>> /home/test/lib/test.dart
+class A {
+  A({required int Function()? a});
+}
+
+class B extends A {
+  B({required int Function()? super.a}) : super();
+}
+''');
+  }
+
+  Future<void>
+  test_classConstructor_superConstructorInvocation_functionTypeParameter_withDefault_legacy() async {
+    await _analyzeValidSelection(r'''
+// @dart = 3.14
+class A {
+  ^A(int a()?);
+}
+
+class B extends A {
+  B([int a()? = null]) : super(a);
+}
+''');
+
+    var signatureUpdate = MethodSignatureUpdate(
+      formalParameters: [
+        FormalParameterUpdate(id: 0, kind: FormalParameterKind.requiredNamed),
+      ],
+      formalParametersTrailingComma: TrailingComma.ifPresent,
+      argumentsTrailingComma: ArgumentsTrailingComma.ifPresent,
+    );
+
+    await _assertUpdate(signatureUpdate, r'''
+>>>>>>> /home/test/lib/test.dart
+// @dart = 3.14
+class A {
+  A({required int a()?});
+}
+
+class B extends A {
+  B({required int super.a()?}) : super();
+}
+''');
+  }
+
   Future<void> test_classConstructor_superConstructorInvocation_named() async {
     await _analyzeValidSelection(r'''
 class A {
@@ -2059,6 +2191,33 @@ ChangeStatusFailure
   }
 
   Future<void> test_topFunction_functionTypedFormalParameter() async {
+    await _analyzeValidSelection(r'''
+void ^test(int Function() a) {}
+
+void f() {
+  test(() => 0);
+}
+''');
+
+    var signatureUpdate = MethodSignatureUpdate(
+      formalParameters: [
+        FormalParameterUpdate(id: 0, kind: FormalParameterKind.requiredNamed),
+      ],
+      formalParametersTrailingComma: TrailingComma.always,
+      argumentsTrailingComma: ArgumentsTrailingComma.ifPresent,
+    );
+
+    await _assertUpdate(signatureUpdate, r'''
+>>>>>>> /home/test/lib/test.dart
+void test({required int Function() a}) {}
+
+void f() {
+  test(a: () => 0);
+}
+''');
+  }
+
+  Future<void> test_topFunction_functionTypedFormalParameter_legacy() async {
     await _analyzeValidSelection(r'''
 // @dart = 3.14
 void ^test(int a()) {}

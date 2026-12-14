@@ -334,7 +334,14 @@ abstract interface class ConstantPatternHandler implements RuleHandler {
   void handleConstantPattern(ConstantPattern node);
 }
 
-/// The handler of [ConstructorDeclaration2] nodes.
+/// The handler of every node kind that is a [ConstructorDeclaration2]:
+/// - [InBodyConstructorDeclaration]
+/// - [PrimaryConstructorDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
 @experimental
 abstract interface class ConstructorDeclaration2Handler implements RuleHandler {
   void handleConstructorDeclaration2(ConstructorDeclaration2 node);
@@ -812,6 +819,13 @@ abstract interface class ImportPrefixedNameExpressionHandler
 @experimental
 abstract interface class ImportPrefixReferenceHandler implements RuleHandler {
   void handleImportPrefixReference(ImportPrefixReference node);
+}
+
+/// The handler of [InBodyConstructorDeclaration] nodes.
+@experimental
+abstract interface class InBodyConstructorDeclarationHandler
+    implements RuleHandler {
+  void handleInBodyConstructorDeclaration(InBodyConstructorDeclaration node);
 }
 
 /// The handler of [IncrementOrDecrementExpression] nodes.

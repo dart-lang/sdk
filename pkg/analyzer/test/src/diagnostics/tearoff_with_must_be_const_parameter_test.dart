@@ -22,6 +22,43 @@ class TearoffWithMustBeConstParameterTest extends PubPackageResolutionTest {
     writeTestPackageConfigWithMeta();
   }
 
+  test_class_inBodyConstructor_named_tearoff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+var g = C.named;
+//      ^^^^^^^
+// [diag.tearoffWithMustBeConstParameter] The function 'named' has a parameter marked as '@mustBeConst' and can't be torn off.
+class C {
+  // ignore: experimental_member_use
+  C.named(@mustBeConst int x);
+}
+''');
+  }
+
+  test_class_inBodyConstructor_unnamed_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+var g = C.new(1);
+class C {
+  // ignore: experimental_member_use
+  C(@mustBeConst int x);
+}
+''');
+  }
+
+  test_class_inBodyConstructor_unnamed_tearoff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+var g = C.new;
+//      ^^^^^
+// [diag.tearoffWithMustBeConstParameter] The function 'new' has a parameter marked as '@mustBeConst' and can't be torn off.
+class C {
+  // ignore: experimental_member_use
+  C(@mustBeConst int x);
+}
+''');
+  }
+
   test_class_method_commentReference_threeNames() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -157,43 +194,6 @@ var g = C.new;
 // [diag.tearoffWithMustBeConstParameter] The function 'new' has a parameter marked as '@mustBeConst' and can't be torn off.
 // ignore: experimental_member_use
 class C(@mustBeConst int x);
-''');
-  }
-
-  test_class_secondaryConstructor_named_tearoff() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-var g = C.named;
-//      ^^^^^^^
-// [diag.tearoffWithMustBeConstParameter] The function 'named' has a parameter marked as '@mustBeConst' and can't be torn off.
-class C {
-  // ignore: experimental_member_use
-  C.named(@mustBeConst int x);
-}
-''');
-  }
-
-  test_class_secondaryConstructor_unnamed_invocation() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-var g = C.new(1);
-class C {
-  // ignore: experimental_member_use
-  C(@mustBeConst int x);
-}
-''');
-  }
-
-  test_class_secondaryConstructor_unnamed_tearoff() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-var g = C.new;
-//      ^^^^^
-// [diag.tearoffWithMustBeConstParameter] The function 'new' has a parameter marked as '@mustBeConst' and can't be torn off.
-class C {
-  // ignore: experimental_member_use
-  C(@mustBeConst int x);
-}
 ''');
   }
 

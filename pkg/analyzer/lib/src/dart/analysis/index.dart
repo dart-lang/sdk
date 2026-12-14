@@ -767,39 +767,6 @@ class _IndexContributor extends UnifyingAstVisitor2 {
   }
 
   @override
-  visitConstructorDeclaration2(covariant ConstructorDeclaration2Impl node) {
-    // TODO(fshcheglov): Consider removing the index entry.
-    var element = node.declaredFragment!.element;
-    if (node.typeName case var typeName?
-        when typeName.lexeme == element.enclosingElement.name) {
-      recordRelation(
-        element.enclosingElement,
-        IndexRelationKind.IS_REFERENCED_BY,
-        typeName,
-        false,
-      );
-    }
-
-    // If the constructor does not have an explicit `super` constructor
-    // invocation, it implicitly invokes the unnamed constructor.
-    if (node.initializers.none((e) => e is SuperConstructorInvocation)) {
-      var superConstructor = element.superConstructor;
-      if (superConstructor != null) {
-        var range = node.errorRange;
-        recordRelationOffset(
-          superConstructor,
-          IndexRelationKind.IS_INVOKED_BY,
-          range.offset,
-          range.length,
-          true,
-        );
-      }
-    }
-
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     recordRelation(
       node.fieldElement,
@@ -816,7 +783,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
 
     var kind = switch (node.parent2) {
       TypeQualifiedConstructorInvocation() => IndexRelationKind.IS_INVOKED_BY,
-      ConstructorDeclaration2() => IndexRelationKind.IS_REFERENCED_BY,
+      InBodyConstructorDeclaration() => IndexRelationKind.IS_REFERENCED_BY,
       _ => throw StateError('Unexpected ConstructorReference2 parent'),
     };
 
@@ -1096,6 +1063,41 @@ class _IndexContributor extends UnifyingAstVisitor2 {
       }
     }
     node.visitChildren2(this);
+  }
+
+  @override
+  visitInBodyConstructorDeclaration(
+    covariant InBodyConstructorDeclarationImpl node,
+  ) {
+    // TODO(fshcheglov): Consider removing the index entry.
+    var element = node.declaredFragment!.element;
+    if (node.typeName case var typeName?
+        when typeName.lexeme == element.enclosingElement.name) {
+      recordRelation(
+        element.enclosingElement,
+        IndexRelationKind.IS_REFERENCED_BY,
+        typeName,
+        false,
+      );
+    }
+
+    // If the constructor does not have an explicit `super` constructor
+    // invocation, it implicitly invokes the unnamed constructor.
+    if (node.initializers.none((e) => e is SuperConstructorInvocation)) {
+      var superConstructor = element.superConstructor;
+      if (superConstructor != null) {
+        var range = node.errorRange;
+        recordRelationOffset(
+          superConstructor,
+          IndexRelationKind.IS_INVOKED_BY,
+          range.offset,
+          range.length,
+          true,
+        );
+      }
+    }
+
+    super.visitInBodyConstructorDeclaration(node);
   }
 
   @override

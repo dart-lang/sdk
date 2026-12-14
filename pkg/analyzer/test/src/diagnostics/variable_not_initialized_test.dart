@@ -28,19 +28,19 @@ class A {
 ''');
   }
 
-  test_class_instanceField1_final_abstract_noInitializer_noConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-abstract class A {
-  abstract final int v;
-}
-''');
-  }
-
-  test_class_instanceField1_final_abstract_noInitializer_secondaryConstructor() async {
+  test_class_instanceField1_final_abstract_noInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 abstract class A {
   abstract final int v;
   A();
+}
+''');
+  }
+
+  test_class_instanceField1_final_abstract_noInitializer_noConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+abstract class A {
+  abstract final int v;
 }
 ''');
   }
@@ -66,19 +66,19 @@ class A {
 ''');
   }
 
-  test_class_instanceField1_final_external_noInitializer_noConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  external final int v;
-}
-''');
-  }
-
-  test_class_instanceField1_final_external_noInitializer_secondaryConstructor() async {
+  test_class_instanceField1_final_external_noInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
   external final int v;
   A();
+}
+''');
+  }
+
+  test_class_instanceField1_final_external_noInitializer_noConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  external final int v;
 }
 ''');
   }
@@ -89,6 +89,37 @@ class A {
 class A {
   final Function v;
   A(int this.v()) {}
+}
+''');
+  }
+
+  test_class_instanceField1_final_hasInitializer_inBodyConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final Object? v = 0;
+  A();
+}
+''');
+  }
+
+  test_class_instanceField1_final_hasInitializer_inBodyConstructor_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v = 0;
+  A() : v = 0;
+//      ^
+// [diag.fieldInitializedInInitializerAndDeclaration] Fields can't be initialized in the constructor if they are final and were already initialized at their declaration.
+}
+''');
+  }
+
+  test_class_instanceField1_final_hasInitializer_inBodyConstructor_fieldFormalParameter() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v = 0;
+  A(this.v) {}
+//       ^
+// [diag.finalInitializedInDeclarationAndConstructor] 'v' is final and was given a value when it was declared, so it can't be set to a new value.
 }
 ''');
   }
@@ -122,33 +153,34 @@ class A(this.v) {
 ''');
   }
 
-  test_class_instanceField1_final_hasInitializer_secondaryConstructor() async {
+  test_class_instanceField1_final_late_hasInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
-  final Object? v = 0;
+  late final int v = 0;
   A();
 }
 ''');
   }
 
-  test_class_instanceField1_final_hasInitializer_secondaryConstructor_constructorInitializer() async {
+  test_class_instanceField1_final_late_hasInitializer_inBodyConstructor_const() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
-  final int v = 0;
-  A() : v = 0;
-//      ^
-// [diag.fieldInitializedInInitializerAndDeclaration] Fields can't be initialized in the constructor if they are final and were already initialized at their declaration.
+  late final int v = 0;
+//^^^^
+// [diag.lateFinalFieldWithConstConstructor] Can't have a late final field in a class with a generative const constructor.
+  const A();
 }
 ''');
   }
 
-  test_class_instanceField1_final_hasInitializer_secondaryConstructor_fieldFormalParameter() async {
+  test_class_instanceField1_final_late_hasInitializer_inBodyConstructor_const_hasNotConst() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
-  final int v = 0;
-  A(this.v) {}
-//       ^
-// [diag.finalInitializedInDeclarationAndConstructor] 'v' is final and was given a value when it was declared, so it can't be set to a new value.
+  late final int v = 0;
+//^^^^
+// [diag.lateFinalFieldWithConstConstructor] Can't have a late final field in a class with a generative const constructor.
+  const A();
+  A.notConst();
 }
 ''');
   }
@@ -190,38 +222,6 @@ class const A() {
 ''');
   }
 
-  test_class_instanceField1_final_late_hasInitializer_secondaryConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  late final int v = 0;
-  A();
-}
-''');
-  }
-
-  test_class_instanceField1_final_late_hasInitializer_secondaryConstructor_const() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  late final int v = 0;
-//^^^^
-// [diag.lateFinalFieldWithConstConstructor] Can't have a late final field in a class with a generative const constructor.
-  const A();
-}
-''');
-  }
-
-  test_class_instanceField1_final_late_hasInitializer_secondaryConstructor_const_hasNotConst() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  late final int v = 0;
-//^^^^
-// [diag.lateFinalFieldWithConstConstructor] Can't have a late final field in a class with a generative const constructor.
-  const A();
-  A.notConst();
-}
-''');
-  }
-
   test_class_instanceField1_final_late_noInitializer_factoryConstructor_const() async {
     await resolveTestCodeWithDiagnostics('''
 class Base {
@@ -234,6 +234,26 @@ class _Empty implements Base {
   const _Empty();
   int get v => 0;
   set v(_) {}
+}
+''');
+  }
+
+  test_class_instanceField1_final_late_noInitializer_inBodyConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  late final Object? v;
+  A();
+}
+''');
+  }
+
+  test_class_instanceField1_final_late_noInitializer_inBodyConstructor_const() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  late final int v;
+//^^^^
+// [diag.lateFinalFieldWithConstConstructor] Can't have a late final field in a class with a generative const constructor.
+  const A();
 }
 ''');
   }
@@ -256,26 +276,6 @@ class const A() {
 ''');
   }
 
-  test_class_instanceField1_final_late_noInitializer_secondaryConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  late final Object? v;
-  A();
-}
-''');
-  }
-
-  test_class_instanceField1_final_late_noInitializer_secondaryConstructor_const() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  late final int v;
-//^^^^
-// [diag.lateFinalFieldWithConstConstructor] Can't have a late final field in a class with a generative const constructor.
-  const A();
-}
-''');
-  }
-
   test_class_instanceField1_final_noInitializer_factoryConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
@@ -284,6 +284,92 @@ class A {
 // [diag.finalNotInitialized] The final variable 'v' must be initialized.
 
   factory A() => throw 0;
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final Object? v;
+  A() : v = 0;
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_fieldFormalParameter() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final Object? v;
+  A(this.v);
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_named() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v;
+  A.named() {}
+//^^^^^^^
+// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_named_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v;
+  A.zero() : v = 0;
+  A.one() : v = 0;
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_unnamed() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v;
+  A() {}
+//^
+// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_unnamed_duplicateField() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  A();
+  final int v;
+//          ^
+// [context 1] The first definition of this name.
+  final int v;
+//          ^
+// [diag.duplicateDefinition][context 1] The name 'v' is already defined.
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_unnamed_redirecting_targetInitialized() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v;
+  A() : this._();
+  A._() : v = 0;
+}
+''');
+  }
+
+  test_class_instanceField1_final_noInitializer_inBodyConstructor_unnamed_redirecting_targetNotInitialized() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v;
+  A() : this._();
+  A._();
+//^^^
+// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
 }
 ''');
   }
@@ -357,92 +443,6 @@ class A {
 ''');
   }
 
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final Object? v;
-  A() : v = 0;
-}
-''');
-  }
-
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_fieldFormalParameter() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final Object? v;
-  A(this.v);
-}
-''');
-  }
-
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_named() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final int v;
-  A.named() {}
-//^^^^^^^
-// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
-}
-''');
-  }
-
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_named_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final int v;
-  A.zero() : v = 0;
-  A.one() : v = 0;
-}
-''');
-  }
-
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_unnamed() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final int v;
-  A() {}
-//^
-// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
-}
-''');
-  }
-
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_unnamed_duplicateField() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  A();
-  final int v;
-//          ^
-// [context 1] The first definition of this name.
-  final int v;
-//          ^
-// [diag.duplicateDefinition][context 1] The name 'v' is already defined.
-}
-''');
-  }
-
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_unnamed_redirecting_targetInitialized() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final int v;
-  A() : this._();
-  A._() : v = 0;
-}
-''');
-  }
-
-  test_class_instanceField1_final_noInitializer_secondaryConstructor_unnamed_redirecting_targetNotInitialized() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final int v;
-  A() : this._();
-  A._();
-//^^^
-// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
-}
-''');
-  }
-
   test_class_instanceField1_notFinal_abstract_typeInt_noInitializer_noConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
@@ -485,19 +485,19 @@ class A {
 ''');
   }
 
-  test_class_instanceField1_notFinal_external_typeInt_noInitializer_noConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  external int v;
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_external_typeInt_noInitializer_secondaryConstructor() async {
+  test_class_instanceField1_notFinal_external_typeInt_noInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
   external int v;
   A();
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_external_typeInt_noInitializer_noConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  external int v;
 }
 ''');
   }
@@ -536,6 +536,46 @@ class A {
   A(this.v);
 
   factory A.named() => A(0);
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_hasInitializer_inBodyConstructor_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  int v = 0;
+  A() : v = 0;
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_hasInitializer_inBodyConstructor_constructorInitializer2() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int v = 0;
+  A() : v = 0, v = 0 {}
+//             ^
+// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_hasInitializer_inBodyConstructor_fieldFormalParameter() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  int v = 0;
+  A(this.v);
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_hasInitializer_inBodyConstructor_fieldFormalParameter_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int v = 0;
+  A(this.v) : v = 0 {}
+//            ^
+// [diag.fieldInitializedInParameterAndInitializer] Fields can't be initialized in both the parameter list and the initializers.
 }
 ''');
   }
@@ -582,46 +622,6 @@ class A(this.v) {
 ''');
   }
 
-  test_class_instanceField1_notFinal_typeInt_hasInitializer_secondaryConstructor_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  int v = 0;
-  A() : v = 0;
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_hasInitializer_secondaryConstructor_constructorInitializer2() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  int v = 0;
-  A() : v = 0, v = 0 {}
-//             ^
-// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_hasInitializer_secondaryConstructor_fieldFormalParameter() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  int v = 0;
-  A(this.v);
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_hasInitializer_secondaryConstructor_fieldFormalParameter_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  int v = 0;
-  A(this.v) : v = 0 {}
-//            ^
-// [diag.fieldInitializedInParameterAndInitializer] Fields can't be initialized in both the parameter list and the initializers.
-}
-''');
-  }
-
   test_class_instanceField1_notFinal_typeInt_noInitializer_factoryConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
@@ -630,6 +630,75 @@ class A {
 // [diag.notInitializedNonNullableInstanceField] Non-nullable instance field 'v' must be initialized.
 
   factory A() => throw 0;
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_noInitializer_inBodyConstructor_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  int v;
+
+  A() : v = 0;
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_noInitializer_inBodyConstructor_constructorInitializer2() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int v;
+  A() : v = 0, v = 0 {}
+//             ^
+// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_noInitializer_inBodyConstructor_constructorInitializer3() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int v;
+  A() : v = 0, v = 0, v = 0 {}
+//             ^
+// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
+//                    ^
+// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_noInitializer_inBodyConstructor_fieldFormalParameter() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  int v;
+
+  A(this.v);
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_noInitializer_inBodyConstructor_fieldFormalParameter_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int v;
+  A(this.v) : v = 0 {}
+//            ^
+// [diag.fieldInitializedInParameterAndInitializer] Fields can't be initialized in both the parameter list and the initializers.
+}
+''');
+  }
+
+  test_class_instanceField1_notFinal_typeInt_noInitializer_inBodyConstructors_notInitializedByAll() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  int v;
+
+  A.foo(this.v);
+
+  A.bar();
+//^^^^^
+// [diag.notInitializedNonNullableInstanceFieldConstructor] Non-nullable instance field 'v' must be initialized.
 }
 ''');
   }
@@ -692,75 +761,6 @@ class A() {
 ''');
   }
 
-  test_class_instanceField1_notFinal_typeInt_noInitializer_secondaryConstructor_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  int v;
-
-  A() : v = 0;
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_noInitializer_secondaryConstructor_constructorInitializer2() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  int v;
-  A() : v = 0, v = 0 {}
-//             ^
-// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_noInitializer_secondaryConstructor_constructorInitializer3() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  int v;
-  A() : v = 0, v = 0, v = 0 {}
-//             ^
-// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
-//                    ^
-// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_noInitializer_secondaryConstructor_fieldFormalParameter() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  int v;
-
-  A(this.v);
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_noInitializer_secondaryConstructor_fieldFormalParameter_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  int v;
-  A(this.v) : v = 0 {}
-//            ^
-// [diag.fieldInitializedInParameterAndInitializer] Fields can't be initialized in both the parameter list and the initializers.
-}
-''');
-  }
-
-  test_class_instanceField1_notFinal_typeInt_noInitializer_secondaryConstructors_notInitializedByAll() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  int v;
-
-  A.foo(this.v);
-
-  A.bar();
-//^^^^^
-// [diag.notInitializedNonNullableInstanceFieldConstructor] Non-nullable instance field 'v' must be initialized.
-}
-''');
-  }
-
   test_class_instanceField1_notFinal_typeIntQ_noInitializer_noConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
@@ -809,6 +809,18 @@ class A {
     await resolveTestCodeWithDiagnostics('''
 class A {
   void v;
+}
+''');
+  }
+
+  test_class_instanceField2_final_noInitializer_inBodyConstructor_unnamed() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  final int v1;
+  final int v2;
+  A() {}
+//^
+// [diag.finalNotInitializedConstructor2] All final variables must be initialized, but 'v1' and 'v2' aren't.
 }
 ''');
   }
@@ -887,14 +899,26 @@ class A(this.v1, this.v2) {
 ''');
   }
 
-  test_class_instanceField2_final_noInitializer_secondaryConstructor_unnamed() async {
-    await resolveTestCodeWithDiagnostics('''
+  test_class_instanceField2_notFinal_typeInt_noInitializer_inBodyConstructor_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
 class A {
-  final int v1;
-  final int v2;
-  A() {}
-//^
-// [diag.finalNotInitializedConstructor2] All final variables must be initialized, but 'v1' and 'v2' aren't.
+  int v1;
+  int v2;
+  A() : v1 = 0, v2 = 0 {}
+}
+''');
+  }
+
+  test_class_instanceField2_notFinal_typeInt_noInitializer_inBodyConstructor_constructorInitializer2() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int v1;
+  int v2;
+  A() : v1 = 0, v1 = 0, v2 = 0, v2 = 0 {}
+//              ^^
+// [diag.fieldInitializedByMultipleInitializers] The field 'v1' can't be initialized twice in the same constructor.
+//                              ^^
+// [diag.fieldInitializedByMultipleInitializers] The field 'v2' can't be initialized twice in the same constructor.
 }
 ''');
   }
@@ -913,26 +937,15 @@ class A() {
 ''');
   }
 
-  test_class_instanceField2_notFinal_typeInt_noInitializer_secondaryConstructor_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
+  test_class_instanceField3_final_noInitializer_inBodyConstructor_unnamed() async {
+    await resolveTestCodeWithDiagnostics('''
 class A {
-  int v1;
-  int v2;
-  A() : v1 = 0, v2 = 0 {}
-}
-''');
-  }
-
-  test_class_instanceField2_notFinal_typeInt_noInitializer_secondaryConstructor_constructorInitializer2() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  int v1;
-  int v2;
-  A() : v1 = 0, v1 = 0, v2 = 0, v2 = 0 {}
-//              ^^
-// [diag.fieldInitializedByMultipleInitializers] The field 'v1' can't be initialized twice in the same constructor.
-//                              ^^
-// [diag.fieldInitializedByMultipleInitializers] The field 'v2' can't be initialized twice in the same constructor.
+  final int v1;
+  final int v2;
+  final int v3;
+  A() {}
+//^
+// [diag.finalNotInitializedConstructor3Plus] All final variables must be initialized, but 'v1', 'v2', and 1 others aren't.
 }
 ''');
   }
@@ -949,20 +962,7 @@ class A() {
 ''');
   }
 
-  test_class_instanceField3_final_noInitializer_secondaryConstructor_unnamed() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  final int v1;
-  final int v2;
-  final int v3;
-  A() {}
-//^
-// [diag.finalNotInitializedConstructor3Plus] All final variables must be initialized, but 'v1', 'v2', and 1 others aren't.
-}
-''');
-  }
-
-  test_class_instanceField3_notFinal_typeInt_noInitializer_secondaryConstructor_partiallyInitialized() async {
+  test_class_instanceField3_notFinal_typeInt_noInitializer_inBodyConstructor_partiallyInitialized() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
   int v1, v2, v3;
@@ -1030,6 +1030,15 @@ class A {
 ''');
   }
 
+  test_class_staticField1_final_late_hasInitializer_inBodyConstructor_const() async {
+    await resolveTestCodeWithDiagnostics('''
+class A {
+  static late final int v = 0;
+  const A();
+}
+''');
+  }
+
   test_class_staticField1_final_late_hasInitializer_primaryConstructor_const() async {
     await resolveTestCodeWithDiagnostics('''
 class const A() {
@@ -1038,11 +1047,13 @@ class const A() {
 ''');
   }
 
-  test_class_staticField1_final_late_hasInitializer_secondaryConstructor_const() async {
+  test_class_staticField1_final_noInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
-  static late final int v = 0;
-  const A();
+  static final Object? v;
+//                     ^
+// [diag.finalNotInitialized] The final variable 'v' must be initialized.
+  A();
 }
 ''');
   }
@@ -1053,17 +1064,6 @@ class A {
   static final Object? v;
 //                     ^
 // [diag.finalNotInitialized] The final variable 'v' must be initialized.
-}
-''');
-  }
-
-  test_class_staticField1_final_noInitializer_secondaryConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-class A {
-  static final Object? v;
-//                     ^
-// [diag.finalNotInitialized] The final variable 'v' must be initialized.
-  A();
 }
 ''');
   }
@@ -1166,7 +1166,7 @@ class A {
 ''');
   }
 
-  test_class_staticField3_final_noInitializer_secondaryConstructor() async {
+  test_class_staticField3_final_noInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
   static final int v1 = 0, v2, v3 = 0;
@@ -1187,7 +1187,7 @@ class A {
 ''');
   }
 
-  test_class_staticField3_notFinal_typeInt_noInitializer_secondaryConstructor() async {
+  test_class_staticField3_notFinal_typeInt_noInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 class A {
   static int v1 = 0, v2, v3 = 0;
@@ -1208,19 +1208,19 @@ abstract class A {
 ''');
   }
 
-  test_classAbstract_instanceField1_notFinal_abstract_typeInt_noInitializer_noConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-abstract class A {
-  abstract int v;
-}
-''');
-  }
-
-  test_classAbstract_instanceField1_notFinal_abstract_typeInt_noInitializer_secondaryConstructor() async {
+  test_classAbstract_instanceField1_notFinal_abstract_typeInt_noInitializer_inBodyConstructor() async {
     await resolveTestCodeWithDiagnostics('''
 abstract class A {
   abstract int v;
   A();
+}
+''');
+  }
+
+  test_classAbstract_instanceField1_notFinal_abstract_typeInt_noInitializer_noConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+abstract class A {
+  abstract int v;
 }
 ''');
   }
@@ -1259,16 +1259,7 @@ enum A {
 ''');
   }
 
-  test_enum_instanceField1_final_hasInitializer_noConstructor() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  e;
-  final int v = 0;
-}
-''');
-  }
-
-  test_enum_instanceField1_final_hasInitializer_secondaryConstructor_constructorInitializer() async {
+  test_enum_instanceField1_final_hasInitializer_inBodyConstructor_constructorInitializer() async {
     await resolveTestCodeWithDiagnostics('''
 enum A {
   e;
@@ -1280,7 +1271,7 @@ enum A {
 ''');
   }
 
-  test_enum_instanceField1_final_hasInitializer_secondaryConstructor_fieldFormalParameter() async {
+  test_enum_instanceField1_final_hasInitializer_inBodyConstructor_fieldFormalParameter() async {
     await resolveTestCodeWithDiagnostics('''
 enum A {
   e(0);
@@ -1288,6 +1279,15 @@ enum A {
   const A(this.v);
 //             ^
 // [diag.finalInitializedInDeclarationAndConstructor] 'v' is final and was given a value when it was declared, so it can't be set to a new value.
+}
+''');
+  }
+
+  test_enum_instanceField1_final_hasInitializer_noConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  e;
+  final int v = 0;
 }
 ''');
   }
@@ -1321,6 +1321,97 @@ enum A {
   late final int v;
 //^^^^
 // [diag.lateFinalFieldWithConstConstructor] Can't have a late final field in a class with a generative const constructor.
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  e;
+  final int v;
+  const A() : v = 0;
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_constructorInitializer2() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum A {
+  e;
+  final int v;
+  const A() : v = 0, v = 0;
+//                   ^
+// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_fieldFormalParameter() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  e(0);
+  final int v;
+  const A(this.v);
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_fieldFormalParameter_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum A {
+  e(0);
+  final int v;
+  const A(this.v) : v = 0;
+//                  ^
+// [diag.fieldInitializedInParameterAndInitializer] Fields can't be initialized in both the parameter list and the initializers.
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_named_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  v1.zero(), v2.one();
+  final int v;
+  const A.zero() : v = 0;
+  const A.one() : v = 0;
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_unnamed() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  e;
+  final int v;
+  const A();
+//      ^
+// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_unnamed_redirecting_targetInitialized() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  v1, v2._();
+  final int v;
+  const A() : this._();
+  const A._() : v = 0;
+}
+''');
+  }
+
+  test_enum_instanceField1_final_noInitializer_inBodyConstructor_unnamed_redirecting_targetNotInitialized() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  v1, v2._();
+  final int v;
+  const A() : this._();
+  const A._();
+//      ^^^
+// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
 }
 ''');
   }
@@ -1413,98 +1504,7 @@ enum A {
 ''');
   }
 
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  e;
-  final int v;
-  const A() : v = 0;
-}
-''');
-  }
-
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_constructorInitializer2() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum A {
-  e;
-  final int v;
-  const A() : v = 0, v = 0;
-//                   ^
-// [diag.fieldInitializedByMultipleInitializers] The field 'v' can't be initialized twice in the same constructor.
-}
-''');
-  }
-
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_fieldFormalParameter() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  e(0);
-  final int v;
-  const A(this.v);
-}
-''');
-  }
-
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_fieldFormalParameter_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum A {
-  e(0);
-  final int v;
-  const A(this.v) : v = 0;
-//                  ^
-// [diag.fieldInitializedInParameterAndInitializer] Fields can't be initialized in both the parameter list and the initializers.
-}
-''');
-  }
-
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_named_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  v1.zero(), v2.one();
-  final int v;
-  const A.zero() : v = 0;
-  const A.one() : v = 0;
-}
-''');
-  }
-
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_unnamed() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  e;
-  final int v;
-  const A();
-//      ^
-// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
-}
-''');
-  }
-
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_unnamed_redirecting_targetInitialized() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  v1, v2._();
-  final int v;
-  const A() : this._();
-  const A._() : v = 0;
-}
-''');
-  }
-
-  test_enum_instanceField1_final_noInitializer_secondaryConstructor_unnamed_redirecting_targetNotInitialized() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  v1, v2._();
-  final int v;
-  const A() : this._();
-  const A._();
-//      ^^^
-// [diag.finalNotInitializedConstructor1] All final variables must be initialized, but 'v' isn't.
-}
-''');
-  }
-
-  test_enum_instanceField1_notFinal_typeInt_hasInitializer_secondaryConstructor_constructorInitializer() async {
+  test_enum_instanceField1_notFinal_typeInt_hasInitializer_inBodyConstructor_constructorInitializer() async {
     await resolveTestCodeWithDiagnostics('''
 enum A {
   e;
@@ -1512,6 +1512,30 @@ enum A {
 //    ^
 // [diag.nonFinalFieldInEnum] Enums can only declare final fields.
   const A() : v = 0;
+}
+''');
+  }
+
+  test_enum_instanceField2_final_noInitializer_inBodyConstructor_constructorInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum A {
+  e;
+  final int v1;
+  final int v2;
+  const A() : v1 = 0, v2 = 0;
+}
+''');
+  }
+
+  test_enum_instanceField2_final_noInitializer_inBodyConstructor_unnamed() async {
+    await resolveTestCodeWithDiagnostics('''
+enum A {
+  e;
+  final int v1;
+  final int v2;
+  const A();
+//      ^
+// [diag.finalNotInitializedConstructor2] All final variables must be initialized, but 'v1' and 'v2' aren't.
 }
 ''');
   }
@@ -1609,26 +1633,16 @@ enum A(this.v1, this.v2) {
 ''');
   }
 
-  test_enum_instanceField2_final_noInitializer_secondaryConstructor_constructorInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum A {
-  e;
-  final int v1;
-  final int v2;
-  const A() : v1 = 0, v2 = 0;
-}
-''');
-  }
-
-  test_enum_instanceField2_final_noInitializer_secondaryConstructor_unnamed() async {
+  test_enum_instanceField3_final_noInitializer_inBodyConstructor_unnamed() async {
     await resolveTestCodeWithDiagnostics('''
 enum A {
   e;
   final int v1;
   final int v2;
+  final int v3;
   const A();
 //      ^
-// [diag.finalNotInitializedConstructor2] All final variables must be initialized, but 'v1' and 'v2' aren't.
+// [diag.finalNotInitializedConstructor3Plus] All final variables must be initialized, but 'v1', 'v2', and 1 others aren't.
 }
 ''');
   }
@@ -1642,20 +1656,6 @@ enum A() {
   final int v1;
   final int v2;
   final int v3;
-}
-''');
-  }
-
-  test_enum_instanceField3_final_noInitializer_secondaryConstructor_unnamed() async {
-    await resolveTestCodeWithDiagnostics('''
-enum A {
-  e;
-  final int v1;
-  final int v2;
-  final int v3;
-  const A();
-//      ^
-// [diag.finalNotInitializedConstructor3Plus] All final variables must be initialized, but 'v1', 'v2', and 1 others aren't.
 }
 ''');
   }
@@ -1910,7 +1910,7 @@ extension type A(int it) {
 ''');
   }
 
-  test_extensionType_instanceField1_final_noInitializer_secondaryConstructor_fieldFormalParameter_constructorInitializer() async {
+  test_extensionType_instanceField1_final_noInitializer_inBodyConstructor_fieldFormalParameter_constructorInitializer() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension type A(int it) {
   A.named(this.it) : it = 0;
@@ -1920,7 +1920,7 @@ extension type A(int it) {
 ''');
   }
 
-  test_extensionType_instanceField1_final_noInitializer_secondaryConstructor_named() async {
+  test_extensionType_instanceField1_final_noInitializer_inBodyConstructor_named() async {
     await resolveTestCodeWithDiagnostics('''
 extension type A(int it) {
   A.named();
@@ -1930,7 +1930,7 @@ extension type A(int it) {
 ''');
   }
 
-  test_extensionType_instanceField1_final_noInitializer_secondaryConstructor_named_augmentExternal() async {
+  test_extensionType_instanceField1_final_noInitializer_inBodyConstructor_named_augmentExternal() async {
     await resolveTestCodeWithDiagnostics('''
 extension type A(int it) {
   A.named(int it);
@@ -1942,7 +1942,7 @@ augment extension type A {
 ''');
   }
 
-  test_extensionType_instanceField1_final_noInitializer_secondaryConstructor_named_constructorInitializer() async {
+  test_extensionType_instanceField1_final_noInitializer_inBodyConstructor_named_constructorInitializer() async {
     await resolveTestCodeWithDiagnostics('''
 extension type A(int it) {
   A.named() : it = 0;
@@ -1950,7 +1950,7 @@ extension type A(int it) {
 ''');
   }
 
-  test_extensionType_instanceField1_final_noInitializer_secondaryConstructor_named_fieldFormalParameter() async {
+  test_extensionType_instanceField1_final_noInitializer_inBodyConstructor_named_fieldFormalParameter() async {
     await resolveTestCodeWithDiagnostics('''
 extension type A(int it) {
   A.named(this.it);

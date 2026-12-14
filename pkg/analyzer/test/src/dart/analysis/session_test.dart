@@ -398,7 +398,7 @@ class B {
     var declaration = parsedLibrary.getFragmentDeclaration2(
       element.firstFragment,
     )!;
-    var node = declaration.node as ConstructorDeclaration2;
+    var node = declaration.node as InBodyConstructorDeclaration;
     expect(node.typeName, isNull);
     expect(node.factoryKeyword, isNotNull);
     expect(node.newKeyword, isNull);
@@ -451,7 +451,7 @@ class B {
     var declaration = parsedLibrary.getFragmentDeclaration2(
       element.firstFragment,
     )!;
-    var node = declaration.node as ConstructorDeclaration2;
+    var node = declaration.node as InBodyConstructorDeclaration;
     expect(node.typeName, isNull);
     expect(node.factoryKeyword, isNull);
     expect(node.newKeyword, isNotNull);
@@ -548,7 +548,7 @@ class B {
     var declaration = parsedLibrary.getFragmentDeclaration2(
       element.firstFragment,
     )!;
-    var node = declaration.node as ConstructorDeclaration2;
+    var node = declaration.node as InBodyConstructorDeclaration;
     expect(node.typeName!.lexeme, 'B');
     expect(node.offset, 23);
     expect(node.length, 4);

@@ -15,7 +15,14 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:collection/collection.dart';
 
+typedef _DirectiveNamespace = ({
+  Map<String, Element> namespace,
+  Namespace originalNamespace,
+});
+
 class MergeCombinators extends MultiCorrectionProducer {
+  static final _namespaceBuilder = NamespaceBuilder();
+
   new({required super.context});
 
   @override
@@ -35,18 +42,47 @@ class MergeCombinators extends MultiCorrectionProducer {
       return const [];
     }
 
+    var resolvedNamespace = _resolveNamespace(directive);
+    if (resolvedNamespace == null) return const [];
+
+    // A `show` combinator cannot express an empty namespace when the referenced
+    // library exports names: dropping all combinators would expose everything.
+    var hasEmptyShow =
+        resolvedNamespace.namespace.isEmpty &&
+        resolvedNamespace.originalNamespace.definedNames2.isNotEmpty;
+
     if (combinators.whereType<ShowCombinator>().isEmpty) {
       return [
         _MergeCombinators(
           DartFixKind.mergeCombinatorsHideHide,
           directive,
+          resolvedNamespace,
           mergeWithShow: false,
+          applicability: CorrectionApplicability.acrossFiles,
+          multiFixKind: DartFixKind.mergeCombinatorsHideHideMulti,
           context: context,
         ),
+        if (!hasEmptyShow)
+          _MergeCombinators(
+            DartFixKind.mergeCombinatorsShowHide,
+            directive,
+            resolvedNamespace,
+            mergeWithShow: true,
+            applicability: CorrectionApplicability.singleLocation,
+            context: context,
+          ),
+      ];
+    }
+
+    if (hasEmptyShow) {
+      return [
         _MergeCombinators(
-          DartFixKind.mergeCombinatorsShowHide,
+          DartFixKind.mergeCombinatorsHideShow,
           directive,
-          mergeWithShow: true,
+          resolvedNamespace,
+          mergeWithShow: false,
+          applicability: CorrectionApplicability.acrossFiles,
+          multiFixKind: DartFixKind.mergeCombinatorsHideShowMulti,
           context: context,
         ),
       ];
@@ -56,69 +92,84 @@ class MergeCombinators extends MultiCorrectionProducer {
       _MergeCombinators(
         DartFixKind.mergeCombinatorsShowShow,
         directive,
+        resolvedNamespace,
         mergeWithShow: true,
+        applicability: CorrectionApplicability.acrossFiles,
+        multiFixKind: DartFixKind.mergeCombinatorsShowShowMulti,
         context: context,
       ),
       _MergeCombinators(
         DartFixKind.mergeCombinatorsHideShow,
         directive,
+        resolvedNamespace,
         mergeWithShow: false,
+        applicability: CorrectionApplicability.singleLocation,
         context: context,
       ),
     ];
   }
+
+  static _DirectiveNamespace? _resolveNamespace(NamespaceDirective directive) {
+    LibraryElement? element;
+    switch (directive) {
+      case ExportDirective(:LibraryExportImpl libraryExport):
+        element = libraryExport.exportedLibrary;
+        if (element case LibraryElementImpl(:var exportNamespace)) {
+          var namespace = _namespaceBuilder
+              .createExportNamespaceForDirective2(libraryExport)
+              .definedNames2;
+          return (namespace: namespace, originalNamespace: exportNamespace);
+        }
+      case ImportDirective(:var libraryImport?):
+        element = libraryImport.importedLibrary;
+        if (element case LibraryElementImpl(:var exportNamespace)) {
+          var namespace = getImportNamespace(libraryImport);
+          return (namespace: namespace, originalNamespace: exportNamespace);
+        }
+      default:
+        return null;
+    }
+    return null;
+  }
 }
 
 class _MergeCombinators extends ResolvedCorrectionProducer {
-  static final namespaceBuilder = NamespaceBuilder();
-
   @override
   final FixKind fixKind;
 
+  @override
+  final FixKind? multiFixKind;
+
+  @override
+  final CorrectionApplicability applicability;
+
   final bool mergeWithShow;
   final NamespaceDirective directive;
+  final _DirectiveNamespace _resolvedNamespace;
 
   new(
     this.fixKind,
-    this.directive, {
+    this.directive,
+    this._resolvedNamespace, {
     required this.mergeWithShow,
+    required this.applicability,
+    this.multiFixKind,
     required super.context,
   });
 
   @override
-  CorrectionApplicability get applicability =>
-      CorrectionApplicability.singleLocation;
-
-  @override
   Future<void> compute(ChangeBuilder builder) async {
-    LibraryElement? element;
-    Map<String, Element> namespace;
-    Namespace? originalNamespace;
-    switch (directive) {
-      case ExportDirective(:LibraryExportImpl libraryExport):
-        element = libraryExport.exportedLibrary;
-        if (element is! LibraryElementImpl) {
-          return;
-        }
-        originalNamespace = element.exportNamespace;
-        namespace = _currentNamespace(libraryExport).definedNames2;
-      case ImportDirective(:var libraryImport?):
-        namespace = getImportNamespace(libraryImport);
-        element = libraryImport.importedLibrary;
-      default:
-        return;
-    }
-    if (element is! LibraryElementImpl) {
-      return;
-    }
+    var (:namespace, :originalNamespace) = _resolvedNamespace;
 
     if (mergeWithShow) {
       var referencedNames = namespace.keys.toList();
+      if (referencedNames.isEmpty &&
+          originalNamespace.definedNames2.isNotEmpty) {
+        return;
+      }
       await _buildNewCombinator(builder, Keyword.SHOW, referencedNames);
       return;
     }
-
-    originalNamespace ??= element.exportNamespace;
 
     var explicitlyHiddenNames = directive.hideCombinators.hiddenNames;
 
@@ -141,20 +192,25 @@ class _MergeCombinators extends ResolvedCorrectionProducer {
       names.sort();
     }
     await builder.addDartFileEdit(file, (builder) {
-      var combinator = '';
-      if (names.isNotEmpty) {
-        combinator = ' ${keyword.lexeme} ${names.join(', ')}';
-      }
       var combinators = directive.combinators;
+      if (names.isNotEmpty) {
+        builder.addSimpleReplacement(
+          range.startOffsetEndOffset(combinators.offset, combinators.end),
+          '${keyword.lexeme} ${names.join(', ')}',
+        );
+        return;
+      }
+
+      var beginToken = combinators.beginToken!;
+      var previous = beginToken.precedingComments == null
+          ? directive.findPrevious(beginToken)
+          : null;
+      var startOffset = previous?.end ?? combinators.offset;
       builder.addSimpleReplacement(
-        range.startOffsetEndOffset(combinators.offset - 1, combinators.end),
-        combinator,
+        range.startOffsetEndOffset(startOffset, combinators.end),
+        '',
       );
     });
-  }
-
-  Namespace _currentNamespace(LibraryExportImpl libraryExport) {
-    return namespaceBuilder.createExportNamespaceForDirective2(libraryExport);
   }
 }
 

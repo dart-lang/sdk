@@ -108,6 +108,47 @@ void f() {
 void g({int a = 0, int b = 1, int c = 2}) {}
 ''');
   }
+
+  // https://github.com/dart-lang/sdk/issues/47403
+  Future<void> test_multipleInSingleInvocation_multiline() async {
+    await resolveTestCode('''
+void f() {
+  g(
+    a: 0,
+    b: 1,
+  );
+}
+
+void g({int a = 0, int b = 1}) {}
+''');
+    await assertHasFix('''
+void f() {
+  g();
+}
+
+void g({int a = 0, int b = 1}) {}
+''');
+  }
+
+  // https://github.com/dart-lang/sdk/issues/47403
+  Future<void> test_singleInInvocation_multiline() async {
+    await resolveTestCode('''
+void f() {
+  g(
+    a: 0,
+  );
+}
+
+void g({int a = 0}) {}
+''');
+    await assertHasFix('''
+void f() {
+  g();
+}
+
+void g({int a = 0}) {}
+''');
+  }
 }
 
 @reflectiveTest
@@ -169,7 +210,7 @@ void g() {
 ''');
   }
 
-  @FailingTest(issue: 'https://github.com/dart-lang/sdk/issues/47403')
+  // https://github.com/dart-lang/sdk/issues/47403
   Future<void> test_named_multiline_onlyArgument() async {
     await resolveTestCode('''
 void test({bool foo = true}) {}

@@ -1179,11 +1179,6 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    throw StateError('Should not visit top level declarations');
-  }
-
-  @override
   void visitDirectAssignment(DirectAssignment node) {
     super.visitDirectAssignment(node);
     _writeAssignmentTarget(node.target);
@@ -1250,6 +1245,11 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitIfStatement(covariant IfStatementImpl node) {
     _visitIf(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    throw StateError('Should not visit top level declarations');
   }
 
   @override

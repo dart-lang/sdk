@@ -53,7 +53,7 @@ class WidgetPreviewVerifier {
       // First, check that the preview application is happening in a supported
       // context.
       _ when !_isSupportedParent(node: parent) => false,
-      ConstructorDeclaration2() => _isValidConstructorPreviewApplication(
+      InBodyConstructorDeclaration() => _isValidConstructorPreviewApplication(
         declaration: parent,
         name: parent.name?.lexeme,
         parentDeclaration: parent.parent2?.parent2,

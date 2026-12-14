@@ -587,7 +587,7 @@ class C extends B {
     var parseResult = parseTestCodeWithDiagnostics(input);
     var class_ = parseResult.unit.declarations2[0] as ClassDeclaration2;
     var body = class_.body as BlockInstanceDeclarationBody;
-    var constructor = body.members[0] as ConstructorDeclaration2;
+    var constructor = body.members[0] as InBodyConstructorDeclaration;
     var parameter = constructor.formalParameters.allFormalParameters[0];
     expect(parameter.isExplicitlyTyped, expected);
   }

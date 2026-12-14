@@ -364,26 +364,6 @@ class ToSourceVisitor implements AstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
-    _visitToken(node.augmentKeyword, suffix: ' ');
-    _visitToken(node.externalKeyword, suffix: ' ');
-    _visitToken(node.constKeyword, suffix: ' ');
-    _visitToken(node.factoryKeyword, suffix: ' ');
-    _visitToken(node.newKeyword, suffix: ' ');
-    if (node.typeName != null) {
-      _visitToken(node.typeName);
-      _visitToken(node.name, prefix: '.');
-    } else {
-      _visitToken(node.name);
-    }
-    _visitNode(node.formalParameters);
-    _visitNodeList(node.initializers, prefix: ' : ', separator: ', ');
-    _visitNode(node.factoryRedirectionTarget, prefix: ' = ');
-    _visitFunctionBody(node.body);
-  }
-
-  @override
   void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
     _visitToken(node.thisKeyword, suffix: '.');
     _visitToken(node.fieldName2);
@@ -917,6 +897,26 @@ class ToSourceVisitor implements AstVisitor2<void> {
   void visitImportPrefixReference(ImportPrefixReference node) {
     sink.write(node.name.lexeme);
     sink.write('.');
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
+    _visitToken(node.augmentKeyword, suffix: ' ');
+    _visitToken(node.externalKeyword, suffix: ' ');
+    _visitToken(node.constKeyword, suffix: ' ');
+    _visitToken(node.factoryKeyword, suffix: ' ');
+    _visitToken(node.newKeyword, suffix: ' ');
+    if (node.typeName != null) {
+      _visitToken(node.typeName);
+      _visitToken(node.name, prefix: '.');
+    } else {
+      _visitToken(node.name);
+    }
+    _visitNode(node.formalParameters);
+    _visitNodeList(node.initializers, prefix: ' : ', separator: ', ');
+    _visitNode(node.factoryRedirectionTarget, prefix: ' = ');
+    _visitFunctionBody(node.body);
   }
 
   @override

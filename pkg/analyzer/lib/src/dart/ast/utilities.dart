@@ -228,7 +228,12 @@ class NodeLocator2 extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
+  void visitGetterDeclaration(covariant GetterDeclarationImpl node) {
+    _visitMethodDeclaration(node, () => super.visitGetterDeclaration(node));
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
     // Names do not have AstNodes but offsets at the end should be treated as
     // part of the declaration (not parameter list).
     if (_startOffset == _endOffset) {
@@ -239,12 +244,7 @@ class NodeLocator2 extends UnifyingAstVisitor2<void> {
       }
     }
 
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
-  void visitGetterDeclaration(covariant GetterDeclarationImpl node) {
-    _visitMethodDeclaration(node, () => super.visitGetterDeclaration(node));
+    super.visitInBodyConstructorDeclaration(node);
   }
 
   @override
