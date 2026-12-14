@@ -66,7 +66,7 @@ class ConstructorFieldsVerifier {
       errorRange: node.errorRange,
       isPrimary: false,
     );
-    constructorState.secondaryConstructors.add(node);
+    constructorState.inBodyConstructors.add(node);
 
     if (!fragment.isAugmentation) {
       constructorState.updateWithParameters(
@@ -150,7 +150,7 @@ class _Constructor {
   final Set<String> duplicateFieldNames;
   final bool isPrimary;
   final List<PrimaryConstructorDeclarationImpl> primaryConstructors = [];
-  final List<InBodyConstructorDeclarationImpl> secondaryConstructors = [];
+  final List<InBodyConstructorDeclarationImpl> inBodyConstructors = [];
 
   /// Set to `true` if the constructor redirects.
   bool hasRedirectingConstructorInvocation = false;
@@ -196,7 +196,7 @@ class _Constructor {
     for (var node in primaryConstructors) {
       node.notInitializedFields = allNotInitialized;
     }
-    for (var node in secondaryConstructors) {
+    for (var node in inBodyConstructors) {
       node.notInitializedFields = allNotInitialized;
     }
 

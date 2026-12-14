@@ -338,6 +338,460 @@ class A {
 ''');
   }
 
+  test_classPrivate_inBodyConstructor_namedPrivate_fieldFormal_optionalNamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A._named({this.f});
+}
+f() => _A._named(f: 0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_fieldFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A._named({this.f});
+//                ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => _A._named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_fieldFormal_optionalPositional_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A._named([this.f]);
+}
+f() => _A._named(0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_fieldFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A._named([this.f]);
+//                ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => _A._named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_regularFormal_optionalNamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A._named({int? a});
+}
+f() => _A._named(a: 0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_regularFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A._named({int? a});
+//                ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => _A._named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_regularFormal_optionalPositional_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A._named([int? a]);
+}
+f() => _A._named(0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_regularFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A._named([int? a]);
+//                ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => _A._named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_superFormal_optionalNamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A({int? a});
+}
+
+class _B extends _A {
+  _B._named({super.a});
+}
+
+var b = _B._named(a: 0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_superFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A({int? a});
+}
+
+class _B extends _A {
+  _B._named({super.a});
+//                 ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+
+var b = _B._named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_superFormal_optionalPositional_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A([int? a]);
+}
+
+class _B extends _A {
+  _B._named([super.a]);
+}
+
+var b = _B._named(0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPrivate_superFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A([int? a]);
+}
+
+class _B extends _A {
+  _B._named([super.a]);
+//                 ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+
+var b = _B._named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPublic_fieldFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A.named({this.f});
+//               ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => _A.named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPublic_fieldFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A.named([this.f]);
+//               ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => _A.named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPublic_regularFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A.named({int? a});
+//               ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => _A.named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_namedPublic_regularFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A.named([int? a]);
+//               ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => _A.named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalNamed_constructorInvocation_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A({this.f});
+}
+f() => _A(f: 0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalNamed_factoryRedirect_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A({this.f});
+  factory _A.named({int? f}) = _A;
+}
+f() => _A.named(f: 0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalNamed_factoryRedirect_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A({this.f});
+//         ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+  factory _A.named() = _A;
+}
+f() => _A.named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalNamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A({this.f});
+}
+f() => _A(f: 1);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A({this.f});
+//         ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => _A();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalNamed_superInvocation_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? e;
+  _A({this.e});
+}
+
+class _B extends _A {
+  _B([int? e]) : super(e: 1);
+}
+
+var b = _B(1);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalNamed_superParameter_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? e;
+  _A({this.e});
+}
+
+class _B extends _A {
+  _B({super.e});
+}
+
+var b = _B(e: 2);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalPositional_constructorInvocation_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A([this.f]);
+}
+f() => _A(0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalPositional_factoryRedirect_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A([this.f]);
+  factory _A.named([int? a]) = _A;
+}
+f() => _A.named(0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalPositional_factoryRedirect_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A([this.f]);
+//         ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+  factory _A.named() = _A;
+}
+f() => _A.named();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? f;
+  _A([this.f]);
+//         ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => _A();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalPositional_superInvocation_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? e;
+  _A([this.e]);
+}
+
+class _B extends _A {
+  _B(int e) : super(e);
+}
+
+var b = _B(1);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_fieldFormal_optionalPositional_superParameter_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  final int? e;
+  _A([this.e]);
+}
+
+class _B extends _A {
+  _B(super.e);
+}
+
+var b = _B(2);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_regularFormal_optionalNamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A({int? a});
+}
+f() => _A(a: 0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_regularFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A({int? a});
+//         ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => _A();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_regularFormal_optionalPositional_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A([int a = 0]);
+}
+f() => _A(0);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_regularFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A([int? a]);
+//         ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => _A();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_superFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A({int? a});
+}
+
+class _B extends _A {
+  _B({super.a});
+//          ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+
+var b = _B();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_superFormal_optionalPositional_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A([int? a]);
+}
+
+class _B extends _A {
+  _B([super.a]);
+}
+
+var b = _B(1);
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_superFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A([int? a]);
+}
+
+class _B extends _A {
+  _B([super.a]);
+//          ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+
+var b = _B();
+''');
+  }
+
+  test_classPrivate_inBodyConstructor_unnamed_superFormal_requiredNamed_optionalNamed_overrideRequired_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A({required this.a, required this.b});
+  final String a;
+  final String b;
+}
+
+class _B extends A {
+  _B({required super.a, super.b = 'b'});
+}
+
+var foo = _B(a: 'a');
+''');
+  }
+
   test_classPrivate_primaryConstructor_namedPrivate_fieldFormal_optionalNamed_isUsed() async {
     await resolveTestCodeWithDiagnostics(r'''
 class _A._named({this.f}) {
@@ -639,457 +1093,209 @@ var b = _B();
 ''');
   }
 
-  test_classPrivate_secondaryConstructor_namedPrivate_fieldFormal_optionalNamed_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A._named({this.f});
-}
-f() => _A._named(f: 0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_fieldFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A._named({this.f});
-//                ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => _A._named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_fieldFormal_optionalPositional_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A._named([this.f]);
-}
-f() => _A._named(0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_fieldFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A._named([this.f]);
-//                ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => _A._named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_regularFormal_optionalNamed_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A._named({int? a});
-}
-f() => _A._named(a: 0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_regularFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A._named({int? a});
-//                ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => _A._named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_regularFormal_optionalPositional_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A._named([int? a]);
-}
-f() => _A._named(0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_regularFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A._named([int? a]);
-//                ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => _A._named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_superFormal_optionalNamed_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A({int? a});
-}
-
-class _B extends _A {
-  _B._named({super.a});
-}
-
-var b = _B._named(a: 0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_superFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A({int? a});
-}
-
-class _B extends _A {
-  _B._named({super.a});
-//                 ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-
-var b = _B._named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_superFormal_optionalPositional_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A([int? a]);
-}
-
-class _B extends _A {
-  _B._named([super.a]);
-}
-
-var b = _B._named(0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPrivate_superFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A([int? a]);
-}
-
-class _B extends _A {
-  _B._named([super.a]);
-//                 ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-
-var b = _B._named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPublic_fieldFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A.named({this.f});
-//               ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => _A.named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPublic_fieldFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A.named([this.f]);
-//               ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => _A.named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPublic_regularFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A.named({int? a});
-//               ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => _A.named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_namedPublic_regularFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A.named([int? a]);
-//               ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => _A.named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalNamed_constructorInvocation_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A({this.f});
-}
-f() => _A(f: 0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalNamed_factoryRedirect_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A({this.f});
-  factory _A.named({int? f}) = _A;
-}
-f() => _A.named(f: 0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalNamed_factoryRedirect_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A({this.f});
-//         ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-  factory _A.named() = _A;
-}
-f() => _A.named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalNamed_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A({this.f});
-}
-f() => _A(f: 1);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A({this.f});
-//         ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => _A();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalNamed_superInvocation_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? e;
-  _A({this.e});
-}
-
-class _B extends _A {
-  _B([int? e]) : super(e: 1);
-}
-
-var b = _B(1);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalNamed_superParameter_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? e;
-  _A({this.e});
-}
-
-class _B extends _A {
-  _B({super.e});
-}
-
-var b = _B(e: 2);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalPositional_constructorInvocation_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A([this.f]);
-}
-f() => _A(0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalPositional_factoryRedirect_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A([this.f]);
-  factory _A.named([int? a]) = _A;
-}
-f() => _A.named(0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalPositional_factoryRedirect_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A([this.f]);
-//         ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-  factory _A.named() = _A;
-}
-f() => _A.named();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? f;
-  _A([this.f]);
-//         ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => _A();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalPositional_superInvocation_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? e;
-  _A([this.e]);
-}
-
-class _B extends _A {
-  _B(int e) : super(e);
-}
-
-var b = _B(1);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_fieldFormal_optionalPositional_superParameter_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  final int? e;
-  _A([this.e]);
-}
-
-class _B extends _A {
-  _B(super.e);
-}
-
-var b = _B(2);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_regularFormal_optionalNamed_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A({int? a});
-}
-f() => _A(a: 0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_regularFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A({int? a});
-//         ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => _A();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_regularFormal_optionalPositional_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A([int a = 0]);
-}
-f() => _A(0);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_regularFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A([int? a]);
-//         ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => _A();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_superFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A({int? a});
-}
-
-class _B extends _A {
-  _B({super.a});
-//          ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-
-var b = _B();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_superFormal_optionalPositional_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A([int? a]);
-}
-
-class _B extends _A {
-  _B([super.a]);
-}
-
-var b = _B(1);
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_superFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A([int? a]);
-}
-
-class _B extends _A {
-  _B([super.a]);
-//          ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-
-var b = _B();
-''');
-  }
-
-  test_classPrivate_secondaryConstructor_unnamed_superFormal_requiredNamed_optionalNamed_overrideRequired_noDiagnostic() async {
+  test_classPublic_inBodyConstructor_namedPrivate_fieldFormal_optionalNamed_notUsed() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
-  A({required this.a, required this.b});
-  final String a;
-  final String b;
+  final int? f;
+  A._({this.f});
+//          ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => A._();
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPrivate_fieldFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  final int? f;
+  A._([this.f]);
+//          ^
+// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
+}
+f() => A._();
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPrivate_regularFormal_optionalNamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._({int? a});
+}
+f() => A._(a: 0);
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPrivate_regularFormal_optionalNamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._({int? a});
+//          ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => A._();
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPrivate_regularFormal_optionalPositional_generic_isUsed() async {
+    await resolveTestCodeWithDiagnostics('''
+class C<T> {
+  C._([int? x]);
+}
+void foo() {
+  C._(7);
+}
+''');
+  }
+
+  @FailingTest(issue: 'https://github.com/dart-lang/sdk/issues/47839')
+  test_classPublic_inBodyConstructor_namedPrivate_regularFormal_optionalPositional_generic_notUsed() async {
+    // TODO(srawlins): Change to assertErrorsInCode when this is fixed.
+    addTestFile('''
+class C<T> {
+  C._([int? x]);
+}
+void foo() {
+  C._();
+}
+''');
+    var result = await resolveTestFile();
+    expect(result.diagnostics, isNotEmpty);
+  }
+
+  test_classPublic_inBodyConstructor_namedPrivate_regularFormal_optionalPositional_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._([int? a]);
+}
+f() => A._(0);
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPrivate_regularFormal_optionalPositional_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._([int? a]);
+//          ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+}
+f() => A._();
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPublic_fieldFormal_optionalNamed_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  final int? f;
+  A.named({this.f});
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPublic_fieldFormal_optionalPositional_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  final int? f;
+  A.named([this.f]);
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPublic_regularFormal_optionalNamed_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.named({int? a});
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPublic_regularFormal_optionalPositional_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.named([int? a]);
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPublic_superFormal_optionalNamed_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A({int? a});
 }
 
-class _B extends A {
-  _B({required super.a, super.b = 'b'});
+class B extends A {
+  B.named({super.a});
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_namedPublic_superFormal_optionalPositional_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A([int? a]);
 }
 
-var foo = _B(a: 'a');
+class B extends A {
+  B.named([super.a]);
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_unnamed_fieldFormal_optionalNamed_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  final int? f;
+  A({this.f});
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_unnamed_fieldFormal_optionalPositional_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  final int? f;
+  A([this.f]);
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_unnamed_regularFormal_optionalNamed_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A({int? a});
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_unnamed_regularFormal_optionalPositional_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A([int? a]);
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_unnamed_superFormal_optionalNamed_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A({int? a});
+}
+
+class B extends _A {
+  B({super.a});
+}
+''');
+  }
+
+  test_classPublic_inBodyConstructor_unnamed_superFormal_optionalPositional_noDiagnostic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {
+  _A([int? a]);
+}
+
+class B extends _A {
+  B([super.a]);
+}
 ''');
   }
 
@@ -1174,212 +1380,6 @@ class B({super.a}) extends A;
     await resolveTestCodeWithDiagnostics(r'''
 class A([int? a]);
 class B([super.a]) extends A;
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPrivate_fieldFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  final int? f;
-  A._({this.f});
-//          ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => A._();
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPrivate_fieldFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  final int? f;
-  A._([this.f]);
-//          ^
-// [diag.unusedElementParameter] A value for optional parameter 'f' isn't ever given.
-}
-f() => A._();
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPrivate_regularFormal_optionalNamed_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A._({int? a});
-}
-f() => A._(a: 0);
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPrivate_regularFormal_optionalNamed_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A._({int? a});
-//          ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => A._();
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPrivate_regularFormal_optionalPositional_generic_isUsed() async {
-    await resolveTestCodeWithDiagnostics('''
-class C<T> {
-  C._([int? x]);
-}
-void foo() {
-  C._(7);
-}
-''');
-  }
-
-  @FailingTest(issue: 'https://github.com/dart-lang/sdk/issues/47839')
-  test_classPublic_secondaryConstructor_namedPrivate_regularFormal_optionalPositional_generic_notUsed() async {
-    // TODO(srawlins): Change to assertErrorsInCode when this is fixed.
-    addTestFile('''
-class C<T> {
-  C._([int? x]);
-}
-void foo() {
-  C._();
-}
-''');
-    var result = await resolveTestFile();
-    expect(result.diagnostics, isNotEmpty);
-  }
-
-  test_classPublic_secondaryConstructor_namedPrivate_regularFormal_optionalPositional_isUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A._([int? a]);
-}
-f() => A._(0);
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPrivate_regularFormal_optionalPositional_notUsed() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A._([int? a]);
-//          ^
-// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
-}
-f() => A._();
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPublic_fieldFormal_optionalNamed_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  final int? f;
-  A.named({this.f});
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPublic_fieldFormal_optionalPositional_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  final int? f;
-  A.named([this.f]);
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPublic_regularFormal_optionalNamed_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A.named({int? a});
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPublic_regularFormal_optionalPositional_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A.named([int? a]);
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPublic_superFormal_optionalNamed_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A({int? a});
-}
-
-class B extends A {
-  B.named({super.a});
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_namedPublic_superFormal_optionalPositional_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A([int? a]);
-}
-
-class B extends A {
-  B.named([super.a]);
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_unnamed_fieldFormal_optionalNamed_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  final int? f;
-  A({this.f});
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_unnamed_fieldFormal_optionalPositional_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  final int? f;
-  A([this.f]);
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_unnamed_regularFormal_optionalNamed_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A({int? a});
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_unnamed_regularFormal_optionalPositional_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A([int? a]);
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_unnamed_superFormal_optionalNamed_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A({int? a});
-}
-
-class B extends _A {
-  B({super.a});
-}
-''');
-  }
-
-  test_classPublic_secondaryConstructor_unnamed_superFormal_optionalPositional_noDiagnostic() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class _A {
-  _A([int? a]);
-}
-
-class B extends _A {
-  B([super.a]);
-}
 ''');
   }
 

@@ -16,6 +16,93 @@ main() {
 
 @reflectiveTest
 class InvalidReferenceToThisTest extends PubPackageResolutionTest {
+  test_class_inBodyConstructor_factory_body() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  factory A() { return this; }
+//                     ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_class_inBodyConstructor_factory_defaultValue() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  factory A([Object p = this]) => throw 0;
+//                      ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_class_inBodyConstructor_generative_assertInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A() : assert(this.hashCode == 0);
+//             ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_class_inBodyConstructor_generative_body() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A() {
+    var v = this;
+//      ^
+// [diag.unusedLocalVariable] The value of the local variable 'v' isn't used.
+  }
+}
+''');
+  }
+
+  test_class_inBodyConstructor_generative_defaultValue() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A([Object p = this]);
+//              ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_class_inBodyConstructor_generative_fieldInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  var f;
+  A() : f = this;
+//          ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_class_inBodyConstructor_generative_redirectingInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A(Object x);
+  A.named() : this(this);
+//                 ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_class_inBodyConstructor_generative_superInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A(x) {}
+}
+class B extends A {
+  B() : super(this);
+//            ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
   test_class_instanceField_initializer() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -126,93 +213,6 @@ class B() extends A {
 ''');
   }
 
-  test_class_secondaryConstructor_factory_body() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  factory A() { return this; }
-//                     ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_class_secondaryConstructor_factory_defaultValue() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  factory A([Object p = this]) => throw 0;
-//                      ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_class_secondaryConstructor_generative_assertInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A() : assert(this.hashCode == 0);
-//             ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_class_secondaryConstructor_generative_body() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A() {
-    var v = this;
-//      ^
-// [diag.unusedLocalVariable] The value of the local variable 'v' isn't used.
-  }
-}
-''');
-  }
-
-  test_class_secondaryConstructor_generative_defaultValue() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A([Object p = this]);
-//              ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_class_secondaryConstructor_generative_fieldInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  var f;
-  A() : f = this;
-//          ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_class_secondaryConstructor_generative_redirectingInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A(Object x);
-  A.named() : this(this);
-//                 ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_class_secondaryConstructor_generative_superInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {
-  A(x) {}
-}
-class B extends A {
-  B() : super(this);
-//            ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
   test_class_staticField_initializer() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -276,6 +276,95 @@ class A {
 //  ^^^^
 // [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
   }
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_factory_body() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v;
+  factory E.named() {
+    return this;
+//         ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+  }
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_factory_defaultValue() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v;
+  factory E.named([Object p = this]) => throw 0;
+//                            ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_generative_assertInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v.named();
+  const E.named() : assert(this.hashCode == 0);
+//                         ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+//                         ^^^^^^^^^^^^^
+// [diag.invalidConstant] Invalid constant value.
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_generative_body() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v.named();
+  const E.named() {
+//                ^
+// [diag.constConstructorWithBody] Const constructors can't have a body.
+    this;
+  }
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_generative_defaultValue() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v.named();
+  const E.named([Object p = this]);
+//                      ^
+// [diag.unusedElementParameter] A value for optional parameter 'p' isn't ever given.
+//                          ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_generative_fieldInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v;
+  final Object f;
+  const E() : f = this;
+//                ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+// [diag.invalidConstant] Invalid constant value.
+}
+''');
+  }
+
+  test_enum_inBodyConstructor_generative_redirectingInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v.named();
+  const E.named() : this(this);
+//                       ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+// [diag.invalidConstant] Invalid constant value.
+  const E(Object o);
 }
 ''');
   }
@@ -394,95 +483,6 @@ enum E() {
 //           ^^^^
 // [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
 // [diag.invalidConstant] Invalid constant value.
-}
-''');
-  }
-
-  test_enum_secondaryConstructor_factory_body() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v;
-  factory E.named() {
-    return this;
-//         ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-  }
-}
-''');
-  }
-
-  test_enum_secondaryConstructor_factory_defaultValue() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v;
-  factory E.named([Object p = this]) => throw 0;
-//                            ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_enum_secondaryConstructor_generative_assertInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v.named();
-  const E.named() : assert(this.hashCode == 0);
-//                         ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-//                         ^^^^^^^^^^^^^
-// [diag.invalidConstant] Invalid constant value.
-}
-''');
-  }
-
-  test_enum_secondaryConstructor_generative_body() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v.named();
-  const E.named() {
-//                ^
-// [diag.constConstructorWithBody] Const constructors can't have a body.
-    this;
-  }
-}
-''');
-  }
-
-  test_enum_secondaryConstructor_generative_defaultValue() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v.named();
-  const E.named([Object p = this]);
-//                      ^
-// [diag.unusedElementParameter] A value for optional parameter 'p' isn't ever given.
-//                          ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_enum_secondaryConstructor_generative_fieldInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v;
-  final Object f;
-  const E() : f = this;
-//                ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-// [diag.invalidConstant] Invalid constant value.
-}
-''');
-  }
-
-  test_enum_secondaryConstructor_generative_redirectingInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-enum E {
-  v.named();
-  const E.named() : this(this);
-//                       ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-// [diag.invalidConstant] Invalid constant value.
-  const E(Object o);
 }
 ''');
   }
@@ -668,6 +668,78 @@ extension E on int {
 ''');
   }
 
+  test_extensionType_inBodyConstructor_factory_body() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type E(int it) {
+  factory E.named() {
+    return this;
+//         ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+  }
+}
+''');
+  }
+
+  test_extensionType_inBodyConstructor_factory_defaultValue() async {
+    await resolveTestCodeWithDiagnostics('''
+extension type E(int it) {
+  factory E.named([Object p = this]) => throw 0;
+//                            ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_extensionType_inBodyConstructor_generative_assertInitializer() async {
+    await resolveTestCodeWithDiagnostics('''
+extension type E(int it) {
+  E.named() : it = 0, assert(this.hashCode == 0);
+//                           ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_extensionType_inBodyConstructor_generative_body() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type E(int it) {
+  E.named() : it = 0 {
+    this;
+  }
+}
+''');
+  }
+
+  test_extensionType_inBodyConstructor_generative_defaultValue() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type E(int it) {
+  E.named([Object p = this]) : it = 0;
+//                    ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_extensionType_inBodyConstructor_generative_fieldInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type E(int it) {
+  E.named() : it = this.hashCode;
+//                 ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
+  test_extensionType_inBodyConstructor_generative_redirectingInitializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type E(int it) {
+  E.named() : this(this.hashCode);
+//                 ^^^^
+// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
+}
+''');
+  }
+
   test_extensionType_instanceGetter_body() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension type E(int it) {
@@ -744,78 +816,6 @@ extension type E(int it) {
 //       ^^
 // [diag.fieldInitializedInParameterAndInitializer] Fields can't be initialized in both the parameter list and the initializers.
 //            ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_factory_body() async {
-    await resolveTestCodeWithDiagnostics(r'''
-extension type E(int it) {
-  factory E.named() {
-    return this;
-//         ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-  }
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_factory_defaultValue() async {
-    await resolveTestCodeWithDiagnostics('''
-extension type E(int it) {
-  factory E.named([Object p = this]) => throw 0;
-//                            ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_generative_assertInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-extension type E(int it) {
-  E.named() : it = 0, assert(this.hashCode == 0);
-//                           ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_generative_body() async {
-    await resolveTestCodeWithDiagnostics(r'''
-extension type E(int it) {
-  E.named() : it = 0 {
-    this;
-  }
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_generative_defaultValue() async {
-    await resolveTestCodeWithDiagnostics(r'''
-extension type E(int it) {
-  E.named([Object p = this]) : it = 0;
-//                    ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_generative_fieldInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-extension type E(int it) {
-  E.named() : it = this.hashCode;
-//                 ^^^^
-// [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
-}
-''');
-  }
-
-  test_extensionType_secondaryConstructor_generative_redirectingInitializer() async {
-    await resolveTestCodeWithDiagnostics(r'''
-extension type E(int it) {
-  E.named() : this(this.hashCode);
-//                 ^^^^
 // [diag.invalidReferenceToThis] Invalid reference to 'this' expression.
 }
 ''');

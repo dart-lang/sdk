@@ -7031,7 +7031,7 @@ library
 ''');
   }
 
-  test_extensionType_augmentation_chain_noIntroductoryDeclaration_emptyThenSecondaryConstructor() async {
+  test_extensionType_augmentation_chain_noIntroductoryDeclaration_emptyThenInBodyConstructor() async {
     var library = await buildLibrary(r'''
 augment extension type A {}
 
@@ -7197,6 +7197,129 @@ library
 ''');
   }
 
+  test_extensionType_augmentation_chain_noIntroductoryDeclaration_inBodyConstructor() async {
+    var library = await buildLibrary(r'''
+augment extension type A {
+  A.named();
+}
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensionTypes
+        #F1 isAugmentation extension type A (nameOffset:23) (firstTokenOffset:0) (offset:23)
+          element: <testLibrary>::@extensionType::A
+          fields
+            #F2 hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+              element: <testLibrary>::@extensionType::A::@field::#0
+              inducedGetter: #F3
+          constructors
+            #F4 isConst isOriginExtensionTypeRecovery isPrimary new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+              element: <testLibrary>::@extensionType::A::@constructor::new
+              typeName: A
+            #F5 isOriginDeclaration named (nameOffset:31) (firstTokenOffset:29) (offset:31)
+              element: <testLibrary>::@extensionType::A::@constructor::named
+              typeName: A
+              typeNameOffset: 29
+              periodOffset: 30
+          getters
+            #F3 isComplete isOriginVariable <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+              element: <testLibrary>::@extensionType::A::@getter::#1
+              inducingVariable: #F2
+  extensionTypes
+    isSimplyBounded extension type A
+      reference: <testLibrary>::@extensionType::A
+      firstFragment: #F1
+      representation: <testLibrary>::@extensionType::A::@field::#0
+      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new
+      typeErasure: dynamic
+      fields
+        hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name>
+          reference: <testLibrary>::@extensionType::A::@field::#0
+          firstFragment: #F2
+          type: dynamic
+          getter: <testLibrary>::@extensionType::A::@getter::#1
+      constructors
+        isConst isExtensionTypeMember isOriginExtensionTypeRecovery isPrimary new
+          reference: <testLibrary>::@extensionType::A::@constructor::new
+          firstFragment: #F4
+        isExtensionTypeMember isOriginDeclaration named
+          reference: <testLibrary>::@extensionType::A::@constructor::named
+          firstFragment: #F5
+      getters
+        isExtensionTypeMember isOriginVariable <null-name>
+          reference: <testLibrary>::@extensionType::A::@getter::#1
+          firstFragment: #F3
+          returnType: dynamic
+          variable: <testLibrary>::@extensionType::A::@field::#0
+''');
+  }
+
+  test_extensionType_augmentation_chain_noIntroductoryDeclaration_inBodyConstructor_unnamed() async {
+    var library = await buildLibrary(r'''
+augment extension type A {
+  A();
+}
+''');
+
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensionTypes
+        #F1 isAugmentation extension type A (nameOffset:23) (firstTokenOffset:0) (offset:23)
+          element: <testLibrary>::@extensionType::A
+          fields
+            #F2 hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+              element: <testLibrary>::@extensionType::A::@field::#0
+              inducedGetter: #F3
+          constructors
+            #F4 isConst isOriginExtensionTypeRecovery isPrimary new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+              element: <testLibrary>::@extensionType::A::@constructor::new
+              typeName: A
+            #F5 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:29) (offset:29)
+              element: <testLibrary>::@extensionType::A::@constructor::new#1
+              typeName: A
+              typeNameOffset: 29
+          getters
+            #F3 isComplete isOriginVariable <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
+              element: <testLibrary>::@extensionType::A::@getter::#1
+              inducingVariable: #F2
+  extensionTypes
+    isSimplyBounded extension type A
+      reference: <testLibrary>::@extensionType::A
+      firstFragment: #F1
+      representation: <testLibrary>::@extensionType::A::@field::#0
+      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new
+      typeErasure: dynamic
+      fields
+        hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name>
+          reference: <testLibrary>::@extensionType::A::@field::#0
+          firstFragment: #F2
+          type: dynamic
+          getter: <testLibrary>::@extensionType::A::@getter::#1
+      constructors
+        isConst isExtensionTypeMember isOriginExtensionTypeRecovery isPrimary new
+          reference: <testLibrary>::@extensionType::A::@constructor::new
+          firstFragment: #F4
+        isExtensionTypeMember isOriginDeclaration new
+          reference: <testLibrary>::@extensionType::A::@constructor::new#1
+          firstFragment: #F5
+      getters
+        isExtensionTypeMember isOriginVariable <null-name>
+          reference: <testLibrary>::@extensionType::A::@getter::#1
+          firstFragment: #F3
+          returnType: dynamic
+          variable: <testLibrary>::@extensionType::A::@field::#0
+''');
+  }
+
   test_extensionType_augmentation_chain_noIntroductoryDeclaration_primaryConstructor() async {
     var library = await buildLibrary(r'''
 augment extension type A(int it) {
@@ -7307,129 +7430,6 @@ library
           reference: <testLibrary>::@extensionType::A::@method::foo2
           firstFragment: #F12
           returnType: void
-''');
-  }
-
-  test_extensionType_augmentation_chain_noIntroductoryDeclaration_secondaryConstructor() async {
-    var library = await buildLibrary(r'''
-augment extension type A {
-  A.named();
-}
-''');
-
-    checkElementText(library, r'''
-library
-  reference: <testLibrary>
-  fragments
-    #F0 <testLibraryFragment>
-      element: <testLibrary>
-      extensionTypes
-        #F1 isAugmentation extension type A (nameOffset:23) (firstTokenOffset:0) (offset:23)
-          element: <testLibrary>::@extensionType::A
-          fields
-            #F2 hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
-              element: <testLibrary>::@extensionType::A::@field::#0
-              inducedGetter: #F3
-          constructors
-            #F4 isConst isOriginExtensionTypeRecovery isPrimary new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
-              element: <testLibrary>::@extensionType::A::@constructor::new
-              typeName: A
-            #F5 isOriginDeclaration named (nameOffset:31) (firstTokenOffset:29) (offset:31)
-              element: <testLibrary>::@extensionType::A::@constructor::named
-              typeName: A
-              typeNameOffset: 29
-              periodOffset: 30
-          getters
-            #F3 isComplete isOriginVariable <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
-              element: <testLibrary>::@extensionType::A::@getter::#1
-              inducingVariable: #F2
-  extensionTypes
-    isSimplyBounded extension type A
-      reference: <testLibrary>::@extensionType::A
-      firstFragment: #F1
-      representation: <testLibrary>::@extensionType::A::@field::#0
-      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new
-      typeErasure: dynamic
-      fields
-        hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name>
-          reference: <testLibrary>::@extensionType::A::@field::#0
-          firstFragment: #F2
-          type: dynamic
-          getter: <testLibrary>::@extensionType::A::@getter::#1
-      constructors
-        isConst isExtensionTypeMember isOriginExtensionTypeRecovery isPrimary new
-          reference: <testLibrary>::@extensionType::A::@constructor::new
-          firstFragment: #F4
-        isExtensionTypeMember isOriginDeclaration named
-          reference: <testLibrary>::@extensionType::A::@constructor::named
-          firstFragment: #F5
-      getters
-        isExtensionTypeMember isOriginVariable <null-name>
-          reference: <testLibrary>::@extensionType::A::@getter::#1
-          firstFragment: #F3
-          returnType: dynamic
-          variable: <testLibrary>::@extensionType::A::@field::#0
-''');
-  }
-
-  test_extensionType_augmentation_chain_noIntroductoryDeclaration_secondaryConstructor_unnamed() async {
-    var library = await buildLibrary(r'''
-augment extension type A {
-  A();
-}
-''');
-
-    checkElementText(library, r'''
-library
-  reference: <testLibrary>
-  fragments
-    #F0 <testLibraryFragment>
-      element: <testLibrary>
-      extensionTypes
-        #F1 isAugmentation extension type A (nameOffset:23) (firstTokenOffset:0) (offset:23)
-          element: <testLibrary>::@extensionType::A
-          fields
-            #F2 hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
-              element: <testLibrary>::@extensionType::A::@field::#0
-              inducedGetter: #F3
-          constructors
-            #F4 isConst isOriginExtensionTypeRecovery isPrimary new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
-              element: <testLibrary>::@extensionType::A::@constructor::new
-              typeName: A
-            #F5 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:29) (offset:29)
-              element: <testLibrary>::@extensionType::A::@constructor::new#1
-              typeName: A
-              typeNameOffset: 29
-          getters
-            #F3 isComplete isOriginVariable <null-name> (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)
-              element: <testLibrary>::@extensionType::A::@getter::#1
-              inducingVariable: #F2
-  extensionTypes
-    isSimplyBounded extension type A
-      reference: <testLibrary>::@extensionType::A
-      firstFragment: #F1
-      representation: <testLibrary>::@extensionType::A::@field::#0
-      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new
-      typeErasure: dynamic
-      fields
-        hasImplicitType isFinal isOriginExtensionTypeRecoveryRepresentation <null-name>
-          reference: <testLibrary>::@extensionType::A::@field::#0
-          firstFragment: #F2
-          type: dynamic
-          getter: <testLibrary>::@extensionType::A::@getter::#1
-      constructors
-        isConst isExtensionTypeMember isOriginExtensionTypeRecovery isPrimary new
-          reference: <testLibrary>::@extensionType::A::@constructor::new
-          firstFragment: #F4
-        isExtensionTypeMember isOriginDeclaration new
-          reference: <testLibrary>::@extensionType::A::@constructor::new#1
-          firstFragment: #F5
-      getters
-        isExtensionTypeMember isOriginVariable <null-name>
-          reference: <testLibrary>::@extensionType::A::@getter::#1
-          firstFragment: #F3
-          returnType: dynamic
-          variable: <testLibrary>::@extensionType::A::@field::#0
 ''');
   }
 
