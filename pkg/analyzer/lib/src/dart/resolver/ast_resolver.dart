@@ -168,6 +168,7 @@ class AstResolver {
     _flowAnalysis.flowAnalysisRoot_enter(
       node,
       null,
+      visit: node.visitChildren2,
       // Offsets are ignored when doing summary linking.
       offset: 0,
     );
@@ -340,6 +341,7 @@ class AstResolver {
     _flowAnalysis.flowAnalysisRoot_enter(
       root,
       inScopePrimaryConstructorParameters,
+      visit: root.visitChildren2,
       // Offsets are ignored when doing summary linking.
       offset: 0,
     );

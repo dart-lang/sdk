@@ -1897,6 +1897,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       node: node,
       formalParameters: null,
       offset: node.atSign.offset,
+      visit: node.visitChildren2,
       operation: () {
         _annotationResolver.resolve(node);
       },
@@ -2897,6 +2898,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         node: node,
         formalParameters: null,
         offset: arguments.offset,
+        visit: (visitor) => argumentList.accept2(visitor),
         operation: () {
           for (var argument in argumentList.arguments2) {
             analyzeExpression(
@@ -3092,6 +3094,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       node: node,
       formalParameters: null,
       offset: node.offset,
+      visit: node.visitChildren2,
       operation: () {
         checkUnreachableNode(node);
         node.visitChildren2(this);
@@ -3367,6 +3370,12 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         flowAnalysis.flowAnalysisRoot_enter(
           node,
           formalParameters,
+          visit: (visitor) {
+            node.formalParameters.accept2(visitor);
+            node.initializers.accept2(visitor);
+            node.factoryRedirectionTarget?.accept2(visitor);
+            node.body.accept2(visitor);
+          },
           offset: enterOffset,
         );
 
@@ -4035,6 +4044,10 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         flowAnalysis.flowAnalysisRoot_enter(
           node,
           formalParameters,
+          visit: (visitor) {
+            node.initializers.accept2(visitor);
+            node.body.accept2(visitor);
+          },
           offset: enterOffset,
         );
 
@@ -4572,6 +4585,11 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       flowAnalysis.flowAnalysisRoot_enter(
         node,
         formalParameters,
+        visit: (visitor) {
+          node.typeParameters?.accept2(visitor);
+          node.formalParameters.accept2(visitor);
+          node.body.accept2(visitor);
+        },
         offset: enterOffset,
       );
 
@@ -4610,6 +4628,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       flowAnalysis.flowAnalysisRoot_enter(
         node,
         formalParameters,
+        visit: (visitor) => node.body.accept2(visitor),
         offset: enterOffset,
       );
 
@@ -4647,6 +4666,10 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       flowAnalysis.flowAnalysisRoot_enter(
         node,
         formalParameters,
+        visit: (visitor) {
+          node.formalParameters.accept2(visitor);
+          node.body.accept2(visitor);
+        },
         offset: enterOffset,
       );
 
@@ -5387,6 +5410,10 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         flowAnalysis.flowAnalysisRoot_enter(
           node,
           formalParameters,
+          visit: (visitor) {
+            node.writtenFormalParameters?.accept2(visitor);
+            node.body.accept2(visitor);
+          },
           offset: enterOffset,
         );
 

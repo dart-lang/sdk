@@ -65,6 +65,7 @@ class VariableDeclarationResolver {
       _typeAnalyzer.flowAnalysis.flowAnalysisRoot_enter(
         node,
         inScopePrimaryConstructorParameters,
+        visit: node.visitChildren2,
         offset: beforeInitializerOffset,
       );
     } else if (element.isLate) {
