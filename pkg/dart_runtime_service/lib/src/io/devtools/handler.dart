@@ -166,8 +166,8 @@ FutureOr<Handler> defaultHandler({
     // If the request isn't of the form api/<method> assume it's a request for
     // DevTools assets.
     if (request.url.pathSegments case ['api', final method, ...]) {
+      final uris = disableServiceOriginCheck ? const <Uri>[] : allowedUris();
       if (!disableServiceOriginCheck) {
-        final uris = allowedUris();
         // Host header check for all api/* requests to prevent DNS rebinding.
         final hostHeader = request.headers[HttpHeaders.hostHeader];
         if (hostHeader == null ||
@@ -207,6 +207,8 @@ FutureOr<Handler> defaultHandler({
         extensionsManager: devtoolsExtensionsManager,
         deeplinkManager: DeeplinkManager(),
         dtd: dtd,
+        disableOriginCheck: disableServiceOriginCheck,
+        allowedOrigins: uris,
       );
     }
     return devtoolsAssetHandler(request);

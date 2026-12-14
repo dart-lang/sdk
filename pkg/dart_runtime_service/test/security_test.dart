@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:dart_runtime_service/dart_runtime_service_io.dart';
 import 'package:devtools_shared/devtools_extensions_io.dart';
+import 'package:devtools_shared/devtools_shared.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:test/test.dart';
 
@@ -19,6 +20,25 @@ const _evilOrigin = 'http://evil.example.com';
 const _originHeader = 'Origin';
 const _sseClientId = 'test-client';
 const _sseClientIdParam = 'sseClientId';
+
+Future<int> _serverApiStatus(
+  HttpClient client,
+  Uri uri, {
+  String method = 'POST',
+  String? host,
+  String? origin,
+  String? secFetchSite,
+  bool includeDevToolsHeader = true,
+}) async {
+  final request = await client.openUrl(method, uri);
+  if (host != null) request.headers.set(HttpHeaders.hostHeader, host);
+  if (origin != null) request.headers.set(_originHeader, origin);
+  if (secFetchSite != null) request.headers.set('Sec-Fetch-Site', secFetchSite);
+  if (includeDevToolsHeader) request.headers.set(devToolsRequestHeader, '1');
+  final response = await request.close();
+  await response.drain<void>();
+  return response.statusCode;
+}
 
 void main() {
   group('Host and Origin security:', () {
@@ -648,6 +668,7 @@ void main() {
           );
           final handler = await defaultHandler(
             devtoolsExtensionsManager: ExtensionsManager(),
+            dtd: DtdInfo(Uri.parse('ws://127.0.0.1:0')),
             serverUri: serverUri,
           );
           shelf_io.serveRequests(server, handler);
@@ -739,6 +760,19 @@ void main() {
           expect(response.statusCode, HttpStatus.ok);
           await response.drain<void>();
         });
+
+        test('validates ServerApi POST requests to /api/getDtdUri', () async {
+          final endpoint = serverUri.resolve(DtdApi.apiGetDtdUri);
+          expect(await _serverApiStatus(client, endpoint), HttpStatus.ok);
+          expect(
+            await _serverApiStatus(client, endpoint, host: _evilHost),
+            HttpStatus.forbidden,
+          );
+          expect(
+            await _serverApiStatus(client, endpoint, origin: _evilOrigin),
+            HttpStatus.forbidden,
+          );
+        });
       },
     );
 
@@ -756,6 +790,7 @@ void main() {
         );
         final handler = await defaultHandler(
           devtoolsExtensionsManager: ExtensionsManager(),
+          dtd: DtdInfo(Uri.parse('ws://127.0.0.1:0')),
           serverUri: serverUri,
           disableServiceOriginCheck: true,
         );
@@ -797,6 +832,103 @@ void main() {
           final socket = await response.detachSocket();
           socket.destroy();
         },
+      );
+
+      test('forwards disableServiceOriginCheck to ServerApi while still '
+          'enforcing method and X-DevTools-Request', () async {
+        final endpoint = serverUri.resolve(DtdApi.apiGetDtdUri);
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            host: _evilHost,
+            origin: _evilOrigin,
+            secFetchSite: 'cross-site',
+          ),
+          HttpStatus.ok,
+        );
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            host: _evilHost,
+            origin: _evilOrigin,
+            includeDevToolsHeader: false,
+          ),
+          HttpStatus.forbidden,
+        );
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            method: 'GET',
+            host: _evilHost,
+            origin: _evilOrigin,
+            includeDevToolsHeader: false,
+          ),
+          HttpStatus.methodNotAllowed,
+        );
+      });
+    });
+
+    test('forwards non-loopback serverUri and serviceUriGetter to '
+        'ServerApi', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final client = HttpClient();
+      addTearDown(() async {
+        client.close();
+        await server.close(force: true);
+      });
+      final handler = await defaultHandler(
+        devtoolsExtensionsManager: ExtensionsManager(),
+        dtd: DtdInfo(Uri.parse('ws://127.0.0.1:0')),
+        serverUri: Uri.parse('http://devtools-host.example.com:8080'),
+        serviceUriGetter: () =>
+            Uri.parse('http://service-host.example.com:9090/authcode'),
+      );
+      shelf_io.serveRequests(server, handler);
+      final endpoint = Uri(
+        scheme: 'http',
+        host: server.address.host,
+        port: server.port,
+        path: DtdApi.apiGetDtdUri,
+      );
+
+      expect(
+        await _serverApiStatus(
+          client,
+          endpoint,
+          host: 'devtools-host.example.com:8080',
+          origin: 'http://devtools-host.example.com:8080',
+        ),
+        HttpStatus.ok,
+      );
+      expect(
+        await _serverApiStatus(
+          client,
+          endpoint,
+          host: 'service-host.example.com:9090',
+          origin: 'http://service-host.example.com:9090',
+        ),
+        HttpStatus.ok,
+      );
+      expect(
+        await _serverApiStatus(
+          client,
+          endpoint,
+          host: _evilHost,
+          origin: 'http://devtools-host.example.com:8080',
+        ),
+        HttpStatus.forbidden,
+      );
+      expect(
+        await _serverApiStatus(
+          client,
+          endpoint,
+          host: 'devtools-host.example.com:8080',
+          origin: _evilOrigin,
+        ),
+        HttpStatus.forbidden,
       );
     });
   });

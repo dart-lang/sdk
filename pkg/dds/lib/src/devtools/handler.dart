@@ -126,13 +126,15 @@ FutureOr<Handler> defaultHandler({
     return devtoolsStaticAssetHandler(request);
   }
 
+  List<Uri> allowedUris() => [
+        if (dds?.uri case final uri?) uri,
+        if (serverUri case final uri?) uri,
+      ];
+
   bool isAllowedOrigin(String origin) {
     return validation.isAllowedOrigin(
       origin,
-      allowedUris: [
-        if (dds?.uri case final uri?) uri,
-        if (serverUri case final uri?) uri,
-      ],
+      allowedUris: allowedUris(),
     );
   }
 
@@ -163,10 +165,7 @@ FutureOr<Handler> defaultHandler({
   bool isAllowedHost(String hostHeader) {
     return validation.isAllowedHost(
       hostHeader,
-      allowedUris: [
-        if (dds?.uri case final uri?) uri,
-        if (serverUri case final uri?) uri,
-      ],
+      allowedUris: allowedUris(),
     );
   }
 
@@ -228,6 +227,8 @@ FutureOr<Handler> defaultHandler({
       extensionsManager: devtoolsExtensionsManager,
       deeplinkManager: DeeplinkManager(),
       dtd: dtd,
+      disableOriginCheck: !originCheckEnabled,
+      allowedOrigins: originCheckEnabled ? allowedUris() : const <Uri>[],
     );
   }
 

@@ -4,9 +4,29 @@
 
 import 'dart:io';
 
+import 'package:devtools_shared/devtools_shared.dart';
 import 'package:test/test.dart';
 
 import 'utils/server_driver.dart';
+
+Future<int> _serverApiStatus(
+  HttpClient client,
+  Uri uri, {
+  String method = 'POST',
+  String? host,
+  String? origin,
+  String? secFetchSite,
+  bool includeDevToolsHeader = true,
+}) async {
+  final request = await client.openUrl(method, uri);
+  if (host != null) request.headers.set(HttpHeaders.hostHeader, host);
+  if (origin != null) request.headers.set('Origin', origin);
+  if (secFetchSite != null) request.headers.set('Sec-Fetch-Site', secFetchSite);
+  if (includeDevToolsHeader) request.headers.set(devToolsRequestHeader, '1');
+  final response = await request.close();
+  await response.drain<void>();
+  return response.statusCode;
+}
 
 void main() {
   group('DevTools Server Security', () {
@@ -168,6 +188,45 @@ void main() {
           final response = await request.close();
           expect(response.statusCode, isNot(HttpStatus.forbidden));
           await response.drain();
+        },
+      );
+
+      test(
+        'forwards --disable-service-origin-check to ServerApi while still '
+        'enforcing method and X-DevTools-Request',
+        () async {
+          final endpoint = serverUri.resolve(DtdApi.apiGetDtdUri);
+          expect(
+            await _serverApiStatus(
+              client,
+              endpoint,
+              host: 'evil.example.com',
+              origin: 'http://evil.example.com',
+              secFetchSite: 'cross-site',
+            ),
+            HttpStatus.ok,
+          );
+          expect(
+            await _serverApiStatus(
+              client,
+              endpoint,
+              host: 'evil.example.com',
+              origin: 'http://evil.example.com',
+              includeDevToolsHeader: false,
+            ),
+            HttpStatus.forbidden,
+          );
+          expect(
+            await _serverApiStatus(
+              client,
+              endpoint,
+              method: 'GET',
+              host: 'evil.example.com',
+              origin: 'http://evil.example.com',
+              includeDevToolsHeader: false,
+            ),
+            HttpStatus.methodNotAllowed,
+          );
         },
       );
     });

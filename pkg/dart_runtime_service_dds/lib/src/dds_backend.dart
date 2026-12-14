@@ -200,7 +200,8 @@ class DartRuntimeServiceDdsBackend
         dtd: _hostedDartToolingDaemon,
         enableLogging: frontend.config.enableLogging,
         notFoundHandler: notFoundHandler,
-        serviceUriGetter: () => frontend.isServerRunning ? frontend.uri : null,
+        serviceUriGetter: () =>
+            frontend.isServerRunning ? frontend.httpUri : null,
       );
     } else {
       _httpHandler = (shelf.Request request) {

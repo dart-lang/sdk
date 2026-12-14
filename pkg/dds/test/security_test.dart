@@ -6,7 +6,10 @@ import 'dart:io';
 
 import 'package:dds/dds.dart';
 import 'package:dds/devtools_server.dart';
+import 'package:dds/src/devtools/handler.dart';
+import 'package:devtools_shared/devtools_extensions_io.dart';
 import 'package:devtools_shared/devtools_shared.dart';
+import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:test/test.dart';
 
 import 'common/test_helper.dart';
@@ -18,6 +21,25 @@ const _httpScheme = 'http';
 const _originHeader = 'Origin';
 const _sseClientId = 'test-client';
 const _sseClientIdParam = 'sseClientId';
+
+Future<int> _serverApiStatus(
+  HttpClient client,
+  Uri uri, {
+  String method = 'POST',
+  String? host,
+  String? origin,
+  String? secFetchSite,
+  bool includeDevToolsHeader = true,
+}) async {
+  final request = await client.openUrl(method, uri);
+  if (host != null) request.headers.set(HttpHeaders.hostHeader, host);
+  if (origin != null) request.headers.set(_originHeader, origin);
+  if (secFetchSite != null) request.headers.set('Sec-Fetch-Site', secFetchSite);
+  if (includeDevToolsHeader) request.headers.set(devToolsRequestHeader, '1');
+  final response = await request.close();
+  await response.drain<void>();
+  return response.statusCode;
+}
 
 void main() {
   group('DDS Security', () {
@@ -201,6 +223,58 @@ void main() {
       },
     );
 
+    test(
+      'DDS-hosted DevTools forwards disableServiceOriginCheck to ServerApi',
+      () async {
+        final dds = await DartDevelopmentService.startDartDevelopmentService(
+          remoteVmServiceUri,
+          disableServiceOriginCheck: true,
+          devToolsConfiguration: DevToolsConfiguration(
+            enable: true,
+            customBuildDirectoryPath: devtoolsAppUri(),
+          ),
+        );
+        final client = HttpClient();
+        addTearDown(() async {
+          client.close();
+          await dds.shutdown();
+        });
+
+        final endpoint = dds.uri!.resolve('devtools/${DtdApi.apiGetDtdUri}');
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            host: 'evil.example.com',
+            origin: _evilOrigin,
+            secFetchSite: 'cross-site',
+          ),
+          HttpStatus.ok,
+        );
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            host: 'evil.example.com',
+            origin: _evilOrigin,
+            includeDevToolsHeader: false,
+          ),
+          HttpStatus.forbidden,
+        );
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            method: 'GET',
+            host: 'evil.example.com',
+            origin: _evilOrigin,
+            includeDevToolsHeader: false,
+          ),
+          HttpStatus.methodNotAllowed,
+        );
+      },
+    );
+
     group('Legacy package:dds DevToolsServer (in-process)', () {
       group('Host and Origin validation (Enabled by default)', () {
         late HttpServer server;
@@ -286,6 +360,18 @@ void main() {
             await response.drain();
           },
         );
+
+        test(
+          'validates ServerApi POST requests to /api/getDtdUri',
+          () async {
+            final endpoint = serverUri.resolve(DtdApi.apiGetDtdUri);
+            expect(await _serverApiStatus(client, endpoint), HttpStatus.ok);
+            expect(
+              await _serverApiStatus(client, endpoint, origin: _evilOrigin),
+              HttpStatus.forbidden,
+            );
+          },
+        );
       });
 
       group('Disable Origin Check', () {
@@ -338,6 +424,97 @@ void main() {
             final socket = await response.detachSocket();
             socket.destroy();
           },
+        );
+
+        test(
+          'forwards disableServiceOriginCheck to ServerApi while still '
+          'enforcing method and X-DevTools-Request',
+          () async {
+            final endpoint = serverUri.resolve(DtdApi.apiGetDtdUri);
+            expect(
+              await _serverApiStatus(
+                client,
+                endpoint,
+                host: 'evil.example.com',
+                origin: _evilOrigin,
+                secFetchSite: 'cross-site',
+              ),
+              HttpStatus.ok,
+            );
+            expect(
+              await _serverApiStatus(
+                client,
+                endpoint,
+                host: 'evil.example.com',
+                origin: _evilOrigin,
+                includeDevToolsHeader: false,
+              ),
+              HttpStatus.forbidden,
+            );
+            expect(
+              await _serverApiStatus(
+                client,
+                endpoint,
+                method: 'GET',
+                host: 'evil.example.com',
+                origin: _evilOrigin,
+                includeDevToolsHeader: false,
+              ),
+              HttpStatus.methodNotAllowed,
+            );
+          },
+        );
+      });
+
+      test('forwards non-loopback serverUri to ServerApi', () async {
+        final server = await HttpServer.bind(
+          InternetAddress.loopbackIPv4,
+          0,
+        );
+        final client = HttpClient();
+        addTearDown(() async {
+          client.close();
+          await server.close(force: true);
+        });
+        final handler = await defaultHandler(
+          devtoolsExtensionsManager: ExtensionsManager(),
+          dtd: DtdInfo(Uri.parse('ws://127.0.0.1:0')),
+          serverUri: Uri.parse('http://devtools.example.com:8080'),
+        );
+        shelf_io.serveRequests(server, handler);
+        final endpoint = Uri(
+          scheme: _httpScheme,
+          host: server.address.host,
+          port: server.port,
+          path: DtdApi.apiGetDtdUri,
+        );
+
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            host: 'devtools.example.com:8080',
+            origin: 'http://devtools.example.com:8080',
+          ),
+          HttpStatus.ok,
+        );
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            host: 'evil.example.com:8080',
+            origin: 'http://devtools.example.com:8080',
+          ),
+          HttpStatus.forbidden,
+        );
+        expect(
+          await _serverApiStatus(
+            client,
+            endpoint,
+            host: 'devtools.example.com:8080',
+            origin: _evilOrigin,
+          ),
+          HttpStatus.forbidden,
         );
       });
     });

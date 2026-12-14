@@ -598,6 +598,57 @@ void main() {
       expect(decoded[dtdUriKey], hostedDtd!.exposedUri.toString());
     });
 
+    test('serveDevTools forwards disableOriginCheck to ServerApi', () async {
+      final tempDir = Directory.systemTemp.createTempSync(
+        'devtools_disable_origin_test_',
+      );
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final service = await DartRuntimeService.initialize(
+        config: const DartRuntimeServiceOptions(
+          serveDevTools: true,
+          disableOriginCheck: true,
+        ),
+        backendBuilder: (frontend) => DartRuntimeServiceDdsBackend(
+          mockVmService.uri,
+          frontend: frontend,
+          serveDevTools: true,
+          customDevToolsPath: tempDir.uri,
+        ),
+      );
+      addTearDown(service.shutdown);
+
+      final client = HttpClient();
+      addTearDown(client.close);
+      final endpoint = service.httpUri.resolve(
+        'devtools/${DtdApi.apiGetDtdUri}',
+      );
+
+      Future<int> status({
+        String method = 'POST',
+        bool includeDevToolsHeader = true,
+      }) async {
+        final request = await client.openUrl(method, endpoint);
+        request.headers
+          ..set(HttpHeaders.hostHeader, 'evil.example.com')
+          ..set('Origin', 'http://evil.example.com')
+          ..set('Sec-Fetch-Site', 'cross-site');
+        if (includeDevToolsHeader) {
+          request.headers.set(devToolsRequestHeader, '1');
+        }
+        final response = await request.close();
+        await response.drain<void>();
+        return response.statusCode;
+      }
+
+      expect(await status(), HttpStatus.ok);
+      expect(await status(includeDevToolsHeader: false), HttpStatus.forbidden);
+      expect(
+        await status(method: 'GET', includeDevToolsHeader: false),
+        HttpStatus.methodNotAllowed,
+      );
+    });
+
     test('redirect to external DevTools', () async {
       final externalUri = Uri.parse('http://localhost:1234/custom');
       late DartRuntimeServiceDdsBackend disabledBackend;
