@@ -8,8 +8,25 @@ import 'dart:isolate';
 
 import 'package:dart_data_home/dart_data_home.dart';
 import 'package:dtd_impl/dtd.dart';
+import 'package:dtd_impl/src/dtd_connection_info.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
+
+const _pidFilePollInterval = Duration(milliseconds: 50);
+const _maxPidFilePollAttempts = 100;
+
+/// Metadata for a DTD subprocess launched by [startDtdSubprocess].
+///
+/// On Windows, `dart.exe` spawns `dartvm.exe` as a child process, so `pid` and
+/// `pidFile` correspond to the child `dartvm.exe` process rather than
+/// `process.pid`.
+typedef DtdSubprocess = ({
+  Process process,
+  String uri,
+  String secret,
+  File pidFile,
+  int pid,
+});
 
 /// Resolves the absolute file path to `pkg/dtd_impl/bin/dtd.dart`.
 Future<String> resolveDtdScriptPath() async {
@@ -49,8 +66,8 @@ void clearIsolatedDtdDataHome(Map<String, String> env) {
 }
 
 /// Spawns a child DTD process running [dtdScriptPath] and returns its
-/// [Process], WebSocket URI, and trusted client secret once listening.
-Future<(Process process, String uri, String secret)> startDtdSubprocess({
+/// [DtdSubprocess] metadata once listening and its PID file is visible.
+Future<DtdSubprocess> startDtdSubprocess({
   required String dtdScriptPath,
   required Map<String, String> env,
   String? workingDirectory,
@@ -92,19 +109,65 @@ Future<(Process process, String uri, String secret)> startDtdSubprocess({
 
   if (uri == null || secret == null) {
     process.kill();
+    await process.exitCode;
     throw StateError(
       'Failed to start DTD process. Missing URI or secret ($uri, $secret).',
     );
   }
 
   final dataHome = getDartDataHome(dtdDirName, environment: env);
-  final pidFile = File(p.join(dataHome, process.pid.toString()));
-  // On Windows bots, file creation visibility can lag slightly; poll up to
-  // 5 seconds if not immediately visible (Issue #62872).
-  for (var i = 0; i < 100 && !pidFile.existsSync(); i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+  // On Windows, `dart.exe` spawns `dartvm.exe` as a child process, so the
+  // PID file is named after `dartvm.exe`'s PID rather than `process.pid`.
+  // Match the PID file by its recorded WebSocket URI instead, polling up to
+  // 5 seconds for filesystem visibility lag (Issues #62872, #65239).
+  for (var i = 0; i < _maxPidFilePollAttempts; i++) {
+    for (final MapEntry(key: dtdPid, value: content) in listPidFiles(
+      dataHome,
+    ).entries) {
+      try {
+        final decoded = jsonDecode(content);
+        if (decoded is Map<String, Object?> &&
+            DTDConnectionInfo.fromJson(decoded).wsUri == uri) {
+          return (
+            process: process,
+            uri: uri,
+            secret: secret,
+            pidFile: File(p.join(dataHome, '$dtdPid')),
+            pid: dtdPid,
+          );
+        }
+      } on FormatException {
+        // Ignore files that are still being written or contain invalid JSON.
+      }
+    }
+    await Future<void>.delayed(_pidFilePollInterval);
   }
-  expect(pidFile.existsSync(), isTrue);
 
-  return (process, uri, secret);
+  process.kill();
+  await process.exitCode;
+  fail('Expected PID file for DTD at $uri in $dataHome');
+}
+
+/// Kills [dtd], waits for it to exit, and deletes its PID file.
+///
+/// On Windows, `dart.exe` spawns `dartvm.exe` inside a Job Object, so
+/// `dartvm.exe` may briefly keep its PID file open after `dart.exe` exits;
+/// polling `deleteSync` waits for the handle to be released so leaked PID files
+/// do not affect subsequent tests.
+Future<int> stopDtdSubprocess(DtdSubprocess dtd) async {
+  dtd.process.kill();
+  final exitCode = await dtd.process.exitCode;
+  for (
+    var i = 0;
+    i < _maxPidFilePollAttempts && dtd.pidFile.existsSync();
+    i++
+  ) {
+    try {
+      dtd.pidFile.deleteSync();
+      break;
+    } on FileSystemException {
+      await Future<void>.delayed(_pidFilePollInterval);
+    }
+  }
+  return exitCode;
 }

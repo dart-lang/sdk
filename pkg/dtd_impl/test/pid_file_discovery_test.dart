@@ -24,8 +24,14 @@ void main() {
   // correct absolute path to `bin/dtd.dart` so test subprocesses do not crash.
   late String dtdScriptPath;
 
-  Future<(Process process, String uri, String secret)> startDtdProcess() =>
-      startDtdSubprocess(dtdScriptPath: dtdScriptPath, env: env);
+  Future<DtdSubprocess> startDtdProcess({String? scriptPath}) async {
+    final dtdProcess = await startDtdSubprocess(
+      dtdScriptPath: scriptPath ?? dtdScriptPath,
+      env: env,
+    );
+    addTearDown(() => stopDtdSubprocess(dtdProcess));
+    return dtdProcess;
+  }
 
   // To prevent test flakiness when running `dart test` in parallel, we
   // isolate this test suite's `dart_data_home` directory. Other test files
@@ -58,34 +64,34 @@ void main() {
 
   group('PID File Discovery', () {
     test('broadcasts connection info via pid file', () async {
-      final (process, uri, _) = await startDtdProcess();
+      final dtdProcess = await startDtdProcess();
 
       final dataHome = getDartDataHome(dtdDirName, environment: env);
       expect(dataHome, isNotEmpty);
 
-      final processPid = process.pid;
-      final file = File(p.join(dataHome, processPid.toString()));
+      final file = dtdProcess.pidFile;
       expect(file.existsSync(), isTrue);
+      if (!Platform.isWindows) {
+        expect(dtdProcess.pid, dtdProcess.process.pid);
+      }
 
       final content = file.readAsStringSync();
       final json = jsonDecode(content) as Map<String, Object?>;
       final info = DTDConnectionInfo.fromJson(json);
 
-      expect(info.wsUri, uri);
-      expect(info.pid, processPid);
+      expect(info.wsUri, dtdProcess.uri);
+      expect(info.pid, dtdProcess.pid);
       expect(info.dartVersion, Platform.version);
       expect(info.workingDirectory, Directory.current.path);
       expect(info.workspaceRoots, isEmpty);
 
-      process.kill();
-      expect(await process.exitCode, isNot(0));
+      expect(await stopDtdSubprocess(dtdProcess), isNot(0));
     });
 
     test('connection info contains correct workingDirectory', () async {
-      final (process, _, _) = await startDtdProcess();
+      final dtdProcess = await startDtdProcess();
 
-      final dataHome = getDartDataHome(dtdDirName, environment: env);
-      final file = File(p.join(dataHome, process.pid.toString()));
+      final file = dtdProcess.pidFile;
       expect(file.existsSync(), isTrue);
 
       final content = file.readAsStringSync();
@@ -96,17 +102,14 @@ void main() {
       // the process.
       expect(info.workingDirectory, Directory.current.path);
 
-      process.kill();
-      expect(await process.exitCode, isNot(0));
+      expect(await stopDtdSubprocess(dtdProcess), isNot(0));
     });
 
     test('connection info contains IDE information from env vars', () async {
       env['DASH__IDE_NAME'] = 'TEST IDE';
-      final (process, _, _) = await startDtdProcess();
-      addTearDown(process.kill);
+      final dtdProcess = await startDtdProcess();
 
-      final dataHome = getDartDataHome(dtdDirName, environment: env);
-      final file = File(p.join(dataHome, process.pid.toString()));
+      final file = dtdProcess.pidFile;
       expect(file.existsSync(), isTrue);
 
       final content = file.readAsStringSync();
@@ -119,8 +122,7 @@ void main() {
     test(
       'connection info updates workspaceRoots on setIDEWorkspaceRoots',
       () async {
-        final (process, uri, secret) = await startDtdProcess();
-        addTearDown(process.kill);
+        final dtdProcess = await startDtdProcess();
 
         final dirA = Directory(p.join(tempDir.path, 'project_alpha'))
           ..createSync();
@@ -129,14 +131,16 @@ void main() {
         final dirC = Directory(p.join(tempDir.path, 'c'))..createSync();
 
         final client = await dtd_client.DartToolingDaemon.connect(
-          Uri.parse(uri),
+          Uri.parse(dtdProcess.uri),
         );
         addTearDown(client.close);
 
-        await client.setIDEWorkspaceRoots(secret, <Uri>[dirA.uri, dirB.uri]);
+        await client.setIDEWorkspaceRoots(dtdProcess.secret, <Uri>[
+          dirA.uri,
+          dirB.uri,
+        ]);
 
-        final dataHome = getDartDataHome(dtdDirName, environment: env);
-        final file = File(p.join(dataHome, process.pid.toString()));
+        final file = dtdProcess.pidFile;
         expect(file.existsSync(), isTrue);
 
         var info = DTDConnectionInfo.fromJson(
@@ -181,7 +185,7 @@ void main() {
         // Update workspace roots dynamically to a shorter list/path and verify
         // the pid file is truncated cleanly and remains locked (not purged as
         // stale by `--list`).
-        await client.setIDEWorkspaceRoots(secret, <Uri>[dirC.uri]);
+        await client.setIDEWorkspaceRoots(dtdProcess.secret, <Uri>[dirC.uri]);
 
         info = DTDConnectionInfo.fromJson(
           jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
@@ -242,7 +246,7 @@ void main() {
       expect(result.stdout.toString(), contains(noInstancesMessage));
 
       // 1 instance.
-      final (dtd1, _, _) = await startDtdProcess();
+      final dtd1 = await startDtdProcess();
       result = await Process.run(Platform.resolvedExecutable, [
         dtdScriptPath,
         '--list',
@@ -253,7 +257,7 @@ void main() {
       );
 
       // 2 instances.
-      final (dtd2, _, _) = await startDtdProcess();
+      final dtd2 = await startDtdProcess();
       result = await Process.run(Platform.resolvedExecutable, [
         dtdScriptPath,
         '--list',
@@ -263,11 +267,8 @@ void main() {
         contains('Found 2 Dart Tooling Daemon instance(s):'),
       );
 
-      dtd1.kill();
-      expect(await dtd1.exitCode, isNot(0));
-
-      dtd2.kill();
-      expect(await dtd2.exitCode, isNot(0));
+      expect(await stopDtdSubprocess(dtd1), isNot(0));
+      expect(await stopDtdSubprocess(dtd2), isNot(0));
     });
 
     test('list --machine prints JSON list of instances', () async {
@@ -281,7 +282,7 @@ void main() {
       expect(json, isEmpty);
 
       // 1 instance.
-      final (dtd1, _, _) = await startDtdProcess();
+      final dtd1 = await startDtdProcess();
       result = await Process.run(Platform.resolvedExecutable, [
         dtdScriptPath,
         '--list',
@@ -291,7 +292,7 @@ void main() {
       expect(json.length, 1);
 
       // 2 instances.
-      final (dtd2, _, _) = await startDtdProcess();
+      final dtd2 = await startDtdProcess();
       result = await Process.run(Platform.resolvedExecutable, [
         dtdScriptPath,
         '--list',
@@ -300,10 +301,46 @@ void main() {
       json = jsonDecode(result.stdout.toString()) as List<Object?>;
       expect(json.length, 2);
 
-      dtd1.kill();
-      expect(await dtd1.exitCode, isNot(0));
-      dtd2.kill();
-      expect(await dtd2.exitCode, isNot(0));
+      expect(await stopDtdSubprocess(dtd1), isNot(0));
+      expect(await stopDtdSubprocess(dtd2), isNot(0));
     });
+
+    test(
+      'discovers pid file when launcher spawns DTD in a child process',
+      () async {
+        final launcherScript = File(
+          p.join(tempDir.path, 'child_dtd_launcher.dart'),
+        );
+        launcherScript.writeAsStringSync('''
+import 'dart:io';
+
+Future<void> main(List<String> args) async {
+  final child = await Process.start(
+    Platform.resolvedExecutable,
+    <String>[${jsonEncode(dtdScriptPath)}, ...args, '--exit-on-stdin-eof'],
+  );
+  child.stdout.listen(stdout.add);
+  child.stderr.listen(stderr.add);
+  exit(await child.exitCode);
+}
+''');
+
+        final dtdProcess = await startDtdProcess(
+          scriptPath: launcherScript.path,
+        );
+
+        expect(dtdProcess.pidFile.existsSync(), isTrue);
+        expect(dtdProcess.pid, isNot(dtdProcess.process.pid));
+
+        final json =
+            jsonDecode(dtdProcess.pidFile.readAsStringSync())
+                as Map<String, Object?>;
+        final info = DTDConnectionInfo.fromJson(json);
+        expect(info.wsUri, dtdProcess.uri);
+        expect(info.pid, dtdProcess.pid);
+
+        expect(await stopDtdSubprocess(dtdProcess), isNot(0));
+      },
+    );
   });
 }
