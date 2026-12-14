@@ -2,14 +2,13 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/unit_test.h"
+#include "vm/ffi/unit_test.h"
 
 #include "platform/syslog.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/compiler/runtime_api.h"
+#include "vm/ffi/native_type.h"
 
 namespace dart {
-namespace compiler {
 namespace ffi {
 
 const NativeCompoundType& RunStructTest(dart::Zone* zone,
@@ -24,7 +23,7 @@ const NativeCompoundType& RunStructTest(dart::Zone* zone,
   const int kFilePathLength = 100;
   char expectation_file_path[kFilePathLength];
   Utils::SNPrint(expectation_file_path, kFilePathLength,
-                 "runtime/vm/compiler/ffi/unit_tests/%s/%s_%s.expect", name,
+                 "runtime/vm/ffi/unit_tests/%s/%s_%s.expect", name,
                  kTargetArchitectureName, kOs);
 
   if (TestCaseBase::update_expectations) {
@@ -93,7 +92,7 @@ UNIT_TEST_CASE_WITH_ZONE(NativeCompoundType_floatx4) {
   // This is a homogenous float in the arm and arm64 ABIs.
   //
   // On Arm64 iOS stack alignment of homogenous floats is not word size see
-  // runtime/vm/compiler/ffi/unit_tests/struct_floatx4/arm64_ios.expect.
+  // runtime/vm/ffi/unit_tests/struct_floatx4/arm64_ios.expect.
   EXPECT(struct_type.ContainsHomogeneousFloats());
 
   // On x64, 8-byte parts of the chunks contain only floats and will be passed
@@ -340,5 +339,4 @@ UNIT_TEST_CASE_WITH_ZONE(NativeCompoundType_union_unaligned) {
 }
 
 }  // namespace ffi
-}  // namespace compiler
 }  // namespace dart

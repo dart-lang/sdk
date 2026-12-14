@@ -14,11 +14,11 @@
 
 #include "vm/compiler/backend/flow_graph.h"
 #include "vm/compiler/backend/il.h"
-#include "vm/compiler/ffi/marshaller.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/compiler/frontend/base_flow_graph_builder.h"
 #include "vm/compiler/frontend/kernel_translation_helper.h"
 #include "vm/compiler/frontend/scope_builder.h"
+#include "vm/ffi/marshaller.h"
+#include "vm/ffi/native_type.h"
 #include "vm/object_store.h"
 
 namespace dart {
@@ -182,7 +182,7 @@ class FlowGraphBuilder : public BaseFlowGraphBuilder {
   Fragment FfiNativeFunctionBody(const Function& function);
   Fragment NativeFunctionBody(const Function& function,
                               LocalVariable* first_parameter);
-  Fragment LoadNativeArg(const compiler::ffi::CallbackMarshaller& marshaller,
+  Fragment LoadNativeArg(const ffi::CallbackMarshaller& marshaller,
                          intptr_t arg_index);
 
   FlowGraph* BuildGraphOfRecognizedMethod(const Function& function);
@@ -234,8 +234,7 @@ class FlowGraphBuilder : public BaseFlowGraphBuilder {
       bool receiver_is_not_smi = false,
       bool is_call_on_this = false);
 
-  Fragment FfiCall(const compiler::ffi::CallMarshaller& marshaller,
-                   bool is_leaf);
+  Fragment FfiCall(const ffi::CallMarshaller& marshaller, bool is_leaf);
 
   Fragment CallLeafRuntimeEntry(
       const RuntimeEntry& entry,
@@ -365,18 +364,16 @@ class FlowGraphBuilder : public BaseFlowGraphBuilder {
   //
   // If `marshaller.IsCompoundPointer(arg_index)`, then [variable] must point to
   // a valid LocalVariable.
-  Fragment FfiConvertPrimitiveToNative(
-      const compiler::ffi::BaseMarshaller& marshaller,
-      intptr_t arg_index,
-      LocalVariable* variable = nullptr);
+  Fragment FfiConvertPrimitiveToNative(const ffi::BaseMarshaller& marshaller,
+                                       intptr_t arg_index,
+                                       LocalVariable* variable = nullptr);
 
   // Pops an unboxed native value, and pushes a Dart object, according to the
   // semantics of FFI argument translation.
   //
   // Works for FFI call return values, and FFI callback arguments.
-  Fragment FfiConvertPrimitiveToDart(
-      const compiler::ffi::BaseMarshaller& marshaller,
-      intptr_t arg_index);
+  Fragment FfiConvertPrimitiveToDart(const ffi::BaseMarshaller& marshaller,
+                                     intptr_t arg_index);
 
   // We pass in `variable` instead of on top of the stack so that we can have
   // multiple consecutive calls that keep only compound parts on the stack with
@@ -387,23 +384,23 @@ class FlowGraphBuilder : public BaseFlowGraphBuilder {
                     Representation representation);
   Fragment FfiCallConvertCompoundArgumentToNative(
       LocalVariable* variable,
-      const compiler::ffi::BaseMarshaller& marshaller,
+      const ffi::BaseMarshaller& marshaller,
       intptr_t arg_index);
 
   Fragment FfiCallConvertCompoundReturnToDart(
-      const compiler::ffi::BaseMarshaller& marshaller,
+      const ffi::BaseMarshaller& marshaller,
       intptr_t arg_index);
 
   // We pass in multiple `definitions`, which are also expected to be the top
   // of the stack. This eases storing each definition in the resulting struct
   // or union.
   Fragment FfiCallbackConvertCompoundArgumentToDart(
-      const compiler::ffi::BaseMarshaller& marshaller,
+      const ffi::BaseMarshaller& marshaller,
       intptr_t arg_index,
       ZoneGrowableArray<LocalVariable*>* definitions);
 
   Fragment FfiCallbackConvertCompoundReturnToNative(
-      const compiler::ffi::CallbackMarshaller& marshaller,
+      const ffi::CallbackMarshaller& marshaller,
       intptr_t arg_index);
 
   // Wraps a TypedDataBase from the stack and wraps it in a subclass of
@@ -431,7 +428,7 @@ class FlowGraphBuilder : public BaseFlowGraphBuilder {
 
   // Return from a native -> Dart callback. Can only be used in conjunction with
   // NativeEntry and NativeParameter are used.
-  Fragment NativeReturn(const compiler::ffi::CallbackMarshaller& marshaller);
+  Fragment NativeReturn(const ffi::CallbackMarshaller& marshaller);
 
   // Bit-wise cast between representations.
   // Pops the input and pushes the converted result.

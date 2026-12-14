@@ -2,20 +2,14 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_NATIVE_CALLING_CONVENTION_H_
-#define RUNTIME_VM_COMPILER_FFI_NATIVE_CALLING_CONVENTION_H_
-
-#if defined(DART_PRECOMPILED_RUNTIME)
-#error "AOT runtime should not use compiler sources (including header files)"
-#endif  // defined(DART_PRECOMPILED_RUNTIME)
+#ifndef RUNTIME_VM_FFI_NATIVE_CALLING_CONVENTION_H_
+#define RUNTIME_VM_FFI_NATIVE_CALLING_CONVENTION_H_
 
 #include "platform/globals.h"
-#include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
+#include "vm/ffi/native_location.h"
+#include "vm/ffi/native_type.h"
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -62,8 +56,6 @@ class NativeCallingConvention : public ZoneObject {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_NATIVE_CALLING_CONVENTION_H_
+#endif  // RUNTIME_VM_FFI_NATIVE_CALLING_CONVENTION_H_

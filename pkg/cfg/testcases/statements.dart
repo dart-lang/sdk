@@ -189,6 +189,12 @@ int tryOnTypedCatchVariable() {
   return 0;
 }
 
+void assertStatement(bool c1, bool c2, bool c3, String Function() message) {
+  assert(c1);
+  assert(c2 && c3, message());
+  assert(c2 || !c3, 'oops');
+}
+
 void main() {
   print('hey');
 }

@@ -85,9 +85,11 @@ int sizeOf<T extends SizedNativeType>() {
 
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
+@pragma('dyn-module:language-impl:callable')
 external Pointer<T> _fromAddress<T extends NativeType>(int ptr);
 
 /// Argument for vm:ffi:call-closure pragma describing FFI call.
+@pragma('dyn-module:language-impl:callable')
 final class _FfiCall<NativeSignature> {
   // Implementation note: VM hardcodes the layout of this class (number and
   // order of its fields), so adding/removing/changing fields requires
@@ -174,6 +176,7 @@ external Float64List _asExternalTypedDataDouble(
 // so we need to use top type as a return type to avoid type check.
 @pragma("vm:recognized", "other")
 @pragma("vm:external-name", "Ffi_nativeCallbackFunction")
+@pragma('dyn-module:language-impl:callable')
 external dynamic _nativeCallbackFunction<NS extends Function>(
   Function target,
   Object? exceptionalReturn,
@@ -181,20 +184,24 @@ external dynamic _nativeCallbackFunction<NS extends Function>(
 
 @pragma("vm:recognized", "other")
 @pragma("vm:external-name", "Ffi_nativeAsyncCallbackFunction")
+@pragma('dyn-module:language-impl:callable')
 external dynamic _nativeAsyncCallbackFunction<NS extends Function>();
 
 @pragma("vm:external-name", "Ffi_createNativeCallableListener")
+@pragma('dyn-module:language-impl:callable')
 external Pointer<NS> _createNativeCallableListener<NS extends NativeFunction>(
   dynamic function,
   RawReceivePort port,
 );
 
 @pragma("vm:external-name", "Ffi_createNativeCallableIsolateLocal")
+@pragma('dyn-module:language-impl:callable')
 external Pointer<NS> _createNativeCallableIsolateLocal<
   NS extends NativeFunction
 >(dynamic trampoline, dynamic target, bool keepIsolateAlive);
 
 @pragma("vm:external-name", "Ffi_createNativeCallableIsolateGroupBound")
+@pragma('dyn-module:language-impl:callable')
 external Pointer<NS> _createNativeCallableIsolateGroupBound<
   NS extends NativeFunction
 >(dynamic trampoline, dynamic target);
@@ -216,12 +223,14 @@ external void _updateNativeCallableKeepIsolateAliveCounter<
 
 @pragma("vm:recognized", "other")
 @pragma("vm:external-name", "Ffi_nativeIsolateLocalCallbackFunction")
+@pragma('dyn-module:language-impl:callable')
 external dynamic _nativeIsolateLocalCallbackFunction<NS extends Function>(
   dynamic exceptionalReturn,
 );
 
 @pragma("vm:recognized", "other")
 @pragma("vm:external-name", "Ffi_nativeIsolateGroupBoundCallbackFunction")
+@pragma('dyn-module:language-impl:callable')
 external dynamic _nativeIsolateGroupBoundCallbackFunction<NS extends Function>(
   Function target,
   dynamic exceptionalReturn,
@@ -229,6 +238,7 @@ external dynamic _nativeIsolateGroupBoundCallbackFunction<NS extends Function>(
 
 @pragma("vm:recognized", "other")
 @pragma("vm:external-name", "Ffi_nativeIsolateGroupBoundClosureFunction")
+@pragma('dyn-module:language-impl:callable')
 external dynamic _nativeIsolateGroupBoundClosureFunction<NS extends Function>(
   dynamic exceptionalReturn,
 );
@@ -261,6 +271,7 @@ final class Pointer<T extends NativeType> {
   @pragma("vm:idempotent")
   external int get address;
 
+  @pragma('dyn-module:language-impl:callable')
   Pointer<T> _offsetBy(int offsetInBytes) =>
       Pointer.fromAddress(address + offsetInBytes);
 
@@ -270,6 +281,7 @@ final class Pointer<T extends NativeType> {
 
 abstract final class _NativeCallableBase<T extends Function>
     implements NativeCallable<T> {
+  @pragma('dyn-module:language-impl:callable')
   Pointer<NativeFunction<T>> _pointer;
 
   _NativeCallableBase(this._pointer);
@@ -310,6 +322,7 @@ final class _NativeCallableIsolateLocal<T extends Function>
     extends _NativeCallableBase<T> {
   bool _isKeepingIsolateAlive = true;
 
+  @pragma('dyn-module:language-impl:callable')
   _NativeCallableIsolateLocal(super._pointer);
 
   @override
@@ -331,8 +344,10 @@ final class _NativeCallableIsolateLocal<T extends Function>
 
 final class _NativeCallableListener<T extends Function>
     extends _NativeCallableBase<T> {
+  @pragma('dyn-module:language-impl:callable')
   final RawReceivePort _port;
 
+  @pragma('dyn-module:language-impl:callable')
   _NativeCallableListener(void Function(List) handler, String portDebugName)
     : _port = RawReceivePort(
         Zone.current.bindUnaryCallbackGuarded(handler),
@@ -358,6 +373,7 @@ final class _NativeCallableIsolateGroupBound<T extends Function>
     implements NativeCallable<T> {
   Pointer<NativeFunction<T>> _pointer;
 
+  @pragma('dyn-module:language-impl:callable')
   _NativeCallableIsolateGroupBound(this._pointer);
 
   @override
@@ -420,19 +436,23 @@ final class Array<T extends NativeType> {
     this._nestedDimensions,
   ) : super._fromTypedDataBase();
 
+  @pragma('dyn-module:language-impl:callable')
   int get _nestedDimensionsFlattened =>
       _nestedDimensionsFlattenedCache ??= _nestedDimensions.fold<int>(
         1,
         (accumulator, element) => accumulator * element,
       );
 
+  @pragma('dyn-module:language-impl:callable')
   int get _nestedDimensionsFirst =>
       _nestedDimensionsFirstCache ??= _nestedDimensions.first;
 
+  @pragma('dyn-module:language-impl:callable')
   List<int> get _nestedDimensionsRest =>
       _nestedDimensionsRestCache ??= _nestedDimensions.sublist(1);
 
   @pragma('vm:prefer-inline')
+  @pragma('dyn-module:language-impl:callable')
   void _checkIndex(int index) {
     if (_variableLength) return;
     if (index < 0 || index >= _size) {
@@ -446,6 +466,7 @@ final class Array<T extends NativeType> {
 @pragma("vm:recognized", "other")
 @pragma('vm:prefer-inline')
 @pragma("vm:idempotent")
+@pragma('dyn-module:language-impl:callable')
 external int _abi();
 
 @patch
@@ -489,54 +510,63 @@ external void _memCopy(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadInt8(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadInt16(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadInt32(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadInt64(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadUint8(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadUint16(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadUint32(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external int _loadUint64(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
 @pragma("vm:external-name", "Ffi_loadAbiSpecificInt")
+@pragma('dyn-module:language-impl:callable')
 external int _loadAbiSpecificInt<T extends AbiSpecificInteger>(
   Object typedDataBase,
   int offsetInBytes,
@@ -546,6 +576,7 @@ external int _loadAbiSpecificInt<T extends AbiSpecificInteger>(
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
 @pragma("vm:external-name", "Ffi_loadAbiSpecificIntAtIndex")
+@pragma('dyn-module:language-impl:callable')
 external int _loadAbiSpecificIntAtIndex<T extends AbiSpecificInteger>(
   Object typedDataBase,
   int offsetInBytes,
@@ -555,26 +586,31 @@ external int _loadAbiSpecificIntAtIndex<T extends AbiSpecificInteger>(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external double _loadFloat(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external double _loadDouble(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external double _loadFloatUnaligned(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external double _loadDoubleUnaligned(Object typedDataBase, int offsetInBytes);
 
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external Pointer<S> _loadPointer<S extends NativeType>(
   Object typedDataBase,
   int offsetInBytes,
@@ -584,54 +620,63 @@ external Pointer<S> _loadPointer<S extends NativeType>(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeInt8(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeInt16(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeInt32(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeInt64(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeUint8(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeUint16(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeUint32(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:entry-point")
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeUint64(Object typedDataBase, int offsetInBytes, int value);
 
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
 @pragma("vm:external-name", "Ffi_storeAbiSpecificInt")
+@pragma('dyn-module:language-impl:callable')
 external void _storeAbiSpecificInt<T extends AbiSpecificInteger>(
   Object typedDataBase,
   int offsetInBytes,
@@ -642,6 +687,7 @@ external void _storeAbiSpecificInt<T extends AbiSpecificInteger>(
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
 @pragma("vm:external-name", "Ffi_storeAbiSpecificIntAtIndex")
+@pragma('dyn-module:language-impl:callable')
 external void _storeAbiSpecificIntAtIndex<T extends AbiSpecificInteger>(
   Object typedDataBase,
   int offsetInBytes,
@@ -652,6 +698,7 @@ external void _storeAbiSpecificIntAtIndex<T extends AbiSpecificInteger>(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeFloat(
   Object typedDataBase,
   int offsetInBytes,
@@ -661,6 +708,7 @@ external void _storeFloat(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeDouble(
   Object typedDataBase,
   int offsetInBytes,
@@ -670,6 +718,7 @@ external void _storeDouble(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeFloatUnaligned(
   Object typedDataBase,
   int offsetInBytes,
@@ -679,6 +728,7 @@ external void _storeFloatUnaligned(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storeDoubleUnaligned(
   Object typedDataBase,
   int offsetInBytes,
@@ -688,6 +738,7 @@ external void _storeDoubleUnaligned(
 @pragma("vm:recognized", "other")
 @pragma("vm:idempotent")
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 external void _storePointer<S extends NativeType>(
   Object typedDataBase,
   int offsetInBytes,
@@ -695,10 +746,12 @@ external void _storePointer<S extends NativeType>(
 );
 
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 bool _loadBool(Object typedDataBase, int offsetInBytes) =>
     _loadUint8(typedDataBase, offsetInBytes) != 0;
 
 @pragma("vm:prefer-inline")
+@pragma('dyn-module:language-impl:callable')
 void _storeBool(Object typedDataBase, int offsetInBytes, bool value) =>
     _storeUint8(typedDataBase, offsetInBytes, value ? 1 : 0);
 
@@ -1679,6 +1732,7 @@ extension ArrayArray<T extends NativeType> on Array<Array<T>> {
 /// Wrapper used by ArrayArray.elements after its been rewritten by the FFI transformer.
 class _ArrayArrayList<T extends NativeType>
     with ListMixin<Array<T>>, FixedLengthListMixin<Array<T>> {
+  @pragma('dyn-module:language-impl:callable')
   _ArrayArrayList(this._array, int _singleElementSize)
     : _elementSize = _singleElementSize * _array._nestedDimensionsFlattened;
 
@@ -1747,6 +1801,7 @@ extension UnionArray<T extends Union> on Array<T> {
 /// rewritten by the FFI transformer.
 class _ArrayList<T extends NativeType>
     with ListMixin<T>, UnmodifiableListMixin<T> {
+  @pragma('dyn-module:language-impl:callable')
   _ArrayList(this._array, this._elementSize, this._constructor);
 
   final Array<T> _array;
@@ -1794,6 +1849,7 @@ extension AbiSpecificIntegerArray<T extends AbiSpecificInteger> on Array<T> {
 /// rewritten by the FFI transformer.
 class _AbiSpecificIntegerArrayList<T extends AbiSpecificInteger>
     with ListMixin<int>, FixedLengthListMixin<int> {
+  @pragma('dyn-module:language-impl:callable')
   _AbiSpecificIntegerArrayList(
     this._array,
     this._loadAbiSpecificInt,
@@ -1878,6 +1934,7 @@ abstract final class NativeApi {
 // patch class of [Array].
 
 @patch
+@pragma('dyn-module:language-impl:callable')
 final class _ArraySize<T extends NativeType> {
   _checkIndex(int index) => throw UnsupportedError('_ArraySize._checkIndex');
 

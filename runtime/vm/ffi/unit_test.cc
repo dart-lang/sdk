@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/unit_test.h"
+#include "vm/ffi/unit_test.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -12,7 +12,6 @@
 #include "vm/globals.h"
 
 namespace dart {
-namespace compiler {
 namespace ffi {
 
 #if defined(DART_TARGET_OS_WINDOWS)
@@ -53,5 +52,4 @@ void ReadFromFile(char* path, char** buffer_pointer) {
 }
 
 }  // namespace ffi
-}  // namespace compiler
 }  // namespace dart

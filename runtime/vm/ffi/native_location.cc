@@ -2,75 +2,15 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/native_location.h"
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
+
+#include "vm/ffi/native_location.h"
 
 #include "vm/zone_text_buffer.h"
 
 namespace dart {
 
-namespace compiler {
-
 namespace ffi {
-
-#if !defined(FFI_UNIT_TESTS)
-bool NativeLocation::LocationCanBeExpressed(Location loc, Representation rep) {
-  switch (loc.kind()) {
-    case Location::Kind::kRegister:
-    case Location::Kind::kFpuRegister:
-    case Location::Kind::kStackSlot:
-    case Location::Kind::kDoubleStackSlot:
-      return true;
-    default:
-      break;
-  }
-  if (loc.IsPairLocation()) {
-    return false;
-  }
-  return false;
-}
-
-NativeLocation& NativeLocation::FromLocation(Zone* zone,
-                                             Location loc,
-                                             Representation rep) {
-  ASSERT(LocationCanBeExpressed(loc, rep));
-
-  const NativeType& native_rep = NativeType::FromRepresentation(zone, rep);
-
-  switch (loc.kind()) {
-    case Location::Kind::kRegister:
-      return *new (zone)
-          NativeRegistersLocation(zone, native_rep, native_rep, loc.reg());
-    case Location::Kind::kFpuRegister:
-      return *new (zone)
-          NativeFpuRegistersLocation(native_rep, native_rep, loc.fpu_reg());
-    case Location::Kind::kStackSlot:
-      return *new (zone)
-          NativeStackLocation(native_rep, native_rep, loc.base_reg(),
-                              loc.stack_index() * compiler::target::kWordSize);
-    case Location::Kind::kDoubleStackSlot:
-      return *new (zone)
-          NativeStackLocation(native_rep, native_rep, loc.base_reg(),
-                              loc.stack_index() * compiler::target::kWordSize);
-    default:
-      break;
-  }
-
-  UNREACHABLE();
-}
-
-NativeLocation& NativeLocation::FromPairLocation(Zone* zone,
-                                                 Location pair_loc,
-                                                 Representation pair_rep,
-                                                 intptr_t index) {
-  ASSERT(pair_loc.IsPairLocation());
-  ASSERT(index == 0 || index == 1);
-  const Representation rep = NativeType::FromRepresentation(zone, pair_rep)
-                                 .Split(zone, index)
-                                 .AsRepresentation();
-  const Location loc = pair_loc.AsPairLocation()->At(index);
-  return FromLocation(zone, loc, rep);
-}
-#endif
 
 const NativeRegistersLocation& NativeLocation::AsRegisters() const {
   ASSERT(IsRegisters());
@@ -101,45 +41,6 @@ const BothNativeLocations& NativeLocation::AsBoth() const {
   ASSERT(IsBoth());
   return static_cast<const BothNativeLocations&>(*this);
 }
-
-#if !defined(FFI_UNIT_TESTS)
-Location NativeRegistersLocation::AsLocation() const {
-  ASSERT(IsExpressibleAsLocation());
-  switch (num_regs()) {
-    case 1:
-      return Location::RegisterLocation(regs_->At(0));
-    case 2:
-      return Location::Pair(Location::RegisterLocation(regs_->At(0)),
-                            Location::RegisterLocation(regs_->At(1)));
-  }
-  UNREACHABLE_THIS();
-}
-
-Location NativeStackLocation::AsLocation() const {
-  ASSERT(IsExpressibleAsLocation());
-  if (payload_type().IsInt()) {
-    const intptr_t size = payload_type().SizeInBytes();
-    const intptr_t size_slots = size / compiler::target::kWordSize;
-    switch (size_slots) {
-      case 1:
-        return Location::StackSlot(offset_in_words(), base_register_);
-      case 2:
-        return Location::Pair(
-            Location::StackSlot(offset_in_words(), base_register_),
-            Location::StackSlot(offset_in_words() + 1, base_register_));
-    }
-  } else {
-    ASSERT(payload_type().IsFloat());
-    if (payload_type().AsPrimitive().representation() == kFloat) {
-      return Location::StackSlot(offset_in_words(), base_register_);
-    } else {
-      ASSERT(payload_type().AsPrimitive().representation() == kDouble);
-      return Location::DoubleStackSlot(offset_in_words(), base_register_);
-    }
-  }
-  UNREACHABLE_THIS();
-}
-#endif
 
 NativeRegistersLocation& NativeRegistersLocation::Split(Zone* zone,
                                                         intptr_t num_parts,
@@ -266,13 +167,6 @@ bool PointerToMemoryLocation::Equals(const NativeLocation& other) const {
   }
   return other_pointer.payload_type().Equals(payload_type());
 }
-
-#if !defined(FFI_UNIT_TESTS)
-compiler::Address NativeLocationToStackSlotAddress(
-    const NativeStackLocation& loc) {
-  return compiler::Address(loc.base_register(), loc.offset_in_bytes());
-}
-#endif
 
 static void PrintRepresentations(BaseTextBuffer* f, const NativeLocation& loc) {
   f->AddString(" ");
@@ -441,6 +335,6 @@ bool NativeFpuRegistersLocation::IsLowestBits() const {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
+
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)

@@ -552,8 +552,14 @@ class BytecodeGenerator extends RecursiveVisitor {
       _getConstant,
     );
     bool hasPragma = functionConstants.any(_isPragma);
-    if (!options.emitAnnotations && !hasPragma) {
-      return const Annotations(null, false);
+    if (!options.emitAnnotations) {
+      if (hasPragma) {
+        functionConstants = new ConstantList.from(
+          functionConstants.where(_isPragma).toList(),
+        );
+      } else {
+        return const Annotations(null, false);
+      }
     }
 
     final functionObject = objectTable.getHandle(
@@ -567,6 +573,11 @@ class BytecodeGenerator extends RecursiveVisitor {
         parameterNodes,
         _getConstant,
       );
+      if (!options.emitAnnotations) {
+        parameterConstants = new ConstantList.from(
+          parameterConstants.where(_isPragma).toList(),
+        );
+      }
       final parameterObject = objectTable.getHandle(
         new ListConstant(const DynamicType(), parameterConstants),
       )!;

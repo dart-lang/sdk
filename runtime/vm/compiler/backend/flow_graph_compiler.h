@@ -571,12 +571,12 @@ class FlowGraphCompiler : public ValueObject {
   // truncate if needed.
   //
   // Makes use of TMP, FpuTMP, and `temp`.
-  void EmitNativeMove(const compiler::ffi::NativeLocation& dst,
-                      const compiler::ffi::NativeLocation& src,
+  void EmitNativeMove(const ffi::NativeLocation& dst,
+                      const ffi::NativeLocation& src,
                       TemporaryRegisterAllocator* temp);
 
   // Helper method to move from a Location to a NativeLocation.
-  void EmitMoveToNative(const compiler::ffi::NativeLocation& dst,
+  void EmitMoveToNative(const ffi::NativeLocation& dst,
                         Location src_loc,
                         Representation src_type,
                         TemporaryRegisterAllocator* temp);
@@ -584,11 +584,11 @@ class FlowGraphCompiler : public ValueObject {
   // Helper method to move from a NativeLocation to a Location.
   void EmitMoveFromNative(Location dst_loc,
                           Representation dst_type,
-                          const compiler::ffi::NativeLocation& src,
+                          const ffi::NativeLocation& src,
                           TemporaryRegisterAllocator* temp);
 
   // Helper method to move a Dart const to a native location.
-  void EmitMoveConst(const compiler::ffi::NativeLocation& dst,
+  void EmitMoveConst(const ffi::NativeLocation& dst,
                      Location src,
                      Representation src_type,
                      TemporaryRegisterAllocator* temp);
@@ -1009,12 +1009,12 @@ class FlowGraphCompiler : public ValueObject {
   friend class GraphIntrinsicCodeGenScope;  // For optimizing_.
 
   // Architecture specific implementation of simple native moves.
-  void EmitNativeMoveArchitecture(const compiler::ffi::NativeLocation& dst,
-                                  const compiler::ffi::NativeLocation& src);
+  void EmitNativeMoveArchitecture(const ffi::NativeLocation& dst,
+                                  const ffi::NativeLocation& src);
   void EmitNativeLoad(Register dst,
                       Register base,
                       intptr_t offset,
-                      compiler::ffi::PrimitiveType type);
+                      ffi::PrimitiveType type);
 
   void EmitFrameEntry();
 

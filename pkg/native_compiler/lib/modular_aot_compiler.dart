@@ -291,7 +291,7 @@ Future<int> runCompilerWithCommandLineArguments(List<String> arguments) async {
       ..onDiagnostic = (CfeDiagnosticMessage m) {
         errorDetector(m);
       }
-      ..embedSourceText = false
+      ..embedSourceText = enableAsserts
       ..invocationModes = InvocationMode.parseArguments(cfeInvocationModes)
       ..verbosity = verbosity
       ..target = createFrontEndTarget(

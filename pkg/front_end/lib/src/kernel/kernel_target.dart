@@ -2002,14 +2002,13 @@ class KernelTarget {
     if (patches != null) {
       for (Uri patch in patches) {
         compilationUnit.registerPatch(
-          loader.read(
+          loader.readAsPart(
             patch,
             -1,
             fileUri: patch,
             originImportUri: originImportUri,
-            origin: compilationUnit,
             accessor: compilationUnit,
-            isPatch: true,
+            readKind: .patch,
           ),
         );
       }

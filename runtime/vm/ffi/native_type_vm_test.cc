@@ -2,13 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/native_type.h"
+#include "vm/ffi/native_type.h"
 
 #include "vm/compiler/backend/il_test_helper.h"
 #include "vm/unit_test.h"
 
 namespace dart {
-namespace compiler {
 namespace ffi {
 
 ISOLATE_UNIT_TEST_CASE(Ffi_NativeType_Primitive_FromAbstractType) {
@@ -90,5 +89,4 @@ ISOLATE_UNIT_TEST_CASE(Ffi_NativeType_Struct_FromAbstractType) {
 }
 
 }  // namespace ffi
-}  // namespace compiler
 }  // namespace dart

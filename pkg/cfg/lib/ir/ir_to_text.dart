@@ -241,6 +241,8 @@ final class IrToText extends VoidInstructionVisitor {
         DynamicCallKind.getter => 'get ',
         DynamicCallKind.setter => 'set ',
       }}${instr.selector}',
+    Throw() when instr.kind != .exception && instr.kind != .rethrowException =>
+      'Throw ${instr.kind.name}',
     ExternalCall() => 'ExternalCall ${instr.target}',
     AllocateObject() => 'AllocateObject ${instr.type}',
     Suspend() => 'Suspend ${instr.op.name}',

@@ -280,6 +280,7 @@ regress/issue_35266: RuntimeError
 regress/issue_37285: RuntimeError
 regress/issue_39091_2: RuntimeError
 set_literals/disambiguation_rule: RuntimeError
+static_extensions/factories: SemiFuzzCrash # Issue 65259.
 wildcard_variables/class_type_parameters: semiFuzzFailureOnForceRebuildBodies # Expected
 wildcard_variables/initializing_formals: RuntimeError # Expected
 wildcard_variables/local_var_no_shadowing: semiFuzzFailureOnForceRebuildBodies # Expected

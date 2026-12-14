@@ -2,25 +2,17 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_MARSHALLER_H_
-#define RUNTIME_VM_COMPILER_FFI_MARSHALLER_H_
-
-#if defined(DART_PRECOMPILED_RUNTIME)
-#error "AOT runtime should not use compiler sources (including header files)"
-#endif  // defined(DART_PRECOMPILED_RUNTIME)
+#ifndef RUNTIME_VM_FFI_MARSHALLER_H_
+#define RUNTIME_VM_FFI_MARSHALLER_H_
 
 #include <platform/globals.h>
 
-#include "vm/compiler/backend/locations.h"
-#include "vm/compiler/ffi/callback.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
-#include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
+#include "vm/ffi/native_calling_convention.h"
+#include "vm/ffi/native_location.h"
+#include "vm/ffi/native_type.h"
 #include "vm/object.h"
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -76,18 +68,27 @@ class BaseMarshaller : public ZoneObject {
     return *native_calling_convention_.argument_locations().At(arg_index);
   }
 
-  // Unboxed representation on how the value is passed or received from regular
-  // Dart code.
-  //
-  // Implemented in BaseMarshaller because most Representations are the same
-  // in Calls and Callbacks.
-  Representation RepInDart(intptr_t arg_index) const;
+  // What a definition holds: a definition is one of the values passed to an
+  // FFI call or received by a callback for an argument or the return value.
+  enum class DefinitionKind {
+    // A Dart object, such as the TypedData holding a compound or the object
+    // in a handle.
+    kObject,
+    // An untagged address, such as the address in a Pointer, a handle, or
+    // memory holding a compound.
+    kAddress,
+    // The offset in bytes that accompanies a TypedData base.
+    kOffsetInBytes,
+    // A word-sized chunk of a compound passed on the stack.
+    kStackWord,
+    // A native value in the location NativeLocationOfDefinition returns.
+    kNative,
+  };
+  virtual DefinitionKind KindOfDefinition(intptr_t def_index_global) const;
 
-  // Representation on how the value is passed to or received from the FfiCall
-  // instruction or StaticCall, NativeParameter, and NativeReturn instructions.
-  virtual Representation RepInFfiCall(intptr_t def_index_global) const;
-  void RepsInFfiCall(intptr_t arg_index,
-                     GrowableArray<Representation>* out) const;
+  // The native location of a definition of kind kNative.
+  const NativeLocation& NativeLocationOfDefinition(
+      intptr_t def_index_global) const;
 
   // Bitcasting floats to ints, only required in SoftFP.
   bool RequiresBitCast(intptr_t index) const {
@@ -172,6 +173,7 @@ class BaseMarshaller : public ZoneObject {
   }
   const FunctionType& c_signature() const { return c_signature_; }
   StringPtr function_name() const { return dart_signature_.name(); }
+  Zone* zone() const { return zone_; }
 
  protected:
   BaseMarshaller(Zone* zone,
@@ -218,10 +220,12 @@ class CallMarshaller : public BaseMarshaller {
   virtual intptr_t NumDefinitions(intptr_t arg_index) const;
   virtual intptr_t NumReturnDefinitions() const;
 
-  virtual Representation RepInFfiCall(intptr_t def_index_global) const;
+  virtual DefinitionKind KindOfDefinition(intptr_t def_index_global) const;
 
-  // The location of the inputs to the IL FfiCall instruction.
-  dart::Location LocInFfiCall(intptr_t def_index_global) const;
+  // The definitions passed for an argument that is passed by pointer to
+  // memory, or that is a compound or TypedData passed as a Pointer.
+  static constexpr intptr_t kTypedDataBaseIndex = 0;
+  static constexpr intptr_t kOffsetInBytesIndex = 1;
 
   // Allocate a TypedData before the FfiCall and pass it into the FfiCall so
   // that it can be populated in assembly.
@@ -261,7 +265,7 @@ class CallbackMarshaller : public BaseMarshaller {
                        native_calling_convention),
         callback_locs_(callback_locs) {}
 
-  virtual Representation RepInFfiCall(intptr_t def_index_global) const;
+  virtual DefinitionKind KindOfDefinition(intptr_t def_index_global) const;
 
   virtual intptr_t NumDefinitions(intptr_t arg_index) const;
   virtual intptr_t NumReturnDefinitions() const;
@@ -269,15 +273,6 @@ class CallbackMarshaller : public BaseMarshaller {
   // All parameters are saved on stack to do safe-point transition.
   const NativeLocation& NativeLocationOfNativeParameter(
       intptr_t def_index) const;
-
-  // All parameters are saved on stack to do safe-point transition.
-  dart::Location LocationOfNativeParameter(intptr_t def_index) const {
-    const auto& native_loc = NativeLocationOfNativeParameter(def_index);
-    if (native_loc.IsPointerToMemory()) {
-      return native_loc.AsPointerToMemory().pointer_location().AsLocation();
-    }
-    return native_loc.AsLocation();
-  }
 
   bool IsSupportedOnSimulator() const;
 
@@ -289,8 +284,6 @@ class CallbackMarshaller : public BaseMarshaller {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_MARSHALLER_H_
+#endif  // RUNTIME_VM_FFI_MARSHALLER_H_

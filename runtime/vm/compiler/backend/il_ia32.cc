@@ -14,10 +14,10 @@
 #include "vm/compiler/backend/locations.h"
 #include "vm/compiler/backend/locations_helpers.h"
 #include "vm/compiler/backend/range_analysis.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/dart_entry.h"
+#include "vm/ffi/native_calling_convention.h"
 #include "vm/instructions.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
@@ -329,9 +329,7 @@ void NativeReturnInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
   EmitReturnMoves(compiler);
 
   bool return_in_st0 = false;
-  if (marshaller_.Location(compiler::ffi::kResultIndex)
-          .payload_type()
-          .IsFloat()) {
+  if (marshaller_.Location(ffi::kResultIndex).payload_type().IsFloat()) {
     ASSERT(locs()->in(0).IsFpuRegister() && locs()->in(0).fpu_reg() == XMM0);
     return_in_st0 = true;
   }
@@ -380,9 +378,8 @@ void NativeReturnInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
 
   // Move XMM0 into ST0 if needed.
   if (return_in_st0) {
-    if (marshaller_.Location(compiler::ffi::kResultIndex)
-            .payload_type()
-            .SizeInBytes() == 8) {
+    if (marshaller_.Location(ffi::kResultIndex).payload_type().SizeInBytes() ==
+        8) {
       __ movsd(compiler::Address(SPREG, -8), XMM0);
       __ fldl(compiler::Address(SPREG, -8));
     } else {
@@ -1180,7 +1177,7 @@ void FfiCallInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
     ASSERT(branch == EAX);
     __ call(temp);
 
-    if (marshaller_.IsHandleCType(compiler::ffi::kResultIndex)) {
+    if (marshaller_.IsHandleCType(ffi::kResultIndex)) {
       __ Comment("Check Dart_Handle for Error.");
       compiler::Label not_error;
       __ movl(temp,
@@ -1213,7 +1210,7 @@ void FfiCallInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
   // Restore the stack when a struct by value is returned into memory pointed
   // to by a pointer that is passed into the function.
   if (CallingConventions::kUsesRet4 &&
-      marshaller_.Location(compiler::ffi::kResultIndex).IsPointerToMemory()) {
+      marshaller_.Location(ffi::kResultIndex).IsPointerToMemory()) {
     // Callee uses `ret 4` instead of `ret` to return.
     // See: https://c9x.me/x86/html/file_module_x86_id_280.html
     // Caller does `sub esp, 4` immediately after return to balance stack.

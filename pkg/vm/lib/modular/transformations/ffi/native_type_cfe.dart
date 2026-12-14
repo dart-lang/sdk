@@ -141,7 +141,7 @@ sealed class NativeTypeCfe {
   ///
   /// Takes [transformer] to be able to lookup classes and methods.
   ///
-  /// See runtime/vm/compiler/ffi/native_type.cc:NativeType::FromAbstractType.
+  /// See runtime/vm/ffi/native_type.cc:NativeType::FromAbstractType.
   Constant generateConstant(FfiTransformer transformer);
 
   /// Generates an expression evaluating to an instance of [dartType], which is
@@ -673,7 +673,7 @@ class StructNativeTypeCfe extends StructOrUnionNativeTypeCfe {
     Map<Abi, CompoundLayout> layout,
   ) : super._(clazz, members, layout);
 
-  // Keep consistent with runtime/vm/compiler/ffi/native_type.cc
+  // Keep consistent with runtime/vm/ffi/native_type.cc
   // NativeStructType::FromNativeTypes.
   static CompoundLayout _calculateLayout(
     List<NativeTypeCfe> types,
@@ -715,7 +715,7 @@ class UnionNativeTypeCfe extends StructOrUnionNativeTypeCfe {
     Map<Abi, CompoundLayout> layout,
   ) : super._(clazz, members, layout);
 
-  // Keep consistent with runtime/vm/compiler/ffi/native_type.cc
+  // Keep consistent with runtime/vm/ffi/native_type.cc
   // NativeUnionType::FromNativeTypes.
   static CompoundLayout _calculateLayout(List<NativeTypeCfe> types, Abi abi) {
     int? unionSize = 1;

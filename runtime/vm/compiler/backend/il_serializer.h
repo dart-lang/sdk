@@ -54,13 +54,13 @@ class TryEntryInstr;
 
 namespace compiler {
 struct TableSelector;
+}  // namespace compiler
 
 namespace ffi {
 class CallbackMarshaller;
 class CallMarshaller;
 class NativeCallingConvention;
 }  // namespace ffi
-}  // namespace compiler
 
 // The list of types which are handled by flow graph serializer/deserializer.
 // For each type there is a corresponding Write<T>(T) and Read<T>() methods.
@@ -76,8 +76,8 @@ class NativeCallingConvention;
   V(const AbstractType*)                                                       \
   V(const Array&)                                                              \
   V(bool)                                                                      \
-  V(const compiler::ffi::CallbackMarshaller&)                                  \
-  V(const compiler::ffi::CallMarshaller&)                                      \
+  V(const ffi::CallbackMarshaller&)                                            \
+  V(const ffi::CallMarshaller&)                                                \
   V(const CallTargets&)                                                        \
   V(const char*)                                                               \
   V(CidRangeValue)                                                             \

@@ -1577,7 +1577,7 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
 
   static void DisableIsolateCreation();
   static void EnableIsolateCreation();
-  static bool IsolateCreationEnabled();
+  static bool IsolateCreationEnabled() { return creation_enabled_; }
   static bool IsSystemIsolate(const Isolate* isolate) {
     return IsolateGroup::IsSystemIsolateGroup(isolate->group());
   }
@@ -1818,9 +1818,11 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
     return accepts_messages_;
   }
 
-  // This monitor protects [creation_enabled_] and [pending_shutdowns_].
+  // This monitor protects [pending_shutdowns_] and serializes writes to
+  // [creation_enabled_]. Reads of [creation_enabled_] don't need it, which
+  // matters because [IsolateCreationEnabled] is called on every FFI callback.
   static Monitor* isolate_creation_monitor_;
-  static bool creation_enabled_;
+  static RelaxedAtomic<bool> creation_enabled_;
   static intptr_t pending_shutdowns_;
 
   ArrayPtr loaded_prefixes_set_storage_;

@@ -21,11 +21,10 @@
 #include "vm/compiler/backend/loops.h"
 #include "vm/compiler/backend/parallel_move_resolver.h"
 #include "vm/compiler/backend/range_analysis.h"
-#include "vm/compiler/ffi/frame_rebase.h"
-#include "vm/compiler/ffi/marshaller.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
-#include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
+#include "vm/compiler/ffi/frame_rebase_il.h"
+#include "vm/compiler/ffi/marshaller_il.h"
+#include "vm/compiler/ffi/native_location_il.h"
+#include "vm/compiler/ffi/native_type_il.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"
 #include "vm/compiler/frontend/kernel_translation_helper.h"
 #include "vm/compiler/jit/compiler.h"
@@ -34,6 +33,11 @@
 #include "vm/constants.h"
 #include "vm/cpu.h"
 #include "vm/dart_entry.h"
+#include "vm/ffi/frame_rebase.h"
+#include "vm/ffi/marshaller.h"
+#include "vm/ffi/native_calling_convention.h"
+#include "vm/ffi/native_location.h"
+#include "vm/ffi/native_type.h"
 #include "vm/object.h"
 #include "vm/object_store.h"
 #include "vm/os.h"
@@ -4649,7 +4653,7 @@ void NativeEntryInstr::SaveArguments(FlowGraphCompiler* compiler) const {
   __ Comment("SaveArguments");
 
   // Save the argument registers, in reverse order.
-  const auto& return_loc = marshaller_.Location(compiler::ffi::kResultIndex);
+  const auto& return_loc = marshaller_.Location(ffi::kResultIndex);
   if (return_loc.IsPointerToMemory()) {
     SaveArgument(compiler, return_loc.AsPointerToMemory().pointer_location());
   }
@@ -4660,9 +4664,8 @@ void NativeEntryInstr::SaveArguments(FlowGraphCompiler* compiler) const {
   __ Comment("SaveArgumentsEnd");
 }
 
-void NativeEntryInstr::SaveArgument(
-    FlowGraphCompiler* compiler,
-    const compiler::ffi::NativeLocation& nloc) const {
+void NativeEntryInstr::SaveArgument(FlowGraphCompiler* compiler,
+                                    const ffi::NativeLocation& nloc) const {
   if (nloc.IsStack()) return;
 
   if (nloc.IsRegisters()) {
@@ -4677,8 +4680,8 @@ void NativeEntryInstr::SaveArgument(
     // TODO(dartbug.com/40469): Reduce code size.
     __ AddImmediate(SPREG, -8);
     NoTemporaryAllocator temp_alloc;
-    const auto& dst = compiler::ffi::NativeStackLocation(
-        nloc.payload_type(), nloc.payload_type(), SPREG, 0);
+    const auto& dst = ffi::NativeStackLocation(nloc.payload_type(),
+                                               nloc.payload_type(), SPREG, 0);
     compiler->EmitNativeMove(dst, nloc, &temp_alloc);
   } else if (nloc.IsPointerToMemory()) {
     const auto& pointer_loc = nloc.AsPointerToMemory().pointer_location();
@@ -5161,9 +5164,9 @@ void NativeParameterInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
       kCallerSpSlotFromFp          // second frame FP to exit link slot
       + -kExitLinkSlotFromEntryFp  // exit link slot to first frame FP
       + kCallerSpSlotFromFp;       // first frame FP to argument save SP
-  compiler::ffi::FrameRebase rebase(compiler->zone(),
-                                    /*old_base=*/SPREG, /*new_base=*/FPREG,
-                                    delta * compiler::target::kWordSize);
+  ffi::FrameRebase rebase(compiler->zone(),
+                          /*old_base=*/SPREG, /*new_base=*/FPREG,
+                          delta * compiler::target::kWordSize);
   const auto& location =
       marshaller_.NativeLocationOfNativeParameter(def_index_);
   const auto& src =
@@ -7977,7 +7980,7 @@ Representation FfiCallInstr::RequiredInputRepresentation(intptr_t idx) const {
     if (marshaller_.IsHandleCType(marshaller_.ArgumentIndex(idx))) {
       return kTagged;
     }
-    return marshaller_.RepInFfiCall(idx);
+    return compiler::ffi::RepInFfiCall(marshaller_, idx);
   } else if (idx == TargetAddressIndex()) {
 #if defined(DEBUG)
     auto const rep =
@@ -8028,13 +8031,14 @@ LocationSummary* FfiCallInstr::MakeLocationSummaryInternal(
   summary->set_in(TargetAddressIndex(),
                   Location::RegisterLocation(target_address));
   for (intptr_t i = 0, n = marshaller_.NumArgumentDefinitions(); i < n; ++i) {
-    summary->set_in(i, marshaller_.LocInFfiCall(i));
+    summary->set_in(i, compiler::ffi::LocInFfiCall(marshaller_, i));
   }
 
   if (marshaller_.ReturnsCompound()) {
     summary->set_in(CompoundReturnTypedDataIndex(), Location::Any());
   }
-  summary->set_out(0, marshaller_.LocInFfiCall(compiler::ffi::kResultIndex));
+  summary->set_out(0,
+                   compiler::ffi::LocInFfiCall(marshaller_, ffi::kResultIndex));
 
   return summary;
 }
@@ -8046,8 +8050,7 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
   __ Comment("EmitParamMoves");
 
   // Moves for return pointer.
-  const auto& return_location =
-      marshaller_.Location(compiler::ffi::kResultIndex);
+  const auto& return_location = marshaller_.Location(ffi::kResultIndex);
   if (return_location.IsPointerToMemory()) {
     __ Comment("return_location.IsPointerToMemory");
     const auto& pointer_location =
@@ -8057,8 +8060,8 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
             ? pointer_location.AsRegisters().reg_at(0)
             : temp0;
     __ MoveRegister(pointer_register, SPREG);
-    __ AddImmediate(pointer_register, marshaller_.PassByPointerStackOffset(
-                                          compiler::ffi::kResultIndex));
+    __ AddImmediate(pointer_register,
+                    marshaller_.PassByPointerStackOffset(ffi::kResultIndex));
 
     if (pointer_location.IsStack()) {
       const auto& pointer_stack = pointer_location.AsStack();
@@ -8068,9 +8071,9 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
   }
 
   // Moves for arguments.
-  compiler::ffi::FrameRebase rebase(compiler->zone(), /*old_base=*/FPREG,
-                                    /*new_base=*/saved_fp,
-                                    /*stack_delta_in_bytes=*/0);
+  ffi::FrameRebase rebase(compiler->zone(), /*old_base=*/FPREG,
+                          /*new_base=*/saved_fp,
+                          /*stack_delta_in_bytes=*/0);
   intptr_t def_index = 0;
   for (intptr_t arg_index = 0; arg_index < marshaller_.num_args();
        arg_index++) {
@@ -8092,7 +8095,8 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
         continue;
       }
       __ Comment("  def_index %" Pd, def_index);
-      Location origin = rebase.Rebase(locs()->in(def_index));
+      Location origin =
+          compiler::ffi::RebaseLocation(rebase, locs()->in(def_index));
       const Representation origin_rep = RequiredInputRepresentation(def_index);
 
       // Find the native location where this individual definition should be
@@ -8132,7 +8136,8 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
         ASSERT(num_defs == 1);
         ASSERT(origin.IsStackSlot());
         if (def_target.IsRegisters()) {
-          __ AddImmediate(def_target.AsLocation().reg(), origin.base_reg(),
+          __ AddImmediate(compiler::ffi::AsLocation(def_target).reg(),
+                          origin.base_reg(),
                           origin.stack_index() * compiler::target::kWordSize);
         } else {
           ASSERT(def_target.IsStack());
@@ -8173,8 +8178,8 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
           if (marshaller_.IsCompoundPointer(arg_index)) {
             __ Comment("Load offset in bytes");
             const intptr_t offset_in_bytes_def_index = def_index + 1;
-            const Location offset_in_bytes_loc =
-                rebase.Rebase(locs()->in(offset_in_bytes_def_index));
+            const Location offset_in_bytes_loc = compiler::ffi::RebaseLocation(
+                rebase, locs()->in(offset_in_bytes_def_index));
             Register offset_in_bytes_reg = kNoRegister;
             if (offset_in_bytes_loc.IsRegister()) {
               offset_in_bytes_reg = offset_in_bytes_loc.reg();
@@ -8204,7 +8209,7 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
           arg_target.AsPointerToMemory().pointer_location();
 
       // TypedData data pointed to in temp.
-      const auto& dst = compiler::ffi::NativeRegistersLocation(
+      const auto& dst = ffi::NativeRegistersLocation(
           compiler->zone(), pointer_loc.payload_type(),
           pointer_loc.container_type(), temp0);
       compiler->EmitNativeMove(dst, pointer_loc, &temp_alloc);
@@ -8213,8 +8218,8 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
       __ Comment("IsPointerToMemory add offset");
       const intptr_t offset_in_bytes_def_index =
           def_index - 1;  // ++'d already.
-      const Location offset_in_bytes_loc =
-          rebase.Rebase(locs()->in(offset_in_bytes_def_index));
+      const Location offset_in_bytes_loc = compiler::ffi::RebaseLocation(
+          rebase, locs()->in(offset_in_bytes_def_index));
       Register offset_in_bytes_reg = kNoRegister;
       if (offset_in_bytes_loc.IsRegister()) {
         offset_in_bytes_reg = offset_in_bytes_loc.reg();
@@ -8239,7 +8244,7 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
       // Store the stack address in the argument location.
       __ MoveRegister(temp0, SPREG);
       __ AddImmediate(temp0, sp_offset);
-      const auto& src = compiler::ffi::NativeRegistersLocation(
+      const auto& src = ffi::NativeRegistersLocation(
           compiler->zone(), pointer_loc.payload_type(),
           pointer_loc.container_type(), temp0);
       __ Comment("pointer_loc %s <- src %s", pointer_loc.ToCString(),
@@ -8254,8 +8259,7 @@ void FfiCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
 void FfiCallInstr::EmitReturnMoves(FlowGraphCompiler* compiler,
                                    const Register temp0,
                                    const Register temp1) {
-  const auto& returnLocation =
-      marshaller_.Location(compiler::ffi::kResultIndex);
+  const auto& returnLocation = marshaller_.Location(ffi::kResultIndex);
   if (returnLocation.payload_type().IsVoid()) {
     return;
   }
@@ -8296,19 +8300,19 @@ void FfiCallInstr::EmitReturnMoves(FlowGraphCompiler* compiler,
       // This is safe because we do the same rounding when we allocate the
       // TypedData in IL.
       const intptr_t sp_offset =
-          marshaller_.PassByPointerStackOffset(compiler::ffi::kResultIndex);
+          marshaller_.PassByPointerStackOffset(ffi::kResultIndex);
       __ UnrolledMemCopy(temp0, 0, SPREG, sp_offset,
                          marshaller_.CompoundReturnSizeInBytes(), temp1);
     } else {
       ASSERT(returnLocation.IsMultiple());
       // Copy to the struct from the native locations.
       const auto& multiple =
-          marshaller_.Location(compiler::ffi::kResultIndex).AsMultiple();
+          marshaller_.Location(ffi::kResultIndex).AsMultiple();
 
       int offset_in_bytes = 0;
       for (int i = 0; i < multiple.locations().length(); i++) {
         const auto& src = *multiple.locations().At(i);
-        const auto& dst = compiler::ffi::NativeStackLocation(
+        const auto& dst = ffi::NativeStackLocation(
             src.payload_type(), src.container_type(), temp0, offset_in_bytes);
         compiler->EmitNativeMove(dst, src, &no_temp);
         offset_in_bytes += src.payload_type().SizeInBytes();
@@ -8585,7 +8589,7 @@ const Code& DartReturnInstr::GetReturnStub(FlowGraphCompiler* compiler) const {
 }
 
 void NativeReturnInstr::EmitReturnMoves(FlowGraphCompiler* compiler) {
-  const auto& dst1 = marshaller_.Location(compiler::ffi::kResultIndex);
+  const auto& dst1 = marshaller_.Location(ffi::kResultIndex);
   if (dst1.payload_type().IsVoid()) {
     return;
   }
@@ -8607,9 +8611,9 @@ void NativeReturnInstr::EmitReturnMoves(FlowGraphCompiler* compiler) {
       const auto& dst = *multiple.locations().At(i);
       ASSERT(!dst.IsRegisters() ||
              dst.AsRegisters().reg_at(0) != typed_data_reg);
-      const auto& src = compiler::ffi::NativeStackLocation(
-          dst.payload_type(), dst.container_type(), typed_data_reg,
-          offset_in_bytes);
+      const auto& src =
+          ffi::NativeStackLocation(dst.payload_type(), dst.container_type(),
+                                   typed_data_reg, offset_in_bytes);
       NoTemporaryAllocator no_temp;
       compiler->EmitNativeMove(dst, src, &no_temp);
       offset_in_bytes += dst.payload_type().SizeInBytes();
@@ -8632,7 +8636,7 @@ LocationSummary* NativeReturnInstr::MakeLocationSummary(Zone* zone,
   const intptr_t kNumTemps = 0;
   LocationSummary* locs = new (zone)
       LocationSummary(zone, input_count, kNumTemps, LocationSummary::kNoCall);
-  const auto& native_loc = marshaller_.Location(compiler::ffi::kResultIndex);
+  const auto& native_loc = marshaller_.Location(ffi::kResultIndex);
 
   if (native_loc.IsMultiple()) {
     ASSERT_EQUAL(input_count, 2);
@@ -8653,7 +8657,7 @@ LocationSummary* NativeReturnInstr::MakeLocationSummary(Zone* zone,
         native_loc.IsPointerToMemory()
             ? native_loc.AsPointerToMemory().pointer_return_location()
             : native_loc;
-    locs->set_in(0, native_return_loc.AsLocation());
+    locs->set_in(0, compiler::ffi::AsLocation(native_return_loc));
   }
   return locs;
 }
@@ -8688,12 +8692,12 @@ Representation FfiCallInstr::representation() const {
     // Don't care, we're discarding the value.
     return kTagged;
   }
-  if (marshaller_.IsHandleCType(compiler::ffi::kResultIndex)) {
+  if (marshaller_.IsHandleCType(ffi::kResultIndex)) {
     // The call returns a Dart_Handle, from which we need to extract the
     // tagged pointer using LoadField with an appropriate slot.
     return kUntagged;
   }
-  return marshaller_.RepInFfiCall(compiler::ffi::kResultIndex);
+  return compiler::ffi::RepInFfiCall(marshaller_, ffi::kResultIndex);
 }
 
 // TODO(http://dartbug.com/48543): integrate with register allocator directly.
@@ -8729,7 +8733,7 @@ LocationSummary* LeafRuntimeCallInstr::MakeLocationSummaryInternal(
     if (argument_location.IsRegisters()) {
       const auto& reg_location = argument_location.AsRegisters();
       ASSERT(reg_location.num_regs() == 1);
-      summary->set_in(i, reg_location.AsLocation());
+      summary->set_in(i, compiler::ffi::AsLocation(reg_location));
     } else if (argument_location.IsFpuRegisters()) {
       UNIMPLEMENTED();
     } else if (argument_location.IsStack()) {
@@ -8740,14 +8744,14 @@ LocationSummary* LeafRuntimeCallInstr::MakeLocationSummaryInternal(
   }
   const auto& return_location = native_calling_convention_.return_location();
   ASSERT(return_location.IsRegisters());
-  summary->set_out(0, return_location.AsLocation());
+  summary->set_out(0, compiler::ffi::AsLocation(return_location));
   return summary;
 }
 
 LeafRuntimeCallInstr::LeafRuntimeCallInstr(
     Representation return_representation,
     const ZoneGrowableArray<Representation>& argument_representations,
-    const compiler::ffi::NativeCallingConvention& native_calling_convention,
+    const ffi::NativeCallingConvention& native_calling_convention,
     InputsArray&& inputs)
     : VariadicDefinition(std::move(inputs), DeoptId::kNone),
       return_representation_(return_representation),
@@ -8769,11 +8773,10 @@ LeafRuntimeCallInstr* LeafRuntimeCallInstr::Make(
     const ZoneGrowableArray<Representation>& argument_representations,
     InputsArray&& inputs) {
   const auto& native_function_type =
-      *compiler::ffi::NativeFunctionType::FromRepresentations(
+      *compiler::ffi::NativeFunctionTypeFromRepresentations(
           zone, return_representation, argument_representations);
   const auto& native_calling_convention =
-      compiler::ffi::NativeCallingConvention::FromSignature(
-          zone, native_function_type);
+      ffi::NativeCallingConvention::FromSignature(zone, native_function_type);
   return new (zone)
       LeafRuntimeCallInstr(return_representation, argument_representations,
                            native_calling_convention, std::move(inputs));
@@ -8787,9 +8790,9 @@ void LeafRuntimeCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
   }
 
   ConstantTemporaryAllocator temp_alloc(temp0);
-  compiler::ffi::FrameRebase rebase(compiler->zone(), /*old_base=*/FPREG,
-                                    /*new_base=*/saved_fp,
-                                    /*stack_delta_in_bytes=*/0);
+  ffi::FrameRebase rebase(compiler->zone(), /*old_base=*/FPREG,
+                          /*new_base=*/saved_fp,
+                          /*stack_delta_in_bytes=*/0);
 
   __ Comment("EmitParamMoves");
   const auto& argument_locations =
@@ -8799,14 +8802,16 @@ void LeafRuntimeCallInstr::EmitParamMoves(FlowGraphCompiler* compiler,
     if (argument_location.IsRegisters()) {
       const auto& reg_location = argument_location.AsRegisters();
       ASSERT(reg_location.num_regs() == 1);
-      const Location src_loc = rebase.Rebase(locs()->in(i));
+      const Location src_loc =
+          compiler::ffi::RebaseLocation(rebase, locs()->in(i));
       const Representation src_rep = RequiredInputRepresentation(i);
       compiler->EmitMoveToNative(argument_location, src_loc, src_rep,
                                  &temp_alloc);
     } else if (argument_location.IsFpuRegisters()) {
       UNIMPLEMENTED();
     } else if (argument_location.IsStack()) {
-      const Location src_loc = rebase.Rebase(locs()->in(i));
+      const Location src_loc =
+          compiler::ffi::RebaseLocation(rebase, locs()->in(i));
       const Representation src_rep = RequiredInputRepresentation(i);
       __ Comment("Param %" Pd ": %s %s -> %s", i, src_loc.ToCString(),
                  RepresentationUtils::ToCString(src_rep),

@@ -124,52 +124,52 @@ namespace dart {
     0x7cf2a7fa)                                                                \
   V(FfiLibrary, _NativeFinalizer, set:_callback, NativeFinalizer_setCallback,  \
     0xd1619bf7)                                                                \
-  V(FfiLibrary, ::, _abi, FfiAbi, 0x4d633e6c)                                  \
+  V(FfiLibrary, ::, _abi, FfiAbi, 0x4d63422d)                                  \
   V(FfiLibrary, ::, _ffiCall, FfiCall, 0x5c807fed)                             \
   V(FfiLibrary, ::, _nativeCallbackFunction, FfiNativeCallbackFunction,        \
-    0x387b4313)                                                                \
+    0x387b46d4)                                                                \
   V(FfiLibrary, ::, _nativeAsyncCallbackFunction,                              \
-    FfiNativeAsyncCallbackFunction, 0xbdd1a333)                                \
+    FfiNativeAsyncCallbackFunction, 0xbdd1a6f4)                                \
   V(FfiLibrary, ::, _nativeIsolateLocalCallbackFunction,                       \
-    FfiNativeIsolateLocalCallbackFunction, 0x21b66eba)                         \
+    FfiNativeIsolateLocalCallbackFunction, 0x21b6727b)                         \
   V(FfiLibrary, ::, _nativeIsolateGroupBoundCallbackFunction,                 \
-    FfiNativeIsolateGroupBoundCallbackFunction, 0xc20a0b32)                   \
+    FfiNativeIsolateGroupBoundCallbackFunction, 0xc20a0ef3)                   \
   V(FfiLibrary, ::, _nativeIsolateGroupBoundClosureFunction,                  \
-    FfiNativeIsolateGroupBoundClosureFunction, 0x0714be84)                    \
-  V(FfiLibrary, ::, _loadAbiSpecificInt, FfiLoadAbiSpecificInt, 0x6abf7467)    \
+    FfiNativeIsolateGroupBoundClosureFunction, 0x0714c245)                    \
+  V(FfiLibrary, ::, _loadAbiSpecificInt, FfiLoadAbiSpecificInt, 0x6abf7828)    \
   V(FfiLibrary, ::, _loadAbiSpecificIntAtIndex, FfiLoadAbiSpecificIntAtIndex,  \
-    0xc188e136)                                                                \
-  V(FfiLibrary, ::, _loadInt8, FfiLoadInt8, 0xe4acfa39)                        \
-  V(FfiLibrary, ::, _loadInt16, FfiLoadInt16, 0xefe48685)                      \
-  V(FfiLibrary, ::, _loadInt32, FfiLoadInt32, 0xea00b1ac)                      \
-  V(FfiLibrary, ::, _loadInt64, FfiLoadInt64, 0xef97ebfb)                      \
-  V(FfiLibrary, ::, _loadUint8, FfiLoadUint8, 0x07c41d54)                      \
-  V(FfiLibrary, ::, _loadUint16, FfiLoadUint16, 0x0608fdb4)                    \
-  V(FfiLibrary, ::, _loadUint32, FfiLoadUint32, 0x0b702969)                    \
-  V(FfiLibrary, ::, _loadUint64, FfiLoadUint64, 0x0d0d280f)                    \
-  V(FfiLibrary, ::, _loadFloat, FfiLoadFloat, 0xd16bbef8)                      \
-  V(FfiLibrary, ::, _loadFloatUnaligned, FfiLoadFloatUnaligned, 0xee49949c)    \
-  V(FfiLibrary, ::, _loadDouble, FfiLoadDouble, 0xeaad7eac)                    \
-  V(FfiLibrary, ::, _loadDoubleUnaligned, FfiLoadDoubleUnaligned, 0xf5f52363)  \
-  V(FfiLibrary, ::, _loadPointer, FfiLoadPointer, 0x8a1d0159)                  \
-  V(FfiLibrary, ::, _storeAbiSpecificInt, FfiStoreAbiSpecificInt, 0x4cc50c5e)  \
+    0xc188e4f7)                                                                \
+  V(FfiLibrary, ::, _loadInt8, FfiLoadInt8, 0xe4acfdfa)                        \
+  V(FfiLibrary, ::, _loadInt16, FfiLoadInt16, 0xefe48a46)                      \
+  V(FfiLibrary, ::, _loadInt32, FfiLoadInt32, 0xea00b56d)                      \
+  V(FfiLibrary, ::, _loadInt64, FfiLoadInt64, 0xef97efbc)                      \
+  V(FfiLibrary, ::, _loadUint8, FfiLoadUint8, 0x07c42115)                      \
+  V(FfiLibrary, ::, _loadUint16, FfiLoadUint16, 0x06090175)                    \
+  V(FfiLibrary, ::, _loadUint32, FfiLoadUint32, 0x0b702d2a)                    \
+  V(FfiLibrary, ::, _loadUint64, FfiLoadUint64, 0x0d0d2bd0)                    \
+  V(FfiLibrary, ::, _loadFloat, FfiLoadFloat, 0xd16bc2b9)                      \
+  V(FfiLibrary, ::, _loadFloatUnaligned, FfiLoadFloatUnaligned, 0xee49985d)    \
+  V(FfiLibrary, ::, _loadDouble, FfiLoadDouble, 0xeaad826d)                    \
+  V(FfiLibrary, ::, _loadDoubleUnaligned, FfiLoadDoubleUnaligned, 0xf5f52724)  \
+  V(FfiLibrary, ::, _loadPointer, FfiLoadPointer, 0x8a1d051a)                  \
+  V(FfiLibrary, ::, _storeAbiSpecificInt, FfiStoreAbiSpecificInt, 0x4cc5101f)  \
   V(FfiLibrary, ::, _storeAbiSpecificIntAtIndex,                               \
-    FfiStoreAbiSpecificIntAtIndex, 0x326439bf)                                 \
-  V(FfiLibrary, ::, _storeInt8, FfiStoreInt8, 0xeea241c5)                      \
-  V(FfiLibrary, ::, _storeInt16, FfiStoreInt16, 0xdb5cf594)                    \
-  V(FfiLibrary, ::, _storeInt32, FfiStoreInt32, 0xd4dab471)                    \
-  V(FfiLibrary, ::, _storeInt64, FfiStoreInt64, 0x05d6cf3a)                    \
-  V(FfiLibrary, ::, _storeUint8, FfiStoreUint8, 0x01c046c2)                    \
-  V(FfiLibrary, ::, _storeUint16, FfiStoreUint16, 0x130c9466)                  \
-  V(FfiLibrary, ::, _storeUint32, FfiStoreUint32, 0x100986cd)                  \
-  V(FfiLibrary, ::, _storeUint64, FfiStoreUint64, 0x097ed5fa)                  \
-  V(FfiLibrary, ::, _storeFloat, FfiStoreFloat, 0x546df02f)                    \
-  V(FfiLibrary, ::, _storeFloatUnaligned, FfiStoreFloatUnaligned, 0x50233d93)  \
-  V(FfiLibrary, ::, _storeDouble, FfiStoreDouble, 0x4e77bb32)                  \
+    FfiStoreAbiSpecificIntAtIndex, 0x32643d80)                                 \
+  V(FfiLibrary, ::, _storeInt8, FfiStoreInt8, 0xeea24586)                      \
+  V(FfiLibrary, ::, _storeInt16, FfiStoreInt16, 0xdb5cf955)                    \
+  V(FfiLibrary, ::, _storeInt32, FfiStoreInt32, 0xd4dab832)                    \
+  V(FfiLibrary, ::, _storeInt64, FfiStoreInt64, 0x05d6d2fb)                    \
+  V(FfiLibrary, ::, _storeUint8, FfiStoreUint8, 0x01c04a83)                    \
+  V(FfiLibrary, ::, _storeUint16, FfiStoreUint16, 0x130c9827)                  \
+  V(FfiLibrary, ::, _storeUint32, FfiStoreUint32, 0x10098a8e)                  \
+  V(FfiLibrary, ::, _storeUint64, FfiStoreUint64, 0x097ed9bb)                  \
+  V(FfiLibrary, ::, _storeFloat, FfiStoreFloat, 0x546df3f0)                    \
+  V(FfiLibrary, ::, _storeFloatUnaligned, FfiStoreFloatUnaligned, 0x50234154)  \
+  V(FfiLibrary, ::, _storeDouble, FfiStoreDouble, 0x4e77bef3)                  \
   V(FfiLibrary, ::, _storeDoubleUnaligned, FfiStoreDoubleUnaligned,            \
-    0x49ce5c4f)                                                                \
-  V(FfiLibrary, ::, _storePointer, FfiStorePointer, 0xa08098b2)                \
-  V(FfiLibrary, ::, _fromAddress, FfiFromAddress, 0x9415722d)                  \
+    0x49ce6010)                                                                \
+  V(FfiLibrary, ::, _storePointer, FfiStorePointer, 0xa0809c73)                \
+  V(FfiLibrary, ::, _fromAddress, FfiFromAddress, 0x941575ee)                  \
   V(FfiLibrary, Pointer, get:address, FfiGetAddress, 0x7cc16ffe)               \
   V(FfiLibrary, Native, _addressOf, FfiNativeAddressOf, 0x7f8597d3)            \
   V(FfiLibrary, ::, _asExternalTypedDataInt8, FfiAsExternalTypedDataInt8,      \
@@ -250,7 +250,7 @@ namespace dart {
   V(MathLibrary, ::, _sqrt, MathSqrt, 0x1cadc5cf)                              \
   V(MathLibrary, ::, _exp, MathExp, 0x0c99a26a)                                \
   V(MathLibrary, ::, _log, MathLog, 0xef163aae)                                \
-  V(NativeWrappersLibrary, ::, _getNativeField, GetNativeField, 0x8a67a22d)    \
+  V(NativeWrappersLibrary, ::, _getNativeField, GetNativeField, 0x8a67a5ee)    \
   V(TypedDataLibrary, _Int8List, [], Int8ArrayGetIndexed, 0x23133682)          \
   V(TypedDataLibrary, _ExternalInt8Array, [], ExternalInt8ArrayGetIndexed,     \
     0x23133682)                                                                \

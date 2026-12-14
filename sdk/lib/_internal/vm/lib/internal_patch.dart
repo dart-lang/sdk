@@ -493,6 +493,7 @@ final _toStringVisiting = FinalThreadLocal<List<Object>>(() => <Object>[]);
 List<Object> get toStringVisiting => _toStringVisiting.value;
 
 @pragma("vm:external-name", "Internal_ensureDeeplyImmutable")
+@pragma("dyn-module:language-impl:callable")
 external _ensureDeeplyImmutable(value);
 
 @pragma("vm:shared")

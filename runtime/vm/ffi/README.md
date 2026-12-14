@@ -5,11 +5,14 @@ Arrow means depends on, invert arrows for includes.
                            Call & CallbackMarshaller
                                        ↓
                            NativeCallingConvention
-                             ↓         ↓                (Interop with backend)
-                             ↓    NativeLocation     →  Location
+                             ↓         ↓
+                             ↓    NativeLocation
 (Interop with frontend)      ↓         ↓
-AbstractType             ←  NativeType     →  Representation
+AbstractType             ←  NativeType
 ClassId                  ←
 ```
+
+The conversions between these classes and the IL types `Representation` and
+`Location` are in `runtime/vm/compiler/ffi`.
 
 The other files stand on themselves.

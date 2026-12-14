@@ -447,6 +447,49 @@ B12 = TargetBlock() idom:B2
 B13 = TargetBlock() idom:B2
   Throw(v8, v9)
 
+--- assertStatement
+B0 = EntryBlock() dominates:(B7, B6)
+  v9 = Constant("c1")
+  v10 = Constant("DART_SDK/pkg/cfg/testcases/statements.dart")
+  v11 = Constant(193)
+  v12 = Constant(10)
+  v13 = Constant(null)
+  v28 = Constant("c2 && c3")
+  v29 = Constant(194)
+  v39 = Constant("oops")
+  v40 = Constant("c2 || !c3")
+  v41 = Constant(195)
+  v1 = Parameter(c1)
+  v2 = Parameter(c2)
+  v3 = Parameter(c3)
+  v4 = Parameter(message)
+  Branch(v1, true: B6, false: B7)
+B6 = TargetBlock() idom:B0 dominates:(B17, B23, B16)
+  Branch(v2, true: B16, false: B17)
+B16 = TargetBlock() idom:B6 dominates:(B21, B20)
+  Branch(v3, true: B20, false: B21)
+B20 = TargetBlock() idom:B16 dominates:(B33, B43, B32)
+  Branch(v2, true: B32, false: B33)
+B32 = TargetBlock() idom:B20
+  Goto(B43)
+B33 = TargetBlock() idom:B20 dominates:(B37, B36)
+  Branch(v3, true: B36, false: B37)
+B36 = TargetBlock() idom:B33
+  Throw assertionError(v40, v10, v41, v12, v39)
+B37 = TargetBlock() idom:B33
+  Goto(B43)
+B43 = JoinBlock(B37, B32) idom:B20
+  Return(v13)
+B21 = TargetBlock() idom:B16
+  Goto(B23)
+B17 = TargetBlock() idom:B6
+  Goto(B23)
+B23 = JoinBlock(B17, B21) idom:B6
+  v27 = ClosureCall(v4)
+  Throw assertionError(v28, v10, v29, v12, v27)
+B7 = TargetBlock() idom:B0
+  Throw assertionError(v9, v10, v11, v12, v13)
+
 --- main
 B0 = EntryBlock()
   v1 = Constant("hey")

@@ -2,10 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "vm/compiler/ffi/native_calling_convention.h"
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
-#include "vm/compiler/ffi/native_location.h"
-#include "vm/compiler/ffi/native_type.h"
+#include "vm/ffi/native_calling_convention.h"
+
+#include "vm/ffi/native_location.h"
+#include "vm/ffi/native_type.h"
 #include "vm/zone_text_buffer.h"
 
 #if !defined(FFI_UNIT_TESTS)
@@ -13,8 +15,6 @@
 #endif
 
 namespace dart {
-
-namespace compiler {
 
 namespace ffi {
 
@@ -299,7 +299,7 @@ class ArgumentAllocator : public ValueObject {
   const NativeLocation& AllocateInt(const NativeType& payload_type,
                                     const NativeType& container_type,
                                     bool is_vararg) {
-    if (target::kWordSize == 4 && payload_type.SizeInBytes() == 8) {
+    if (compiler::target::kWordSize == 4 && payload_type.SizeInBytes() == 8) {
       if (CallingConventions::kArgumentRegisterAlignment ==
               kAlignedToWordSizeAndValueSize ||
           (is_vararg && CallingConventions::kArgumentRegisterAlignmentVarArgs ==
@@ -313,7 +313,7 @@ class ArgumentAllocator : public ValueObject {
             zone_, payload_type, container_type, register_1, register_2);
       }
     } else {
-      ASSERT(payload_type.SizeInBytes() <= target::kWordSize);
+      ASSERT(payload_type.SizeInBytes() <= compiler::target::kWordSize);
       if (cpu_regs_used + 1 <= CallingConventions::kNumArgRegs) {
         return *new (zone_) NativeRegistersLocation(
             zone_, payload_type, container_type, AllocateCpuRegister());
@@ -611,7 +611,7 @@ class ArgumentAllocator : public ValueObject {
     // if available or pass by value on the stack. If only one register is
     // available, pass the low part by register and the high part on the
     // stack.
-    if (compound_type.SizeInBytes() <= 2 * target::kWordSize) {
+    if (compound_type.SizeInBytes() <= 2 * compiler::target::kWordSize) {
       return AllocateCompoundAsMultiple(compound_type);
     }
 
@@ -1037,13 +1037,13 @@ static const NativeLocation& ResultLocation(Zone* zone,
   }
 
   if (container_type.IsInt() || container_type.IsVoid()) {
-    if (container_type.SizeInBytes() == 8 && target::kWordSize == 4) {
+    if (container_type.SizeInBytes() == 8 && compiler::target::kWordSize == 4) {
       return *new (zone) NativeRegistersLocation(
           zone, payload_type, container_type, CallingConventions::kReturnReg,
           CallingConventions::kSecondReturnReg);
     }
 
-    ASSERT(container_type.SizeInBytes() <= target::kWordSize);
+    ASSERT(container_type.SizeInBytes() <= compiler::target::kWordSize);
     return *new (zone) NativeRegistersLocation(
         zone, payload_type, container_type, CallingConventions::kReturnReg);
   }
@@ -1126,6 +1126,6 @@ const char* NativeCallingConvention::ToCString(bool multi_line) const {
 
 }  // namespace ffi
 
-}  // namespace compiler
-
 }  // namespace dart
+
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)

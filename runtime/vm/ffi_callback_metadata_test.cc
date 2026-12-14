@@ -12,8 +12,8 @@
 #include "include/dart_api.h"
 #include "platform/assert.h"
 #include "vm/class_finalizer.h"
-#include "vm/compiler/ffi/callback.h"
 #include "vm/compiler/jit/compiler.h"
+#include "vm/ffi/callback.h"
 #include "vm/message_handler.h"
 #include "vm/object.h"
 #include "vm/port.h"
@@ -66,7 +66,7 @@ FunctionPtr CreateTestFunction(FfiCallbackKind kind) {
   signature.SetIsFinalized();
   signature ^= signature.Canonicalize(thread);
 
-  const auto& callback = Function::Handle(compiler::ffi::NativeCallbackFunction(
+  const auto& callback = Function::Handle(ffi::NativeCallbackFunction(
       signature, func, Instance::Handle(Instance::null()), kind));
 
   const auto& result = Object::Handle(

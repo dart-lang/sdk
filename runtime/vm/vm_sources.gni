@@ -415,6 +415,7 @@ vm_sources_tests = [
   "fixed_cache_test.cc",
   "flags_test.cc",
   "ffi_callback_metadata_test.cc",
+  "ffi/native_type_vm_test.cc",
   "growable_array_test.cc",
   "guard_field_test.cc",
   "handles_test.cc",

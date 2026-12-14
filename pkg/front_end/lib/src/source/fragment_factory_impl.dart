@@ -72,10 +72,6 @@ class FragmentFactoryImpl implements FragmentFactory {
 
   final ProblemReporting _problemReporting;
 
-  /// The object used as the root for creating augmentation libraries.
-  // TODO(johnniwinther): Remove this once parts support augmentations.
-  final SourceCompilationUnit _augmentationRoot;
-
   final LibraryNameSpaceBuilder _libraryNameSpaceBuilder;
 
   /// Index of the library we use references for.
@@ -105,7 +101,6 @@ class FragmentFactoryImpl implements FragmentFactory {
 
   new({
     required SourceCompilationUnit compilationUnit,
-    required SourceCompilationUnit augmentationRoot,
     required LibraryNameSpaceBuilder libraryNameSpaceBuilder,
     required ProblemReporting problemReporting,
     required LookupScope scope,
@@ -115,7 +110,6 @@ class FragmentFactoryImpl implements FragmentFactory {
     required CompilationUnitRegistry compilationUnitRegistry,
     required NativeMethodRegistry nativeMethodRegistry,
   }) : _compilationUnit = compilationUnit,
-       _augmentationRoot = augmentationRoot,
        _libraryNameSpaceBuilder = libraryNameSpaceBuilder,
        _problemReporting = problemReporting,
        _compilationUnitScope = scope,
@@ -827,11 +821,10 @@ class FragmentFactoryImpl implements FragmentFactory {
     CompilationUnit compilationUnit = loader.readAsPart(
       resolvedUri,
       charOffset,
-      origin: _compilationUnit.isAugmenting ? _augmentationRoot : null,
       originImportUri: _compilationUnit.originImportUri,
       fileUri: newFileUri,
       accessor: _compilationUnit,
-      isPatch: _compilationUnit.isAugmenting,
+      readKind: _compilationUnit.isPatch ? .patch : .part,
       referencesFromIndex: _indexedLibrary,
     );
 
@@ -942,7 +935,6 @@ class FragmentFactoryImpl implements FragmentFactory {
       compilationUnit = loader.read(
         resolvedUri,
         uriOffset,
-        origin: null,
         accessor: _compilationUnit,
         referencesFromIndex: null,
       );
@@ -1020,8 +1012,7 @@ class FragmentFactoryImpl implements FragmentFactory {
       modifiers |= Modifiers.DeclaresConstConstructor;
     }
 
-    bool isPatch =
-        _compilationUnit.forPatchLibrary && _hasPatchAnnotation(metadata);
+    bool isPatch = _compilationUnit.isPatch && _hasPatchAnnotation(metadata);
     if (isPatch) {
       modifiers |= Modifiers.Augment;
     }
@@ -1195,8 +1186,7 @@ class FragmentFactoryImpl implements FragmentFactory {
   }) {
     ExtensionFragment declarationFragment = endExtensionDeclaration();
 
-    bool isPatch =
-        _compilationUnit.forPatchLibrary && _hasPatchAnnotation(metadata);
+    bool isPatch = _compilationUnit.isPatch && _hasPatchAnnotation(metadata);
     if (isPatch) {
       modifiers |= Modifiers.Augment;
     }
@@ -1533,8 +1523,7 @@ class FragmentFactoryImpl implements FragmentFactory {
     NominalParameterNameSpace typeParameterNameSpace =
         _nominalParameterNameSpaces.pop();
 
-    bool isPatch =
-        _compilationUnit.forPatchLibrary && _hasPatchAnnotation(metadata);
+    bool isPatch = _compilationUnit.isPatch && _hasPatchAnnotation(metadata);
     if (isPatch) {
       modifiers |= Modifiers.Augment;
     }
@@ -1661,8 +1650,7 @@ class FragmentFactoryImpl implements FragmentFactory {
     NominalParameterNameSpace typeParameterNameSpace =
         _nominalParameterNameSpaces.pop();
 
-    bool isPatch =
-        _compilationUnit.forPatchLibrary && _hasPatchAnnotation(metadata);
+    bool isPatch = _compilationUnit.isPatch && _hasPatchAnnotation(metadata);
     if (isPatch) {
       modifiers |= Modifiers.Augment;
     }
@@ -1925,8 +1913,7 @@ class FragmentFactoryImpl implements FragmentFactory {
     NominalParameterNameSpace typeParameterNameSpace =
         _nominalParameterNameSpaces.pop();
 
-    bool isPatch =
-        _compilationUnit.forPatchLibrary && _hasPatchAnnotation(metadata);
+    bool isPatch = _compilationUnit.isPatch && _hasPatchAnnotation(metadata);
     if (isPatch) {
       modifiers |= Modifiers.Augment;
     }
@@ -2016,8 +2003,7 @@ class FragmentFactoryImpl implements FragmentFactory {
     NominalParameterNameSpace typeParameterNameSpace =
         _nominalParameterNameSpaces.pop();
 
-    bool isPatch =
-        _compilationUnit.forPatchLibrary && _hasPatchAnnotation(metadata);
+    bool isPatch = _compilationUnit.isPatch && _hasPatchAnnotation(metadata);
     if (isPatch) {
       modifiers |= Modifiers.Augment;
     }
@@ -2104,8 +2090,7 @@ class FragmentFactoryImpl implements FragmentFactory {
     NominalParameterNameSpace typeParameterNameSpace =
         _nominalParameterNameSpaces.pop();
 
-    bool isPatch =
-        _compilationUnit.forPatchLibrary && _hasPatchAnnotation(metadata);
+    bool isPatch = _compilationUnit.isPatch && _hasPatchAnnotation(metadata);
     if (isPatch) {
       modifiers |= Modifiers.Augment;
     }

@@ -24,6 +24,7 @@ final class _Compound implements NativeType {
   external _Compound._();
 
   @pragma('vm:prefer-inline')
+  @pragma('dyn-module:language-impl:callable')
   _Compound._fromTypedDataBase(this._typedDataBase, this._offsetInBytes);
 
   /// Constructs a view on [typedData].
@@ -181,6 +182,7 @@ abstract base class Struct extends _Compound implements SizedNativeType {
   ///
   /// Used in [StructPointer.ref], FFI calls, and FFI callbacks.
   @pragma('vm:prefer-inline')
+  @pragma('dyn-module:language-impl:callable')
   Struct._fromTypedDataBase(super._typedDataBase, super._offsetInBytes)
     : super._fromTypedDataBase();
 
@@ -190,6 +192,7 @@ abstract base class Struct extends _Compound implements SizedNativeType {
   ///
   /// Used in the `external` public constructor of [Struct].
   @pragma('vm:prefer-inline')
+  @pragma('dyn-module:language-impl:callable')
   Struct._fromTypedData(super.typedData, super.offset, super.sizeInBytes)
     : super._fromTypedData();
 }

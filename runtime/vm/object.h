@@ -391,14 +391,25 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
 
   virtual intptr_t HandleTag() const { return kObjectCid; }
 
+  // The handle tag of a handle for an object with class id [cid]. Callers
+  // handle null separately, since a null handle takes the tag of its type.
+  static DART_FORCE_INLINE intptr_t HandleTagOf(intptr_t cid) {
+    ASSERT(cid != kFreeListElement);
+    ASSERT(cid != kForwardingCorpse);
+    return cid >= kNumPredefinedCids ? kInstanceCid : builtin_handle_tags_[cid];
+  }
+
 #define DEFINE_LEAF_CHECK(clazz)                                               \
+  static DART_FORCE_INLINE bool Is##clazz##HandleTag(intptr_t tag) {           \
+    return tag == k##clazz##Cid;                                               \
+  }                                                                            \
   bool Is##clazz() const {                                                     \
-    return HandleTag() == k##clazz##Cid;                                       \
+    return Is##clazz##HandleTag(HandleTag());                                  \
   }
   LEAF_HANDLE_LIST(DEFINE_LEAF_CHECK)
 #undef DEFINE_LEAF_CHECK
-  bool IsTypedDataBase() const {
-    switch (HandleTag()) {
+  static DART_FORCE_INLINE bool IsTypedDataBaseHandleTag(intptr_t tag) {
+    switch (tag) {
       case kTypedDataBaseCid:
       case kTypedDataCid:
       case kExternalTypedDataCid:
@@ -408,8 +419,9 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
         return false;
     }
   }
-  bool IsFinalizerBase() const {
-    switch (HandleTag()) {
+  bool IsTypedDataBase() const { return IsTypedDataBaseHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsFinalizerBaseHandleTag(intptr_t tag) {
+    switch (tag) {
       case kFinalizerBaseCid:
       case kFinalizerCid:
       case kNativeFinalizerCid:
@@ -418,23 +430,39 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
         return false;
     }
   }
-  bool IsCallSiteData() const { return IsCallSiteDataClassId(HandleTag()); }
-  bool IsError() const { return IsErrorClassId(HandleTag()); }
-  bool IsNumber() const { return IsNumberClassId(HandleTag()); }
-  bool IsInteger() const { return IsIntegerClassId(HandleTag()); }
-  bool IsInstance() const { return HandleTag() >= kInstanceCid; }
-  bool IsAbstractType() const { return IsAbstractTypeClassId(HandleTag()); }
+  bool IsFinalizerBase() const { return IsFinalizerBaseHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsCallSiteDataHandleTag(intptr_t tag) {
+    return IsCallSiteDataClassId(tag);
+  }
+  bool IsCallSiteData() const { return IsCallSiteDataHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsErrorHandleTag(intptr_t tag) {
+    return IsErrorClassId(tag);
+  }
+  bool IsError() const { return IsErrorHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsNumberHandleTag(intptr_t tag) {
+    return IsNumberClassId(tag);
+  }
+  bool IsNumber() const { return IsNumberHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsIntegerHandleTag(intptr_t tag) {
+    return IsIntegerClassId(tag);
+  }
+  bool IsInteger() const { return IsIntegerHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsInstanceHandleTag(intptr_t tag) {
+    return tag >= kInstanceCid;
+  }
+  bool IsInstance() const { return IsInstanceHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsAbstractTypeHandleTag(intptr_t tag) {
+    return IsAbstractTypeClassId(tag);
+  }
+  bool IsAbstractType() const { return IsAbstractTypeHandleTag(HandleTag()); }
 
 // Class testers.
 #define DEFINE_CLASS_TESTER(clazz)                                             \
-  static bool Is##clazz##NoHandle(ObjectPtr ptr) {                             \
-    /* Use a stack handle to make RawCast safe in contexts where handles   */  \
-    /* should not be allocated, such as GC or runtime transitions. Not     */  \
-    /* using Object's constructor to avoid Is##clazz being de-virtualized. */  \
-    char buf[sizeof(Object)];                                                  \
-    Object* obj = reinterpret_cast<Object*>(&buf);                             \
-    initializeHandle(obj, ptr);                                                \
-    return obj->IsNull() || obj->Is##clazz();                                  \
+  static DART_FORCE_INLINE bool Is##clazz##NoHandle(ObjectPtr ptr) {           \
+    /* Uses no handle, so RawCast is safe in contexts where handles should */  \
+    /* not be allocated, such as GC or runtime transitions.                */  \
+    const intptr_t cid = ptr->GetClassId();                                    \
+    return cid == kNullCid || Is##clazz##HandleTag(HandleTagOf(cid));          \
   }
   CLASS_LIST_FOR_HANDLES(DEFINE_CLASS_TESTER);
 #undef DEFINE_CLASS_TESTER
@@ -1053,6 +1081,19 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
   }
 
   static cpp_vtable builtin_vtables_[kNumPredefinedCids];
+  // The handle tag of builtin_vtables_[cid], for answering class tests
+  // without setting up a handle. Only RawCast's assertions use it, but it
+  // is defined in all builds: release builds still compile the conditions
+  // of assertions, which refer to it.
+  static classid_t builtin_handle_tags_[kNumPredefinedCids];
+
+  // Sets the vtable and handle tag for [cid] to those of [FakeObject].
+  template <class FakeObject>
+  static void InitVtable(intptr_t cid) {
+    FakeObject fake_handle;
+    builtin_vtables_[cid] = fake_handle.vtable();
+    builtin_handle_tags_[cid] = static_cast<classid_t>(fake_handle.HandleTag());
+  }
 
   friend void ClassTable::Register(const Class& cls);
   friend void UntaggedObject::Validate(IsolateGroup* isolate_group) const;

@@ -2,8 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#ifndef RUNTIME_VM_COMPILER_FFI_UNIT_TEST_CUSTOM_ZONE_H_
-#define RUNTIME_VM_COMPILER_FFI_UNIT_TEST_CUSTOM_ZONE_H_
+#ifndef RUNTIME_VM_FFI_UNIT_TEST_CUSTOM_ZONE_H_
+#define RUNTIME_VM_FFI_UNIT_TEST_CUSTOM_ZONE_H_
 
 #include <vector>
 
@@ -48,4 +48,4 @@ class Zone {
 
 }  // namespace dart
 
-#endif  // RUNTIME_VM_COMPILER_FFI_UNIT_TEST_CUSTOM_ZONE_H_
+#endif  // RUNTIME_VM_FFI_UNIT_TEST_CUSTOM_ZONE_H_

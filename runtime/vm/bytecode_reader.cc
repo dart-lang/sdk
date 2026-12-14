@@ -1841,7 +1841,6 @@ void BytecodeReaderHelper::ReadAnnotations(const Class& cls,
       reader_.ReadUInt() + bytecode_component_->GetAnnotationsOffset();
   ASSERT(annotations_offset > 0);
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
   if (FLAG_enable_mirrors || has_pragma) {
     AlternativeReadingScope alt(&reader_, annotations_offset);
     const auto& metadata = Object::Handle(Z, ReadObject());
@@ -1849,7 +1848,6 @@ void BytecodeReaderHelper::ReadAnnotations(const Class& cls,
     const auto& library = Library::Handle(Z, cls.library());
     library.AddMetadata(declaration, metadata);
   }
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 }
 
 void BytecodeReaderHelper::ReadMembers(const Class& cls, bool discard_fields) {

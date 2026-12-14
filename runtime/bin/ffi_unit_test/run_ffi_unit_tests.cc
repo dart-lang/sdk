@@ -8,14 +8,13 @@
 // By slimming it down to non-VM, we can run with the defines for all target
 // architectures and operating systems.
 
-#include "vm/compiler/ffi/unit_test.h"
+#include "vm/ffi/unit_test.h"
 
 #include "platform/assert.h"
 #include "platform/syslog.h"
 #include "platform/utils.h"
 
 namespace dart {
-namespace compiler {
 namespace ffi {
 
 static constexpr const char* kNone = "No Test";
@@ -108,9 +107,8 @@ static int Main(int argc, const char** argv) {
 }
 
 }  // namespace ffi
-}  // namespace compiler
 }  // namespace dart
 
 DEFINE_MAIN() {
-  return dart::compiler::ffi::Main(argc, const_cast<const char**>(argv));
+  return dart::ffi::Main(argc, const_cast<const char**>(argv));
 }

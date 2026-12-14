@@ -240,7 +240,7 @@ final Map<Abi, int> wordSize = Map.unmodifiable({
 /// If such a map is empty, which many are,
 /// it means that all types are aligned to their own size in that ABI.
 ///
-/// See runtime/vm/compiler/ffi/abi.cc for asserts in the VM that verify these
+/// See runtime/vm/ffi/abi.cc for asserts in the VM that verify these
 /// alignments.
 const Map<Abi, Map<NativeType, int>> nonSizeAlignment = {
   // _wordSize64

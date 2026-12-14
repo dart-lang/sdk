@@ -12,7 +12,9 @@
 #include "vm/compiler/backend/flow_graph.h"
 #include "vm/compiler/backend/il.h"
 #include "vm/compiler/backend/range_analysis.h"
+#include "vm/compiler/ffi/native_type_il.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"
+#include "vm/ffi/callback.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
 
@@ -274,39 +276,42 @@ void BranchInstr::ReadExtra(FlowGraphDeserializer* d) {
 }
 
 template <>
-void FlowGraphSerializer::WriteTrait<const compiler::ffi::CallbackMarshaller&>::
-    Write(FlowGraphSerializer* s, const compiler::ffi::CallbackMarshaller& x) {
+void FlowGraphSerializer::WriteTrait<const ffi::CallbackMarshaller&>::Write(
+    FlowGraphSerializer* s,
+    const ffi::CallbackMarshaller& x) {
   s->Write<const Function&>(x.dart_signature());
 }
 
 template <>
-const compiler::ffi::CallbackMarshaller& FlowGraphDeserializer::ReadTrait<
-    const compiler::ffi::CallbackMarshaller&>::Read(FlowGraphDeserializer* d) {
+const ffi::CallbackMarshaller&
+FlowGraphDeserializer::ReadTrait<const ffi::CallbackMarshaller&>::Read(
+    FlowGraphDeserializer* d) {
   const Function& dart_signature = d->Read<const Function&>();
   const char* error = nullptr;
-  return *compiler::ffi::CallbackMarshaller::FromFunction(
-      d->zone(), dart_signature, &error);
+  return *ffi::CallbackMarshaller::FromFunction(d->zone(), dart_signature,
+                                                &error);
 }
 
 template <>
-void FlowGraphSerializer::WriteTrait<const compiler::ffi::CallMarshaller&>::
-    Write(FlowGraphSerializer* s, const compiler::ffi::CallMarshaller& x) {
+void FlowGraphSerializer::WriteTrait<const ffi::CallMarshaller&>::Write(
+    FlowGraphSerializer* s,
+    const ffi::CallMarshaller& x) {
   s->Write<const Function&>(x.dart_signature());
   s->Write<int8_t>(x.dart_signature_params_start_at());
   s->Write<const FunctionType&>(x.c_signature());
 }
 
 template <>
-const compiler::ffi::CallMarshaller&
-FlowGraphDeserializer::ReadTrait<const compiler::ffi::CallMarshaller&>::Read(
+const ffi::CallMarshaller&
+FlowGraphDeserializer::ReadTrait<const ffi::CallMarshaller&>::Read(
     FlowGraphDeserializer* d) {
   const Function& dart_signature = d->Read<const Function&>();
   const intptr_t dart_signature_params_start_at = d->Read<int8_t>();
   const FunctionType& c_signature = d->Read<const FunctionType&>();
   const char* error = nullptr;
-  return *compiler::ffi::CallMarshaller::FromFunction(
-      d->zone(), dart_signature, dart_signature_params_start_at, c_signature,
-      &error);
+  return *ffi::CallMarshaller::FromFunction(d->zone(), dart_signature,
+                                            dart_signature_params_start_at,
+                                            c_signature, &error);
 }
 
 template <>
@@ -949,8 +954,8 @@ const Function& FlowGraphDeserializer::ReadTrait<const Function&>::Read(
       const Function& callback_target = d->Read<const Function&>();
       const Instance& exceptional_return = d->Read<const Instance&>();
       return Function::ZoneHandle(
-          zone, compiler::ffi::NativeCallbackFunction(
-                    c_signature, callback_target, exceptional_return, kind));
+          zone, ffi::NativeCallbackFunction(c_signature, callback_target,
+                                            exceptional_return, kind));
     }
     default:
       UNIMPLEMENTED();
@@ -2272,13 +2277,12 @@ LeafRuntimeCallInstr::LeafRuntimeCallInstr(FlowGraphDeserializer* d)
       return_representation_(d->Read<Representation>()),
       argument_representations_(
           d->Read<const ZoneGrowableArray<Representation>&>()),
-      native_calling_convention_(
-          compiler::ffi::NativeCallingConvention::FromSignature(
+      native_calling_convention_(ffi::NativeCallingConvention::FromSignature(
+          d->zone(),
+          *compiler::ffi::NativeFunctionTypeFromRepresentations(
               d->zone(),
-              *compiler::ffi::NativeFunctionType::FromRepresentations(
-                  d->zone(),
-                  return_representation_,
-                  argument_representations_))) {}
+              return_representation_,
+              argument_representations_))) {}
 
 template <>
 void FlowGraphSerializer::WriteTrait<Range*>::Write(FlowGraphSerializer* s,

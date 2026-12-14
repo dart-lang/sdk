@@ -2226,11 +2226,8 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
             conditionalImportSupported:
                 libraryBuilder.conditionalImportSupported,
             importability: libraryBuilder.importability,
-            forPatchLibrary: false,
             readKind: .entryPoint,
             packageUri: null,
-            augmentationRoot: null,
-            isAugmenting: false,
             indexedLibrary: null,
             mayImplementRestrictedTypes: false,
           );
@@ -2283,11 +2280,8 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
         parentExtensionScope: debugCompilationUnit.extensionScope,
         conditionalImportSupported: libraryBuilder.conditionalImportSupported,
         importability: libraryBuilder.importability,
-        forPatchLibrary: false,
         readKind: .entryPoint,
         packageUri: null,
-        augmentationRoot: null,
-        isAugmenting: false,
         indexedLibrary: null,
         mayImplementRestrictedTypes: false,
       );

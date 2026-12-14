@@ -103,6 +103,14 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
         ),
       );
 
+  late final CFunction _throwAssertionError = functionRegistry.getFunction(
+    GlobalContext.instance.coreLibraries.getProcedure(
+      'dart:core',
+      '_AssertionError',
+      '_throwNewSource',
+    ),
+  );
+
   late final CFunction _loadLibrary = functionRegistry.getFunction(
     GlobalContext.instance.coreLibraries.getTopLevelProcedure(
       'dart:core',
@@ -534,20 +542,24 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
       .lateLocalAlreadyInitialized => _throwLocalAlreadyInitialized,
       .lateLocalAssignedDuringInitialization =>
         _throwLocalAssignedDuringInitialization,
+      .assertionError => _throwAssertionError,
       _ => null,
     };
     if (target == null) {
       return;
     }
+    final inputCount = instr.inputCount;
     final replacement = DirectCall(
       graph,
       instr.sourcePosition,
       target,
       const NeverType(),
-      inputCount: 1,
-      argumentsShape: functionRegistry.getArgumentsShape(1),
+      inputCount: inputCount,
+      argumentsShape: functionRegistry.getArgumentsShape(inputCount),
     );
-    replacement.setInputAt(0, instr.inputDefAt(0));
+    for (var i = 0; i < inputCount; ++i) {
+      replacement.setInputAt(i, instr.inputDefAt(i));
+    }
     _insertCallBefore(replacement, instr);
     // Terminate basic block with Unreachable after Throw is removed.
     final unreachable = Unreachable(

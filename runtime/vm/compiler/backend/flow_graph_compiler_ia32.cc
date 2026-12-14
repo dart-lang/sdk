@@ -12,11 +12,13 @@
 #include "vm/compiler/backend/il_printer.h"
 #include "vm/compiler/backend/locations.h"
 #include "vm/compiler/backend/parallel_move_resolver.h"
+#include "vm/compiler/ffi/native_location_il.h"
 #include "vm/compiler/frontend/flow_graph_builder.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/cpu.h"
 #include "vm/dart_entry.h"
 #include "vm/deopt_instructions.h"
+#include "vm/ffi/native_location.h"
 #include "vm/instructions.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
@@ -830,8 +832,8 @@ void FlowGraphCompiler::EmitMove(Location destination,
 }
 
 void FlowGraphCompiler::EmitNativeMoveArchitecture(
-    const compiler::ffi::NativeLocation& destination,
-    const compiler::ffi::NativeLocation& source) {
+    const ffi::NativeLocation& destination,
+    const ffi::NativeLocation& source) {
   const auto& src_type = source.payload_type();
   const auto& dst_type = destination.payload_type();
   ASSERT(src_type.IsFloat() == dst_type.IsFloat());
@@ -858,24 +860,24 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
         __ MoveRegister(dst_reg, src_reg);
       } else {
         switch (src_type.AsPrimitive().representation()) {
-          case compiler::ffi::kInt8:  // Sign extend operand.
+          case ffi::kInt8:  // Sign extend operand.
             __ ExtendValue(dst_reg, src_reg, compiler::kByte);
             return;
-          case compiler::ffi::kInt16:
+          case ffi::kInt16:
             __ ExtendValue(dst_reg, src_reg, compiler::kTwoBytes);
             return;
-          case compiler::ffi::kInt24:
+          case ffi::kInt24:
             __ MoveRegister(dst_reg, src_reg);
             __ shll(dst_reg, compiler::Immediate(8));
             __ sarl(dst_reg, compiler::Immediate(8));
             return;
-          case compiler::ffi::kUint8:  // Zero extend operand.
+          case ffi::kUint8:  // Zero extend operand.
             __ ExtendValue(dst_reg, src_reg, compiler::kUnsignedByte);
             return;
-          case compiler::ffi::kUint16:
+          case ffi::kUint16:
             __ ExtendValue(dst_reg, src_reg, compiler::kUnsignedTwoBytes);
             return;
-          case compiler::ffi::kUint24:
+          case ffi::kUint24:
             __ MoveRegister(dst_reg, src_reg);
             __ shll(dst_reg, compiler::Immediate(8));
             __ shrl(dst_reg, compiler::Immediate(8));
@@ -894,7 +896,8 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
       ASSERT(destination.IsStack());
       ASSERT(!sign_or_zero_extend);
       const auto& dst = destination.AsStack();
-      const auto dst_addr = NativeLocationToStackSlotAddress(dst);
+      const auto dst_addr =
+          compiler::ffi::NativeLocationToStackSlotAddress(dst);
       switch (destination.container_type().SizeInBytes()) {
         case 4:
           __ movl(dst_addr, src_reg);
@@ -929,7 +932,8 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
       ASSERT(destination.IsStack());
       ASSERT(src_type.IsFloat());
       const auto& dst = destination.AsStack();
-      const auto dst_addr = NativeLocationToStackSlotAddress(dst);
+      const auto dst_addr =
+          compiler::ffi::NativeLocationToStackSlotAddress(dst);
       switch (dst_size) {
         case 8:
           __ movsd(dst_addr, src.fpu_reg());
@@ -945,7 +949,7 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
   } else {
     ASSERT(source.IsStack());
     const auto& src = source.AsStack();
-    const auto src_addr = NativeLocationToStackSlotAddress(src);
+    const auto src_addr = compiler::ffi::NativeLocationToStackSlotAddress(src);
     if (destination.IsRegisters()) {
       const auto& dst = destination.AsRegisters();
       ASSERT(dst.num_regs() == 1);
@@ -956,16 +960,16 @@ void FlowGraphCompiler::EmitNativeMoveArchitecture(
         __ movl(dst_reg, src_addr);
       } else {
         switch (src_type.AsPrimitive().representation()) {
-          case compiler::ffi::kInt8:  // Sign extend operand.
+          case ffi::kInt8:  // Sign extend operand.
             __ movsxb(dst_reg, src_addr);
             return;
-          case compiler::ffi::kInt16:
+          case ffi::kInt16:
             __ movsxw(dst_reg, src_addr);
             return;
-          case compiler::ffi::kUint8:  // Zero extend operand.
+          case ffi::kUint8:  // Zero extend operand.
             __ movzxb(dst_reg, src_addr);
             return;
-          case compiler::ffi::kUint16:
+          case ffi::kUint16:
             __ movzxw(dst_reg, src_addr);
             return;
           default:

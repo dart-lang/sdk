@@ -1113,12 +1113,9 @@ class DocTestIncrementalCompiler extends IncrementalCompiler {
           loader: loader,
           resolveInLibrary: libraryBuilder,
           conditionalImportSupported: true,
-          isAugmenting: false,
-          forPatchLibrary: false,
           readKind: .entryPoint,
           packageUri: null,
           indexedLibrary: null,
-          augmentationRoot: null,
           mayImplementRestrictedTypes: false,
           importability: Importability.always,
         );
@@ -1202,9 +1199,7 @@ class DocTestSourceLoader extends SourceLoader {
     Uri? packageUri,
     required Uri originImportUri,
     required LanguageVersion packageLanguageVersion,
-    SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool isPatch = false,
     required SourceCompilationUnitReadKind readKind,
     required bool mayImplementRestrictedTypes,
   }) {
@@ -1225,9 +1220,7 @@ class DocTestSourceLoader extends SourceLoader {
       packageUri: packageUri,
       originImportUri: originImportUri,
       packageLanguageVersion: packageLanguageVersion,
-      origin: origin,
       referencesFromIndex: referencesFromIndex,
-      isPatch: isPatch,
       readKind: readKind,
       mayImplementRestrictedTypes: mayImplementRestrictedTypes,
     );
