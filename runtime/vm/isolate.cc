@@ -2807,7 +2807,7 @@ Dart_IsolateGroupCleanupCallback Isolate::cleanup_group_callback_ = nullptr;
 
 Random* IsolateGroup::isolate_group_random_ = nullptr;
 Monitor* Isolate::isolate_creation_monitor_ = nullptr;
-bool Isolate::creation_enabled_ = false;
+RelaxedAtomic<bool> Isolate::creation_enabled_ = false;
 intptr_t Isolate::pending_shutdowns_ = 0;
 
 RwLock* IsolateGroup::isolate_groups_rwlock_ = nullptr;
@@ -3726,11 +3726,6 @@ void Isolate::DisableIsolateCreation() {
 void Isolate::EnableIsolateCreation() {
   MonitorLocker ml(isolate_creation_monitor_);
   creation_enabled_ = true;
-}
-
-bool Isolate::IsolateCreationEnabled() {
-  MonitorLocker ml(isolate_creation_monitor_);
-  return creation_enabled_;
 }
 
 bool IsolateGroup::IsSystemIsolateGroup(const IsolateGroup* group) {
