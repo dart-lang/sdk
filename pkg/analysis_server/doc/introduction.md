@@ -20,3 +20,4 @@ The documentation is divided into the following sections:
 - tutorial, which provides end-user information about the analysis server:
   - [Instrumentation and insights pages](tutorial/instrumentation.md)
   - [Recording a session communications log](tutorial/session_log.md)
+  - [Diagnosing and fixing performance issues](tutorial/diagnosing_performance.md)

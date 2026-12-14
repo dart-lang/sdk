@@ -156,3 +156,7 @@ A typical cycle for diagnosing and validating fixes with these tools:
 7. **Replay to validate**:
    Run the replay tool again using the newly compiled SDK binary. Verify that
    the issue is resolved or that latency has improved.
+
+For a step-by-step tutorial on pairing a session log with a coding agent and
+these tools to diagnose and fix hard-to-reproduce IDE performance issues, see
+[Diagnosing and fixing performance issues](../../doc/tutorial/diagnosing_performance.md).
