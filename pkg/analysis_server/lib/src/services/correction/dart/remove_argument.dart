@@ -63,6 +63,15 @@ class RemoveArgument extends ResolvedCorrectionProducer {
         return;
       }
 
+      // If every argument is removed, clear everything between the
+      // parentheses so that no blank lines are left behind.
+      if (diagnosedIndexes.length == arguments.length) {
+        await builder.addDartFileEdit(file, (builder) {
+          builder.addDeletion(_rangeInsideParentheses(argumentList));
+        });
+        return;
+      }
+
       // Delete each contiguous group with a single non-overlapping edit.
       await builder.addDartFileEdit(file, (builder) {
         for (var indexRange in IndexRange.contiguousSubRanges(
@@ -104,12 +113,15 @@ class RemoveArgument extends ResolvedCorrectionProducer {
 
     // At a single location, remove only the selected argument.
     await builder.addDartFileEdit(file, (builder) {
-      var sourceRange = range.nodeInListWithComments(
-        unitResult.lineInfo,
-        arguments,
-        arg,
-      );
+      // If it is the only argument, clear everything between the parentheses
+      // so that no blank lines are left behind.
+      var sourceRange = arguments.length == 1
+          ? _rangeInsideParentheses(argumentList)
+          : range.nodeInListWithComments(unitResult.lineInfo, arguments, arg);
       builder.addDeletion(sourceRange);
     });
   }
+
+  SourceRange _rangeInsideParentheses(ArgumentList argumentList) => range
+      .endStart(argumentList.leftParenthesis, argumentList.rightParenthesis);
 }
