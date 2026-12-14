@@ -334,6 +334,19 @@ abstract interface class ConstantPatternHandler implements RuleHandler {
   void handleConstantPattern(ConstantPattern node);
 }
 
+/// The handler of every node kind that is a [ConstructorDeclaration2]:
+/// - [InBodyConstructorDeclaration]
+/// - [PrimaryConstructorDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class ConstructorDeclaration2Handler implements RuleHandler {
+  void handleConstructorDeclaration2(ConstructorDeclaration2 node);
+}
+
 /// The handler of [ConstructorFieldInitializer] nodes.
 @experimental
 abstract interface class ConstructorFieldInitializerHandler

@@ -11930,6 +11930,36 @@ abstract final class ConstructorDeclaration implements ClassMember {
   Token? get typeName2;
 }
 
+/// A constructor declaration: an [InBodyConstructorDeclaration] in the body of
+/// a type declaration, or a [PrimaryConstructorDeclaration] in its header.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+sealed class ConstructorDeclaration2 implements FragmentDeclaringNode {
+  /// The `const` keyword, or `null` if the constructor isn't a const
+  /// constructor.
+  Token? get constKeyword;
+
+  @override
+  ConstructorFragment? get declaredFragment;
+
+  /// The offset and length to use as an error range for this constructor
+  /// declaration, accounting for named and unnamed constructors.
+  SourceRange get errorRange;
+
+  /// The formal parameters of the constructor.
+  FormalParameterList get formalParameters;
+}
+
+sealed class ConstructorDeclaration2Impl
+    implements AstNodeImpl, ConstructorDeclaration2 {
+  @override
+  ConstructorFragmentImpl? get declaredFragment;
+
+  @override
+  FormalParameterListImpl get formalParameters;
+}
+
 @GenerateNodeImpl(
   api: AstNodeApi.v1,
   generateConstructor: false,
@@ -32493,12 +32523,13 @@ final class ImportPrefixReferenceImpl extends AstNodeImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InBodyConstructorDeclaration
-    implements MemberDeclaration, FragmentDeclaringNode {
+    implements ConstructorDeclaration2, MemberDeclaration {
   /// The body of the constructor.
   FunctionBody get body;
 
   /// The `const` keyword, or `null` if the constructor isn't a const
   /// constructor.
+  @override
   Token? get constKeyword;
 
   @override
@@ -32506,6 +32537,7 @@ abstract final class InBodyConstructorDeclaration
 
   /// The offset and length to use as an error range for this constructor
   /// declaration, accounting for named and unnamed constructors.
+  @override
   SourceRange get errorRange;
 
   /// The `external` keyword, or `null` if the keyword was absent.
@@ -32520,6 +32552,7 @@ abstract final class InBodyConstructorDeclaration
   ConstructorReference2? get factoryRedirectionTarget;
 
   /// The formal parameters of the constructor.
+  @override
   FormalParameterList get formalParameters;
 
   /// The initializers associated with the constructor.
@@ -32576,7 +32609,7 @@ abstract final class InBodyConstructorDeclaration
 )
 final class InBodyConstructorDeclarationImpl extends MemberDeclarationImpl
     with FlowAnalysisRootImpl
-    implements InBodyConstructorDeclaration {
+    implements ConstructorDeclaration2Impl, InBodyConstructorDeclaration {
   @generated
   @override
   final Token? augmentKeyword;
@@ -48986,8 +49019,11 @@ final class PrimaryConstructorBodyImpl extends ClassMemberImpl
 
 /// The declaration of a primary constructor.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+// PrimaryConstructorDeclaration remains stable while its
+// ConstructorDeclaration2 supertype is experimental.
+// ignore: analyzer_public_api_experimental_inconsistency
 abstract final class PrimaryConstructorDeclaration
-    implements ClassNamePart, FragmentDeclaringNode {
+    implements ClassNamePart, ConstructorDeclaration2 {
   /// The body of this primary constructor, or `null` if the class members
   /// don't have the body.
   @V1Ast('The V2 counterpart is body2.')
@@ -49000,6 +49036,7 @@ abstract final class PrimaryConstructorDeclaration
 
   /// The token for the `const` keyword, or `null` if the primary constructor
   /// isn't a const constructor.
+  @override
   Token? get constKeyword;
 
   /// The name of the primary constructor.
@@ -49013,9 +49050,11 @@ abstract final class PrimaryConstructorDeclaration
 
   /// The offset and length to use as an error range for this constructor
   /// declaration, accounting for named and unnamed constructors.
+  @override
   SourceRange get errorRange;
 
   /// The formal parameters of the constructor, including declaring.
+  @override
   FormalParameterList get formalParameters;
 
   /// Whether this primary constructor declaration is complete for augmentation
@@ -49037,7 +49076,7 @@ abstract final class PrimaryConstructorDeclaration
   ],
 )
 final class PrimaryConstructorDeclarationImpl extends ClassNamePartImpl
-    implements PrimaryConstructorDeclaration {
+    implements ConstructorDeclaration2Impl, PrimaryConstructorDeclaration {
   @generated
   @override
   Token? constKeyword;
