@@ -117,11 +117,6 @@ class UseCurlyBraces extends ParsedCorrectionProducer {
     IfStatement node,
     Statement? thenOrElse,
   ) async {
-    var parent = node.parent;
-    if (parent is IfStatement && parent.elseStatement == node) {
-      return;
-    }
-
     var prefix = utils.getLinePrefix(node.offset);
     var indent = prefix + utils.oneIndent;
 

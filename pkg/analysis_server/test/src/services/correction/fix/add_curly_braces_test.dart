@@ -20,7 +20,6 @@ class AddCurlyBracesBulkTest extends BulkFixProcessorTest {
   @override
   String get lintCode => LintNames.curly_braces_in_flow_control_structures;
 
-  @FailingTest(issue: 'https://github.com/dart-lang/sdk/issues/60600')
   Future<void> test_if_elseIf_chain() async {
     await resolveTestCode('''
 void foo(bool x, bool y) {
@@ -67,6 +66,50 @@ void f() {
   do {
     print(0);
   } while (true);
+}
+''');
+  }
+
+  Future<void> test_if_elseIf_else() async {
+    await resolveTestCode('''
+void f(bool x, bool y) {
+  if (x) {
+    print(0);
+  } else if (y) {
+    print(1);
+  } else
+    print(2);
+}
+''');
+    await assertHasFix('''
+void f(bool x, bool y) {
+  if (x) {
+    print(0);
+  } else if (y) {
+    print(1);
+  } else {
+    print(2);
+  }
+}
+''');
+  }
+
+  Future<void> test_if_elseIf_then() async {
+    await resolveTestCode('''
+void f(bool x, bool y) {
+  if (x) {
+    print(0);
+  } else if (y)
+    print(1);
+}
+''');
+    await assertHasFix('''
+void f(bool x, bool y) {
+  if (x) {
+    print(0);
+  } else if (y) {
+    print(1);
+  }
 }
 ''');
   }
