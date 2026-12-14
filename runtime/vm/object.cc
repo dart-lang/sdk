@@ -124,6 +124,7 @@ static const char* const kInitPrefix = "init:";
 static const intptr_t kInitPrefixLength = strlen(kInitPrefix);
 
 cpp_vtable Object::builtin_vtables_[kNumPredefinedCids] = {};
+classid_t Object::builtin_handle_tags_[kNumPredefinedCids] = {};
 
 #define CHECK_ERROR(error)                                                     \
   {                                                                            \
@@ -634,114 +635,55 @@ void Object::InitNullAndBool(IsolateGroup* isolate_group) {
 }
 
 void Object::InitVtables() {
-  {
-    Object fake_handle;
-    builtin_vtables_[kObjectCid] = fake_handle.vtable();
-  }
+  InitVtable<Object>(kObjectCid);
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    clazz fake_handle;                                                         \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<clazz>(k##clazz##Cid);
   CLASS_LIST_NO_OBJECT_NOR_STRING_NOR_ARRAY_NOR_MAP(INIT_VTABLE)
   INIT_VTABLE(GrowableObjectArray)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Map fake_handle;                                                           \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Map>(k##clazz##Cid);
   CLASS_LIST_MAPS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Set fake_handle;                                                           \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Set>(k##clazz##Cid);
   CLASS_LIST_SETS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Array fake_handle;                                                         \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Array>(k##clazz##Cid);
   CLASS_LIST_FIXED_LENGTH_ARRAYS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    String fake_handle;                                                        \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<String>(k##clazz##Cid);
   CLASS_LIST_STRINGS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-  {
-    Instance fake_handle;
-    builtin_vtables_[kFfiNativeTypeCid] = fake_handle.vtable();
-  }
+  InitVtable<Instance>(kFfiNativeTypeCid);
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Instance fake_handle;                                                      \
-    builtin_vtables_[kFfi##clazz##Cid] = fake_handle.vtable();                 \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Instance>(kFfi##clazz##Cid);
   CLASS_LIST_FFI_TYPE_MARKER(INIT_VTABLE)
 #undef INIT_VTABLE
 
-  {
-    Instance fake_handle;
-    builtin_vtables_[kFfiNativeFunctionCid] = fake_handle.vtable();
-  }
-
-  {
-    Pointer fake_handle;
-    builtin_vtables_[kPointerCid] = fake_handle.vtable();
-  }
-
-  {
-    DynamicLibrary fake_handle;
-    builtin_vtables_[kDynamicLibraryCid] = fake_handle.vtable();
-  }
+  InitVtable<Instance>(kFfiNativeFunctionCid);
+  InitVtable<Pointer>(kPointerCid);
+  InitVtable<DynamicLibrary>(kDynamicLibraryCid);
 
 #define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    TypedData fake_internal_handle;                                            \
-    builtin_vtables_[kTypedData##clazz##Cid] = fake_internal_handle.vtable();  \
-    TypedDataView fake_view_handle;                                            \
-    builtin_vtables_[kTypedData##clazz##ViewCid] = fake_view_handle.vtable();  \
-    builtin_vtables_[kUnmodifiableTypedData##clazz##ViewCid] =                 \
-        fake_view_handle.vtable();                                             \
-    ExternalTypedData fake_external_handle;                                    \
-    builtin_vtables_[kExternalTypedData##clazz##Cid] =                         \
-        fake_external_handle.vtable();                                         \
-  }
+  InitVtable<TypedData>(kTypedData##clazz##Cid);                               \
+  InitVtable<TypedDataView>(kTypedData##clazz##ViewCid);                       \
+  InitVtable<TypedDataView>(kUnmodifiableTypedData##clazz##ViewCid);           \
+  InitVtable<ExternalTypedData>(kExternalTypedData##clazz##Cid);
   CLASS_LIST_TYPED_DATA(INIT_VTABLE)
 #undef INIT_VTABLE
 
-  {
-    TypedDataView fake_handle;
-    builtin_vtables_[kByteDataViewCid] = fake_handle.vtable();
-    builtin_vtables_[kUnmodifiableByteDataViewCid] = fake_handle.vtable();
-  }
-
-  {
-    LinkedHashBase fake_handle;
-    builtin_vtables_[kLinkedHashBaseCid] = fake_handle.vtable();
-  }
-
-  {
-    Instance fake_handle;
-    builtin_vtables_[kByteBufferCid] = fake_handle.vtable();
-    builtin_vtables_[kNullCid] = fake_handle.vtable();
-    builtin_vtables_[kDynamicCid] = fake_handle.vtable();
-    builtin_vtables_[kVoidCid] = fake_handle.vtable();
-    builtin_vtables_[kNeverCid] = fake_handle.vtable();
-  }
+  InitVtable<TypedDataView>(kByteDataViewCid);
+  InitVtable<TypedDataView>(kUnmodifiableByteDataViewCid);
+  InitVtable<LinkedHashBase>(kLinkedHashBaseCid);
+  InitVtable<Instance>(kByteBufferCid);
+  InitVtable<Instance>(kNullCid);
+  InitVtable<Instance>(kDynamicCid);
+  InitVtable<Instance>(kVoidCid);
+  InitVtable<Instance>(kNeverCid);
 }
 
 // V(Name, Instruction)
@@ -1485,6 +1427,13 @@ void Object::VerifyBuiltinVtables() {
   for (intptr_t cid = kObjectCid; cid < kNumPredefinedCids; cid++) {
     if (table->HasValidClassAt(cid)) {
       ASSERT(builtin_vtables_[cid] != 0);
+    }
+    if (builtin_vtables_[cid] != 0) {
+      // The handle tag table must match the vtables.
+      char buf[sizeof(Object)];
+      Object* obj = reinterpret_cast<Object*>(&buf);
+      obj->set_vtable(builtin_vtables_[cid]);
+      ASSERT(obj->HandleTag() == builtin_handle_tags_[cid]);
     }
   }
 #endif
