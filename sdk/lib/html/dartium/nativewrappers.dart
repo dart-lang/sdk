@@ -21,4 +21,5 @@ base class NativeFieldWrapperClass4 extends NativeFieldWrapperClass3 {}
 @pragma("vm:recognized", "other")
 @pragma("vm:external-name", "FullyRecognizedMethod_NoNative")
 @pragma("vm:idempotent")
+@pragma('dyn-module:language-impl:callable')
 external int _getNativeField(NativeFieldWrapperClass1 object);
