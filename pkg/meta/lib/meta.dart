@@ -564,22 +564,23 @@ const Required required = Required();
 /// [Class modifiers](https://dart.dev/language/class-modifiers) documentation.
 const Object sealed = _Sealed();
 
-/// Annotation on function or property whose value must not be ignored.
+/// Annotation on function, constructor, or property whose value must not be
+/// ignored.
 ///
-/// Used to annotate a method, field, or getter within a class, mixin, or
-/// extension, or a top-level getter, variable or function to indicate that
-/// the value obtained by invoking it should be used. A value is considered used
-/// if it is not silently discarded. This includes being assigned to a variable,
-/// passed as an argument, returned, placed in a collection or record, used in a
-/// pattern, used in a control flow condition or assert, or used as the target
-/// of an invocation (or invoked if the result is itself a function).
+/// Used to annotate a constructor, method, field, or getter within a class,
+/// mixin, or extension, or a top-level getter, variable or function to indicate
+/// that the value obtained by invoking it should be used. A value is considered
+/// used if it is not silently discarded. This includes being assigned to a
+/// variable, passed as an argument, returned, placed in a collection or record,
+/// used in a pattern, used in a control flow condition or assert, or used as
+/// the target of an invocation (or invoked if the result is itself a function).
 ///
 /// Tools, such as the analyzer, can provide feedback if
 ///
-/// * the annotation is associated with anything other than a method, field or
-///   getter, top-level variable, getter or function or
-/// * the value obtained by a method, field, getter or top-level getter,
-///   variable or function annotated with `@useResult` is not used.
+/// * the annotation is associated with anything other than a constructor,
+///   method, field or getter, top-level variable, getter or function or
+/// * the value obtained by a constructor, method, field, getter or top-level
+///   getter, variable or function annotated with `@useResult` is not used.
 const UseResult useResult = UseResult();
 
 /// Annotation which no longer has any effect.
@@ -726,15 +727,16 @@ class Required {
   const Required([this.reason = '']);
 }
 
-/// Annotation on function or property whose value must not be ignored.
+/// Annotation on function, constructor, or property whose value must not be
+/// ignored.
 ///
 /// See [useResult] for more details.
 ///
 /// Using this class's constructor allows providing a [reason] text
 /// that can be displayed along with the error if a result value is not used.
 ///
-/// Also allows defining a separate parameter of the same function,
-/// which if passed, will be considered as using the the result.
+/// Also allows defining a separate parameter of the same function or
+/// constructor, which if passed, will be considered as using the result.
 @Target({
   TargetKind.constructor,
   TargetKind.field,
@@ -748,20 +750,20 @@ class UseResult {
   /// accessing this member should be used.
   final String reason;
 
-  /// Names a parameter of a method or function that, when present, signals that
-  /// the annotated member's value is used by that method or function and does
-  /// not need to be further checked.
+  /// Names a parameter of a constructor, method, or function that, when
+  /// present, signals that the annotated member's value is used by that
+  /// constructor, method, or function and does not need to be further checked.
   final String? parameterDefined;
 
   /// Initialize a newly created instance to have the given [reason].
   const UseResult([this.reason = '']) : parameterDefined = null;
 
-  /// Initialize a newly created instance to annotate a function or method that
-  /// identifies a parameter [parameterDefined] that when present signals that
-  /// the result is used by the annotated member and does not need to be further
-  /// checked.  For values that need to be used unconditionally, use the unnamed
-  /// `UseResult` constructor, or if no reason is specified, the [useResult]
-  /// constant.
+  /// Initialize a newly created instance to annotate a function, method, or
+  /// constructor that identifies a parameter [parameterDefined] that when
+  /// present signals that the result is used by the annotated member and does
+  /// not need to be further checked.  For values that need to be used
+  /// unconditionally, use the unnamed `UseResult` constructor, or if no reason
+  /// is specified, the [useResult] constant.
   ///
   /// Example:
   /// ```dart
@@ -779,7 +781,7 @@ class UseResult {
   /// Tools, such as the analyzer, can provide feedback if
   ///
   /// * a parameter named by [parameterDefined] is not declared by the annotated
-  ///   method or function.
+  ///   method, function, or constructor.
   const UseResult.unless({required this.parameterDefined, this.reason = ''});
 }
 
