@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/src/lint/registry.dart' // ignore: implementation_imports
     show Registry;
 
@@ -275,8 +276,14 @@ import 'rules/valid_regexps.dart';
 import 'rules/var_with_no_type_annotation.dart';
 import 'rules/void_checks.dart';
 
+final Set<String> _publicSdkLintRuleNames = {};
+
+/// The lower-case names of the public SDK lint rules registered by
+/// [registerLintRules], excluding rules with `RuleState.isInternal`.
+Set<String> get publicSdkLintRuleNames => _publicSdkLintRuleNames;
+
 void registerLintRules() {
-  Registry.ruleRegistry
+  _SdkRuleRegistry()
     ..registerLintRule(AlwaysDeclareReturnTypes())
     ..registerLintRule(AlwaysPutControlBodyOnNewLine())
     ..registerLintRule(AlwaysPutRequiredNamedParametersFirst())
@@ -546,4 +553,13 @@ void registerLintRules() {
     ..registerLintRule(ValidRegexps())
     ..registerLintRule(VarWithNoTypeAnnotation())
     ..registerLintRule(VoidChecks());
+}
+
+class _SdkRuleRegistry {
+  void registerLintRule(AbstractAnalysisRule rule) {
+    Registry.ruleRegistry.registerLintRule(rule);
+    if (!rule.state.isInternal) {
+      _publicSdkLintRuleNames.add(rule.name.toLowerCase());
+    }
+  }
 }

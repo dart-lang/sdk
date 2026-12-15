@@ -19,10 +19,12 @@ import 'package:analysis_server/src/plugin/plugin_manager.dart';
 import 'package:analysis_server/src/protocol_server.dart';
 import 'package:analysis_server/src/status/pages.dart';
 import 'package:analyzer/dart/analysis/analysis_context.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:analyzer/src/dart/analysis/driver_based_analysis_context.dart';
 import 'package:analyzer/src/dart/analysis/status.dart';
 import 'package:analyzer/src/util/platform_info.dart';
 import 'package:collection/collection.dart';
+import 'package:linter/src/rules.dart';
 import 'package:memory_usage/memory_usage.dart';
 import 'package:meta/meta.dart';
 import 'package:unified_analytics/unified_analytics.dart';
@@ -37,6 +39,11 @@ class AnalyticsManager {
   /// A flag set during development to allow experimental data to be sent to a
   /// development-time analytics account.
   static const bool sendExperimentalData = false;
+
+  /// The lower-case names of all known SDK analyzer diagnostic codes.
+  static final Set<String> _knownDiagnosticCodeNames = {
+    for (var code in diagnosticCodeValues) code.lowerCaseName,
+  };
 
   static const addedKey = 'added';
 
@@ -231,16 +238,21 @@ class AnalyticsManager {
       for (var analysisOptions in allOptions) {
         for (var rule in analysisOptions.lintRules) {
           var name = rule.name;
-          lintUsageCounts[name] = (lintUsageCounts[name] ?? 0) + 1;
+          if (publicSdkLintRuleNames.contains(name.toLowerCase())) {
+            lintUsageCounts[name] = (lintUsageCounts[name] ?? 0) + 1;
+          }
         }
 
         for (var processor in analysisOptions.errorProcessors) {
-          var severity = processor.severity?.name ?? 'ignore';
-          var severityCounts = severityAdjustments.putIfAbsent(
-            processor.code,
-            () => {},
-          );
-          severityCounts[severity] = (severityCounts[severity] ?? 0) + 1;
+          var code = processor.code;
+          if (_isKnownPublicCode(code)) {
+            var severity = processor.severity?.name ?? 'ignore';
+            var severityCounts = severityAdjustments.putIfAbsent(
+              code,
+              () => {},
+            );
+            severityCounts[severity] = (severityCounts[severity] ?? 0) + 1;
+          }
         }
       }
     }
@@ -594,6 +606,12 @@ class AnalyticsManager {
       _analysisWorkingStart = null;
     }
   }
+
+  /// Whether [lowerCaseCode] is a known SDK diagnostic code or a public SDK
+  /// lint rule name.
+  bool _isKnownPublicCode(String lowerCaseCode) =>
+      _knownDiagnosticCodeNames.contains(lowerCaseCode) ||
+      publicSdkLintRuleNames.contains(lowerCaseCode);
 
   /// Record that the request with the given [id] was responded to at the given
   /// [sendTime].

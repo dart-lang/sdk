@@ -13,10 +13,13 @@ import 'package:analysis_server/src/plugin/plugin_manager.dart';
 import 'package:analysis_server/src/protocol_server.dart';
 import 'package:analysis_server/src/session_logger/session_logger.dart';
 import 'package:analysis_server/src/utilities/mocks.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/src/dart/analysis/status.dart';
+import 'package:analyzer/src/lint/registry.dart';
 import 'package:analyzer/src/test_utilities/mock_sdk.dart';
 import 'package:analyzer/src/util/platform_info.dart';
 import 'package:analyzer_testing/resource_provider_mixin.dart';
@@ -89,6 +92,27 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
     analytics.assertEvents(expectedEvents);
   }
 
+  Future<void>
+  test_createAnalysisContexts_lints_excludesInternalAndNonSdk() async {
+    var nonSdkRule = _NonSdkLintRule();
+    Registry.ruleRegistry.registerLintRule(nonSdkRule);
+    try {
+      _createAnalysisOptionsFile(
+        lints: ['avoid_dynamic_calls', 'analyzer_public_api', nonSdkRule.name],
+      );
+      var collection = _createContexts();
+      _defaultStartup();
+      manager.createdAnalysisContexts(collection.contexts);
+      analytics.assertEvents([
+        _ExpectedEvent.lintUsageCount(
+          eventData: {'count': 1, 'name': 'avoid_dynamic_calls'},
+        ),
+      ]);
+    } finally {
+      Registry.ruleRegistry.unregisterLintRule(nonSdkRule);
+    }
+  }
+
   Future<void> test_createAnalysisContexts_lints_rebuild() async {
     _createAnalysisOptionsFile(lints: ['avoid_dynamic_calls']);
     var collection = _createContexts();
@@ -128,6 +152,42 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
         },
       ),
     ]);
+  }
+
+  Future<void>
+  test_createAnalysisContexts_severityAdjustments_excludesInternalAndUnknown() async {
+    var nonSdkRule = _NonSdkLintRule();
+    Registry.ruleRegistry.registerLintRule(nonSdkRule);
+    try {
+      _createAnalysisOptionsFile(
+        errors: {
+          'avoid_dynamic_calls': 'error',
+          'unused_import': 'ignore',
+          'analyzer_public_api': 'ignore',
+          nonSdkRule.name: 'error',
+          'not_a_real_diagnostic_code': 'ignore',
+        },
+      );
+      var collection = _createContexts();
+      _defaultStartup();
+      manager.createdAnalysisContexts(collection.contexts);
+      analytics.assertEvents([
+        _ExpectedEvent.severityAdjustment(
+          eventData: {
+            'diagnostic': 'avoid_dynamic_calls',
+            'adjustments': '{"ERROR":1}',
+          },
+        ),
+        _ExpectedEvent.severityAdjustment(
+          eventData: {
+            'diagnostic': 'unused_import',
+            'adjustments': '{"ignore":1}',
+          },
+        ),
+      ]);
+    } finally {
+      Registry.ruleRegistry.unregisterLintRule(nonSdkRule);
+    }
   }
 
   Future<void> test_plugin_request() async {
@@ -881,4 +941,15 @@ class _MockAnalytics implements NoOpAnalytics {
 
   @override
   void suppressTelemetry() {}
+}
+
+class _NonSdkLintRule extends AnalysisRule {
+  new() : super(name: 'custom_non_sdk_lint', description: '');
+
+  @override
+  DiagnosticCode get diagnosticCode => const LintCode(
+    'custom_non_sdk_lint',
+    'Custom non-SDK lint.',
+    uniqueName: 'LintCode.custom_non_sdk_lint',
+  );
 }
