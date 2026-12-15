@@ -19,6 +19,9 @@ function registerForMessages() {
 registerForMessages();
 
 function onMessage(event) {
+  if (event.origin !== window.location.origin) {
+    return;
+  }
   var request = JSON.parse(event.data);
   var method = request['method'];
   var params = request['params'];
