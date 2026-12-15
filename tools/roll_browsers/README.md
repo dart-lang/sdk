@@ -87,6 +87,9 @@ The tool exits with a non-zero exit code if any step failed.
   `d8`, `jsshell`, `jsc`). Can be repeated.
 - `-n`, `--dry-run`: Report what would happen without side effects.
 - `--ignore-cadence`: Roll to any newer version, ignoring the roll policy.
+- `--version=<engine>=<version>`: Pin an engine to a specific version,
+  bypassing upstream lookup and roll cadence. Can be passed multiple times for
+  different engines.
 - `-r`, `--reviewer=<email>`: Add a reviewer to the roll CL. Can be repeated.
 - `--chat-space=<id>`: The Google Chat space to post the run's thread to.
 - `--reason=<text>`: The justification for the tool proxy MPA requests.

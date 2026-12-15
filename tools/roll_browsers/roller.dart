@@ -33,11 +33,16 @@ final class RollerOptions {
   /// Reviewers for roll CLs, in addition to the MPA approvers.
   final List<String> reviewers;
 
+  /// Explicit target releases keyed by engine name, bypassing upstream lookup
+  /// and roll cadence.
+  final Map<String, Release> versionOverrides;
+
   RollerOptions({
     required this.engines,
     required this.dryRun,
     required this.ignoreCadence,
     required this.reviewers,
+    this.versionOverrides = const {},
   });
 }
 
@@ -134,17 +139,23 @@ final class BrowserRoller {
   ) async {
     try {
       final current = engine.pinnedVersion(deps);
-      final latest = await source.fetchLatest(upstream, current);
+      final override = options.versionOverrides[engine.name];
+      final targetRelease =
+          override ?? await source.fetchLatest(upstream, current);
       return EngineStatus(
         engine: engine,
         current: current,
-        latest: latest,
-        holdReason: await _holdReason(
-          engine,
-          source.policy,
-          current,
-          latest.version,
-        ),
+        latest: targetRelease,
+        holdReason: override != null
+            ? (targetRelease.version.compareTo(current) == 0
+                ? 'up to date'
+                : null)
+            : await _holdReason(
+                engine,
+                source.policy,
+                current,
+                targetRelease.version,
+              ),
       );
     } catch (e) {
       await _reportFailure(
@@ -187,9 +198,10 @@ final class BrowserRoller {
       engine: engine,
       current: current,
       latest: Release(target),
-      holdReason: target > current
-          ? null
-          : 'up to date with ${leader.engine.displayName}',
+      holdReason:
+          (leaderRolls && target.compareTo(current) != 0) || target > current
+              ? null
+              : 'up to date with ${leader.engine.displayName}',
     );
   }
 

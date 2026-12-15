@@ -28,6 +28,7 @@ import 'roll_browsers/notifier.dart';
 import 'roll_browsers/roller.dart';
 import 'roll_browsers/tool_proxy.dart';
 import 'roll_browsers/upstream.dart';
+import 'roll_browsers/version.dart';
 
 const _defaultReason =
     'b/334962955 -- Read go/dart-release-eng#reviewing-mpa-requests';
@@ -44,7 +45,13 @@ Future<void> main(List<String> arguments) async {
     print(_usage(parser));
     return;
   }
-  exitCode = await _run(args);
+  final Map<String, Release> versionOverrides;
+  try {
+    versionOverrides = _parseVersionOverrides(args.multiOption('version'));
+  } on FormatException catch (e) {
+    _exitWithUsage(parser, e.message);
+  }
+  exitCode = await _run(args, versionOverrides);
 }
 
 ArgParser _buildParser() => ArgParser()
@@ -66,6 +73,11 @@ ArgParser _buildParser() => ArgParser()
     help: 'Roll to any newer version, ignoring the per-engine roll policy.',
   )
   ..addMultiOption(
+    'version',
+    help: 'Pin an engine to a specific version (<engine>=<version>), '
+        'bypassing upstream lookup and roll cadence.',
+  )
+  ..addMultiOption(
     'reviewer',
     abbr: 'r',
     help: 'Reviewer email for uploaded roll CLs.',
@@ -83,7 +95,10 @@ ArgParser _buildParser() => ArgParser()
   )
   ..addFlag('help', abbr: 'h', negatable: false, help: 'Show this help.');
 
-Future<int> _run(ArgResults args) async {
+Future<int> _run(
+  ArgResults args,
+  Map<String, Release> versionOverrides,
+) async {
   final checkoutRoot = _checkoutRoot();
   final client = http.Client();
   final notifier = Notifier(
@@ -106,6 +121,7 @@ Future<int> _run(ArgResults args) async {
         dryRun: args.flag('dry-run'),
         ignoreCadence: args.flag('ignore-cadence'),
         reviewers: args.multiOption('reviewer'),
+        versionOverrides: versionOverrides,
       ),
     );
     return await roller.run() ? 0 : 1;
@@ -120,6 +136,42 @@ Future<int> _run(ArgResults args) async {
     await notifier.flush();
     client.close();
   }
+}
+
+/// Parses `--version=<engine>=<version>` arguments into target releases.
+Map<String, Release> _parseVersionOverrides(List<String> specs) {
+  final enginesByName = {for (final engine in allEngines) engine.name: engine};
+  final overrides = <String, Release>{};
+  for (final spec in specs) {
+    final equals = spec.indexOf('=');
+    if (equals <= 0 || equals == spec.length - 1) {
+      throw FormatException(
+        'Invalid --version "$spec": expected <engine>=<version>.',
+      );
+    }
+    final name = spec.substring(0, equals);
+    final rawVersion = spec.substring(equals + 1);
+    final engine = enginesByName[name];
+    if (engine == null) {
+      throw FormatException(
+        'Unknown engine "$name" in --version "$spec".',
+      );
+    }
+    if (engine.source case SameVersionAs(:final leader)) {
+      throw FormatException(
+        'Cannot override "$name" directly; '
+        'override "${leader.name}" instead.',
+      );
+    }
+    final plus = rawVersion.indexOf('+');
+    if (plus == 0 || plus == rawVersion.length - 1) {
+      throw FormatException('Invalid version "$rawVersion" in "$spec".');
+    }
+    final versionText = plus == -1 ? rawVersion : rawVersion.substring(0, plus);
+    final version = Version.parse(versionText);
+    overrides[name] = Release(version, builderVersion: rawVersion);
+  }
+  return overrides;
 }
 
 /// The SDK checkout containing this script.
