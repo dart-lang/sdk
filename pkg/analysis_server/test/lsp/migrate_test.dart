@@ -32,6 +32,7 @@ void main() {
     defineReflectiveTests(MigrateMultiVersionTest);
     defineReflectiveTests(MigratePackageValidationTest);
     defineReflectiveTests(MigrateProgressTest);
+    defineReflectiveTests(MigrateSingleCombinatorsTest);
     defineReflectiveTests(MigrateStepsTest);
     defineReflectiveTests(MigrateThisPromotionTest);
   });
@@ -2857,6 +2858,268 @@ class Foo {
   }
 }
 
+/// End-to-end tests of migrating to Dart 3.15, which enables
+/// `single-combinators`.
+///
+/// These tests don't pass a target SDK version: migrating to the next version
+/// is the default, and an explicit `targetSdk: '3.15.0'` is rejected while the
+/// SDK running the tests is itself a 3.15 prerelease.
+@reflectiveTest
+class MigrateSingleCombinatorsTest extends AbstractMigrateTest {
+  Future<void> test_all() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.14.0'
+''');
+    newFile(join(projectFolderPath, 'lib', 'other.dart'), '''
+class A {}
+class B {}
+class C {}
+''');
+    newFile(mainFilePath, '''
+import 'other.dart' show A, B hide B;
+export 'other.dart' hide A hide B;
+
+A a = A();
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      steps: [MigrationStep.All],
+      apply: true,
+      expectedSummary: '''
+test_project:
+  3.14.0 -> 3.15.0:
+    Preparatory changes:
+      2 changes made in 1 file.
+
+      my_project/lib/main.dart
+        multiple_combinators • 2 changes
+
+    SDK constraint:
+      Bumped ^3.14.0 -> ^3.15.0
+
+    Cleanup changes:
+      0 changes made in 0 files.''',
+      expectedEdit: '''
+>>>>>>>>>> lib/main.dart
+import 'other.dart' show A;
+export 'other.dart' hide A, B;
+
+A a = A();
+>>>>>>>>>> pubspec.yaml
+name: test_project
+environment:
+  sdk: '^3.15.0'
+''',
+    );
+  }
+
+  Future<void> test_bump_error_prepareNeeded() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.14.0'
+''');
+    newFile(join(projectFolderPath, 'lib', 'other.dart'), '''
+class A {}
+class B {}
+''');
+    newFile(mainFilePath, '''
+import 'other.dart' show A, B hide B;
+
+A a = A();
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      steps: [MigrationStep.Bump],
+      apply: true,
+      expectedSummary: '''
+test_project:
+  3.14.0 -> 3.15.0: Failed
+    Package "test_project" requires pre-bump fixes before the SDK constraint can be bumped.''',
+    );
+  }
+
+  Future<void> test_defaultSteps() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.14.0'
+''');
+    newFile(join(projectFolderPath, 'lib', 'other.dart'), '''
+class A {}
+class B {}
+class C {}
+''');
+    newFile(mainFilePath, '''
+import 'other.dart' hide A show B, C hide B;
+
+C c = C();
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      apply: true,
+      expectedSummary: '''
+test_project:
+  3.14.0 -> 3.15.0:
+    Preparatory changes:
+      1 change made in 1 file.
+
+      my_project/lib/main.dart
+        multiple_combinators • 1 change
+
+    SDK constraint:
+      Bumped ^3.14.0 -> ^3.15.0''',
+      expectedEdit: '''
+>>>>>>>>>> lib/main.dart
+import 'other.dart' show C;
+
+C c = C();
+>>>>>>>>>> pubspec.yaml
+name: test_project
+environment:
+  sdk: '^3.15.0'
+''',
+    );
+  }
+
+  Future<void> test_defaultSteps_dryRun() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.14.0'
+''');
+    newFile(join(projectFolderPath, 'lib', 'other.dart'), '''
+class A {}
+class B {}
+''');
+    newFile(mainFilePath, '''
+import 'other.dart' show A, B hide B;
+
+A a = A();
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      expectedSummary: '''
+test_project:
+  3.14.0 -> 3.15.0:
+    Preparatory changes:
+      1 change would be made in 1 file.
+
+      my_project/lib/main.dart
+        multiple_combinators • 1 change
+
+    SDK constraint:
+      Would bump ^3.14.0 -> ^3.15.0''',
+    );
+  }
+
+  /// Preparatory fixes for 3.15 are not applied prematurely in earlier SDK
+  /// rounds.
+  Future<void> test_notAppliedInEarlierRound() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(join(projectFolderPath, 'lib', 'other.dart'), '''
+class A {}
+class B {}
+''');
+    newFile(mainFilePath, '''
+import 'other.dart' show A, B hide B;
+
+A f(final int x) => A();
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      steps: [MigrationStep.Prepare, MigrationStep.Bump],
+      targetSdk: '3.13.0',
+      apply: true,
+      expectedSummary: '''
+test_project:
+  3.12.0 -> 3.13.0:
+    Preparatory changes:
+      1 change made in 1 file.
+
+      my_project/lib/main.dart
+        avoid_final_parameters • 1 change
+
+    SDK constraint:
+      Bumped ^3.12.0 -> ^3.13.0
+
+Optional cleanup fixes can modernize your code further:
+
+  test_project: 3 changes in 2 files
+    empty_container_bodies • 2 changes
+    multiple_combinators • 1 change
+
+To preview them, run 'dart pub get' and then 'dart migrate --dry-run --step=cleanup' on the same packages.''',
+      expectedEdit: '''
+>>>>>>>>>> lib/main.dart
+import 'other.dart' show A, B hide B;
+
+A f(int x) => A();
+>>>>>>>>>> pubspec.yaml
+name: test_project
+environment:
+  sdk: '^3.13.0'
+''',
+    );
+  }
+
+  Future<void> test_prepare() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.14.0'
+''');
+    newFile(join(projectFolderPath, 'lib', 'other.dart'), '''
+class A {}
+class B {}
+''');
+    newFile(mainFilePath, '''
+import 'other.dart' show A, B hide B;
+export 'other.dart' hide A hide B;
+
+A a = A();
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      steps: [MigrationStep.Prepare],
+      apply: true,
+      expectedSummary: '''
+test_project:
+  3.14.0 -> 3.15.0:
+    Preparatory changes:
+      2 changes made in 1 file.
+
+      my_project/lib/main.dart
+        multiple_combinators • 2 changes''',
+      expectedEdit: '''
+>>>>>>>>>> lib/main.dart
+import 'other.dart' show A;
+export 'other.dart' hide A, B;
+
+A a = A();
+''',
+    );
+  }
+}
+
 @reflectiveTest
 class MigrateStepsTest extends AbstractMigrateTest {
   Future<void> test_all() async {
@@ -3143,6 +3406,45 @@ environment:
 test_project:
   3.2.0 -> 3.3.0: Skipped
     The SDK constraint in 'pubspec.yaml' isn't in a format the migration tool can raise. Change it to '^3.2.0' to continue.''',
+    );
+  }
+
+  /// Unrelated warnings do not block `--step=bump` when no preparatory fixes
+  /// apply.
+  Future<void> test_bump_ignoresUnrelatedWarning() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(join(projectFolderPath, 'lib', 'other.dart'), 'void a() {}\n');
+    newFile(mainFilePath, '''
+import 'other.dart';
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      steps: [MigrationStep.Bump],
+      apply: true,
+      expectedSummary: '''
+test_project:
+  3.12.0 -> 3.13.0:
+    SDK constraint:
+      Bumped ^3.12.0 -> ^3.13.0
+
+Optional cleanup fixes can modernize your code further:
+
+  test_project: 1 change in 1 file
+    unused_import • 1 change
+
+To preview them, run 'dart pub get' and then 'dart migrate --dry-run --step=cleanup' on the same packages.''',
+      expectedEdit: '''
+>>>>>>>>>> pubspec.yaml
+name: test_project
+environment:
+  sdk: '^3.13.0'
+''',
     );
   }
 
@@ -3836,6 +4138,38 @@ test_project:
 
       my_project/lib/main.dart
         avoid_final_parameters • 1 change''',
+    );
+  }
+
+  /// Preparatory step only fixes registered preparatory rules and leaves
+  /// unrelated warnings (such as `unnecessary_cast`) untouched.
+  Future<void> test_prepare_ignoresUnrelatedWarning() async {
+    writePubspecFile(pubspecFilePath, '''
+name: test_project
+environment:
+  sdk: '^3.12.0'
+''');
+    newFile(mainFilePath, '''
+int f(final int x) => x as int;
+''');
+
+    await initialize();
+
+    await _assertMigrationResult(
+      steps: [MigrationStep.Prepare],
+      apply: true,
+      expectedSummary: '''
+test_project:
+  3.12.0 -> 3.13.0:
+    Preparatory changes:
+      1 change made in 1 file.
+
+      my_project/lib/main.dart
+        avoid_final_parameters • 1 change''',
+      expectedEdit: '''
+>>>>>>>>>> lib/main.dart
+int f(int x) => x as int;
+''',
     );
   }
 

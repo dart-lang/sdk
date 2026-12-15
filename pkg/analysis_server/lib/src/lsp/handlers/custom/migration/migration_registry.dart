@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:linter/src/lint_names.dart';
 import 'package:pub_semver/pub_semver.dart';
 
@@ -50,6 +52,15 @@ final List<Version> knownSdkVersions = [
   Version(3, 15, 0),
 ];
 
+/// A registry mapping target SDK versions to non-lint preparatory diagnostics
+/// that should be fixed *before* the SDK constraint is bumped.
+///
+/// Each registered diagnostic must have a bulk-fix-enabled correction producer
+/// associated with it.
+final Map<Version, List<DiagnosticCode>> preparatoryDiagnosticsRegistry = {
+  Version(3, 15, 0): [diag.multipleCombinatorsDeprecated],
+};
+
 /// A registry mapping target SDK versions to preparatory lint rules that should
 /// be applied and fixes *before* the SDK constraint is bumped.
 ///
@@ -75,6 +86,14 @@ Version? nextSdkVersion(Version currentVersion) {
   }
   return null;
 }
+
+/// Returns all preparatory lint and diagnostic code names registered for
+/// [targetVersion].
+List<String> preparatoryCodesFor(Version targetVersion) => [
+  ...?preparatoryLintsRegistry[targetVersion],
+  if (preparatoryDiagnosticsRegistry[targetVersion] case var diagnostics?)
+    for (var diagnostic in diagnostics) diagnostic.lowerCaseName,
+];
 
 /// Returns the supported SDK version that [version] belongs to, or `null` if
 /// migration doesn't support it.

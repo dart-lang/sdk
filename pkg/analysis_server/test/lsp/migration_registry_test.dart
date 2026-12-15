@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analysis_server/src/lsp/handlers/custom/migration/migration_registry.dart';
+import 'package:analysis_server/src/services/correction/bulk_fix_processor.dart';
 import 'package:analysis_server/src/services/correction/fix_internal.dart';
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/src/correction/fix_generators.dart';
@@ -21,6 +22,52 @@ void main() {
 class MigrationRegistryTest {
   void setUp() {
     registerBuiltInFixGenerators();
+  }
+
+  /// Verifies that all non-lint diagnostics registered in
+  /// [migration_registry.dart] have exactly one bulk-fix producer associated
+  /// with them.
+  void test_migrationRegistryDiagnosticsHaveBulkFixes() {
+    var diagnosticsWithIncorrectProducerCount = <String, int>{};
+
+    var allRegistryDiagnostics = {
+      ...preparatoryDiagnosticsRegistry.values.expand((e) => e),
+    };
+
+    for (var code in allRegistryDiagnostics) {
+      var bulkFixableProducerCount = 0;
+
+      var producers = registeredFixGenerators.warningProducers[code];
+      if (producers != null) {
+        for (var generator in producers) {
+          var producer = generator(
+            context: StubCorrectionProducerContext.instance,
+          );
+          if (producer.canBeAppliedAcrossFiles) {
+            bulkFixableProducerCount++;
+          }
+        }
+      }
+
+      var multiProducers = BulkFixProcessor.nonLintMultiProducerMap[code];
+      if (multiProducers != null) {
+        bulkFixableProducerCount += multiProducers.length;
+      }
+
+      if (bulkFixableProducerCount != 1) {
+        diagnosticsWithIncorrectProducerCount[code.lowerCaseUniqueName] =
+            bulkFixableProducerCount;
+      }
+    }
+
+    expect(
+      diagnosticsWithIncorrectProducerCount,
+      isEmpty,
+      reason:
+          'Diagnostics in the migration registry must have exactly one '
+          'bulk-fix producer. The following diagnostics do not satisfy this '
+          'requirement: ${diagnosticsWithIncorrectProducerCount.keys}',
+    );
   }
 
   /// Verifies that all lints registered in [migration_registry.dart] have

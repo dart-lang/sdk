@@ -133,7 +133,8 @@ class MigrationRunner({
     var fixes = await _runBulkFixes(
       versionSummary: versionSummary,
       context: validated.context,
-      lintCodes: preparatoryLintsRegistry[round.toSdkVersion] ?? [],
+      codes: preparatoryCodesFor(round.toSdkVersion),
+      restrictToCodes: true,
       builder: builder,
     );
     if (fixes == null) {
@@ -288,7 +289,7 @@ class MigrationRunner({
     return _runBulkFixes(
       versionSummary: versionSummary,
       context: context,
-      lintCodes: lintCodes,
+      codes: lintCodes,
       builder: builder,
     );
   }
@@ -410,7 +411,8 @@ class MigrationRunner({
     var fixes = await _runBulkFixes(
       versionSummary: versionSummary,
       context: validated.context,
-      lintCodes: preparatoryLintsRegistry[round.toSdkVersion] ?? [],
+      codes: preparatoryCodesFor(round.toSdkVersion),
+      restrictToCodes: true,
       builder: await _createBuilder(),
     );
     if (fixes == null) {
@@ -427,28 +429,39 @@ class MigrationRunner({
     return _StepOutcome.failed;
   }
 
-  /// Runs bulk fixes for the given [lintCodes] in the specified migration
-  /// step.
+  /// Runs bulk fixes for the given [codes] in the specified migration step.
+  ///
+  /// When [restrictToCodes] is `true`, only fixes for [codes] are computed.
+  /// Otherwise [codes] are enabled as *additional* lints alongside existing
+  /// warnings and enabled lints.
   ///
   /// Returns the list of bulk fixes applied, or `null` if the step failed.
   Future<List<BulkFix>?> _runBulkFixes({
     required VersionMigrationSummary? versionSummary,
     required DriverBasedAnalysisContext context,
-    required List<String> lintCodes,
+    required List<String> codes,
     required ChangeBuilder builder,
+    bool restrictToCodes = false,
   }) async {
-    if (lintCodes.isEmpty) return const [];
+    if (codes.isEmpty) return const [];
 
     try {
       var workspace = DartChangeWorkspace([context.driver.currentSession]);
       // TODO(kallentu): Use an IterativeBulkFixProcessor to loop until code
       // stabilizes.
-      var processor = BulkFixProcessor.withAdditionalLints(
-        workspace,
-        byteStore: server.byteStore,
-        builder: builder,
-        additionalLintCodes: lintCodes,
-      );
+      var processor = restrictToCodes
+          ? BulkFixProcessor(
+              workspace,
+              byteStore: server.byteStore,
+              builder: builder,
+              codes: codes,
+            )
+          : BulkFixProcessor.withAdditionalLints(
+              workspace,
+              byteStore: server.byteStore,
+              builder: builder,
+              additionalLintCodes: codes,
+            );
 
       // TODO(kallentu): Check for and report unfixed preparatory step
       // diagnostics.
