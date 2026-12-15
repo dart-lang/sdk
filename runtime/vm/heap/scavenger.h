@@ -305,6 +305,7 @@ class Scavenger {
 
   SemiSpace* Prologue(GCReason reason);
   void ReverseScavenge(SemiSpace** from);
+  void IterateIsolateGroupRoots(ObjectPointerVisitor* visitor);
   void IterateIsolateRoots(ObjectPointerVisitor* visitor);
   void IterateStoreBuffers(ScavengerVisitor* visitor);
   void IterateRememberedCards(ScavengerVisitor* visitor);
@@ -332,6 +333,7 @@ class Scavenger {
   bool early_tenure_ = false;
   RelaxedAtomic<intptr_t> root_slices_started_ = {0};
   RelaxedAtomic<intptr_t> weak_slices_started_ = {0};
+  Isolate::WorkStealingIterator pending_isolate_roots_;
   StoreBufferBlock* blocks_ = nullptr;
   MarkingStackBlock* new_blocks_ = nullptr;
   MarkingStackBlock* deferred_blocks_ = nullptr;

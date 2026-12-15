@@ -1215,10 +1215,19 @@ bool Scavenger::ShouldPerformIdleScavenge(int64_t deadline) {
   return estimated_scavenge_completion <= deadline;
 }
 
+void Scavenger::IterateIsolateGroupRoots(ObjectPointerVisitor* visitor) {
+  TIMELINE_FUNCTION_GC_DURATION(Thread::Current(), "IterateIsolateGroupRoots");
+  heap_->isolate_group()->VisitObjectPointersNoIsolates(
+      visitor, ValidationPolicy::kDontValidateFrames);
+}
+
 void Scavenger::IterateIsolateRoots(ObjectPointerVisitor* visitor) {
   TIMELINE_FUNCTION_GC_DURATION(Thread::Current(), "IterateIsolateRoots");
-  heap_->isolate_group()->VisitObjectPointers(
-      visitor, ValidationPolicy::kDontValidateFrames);
+
+  while (Isolate* isolate = pending_isolate_roots_.Next()) {
+    isolate->VisitObjectPointers(visitor);
+    isolate->VisitStackPointers(visitor, ValidationPolicy::kDontValidateFrames);
+  }
 }
 
 void Scavenger::IterateStoreBuffers(ScavengerVisitor* visitor) {
@@ -1259,7 +1268,7 @@ void Scavenger::IterateRememberedCards(ScavengerVisitor* visitor) {
 }
 
 enum RootSlices {
-  kIsolate = 0,
+  kIsolateGroup = 0,
   kNumFixedRootSlices = 1,
 };
 
@@ -1270,15 +1279,15 @@ void Scavenger::IterateRoots(ScavengerVisitor* visitor) {
       break;  // No more slices.
     }
     switch (slice) {
-      case kIsolate:
-        // TODO(gc): Split this by isolate?
-        IterateIsolateRoots(visitor);
+      case kIsolateGroup:
+        IterateIsolateGroupRoots(visitor);
         break;
       default:
         UNREACHABLE();
     }
   }
 
+  IterateIsolateRoots(visitor);
   IterateStoreBuffers(visitor);
   IterateRememberedCards(visitor);
 }
@@ -1992,6 +2001,7 @@ void Scavenger::Scavenge(Thread* thread, GCType type, GCReason reason) {
   abort_ = false;
   root_slices_started_ = 0;
   weak_slices_started_ = 0;
+  pending_isolate_roots_.Reset(heap_->isolate_group()->IsolatesForRootWalk());
   heap_->isolate_group()->AbandonRemainingTLABs(this);  // Before usage.
   intptr_t abandoned_bytes = 0;  // TODO(rmacnak): Count fragmentation?
   SpaceUsage usage_before = GetCurrentUsage();

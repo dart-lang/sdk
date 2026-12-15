@@ -521,14 +521,17 @@ class StoreBufferForwardingVisitor : public ObjectPointerVisitor {
 
 class EpilogueState {
  public:
-  EpilogueState(Page* evac_page,
+  EpilogueState(IsolateGroup* isolate_group,
+                Page* evac_page,
                 StoreBufferBlock* block,
                 Page* new_page,
                 Mutex* pages_lock)
       : evac_page_(evac_page),
         block_(block),
         new_page_(new_page),
-        pages_lock_(pages_lock) {}
+        pages_lock_(pages_lock) {
+    pending_isolate_roots_.Reset(isolate_group->IsolatesForRootWalk());
+  }
 
   bool NextEvacPage(Page** page) {
     // Needs to be the old_space pages lock since evacuation may also allocate
@@ -568,10 +571,12 @@ class EpilogueState {
     return false;
   }
 
+  Isolate* NextIsolateRoots() { return pending_isolate_roots_.Next(); }
+
   bool TakeOOM() { return oom_slice_.exchange(false); }
   bool TakeWeakHandles() { return weak_handles_slice_.exchange(false); }
   bool TakeWeakTables() { return weak_tables_slice_.exchange(false); }
-  bool TakeRoots() { return roots_slice_.exchange(false); }
+  bool TakeGroupRoots() { return group_roots_slice_.exchange(false); }
   bool TakeResetProgressBars() {
     return reset_progress_bars_slice_.exchange(false);
   }
@@ -589,7 +594,8 @@ class EpilogueState {
   RelaxedAtomic<bool> weak_handles_slice_ = {true};
   RelaxedAtomic<bool> weak_tables_slice_ = {true};
   RelaxedAtomic<bool> id_ring_slice_ = {true};
-  RelaxedAtomic<bool> roots_slice_ = {true};
+  RelaxedAtomic<bool> group_roots_slice_ = {true};
+  Isolate::WorkStealingIterator pending_isolate_roots_;
   RelaxedAtomic<bool> reset_progress_bars_slice_ = {true};
   RelaxedAtomic<intptr_t> new_free_size_ = {0};
 };
@@ -641,12 +647,23 @@ class EpilogueTask : public SafepointTask {
       visitor.UpdateViews();
     }
 
-    if (state_->TakeRoots()) {
+    if (state_->TakeGroupRoots()) {
       // After forwarding the heap because visiting the stack requires stackmaps
       // to already be forwarded.
-      TIMELINE_FUNCTION_GC_DURATION(thread, "Roots");
-      isolate_group_->VisitObjectPointers(
+      TIMELINE_FUNCTION_GC_DURATION(thread, "GroupRoots");
+      isolate_group_->VisitObjectPointersNoIsolates(
           &visitor, ValidationPolicy::kDontValidateFrames);
+    }
+
+    {
+      // After forwarding the heap because visiting the stack requires stackmaps
+      // to already be forwarded.
+      TIMELINE_FUNCTION_GC_DURATION(thread, "IsolateRoots");
+      while (Isolate* isolate = state_->NextIsolateRoots()) {
+        isolate->VisitObjectPointers(&visitor);
+        isolate->VisitStackPointers(&visitor,
+                                    ValidationPolicy::kDontValidateFrames);
+      }
     }
 
     barrier_->Sync();
@@ -827,7 +844,7 @@ void GCIncrementalCompactor::Evacuate(PageSpace* old_space) {
   isolate_group->AbandonRemainingTLABs(new_space);
   new_space->ResetForSweep();
   EpilogueState state(
-      old_space->pages_, isolate_group->store_buffer()->PopAll(),
+      isolate_group, old_space->pages_, isolate_group->store_buffer()->PopAll(),
       old_space->heap_->new_space()->head(), &old_space->pages_lock_);
 
   // This must use NumScavengeWorkers because that determines the number of

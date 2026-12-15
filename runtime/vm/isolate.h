@@ -806,11 +806,14 @@ class IsolateGroup : public IntrusiveDListEntry<IsolateGroup> {
   // running, and the visitor must not allocate.
   void VisitObjectPointers(ObjectPointerVisitor* visitor,
                            ValidationPolicy validate_frames);
+  void VisitObjectPointersNoIsolates(ObjectPointerVisitor* visitor,
+                                     ValidationPolicy validate_frames);
   void VisitSharedPointers(ObjectPointerVisitor* visitor);
   void VisitSharedPointers(ObjectPointerVisitor* visitor, intptr_t slice);
   void VisitStackPointers(ObjectPointerVisitor* visitor,
                           ValidationPolicy validate_frames);
   void VisitWeakPersistentHandles(HandleVisitor* visitor);
+  IntrusiveDList<Isolate>& IsolatesForRootWalk() { return isolates_; }
 
   // In precompilation we finalize all regular classes before compiling.
   bool all_classes_finalized() const {
@@ -1117,6 +1120,9 @@ class Bequest {
 
 class Isolate : public IntrusiveDListEntry<Isolate> {
  public:
+  typedef IntrusiveDList<Isolate>::WorkStealingIterator<Isolate>
+      WorkStealingIterator;
+
   // Keep both these enums in sync with isolate_patch.dart.
   // The different Isolate API message types.
   enum LibMsgId {
@@ -1630,8 +1636,7 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
 
   // Visit all object pointers. Caller must ensure concurrent sweeper is not
   // running, and the visitor must not allocate.
-  void VisitObjectPointers(ObjectPointerVisitor* visitor,
-                           ValidationPolicy validate_frames);
+  void VisitObjectPointers(ObjectPointerVisitor* visitor);
   void VisitStackPointers(ObjectPointerVisitor* visitor,
                           ValidationPolicy validate_frames);
 
@@ -1842,6 +1847,7 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
   friend class HeapSnapshotWriter;  // VisitObjectPointers
   friend class Scavenger;           // VisitObjectPointers
   friend class HeapIterationScope;  // VisitObjectPointers
+  friend class EpilogueTask;        // VisitObjectPointers
   friend class ServiceIsolate;
   friend class Thread;
   friend class Timeline;
