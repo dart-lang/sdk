@@ -138,15 +138,19 @@ class PluginManager {
   /// Whether plugins are "initialized."
   ///
   /// Plugins are declared to be initialized either (a) when the [PluginWatcher]
-  /// has determined no plugins are configured to be run, or (b) when the
-  /// plugins are configured and the first status notification is received by
-  /// the analysis server.
+  /// has determined no plugins are configured to be run, (b) when all pending
+  /// plugin startup and configuration operations have finished, or (c) when the
+  /// plugins are configured, no plugin startups remain pending, and a status
+  /// notification is received by the analysis server.
   ///
   /// It is important that this completer always eventually completes and is not
   /// left dangling (for example if plugins are invalid, fail to load, etc)
   /// because tools like 'dart analyze' may wait on it via the
   /// 'dart/workspace/analysis/complete' request.
   final Completer<void> initializedCompleter = Completer();
+
+  /// In-flight plugin startup and root-configuration operations.
+  final Set<Future<void>> _pendingOperations = {};
 
   final ProcessRunner _processRunner;
 
@@ -174,6 +178,10 @@ class PluginManager {
     this._processRunner = const ProcessRunner(),
     @visibleForTesting String? dartVersion,
   }) : _dartVersion = dartVersion ?? platform.version;
+
+  /// Whether any plugin startup or root-configuration operation is currently
+  /// in progress.
+  bool get hasPendingPlugins => _pendingOperations.isNotEmpty;
 
   /// All of the legacy plugins that are currently known.
   List<PluginIsolate> get legacyPluginIsolates =>
@@ -203,94 +211,98 @@ class PluginManager {
     String path, {
     required bool isLegacyPlugin,
     AnalysisSetConfigurationsParams? configurations,
-  }) async {
-    while (_startingPlugins[path] != null) {
-      await _startingPlugins[path]!.future;
-    }
-    var pluginIsolate = _pluginMap[path];
-    if (pluginIsolate != null) {
-      // Preserve the update order for running plugins by sending roots first.
-      pluginIsolate.addContextRoot(contextRoot);
-      if (configurations != null) {
-        pluginIsolate.sendRequest(configurations);
+  }) {
+    return _trackOperation(() async {
+      while (_startingPlugins[path] != null) {
+        await _startingPlugins[path]!.future;
       }
-      return;
-    }
+      var pluginIsolate = _pluginMap[path];
+      if (pluginIsolate != null) {
+        // Preserve the update order for running plugins by sending roots first.
+        pluginIsolate.addContextRoot(contextRoot);
+        if (configurations != null) {
+          pluginIsolate.sendRequest(configurations);
+        }
+        await pluginIsolate.waitForPendingRequests();
+        return;
+      }
 
-    var startingCompleter = Completer<void>();
-    _startingPlugins[path] = startingCompleter;
-    try {
-      var startedSuccessfully = true;
-      PluginFiles pluginFiles;
+      var startingCompleter = Completer<void>();
+      _startingPlugins[path] = startingCompleter;
       try {
-        pluginFiles = filesFor(path, isLegacyPlugin: isLegacyPlugin);
-      } catch (exception, stackTrace) {
+        var startedSuccessfully = true;
+        PluginFiles pluginFiles;
+        try {
+          pluginFiles = filesFor(path, isLegacyPlugin: isLegacyPlugin);
+        } catch (exception, stackTrace) {
+          pluginIsolate = PluginIsolate(
+            path,
+            null,
+            null,
+            _notificationManager,
+            sessionListener,
+            isLegacy: isLegacyPlugin,
+          );
+          pluginIsolate.reportException(CaughtException(exception, stackTrace));
+          _pluginMap[path] = pluginIsolate;
+          return;
+        }
         pluginIsolate = PluginIsolate(
           path,
-          null,
-          null,
+          pluginFiles.execution.path,
+          pluginFiles.packageConfig.path,
           _notificationManager,
           sessionListener,
           isLegacy: isLegacyPlugin,
         );
-        pluginIsolate.reportException(CaughtException(exception, stackTrace));
-        _pluginMap[path] = pluginIsolate;
-        return;
-      }
-      pluginIsolate = PluginIsolate(
-        path,
-        pluginFiles.execution.path,
-        pluginFiles.packageConfig.path,
-        _notificationManager,
-        sessionListener,
-        isLegacy: isLegacyPlugin,
-      );
-      try {
-        sessionListener.logInfo('Starting plugin "$pluginIsolate"');
-        var session = await pluginIsolate.start(_byteStorePath, _sdkPath);
-        unawaited(
-          session?.onDone.then((_) {
-            if (_pluginMap[path] == pluginIsolate) {
-              _pluginMap.remove(path);
-              _notifyPluginsChanged();
-            }
-            _notificationManager.clearPluginStatus(pluginIsolate!.pluginId);
-          }),
-        );
-      } catch (exception, stackTrace) {
-        // Record the exception (for debugging purposes) and record the fact
-        // that we should not try to communicate with the plugin.
-        pluginIsolate.reportException(CaughtException(exception, stackTrace));
-        startedSuccessfully = false;
-      }
-
-      _pluginMap[path] = pluginIsolate;
-
-      _notifyPluginsChanged();
-
-      if (configurations != null) {
-        pluginIsolate.sendRequest(configurations);
-      }
-      if (!isLegacyPlugin && _analysisSetAnalysisRootsParams != null) {
-        pluginIsolate.setAnalysisRoots(_analysisSetAnalysisRootsParams!);
-      }
-      pluginIsolate.addContextRoot(contextRoot);
-      if (startedSuccessfully) {
-        // Send these cached requests to the restarted plugin in order to catch it
-        // back up to the working state.
-        var cachedRequests = [
-          ?_analysisSetSubscriptionsParams,
-          if (_overlayState.isNotEmpty)
-            AnalysisUpdateContentParams(_overlayState),
-          ?_analysisSetPriorityFilesParams,
-        ];
-        for (var cachedRequest in cachedRequests) {
-          pluginIsolate.sendRequest(cachedRequest);
+        try {
+          sessionListener.logInfo('Starting plugin "$pluginIsolate"');
+          var session = await pluginIsolate.start(_byteStorePath, _sdkPath);
+          unawaited(
+            session?.onDone.then((_) {
+              if (_pluginMap[path] == pluginIsolate) {
+                _pluginMap.remove(path);
+                _notifyPluginsChanged();
+              }
+              _notificationManager.clearPluginStatus(pluginIsolate!.pluginId);
+            }),
+          );
+        } catch (exception, stackTrace) {
+          // Record the exception (for debugging purposes) and record the fact
+          // that we should not try to communicate with the plugin.
+          pluginIsolate.reportException(CaughtException(exception, stackTrace));
+          startedSuccessfully = false;
         }
+
+        _pluginMap[path] = pluginIsolate;
+
+        _notifyPluginsChanged();
+
+        if (configurations != null) {
+          pluginIsolate.sendRequest(configurations);
+        }
+        if (!isLegacyPlugin && _analysisSetAnalysisRootsParams != null) {
+          pluginIsolate.setAnalysisRoots(_analysisSetAnalysisRootsParams!);
+        }
+        pluginIsolate.addContextRoot(contextRoot);
+        if (startedSuccessfully) {
+          // Send these cached requests to the restarted plugin in order to catch it
+          // back up to the working state.
+          var cachedRequests = [
+            ?_analysisSetSubscriptionsParams,
+            if (_overlayState.isNotEmpty)
+              AnalysisUpdateContentParams(_overlayState),
+            ?_analysisSetPriorityFilesParams,
+          ];
+          for (var cachedRequest in cachedRequests) {
+            pluginIsolate.sendRequest(cachedRequest);
+          }
+          await pluginIsolate.waitForPendingRequests();
+        }
+      } finally {
+        _startingPlugins.remove(path)?.complete();
       }
-    } finally {
-      _startingPlugins.remove(path)?.complete();
-    }
+    });
   }
 
   /// Broadcast a request built from the given [params] to all of the plugins
@@ -509,46 +521,49 @@ class PluginManager {
   }
 
   /// Restart all currently running plugins.
-  Future<void> restartPlugins() async {
-    for (var plugin in _pluginMap.values.toList()) {
-      if (plugin.currentSession != null) {
-        //
-        // Capture needed state.
-        //
-        var contextRoots = plugin.contextRoots;
-        var path = plugin.pluginId;
-        //
-        // Stop the plugin.
-        //
-        await plugin.stop();
-        //
-        // Restart the plugin.
-        //
-        _pluginMap[path] = plugin;
-        var session = await plugin.start(_byteStorePath, _sdkPath);
-        unawaited(
-          session?.onDone.then((_) {
-            _pluginMap.remove(path);
-            _notificationManager.clearPluginStatus(plugin.pluginId);
-          }),
-        );
-        //
-        // Re-initialize the plugin.
-        //
-        plugin.addContextRoots(contextRoots);
-        var analysisSetSubscriptionsParams = _analysisSetSubscriptionsParams;
-        if (analysisSetSubscriptionsParams != null) {
-          plugin.sendRequest(analysisSetSubscriptionsParams);
-        }
-        if (_overlayState.isNotEmpty) {
-          plugin.sendRequest(AnalysisUpdateContentParams(_overlayState));
-        }
-        var analysisSetPriorityFilesParams = _analysisSetPriorityFilesParams;
-        if (analysisSetPriorityFilesParams != null) {
-          plugin.sendRequest(analysisSetPriorityFilesParams);
+  Future<void> restartPlugins() {
+    return _trackOperation(() async {
+      for (var plugin in _pluginMap.values.toList()) {
+        if (plugin.currentSession != null) {
+          //
+          // Capture needed state.
+          //
+          var contextRoots = plugin.contextRoots;
+          var path = plugin.pluginId;
+          //
+          // Stop the plugin.
+          //
+          await plugin.stop();
+          //
+          // Restart the plugin.
+          //
+          _pluginMap[path] = plugin;
+          var session = await plugin.start(_byteStorePath, _sdkPath);
+          unawaited(
+            session?.onDone.then((_) {
+              _pluginMap.remove(path);
+              _notificationManager.clearPluginStatus(plugin.pluginId);
+            }),
+          );
+          //
+          // Re-initialize the plugin.
+          //
+          plugin.addContextRoots(contextRoots);
+          var analysisSetSubscriptionsParams = _analysisSetSubscriptionsParams;
+          if (analysisSetSubscriptionsParams != null) {
+            plugin.sendRequest(analysisSetSubscriptionsParams);
+          }
+          if (_overlayState.isNotEmpty) {
+            plugin.sendRequest(AnalysisUpdateContentParams(_overlayState));
+          }
+          var analysisSetPriorityFilesParams = _analysisSetPriorityFilesParams;
+          if (analysisSetPriorityFilesParams != null) {
+            plugin.sendRequest(analysisSetPriorityFilesParams);
+          }
+          await plugin.waitForPendingRequests();
         }
       }
-    }
+    });
   }
 
   /// Sends a request based on the given [params] to existing _new_ (not legacy)
@@ -559,10 +574,15 @@ class PluginManager {
   void setAnalysisSetAnalysisRootsParams(
     AnalysisSetAnalysisRootsParams params,
   ) {
-    for (var isolate in newPluginIsolates) {
-      isolate.setAnalysisRoots(params);
-    }
     _analysisSetAnalysisRootsParams = params;
+    for (var isolate in newPluginIsolates) {
+      unawaited(
+        _trackOperation(() {
+          isolate.setAnalysisRoots(params);
+          return isolate.waitForPendingRequests();
+        }),
+      );
+    }
   }
 
   /// Sends a request based on the given [params] to existing plugins to set the
@@ -645,6 +665,27 @@ class PluginManager {
         }
       }),
     );
+  }
+
+  /// Completes [initializedCompleter] if no plugin startup or
+  /// root-configuration operations are pending and initialization has not yet
+  /// been completed.
+  ///
+  /// Returns whether [initializedCompleter] was completed by this call.
+  bool tryCompleteInitialization() {
+    if (hasPendingPlugins || initializedCompleter.isCompleted) {
+      return false;
+    }
+    initializedCompleter.complete();
+    return true;
+  }
+
+  /// Waits until all in-flight plugin startup and root-configuration
+  /// operations have completed.
+  Future<void> waitForPendingPlugins() async {
+    while (_pendingOperations.isNotEmpty) {
+      await Future.wait(_pendingOperations.toList());
+    }
   }
 
   /// Compiles [entrypoint] to an AOT snapshot and records timing to the
@@ -1069,6 +1110,18 @@ class PluginManager {
     );
 
     return result;
+  }
+
+  Future<void> _trackOperation(Future<void> Function() operation) async {
+    var completer = Completer<void>();
+    _pendingOperations.add(completer.future);
+    try {
+      await operation();
+    } finally {
+      _pendingOperations.remove(completer.future);
+      tryCompleteInitialization();
+      completer.complete();
+    }
   }
 
   /// Returns a hex-encoded MD5 signature of the given file [path], and the

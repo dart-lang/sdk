@@ -269,7 +269,13 @@ class TestPluginIsolate implements PluginIsolate {
   }
 
   @override
+  void setAnalysisRoots(plugin.AnalysisSetAnalysisRootsParams params) {}
+
+  @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> waitForPendingRequests() async {}
 }
 
 /// A plugin manager that simulates broadcasting requests to plugins by
@@ -301,6 +307,9 @@ class TestPluginManager(final ResourceProvider resourceProvider)
 
   @override
   final SessionLogger sessionListener = SessionLogger();
+
+  @override
+  bool get hasPendingPlugins => false;
 
   @override
   List<PluginIsolate> get legacyPluginIsolates =>
@@ -407,4 +416,16 @@ class TestPluginManager(final ResourceProvider resourceProvider)
   }) {
     analysisUpdateContentParams = params;
   }
+
+  @override
+  bool tryCompleteInitialization() {
+    if (hasPendingPlugins || initializedCompleter.isCompleted) {
+      return false;
+    }
+    initializedCompleter.complete();
+    return true;
+  }
+
+  @override
+  Future<void> waitForPendingPlugins() async {}
 }

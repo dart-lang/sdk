@@ -72,6 +72,10 @@ class PluginWatcher implements DriverWatcher {
 
   final Set<String> _notifiedUnseenDirectories = {};
 
+  bool _hasAddedPlugins = false;
+
+  bool _scheduledInitializationCheck = false;
+
   /// Initialize a newly created plugin watcher.
   new(
     this.resourceProvider,
@@ -95,10 +99,7 @@ class PluginWatcher implements DriverWatcher {
     }
 
     if (_pluginsAreEnabled == false) {
-      // Call the plugin manager "initialized."
-      if (!manager.initializedCompleter.isCompleted) {
-        manager.initializedCompleter.complete();
-      }
+      _scheduleInitializationCheck();
       return;
     }
     var contextRoot = driver.analysisContext!.contextRoot;
@@ -120,11 +121,7 @@ class PluginWatcher implements DriverWatcher {
     // plugins are specified in analysis options.
     if (!hasPlugins || !_addPlugins(driver)) {
       manager.contextRootsWithNoPlugins.add(contextRoot.root.path);
-
-      // Call the plugin manager "initialized."
-      if (!manager.initializedCompleter.isCompleted) {
-        manager.initializedCompleter.complete();
-      }
+      _scheduleInitializationCheck();
       return;
     }
   }
@@ -169,6 +166,7 @@ class PluginWatcher implements DriverWatcher {
       // TODO(brianwilkerson): Do we need to wait for the plugin to be added?
       // If we don't, then tests don't have any way to know when to expect
       // that the list of plugins has been updated.
+      _hasAddedPlugins = true;
       manager.addPluginToContextRoot(
         contextRoot,
         pluginPath,
@@ -318,6 +316,7 @@ class PluginWatcher implements DriverWatcher {
         groupProtocolConfigurations[dirPath] = pluginMap;
       }
 
+      _hasAddedPlugins = true;
       unawaited(
         manager.addPluginToContextRoot(
           contextRoot,
@@ -577,6 +576,23 @@ class PluginWatcher implements DriverWatcher {
       return null;
     }
     return (packageRoot: packageRoot, pluginPath: pluginPath);
+  }
+
+  /// Schedules a microtask to mark [manager] as initialized if no plugins are
+  /// pending or running after all drivers in the current synchronous context
+  /// build have been added.
+  void _scheduleInitializationCheck() {
+    if (_scheduledInitializationCheck ||
+        manager.initializedCompleter.isCompleted) {
+      return;
+    }
+    _scheduledInitializationCheck = true;
+    scheduleMicrotask(() {
+      _scheduledInitializationCheck = false;
+      if (!_hasAddedPlugins) {
+        manager.tryCompleteInitialization();
+      }
+    });
   }
 
   static String untrustedPluginsMessage(String dirPath) =>
