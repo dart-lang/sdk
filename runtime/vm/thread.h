@@ -758,9 +758,12 @@ class Thread : public ThreadState, public IntrusiveDListEntry<Thread> {
   uword top() const { return top_.load(std::memory_order_relaxed); }
   uword end() const { return end_; }
   uword true_end() const { return true_end_; }
+  intptr_t marking_debt() const { return marking_debt_; }
   void set_top(uword top) { top_.store(top, std::memory_order_relaxed); }
   void set_end(uword end) { end_ = end; }
   void set_true_end(uword true_end) { true_end_ = true_end; }
+  void set_marking_debt(intptr_t value) { marking_debt_ = value; }
+
   static intptr_t top_offset() { return OFFSET_OF(Thread, top_); }
   static intptr_t end_offset() { return OFFSET_OF(Thread, end_); }
 
@@ -1549,6 +1552,12 @@ class Thread : public ThreadState, public IntrusiveDListEntry<Thread> {
   // DART_PRECOMPILED_RUNTIME.
 
   uword true_end_ = 0;
+  // Roughly the amount allocated from new space since the last time this thread
+  // did a marking assist. Can become negative because the tracking is coarse
+  // grained to charging the whole TLAB when picking up the TLAB and crediting
+  // the leftover when letting it go, and the debt might be paid between these
+  // two steps.
+  intptr_t marking_debt_ = 0;
   mutable Monitor thread_lock_;
   ApiLocalScope* api_reusable_scope_ = nullptr;
   std::atomic<TaskKind> task_kind_ = kUnknownTask;

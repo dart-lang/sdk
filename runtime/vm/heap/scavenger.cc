@@ -760,24 +760,13 @@ SemiSpace::~SemiSpace() {
   }
 }
 
-Page* SemiSpace::TryAllocatePageLocked(bool link) {
-  if (capacity_in_words_ >= gc_threshold_in_words_) {
-    return nullptr;  // Full.
+void SemiSpace::AddLocked(Page* page) {
+  if (head_ == nullptr) {
+    head_ = tail_ = page;
+  } else {
+    tail_->set_next(page);
+    tail_ = page;
   }
-  Page* page = Page::Allocate(cage_, Page::kPageSize, Page::kNew);
-  if (page == nullptr) {
-    return nullptr;  // Out of memory;
-  }
-  capacity_in_words_ += Page::kPageSizeInWords;
-  if (link) {
-    if (head_ == nullptr) {
-      head_ = tail_ = page;
-    } else {
-      tail_->set_next(page);
-      tail_ = page;
-    }
-  }
-  return page;
 }
 
 bool SemiSpace::Contains(uword addr) const {
@@ -1818,9 +1807,11 @@ void Scavenger::AddRegionsToObjectSet(ObjectSet* set) const {
   }
 }
 
-void Scavenger::TryAllocateNewTLAB(Thread* thread,
-                                   intptr_t min_size,
-                                   bool can_safepoint) {
+const intptr_t kMarkingAssistThreshold = 256 * KB;
+
+void Scavenger::RefillTLAB(Thread* thread,
+                           intptr_t min_size,
+                           bool can_safepoint) {
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
   // Find the remaining space available in the TLAB before abandoning it so we
   // can reset the heap sampling offset in the new TLAB.
@@ -1834,21 +1825,77 @@ void Scavenger::TryAllocateNewTLAB(Thread* thread,
   }
 #endif
 
-  intptr_t allocated = AbandonRemainingTLAB(thread);
   if (can_safepoint && !thread->force_growth()) {
     ASSERT(thread->no_safepoint_scope_depth() == 0);
-    heap_->CheckConcurrentMarking(thread, GCReason::kNewSpace, allocated);
+    intptr_t debt = thread->marking_debt();
+    if (debt >= kMarkingAssistThreshold) {
+      thread->set_marking_debt(0);
+    } else {
+      debt = 0;
+    }
+    heap_->CheckConcurrentMarking(thread, GCReason::kNewSpace, debt);
   }
 
-  MutexLocker ml(&space_lock_);
-  to_->TryAllocateNewTLABLocked(thread, min_size);
+  to_->RefillTLAB(thread, min_size, &space_lock_);
 
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
   thread->heap_sampler().HandleNewTLAB(remaining, is_first_tlab);
 #endif
 }
 
-void SemiSpace::TryAllocateNewTLABLocked(Thread* thread, intptr_t alloc_size) {
+void SemiSpace::RefillTLAB(Thread* thread,
+                           intptr_t min_size,
+                           Mutex* space_lock) {
+  {
+    MutexLocker ml(space_lock);
+    if (thread->top() != 0) {
+      AbandonRemainingTLABLocked(thread);
+    }
+    if (RefillTLABFromFreeListLocked(thread, min_size)) {
+      return;
+    }
+    if (!TryReservePageLocked()) {
+      return;
+    }
+  }
+
+  // This might be expensive, bringing in a whole 2MB superpage. Don't hold lock
+  // so other mutators might be able to do this in parallel.
+  Page* page = Page::Allocate(cage_, Page::kPageSize, Page::kNew);
+
+  {
+    MutexLocker ml(space_lock);
+    if (page == nullptr) [[unlikely]] {
+      // Out of memory.
+      UnreservePageLocked();
+      return;
+    }
+
+    AddLocked(page);
+
+    uword top, page_end;
+    page->AllocateAll(&top, &page_end);
+    intptr_t current_size = page_end - top;
+
+    intptr_t alloc_size = min_size;
+    ASSERT(alloc_size <= current_size);
+    if (alloc_size < Scavenger::kTlabSize) {
+      alloc_size = Utils::Minimum(current_size, Scavenger::kTlabSize);
+    }
+    ASSERT(alloc_size <= current_size);
+
+    uword end = top + alloc_size;
+    thread->set_top(top);
+    thread->set_end(end);
+    thread->set_true_end(end);
+    thread->set_marking_debt(thread->marking_debt() + alloc_size);
+
+    AddFreeLocked(end, current_size - alloc_size);
+  }
+}
+
+bool SemiSpace::RefillTLABFromFreeListLocked(Thread* thread,
+                                             intptr_t alloc_size) {
   FreeListElement* previous = nullptr;
   FreeListElement* current = free_;
   while (current != nullptr) {
@@ -1873,38 +1920,19 @@ void SemiSpace::TryAllocateNewTLABLocked(Thread* thread, intptr_t alloc_size) {
       thread->set_top(top);
       thread->set_end(end);
       thread->set_true_end(end);
+      thread->set_marking_debt(thread->marking_debt() + alloc_size);
 
       AddFreeLocked(end, current_size - alloc_size);
-      return;
+      return true;
     }
 
     previous = current;
     current = next;
   }
-
-  Page* page = TryAllocatePageLocked(true);
-  if (page == nullptr) {
-    return;
-  }
-
-  uword top, page_end;
-  page->AllocateAll(&top, &page_end);
-  intptr_t current_size = page_end - top;
-  ASSERT(alloc_size <= current_size);
-  if (alloc_size < Scavenger::kTlabSize) {
-    alloc_size = Utils::Minimum(current_size, Scavenger::kTlabSize);
-  }
-  ASSERT(alloc_size <= current_size);
-
-  uword end = top + alloc_size;
-  thread->set_top(top);
-  thread->set_end(end);
-  thread->set_true_end(end);
-
-  AddFreeLocked(end, current_size - alloc_size);
+  return false;
 }
 
-intptr_t SemiSpace::AbandonRemainingTLABLocked(Thread* thread) {
+void SemiSpace::AbandonRemainingTLABLocked(Thread* thread) {
   uword top = thread->top();
   uword end = thread->true_end();
   ASSERT(top != 0);
@@ -1915,10 +1943,9 @@ intptr_t SemiSpace::AbandonRemainingTLABLocked(Thread* thread) {
   thread->set_top(0);
   thread->set_end(0);
   thread->set_true_end(0);
-  AddFreeLocked(top, end - top);
-
-  // Wrong. Need to remember starting top.
-  return Utils::Maximum((uword)0, Scavenger::kTlabSize - (end - top));
+  intptr_t leftover_size = end - top;
+  thread->set_marking_debt(thread->marking_debt() - leftover_size);
+  AddFreeLocked(top, leftover_size);
 }
 
 void SemiSpace::AddFreeLocked(uword start, intptr_t size) {
@@ -1951,20 +1978,23 @@ void Scavenger::AbandonRemainingTLABForDebugging(Thread* thread) {
   AbandonRemainingTLAB(thread);
 }
 
-intptr_t Scavenger::AbandonRemainingTLAB(Thread* thread) {
-  if (thread->top() == 0) return 0;
+void Scavenger::AbandonRemainingTLAB(Thread* thread) {
+  if (thread->top() == 0) return;
 
   MutexLocker ml(&space_lock_);
-  return to_->AbandonRemainingTLABLocked(thread);
+  to_->AbandonRemainingTLABLocked(thread);
 }
 
 uword ScavengerVisitor::TryAllocateCopySlow(intptr_t size) {
-  Page* page;
-  {
-    MutexLocker ml(&scavenger_->space_lock_);
-    page = scavenger_->to_->TryAllocatePageLocked(false);
+  if (!scavenger_->to_->TryReservePageUnlocked()) {
+    return 0;  // Out of memory.
   }
+
+  Page* page =
+      Page::Allocate(scavenger_->heap_->cage(), Page::kPageSize, Page::kNew);
   if (page == nullptr) {
+    // Out of memory.
+    scavenger_->to_->UnreservePageUnlocked();
     return 0;
   }
 
