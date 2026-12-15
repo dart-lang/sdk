@@ -1030,6 +1030,42 @@ ForStatement
 ''');
   }
 
+  test_sync_metadata_readsLoopVariable_inLocalFunction() async {
+    // The pre-pass moves the read of `x` in the metadata into the loop, along
+    // with the declaration of `x`, but flow analysis sees it outside the loop.
+    // This used to make the pre-pass checker report a mismatch.
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f() {
+  void g() {
+    for (@C(x) var x in [1]) {}
+//          ^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+  }
+  g();
+}
+''');
+  }
+
+  test_sync_metadata_readsLoopVariable_inWhile() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f(bool b) {
+  while (b) {
+    for (@C(x) var x in [1]) {}
+//          ^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+  }
+}
+''');
+  }
+
   test_sync_metadata_write_closureBeforeLoop() async {
     // The pre-pass must visit the metadata of the loop variable before the
     // iterable, as `ForResolver` resolves it.
@@ -1079,6 +1115,24 @@ void f(List<int> list) {
 //        ^^^^^^^
 // [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
     y;
+  }
+}
+''');
+  }
+
+  test_sync_metadata_writesLoopVariable_inWhile() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C(Object? o);
+}
+
+void f(bool b) {
+  while (b) {
+    for (@C(x = 1) var x in [1]) {}
+//          ^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+//                     ^
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
   }
 }
 ''');

@@ -15266,6 +15266,483 @@ main() {
     );
   });
 
+  group('Per-node pre-pass sets match the visit order:', () {
+    // These tests check that the pre-pass checker (which is active when
+    // assertions are enabled) agrees with the pre-traversal about the sets of
+    // variables read, written, captured, and declared in each node, for each
+    // kind of node that flow analysis looks up. They pass if no exception is
+    // thrown.
+
+    test('do loop', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        do_([
+          declare(y, type: 'int?', initializer: x),
+          x.write(y),
+          localFunction([x.write(expr('int?'))]),
+        ], x.eq(nullLiteral)),
+      ]);
+    });
+
+    test('for loop', () {
+      var x = Var('x');
+      var i = Var('i');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        for_(
+          declare(i, type: 'int', initializer: expr('int')),
+          i.eq(x),
+          i.write(expr('int')),
+          [declare(y, type: 'int?', initializer: x), x.write(y)],
+        ),
+      ]);
+    });
+
+    test('while loop', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        while_(x.eq(nullLiteral), [
+          declare(y, type: 'int?', initializer: x),
+          localFunction([y.write(expr('int?')), x.write(expr('int?'))]),
+        ]),
+      ]);
+    });
+
+    test('for-in loop with a declared variable', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        forEachWithVariableDecl(y, expr('List<int?>'), [x.write(y)]),
+      ]);
+    });
+
+    test('for-in loop with an identifier', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        declare(y, type: 'int?', initializer: expr('int?')),
+        forEachWithVariableSet(y, expr('List<int?>'), [x.write(y)]),
+      ]);
+    });
+
+    test('pattern for-in loop', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        patternForIn(y.pattern(), expr('List<int?>'), [
+          x.write(y),
+          localFunction([y.write(expr('int?'))]),
+        ]),
+      ]);
+    });
+
+    test('pattern for-in loop, with closure-creation-order', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.enableClosureCreationOrder();
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        patternForIn(y.pattern(), expr('List<int?>'), [
+          x.write(y),
+          localFunction([y.write(expr('int?'))]),
+        ]),
+      ]);
+    });
+
+    test('switch statement without labels, in a loop', () {
+      // The pre-traversals track every switch statement, so its node is
+      // checked even though flow analysis doesn't use its info.
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        while_(x.eq(nullLiteral), [
+          switch_(expr('Object'), [
+            y.pattern(type: 'int').then([x.write(y)]),
+            default_.then([break_()]),
+          ]),
+        ]),
+      ]);
+    });
+
+    test('switch statement with labels', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        switch_(expr('int'), [
+          intLiteral(0).pattern.then([break_()]),
+          switchStatementMember(
+            [intLiteral(1).pattern],
+            [declare(y, type: 'int?', initializer: x), x.write(y)],
+            hasLabels: true,
+          ),
+        ]),
+      ]);
+    });
+
+    test('switch expression in a loop', () {
+      // Switch expressions don't have nodes in the pre-traversals.
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'Object?', initializer: expr('Object?')),
+        while_(x.eq(nullLiteral), [
+          switchExpr(expr('Object'), [
+            y.pattern(type: 'int').thenExpr(x.write(y)),
+            wildcard().thenExpr(expr('int')),
+          ]),
+        ]),
+      ]);
+    });
+
+    test('try/catch statement in a loop', () {
+      var x = Var('x');
+      var e = Var('e');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        while_(x.eq(nullLiteral), [
+          try_([x.write(expr('int?'))]).catch_(
+            exception: e,
+            body: [
+              declare(y, type: 'Object', initializer: e),
+              x.write(expr('int?')),
+            ],
+          ),
+        ]),
+      ]);
+    });
+
+    test('try/finally statement', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        try_([declare(y, type: 'int?', initializer: x), x.write(y)])
+            .finally_([x.write(expr('int?'))]),
+      ]);
+    });
+
+    test('try/catch/finally statement', () {
+      var x = Var('x');
+      var e = Var('e');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        try_([x.write(expr('int?'))])
+            .catch_(exception: e, body: [x.write(expr('int?'))])
+            .finally_([x.write(expr('int?'))]),
+      ]);
+    });
+
+    test('try/catch statement directly inside a try/finally statement', () {
+      // The calls to `tryFinallyStatement_bodyBegin` and
+      // `tryCatchStatement_bodyBegin` are consecutive, just like for a
+      // try/catch/finally statement.
+      var x = Var('x');
+      var e = Var('e');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        try_([
+          try_([x.write(expr('int?'))])
+              .catch_(exception: e, body: [x.write(expr('int?'))]),
+        ]).finally_([x.write(expr('int?'))]),
+      ]);
+    });
+
+    test('late variable initializer', () {
+      var x = Var('x');
+      var y = Var('y');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        declare(y, type: 'int?', isLate: true, initializer: x.write(x)),
+      ]);
+    });
+
+    test('checker reports a missing read', () {
+      // This test deliberately misuses flow analysis, to check that the
+      // checker reports a read that the pre-traversal didn't record.
+      var x = Var('x');
+      expect(
+        () => h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          while_(expr('bool'), [prePassSkip(x)]),
+        ]),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('read disagrees with flow analysis for the node'),
+              contains('anywhere.read disagrees with flow analysis'),
+              contains('missing (unsound): var x'),
+            ),
+          ),
+        ),
+      );
+    }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+    test('checker reports an extra write', () {
+      // This test deliberately misuses flow analysis, to check that the
+      // checker reports a write that the pre-traversal recorded but flow
+      // analysis didn't visit.
+      var x = Var('x');
+      expect(
+        () => h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          while_(expr('bool'), [flowSkip(x.write(expr('int?')))]),
+        ]),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('written disagrees with flow analysis for the node'),
+              contains('extra (imprecise): var x'),
+            ),
+          ),
+        ),
+      );
+    }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+    test('checker reports an extra capture', () {
+      // This test deliberately misuses flow analysis, to check that the
+      // checker reports a captured write that the pre-traversal recorded but
+      // flow analysis didn't visit.
+      var x = Var('x');
+      expect(
+        () => h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          flowSkip(localFunction([x.write(expr('int?'))])),
+        ]),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('anywhere.captured disagrees with flow analysis'),
+              contains('extra (imprecise): var x'),
+            ),
+          ),
+        ),
+      );
+    }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+    test('checker reports a missing captured read', () {
+      // This test deliberately misuses flow analysis, to check that the
+      // checker reports a read inside a closure that the pre-traversal didn't
+      // record.
+      var x = Var('x');
+      expect(
+        () => h.run([
+          declare(x, type: 'int?', initializer: expr('int?')),
+          localFunction([prePassSkip(x)]),
+        ]),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('anywhere.readCaptured disagrees with flow analysis'),
+              contains('missing (unsound): var x'),
+            ),
+          ),
+        ),
+      );
+    }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+    test('checker ignores reads of `this` variables', () {
+      // Flow analysis visits reads of a variable representing `this` as `this`
+      // expressions rather than as variable reads (see
+      // `FlowAnalysisPrePass.declare`). This test simulates that by hiding the
+      // reads from flow analysis, and checks that the checker doesn't report
+      // them, either inside or outside a closure.
+      var x = Var('x');
+      h.run([
+        declare(
+          x,
+          type: 'Object',
+          initializer: expr('Object'),
+          isThisVariable: true,
+        ),
+        flowSkip(x),
+        localFunction([flowSkip(x)]),
+      ]);
+    });
+
+    group('checker compares the node for:', () {
+      // These tests deliberately misuse flow analysis, by hiding a read inside
+      // each kind of node from the pre-traversal. They check that the checker
+      // reports the disagreement for the node itself (and not just for
+      // `anywhere`), which ensures that flow analysis tells the checker about
+      // each kind of node.
+      void checkNodeIsCompared(
+        List<ProtoStatement> Function(Var x) statements, {
+        bool closureCreationOrder = false,
+      }) {
+        var x = Var('x');
+        if (closureCreationOrder) h.enableClosureCreationOrder();
+        expect(
+          () => h.run([
+            declare(x, type: 'int?', initializer: expr('int?')),
+            ...statements(x),
+          ]),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('read disagrees with flow analysis for the node'),
+                contains('missing (unsound): var x'),
+              ),
+            ),
+          ),
+        );
+      }
+
+      test('do loop', () {
+        checkNodeIsCompared(
+          (x) => [
+            do_([prePassSkip(x)], expr('bool')),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('for loop', () {
+        checkNodeIsCompared(
+          (x) => [
+            for_(null, expr('bool'), null, [prePassSkip(x)]),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('for-in loop', () {
+        var y = Var('y');
+        checkNodeIsCompared(
+          (x) => [
+            forEachWithVariableDecl(y, expr('List<int>'), [prePassSkip(x)]),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('pattern for-in loop', () {
+        var y = Var('y');
+        checkNodeIsCompared(
+          (x) => [
+            patternForIn(y.pattern(), expr('List<int>'), [prePassSkip(x)]),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('pattern for-in loop, with closure-creation-order', () {
+        var y = Var('y');
+        checkNodeIsCompared(
+          (x) => [
+            patternForIn(y.pattern(), expr('List<int>'), [prePassSkip(x)]),
+          ],
+          closureCreationOrder: true,
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('switch statement', () {
+        checkNodeIsCompared(
+          (x) => [
+            switch_(expr('int'), [
+              intLiteral(0).pattern.then([prePassSkip(x)]),
+            ]),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('try/catch statement', () {
+        var e = Var('e');
+        checkNodeIsCompared(
+          (x) => [
+            try_([prePassSkip(x)]).catch_(exception: e, body: []),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('try/finally statement', () {
+        checkNodeIsCompared(
+          (x) => [
+            try_([prePassSkip(x)]).finally_([]),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('try/catch/finally statement, in the catch clause', () {
+        var e = Var('e');
+        checkNodeIsCompared(
+          (x) => [
+            try_([]).catch_(exception: e, body: [prePassSkip(x)]).finally_([]),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('local function', () {
+        checkNodeIsCompared(
+          (x) => [
+            localFunction([prePassSkip(x)]),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+
+      test('late variable initializer', () {
+        var y = Var('y');
+        checkNodeIsCompared(
+          (x) => [
+            declare(y, type: 'int?', isLate: true, initializer: prePassSkip(x)),
+          ],
+        );
+      }, skip: _isPrePassCheckerActive ? false : 'The checker is inactive');
+    });
+
+    test('checker ignores a missing read in code with errors', () {
+      // Error recovery can cause flow analysis to visit code that the
+      // pre-traversal skipped, so if the pre-traversal has been told that the
+      // code has errors, the disagreement isn't reported.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        while_(expr('bool'), [prePassSkip(x, hasErrors: true)]),
+      ]);
+    });
+
+    test('checker ignores an extra write in code with errors', () {
+      // Error recovery can cause flow analysis to skip code that the
+      // pre-traversal visited, so if the pre-traversal has been told that the
+      // code has errors, the disagreement isn't reported.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        while_(expr('bool'), [
+          flowSkip(x.write(expr('int?')), hasErrors: true),
+        ]),
+      ]);
+    });
+
+    test('checker ignores an imprecise writtenAfter in code with errors', () {
+      // Error recovery can cause flow analysis to skip a write after a closure
+      // that the pre-traversal visited, so if the pre-traversal has been told
+      // that the code has errors, the disagreement isn't reported.
+      var x = Var('x');
+      h.run([
+        declare(x, type: 'int?', initializer: expr('int?')),
+        localFunction([]),
+        flowSkip(x.write(expr('int?')), hasErrors: true),
+      ]);
+    });
+  });
+
   group('Closure creation order:', () {
     test('write before closure: promoted when enabled', () {
       var x = Var('x');

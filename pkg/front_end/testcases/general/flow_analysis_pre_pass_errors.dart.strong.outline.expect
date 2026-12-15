@@ -1,0 +1,61 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:46:8: Error: Extension types can't declare instance fields
+// Try removing the field declaration or making it a static field
+//   int? b;
+//        ^
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:14:5: Error: 'topLevel' is already declared in this scope.
+// int topLevel = 0;
+//     ^^^^^^^^
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:13:5: Context: Previous declaration of 'topLevel'.
+// int topLevel = 0;
+//     ^^^^^^^^
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:24:8: Error: 'field' is already declared in this scope.
+//   int? field;
+//        ^^^^^
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:23:8: Context: Previous declaration of 'field'.
+//   int? field;
+//        ^^^^^
+//
+import self as self;
+import "dart:core" as core;
+
+class C extends core::Object {
+  field core::int? field;
+  constructor •(core::int y) → self::C
+    ;
+  constructor initializingFormal(initializing-formal core::int? field) → self::C
+    ;
+  method assignField(core::int y) → void
+    ;
+  method writeAfterClosure(core::int y) → void
+    ;
+}
+extension type ET(core::int a) {
+  abstract extension-type-member representation-field get a() → core::int;
+  get b = self::ET|get#b;
+  set b = self::ET|set#b;
+  constructor • = self::ET|constructor#;
+  constructor tearoff • = self::ET|constructor#_#new#tearOff;
+  constructor named = self::ET|constructor#named;
+  constructor tearoff named = self::ET|constructor#_#named#tearOff;
+}
+static field core::int topLevel;
+static method assignTopLevel(core::int y) → void
+  ;
+static extension-type-member method ET|constructor#(initializing-formal core::int a) → self::ET% /* erasure=core::int, declared=! */
+  ;
+static extension-type-member synthetic method ET|constructor#_#new#tearOff(core::int a) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#(a);
+static abstract extension-type-member method ET|get#b(lowered core::int #this) → core::int?;
+static abstract extension-type-member method ET|set#b(lowered core::int #this, synthesized core::int? #externalFieldValue) → void;
+static extension-type-member method ET|constructor#named(initializing-formal core::int a, initializing-formal core::int? b) → self::ET% /* erasure=core::int, declared=! */
+  ;
+static extension-type-member synthetic method ET|constructor#_#named#tearOff(core::int a, core::int? b) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#named(a, b);
+static method main() → dynamic
+  ;

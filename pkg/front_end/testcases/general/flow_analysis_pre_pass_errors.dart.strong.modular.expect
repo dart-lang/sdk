@@ -1,0 +1,90 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:46:8: Error: Extension types can't declare instance fields
+// Try removing the field declaration or making it a static field
+//   int? b;
+//        ^
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:14:5: Error: 'topLevel' is already declared in this scope.
+// int topLevel = 0;
+//     ^^^^^^^^
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:13:5: Context: Previous declaration of 'topLevel'.
+// int topLevel = 0;
+//     ^^^^^^^^
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:24:8: Error: 'field' is already declared in this scope.
+//   int? field;
+//        ^^^^^
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:23:8: Context: Previous declaration of 'field'.
+//   int? field;
+//        ^^^^^
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:37:13: Error: A value of type 'String' can't be assigned to a variable of type 'int'.
+//     int z = '';
+//             ^
+//
+import self as self;
+import "dart:core" as core;
+
+class C extends core::Object {
+  field core::int? field;
+  constructor •(core::int y) → self::C
+    : self::C::field = null, invalid-initializer "pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:30:14: Error: Can't use 'field' because it is declared more than once.
+  C(int y) : field = y {}
+             ^^^^^" {}
+  constructor initializingFormal(initializing-formal core::int? field) → self::C
+    : invalid-initializer "pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:32:29: Error: Can't use 'field' because it is declared more than once.
+  C.initializingFormal(this.field) {}
+                            ^^^^^" {}
+  method assignField(core::int y) → void {
+    invalid-expression "pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:27:5: Error: Can't use 'field' because it is declared more than once.
+    field = y;
+    ^^^^^";
+  }
+  method writeAfterClosure(core::int y) → void {
+    core::int z = invalid-expression "pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:37:13: Error: A value of type 'String' can't be assigned to a variable of type 'int'.
+    int z = '';
+            ^" in "" as{TypeError} core::int;
+    () → core::int => y;
+    invalid-expression "pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:39:5: Error: Can't use 'field' because it is declared more than once.
+    field = (y = 1);
+    ^^^^^";
+  }
+}
+extension type ET(core::int a) {
+  abstract extension-type-member representation-field get a() → core::int;
+  get b = self::ET|get#b;
+  set b = self::ET|set#b;
+  constructor • = self::ET|constructor#;
+  constructor tearoff • = self::ET|constructor#_#new#tearOff;
+  constructor named = self::ET|constructor#named;
+  constructor tearoff named = self::ET|constructor#_#named#tearOff;
+}
+static field core::int topLevel = 0;
+static method assignTopLevel(core::int y) → void {
+  invalid-expression "pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:17:3: Error: Can't use 'topLevel' because it is declared more than once.
+  topLevel = y;
+  ^^^^^^^^";
+}
+static extension-type-member method ET|constructor#(initializing-formal core::int a) → self::ET% /* erasure=core::int, declared=! */ {
+  lowered final self::ET% /* erasure=core::int, declared=! */ #this = a;
+  return #this;
+}
+static extension-type-member synthetic method ET|constructor#_#new#tearOff(core::int a) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#(a);
+static abstract extension-type-member method ET|get#b(lowered core::int #this) → core::int?;
+static abstract extension-type-member method ET|set#b(lowered core::int #this, synthesized core::int? #externalFieldValue) → void;
+static extension-type-member method ET|constructor#named(initializing-formal core::int a, initializing-formal core::int? b) → self::ET% /* erasure=core::int, declared=! */ {
+  lowered final self::ET% /* erasure=core::int, declared=! */ #this = a;
+  invalid-expression "pkg/front_end/testcases/general/flow_analysis_pre_pass_errors.dart:46:8: Error: Extension types can't declare instance fields
+Try removing the field declaration or making it a static field
+  int? b;
+       ^";
+  {}
+  return #this;
+}
+static extension-type-member synthetic method ET|constructor#_#named#tearOff(core::int a, core::int? b) → self::ET% /* erasure=core::int, declared=! */
+  return self::ET|constructor#named(a, b);
+static method main() → dynamic {}

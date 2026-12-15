@@ -1,0 +1,31 @@
+library;
+import self as self;
+import "flow_analysis_pre_pass_errors_cross_file_lib.dart" as flo;
+
+import "org-dartlang-testcase:///flow_analysis_pre_pass_errors_cross_file_lib.dart";
+
+class B extends flo::A {
+  constructor •(super-initializing-formal invalid-type x) → self::B
+    ;
+}
+static method main() → dynamic
+  ;
+
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors_cross_file_lib.dart:7:3: Error: 'A' is already declared in this scope.
+//   A(int x);
+//   ^
+// pkg/front_end/testcases/general/flow_analysis_pre_pass_errors_cross_file_lib.dart:6:3: Context: Previous declaration of 'A'.
+//   A(int x);
+//   ^
+//
+import self as flo;
+import "dart:core" as core;
+
+class A extends core::Object {
+  constructor •(core::int x) → flo::A
+    ;
+}
