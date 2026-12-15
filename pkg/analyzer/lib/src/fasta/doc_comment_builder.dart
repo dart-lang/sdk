@@ -10,7 +10,7 @@ import 'package:_fe_analyzer_shared/src/parser/util.dart'
     show isLetter, isLetterOrDigit, isWhitespace, optional;
 import 'package:_fe_analyzer_shared/src/scanner/scanner.dart';
 import 'package:_fe_analyzer_shared/src/scanner/token.dart'
-    show SimpleToken, StringToken;
+    show BeginToken, SimpleToken, StringToken;
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/doc_comment.dart';
 import 'package:analyzer/dart/ast/token.dart' show Token, TokenType;
@@ -644,15 +644,31 @@ final class DocCommentBuilder {
       isTypeArgument: false,
       isSynthetic: isSynthetic,
     );
-    if (body == null || !body.next.isEof) {
+    if (body == null) {
       return null;
     }
 
-    // Adjust the token offsets to match the enclosing comment token.
     var reference = body.reference;
+    var leftParenthesis = body.next;
+    if (!leftParenthesis.isEof) {
+      var rightParenthesis = _rightParenthesisAfterReference(
+        reference,
+        leftParenthesis,
+      );
+      if (rightParenthesis == null) {
+        return null;
+      }
+      reference.parentheses = CommentReferenceParenthesesImpl(
+        left: leftParenthesis,
+        right: rightParenthesis,
+      );
+    }
+
+    // Adjust the token offsets to match the enclosing comment token.
     for (var token = reference.beginToken; !token.isEof; token = token.next!) {
       token.offset += offset;
     }
+
     return reference;
   }
 
@@ -897,6 +913,37 @@ final class DocCommentBuilder {
   /// Push [docDirective] onto the current block doc directive.
   void _pushDocDirective(DocDirective docDirective) =>
       _blockDocDirectiveBuilderStack.last.push(docDirective);
+
+  /// Returns the `)` of the parentheses that start at [token], after the
+  /// parsed [reference], and end the text of the comment reference, such as
+  /// `()` in `[foo()]` or `(int max)` in `[nextInt(int max)]`; or `null` if
+  /// there are no such parentheses.
+  ///
+  /// The tokens between the parentheses are not parsed. The parentheses must
+  /// follow a name, its type arguments, or an operator, not a `?`, as in
+  /// `[int?()]`.
+  Token? _rightParenthesisAfterReference(
+    CommentReferenceImpl reference,
+    Token token,
+  ) {
+    if (!optional('(', token)) {
+      return null;
+    }
+
+    // A `?` makes the reference a nullable type, as in `[int?()]`, and a type
+    // followed by parentheses is not call syntax for any declaration. So this
+    // is not a reference.
+    if (reference.question != null) {
+      return null;
+    }
+
+    // The text was scanned without errors, so each `(` has its `)`.
+    var rightParenthesis = (token as BeginToken).endGroup!;
+    if (!rightParenthesis.next!.isEof) {
+      return null;
+    }
+    return rightParenthesis;
+  }
 
   /// Returns the `>` that closes type arguments in a comment reference, or
   /// `null` if [token] can't close them.
