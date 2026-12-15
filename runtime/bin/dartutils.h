@@ -155,6 +155,10 @@ class DartUtils {
   // Returns the string value of a Dart object. If the object is not
   // a string value an API error is propagated.
   static const char* GetStringValue(Dart_Handle str_obj);
+  // Returns the UTF-8 C string value of a Dart path String, or nullptr if the
+  // string contains an embedded null byte (U+0000). Propagates an API error if
+  // the object is not a String.
+  static const char* GetPathStringValue(Dart_Handle str_obj);
   // Returns the boolean value of a Dart object. If the object is not
   // a boolean value an API error is propagated.
   static bool GetBooleanValue(Dart_Handle bool_obj);
@@ -171,10 +175,17 @@ class DartUtils {
   // API error is propagated.
   static intptr_t GetNativeIntptrArgument(Dart_NativeArguments args,
                                           intptr_t index);
-  // Returns the string value of the argument at index. If the argument
-  // is not a string value an API error is propagated.
-  static const char* GetNativeStringArgument(Dart_NativeArguments args,
-                                             intptr_t index);
+  // Extracts the Dart String at argument position `index` from the native call
+  // arguments `args` and returns it as a Dart_ScopeAllocate'd UTF-8 C string,
+  // or nullptr if the string contains any null character (U+0000). Propagates
+  // an API error if the argument is not a String.
+  static const char* GetNativePathStringArgument(Dart_NativeArguments args,
+                                                 intptr_t index);
+  // Extracts the Uint8List at argument position `index` from the native call
+  // arguments `args` and returns a Dart_ScopeAllocate'd copy as a
+  // null-terminated C string. Returns nullptr if the buffer is invalid (empty,
+  // does not end with a trailing null byte, or contains an interior null byte).
+  // Propagates an API error if the argument is not a TypedData object.
   static const char* GetNativeTypedDataArgument(Dart_NativeArguments args,
                                                 intptr_t index);
   static Dart_Handle SetIntegerField(Dart_Handle handle,
@@ -215,6 +226,9 @@ class DartUtils {
   static Dart_Handle NewDartOSError();
   // Create a new Dart OSError object with the provided OS error.
   static Dart_Handle NewDartOSError(OSError* os_error);
+  // Create a new Dart OSError object indicating an embedded null byte
+  // in a path.
+  static Dart_Handle NewDartNullBytePathError();
   static Dart_Handle NewDartExceptionWithOSError(const char* library_url,
                                                  const char* exception_name,
                                                  const char* message,
@@ -341,6 +355,8 @@ class DartUtils {
   static constexpr const char* kHttpScheme = "http:";
   static constexpr const char* kVMLibURL = "dart:_vm";
   static constexpr const char* kVMServiceLibURL = "dart:vmservice";
+  static constexpr const char* kNullBytePathErrorMessage =
+      "Path contains null byte";
 
  private:
   static Dart_Handle SetWorkingDirectory();
@@ -435,6 +451,9 @@ class CObject {
   static CObject* NewOSError();
   // Create a new CObject array with the specified OS error.
   static CObject* NewOSError(OSError* os_error);
+  // Create a new CObject array with an OSError for an embedded null byte
+  // in a path.
+  static CObject* NewNullBytePathError();
 
  protected:
   CObject() : cobject_(nullptr) {}
@@ -626,6 +645,17 @@ class CObjectUint8Array : public CObject {
 
   intptr_t Length() const { return cobject_->value.as_typed_data.length; }
   const uint8_t* Buffer() const { return cobject_->value.as_typed_data.values; }
+
+  // Validates that this buffer is null-terminated and contains no interior
+  // null bytes, returning it as a C string or nullptr if invalid.
+  const char* AsValidPath() const {
+    const intptr_t len = Length();
+    const uint8_t* buf = Buffer();
+    if (len <= 0 || memchr(buf, '\0', len) != &buf[len - 1]) {
+      return nullptr;
+    }
+    return reinterpret_cast<const char*>(buf);
+  }
 
  private:
   DISALLOW_COPY_AND_ASSIGN(CObjectUint8Array);

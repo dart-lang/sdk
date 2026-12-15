@@ -202,6 +202,13 @@ of 3.15 or greater. For more details, see
   normalize UNC paths to `\\server\share\...` instead of
   `\\?\UNC\server\share\...` unless the input path had a `\\?\` prefix.
   For more details, see SDK issue [#63916][].
+- File system operations, `Process` APIs, and Unix domain socket operations now
+  reject paths, arguments, environment entries, and addresses containing
+  embedded `NUL` (`0x00`) bytes instead of truncating them at the first `NUL`
+  byte. Existence and type queries (such as `File.exists`,
+  `FileSystemEntity.type`, and `FileStat.stat`) now return `false` or
+  `FileSystemEntityType.notFound` for such paths, while other operations throw
+  `FileSystemException`, `ProcessException`, or `SocketException`.
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
 [#63916]: https://github.com/dart-lang/sdk/issues/63916

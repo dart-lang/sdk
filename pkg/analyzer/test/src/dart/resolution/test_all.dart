@@ -38,6 +38,7 @@ import 'extension_type_test.dart' as extension_type;
 import 'field_formal_parameter_test.dart' as field_formal_parameter;
 import 'field_promotion_test.dart' as field_promotion;
 import 'field_test.dart' as field;
+import 'flow_analysis_pre_pass_root_test.dart' as flow_analysis_pre_pass_root;
 import 'for_element_test.dart' as for_element;
 import 'for_statement_test.dart' as for_in;
 import 'function_body_test.dart' as function_body;
@@ -164,6 +165,7 @@ main() {
     field_formal_parameter.main();
     field_promotion.main();
     field.main();
+    flow_analysis_pre_pass_root.main();
     for_element.main();
     for_in.main();
     function_body.main();

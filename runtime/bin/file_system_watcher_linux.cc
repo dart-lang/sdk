@@ -9,6 +9,7 @@
 
 #include <errno.h>        // NOLINT
 #include <sys/inotify.h>  // NOLINT
+#include <unistd.h>       // NOLINT
 
 #include "bin/fdutils.h"
 #include "bin/file.h"
@@ -36,6 +37,10 @@ intptr_t FileSystemWatcher::Init() {
   // even if setting non-blocking fails.
   FDUtils::SetNonBlocking(id);
   return id;
+}
+
+void FileSystemWatcher::Close(intptr_t id) {
+  close(id);
 }
 
 intptr_t FileSystemWatcher::WatchPath(intptr_t id,

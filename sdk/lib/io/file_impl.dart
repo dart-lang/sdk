@@ -299,6 +299,13 @@ class _File extends FileSystemEntity implements File {
   File get absolute => new File(_absolutePath);
 
   Future<File> create({bool recursive = false, bool exclusive = false}) {
+    if (recursive) {
+      // Reject null bytes before creating parent directories on disk;
+      // non-recursive creation validates _rawPath directly in native code.
+      if (_nullByteError("Cannot create file") case final error?) {
+        return Future.error(error);
+      }
+    }
     var result = recursive
         ? parent.create(recursive: true)
         : new Future.value(null);
@@ -334,6 +341,9 @@ class _File extends FileSystemEntity implements File {
 
   void createSync({bool recursive = false, bool exclusive = false}) {
     if (recursive) {
+      // Reject null bytes before creating parent directories on disk;
+      // non-recursive creation validates _rawPath directly in native code.
+      _throwIfNullByte("Cannot create file");
       parent.createSync(recursive: true);
     }
     var result = _create(_Namespace._namespace, _rawPath, exclusive);
@@ -368,7 +378,7 @@ class _File extends FileSystemEntity implements File {
     return _dispatchWithNamespace(_IOService.fileRename, [
       null,
       _rawPath,
-      newPath,
+      FileSystemEntity._toUtf8Array(newPath),
     ]).then((response) {
       _checkForErrorResponse(
         response,
@@ -401,7 +411,7 @@ class _File extends FileSystemEntity implements File {
     return _dispatchWithNamespace(_IOService.fileCopy, [
       null,
       _rawPath,
-      newPath,
+      FileSystemEntity._toUtf8Array(newPath),
     ]).then((response) {
       _checkForErrorResponse(response, "Cannot copy file to '$newPath'", path);
       return new File(newPath);

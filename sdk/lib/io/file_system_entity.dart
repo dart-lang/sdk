@@ -163,23 +163,24 @@ interface class FileStat {
     if (Platform.isWindows) {
       path = FileSystemEntity._trimTrailingPathSeparators(path);
     }
-    return _File._dispatchWithNamespace(_IOService.fileStat, [null, path]).then(
-      (response) {
-        if (response is List<Object?> && response[0] != _successResponse) {
-          return FileStat._notFound;
-        }
-        // Unwrap the real list from the "I'm not an error" wrapper.
-        var data = (response as List)[1] as List<Object?>;
-        return FileStat._internal(
-          DateTime.fromMicrosecondsSinceEpoch(data[_changedTime] as int),
-          DateTime.fromMicrosecondsSinceEpoch(data[_modifiedTime] as int),
-          DateTime.fromMicrosecondsSinceEpoch(data[_accessedTime] as int),
-          FileSystemEntityType._lookup(data[_type] as int),
-          data[_mode] as int,
-          data[_size] as int,
-        );
-      },
-    );
+    return _File._dispatchWithNamespace(_IOService.fileStat, [
+      null,
+      FileSystemEntity._toUtf8Array(path),
+    ]).then((response) {
+      if (response is List<Object?> && response[0] != _successResponse) {
+        return FileStat._notFound;
+      }
+      // Unwrap the real list from the "I'm not an error" wrapper.
+      var data = (response as List)[1] as List<Object?>;
+      return FileStat._internal(
+        DateTime.fromMicrosecondsSinceEpoch(data[_changedTime] as int),
+        DateTime.fromMicrosecondsSinceEpoch(data[_modifiedTime] as int),
+        DateTime.fromMicrosecondsSinceEpoch(data[_accessedTime] as int),
+        FileSystemEntityType._lookup(data[_type] as int),
+        data[_mode] as int,
+        data[_size] as int,
+      );
+    });
   }
 
   String toString() =>
@@ -484,8 +485,8 @@ abstract class FileSystemEntity {
   static Future<bool> _identical(String path1, String path2) {
     return _File._dispatchWithNamespace(_IOService.fileIdentical, [
       null,
-      path1,
-      path2,
+      _toUtf8Array(path1),
+      _toUtf8Array(path2),
     ]).then((response) {
       _checkForErrorResponse(
         response,
@@ -672,29 +673,55 @@ abstract class FileSystemEntity {
 
   // The native methods which determine type of the FileSystemEntity require
   // that the buffer provided is null terminated.
-  static Uint8List _toUtf8Array(String s) =>
-      _toNullTerminatedUtf8Array(utf8.encode(s));
+  // Always append a trailing null byte so that any U+0000 in [s] (including a
+  // trailing one) is preserved as an interior null byte and rejected by native
+  // path validation.
+  static Uint8List _toUtf8Array(String s) {
+    final bytes = utf8.encode(s);
+    final tmp = Uint8List(bytes.length + 1);
+    tmp.setRange(0, bytes.length, bytes);
+    return tmp;
+  }
 
   static Uint8List _toNullTerminatedUtf8Array(Uint8List l) {
-    if (l.isEmpty || (l.isNotEmpty && l.last != 0)) {
-      final tmp = new Uint8List(l.length + 1);
+    if (l.isEmpty || l.last != 0) {
+      final tmp = Uint8List(l.length + 1);
       tmp.setRange(0, l.length, l);
       return tmp;
     } else {
-      return l;
+      return Uint8List.fromList(l);
+    }
+  }
+
+  static const _nullByteOSError = OSError("Path contains null byte");
+
+  static bool _rawPathHasOnlyTrailingNullByte(Uint8List rawPath) {
+    final length = rawPath.length;
+    for (int i = 0; i < length; i++) {
+      if (rawPath[i] == 0) return i == length - 1;
+    }
+    return false;
+  }
+
+  FileSystemException? _nullByteError(String message, {String? otherPath}) {
+    if (!_rawPathHasOnlyTrailingNullByte(_rawPath) ||
+        (otherPath != null && otherPath.contains('\x00'))) {
+      return FileSystemException(message, path, _nullByteOSError);
+    }
+    return null;
+  }
+
+  void _throwIfNullByte(String message, {String? otherPath}) {
+    if (_nullByteError(message, otherPath: otherPath) case final error?) {
+      throw error;
     }
   }
 
   static String _toStringFromUtf8Array(Uint8List l) {
-    Uint8List nonNullTerminated = l;
-    if (l.last == 0) {
-      nonNullTerminated = new Uint8List.view(
-        l.buffer,
-        l.offsetInBytes,
-        l.length - 1,
-      );
-    }
-    return utf8.decode(nonNullTerminated, allowMalformed: true);
+    if (l.isEmpty) return "";
+    var end = l.length;
+    if (l[end - 1] == 0) end = end - 1;
+    return const Utf8Decoder(allowMalformed: true).convert(l, 0, end);
   }
 
   /// Finds the type of file system object that a path points to.

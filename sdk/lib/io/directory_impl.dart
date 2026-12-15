@@ -103,6 +103,11 @@ class _Directory extends FileSystemEntity implements Directory {
 
   Future<Directory> create({bool recursive = false}) {
     if (recursive) {
+      // Reject null bytes before creating parent directories on disk;
+      // non-recursive creation validates _rawPath directly in native code.
+      if (_nullByteError("Creation failed") case final error?) {
+        return Future.error(error);
+      }
       return exists().then((exists) {
         if (exists) return this;
         if (path != parent.path) {
@@ -126,6 +131,9 @@ class _Directory extends FileSystemEntity implements Directory {
 
   void createSync({bool recursive = false}) {
     if (recursive) {
+      // Reject null bytes before creating parent directories on disk;
+      // non-recursive creation validates _rawPath directly in native code.
+      _throwIfNullByte("Creation failed");
       if (existsSync()) return;
       if (path != parent.path) {
         parent.createSync(recursive: true);
@@ -221,7 +229,7 @@ class _Directory extends FileSystemEntity implements Directory {
     return _File._dispatchWithNamespace(_IOService.directoryRename, [
       null,
       _rawPath,
-      newPath,
+      FileSystemEntity._toUtf8Array(newPath),
     ]).then((response) {
       _checkForErrorResponse(response, "Rename failed", path);
       return Directory(newPath);
@@ -255,18 +263,28 @@ class _Directory extends FileSystemEntity implements Directory {
     bool recursive = false,
     bool followLinks = true,
   }) {
-    var result = <FileSystemEntity>[];
-    _fillWithDirectoryListing(
-      _Namespace._namespace,
-      result,
-      // FIXME(bkonyi): here we're using `path` directly, which might cause issues
-      // if it is not UTF-8 encoded.
-      FileSystemEntity._toUtf8Array(
-        FileSystemEntity._ensureTrailingPathSeparators(path),
-      ),
-      recursive,
-      followLinks,
+    // FIXME(bkonyi): here we're using `path` directly, which might cause issues
+    // if it is not UTF-8 encoded.
+    final pathWithSeparator = FileSystemEntity._ensureTrailingPathSeparators(
+      path,
     );
+    final rawPath = FileSystemEntity._toUtf8Array(pathWithSeparator);
+    var result = <FileSystemEntity>[];
+    try {
+      _fillWithDirectoryListing(
+        _Namespace._namespace,
+        result,
+        rawPath,
+        recursive,
+        followLinks,
+      );
+    } on OSError catch (e) {
+      throw FileSystemException._fromOSError(
+        e,
+        "Directory listing failed",
+        pathWithSeparator,
+      );
+    }
     return result;
   }
 
@@ -439,9 +457,9 @@ class _AsyncDirectoryLister {
       );
       var errorPath = message[responsePath];
       if (errorPath == null) {
-        errorPath = utf8.decode(rawPath, allowMalformed: true);
+        errorPath = FileSystemEntity._toStringFromUtf8Array(rawPath);
       } else if (errorPath is Uint8List) {
-        errorPath = utf8.decode(errorPath, allowMalformed: true);
+        errorPath = FileSystemEntity._toStringFromUtf8Array(errorPath);
       }
       controller.addError(
         FileSystemException._fromOSError(

@@ -3,6 +3,9 @@
 // BSD-style license that can be found in the LICENSE file.
 
 #include "bin/typed_data_utils.h"
+
+#include <string.h>
+
 #include "platform/assert.h"
 
 namespace dart {
@@ -56,9 +59,13 @@ intptr_t TypedDataScope::size_in_bytes() const {
 }
 
 const char* TypedDataScope::GetScopedCString() const {
-  char* buf = reinterpret_cast<char*>(Dart_ScopeAllocate(size_in_bytes() + 1));
-  strncpy(buf, GetCString(), size_in_bytes());
-  buf[size_in_bytes()] = '\0';
+  const intptr_t size = size_in_bytes();
+  const char* src = GetCString();
+  if (size <= 0 || memchr(src, '\0', size) != &src[size - 1]) {
+    return nullptr;
+  }
+  char* buf = reinterpret_cast<char*>(Dart_ScopeAllocate(size));
+  memmove(buf, src, size);
   return buf;
 }
 

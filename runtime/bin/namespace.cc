@@ -54,10 +54,9 @@ void FUNCTION_NAME(Namespace_Create)(Dart_NativeArguments args) {
     }
     namespc = Namespace::Create(namespc_val);
   } else if (Dart_IsString(native_namespc)) {
-    const char* namespc_path;
-    result = Dart_StringToCString(native_namespc, &namespc_path);
-    if (Dart_IsError(result)) {
-      Dart_PropagateError(result);
+    const char* namespc_path = DartUtils::GetPathStringValue(native_namespc);
+    if (namespc_path == nullptr) {
+      Dart_ThrowException(DartUtils::NewDartNullBytePathError());
     }
     namespc = Namespace::Create(namespc_path);
   } else {
@@ -69,8 +68,7 @@ void FUNCTION_NAME(Namespace_Create)(Dart_NativeArguments args) {
   // We were unable to create a native Namespace wrapper object due to some
   // OS-level error.
   if (namespc == nullptr) {
-    Dart_SetReturnValue(args, DartUtils::NewDartOSError());
-    return;
+    Dart_ThrowException(DartUtils::NewDartOSError());
   }
 
   // Set the Dart objects native field to the native wrapper.

@@ -345,6 +345,19 @@ abstract class _FileSystemWatcher {
   Stream<FileSystemEvent> _watchImpl(String path, int events, bool recursive) {
     _WatchedPath? watchedPath;
     final stream = Stream<FileSystemEvent>.multi((controller) {
+      if (path.contains('\x00')) {
+        controller
+          ..addError(
+            FileSystemException(
+              "Failed to watch path",
+              path,
+              FileSystemEntity._nullByteOSError,
+            ),
+          )
+          ..close();
+        return;
+      }
+
       _WatchedPath wp;
       try {
         wp = watchedPath ??= _watcher._startWatching(path, events, recursive);
@@ -470,6 +483,9 @@ abstract class _FileSystemWatcher {
   @pragma("vm:external-name", "FileSystemWatcher_InitWatcher")
   external static int _initWatcher();
 
+  @pragma("vm:external-name", "FileSystemWatcher_CloseWatcher")
+  external static void _closeWatcher(int watcherId);
+
   @pragma("vm:external-name", "FileSystemWatcher_WatchPath")
   external static int _watchPathImpl(
     int watcherId,
@@ -502,25 +518,47 @@ abstract class _MultiplexingFileSystemWatcher extends _FileSystemWatcher {
   /// Map of [_watchedPath] indexed by `pathId` values.
   final Map<int, _WatchedPath> _watchedPaths = <int, _WatchedPath>{};
 
-  /// Perform necessary initialization of the native state for the watcher.
-  void _ensureWatcherIsRunning();
+  /// Prepare native watcher state needed before calling [_watchPath].
+  void _prepareWatcher();
 
-  /// Shutdown the watcher when there is no actively watched paths.
+  /// Start delivering events once at least one path is being watched.
+  void _startEventDelivery();
+
+  /// Shutdown the watcher when there are no actively watched paths.
   ///
-  /// If shutdown requires asynchronous actions returns [Future] which will
-  /// complete when shutdown is finished.
+  /// If shutdown requires asynchronous actions, returns a [Future] which will
+  /// complete when shutdown is finished. The returned [Future] cannot complete
+  /// with an error.
   FutureOr<void> _stopWatcher();
 
   @override
   _WatchedPath _startWatching(String path, int events, bool recursive) {
-    _ensureWatcherIsRunning();
-    final pathId = super._watchPath(path, events, recursive);
+    try {
+      _prepareWatcher();
+    } on OSError catch (e) {
+      throw FileSystemException._fromOSError(e, "Failed to watch path", path);
+    }
+    final int pathId;
+    try {
+      pathId = super._watchPath(path, events, recursive);
+    } on Object {
+      if (_watchedPaths.isEmpty) {
+        _stopWatcher();
+      }
+      rethrow;
+    }
     // On Linux inotify_add_watch will return an existing watch descriptor
     // for the inode if there is already one associated with it. Thus we
     // need accept the possibility that calling _watchPath twice will
     // return the same pathId. Other OSes do not reuse pathId values.
     assert(Platform.isLinux || !_watchedPaths.containsKey(pathId));
-    return _watchedPaths[pathId] ??= _WatchedPath(pathId, path, events);
+    final watchedPath = _watchedPaths[pathId] ??= _WatchedPath(
+      pathId,
+      path,
+      events,
+    );
+    _startEventDelivery();
+    return watchedPath;
   }
 
   @override
@@ -544,14 +582,14 @@ class _InotifyFileSystemWatcher extends _MultiplexingFileSystemWatcher {
   int get _watcherId => _inotifyFd!;
 
   @override
-  void _ensureWatcherIsRunning() {
-    if (_inotifyFd != null) {
-      return;
-    }
+  void _prepareWatcher() {
+    _inotifyFd ??= _FileSystemWatcher._initWatcher();
+  }
 
-    final inotifyFd = _inotifyFd = _FileSystemWatcher._initWatcher();
-    _inotifySubscription = _eventsStreamFromSocket(
-      inotifyFd,
+  @override
+  void _startEventDelivery() {
+    _inotifySubscription ??= _eventsStreamFromSocket(
+      _inotifyFd!,
       0,
     ).listen(_handleEvents);
   }
@@ -579,10 +617,16 @@ class _InotifyFileSystemWatcher extends _MultiplexingFileSystemWatcher {
 
   @override
   FutureOr<void> _stopWatcher() {
+    final inotifyFd = _inotifyFd;
     final subscription = _inotifySubscription;
     _inotifyFd = null;
     _inotifySubscription = null;
-    return subscription?.cancel();
+    if (subscription != null) {
+      return subscription.cancel();
+    }
+    if (inotifyFd != null) {
+      _FileSystemWatcher._closeWatcher(inotifyFd);
+    }
   }
 }
 
@@ -593,10 +637,13 @@ class _FSEventStreamFileSystemWatcher extends _MultiplexingFileSystemWatcher {
   late final _watcherId = ffi.NativePort(_port.sendPort).nativePort;
 
   @override
-  void _ensureWatcherIsRunning() {
+  void _prepareWatcher() {
     _port.keepIsolateAlive = true;
     _port.handler = _handleEvents;
   }
+
+  @override
+  void _startEventDelivery() {}
 
   @override
   FutureOr<void> _stopWatcher() {

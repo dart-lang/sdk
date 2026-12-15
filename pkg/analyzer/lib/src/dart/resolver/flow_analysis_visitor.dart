@@ -201,13 +201,12 @@ class FlowAnalysisHelper {
     }
   }
 
-  /// Computes the [FlowAnalysisPrePass] map for the given [node].
+  /// Computes the [FlowAnalysisPrePass] for the code that [visit] visits.
   FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
   computeFlowAnalysisPrePass(
-    AstNodeImpl node,
     List<FormalParameterElementImpl>? parameters, {
     bool retainDataForTesting = false,
-    void Function(AstVisitor2<Object?> visitor)? visit,
+    required void Function(AstVisitor2<Object?> visitor) visit,
   }) {
     FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
     flowAnalysisPrePass = retainDataForTesting
@@ -218,11 +217,7 @@ class FlowAnalysisHelper {
       typeAnalyzerOptions: typeAnalyzerOptions,
     );
     flowAnalysisPrePassVisitor._declareParameters(parameters);
-    if (visit != null) {
-      visit(flowAnalysisPrePassVisitor);
-    } else {
-      node.visitChildren2(flowAnalysisPrePassVisitor);
-    }
+    visit(flowAnalysisPrePassVisitor);
     flowAnalysisPrePass.finish();
     return flowAnalysisPrePass;
   }
@@ -255,13 +250,16 @@ class FlowAnalysisHelper {
   /// formal parameter list. The parameters are declared to flow analysis (and
   /// to the pre-traversal), at [offset].
   ///
-  /// [visit] is a callback that can be used to visit the region of code rooted
-  /// at [node]. This is used to compute assigned variables information within
-  /// the region. If `null`, the entire [node] will be visited.
+  /// [visit] is a callback that visits the region of code rooted at [node].
+  /// This is used to compute assigned variables information within the
+  /// region. It must visit exactly the parts of [node] that are analyzed while
+  /// flow analysis is active for [node] (so, for example, not metadata that's
+  /// resolved before this method is called). If that's all of [node]'s
+  /// children, pass `node.visitChildren2`.
   void flowAnalysisRoot_enter(
     FlowAnalysisRootImpl node,
     List<FormalParameterElementImpl>? parameters, {
-    void Function(AstVisitor2<Object?> visitor)? visit,
+    required void Function(AstVisitor2<Object?> visitor) visit,
     required int offset,
   }) {
     inferenceLogWriter?.enterFlowAnalysisRoot(node);
@@ -269,7 +267,6 @@ class FlowAnalysisHelper {
     assert(_flowAnalysisRoot == null);
     _flowAnalysisRoot = node;
     flowAnalysisPrePass = computeFlowAnalysisPrePass(
-      node,
       parameters,
       retainDataForTesting: dataForTesting != null,
       visit: visit,
@@ -463,18 +460,25 @@ class FlowAnalysisHelper {
   ///
   /// If flow analysis is already active, reuses it. Otherwise this method makes
   /// [node] a flow analysis root, and closes the resulting flow analysis region
-  /// after [operation].
+  /// after [operation]. In that case, [visit] is passed to
+  /// [flowAnalysisRoot_enter].
   T withFlowAnalysis<T>({
     required FlowAnalysisRootImpl node,
     required List<FormalParameterElementImpl>? formalParameters,
     required T Function() operation,
+    required void Function(AstVisitor2<Object?> visitor) visit,
     required int offset,
   }) {
     if (isActive) {
       return operation();
     }
 
-    flowAnalysisRoot_enter(node, formalParameters, offset: offset);
+    flowAnalysisRoot_enter(
+      node,
+      formalParameters,
+      visit: visit,
+      offset: offset,
+    );
     flow!.checkOffset(offset);
     var result = operation();
     flowAnalysisRoot_exit();

@@ -29,10 +29,19 @@ void FUNCTION_NAME(FileSystemWatcher_InitWatcher)(Dart_NativeArguments args) {
   }
 }
 
+void FUNCTION_NAME(FileSystemWatcher_CloseWatcher)(Dart_NativeArguments args) {
+  intptr_t id = DartUtils::GetIntptrValue(Dart_GetNativeArgument(args, 0));
+  FileSystemWatcher::Close(id);
+}
+
 void FUNCTION_NAME(FileSystemWatcher_WatchPath)(Dart_NativeArguments args) {
   intptr_t id = DartUtils::GetIntptrValue(Dart_GetNativeArgument(args, 0));
   Namespace* namespc = Namespace::GetNamespace(args, 1);
-  const char* path = DartUtils::GetStringValue(Dart_GetNativeArgument(args, 2));
+  const char* path =
+      DartUtils::GetPathStringValue(Dart_GetNativeArgument(args, 2));
+  if (path == nullptr) {
+    Dart_ThrowException(DartUtils::NewDartNullBytePathError());
+  }
   int events = DartUtils::GetIntegerValue(Dart_GetNativeArgument(args, 3));
   bool recursive = DartUtils::GetBooleanValue(Dart_GetNativeArgument(args, 4));
   intptr_t path_id =
