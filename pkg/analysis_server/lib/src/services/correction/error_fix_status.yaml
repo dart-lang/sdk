@@ -2239,6 +2239,11 @@ avoid_multiple_declarations_per_line:
   status: hasFix
 avoid_null_checks_in_equality_operators:
   status: hasFix
+avoid_parentheses_in_comment_references:
+  status: needsFix
+  notes: |-
+    Remove the parentheses. When the reference is to a class that has an
+    unnamed constructor, replace them with '.new', to reference it.
 avoid_positional_boolean_parameters:
   status: noFix
   notes: |-

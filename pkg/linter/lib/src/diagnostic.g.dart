@@ -625,6 +625,18 @@ const LinterLintWithoutArguments avoidNullChecksInEqualityOperators =
     );
 
 /// No parameters.
+const LinterLintWithoutArguments
+avoidParenthesesInCommentReferences = LinterLintWithoutArguments(
+  name: 'avoid_parentheses_in_comment_references',
+  problemMessage: "Comment references shouldn't have parentheses.",
+  correctionMessage:
+      "Try removing the parentheses, or using '.new' to reference an unnamed "
+      "constructor.",
+  uniqueName: 'avoid_parentheses_in_comment_references',
+  expectedTypes: [],
+);
+
+/// No parameters.
 const LinterLintWithoutArguments avoidPositionalBooleanParameters =
     LinterLintWithoutArguments(
       name: 'avoid_positional_boolean_parameters',
