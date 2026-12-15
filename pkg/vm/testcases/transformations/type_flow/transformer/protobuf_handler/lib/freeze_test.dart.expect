@@ -13,6 +13,11 @@ import "package:matcher/src/expect/expect.dart";
 import "package:matcher/src/expect/throws_matcher.dart";
 import "package:test_api/hooks.dart";
 import "package:test_core/src/scaffolding.dart";
+import "package:test_api/src/backend/configuration/timeout.dart";
+import "package:test_api/src/backend/test_failure.dart";
+import "package:test_api/src/backend/test_location.dart";
+import "package:test_api/src/scaffolding/global_setup.dart";
+import "package:test_api/src/scaffolding/utils.dart";
 import "package:matcher/src/core_matchers.dart";
 import "package:matcher/src/description.dart";
 import "package:matcher/src/equals_matcher.dart";
@@ -47,6 +52,8 @@ import "package:stack_trace/src/frame.dart";
 import "package:stack_trace/src/trace.dart";
 import "package:stack_trace/src/unparsed_frame.dart";
 import "package:matcher/src/feature_matcher.dart";
+import "package:test_api/src/backend/declarer.dart";
+import "package:test_api/src/backend/invoker.dart";
 
 
 [@vm.inferred-return-type.metadata=dart.core::Null? (value: null)]
