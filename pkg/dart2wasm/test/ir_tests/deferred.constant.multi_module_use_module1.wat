@@ -24,7 +24,7 @@
     (global.get $.h1-nonshared-const)
     (struct.new $JSExternWrapper)
     (struct.new $MyConstClass))
-  (global $MyConstClass_15 (ref $MyConstClass)
+  (global $MyConstClass_29 (ref $MyConstClass)
     (i32.const 117)
     (i32.const 0)
     (i32.const 67)
@@ -65,7 +65,7 @@
   (@binaryen.inline 0)
   (func $modH1Use (param $var0 i32) (result (ref $MyConstClass))
     global.get $MyConstClass
-    global.get $MyConstClass_15
+    global.get $MyConstClass_29
     local.get $var0
     select (ref $MyConstClass)
   )

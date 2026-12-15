@@ -115,6 +115,9 @@ sealed class const CType() {
   /// Returns true if value of this type can be `num`.
   bool get canBeNum => canBeInt || canBeDouble;
 
+  /// Returns true if value of this type can be `String`.
+  bool get canBeString;
+
   /// Returns true if value of this type can be `Future`.
   bool get canBeFuture;
 
@@ -153,6 +156,9 @@ final class const IntType([final ast.DartType? _dartType]) extends CType {
   bool get canBeDouble => false;
 
   @override
+  bool get canBeString => false;
+
+  @override
   bool get canBeFuture => false;
 
   @override
@@ -182,6 +188,9 @@ final class const DoubleType([final ast.DartType? _dartType]) extends CType {
 
   @override
   bool get canBeDouble => true;
+
+  @override
+  bool get canBeString => false;
 
   @override
   bool get canBeFuture => false;
@@ -215,6 +224,9 @@ final class const BoolType([final ast.DartType? _dartType]) extends CType {
   bool get canBeDouble => false;
 
   @override
+  bool get canBeString => false;
+
+  @override
   bool get canBeFuture => false;
 
   @override
@@ -246,6 +258,9 @@ final class const StringType([final ast.DartType? _dartType]) extends CType {
   bool get canBeDouble => false;
 
   @override
+  bool get canBeString => true;
+
+  @override
   bool get canBeFuture => false;
 
   @override
@@ -268,6 +283,9 @@ sealed class const SimdType() extends CType {
 
   @override
   bool get canBeDouble => false;
+
+  @override
+  bool get canBeString => false;
 
   @override
   bool get canBeFuture => false;
@@ -381,6 +399,9 @@ final class RecordType extends CType {
   bool get canBeDouble => false;
 
   @override
+  bool get canBeString => false;
+
+  @override
   bool get canBeFuture => false;
 
   @override
@@ -410,6 +431,9 @@ final class const ObjectType([final ast.DartType? _dartType]) extends CType {
 
   @override
   bool get canBeDouble => true;
+
+  @override
+  bool get canBeString => true;
 
   @override
   bool get canBeFuture => true;
@@ -442,6 +466,9 @@ final class const NullType() extends CType {
   bool get canBeDouble => false;
 
   @override
+  bool get canBeString => false;
+
+  @override
   bool get canBeFuture => false;
 
   @override
@@ -472,6 +499,9 @@ final class const NeverType() extends CType {
   bool get canBeDouble => false;
 
   @override
+  bool get canBeString => false;
+
+  @override
   bool get canBeFuture => false;
 
   @override
@@ -500,6 +530,9 @@ final class const TopType([final ast.DartType? _dartType]) extends CType {
 
   @override
   bool get canBeDouble => true;
+
+  @override
+  bool get canBeString => true;
 
   @override
   bool get canBeFuture => true;
@@ -594,6 +627,11 @@ final class StaticType(final ast.DartType dartType) extends CType {
   );
 
   @override
+  bool get canBeString => _canBeSealedType(
+    GlobalContext.instance.coreTypes.stringNonNullableRawType,
+  );
+
+  @override
   bool get canBeFuture => true;
 
   @override
@@ -625,6 +663,9 @@ sealed class const ExtendedType() extends CType {
 
   @override
   bool get canBeDouble => false;
+
+  @override
+  bool get canBeString => false;
 
   @override
   bool get canBeFuture => false;

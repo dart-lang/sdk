@@ -16,7 +16,7 @@ class Classy extends core::Object {
   @#C8
   external static method returnIntPtrStatic(core::int x) → core::int;
 }
-class NativeClassy extends nat::NativeFieldWrapperClass1 {
+base class NativeClassy extends nat::NativeFieldWrapperClass1 {
   synthetic constructor •() → self::NativeClassy
     : super nat::NativeFieldWrapperClass1::•()
     ;

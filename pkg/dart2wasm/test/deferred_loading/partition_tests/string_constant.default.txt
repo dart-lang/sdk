@@ -1,0 +1,21 @@
+Part 0
+  ImportSet
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/string_constant.dart prefix: D1
+  References
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/string_constant.dart::@methods::useD1
+  Constants
+
+Part 1
+  ImportSet
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/string_constant.dart prefix: D2
+  References
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/string_constant.dart::@methods::useD2
+  Constants
+
+Part 2
+  ImportSet
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/string_constant.dart prefix: D1
+     - pkg/dart2wasm/test/deferred_loading/partition_tests/string_constant.dart prefix: D2
+  References
+  Constants
+     - StringConstant("this_string_constant_is_long_enough_to_be_deduplicated_into_a_shared_deferred_part_across_multiple_deferred_imports_in_partitioning")

@@ -1619,11 +1619,33 @@ class Intrinsifier {
           return w.NumType.i32;
         }
 
-        bool canBeValueType(DartType type) =>
-            translator.typeEnvironment.isSubtypeOf(doubleType, type) ||
-            translator.typeEnvironment.isSubtypeOf(intType, type);
+        if (translator.stringHasValueIdentity) {
+          final stringType = translator.coreTypes.stringNonNullableRawType;
+          final stringImplType = translator.stringImplType;
+          if ((firstType == stringType || firstType == stringImplType) &&
+              (secondType == stringType || secondType == stringImplType)) {
+            final stringInfo =
+                translator.classInfo[translator.stringImplClass]!;
+            codeGen.translateExpression(first, stringInfo.nonNullableType);
+            b.struct_get(stringInfo.struct, FieldIndex.jsStringImplRef);
+            codeGen.translateExpression(second, stringInfo.nonNullableType);
+            b.struct_get(stringInfo.struct, FieldIndex.jsStringImplRef);
+            codeGen.call(translator.jsStringEqualsImport.reference);
+            return w.NumType.i32;
+          }
+        }
 
-        if (!canBeValueType(firstType) || !canBeValueType(secondType)) {
+        bool canBothBe(DartType valueType) =>
+            translator.typeEnvironment.isSubtypeOf(valueType, firstType) &&
+            translator.typeEnvironment.isSubtypeOf(valueType, secondType);
+
+        final canBeSameValueType =
+            canBothBe(doubleType) ||
+            canBothBe(intType) ||
+            (translator.stringHasValueIdentity &&
+                canBothBe(translator.stringImplType));
+
+        if (!canBeSameValueType) {
           final nullableEqRefType = w.RefType.eq(nullable: true);
           codeGen.translateExpression(first, nullableEqRefType);
           codeGen.translateExpression(second, nullableEqRefType);
@@ -3853,6 +3875,25 @@ class Intrinsifier {
         b.i64_eq();
         b.return_();
         b.end();
+
+        // Both String?
+        if (translator.stringHasValueIdentity) {
+          ClassInfo stringInfo =
+              translator.classInfo[translator.stringImplClass]!;
+          b.local_get(cid);
+          b.i32_const(stringInfo.classId);
+          b.i32_eq();
+          b.if_();
+          b.local_get(first);
+          b.ref_cast(stringInfo.nonNullableType);
+          b.struct_get(stringInfo.struct, FieldIndex.jsStringImplRef);
+          b.local_get(second);
+          b.ref_cast(stringInfo.nonNullableType);
+          b.struct_get(stringInfo.struct, FieldIndex.jsStringImplRef);
+          codeGen.call(translator.jsStringEqualsImport.reference);
+          b.return_();
+          b.end();
+        }
 
         // Not identical
         b.end(); // fail

@@ -42,32 +42,6 @@ Part 0
      - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::v
   Constants
      - StaticTearOffConstant(ExpectException._kEmptyString)
-     - StringConstant("(expected: <")
-     - StringConstant(") fails.")
-     - StringConstant(", '")
-     - StringConstant(", actual: <")
-     - StringConstant("0111")
-     - StringConstant("0123456789ABCDEF")
-     - StringConstant("1")
-     - StringConstant("1011")
-     - StringConstant("1111")
-     - StringConstant(": Expected <")
-     - StringConstant(">, ")
-     - StringConstant(">, actual: <")
-     - StringConstant("Expect.")
-     - StringConstant("Expect.isTrue(")
-     - StringConstant("Found: <")
-     - StringConstant("In test \"")
-     - StringConstant("\" ")
-     - StringConstant("\\\\")
-     - StringConstant("\\n")
-     - StringConstant("\\r")
-     - StringConstant("\\t")
-     - StringConstant("\\u{")
-     - StringConstant("\\x")
-     - StringConstant("at index ")
-     - StringConstant("equals")
-     - StringConstant("radix")
 
 Part 1
   ImportSet
@@ -80,29 +54,8 @@ Part 1
      - pkg/compiler/test/custom_split/data/just_fuse/lib_010_0.dart::@methods::g_010_0
      - pkg/compiler/test/custom_split/data/just_fuse/lib_100_0.dart::@methods::g_100_0
   Constants
-     - StringConstant("0100")
-     - StringConstant("1000")
-     - StringConstant("1100")
 
 Part 2
-  ImportSet
-     - pkg/compiler/test/custom_split/data/just_fuse/lib3.dart prefix: b3
-  References
-     - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_001_0
-     - pkg/compiler/test/custom_split/data/just_fuse/lib_001_0.dart::@methods::g_001_0
-  Constants
-     - StringConstant("0010")
-
-Part 3
-  ImportSet
-     - pkg/compiler/test/custom_split/data/just_fuse/lib4.dart prefix: b4
-  References
-     - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_000_1
-     - pkg/compiler/test/custom_split/data/just_fuse/lib_000_1.dart::@methods::g_000_1
-  Constants
-     - StringConstant("0001")
-
-Part 4
   ImportSet
      - pkg/compiler/test/custom_split/data/just_fuse/lib1.dart prefix: b1
      - pkg/compiler/test/custom_split/data/just_fuse/lib2.dart prefix: b2
@@ -112,11 +65,8 @@ Part 4
      - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_100_1
      - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_110_1
   Constants
-     - StringConstant("0101")
-     - StringConstant("1001")
-     - StringConstant("1101")
 
-Part 5
+Part 3
   ImportSet
      - pkg/compiler/test/custom_split/data/just_fuse/lib1.dart prefix: b1
      - pkg/compiler/test/custom_split/data/just_fuse/lib2.dart prefix: b2
@@ -126,9 +76,22 @@ Part 5
      - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_101_0
      - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_111_0
   Constants
-     - StringConstant("0110")
-     - StringConstant("1010")
-     - StringConstant("1110")
+
+Part 4
+  ImportSet
+     - pkg/compiler/test/custom_split/data/just_fuse/lib3.dart prefix: b3
+  References
+     - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_001_0
+     - pkg/compiler/test/custom_split/data/just_fuse/lib_001_0.dart::@methods::g_001_0
+  Constants
+
+Part 5
+  ImportSet
+     - pkg/compiler/test/custom_split/data/just_fuse/lib4.dart prefix: b4
+  References
+     - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_000_1
+     - pkg/compiler/test/custom_split/data/just_fuse/lib_000_1.dart::@methods::g_000_1
+  Constants
 
 Part 6
   ImportSet
@@ -137,4 +100,3 @@ Part 6
   References
      - pkg/compiler/test/custom_split/data/just_fuse/libImport.dart::@methods::f_001_1
   Constants
-     - StringConstant("0011")

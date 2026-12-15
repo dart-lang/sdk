@@ -16,7 +16,7 @@ abstract class Classy extends core::Object {
   @#C8
   external static method returnIntPtrStatic([@vm.inferred-arg-type.metadata=dart.core::_Smi (value: 222)] core::int x) → core::int;
 }
-class NativeClassy extends nat::NativeFieldWrapperClass1 {
+base class NativeClassy extends nat::NativeFieldWrapperClass1 {
   synthetic constructor •() → self::NativeClassy
     : super nat::NativeFieldWrapperClass1::•()
     ;

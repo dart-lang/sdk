@@ -33,7 +33,6 @@ Part 4
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step12a
   Constants
-     - StringConstant("12a")
 
 Part 5
   ImportSet
@@ -42,7 +41,6 @@ Part 5
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step12b
   Constants
-     - StringConstant("12b")
 
 Part 6
   ImportSet
@@ -51,7 +49,6 @@ Part 6
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step13
   Constants
-     - StringConstant("13")
 
 Part 7
   ImportSet
@@ -61,7 +58,6 @@ Part 7
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step12ab
   Constants
-     - StringConstant("12ab")
 
 Part 8
   ImportSet
@@ -71,7 +67,6 @@ Part 8
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step12a3
   Constants
-     - StringConstant("12a3")
 
 Part 9
   ImportSet
@@ -81,7 +76,6 @@ Part 9
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step12b3
   Constants
-     - StringConstant("12b3")
 
 Part 10
   ImportSet
@@ -92,7 +86,6 @@ Part 10
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step12ab3
   Constants
-     - StringConstant("12ab3")
 
 Part 11
   ImportSet
@@ -101,7 +94,6 @@ Part 11
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step2a3
   Constants
-     - StringConstant("2a3")
 
 Part 12
   ImportSet
@@ -110,7 +102,6 @@ Part 12
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step2ab
   Constants
-     - StringConstant("2ab")
 
 Part 13
   ImportSet
@@ -120,7 +111,6 @@ Part 13
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step2ab3
   Constants
-     - StringConstant("2ab3")
 
 Part 14
   ImportSet
@@ -129,4 +119,3 @@ Part 14
   References
      - pkg/compiler/test/custom_split/data/diamond_or/shared.dart::@methods::step2b3
   Constants
-     - StringConstant("2b3")

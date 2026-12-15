@@ -31,7 +31,6 @@ Part 3
   References
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dead_constraint.dart::@methods::orTest_alive_1
   Constants
-     - StringConstant("orTest_alive_1")
 
 Part 4
   ImportSet
@@ -39,7 +38,6 @@ Part 4
   References
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dead_constraint.dart::@methods::orTest_alive_2
   Constants
-     - StringConstant("orTest_alive_2")
 
 Part 5
   ImportSet
@@ -47,7 +45,6 @@ Part 5
   References
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dead_constraint.dart::@methods::andTest_alive_1
   Constants
-     - StringConstant("andTest_alive_1")
 
 Part 6
   ImportSet
@@ -55,7 +52,6 @@ Part 6
   References
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dead_constraint.dart::@methods::andTest_alive_2
   Constants
-     - StringConstant("andTest_alive_2")
 
 Part 7
   ImportSet
@@ -63,7 +59,6 @@ Part 7
   References
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dead_constraint.dart::@methods::fuseTest_alive_1
   Constants
-     - StringConstant("fuseTest_alive_1")
 
 Part 8
   ImportSet
@@ -71,4 +66,3 @@ Part 8
   References
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dead_constraint.dart::@methods::fuseTest_alive_2
   Constants
-     - StringConstant("fuseTest_alive_2")

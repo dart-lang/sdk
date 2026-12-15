@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+// ignore: deprecated_language_version_override
 // @dart = 2.19
 
 // This library is purposely labeled to use an OLD sdk version prior to 3.0.

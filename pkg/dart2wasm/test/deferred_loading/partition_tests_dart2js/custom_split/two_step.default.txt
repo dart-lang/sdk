@@ -26,7 +26,6 @@ Part 3
   References
      - pkg/compiler/test/custom_split/data/two_step/shared.dart::@methods::step12
   Constants
-     - StringConstant("12")
 
 Part 4
   ImportSet
@@ -35,7 +34,6 @@ Part 4
   References
      - pkg/compiler/test/custom_split/data/two_step/shared.dart::@methods::step13
   Constants
-     - StringConstant("13")
 
 Part 5
   ImportSet
@@ -45,7 +43,6 @@ Part 5
   References
      - pkg/compiler/test/custom_split/data/two_step/shared.dart::@methods::step123
   Constants
-     - StringConstant("123")
 
 Part 6
   ImportSet
@@ -54,4 +51,3 @@ Part 6
   References
      - pkg/compiler/test/custom_split/data/two_step/shared.dart::@methods::step23
   Constants
-     - StringConstant("23")
