@@ -132,12 +132,14 @@ extension ReferenceAs on Member {
 
 // Sanity check that [member] may have multiple entry points.
 bool _memberCanHaveMultipleEntryPoints(Member member) {
+  if (member.isExternal) return false;
   if (member is Field && member.hasSetter ||
       member is Procedure && member.isSetter) {
     // The unchecked entry will bypass type checks on the setter values.
     return true;
   }
   if (member is Procedure &&
+      member.function.asyncMarker == AsyncMarker.Sync &&
       const [
         ProcedureKind.Method,
         ProcedureKind.Operator,

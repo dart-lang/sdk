@@ -1733,17 +1733,31 @@ class Translator with KernelNodes {
     }
   }
 
-  Reference getFunctionEntry(Reference target, {required bool uncheckedEntry}) {
+  bool hasMultipleEntryPoints(Reference target) {
     final Member member = target.asMember;
-    if (member.isAbstract || !member.isInstanceMember) return target;
+    if (member.isAbstract || member.isExternal || !member.isInstanceMember) {
+      return false;
+    }
+
+    // State machine functions (async / sync*) only have a single normal entry
+    // point.
+    if (member is Procedure &&
+        member.function.asyncMarker != AsyncMarker.Sync) {
+      return false;
+    }
 
     // Getters and tear-offs never have to check any parameters, so we don't
     // have checked/unchecked entries for them.
-    if (target.isGetter || target.isTearOffReference) return target;
+    if (target.isGetter || target.isTearOffReference) return false;
 
     // We only generate checked & unchecked entry points if there's any
     // parameters that may need to be checked.
-    if (needToCheckTypesFor(member)) {
+    return needToCheckTypesFor(member);
+  }
+
+  Reference getFunctionEntry(Reference target, {required bool uncheckedEntry}) {
+    if (hasMultipleEntryPoints(target)) {
+      final Member member = target.asMember;
       return uncheckedEntry
           ? member.uncheckedEntryReference
           : member.checkedEntryReference;
