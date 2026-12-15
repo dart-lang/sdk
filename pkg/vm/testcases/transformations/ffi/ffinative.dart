@@ -6,7 +6,7 @@
 
 // ignore_for_file: deprecated_member_use
 
-// @dart=2.14
+// @dart=3.0
 
 import 'dart:ffi';
 import 'dart:nativewrappers';
@@ -31,7 +31,7 @@ class Classy {
   external static int returnIntPtrStatic(int x);
 }
 
-class NativeClassy extends NativeFieldWrapperClass1 {
+base class NativeClassy extends NativeFieldWrapperClass1 {
   @Native<Void Function(Pointer<Void>, IntPtr)>(symbol: 'doesntmatter')
   external void goodHasReceiverPointer(int v);
 
